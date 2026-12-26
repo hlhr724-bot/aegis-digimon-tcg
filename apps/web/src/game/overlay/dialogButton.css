@@ -1,14 +1,11 @@
 :is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
-  .aegis-button.aegis-button.aegis-button:not(.evo-cost-prompt__option) {
-  --key: #c92b7e;
-  --key-text: #fff;
-  --key-cut: 8px;
-  padding-block: var(--ds-space-2);
-  color: var(--key-text);
-  border: 0;
-  border-radius: 0;
-  background: var(--key);
-  box-shadow: none;
+  .aegis-button.aegis-button.aegis-button:not(.evo-cost-prompt__option),
+.aegis-arena .game-end-turn-orb::before {
+  background:
+    linear-gradient(45deg, var(--key-light) calc(var(--key-cut) * 0.7071 + 1px), transparent 0),
+    linear-gradient(225deg, var(--key-light) calc(var(--key-cut) * 0.7071 + 1px), transparent 0),
+    radial-gradient(70% 85% at 50% 118%, var(--key-light), transparent), var(--key);
+  box-shadow: inset 0 0 0 1px var(--key-light);
   clip-path: polygon(
     0 0,
     calc(100% - var(--key-cut)) 0,
@@ -17,20 +14,35 @@
     var(--key-cut) 100%,
     0 calc(100% - var(--key-cut))
   );
+}
+:is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+  .aegis-button.aegis-button.aegis-button:not(.evo-cost-prompt__option) {
+  --key: #c92b7e;
+  --key-light: #ff9acb;
+  --key-text: #fff;
+  --key-cut: 8px;
+  padding-block: var(--ds-space-2);
+  color: var(--key-text);
+  border: 0;
+  border-radius: 0;
   transition: filter 120ms ease-out;
 
   &:is(.aegis-button--secondary, .aegis-button--ghost) {
-    --key: #30477a;
+    --key: #1d2f5c;
+    --key-light: #6488d8;
   }
   &.aegis-button--ghost {
-    --key: #22345c;
+    --key: #14213f;
+    --key-light: #45619c;
   }
   &.aegis-button--danger {
     --key: var(--ds-danger);
+    --key-light: color-mix(in srgb, var(--ds-danger) 55%, #fff);
     --key-text: var(--ds-on-status);
   }
   &.aegis-button--success {
     --key: var(--ds-success);
+    --key-light: color-mix(in srgb, var(--ds-success) 55%, #fff);
     --key-text: var(--ds-on-status);
   }
   &:is(.decision-action-bar__board, .decision-overlay__order-row > *) {
@@ -41,12 +53,14 @@
     transform: none;
   }
   &:disabled {
-    --key: #1e2c4b;
+    --key: #162340;
+    --key-light: #33466f;
     --key-text: #8fa0c4;
     opacity: 1;
   }
   &:disabled:not(.aegis-button--secondary, .aegis-button--ghost) {
-    --key: #56264a;
+    --key: #46203f;
+    --key-light: #7d4469;
     --key-text: #dcb0ca;
   }
   &:focus-visible {

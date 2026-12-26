@@ -586,28 +586,39 @@
 
   /* The round end control sits at the panel's right end. */
   .aegis-arena .game-board .game-end-turn-orb {
+    color: var(--ds-on-ink);
     border: 0;
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 30%),
-      inset 0 -4px 0 color-mix(in srgb, var(--arena-player) 62%, #000),
-      0 0 0 2px var(--ds-ink),
-      0 0 16px color-mix(in srgb, var(--arena-player) 55%, transparent);
+    box-shadow: none;
     font-family: var(--ds-font-display);
     text-transform: uppercase;
   }
 
-  .aegis-arena .game-board .game-end-turn-orb--breeding {
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 30%),
-      inset 0 -4px 0 color-mix(in srgb, var(--ds-warning) 62%, #000),
-      0 0 0 2px var(--ds-ink),
-      0 0 16px color-mix(in srgb, var(--ds-warning) 55%, transparent);
+  .aegis-arena .game-board .game-end-turn-orb::before {
+    inset: -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--key) 52%, var(--ds-ink)), var(--ds-ink) 82%);
+    box-shadow: none;
+    clip-path: none;
   }
 
-  .aegis-arena .game-board :is(.game-end-turn-orb--waiting, .game-end-turn-orb:disabled) {
-    color: var(--ds-on-ink-2);
-    background: color-mix(in srgb, var(--ds-on-ink) 10%, var(--ds-ink));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-ink-accent) 30%, transparent);
+  .aegis-arena .game-board .game-end-turn-orb__ring {
+    display: block;
+    inset: -1px;
+    border: 0;
+    background: conic-gradient(
+      from 210deg,
+      var(--key),
+      var(--key-light) 35%,
+      #fff 50%,
+      var(--key-light) 65%,
+      var(--key)
+    );
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  }
+
+  .aegis-arena .game-board :is(.game-end-turn-orb--waiting, .game-end-turn-orb:disabled)::before {
+    background: var(--ds-ink);
+    box-shadow: inset 0 0 0 1px var(--key-light);
   }
 
   /* ---- The hand tray ---- */
