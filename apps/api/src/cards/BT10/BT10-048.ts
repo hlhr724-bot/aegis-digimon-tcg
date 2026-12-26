@@ -18,8 +18,8 @@ export const compiled: CompiledCard = {
               },
               nameOrTrait: [
                 {
-                  tokens: ["Vegetation", "Fairy"],
-                  match: "trait",
+                  tokens: ["Vegetation", "Plant", "Fairy"],
+                  match: "traitContains",
                 },
               ],
             },

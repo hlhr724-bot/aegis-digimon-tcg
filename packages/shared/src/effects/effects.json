@@ -6648,7 +6648,7 @@
                 "controller": "mine",
                 "kind": ["Digimon"],
                 "dp": { "op": "lte", "value": 3000 },
-                "nameOrTrait": [{ "tokens": ["Vegetation", "Fairy"], "match": "trait" }]
+                "nameOrTrait": [{ "tokens": ["Vegetation", "Plant", "Fairy"], "match": "traitContains" }]
               },
               "count": 1
             },
@@ -6816,7 +6816,7 @@
                 "controller": "mine",
                 "kind": ["Digimon"],
                 "dp": { "op": "lte", "value": 3000 },
-                "nameOrTrait": [{ "tokens": ["Vegetation", "Fairy"], "match": "trait" }]
+                "nameOrTrait": [{ "tokens": ["Vegetation", "Plant", "Fairy"], "match": "traitContains" }]
               },
               "count": 1
             },
@@ -6923,9 +6923,7 @@
                 "controller": "mine",
                 "kind": ["Digimon"],
                 "excludeSelf": true,
-                "nameOrTrait": [
-                  { "tokens": ["Vegetation", "Plant", "Ancient Plant", "Carnivorous Plant", "Fairy"], "match": "trait" }
-                ]
+                "nameOrTrait": [{ "tokens": ["Vegetation", "Plant", "Fairy"], "match": "traitContains" }]
               },
               "count": "all"
             },
@@ -6960,9 +6958,7 @@
                 "controllerDefault": "mine",
                 "kind": ["Digimon"],
                 "suspended": true,
-                "nameOrTrait": [
-                  { "tokens": ["Vegetation", "Plant", "Ancient Plant", "Carnivorous Plant", "Fairy"], "match": "trait" }
-                ]
+                "nameOrTrait": [{ "tokens": ["Vegetation", "Plant", "Fairy"], "match": "traitContains" }]
               }
             }
           },
@@ -6976,9 +6972,7 @@
                 "controllerDefault": "mine",
                 "kind": ["Digimon"],
                 "suspended": true,
-                "nameOrTrait": [
-                  { "tokens": ["Vegetation", "Plant", "Ancient Plant", "Carnivorous Plant", "Fairy"], "match": "trait" }
-                ]
+                "nameOrTrait": [{ "tokens": ["Vegetation", "Plant", "Fairy"], "match": "traitContains" }]
               }
             },
             "ifTrue": [
