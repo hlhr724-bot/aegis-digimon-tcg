@@ -168,7 +168,7 @@ describe("manual room boundaries and replay", () => {
       expect(room.state.manual.signalCardId).toBe("");
       expect(room.state.manual.revealedJson).toBe("[]");
       expect(room.state.pendingDecision?.seat).toBe(1);
-      expect(countOpeningLevel3()).toEqual([2, 1]);
+      expect(countOpeningLevel3()).toEqual([2, 3]);
       send(1, { type: "mulligan", keep: true });
       await vi.waitFor(() => expect(room.state.pendingDecision?.seat).toBe(0));
       send(0, { type: "mulligan", keep: false });
@@ -200,7 +200,7 @@ describe("manual room boundaries and replay", () => {
       expect(room.state.gameOver).toBe(true);
       const record = extractReplay(lines, room.state.matchLogId);
       expect(record.rules.gameMode).toBe(GameMode.MANUAL.value);
-      expect(record.rules.smoothLevel3Opening).toBe(true);
+      expect(record.rules.smoothOpeningHands).toBe(true);
       expect(record.inputs.some((input) => input.kind === "intent" && input.intent.type === "manual")).toBe(true);
       const replay = await runReplay(record);
       expect(replay.divergences).toEqual([]);

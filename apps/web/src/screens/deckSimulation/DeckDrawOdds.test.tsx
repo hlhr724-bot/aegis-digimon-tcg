@@ -21,7 +21,7 @@ describe("DeckDrawOdds", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Add a key card" }), { target: { value: "BT1-090" } });
     const row = screen.getByRole("row", { name: /Gravity Crush ×2/ });
     expect(within(row).getAllByRole("cell")).toHaveLength(7);
-    expect(within(row).getAllByRole("cell")[0]!.textContent).toBe("35%");
+    expect(within(row).getAllByRole("cell")[0]!.textContent).toBe("24%");
     expect(screen.getByText(/Gravity Crush by T3: \d+% now, \d+% with one more copy/)).toBeTruthy();
   });
 

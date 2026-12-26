@@ -124,6 +124,7 @@ export async function runMatch(engine: GameEngine): Promise<void> {
     seed: engine.hooks.seed,
     randomKey: engine.hooks.randomKey,
     smoothLevel3Opening: engine.hooks.smoothLevel3Opening,
+    smoothOpeningHands: engine.hooks.smoothOpeningHands,
     onShuffled: (seat, deck) => engine.hooks.emit({ kind: "deckShuffled", seat, deck }),
   });
   engine.rngForSeat = setup.rngForSeat;
@@ -211,8 +212,11 @@ export async function runMulliganWindow(engine: GameEngine, firstSeat: Seat): Pr
     if (!keep && engine.rngForSeat !== undefined) {
       const player = engine.state.players[seat];
       if (player !== undefined) {
-        mulliganRedraw(player, engine.rngForSeat(seat), (deck) =>
-          engine.hooks.emit({ kind: "deckShuffled", seat, deck }),
+        mulliganRedraw(
+          player,
+          engine.rngForSeat(seat),
+          (deck) => engine.hooks.emit({ kind: "deckShuffled", seat, deck }),
+          engine.hooks.smoothOpeningHands,
         );
       }
     }

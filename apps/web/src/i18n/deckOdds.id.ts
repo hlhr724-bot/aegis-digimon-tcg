@@ -15,5 +15,5 @@ export const deckOddsId = {
   "deckOdds.rookies": "Digimon level 3 ×{count}",
   "deckOdds.withOneMore": "{card} sampai {turn}: {before} sekarang, {after} dengan satu salinan lagi",
   "deckOdds.note":
-    "Peluang pasti melihat setidaknya satu salinan di awal setiap giliran Anda. Kartu security tidak pernah terlihat. Mulligan menarik ulang satu kali tangan awal tanpa kartu di baris itu.",
+    "Peluang pasti melihat setidaknya satu salinan di awal setiap giliran Anda. Aegis menarik tiga tangan dan membagikan yang paling dekat dengan kurva level deck Anda, termasuk setelah mulligan. Kartu security tidak pernah terlihat. Mulligan menarik ulang satu kali tangan awal tanpa kartu di baris itu.",
 };

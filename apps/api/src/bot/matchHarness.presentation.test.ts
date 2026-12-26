@@ -7,7 +7,7 @@ it("closes immediate subtrigger presentation events in a real bot match", async 
   const left = metaDeckByVersion("bt1-red-omnimon@1")!;
   const right = metaDeckByVersion("bt5-shoutmon-dx@1")!;
   const result = await runBotMatch({
-    seed: 20_889_291,
+    seed: 20_889_296,
     seats: [
       { profile: "balanced", deck: { mainDeck: [...left.decklist.mainDeck], eggDeck: [...left.decklist.eggDeck] } },
       { profile: "balanced", deck: { mainDeck: [...right.decklist.mainDeck], eggDeck: [...right.decklist.eggDeck] } },

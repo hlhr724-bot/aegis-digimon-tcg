@@ -3,6 +3,7 @@ import type { StatefulRng } from "#api/engine/random/StatefulRng";
 import { createHash, createHmac } from "node:crypto";
 import { CardInstance, PlayerState, Zone, type GameState, type Seat } from "@aegis/shared";
 import { resolveCardArt } from "@aegis/shared";
+import { chooseCurveOpening } from "#api/engine/random/chooseCurveOpening";
 import { chooseLevel3Opening } from "#api/engine/random/chooseLevel3Opening";
 import { OPENING_HAND_SIZE } from "@aegis/shared/rules/OPENING_HAND_SIZE";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
@@ -170,10 +171,14 @@ export function shuffleDecks(player: PlayerState, rng: Rng, onShuffled?: (deck: 
   onShuffled?.("eggDeck");
 }
 
-type SmoothOpeningParams = { deck: PlayerState["deck"]; rng: Rng };
+type SmoothOpeningParams = {
+  deck: PlayerState["deck"];
+  rng: Rng;
+  chooseOpening: typeof chooseCurveOpening;
+};
 
-function smoothLevel3Opening({ deck, rng }: SmoothOpeningParams): void {
-  const opening = chooseLevel3Opening({
+function smoothOpening({ deck, rng, chooseOpening }: SmoothOpeningParams): void {
+  const opening = chooseOpening({
     deck,
     handSize: OPENING_HAND_SIZE,
     getCardId: (card) => card.cardId,
@@ -212,7 +217,12 @@ export function dealOpeningHand(player: PlayerState): void {
  * become security back in). Idempotent guard: marks `hasMulliganed`; calling twice is
  * a no-op after the first (each player may redraw only once).
  */
-export function mulliganRedraw(player: PlayerState, rng: Rng, onShuffled?: (deck: ShuffledDeck) => void): void {
+export function mulliganRedraw(
+  player: PlayerState,
+  rng: Rng,
+  onShuffled?: (deck: ShuffledDeck) => void,
+  smoothOpeningHands = false,
+): void {
   if (player.hasMulliganed) return;
   player.hasMulliganed = true;
 
@@ -249,6 +259,9 @@ export function mulliganRedraw(player: PlayerState, rng: Rng, onShuffled?: (deck
     insertCard(player, Zone.Deck, hidden);
   }
   shuffleDecks(player, rng, onShuffled);
+  if (smoothOpeningHands) {
+    smoothOpening({ deck: player.deck, rng, chooseOpening: chooseCurveOpening });
+  }
   dealOpeningHand(player);
 }
 
@@ -276,6 +289,7 @@ export function setSecurityStack(player: PlayerState, size = SECURITY_STACK_SIZE
 /** Inputs the full setup needs once both seats are seated. */
 export interface SetupInput {
   smoothLevel3Opening?: boolean;
+  smoothOpeningHands?: boolean;
   /** Per-seat session id, display name, and decklist (index === seat). */
   seats: readonly { sessionId: string; displayName: string; deck: Decklist }[];
   /** The first player (Comprehensive Rules §5-2-1-3; here chosen by the engine). */
@@ -319,8 +333,10 @@ export function runSetup(state: GameState, input: SetupInput): SetupResult {
     const rng = makeRng(seatSeed(input.seed, seat), input.randomKey);
     rngs[seat] = rng;
     shuffleDecks(player, rng, (deck) => input.onShuffled?.(seat, deck));
-    if (input.smoothLevel3Opening) {
-      smoothLevel3Opening({ deck: player.deck, rng });
+    if (input.smoothOpeningHands) {
+      smoothOpening({ deck: player.deck, rng, chooseOpening: chooseCurveOpening });
+    } else if (input.smoothLevel3Opening) {
+      smoothOpening({ deck: player.deck, rng, chooseOpening: chooseLevel3Opening });
     }
     dealOpeningHand(player);
   }
