@@ -79426,8 +79426,7 @@
                 "target": { "filter": { "useTriggerSource": true }, "count": 1 },
                 "targetIsPermanent": true,
                 "underFilter": { "isSelfRef": true },
-                "position": "bottom",
-                "optional": true
+                "position": "bottom"
               }
             ],
             "optional": true

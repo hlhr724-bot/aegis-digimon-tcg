@@ -249,7 +249,7 @@ describe("BT22-007 inherited leave-play replacement", () => {
 });
 
 describe("BT22-007 battle-area clauses", () => {
-  it("marks the leaving-Eater prompts as inherited when another Mother Eater is on top", async () => {
+  it("asks once, with the inherited clause, when another Mother Eater is on top", async () => {
     const s = setupEngine(
       {
         0: {
@@ -269,13 +269,12 @@ describe("BT22-007 battle-area clauses", () => {
     }
 
     const prompts = s.decisions.filter(({ req }) => req.kind === "optional");
-    expect(prompts.length).toBeGreaterThan(0);
-    for (const { req } of prompts) {
-      expect(req.options).toMatchObject({
-        isInherited: true,
-        effectText: expect.stringMatching(/When any of your \[Eater\]/),
-      });
-    }
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]!.req.options).toMatchObject({
+      isInherited: true,
+      effectText: expect.stringMatching(/When any of your \[Eater\]/),
+    });
+    expect(s.perm("breedingHost").stack.map((card) => card.cardId)).toEqual(["BT22-080", "BT22-007"]);
   });
 
   it("reveals an accepted Mother Eater as the new top card and leaves a declined card face down", async () => {
