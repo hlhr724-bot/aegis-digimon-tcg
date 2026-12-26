@@ -651,6 +651,7 @@ body:has(.decision-overlay--selection) .narration-slot {
     color: var(--ds-accent);
     border: 0;
     background: none;
+    box-shadow: none;
     clip-path: none;
     font-family: inherit;
     font-size: var(--ds-text-xs);
