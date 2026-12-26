@@ -15,5 +15,5 @@ export const deckOddsZhCN = {
   "deckOdds.rookies": "等级3数码宝贝 ×{count}",
   "deckOdds.withOneMore": "{turn}前的{card}：现在{before}，多放一张为{after}",
   "deckOdds.note":
-    "在你每个回合开始前至少见到一张的精确概率。安防区的卡不会被看到。更换手牌会将没有该行卡牌的起手重抽一次。",
+    "在你每个回合开始前至少见到一张的精确概率。Aegis会抽三组手牌，发给你最接近卡组等级曲线的一组，更换手牌后也一样。安防区的卡不会被看到。更换手牌会将没有该行卡牌的起手重抽一次。",
 };

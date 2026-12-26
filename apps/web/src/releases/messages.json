@@ -1,4 +1,22 @@
 {
+  "releases.1.105.0-beta.summary": {
+    "en": "Fewer unplayable opening hands in every match mode, also after a mulligan.",
+    "pt-BR": "Menos mãos iniciais injogáveis em todos os modos de partida, inclusive após o mulligan.",
+    "es": "Menos manos iniciales injugables en todos los modos de partida, también tras un mulligan.",
+    "it": "Meno mani iniziali ingiocabili in tutte le modalità di partita, anche dopo un mulligan."
+  },
+  "releases.1.105.0-beta.feature.openingHandCurve": {
+    "en": "For each player, Aegis now draws three opening hands and deals the one closest to the deck's level curve. You start without a Lv.3 Digimon or with too many high levels less often, but it can still happen. The rule covers the mulligan and every mode, including ranked matches and tournaments. Scripted hands are unchanged.",
+    "pt-BR": "Para cada jogador, o Aegis agora compra três mãos iniciais e entrega a mais próxima da curva de níveis do deck. Você começa com menos frequência sem um Digimon de Nv.3 ou com níveis altos demais, mas ainda pode acontecer. A regra vale para o mulligan e para todos os modos, inclusive ranqueadas e torneios. As mãos predefinidas continuam iguais.",
+    "es": "Para cada jugador, Aegis ahora roba tres manos iniciales y reparte la más cercana a la curva de niveles del mazo. Empiezas con menos frecuencia sin un Digimon de Nv.3 o con demasiados niveles altos, pero aún puede ocurrir. La regla se aplica al mulligan y a todos los modos, incluidas las clasificatorias y los torneos. Las manos predefinidas siguen igual.",
+    "it": "Per ogni giocatore, Aegis ora pesca tre mani iniziali e dà quella più vicina alla curva dei livelli del mazzo. Inizi meno spesso senza un Digimon di Lv.3 o con troppi livelli alti, ma può ancora succedere. La regola vale per il mulligan e per tutte le modalità, comprese le partite classificate e i tornei. Le mani predefinite restano invariate."
+  },
+  "releases.1.105.0-beta.feature.drawOddsCurve": {
+    "en": "Draw odds in the deck editor now follow this rule, so the numbers match the hands dealt in Aegis.",
+    "pt-BR": "A Chance de compra no editor de decks agora segue essa regra, então os números batem com as mãos entregues no Aegis.",
+    "es": "La Probabilidad de robo del editor de mazos ahora sigue esta regla, así que los números coinciden con las manos que reparte Aegis.",
+    "it": "La Probabilità di pesca nell'editor dei mazzi ora segue questa regola, quindi i numeri corrispondono alle mani date da Aegis."
+  },
   "releases.1.104.1-beta.summary": {
     "en": "This update fixes the effects of Sunflowmon, Awakening of the Sun, Mother Eater and other cards.",
     "pt-BR": "Esta atualização corrige os efeitos de Sunflowmon, Awakening of the Sun, Mother Eater e outras cartas.",

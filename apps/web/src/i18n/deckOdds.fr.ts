@@ -15,5 +15,5 @@ export const deckOddsFr = {
   "deckOdds.rookies": "Digimon de niveau 3 ×{count}",
   "deckOdds.withOneMore": "{card} au {turn} : {before} maintenant, {after} avec un exemplaire de plus",
   "deckOdds.note":
-    "Probabilités exactes de voir au moins un exemplaire au début de chacun de vos tours. Les cartes de sécurité ne sont jamais vues. Le mulligan repioche une fois une main de départ sans les cartes de la ligne.",
+    "Probabilités exactes de voir au moins un exemplaire au début de chacun de vos tours. Aegis pioche trois mains et vous donne la plus proche de la courbe de niveaux de votre deck, même après un mulligan. Les cartes de sécurité ne sont jamais vues. Le mulligan repioche une fois une main de départ sans les cartes de la ligne.",
 };

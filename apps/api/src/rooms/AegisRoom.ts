@@ -1318,7 +1318,7 @@ export class AegisRoom extends Room<{
         ? options.botHandicap
         : undefined;
     this.botHandicapped = botHandicap !== undefined;
-    const matchRules: Pick<ReplayRules, "keepTurnOpenWithoutActions" | "smoothLevel3Opening" | "securityStackSizes"> = {
+    const matchRules: Pick<ReplayRules, "keepTurnOpenWithoutActions" | "smoothOpeningHands" | "securityStackSizes"> = {
       keepTurnOpenWithoutActions: true,
       ...OPENING_HAND_RULES,
       ...(botHandicap

@@ -42,6 +42,7 @@ export interface ReplayRules {
   devScenario?: string;
   keepTurnOpenWithoutActions?: true;
   smoothLevel3Opening?: true;
+  smoothOpeningHands?: true;
   securityStackSizes?: [number, number];
 }
 
