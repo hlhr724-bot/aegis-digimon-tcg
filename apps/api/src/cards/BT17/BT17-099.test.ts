@@ -4,6 +4,7 @@ import { compiled } from "./BT17-099.js";
 import "../BT10/BT10-069.js";
 import "../BT13/BT13-031.js";
 import "../BT15/BT15-097.js";
+import "../EX4/EX4-015.js";
 import "./index.js";
 
 describe("BT17-099 Awakening of the Sun", () => {
@@ -38,7 +39,7 @@ describe("BT17-099 Awakening of the Sun", () => {
         expect.objectContaining({
           kind: "SubTrigger",
           event: "whenEffectAddsToHand",
-          sourceFilter: { controller: "mine", kind: ["Tamer"] },
+          sourceFilter: { controller: "mine", kind: ["Tamer"], zone: "battleArea" },
         }),
       ]),
     );
@@ -189,6 +190,40 @@ describe("BT17-099 Awakening of the Sun", () => {
     expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(true);
     expect(s.state.players[0]!.battleArea.some((permanent) => permanent.permanentId === optionPermanentId)).toBe(false);
     expect(s.state.players[0]!.trash.some((card) => card.cardId === "BT17-099")).toBe(true);
+  });
+
+  it("stays closed when an effect draws a Tamer card from the deck", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "BT17-099", as: "option" },
+            { card: "BT17-037", as: "rize" },
+          ],
+          hand: [{ card: "BT17-039", as: "shine" }],
+          deck: [{ card: "BT17-087", as: "marcus" }, "BT1-001"],
+        },
+        1: { hand: [{ card: "EX4-015", as: "gaomon" }], deck: ["BT1-002", "BT1-003"] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    s.perm("option").placedByEffect = true;
+    await s.ready();
+    s.state.turnCount += 1;
+    s.state.turnSeat = 1;
+    s.state.memory = 10;
+
+    expect(s.engine.applyIntent(1, { type: "playCard", instanceId: s.inst("gaomon").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("marcus").instanceId));
+    await drainMicrotasks();
+
+    expect(s.decisions).toHaveLength(0);
+    expect(s.state.players[0]!.battleArea.map((permanent) => permanent.topCard?.cardId)).toEqual([
+      "BT17-099",
+      "BT17-037",
+    ]);
   });
 
   it("naturally plays Marcus Damon from Security, then places itself in the battle area", async () => {

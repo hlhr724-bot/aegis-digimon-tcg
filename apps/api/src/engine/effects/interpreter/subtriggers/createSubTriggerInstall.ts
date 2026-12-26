@@ -560,7 +560,11 @@ export function createSubTriggerInstall({
           if (sourceFilter === undefined) {
             return true;
           }
-          const ids = subCtx.trigger?.addedToHand?.instanceIds ?? [];
+          const addedToHand = subCtx.trigger?.addedToHand;
+          const ids =
+            (sourceFilter.zone === "battleArea"
+              ? addedToHand?.returnedFromFieldInstanceIds
+              : addedToHand?.instanceIds) ?? [];
           return ids.some((instanceId) => {
             const card = findLooseCandidateByInstance(subCtx, instanceId);
             if (card === undefined) {
