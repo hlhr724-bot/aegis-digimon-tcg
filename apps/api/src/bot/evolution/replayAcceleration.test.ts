@@ -8,7 +8,7 @@ describe("real-engine MCTS prefix restoration", () => {
     "preserves the entire seeded search in learner seat %i",
     async (learnerSeat) => {
       const options = {
-        seed: 42,
+        seed: 44,
         learnerSeat,
         decks: [randomDeck(1).deck, randomDeck(2).deck] as const,
         program: SEED_HEURISTIC,

@@ -1,5 +1,5 @@
 import { catalogStoryBattles } from "@aegis/shared/story/catalogStoryBattles";
-import { chooseLevel3Opening } from "#api/engine/random/chooseLevel3Opening";
+import { chooseCurveOpening } from "#api/engine/random/chooseCurveOpening";
 import type { ScenarioFixture } from "#api/engine/scenario/types";
 import { makeRng, seatSeed, shuffleInPlace } from "#api/engine/setup";
 
@@ -23,7 +23,7 @@ export function shuffleStoryDecks({ fixture, seed, randomKey }: Params): void {
       shuffleInPlace(board.eggDeck, rng);
     }
     if (drawOpening && deck) {
-      const opening = chooseLevel3Opening({
+      const opening = chooseCurveOpening({
         deck,
         handSize: hand.length,
         getCardId: (card) => (typeof card === "string" ? card : card.card),

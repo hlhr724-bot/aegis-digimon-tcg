@@ -13,6 +13,11 @@ vi.mock("#api/bot/evolution/mcts", async (importOriginal) => ({
   searchMcts: search,
 }));
 
+vi.mock("#api/engine/random/OPENING_HAND_RULES", () => {
+  const rulesOfRecordedMatch = { smoothLevel3Opening: true };
+  return { OPENING_HAND_RULES: rulesOfRecordedMatch };
+});
+
 interface RecordedRoot {
   information: string;
   actionCount: number;

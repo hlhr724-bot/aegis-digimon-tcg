@@ -28,6 +28,7 @@ export async function restartManualMatch({ engine, firstSeat }: Params): Promise
     firstSeat,
     seed: engine.hooks.seed ^ state.manual.restartCount,
     smoothLevel3Opening: engine.hooks.smoothLevel3Opening,
+    smoothOpeningHands: engine.hooks.smoothOpeningHands,
     randomKey: `${engine.hooks.randomKey ?? "manual"}:restart:${state.manual.restartCount}`,
     onShuffled: (seat, deck) => engine.hooks.emit({ kind: "deckShuffled", seat, deck }),
   });
