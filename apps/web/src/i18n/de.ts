@@ -747,6 +747,7 @@ const interfaceMessages = {
   "game.handSort.choose": "Sortierung wählen",
   "game.handSize.enlarge": "Hand vergrößern",
   "game.handSize.shrink": "Hand verkleinern",
+  "game.handSize.hint": "Zum Vergrößern tippen",
   "game.handSort.ascending": "Aufsteigend",
   "game.handSort.descending": "Absteigend",
   "game.handSort.orderGroup": "Sortieren nach",

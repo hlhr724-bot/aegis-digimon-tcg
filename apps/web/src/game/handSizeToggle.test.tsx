@@ -10,6 +10,7 @@ import { GameScreen } from "./GameScreen";
 vi.mock("@/game/screen/hooks/useNothingToDoPrompts", () => ({ useNothingToDoPrompts: () => undefined }));
 
 beforeEach(() => {
+  localStorage.clear();
   localStorage.setItem("aegis.locale", "en");
   vi.stubGlobal("matchMedia", (query: string) => ({
     media: query,
@@ -142,4 +143,17 @@ it("steps the hand aside while its card needs a base and brings it back on a tap
   expect(screen.getByRole("button", { name: "Enlarge hand" })).toBeTruthy();
   tap();
   expect(screen.getByRole("button", { name: "Shrink hand" })).toBeTruthy();
+});
+
+it("teaches the tap until the player enlarges the hand once", () => {
+  const hint = () => screen.queryByRole("button", { name: "Tap to enlarge" });
+  mountHand();
+  expect(hint()).toBeTruthy();
+  tap();
+  expect(hint()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Shrink hand" }));
+  expect(hint()).toBeNull();
+  cleanup();
+  mountHand();
+  expect(hint()).toBeNull();
 });

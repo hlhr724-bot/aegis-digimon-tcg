@@ -725,6 +725,7 @@ const interfaceMessages = {
   "game.handSort.choose": "정렬 순서 선택",
   "game.handSize.enlarge": "패 확대",
   "game.handSize.shrink": "패 축소",
+  "game.handSize.hint": "탭해서 확대",
   "game.handSort.ascending": "오름차순",
   "game.handSort.descending": "내림차순",
   "game.handSort.orderGroup": "정렬 기준",

@@ -696,6 +696,7 @@ const interfaceMessages = {
   "game.handSort.choose": "选择排序方式",
   "game.handSize.enlarge": "放大手牌",
   "game.handSize.shrink": "缩小手牌",
+  "game.handSize.hint": "点击放大",
   "game.handSort.ascending": "从低到高",
   "game.handSort.descending": "从高到低",
   "game.handSort.orderGroup": "排序依据",

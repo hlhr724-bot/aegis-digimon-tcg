@@ -728,6 +728,7 @@ const interfaceMessages = {
   "game.handSort.choose": "Pilih urutan pengurutan",
   "game.handSize.enlarge": "Perbesar kartu di tangan",
   "game.handSize.shrink": "Perkecil kartu di tangan",
+  "game.handSize.hint": "Ketuk untuk memperbesar",
   "game.handSort.ascending": "Rendah ke tinggi",
   "game.handSort.descending": "Tinggi ke rendah",
   "game.handSort.orderGroup": "Urutkan berdasarkan",

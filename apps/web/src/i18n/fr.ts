@@ -746,6 +746,7 @@ const interfaceMessages = {
   "game.handSort.choose": "Choisissez l'ordre de tri",
   "game.handSize.enlarge": "Agrandir la main",
   "game.handSize.shrink": "Réduire la main",
+  "game.handSize.hint": "Touchez pour agrandir",
   "game.handSort.ascending": "Croissant",
   "game.handSort.descending": "Décroissant",
   "game.handSort.orderGroup": "Trier par",

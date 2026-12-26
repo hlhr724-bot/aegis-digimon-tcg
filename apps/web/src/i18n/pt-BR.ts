@@ -444,6 +444,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.handSort.choose": "Escolher ordenação",
   "game.handSize.enlarge": "Ampliar mão",
   "game.handSize.shrink": "Reduzir mão",
+  "game.handSize.hint": "Toque para ampliar",
   "game.handSort.ascending": "Menor para maior",
   "game.handSort.descending": "Maior para menor",
   "game.handSort.orderGroup": "Ordenar por",

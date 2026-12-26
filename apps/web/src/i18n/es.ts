@@ -442,6 +442,7 @@ export const es: Record<keyof typeof en, string> = {
   "game.handSort.choose": "Elegir orden",
   "game.handSize.enlarge": "Ampliar mano",
   "game.handSize.shrink": "Reducir mano",
+  "game.handSize.hint": "Toca para ampliar",
   "game.handSort.ascending": "De menor a mayor",
   "game.handSort.descending": "De mayor a menor",
   "game.handSort.orderGroup": "Ordenar por",

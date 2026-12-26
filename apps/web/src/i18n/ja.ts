@@ -732,6 +732,7 @@ const interfaceMessages = {
   "game.handSort.choose": "並び順を選択",
   "game.handSize.enlarge": "手札を拡大",
   "game.handSize.shrink": "手札を縮小",
+  "game.handSize.hint": "タップで拡大",
   "game.handSort.ascending": "昇順",
   "game.handSort.descending": "降順",
   "game.handSort.orderGroup": "並べ替え基準",

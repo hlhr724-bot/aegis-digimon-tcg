@@ -204,7 +204,7 @@ export function PlayerDock({
               onSort={onSortHand}
             />
           ) : null}
-          {handSize ? <HandSizeToggle {...handSize} dockRef={handDockRef} /> : null}
+          {handSize ? <HandSizeToggle {...handSize} dockRef={handDockRef} hasCards={cards.length > 0} /> : null}
         </div>
       </div>
       {pileDock ? (

@@ -440,6 +440,7 @@ export const en = {
   "game.handSort.choose": "Choose sort order",
   "game.handSize.enlarge": "Enlarge hand",
   "game.handSize.shrink": "Shrink hand",
+  "game.handSize.hint": "Tap to enlarge",
   "game.handSort.ascending": "Low to high",
   "game.handSort.descending": "High to low",
   "game.handSort.orderGroup": "Sort by",
