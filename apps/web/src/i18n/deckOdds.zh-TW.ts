@@ -15,5 +15,5 @@ export const deckOddsZhTW = {
   "deckOdds.rookies": "等級3數碼寶貝 ×{count}",
   "deckOdds.withOneMore": "{turn}前的{card}：現在{before}，多放一張為{after}",
   "deckOdds.note":
-    "在你每個回合開始前至少見到一張的精確機率。安防區的卡不會被看到。重抽會將沒有該列卡片的起手重抽一次。",
+    "在你每個回合開始前至少見到一張的精確機率。Aegis會抽三組手牌，發給你最接近卡組等級曲線的一組，重抽後也一樣。安防區的卡不會被看到。重抽會將沒有該列卡片的起手重抽一次。",
 };

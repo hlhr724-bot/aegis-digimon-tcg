@@ -1,4 +1,6 @@
 import { getCardDefinition } from "@aegis/shared/cards/registry";
+import { goldfishHitProbability } from "@aegis/shared/decks/goldfish/goldfishHitProbability";
+import { countCurveLevels } from "@aegis/shared/decks/openingHand/countCurveLevels";
 import { OPENING_HAND_SIZE } from "@aegis/shared/rules/OPENING_HAND_SIZE";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { GameState } from "@aegis/shared/schema/GameState";
@@ -75,6 +77,20 @@ describe("curve opening hands", () => {
     const curve = sampleOpenings({ deck: typicalDeck, choose: chooseCurveOpening });
     expect(curve.filter(missesLevel3).length).toBeLessThan(level3.filter(missesLevel3).length / 2);
     expect(curve.filter(isTopHeavy).length).toBeLessThan(level3.filter(isTopHeavy).length / 2);
+  });
+
+  it("matches the odds the deck editor shows", () => {
+    const curve = sampleOpenings({ deck: typicalDeck, choose: chooseCurveOpening });
+    for (const { cardId } of CURVE) {
+      const exact = goldfishHitProbability({
+        deckLevels: countCurveLevels(typicalDeck),
+        groups: [countCurveLevels(typicalDeck.filter((id) => id === cardId))],
+        draws: 0,
+        mulligan: false,
+      });
+      const sampled = curve.filter((hand) => hand.includes(cardId)).length / HANDS;
+      expect(Math.abs(sampled - exact)).toBeLessThan(0.03);
+    }
   });
 
   it("can still deal an opening without a level 3", () => {
