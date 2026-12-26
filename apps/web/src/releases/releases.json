@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.105.0-beta",
+    "releasedAt": "2026-12-26",
+    "summaryKey": "releases.1.105.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.105.0-beta.feature.openingHandCurve"
+      },
+      {
+        "textKey": "releases.1.105.0-beta.feature.drawOddsCurve"
+      }
+    ],
+    "fixes": []
+  },
+  {
     "version": "1.104.1-beta",
     "releasedAt": "2026-12-26",
     "summaryKey": "releases.1.104.1-beta.summary",
