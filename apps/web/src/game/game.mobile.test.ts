@@ -143,7 +143,7 @@ describe("mobile portrait match layout", () => {
   });
 
   it("keeps a sheet action's icon at full width beside a wrapping label", () => {
-    // The labels may give up width to wrap; the leading ⚡ or icon may not.
+    // The labels may give up width to wrap; the leading icon may not.
     expect(portraitRules).toMatch(
       /\.card-action-sheet__actions > button > :is\(svg, \[aria-hidden="true"\]\) \{[^}]*flex-shrink:\s*0/,
     );

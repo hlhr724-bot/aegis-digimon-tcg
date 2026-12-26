@@ -142,10 +142,10 @@ export function CardActionSheetPanel({
                   size="md"
                   full
                   variant="secondary"
+                  icon={Icons.Sparkles}
                   onClick={effect.onActivate}
                   aria-label={`${t("game.activateEffect")}: ${translateCardText({ text: effect.label, cardId: effect.sourceCardId ?? cardId })}`}
                 >
-                  <span aria-hidden="true">⚡</span>
                   <CardActionEffectLabel
                     effect={effect}
                     cardId={cardId}
