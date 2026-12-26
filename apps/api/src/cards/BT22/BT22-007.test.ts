@@ -249,6 +249,35 @@ describe("BT22-007 inherited leave-play replacement", () => {
 });
 
 describe("BT22-007 battle-area clauses", () => {
+  it("marks the leaving-Eater prompts as inherited when another Mother Eater is on top", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          breeding: { card: "BT22-007", under: ["BT22-007"], as: "breedingHost" },
+          battleArea: [{ card: "BT22-080", as: "leavingEater" }],
+        },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    await s.ready();
+
+    advance(s.engine).verb.enterEffectResolution(1 as Seat, ["Digimon"]);
+    try {
+      await advance(s.engine).verb.deletePermanent([s.perm("leavingEater").permanentId], "byEffect");
+    } finally {
+      advance(s.engine).verb.leaveEffectResolution();
+    }
+
+    const prompts = s.decisions.filter(({ req }) => req.kind === "optional");
+    expect(prompts.length).toBeGreaterThan(0);
+    for (const { req } of prompts) {
+      expect(req.options).toMatchObject({
+        isInherited: true,
+        effectText: expect.stringMatching(/When any of your \[Eater\]/),
+      });
+    }
+  });
+
   it("reveals an accepted Mother Eater as the new top card and leaves a declined card face down", async () => {
     const accepted = setupEngine(
       {
