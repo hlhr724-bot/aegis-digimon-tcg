@@ -351,6 +351,7 @@ export async function consultLeavePrevention(
         continue;
       }
       if (repl.yieldsToEarlierPrevention === true && prevented.has(leavingId)) continue;
+      if (prevented.has(leavingId) && ctx.presetOptionalAnswer === true) ctx.presetOptionalAnswer = undefined;
       if (repl.affectsAll && firedAll.has(repl.id)) {
         if (protectsLeaving) prevented.add(leavingId);
         continue;

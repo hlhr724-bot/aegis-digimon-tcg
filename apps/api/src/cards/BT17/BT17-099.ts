@@ -81,7 +81,7 @@ export const compiled: CompiledCard = {
         {
           kind: "SubTrigger",
           event: "whenEffectAddsToHand",
-          sourceFilter: { controller: "mine", kind: ["Tamer"] },
+          sourceFilter: { controller: "mine", kind: ["Tamer"], zone: "battleArea" },
           actions: [
             {
               kind: "GainKeyword",

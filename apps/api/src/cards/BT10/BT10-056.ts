@@ -49,8 +49,8 @@ export const compiled: CompiledCard = {
               excludeSelf: true,
               nameOrTrait: [
                 {
-                  tokens: ["Vegetation", "Plant", "Ancient Plant", "Carnivorous Plant", "Fairy"],
-                  match: "trait",
+                  tokens: ["Vegetation", "Plant", "Fairy"],
+                  match: "traitContains",
                 },
               ],
             },

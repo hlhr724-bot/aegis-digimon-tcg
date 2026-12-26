@@ -5,7 +5,7 @@ const bloom: Filter = {
   controllerDefault: "mine",
   kind: ["Digimon"],
   suspended: true,
-  nameOrTrait: [{ tokens: ["Vegetation", "Plant", "Ancient Plant", "Carnivorous Plant", "Fairy"], match: "trait" }],
+  nameOrTrait: [{ tokens: ["Vegetation", "Plant", "Fairy"], match: "traitContains" }],
 };
 const suspendedDigimon: Filter = { controllerDefault: "mine", kind: ["Digimon"], suspended: true };
 const self = { filter: { isSelfRef: true }, count: 1, isSelf: true };

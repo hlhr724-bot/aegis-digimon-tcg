@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.104.1-beta",
+    "releasedAt": "2026-12-26",
+    "summaryKey": "releases.1.104.1-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.104.1-beta.fix.partialPlantTraits"
+      },
+      {
+        "textKey": "releases.1.104.1-beta.fix.awakeningOfTheSunDraw"
+      },
+      {
+        "textKey": "releases.1.104.1-beta.fix.secondPrevention"
+      },
+      {
+        "textKey": "releases.1.104.1-beta.fix.motherEaterPrompt"
+      }
+    ]
+  },
+  {
     "version": "1.104.0-beta",
     "releasedAt": "2026-12-25",
     "summaryKey": "releases.1.104.0-beta.summary",

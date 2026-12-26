@@ -1,4 +1,34 @@
 {
+  "releases.1.104.1-beta.summary": {
+    "en": "This update fixes the effects of Sunflowmon, Awakening of the Sun, Mother Eater and other cards.",
+    "pt-BR": "Esta atualização corrige os efeitos de Sunflowmon, Awakening of the Sun, Mother Eater e outras cartas.",
+    "es": "Esta actualización corrige los efectos de Sunflowmon, Awakening of the Sun, Mother Eater y otras cartas.",
+    "it": "Questo aggiornamento corregge gli effetti di Sunflowmon, Awakening of the Sun, Mother Eater e altre carte."
+  },
+  "releases.1.104.1-beta.fix.partialPlantTraits": {
+    "en": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) and Bloomlordmon (BT10-057) now accept traits that contain [Vegetation], [Plant] or [Fairy]. For example, Sunflowmon can play Ukkomon, which has the [Ancient Fairy] trait.",
+    "pt-BR": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) e Bloomlordmon (BT10-057) agora aceitam traits que contêm [Vegetation], [Plant] ou [Fairy]. Por exemplo, Sunflowmon pode jogar Ukkomon, que tem o trait [Ancient Fairy].",
+    "es": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) y Bloomlordmon (BT10-057) ahora aceptan rasgos que contienen [Vegetation], [Plant] o [Fairy]. Por ejemplo, Sunflowmon puede jugar a Ukkomon, que tiene el rasgo [Ancient Fairy].",
+    "it": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) e Bloomlordmon (BT10-057) ora accettano i tratti che contengono [Vegetation], [Plant] o [Fairy]. Per esempio, Sunflowmon può giocare Ukkomon, che ha il tratto [Ancient Fairy]."
+  },
+  "releases.1.104.1-beta.fix.awakeningOfTheSunDraw": {
+    "en": "Awakening of the Sun (BT17-099) no longer opens ＜Delay＞ when an effect makes you draw a Tamer card.",
+    "pt-BR": "Awakening of the Sun (BT17-099) não abre mais o ＜Delay＞ quando um efeito faz você comprar uma carta de Tamer.",
+    "es": "Awakening of the Sun (BT17-099) ya no abre ＜Delay＞ cuando un efecto te hace robar una carta de Tamer.",
+    "it": "Awakening of the Sun (BT17-099) non apre più ＜Delay＞ quando un effetto ti fa pescare una carta Tamer."
+  },
+  "releases.1.104.1-beta.fix.secondPrevention": {
+    "en": "If you answer Yes in advance to two effects that stop a Digimon from leaving, the game asks again before it uses the second one. You no longer pay for it when the first one already saved the Digimon.",
+    "pt-BR": "Se você responder Sim antecipadamente a dois efeitos que impedem um Digimon de sair, o jogo pergunta de novo antes de usar o segundo. Você não paga mais por ele quando o primeiro já salvou o Digimon.",
+    "es": "Si respondes Sí por adelantado a dos efectos que impiden que un Digimon salga, el juego vuelve a preguntar antes de usar el segundo. Ya no pagas por él cuando el primero ya salvó al Digimon.",
+    "it": "Se rispondi Sì in anticipo a due effetti che impediscono a un Digimon di uscire, il gioco chiede di nuovo prima di usare il secondo. Non lo paghi più quando il primo ha già salvato il Digimon."
+  },
+  "releases.1.104.1-beta.fix.motherEaterPrompt": {
+    "en": "When one of your [Eater] Digimon would leave the battle area, Mother Eater (BT22-007) now asks once and shows the correct effect text.",
+    "pt-BR": "Quando um dos seus Digimon [Eater] sairia da área de batalha, Mother Eater (BT22-007) agora pergunta uma vez e mostra o texto correto do efeito.",
+    "es": "Cuando uno de tus Digimon [Eater] fuera a salir del área de batalla, Mother Eater (BT22-007) ahora pregunta una sola vez y muestra el texto correcto del efecto.",
+    "it": "Quando uno dei tuoi Digimon [Eater] lascerebbe l'area di battaglia, Mother Eater (BT22-007) ora chiede una sola volta e mostra il testo corretto dell'effetto."
+  },
   "releases.1.104.0-beta.summary": {
     "en": "This update adds four [Greed] cards from EX14 and an Ogudomon alternate art.",
     "pt-BR": "Esta atualização adiciona quatro cartas [Greed] do EX14 e uma arte alternativa do Ogudomon.",
