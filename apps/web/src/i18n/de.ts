@@ -759,6 +759,8 @@ const interfaceMessages = {
   "settings.autoHatchDesc": "Brütet in der Aufzuchtphase ein Digi-Ei aus, wenn der Bereich leer ist.",
   "settings.skipNothingToDo": "Effekte ohne mögliche Wirkung überspringen",
   "settings.skipNothingToDoDesc": "Lehnt optionale Effekte ohne gültiges Ziel oder Ergebnis ab.",
+  "settings.compactHand": "Kompakte Hand auf dem Handy",
+  "settings.compactHandDesc": "Karten zum Vergrößern antippen.",
   "settings.handAutoSort": "Hand sortiert halten",
   "settings.handAutoSortDesc": "Sortiert die Hand bei jeder Änderung in der gewählten Reihenfolge.",
   "settings.customMusic": "Lokale Musikdatei",

@@ -740,6 +740,8 @@ const interfaceMessages = {
   "settings.autoHatchDesc": "Tetaskan Digi-Egg saat fase breeding jika areanya kosong.",
   "settings.skipNothingToDo": "Lewati efek yang tidak bisa melakukan apa pun",
   "settings.skipNothingToDoDesc": "Tolak efek opsional tanpa target atau hasil yang valid.",
+  "settings.compactHand": "Tangan ringkas di ponsel",
+  "settings.compactHandDesc": "Ketuk kartu untuk memperbesar.",
   "settings.handAutoSort": "Jaga tangan tetap terurut",
   "settings.handAutoSortDesc": "Terapkan urutan yang dipilih saat kartu masuk atau keluar dari tangan.",
   "settings.customMusic": "File musik lokal",

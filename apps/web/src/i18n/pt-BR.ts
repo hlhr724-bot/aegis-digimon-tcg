@@ -456,6 +456,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.autoHatchDesc": "Choca um Digi-Ovo se a área de criação estiver vazia na fase de criação.",
   "settings.skipNothingToDo": "Pular efeitos sem ação possível",
   "settings.skipNothingToDoDesc": "Recusa automaticamente efeitos opcionais sem alvo ou resultado válido.",
+  "settings.compactHand": "Mão compacta no celular",
+  "settings.compactHandDesc": "Toque nas cartas para ampliar.",
   "settings.handAutoSort": "Manter mão ordenada",
   "settings.handAutoSortDesc": "Aplica a ordem escolhida quando uma carta entra ou sai da mão.",
   "settings.customMusic": "Arquivo de música local",

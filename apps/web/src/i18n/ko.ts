@@ -736,6 +736,8 @@ const interfaceMessages = {
   "settings.autoHatchDesc": "육성 페이즈에 육성 에어리어가 비어 있으면 디지타마를 부화합니다.",
   "settings.skipNothingToDo": "아무것도 할 수 없는 효과 건너뛰기",
   "settings.skipNothingToDoDesc": "유효한 대상이나 결과가 없는 선택 효과를 거절합니다.",
+  "settings.compactHand": "휴대폰에서 패 작게 보기",
+  "settings.compactHandDesc": "카드를 탭하면 커집니다.",
   "settings.handAutoSort": "패 자동 정렬",
   "settings.handAutoSortDesc": "패에 카드가 추가되거나 빠지면 선택한 순서로 정렬합니다.",
   "settings.customMusic": "로컬 음악 파일",

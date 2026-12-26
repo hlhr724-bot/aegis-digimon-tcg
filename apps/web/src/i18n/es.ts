@@ -454,6 +454,8 @@ export const es: Record<keyof typeof en, string> = {
   "settings.autoHatchDesc": "Eclosiona un Digi-Huevo si el área de crianza está vacía en tu fase de crianza.",
   "settings.skipNothingToDo": "Omitir efectos que no pueden hacer nada",
   "settings.skipNothingToDoDesc": "Rechaza efectos opcionales sin objetivo ni resultado válido.",
+  "settings.compactHand": "Mano compacta en el móvil",
+  "settings.compactHandDesc": "Toca las cartas para ampliarlas.",
   "settings.handAutoSort": "Mantener la mano ordenada",
   "settings.handAutoSortDesc": "Aplica el orden elegido al entrar o salir cartas de tu mano.",
   "settings.customMusic": "Archivo de música local",

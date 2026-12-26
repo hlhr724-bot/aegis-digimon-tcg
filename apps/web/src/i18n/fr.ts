@@ -758,6 +758,8 @@ const interfaceMessages = {
   "settings.autoHatchDesc": "Fait éclore un Digi-Œuf pendant la phase d’élevage si la zone est vide.",
   "settings.skipNothingToDo": "Ignorer les effets sans action possible",
   "settings.skipNothingToDoDesc": "Refuse les effets facultatifs sans cible ni résultat valide.",
+  "settings.compactHand": "Main compacte sur mobile",
+  "settings.compactHandDesc": "Touchez les cartes pour les agrandir.",
   "settings.handAutoSort": "Garder la main triée",
   "settings.handAutoSortDesc": "Rétablit l’ordre choisi dès qu’une carte rejoint ou quitte votre main.",
   "settings.customMusic": "Fichier de musique local",

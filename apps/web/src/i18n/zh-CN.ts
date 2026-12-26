@@ -707,6 +707,8 @@ const interfaceMessages = {
   "settings.autoHatchDesc": "育成阶段育成区为空时孵化数码蛋。",
   "settings.skipNothingToDo": "跳过无法生效的效果",
   "settings.skipNothingToDoDesc": "自动拒绝没有合法目标或结果的可选效果。",
+  "settings.compactHand": "在手机上使用紧凑手牌",
+  "settings.compactHandDesc": "点按卡牌即可放大。",
   "settings.handAutoSort": "保持手牌有序",
   "settings.handAutoSortDesc": "手牌增减时按所选顺序重新排列。",
   "settings.customMusic": "本地音乐文件",

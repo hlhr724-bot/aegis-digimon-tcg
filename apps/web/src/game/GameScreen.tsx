@@ -32,6 +32,7 @@ import { useBoardMeasurements } from "./screen/hooks/useBoardMeasurements";
 import { resolveFieldDepartureFace, type FieldShatterFace } from "./fieldShatter";
 import { useAttackPreviewArrow } from "./screen/hooks/useAttackPreviewArrow";
 import { handSizeOf } from "./screen/model/handSizeOf";
+import { useCompactHand } from "@/game/compactHand/useCompactHand";
 import { getAttackPreviewTarget } from "./screen/model/getAttackPreviewTarget";
 import { useBoardSelection } from "./screen/hooks/useBoardSelection";
 import { useOverlayState } from "./screen/hooks/useOverlayState";
@@ -605,6 +606,7 @@ function GameScreenSession({
   }>();
   const blockConfirmationSubmittedRef = useRef(false);
 
+  const compactHand = useCompactHand();
   const [enlargedHandCount, setEnlargedHandCount] = useState<number | null>(null);
   const {
     drag,
@@ -1659,7 +1661,8 @@ function GameScreenSession({
   const handSize = handSizeOf({
     layout: arenaLayout,
     picking: (handSelection?.selectableInstanceIds.length ?? 0) > 0,
-    available: !spectating || ((replayMode || state.spectatorsSeeHands) && shownHandEntries.length > 0),
+    available:
+      compactHand && (!spectating || ((replayMode || state.spectatorsSeeHands) && shownHandEntries.length > 0)),
     enlarged: enlargedHandCount !== null && !aimingHandCard && !linkSel,
   });
   const sourceHostChoice = sourceHostChoiceFor({

@@ -744,6 +744,8 @@ const interfaceMessages = {
   "settings.autoHatchDesc": "育成フェイズに育成エリアが空ならデジタマを孵化します。",
   "settings.skipNothingToDo": "何もできない効果をスキップ",
   "settings.skipNothingToDoDesc": "有効な対象や結果がない任意効果を自動で断ります。",
+  "settings.compactHand": "スマホで手札を小さく表示",
+  "settings.compactHandDesc": "カードをタップすると拡大します。",
   "settings.handAutoSort": "手札を自動で並べ替え",
   "settings.handAutoSortDesc": "手札が増減すると選んだ順に並べ直します。",
   "settings.customMusic": "ローカル音楽ファイル",

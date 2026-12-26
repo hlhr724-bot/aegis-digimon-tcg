@@ -8,6 +8,7 @@ import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppeara
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { useBattleLanePreference } from "@/design/battleLanes";
 import { FieldLayout, useFieldLayout } from "@/design/fieldLayout";
+import { useCompactHand } from "@/game/compactHand/useCompactHand";
 import { useArenaViewport } from "@/game/screen/hooks/useArenaViewport";
 import "@/design/arenaAppearance/arenaAppearance.css";
 import type { HandSizeControl } from "@/game/screen/layout/HandSizeToggle";
@@ -327,6 +328,7 @@ export function BoardStage({
       : undefined;
   const arenaInputEnabled = useArenaInputEnabled();
   const battleLanes = useBattleLanePreference();
+  const compactHand = useCompactHand();
   const arena3d = boardStyle === BoardStyle.ARENA_3D.value;
   const organizedField = useFieldLayout() === FieldLayout.Organized && !arena3d;
   const dockViewerPiles = layout.dockViewerPiles && !arena3d;
@@ -686,6 +688,7 @@ export function BoardStage({
           data-breeding-mode={guards.breedingActionsOpen || undefined}
           data-source-pick={chrome.pickingSource || undefined}
           data-battle-lanes={battleLanes}
+          data-compact-hand={compactHand || undefined}
           data-hand-enlarged={handSize.enlarged || undefined}
           data-aiming={drag.aiming || undefined}
           data-timer-decision={viewerDecisionTimed(state, viewerSeat) || undefined}
@@ -959,7 +962,7 @@ export function BoardStage({
             handDockRef={anchors.viewerHandDock}
             cardWidth={handSize.cardWidth}
             minExposure={handSize.minExposure}
-            cardGap={layout.portraitArena ? PORTRAIT_HAND_GAP : undefined}
+            cardGap={compactHand && layout.portraitArena ? PORTRAIT_HAND_GAP : undefined}
             edgeRoom={handSize.enlarged ? OPEN_HAND_EDGE_ROOM : undefined}
             handSize={handSize.control}
             cards={seats.shownHandEntries}

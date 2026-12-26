@@ -22,7 +22,9 @@
   }
 
   .aegis-arena
-    .game-board:has(> .game-player-dock > :is(.game-arena-counters[data-side="you"], .game-player-line[data-timed])) {
+    .game-board:where([data-compact-hand]):has(
+      > .game-player-dock > :is(.game-arena-counters[data-side="you"], .game-player-line[data-timed])
+    ) {
     --arena-hand-reserved: 32px;
   }
 
@@ -131,7 +133,7 @@
     box-shadow: none !important;
   }
 
-  .aegis-arena .game-board footer.game-player-dock > .game-player-line[data-side] {
+  .aegis-arena .game-board:where([data-compact-hand]) footer.game-player-dock > .game-player-line[data-side] {
     position: absolute;
     z-index: 4;
     top: calc(var(--arena-hand-reserved) + var(--arena-hand-lift));
@@ -163,14 +165,18 @@
     box-shadow: 0 0 0 1.5px var(--strip-tint);
   }
 
-  .aegis-arena .game-board .game-player-dock > .game-player-line[data-side] > .game-player-line__avatar {
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .game-player-line__avatar {
     display: block;
     margin: 0;
     zoom: 1;
   }
 
   .aegis-arena
-    .game-board
+    .game-board:where([data-compact-hand])
     .game-player-dock
     > .game-player-line[data-side]
     > .game-player-line__avatar
@@ -178,7 +184,7 @@
     zoom: 2.4;
   }
 
-  .aegis-arena .game-board .game-player-dock:has(> .game-player-line) .game-hand-dock {
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock:has(> .game-player-line) .game-hand-dock {
     padding-left: 72px !important;
   }
 
@@ -186,12 +192,12 @@
     padding-right: 40px !important;
   }
 
-  .aegis-arena .game-board:not([data-hand-enlarged]) .game-player-dock [data-testid="hand"] {
+  .aegis-arena .game-board:where([data-compact-hand]):not([data-hand-enlarged]) .game-player-dock [data-testid="hand"] {
     padding-inline: 4px !important;
   }
 
   .aegis-arena
-    .game-board:not([data-hand-enlarged])
+    .game-board:where([data-compact-hand]):not([data-hand-enlarged])
     .game-player-dock:has(> .game-player-line)
     .game-hand-scroll-cue--start {
     left: 72px;
@@ -224,7 +230,11 @@
     background: none;
   }
 
-  .aegis-arena .game-board .game-player-dock > .game-player-line[data-side] > .game-player-line__name {
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .game-player-line__name {
     position: relative;
     align-self: center;
     max-width: 68px;
@@ -235,12 +245,20 @@
     font-size: 10px;
   }
 
-  .aegis-arena .game-board .game-player-dock > .game-player-line[data-side][data-acting] > .game-player-line__name {
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side][data-acting]
+    > .game-player-line__name {
     color: var(--ds-on-accent);
     background: var(--arena-player);
   }
 
-  .aegis-arena .game-board .game-player-dock > .game-player-line[data-side] > .connection-signal {
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .connection-signal {
     position: absolute;
     top: calc(50% - 32px);
     right: 6px;
@@ -284,7 +302,11 @@
     grid-area: 1 / 4 / 3 / 5;
   }
 
-  .aegis-arena .game-board .game-player-dock > .game-player-line[data-side] > .game-player-line__acting {
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .game-player-line__acting {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -292,7 +314,11 @@
     clip-path: inset(50%);
   }
 
-  .aegis-arena .game-board .game-player-dock > .game-player-line[data-side] > :is(.match-timer, .match-clock-group) {
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > :is(.match-timer, .match-clock-group) {
     position: absolute;
     bottom: calc(100% + var(--arena-hand-lift));
     left: 4px;
@@ -474,7 +500,10 @@
 
   .aegis-arena .game-board .game-action-bar--contextual {
     right: auto;
-    bottom: calc(var(--arena-utility-height) + var(--arena-hand-card-height) + 30px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(
+      var(--arena-utility-height) + var(--arena-hand-reserved) + var(--arena-hand-card-height) + 30px +
+        env(safe-area-inset-bottom, 0px)
+    );
     left: 50%;
     width: max-content;
     max-width: calc(100% - 32px);
@@ -622,11 +651,59 @@
   }
 
   /* ---- The hand tray ---- */
-  .aegis-arena .game-board .game-player-dock {
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock {
     border: 0 !important;
     border-radius: 0;
     background: none !important;
     box-shadow: none;
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) {
+    --arena-hand-reserved: 40px;
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) .game-player-dock {
+    border: 0 !important;
+    background: var(--arena-plate) !important;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--arena-player) 28%, transparent),
+      0 -4px 16px color-mix(in srgb, var(--ds-ink) 22%, transparent);
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) .game-player-dock > .game-player-line[data-side] {
+    position: absolute;
+    z-index: 4;
+    top: 5px;
+    right: 100px;
+    left: 14px;
+    height: 32px;
+  }
+
+  .aegis-arena
+    .game-board:not([data-compact-hand])
+    .game-player-dock:has(> .game-arena-counters[data-side="you"])
+    > .game-player-line[data-side]:not([data-timed]) {
+    right: 232px;
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) .game-player-dock > .game-arena-counters[data-side="you"] {
+    top: 8px;
+    right: 100px;
+  }
+
+  .aegis-arena
+    .game-board:not([data-compact-hand]):has(> .game-player-dock > .game-arena-counters[data-side="you"]):has(
+      > .game-player-dock > .game-player-line[data-timed]
+    ) {
+    --arena-hand-reserved: 76px;
+  }
+
+  .aegis-arena
+    .game-board:not([data-compact-hand])
+    .game-player-dock:has(> .game-player-line[data-timed])
+    > .game-arena-counters[data-side="you"] {
+    top: 44px;
+    right: 16px;
   }
 
   .aegis-arena .game-board:not([data-hand-enlarged]) .game-player-dock:has(.game-hand-size)::before {
@@ -642,7 +719,10 @@
     content: "";
   }
 
-  .aegis-arena .game-board:not([data-hand-enlarged]) .game-player-dock :is(.game-hand-sort, .game-hand-size) {
+  .aegis-arena
+    .game-board:where([data-compact-hand]):not([data-hand-enlarged])
+    .game-player-dock
+    :is(.game-hand-sort, .game-hand-size) {
     top: calc(var(--arena-hand-reserved) + var(--arena-hand-lift));
     right: 0;
     width: 38px;
@@ -655,25 +735,30 @@
     height: calc(var(--arena-hand-card-height) / 2);
   }
 
-  .aegis-arena .game-board:not([data-hand-enlarged]) .game-player-dock .game-hand-sort {
+  .aegis-arena .game-board:where([data-compact-hand]):not([data-hand-enlarged]) .game-player-dock .game-hand-sort {
     top: calc(var(--arena-hand-reserved) + var(--arena-hand-lift) + var(--arena-hand-card-height) / 2);
     height: calc(var(--arena-hand-card-height) / 2);
   }
 
-  .aegis-arena .game-board .game-player-dock .game-hand-sort__apply {
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock .game-hand-sort__apply {
     display: none;
   }
 
-  .aegis-arena .game-board .game-player-dock .game-hand-sort__mode {
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock .game-hand-sort__mode {
     width: 100%;
     min-height: 0;
   }
 
-  .aegis-arena .game-board .game-player-dock .game-hand-sort__mode > .game-hand-sort__list {
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock .game-hand-sort__mode > .game-hand-sort__list {
     display: block;
   }
 
-  .aegis-arena .game-board .game-player-dock .game-hand-sort__mode > .game-hand-sort__list + svg {
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    .game-hand-sort__mode
+    > .game-hand-sort__list
+    + svg {
     display: none;
   }
 

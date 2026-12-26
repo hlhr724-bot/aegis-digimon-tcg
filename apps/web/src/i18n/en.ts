@@ -451,6 +451,8 @@ export const en = {
   "settings.autoHatchDesc": "Hatch a Digi-Egg if the breeding area is empty during your breeding phase.",
   "settings.skipNothingToDo": "Skip effects that can't do anything",
   "settings.skipNothingToDoDesc": "Auto-declines optional effects with no legal target or result.",
+  "settings.compactHand": "Compact hand on phones",
+  "settings.compactHandDesc": "Tap the cards to enlarge them.",
   "settings.handAutoSort": "Keep hand sorted",
   "settings.handAutoSortDesc": "Re-sorts your hand in the chosen order whenever cards change.",
   "settings.customMusic": "Local music file",

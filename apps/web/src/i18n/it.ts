@@ -638,6 +638,8 @@ const interfaceMessages = {
   "settings.autoHatchDesc": "Schiude un Digi-Uovo nella fase di allevamento se l’area è vuota.",
   "settings.skipNothingToDo": "Salta gli effetti che non possono fare nulla",
   "settings.skipNothingToDoDesc": "Rifiuta gli effetti facoltativi senza bersaglio o risultato valido.",
+  "settings.compactHand": "Mano compatta su telefono",
+  "settings.compactHandDesc": "Tocca le carte per ingrandirle.",
   "settings.handAutoSort": "Mantieni la mano ordinata",
   "settings.handAutoSortDesc": "Ripristina l’ordine scelto quando una carta entra o esce dalla mano.",
   "settings.customMusic": "File musicale locale",

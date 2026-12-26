@@ -8,6 +8,7 @@ import { setTamerGroupingEnabled } from "@/design/tamerGrouping/setTamerGrouping
 import { useTamerGrouping } from "@/design/tamerGrouping/useTamerGrouping";
 import { setTextScale, TEXT_SCALES, useTextScale, type TextScale } from "@/design/textScale";
 import { useHoverZoomPreference } from "@/design/useHoverZoomPreference";
+import { CompactHandSetting } from "@/game/compactHand/CompactHandSetting";
 import { fieldScrollArrowsPreference } from "@/game/fieldScrollArrows/fieldScrollArrowsPreference";
 import { useFieldScrollArrows } from "@/game/fieldScrollArrows/useFieldScrollArrows";
 import { setHandAutoSortEnabled, useHandAutoSort } from "@/game/handAutoSort";
@@ -72,6 +73,7 @@ export function ArenaBoardSettings() {
           description={t("settings.groupIdenticalOptionsDesc")}
           onChange={setOptionGroupingEnabled}
         />
+        <CompactHandSetting />
         <Switch
           checked={handAutoSort}
           label={t("settings.handAutoSort")}

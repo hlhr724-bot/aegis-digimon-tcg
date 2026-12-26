@@ -2,6 +2,7 @@
 import { ANIMATION_SPEED_CHANNEL, CardInstance, GameState, Permanent, Phase, PlayerState } from "@aegis/shared";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { compactHandPreference } from "@/game/compactHand/compactHandPreference";
 import { PORTRAIT_ARENA_QUERY } from "@/game/screen/queries";
 import { I18nProvider } from "../i18n";
 import type { AegisRoom } from "../net/client";
@@ -21,6 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  compactHandPreference.setEnabled(true);
   vi.unstubAllGlobals();
 });
 
@@ -156,4 +158,15 @@ it("teaches the tap until the player enlarges the hand once", () => {
   cleanup();
   mountHand();
   expect(hint()).toBeNull();
+});
+
+it("swaps to the large hand as soon as the player turns the compact one off", () => {
+  mountHand();
+  const compactWidth = parseFloat(card().querySelector<HTMLElement>("div")!.style.width);
+  act(() => compactHandPreference.setEnabled(false));
+  expect(screen.queryByRole("button", { name: "Enlarge hand" })).toBeNull();
+  expect(parseFloat(card().querySelector<HTMLElement>("div")!.style.width)).toBeGreaterThan(compactWidth);
+  expect(localStorage.getItem("aegis.hand.compact")).toBe("false");
+  tap();
+  expect(screen.getByRole("dialog")).toBeTruthy();
 });
