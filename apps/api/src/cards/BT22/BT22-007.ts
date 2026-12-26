@@ -123,7 +123,6 @@ export const compiled: CompiledCard = {
               targetIsPermanent: true,
               underFilter: { isSelfRef: true },
               position: "bottom",
-              optional: true,
             },
           ],
           optional: true,
