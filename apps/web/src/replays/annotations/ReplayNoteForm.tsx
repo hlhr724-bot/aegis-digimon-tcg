@@ -1,25 +1,38 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { normalizeReplayNoteText } from "@aegis/shared/replays/annotations/normalizeReplayNoteText";
-import { REPLAY_NOTE_MAX_LENGTH } from "@aegis/shared/replays/annotations/replayAnnotationLimits";
+import {
+  REPLAY_NOTE_MAX_LENGTH,
+  REPLAY_NOTE_TITLE_MAX_LENGTH,
+} from "@aegis/shared/replays/annotations/replayAnnotationLimits";
+import type { ReplayNoteDetails } from "@aegis/shared/replays/annotations/ReplayNoteDetails";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { TranslationKey } from "@/i18n/translationTypes";
+import { ReplayNoteCategorySelect } from "@/replays/annotations/ReplayNoteCategorySelect";
 import "@/replays/annotations/replayAnnotations.css";
+
+type Segment = { frameIndex: number; lastIndex: number };
 
 type Props = {
   label: TranslationKey;
   submitLabel: TranslationKey;
   initialText?: string;
+  initialDetails?: ReplayNoteDetails;
+  segment?: Segment;
   rows?: number;
   focusOnMount?: boolean;
-  onSubmit: (text: string) => Promise<boolean> | boolean;
+  onSubmit: (text: string, details: ReplayNoteDetails) => Promise<boolean> | boolean;
   onCancel?: () => void;
 };
+
+const EMPTY_DETAILS: ReplayNoteDetails = { title: null, category: null, endFrameIndex: null };
 
 export function ReplayNoteForm({
   label,
   submitLabel,
   initialText = "",
+  initialDetails = EMPTY_DETAILS,
+  segment,
   rows = 3,
   focusOnMount = false,
   onSubmit,
@@ -29,6 +42,7 @@ export function ReplayNoteForm({
   const fieldId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState(initialText);
+  const [details, setDetails] = useState(initialDetails);
   const [saving, setSaving] = useState(false);
   const text = normalizeReplayNoteText(draft);
 
@@ -44,7 +58,7 @@ export function ReplayNoteForm({
       return;
     }
     setSaving(true);
-    const saved = await onSubmit(text);
+    const saved = await onSubmit(text, details);
     setSaving(false);
     if (saved && !initialText) {
       setDraft("");
@@ -62,6 +76,37 @@ export function ReplayNoteForm({
         maxLength={REPLAY_NOTE_MAX_LENGTH}
         onChange={(event) => setDraft(event.target.value)}
       />
+      {segment ? (
+        <div className="replay-note-form__details">
+          <input
+            className="aegis-field__control"
+            aria-label={t("replayAnnotations.noteTitle")}
+            placeholder={t("replayAnnotations.noteTitle")}
+            value={details.title ?? ""}
+            maxLength={REPLAY_NOTE_TITLE_MAX_LENGTH}
+            onChange={(event) => setDetails({ ...details, title: event.target.value || null })}
+          />
+          <ReplayNoteCategorySelect
+            value={details.category}
+            emptyLabel="replayAnnotations.categoryNone"
+            onChange={(category) => setDetails({ ...details, category })}
+          />
+          <input
+            className="aegis-field__control"
+            type="number"
+            inputMode="numeric"
+            aria-label={t("replayAnnotations.endAction")}
+            placeholder={t("replayAnnotations.endAction")}
+            value={details.endFrameIndex === null ? "" : details.endFrameIndex + 1}
+            min={segment.frameIndex + 2}
+            max={segment.lastIndex + 1}
+            disabled={segment.frameIndex >= segment.lastIndex}
+            onChange={(event) =>
+              setDetails({ ...details, endFrameIndex: event.target.value ? Number(event.target.value) - 1 : null })
+            }
+          />
+        </div>
+      ) : null}
       <div className="replay-note-form__actions">
         <small>
           {t("replayAnnotations.noteLength", { count: Array.from(draft).length, max: REPLAY_NOTE_MAX_LENGTH })}

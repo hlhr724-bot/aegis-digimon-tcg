@@ -242,6 +242,7 @@ interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   private?: boolean;
   requireApproval?: boolean;
   spectatorsSeeHands?: boolean;
+  spectatorsCanChat?: boolean;
   turnOrder?: unknown;
   /** Reopens a private room under the code of the one that just finished. */
   roomCode?: unknown;
@@ -1132,6 +1133,7 @@ export class AegisRoom extends Room<{
       allowFormatSelection: options.allowFormatSelection,
       tournamentRoom: options.tournamentRoom,
       allowRollback: record.allowRollback === true,
+      spectatorsCanChat: record.spectatorsCanChat === true,
       matchTimer: record.matchTimer,
       timerStartSeconds: record.timerStartSeconds,
       bestOf: record.bestOf,
@@ -1272,6 +1274,7 @@ export class AegisRoom extends Room<{
       }
       if (!this.isBotRoom && !this.isRankedRoom && !this.isTournamentRoom) {
         this.state.spectatorsSeeHands = options.spectatorsSeeHands === true;
+        this.state.spectatorsCanChat = options.spectatorsCanChat === true;
       }
     }
     if (!this.isBotRoom && !this.isRankedRoom && !this.isTournamentRoom) {
@@ -1292,6 +1295,7 @@ export class AegisRoom extends Room<{
           unlimited: this.isUnlimitedRoom,
           format: this.state.format as DeckFormat,
           allowRollback: options.allowRollback === true,
+          spectatorsCanChat: this.state.spectatorsCanChat,
           matchTimer: options.matchTimer === true,
           timerStartSeconds: options.timerStartSeconds ?? MATCH_TIMER_START_SECONDS,
           ...(this.isPrivate ? { roomCode: this.state.roomCode } : {}),
@@ -1705,6 +1709,7 @@ export class AegisRoom extends Room<{
         unlimited: this.isUnlimitedRoom,
         format: this.state.format as DeckFormat,
         allowRollback: this.state.allowRollback,
+        spectatorsCanChat: this.state.spectatorsCanChat,
         matchTimer: this.state.matchTimer,
         timerStartSeconds: this.state.timerStartSeconds,
         ...(this.isPrivate ? { roomCode: this.state.roomCode } : {}),
@@ -2445,12 +2450,14 @@ export class AegisRoom extends Room<{
     gameMode?: GameMode;
     turnOrder: PrivateTurnOrder;
     spectatorsSeeHands?: boolean;
+    spectatorsCanChat?: boolean;
     hostAccountId?: string;
     waiting: boolean;
   } {
     return {
       turnOrder: this.turnOrder,
       ...(this.state.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+      ...(this.state.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       hostAccountId: this.deckOwnerBySeat.get(0),
       waiting: !this.matchStartRequested && !this.state.gameOver && this.seatByClient.size === 1,
       unlimited: this.isUnlimitedRoom,
@@ -4378,9 +4385,12 @@ export class AegisRoom extends Room<{
     this.lastChatAtBySender.set(cooldownKey, now);
     this.debug("client.chat", { sender, sessionId: client.sessionId, ...message });
     const broadcast: ChatBroadcast = { sender, message };
+    const shared = this.state.spectatorsCanChat;
     for (const recipient of this.clients) {
-      const receivesPlayerChat = this.seatByClient.has(recipient.sessionId);
-      const receivesSpectatorChat = this.spectatorClients.has(recipient.sessionId) && !receivesPlayerChat;
+      const isPlayer = this.seatByClient.has(recipient.sessionId);
+      const isSpectator = this.spectatorClients.has(recipient.sessionId) && !isPlayer;
+      const receivesPlayerChat = isPlayer || (shared && isSpectator);
+      const receivesSpectatorChat = isSpectator || (shared && isPlayer);
       if ((sender.kind === "player" && receivesPlayerChat) || (sender.kind === "spectator" && receivesSpectatorChat)) {
         recipient.send(CHAT_CHANNEL, broadcast);
       }
@@ -4393,9 +4403,17 @@ export class AegisRoom extends Room<{
       });
       this.offerChatReport(sender.seat);
     }
+    if (sender.kind === "spectator" && message.kind === "text" && shared) {
+      this.chatReports.recordSpectator({
+        accountId: this.spectatorIdentities.get(client.sessionId)?.id,
+        text: message.text,
+        spectator: { number: sender.number, name: sender.name },
+      });
+      this.offerChatReport();
+    }
   }
 
-  private offerChatReport(senderSeat: Seat): void {
+  private offerChatReport(senderSeat?: Seat): void {
     const update: ChatReportUpdate = { status: ChatReportStatus.AVAILABLE.value };
     for (const recipient of this.clients) {
       const seat = this.seatByClient.get(recipient.sessionId);
@@ -4908,6 +4926,7 @@ export class AegisRoom extends Room<{
       restored.roomCode = previous.roomCode;
       restored.spectatorCode = previous.spectatorCode;
       restored.spectatorsSeeHands = previous.spectatorsSeeHands;
+      restored.spectatorsCanChat = previous.spectatorsCanChat;
       restored.series.assign(previous.series.toJSON());
       restored.guestApproval = previous.guestApproval;
       restored.allowRollback = previous.allowRollback;

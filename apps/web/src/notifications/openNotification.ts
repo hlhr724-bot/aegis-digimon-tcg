@@ -1,4 +1,5 @@
 import type { AccountNotification } from "@aegis/shared/feedback/types";
+import { findReplayCommentLink } from "@/replays/comments/findReplayCommentLink";
 import { pathForRoute } from "@/routes";
 
 type OpenNotificationParams = {
@@ -29,6 +30,10 @@ export function openNotification({ notification, onOpenFeedback }: OpenNotificat
   }
   if (notification.kind === "public_deck_comment") {
     window.location.assign(pathForRoute({ screen: "community", communityDeckId: notification.payload.publicDeckId }));
+    return;
+  }
+  if (notification.kind === "replay_comment") {
+    void findReplayCommentLink(notification.payload).then((link) => window.location.assign(link));
     return;
   }
   if (notification.kind === "friend_request" || notification.kind === "friend_accepted") {

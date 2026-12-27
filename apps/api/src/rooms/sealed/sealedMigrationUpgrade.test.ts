@@ -64,6 +64,8 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "076-sealed-tournaments",
         "077-public-profile-customization",
         "078-feedback-replay-playback",
+        "081-replay-note-segments",
+        "082-replay-comments",
       ]);
       expect(
         (

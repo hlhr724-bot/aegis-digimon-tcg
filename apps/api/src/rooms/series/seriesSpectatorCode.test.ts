@@ -40,6 +40,7 @@ describe("spectator code across the games of a casual series", () => {
       matchTimer: false,
       timerStartSeconds: 0,
       spectatorCode: SPECTATOR_CODE,
+      spectatorsCanChat: true,
     });
     series.noteFirstSeat(0);
 
@@ -48,6 +49,7 @@ describe("spectator code across the games of a casual series", () => {
 
     await vi.waitFor(() => expect(port.state.series.nextRoomId).toBe("next-room"));
     expect(savedRecord?.spectatorCode).toBe(SPECTATOR_CODE);
+    expect(savedRecord?.spectatorsCanChat).toBe(true);
   });
 
   it("opens the next game under the spectator code of the series", async () => {
@@ -76,4 +78,33 @@ describe("spectator code across the games of a casual series", () => {
     expect(await roomCodeDirectory().resolve(SPECTATOR_CODE)).toBe(room.roomId);
     room.onDispose();
   });
+
+  it.each([true, false])(
+    "keeps the chat shared with spectators only in a private series (private: %s)",
+    async (isPrivate) => {
+      const record: SeriesRecord = {
+        id: `series-with-shared-chat-${isPrivate}`,
+        nonce: "nonce",
+        roomName: "aegis",
+        bestOf: 3,
+        matchTimer: false,
+        timerStartSeconds: 0,
+        spectatorsCanChat: true,
+        results: [0],
+        seats: [buildSeat("first"), buildSeat("second")],
+        firstSeat: 1,
+      };
+      await seriesDirectory().save(record);
+      const room = new AegisRoom();
+      room.roomName = "aegis";
+      room.setPrivate = vi.fn<AegisRoom["setPrivate"]>(async () => {});
+      room.setMatchmaking = vi.fn<AegisRoom["setMatchmaking"]>(async () => {});
+      (room as unknown as Record<string, () => void>)["__init"]!.call(room);
+
+      await room.onCreate({ seriesId: record.id, seriesNonce: record.nonce, private: isPrivate });
+
+      expect(room.state.spectatorsCanChat).toBe(isPrivate);
+      room.onDispose();
+    },
+  );
 });

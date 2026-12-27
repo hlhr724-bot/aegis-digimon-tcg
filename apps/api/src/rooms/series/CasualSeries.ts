@@ -41,6 +41,7 @@ export interface SeriesRoomPort {
 export interface SeriesSettings {
   bestOf: MatchBestOf;
   allowRollback?: boolean;
+  spectatorsCanChat?: boolean;
   matchTimer: boolean;
   timerStartSeconds: number;
   unlimited?: boolean;
@@ -336,6 +337,7 @@ export class CasualSeries {
       roomName: this.port.roomName,
       bestOf: this.settings.bestOf,
       allowRollback: this.settings.allowRollback === true,
+      spectatorsCanChat: this.settings.spectatorsCanChat === true,
       matchTimer: this.settings.matchTimer,
       timerStartSeconds: this.settings.timerStartSeconds,
       unlimited: this.settings.unlimited === true,

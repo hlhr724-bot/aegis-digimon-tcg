@@ -1,5 +1,6 @@
 export const chatActionsId = {
   "chat.report": "Laporkan lawan",
+  "chat.reportShared": "Laporkan chat",
   "chat.reported": "Laporan terkirim ke moderator.",
   "chat.reportFailed": "Laporan tidak dapat dikirim. Coba lagi nanti.",
   "chat.translate": "Terjemahkan",

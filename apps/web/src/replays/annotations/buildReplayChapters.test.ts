@@ -20,7 +20,18 @@ function marker(frameIndex: number, emoji: "⭐" | "🔥") {
 }
 
 function note(frameIndex: number, text: string) {
-  return { id: `n${frameIndex}`, matchId: MATCH_ID, frameIndex, turn: 2, text, createdAt: frameIndex, updatedAt: 0 };
+  return {
+    id: `n${frameIndex}`,
+    matchId: MATCH_ID,
+    frameIndex,
+    turn: 2,
+    text,
+    title: null,
+    category: null,
+    endFrameIndex: null,
+    createdAt: frameIndex,
+    updatedAt: 0,
+  };
 }
 
 const describeEntry = (entry: ReturnType<typeof buildReplayAnnotationEntries>[number]) =>

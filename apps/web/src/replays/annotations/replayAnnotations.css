@@ -223,6 +223,19 @@
   display: block;
   padding: 12px 16px;
 }
+.replay-comments {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--ds-line);
+}
+.replay-comments .replay-annotations__hint,
+.replay-comments [role="alert"] {
+  padding: 0;
+}
+.replay-comments .replay-annotations__list {
+  margin-inline: -16px;
+}
 .replay-annotations__tools {
   display: grid;
   gap: 12px;
@@ -363,6 +376,18 @@
 .replay-note-form textarea:focus-visible {
   border-color: var(--ds-accent);
   outline: 2px solid var(--ds-accent-soft);
+}
+.replay-note-form__details,
+.replay-annotations__filter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.replay-note-form__details > :first-child {
+  grid-column: 1 / -1;
+}
+.replay-annotations__filter {
+  padding: 12px 16px;
 }
 .replay-note-form__actions {
   display: flex;

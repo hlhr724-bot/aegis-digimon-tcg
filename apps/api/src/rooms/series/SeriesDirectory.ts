@@ -30,6 +30,7 @@ export interface SeriesRecord {
   roomName: string;
   bestOf: MatchBestOf;
   allowRollback?: boolean;
+  spectatorsCanChat?: boolean;
   matchTimer: boolean;
   timerStartSeconds: number;
   unlimited?: boolean;

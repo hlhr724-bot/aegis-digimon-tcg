@@ -1,5 +1,6 @@
 export const chatActionsZhTW = {
   "chat.report": "檢舉對手",
+  "chat.reportShared": "檢舉聊天",
   "chat.reported": "檢舉已傳送給管理員。",
   "chat.reportFailed": "無法傳送檢舉，請稍後再試。",
   "chat.translate": "翻譯",

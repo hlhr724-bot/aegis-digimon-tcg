@@ -1,4 +1,6 @@
-export type ReplayNote = {
+import type { ReplayNoteDetails } from "#shared/replays/annotations/ReplayNoteDetails";
+
+export type ReplayNote = ReplayNoteDetails & {
   id: string;
   matchId: string;
   frameIndex: number;

@@ -73,7 +73,7 @@ import { deckFormatLabel } from "@/screens/deckFormatLabel";
 import { MatchFormatSettings } from "./MatchFormatSettings";
 import { RollbackSettings } from "@/screens/RollbackSettings";
 import { GuestApprovalSettings } from "@/screens/GuestApprovalSettings";
-import { SpectatorHandsSettings } from "@/screens/SpectatorHandsSettings";
+import { SpectatorSettings } from "@/screens/SpectatorSettings";
 import { MatchmakingCooldownBanner } from "@/screens/MatchmakingCooldownBanner";
 import { TurnOrderSettings } from "@/screens/TurnOrderSettings";
 import { PrivateTurnOrder } from "@aegis/shared/protocol/PrivateTurnOrder";
@@ -259,6 +259,8 @@ export function Lobby({
   onRequireGuestApprovalChange,
   spectatorsSeeHands = false,
   onSpectatorsSeeHandsChange,
+  spectatorsCanChat = false,
+  onSpectatorsCanChatChange,
   matchmakingCooldownUntil = null,
   turnOrder = PrivateTurnOrder.RANDOM.value,
   onTurnOrderChange,
@@ -288,6 +290,8 @@ export function Lobby({
   onRequireGuestApprovalChange?: (required: boolean) => void;
   spectatorsSeeHands?: boolean;
   onSpectatorsSeeHandsChange?: (enabled: boolean) => void;
+  spectatorsCanChat?: boolean;
+  onSpectatorsCanChatChange?: (enabled: boolean) => void;
   matchmakingCooldownUntil?: number | null;
   turnOrder?: PrivateTurnOrder;
   onTurnOrderChange?: (turnOrder: PrivateTurnOrder) => void;
@@ -391,6 +395,7 @@ export function Lobby({
     gameMode?: GameMode;
     turnOrder: PrivateTurnOrder;
     spectatorsSeeHands?: boolean;
+    spectatorsCanChat?: boolean;
   }>();
   const [guestLookupFailed, setGuestLookupFailed] = useState(false);
   const guestCode = privateRoom?.code ?? roomCodeInput;
@@ -411,6 +416,7 @@ export function Lobby({
               gameMode: rules.gameMode,
               turnOrder: rules.turnOrder,
               ...(rules.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+              ...(rules.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
             });
         })
         .catch(() => {
@@ -1268,6 +1274,9 @@ export function Lobby({
                       {!privateRoom && guestRules?.code === guestCode && guestRules.spectatorsSeeHands ? (
                         <p role="status">{t("lobby.spectatorHands.guest")}</p>
                       ) : null}
+                      {!privateRoom && guestRules?.code === guestCode && guestRules.spectatorsCanChat ? (
+                        <p role="status">{t("lobby.spectatorChat.guest")}</p>
+                      ) : null}
                     </div>
                   ) : null}
                   {mode === "private" && privateRoom ? (
@@ -1326,9 +1335,15 @@ export function Lobby({
                                   enabled={requireGuestApproval}
                                   onChange={onRequireGuestApprovalChange ?? (() => {})}
                                 />
-                                <SpectatorHandsSettings
+                                <SpectatorSettings
+                                  setting="spectatorHands"
                                   enabled={spectatorsSeeHands}
                                   onChange={onSpectatorsSeeHandsChange ?? (() => {})}
+                                />
+                                <SpectatorSettings
+                                  setting="spectatorChat"
+                                  enabled={spectatorsCanChat}
+                                  onChange={onSpectatorsCanChatChange ?? (() => {})}
                                 />
                               </>
                             ) : null}

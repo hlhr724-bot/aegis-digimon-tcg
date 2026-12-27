@@ -1,11 +1,10 @@
 import { COMMUNITY_DECK_COMMENT_LIMIT, type CommunityDeckComment } from "@aegis/shared/decks/CommunityDeckComment";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { isUuid } from "#api/community/CommunityDeckStore";
+import { buildNotificationExcerpt } from "#api/notifications/buildNotificationExcerpt";
 import { notify } from "#api/notifications/NotificationStore";
 import { publishSocialChange } from "#api/social/publishSocialChange";
 import type { PoolClient } from "pg";
-
-const EXCERPT_LENGTH = 160;
 
 type Viewer = { accountId: string; isAdmin: boolean };
 
@@ -141,18 +140,9 @@ async function notifyDeckOwner({
       deckName,
       commenterId: viewer.accountId,
       commenterName: rows[0]?.display_name ?? "",
-      excerpt: toExcerpt(body),
+      excerpt: buildNotificationExcerpt(body),
     },
     at,
   });
   return true;
-}
-
-function toExcerpt(body: string): string {
-  const characters = Array.from(body);
-  if (characters.length <= EXCERPT_LENGTH) return body;
-  return `${characters
-    .slice(0, EXCERPT_LENGTH - 1)
-    .join("")
-    .trimEnd()}…`;
 }

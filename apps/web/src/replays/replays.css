@@ -157,6 +157,19 @@
   overflow: hidden;
   background: var(--ds-paper);
   color: var(--ds-text);
+  --replay-tools-top: 12px;
+  --replay-match-menu-inset: 0px;
+}
+@media (max-width: 1023px) and (orientation: portrait) {
+  .replay-player {
+    --replay-tools-top: 4px;
+    --replay-match-menu-inset: 48px;
+  }
+}
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .replay-player {
+    --replay-match-menu-inset: 60px;
+  }
 }
 .replay-player__heading,
 .replay-player__notice,
@@ -199,7 +212,7 @@
 .replay-player__heading {
   position: absolute;
   z-index: 2;
-  top: max(12px, env(safe-area-inset-top));
+  top: max(var(--replay-tools-top), env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
   display: flex;
   align-items: center;
@@ -249,8 +262,8 @@
 .replay-player__tools {
   position: absolute;
   z-index: 4;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
+  top: max(var(--replay-tools-top), env(safe-area-inset-top));
+  right: calc(max(12px, env(safe-area-inset-right)) + var(--replay-match-menu-inset));
   display: flex;
   gap: 8px;
 }
@@ -789,7 +802,7 @@
 .replay-controls__group .aegis-switch__copy strong {
   font: 600 var(--ds-text-sm) / 1.25 var(--ds-font-body);
 }
-.replay-controls__flip {
+.replay-controls__group > button {
   align-self: end;
   min-width: 0;
   line-height: 1.2;

@@ -660,6 +660,7 @@ function LoadedAegisClient({
   const [allowRollback, setAllowRollback] = useState(false);
   const [requireGuestApproval, setRequireGuestApproval] = useState(false);
   const [spectatorsSeeHands, setSpectatorsSeeHands] = useState(false);
+  const [spectatorsCanChat, setSpectatorsCanChat] = useState(false);
   const [turnOrder, setTurnOrder] = useState<PrivateTurnOrder>(PrivateTurnOrder.RANDOM.value);
   const [bestOf, setBestOf] = useState(loadMatchFormatPreference);
   /** Set between the games of a best-of-three: the next GameScreen takes this seat. */
@@ -901,6 +902,7 @@ function LoadedAegisClient({
       allowRollback: effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
       ...(startMode === "private_host" && requireGuestApproval ? { requireApproval: true } : {}),
       ...(startMode === "private_host" && spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+      ...(startMode === "private_host" && spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       ...(startMode === "private_host" && effectiveGameMode !== GameMode.MANUAL.value ? { turnOrder } : {}),
       bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : bestOf,
       format: deckFormat,
@@ -943,6 +945,7 @@ function LoadedAegisClient({
       allowRollback,
       requireGuestApproval,
       spectatorsSeeHands,
+      spectatorsCanChat,
       turnOrder,
       effectiveGameMode,
     ],
@@ -1223,6 +1226,8 @@ function LoadedAegisClient({
                   onRequireGuestApprovalChange={setRequireGuestApproval}
                   spectatorsSeeHands={spectatorsSeeHands}
                   onSpectatorsSeeHandsChange={setSpectatorsSeeHands}
+                  spectatorsCanChat={spectatorsCanChat}
+                  onSpectatorsCanChatChange={setSpectatorsCanChat}
                   matchmakingCooldownUntil={account?.matchmakingCooldownUntil ?? null}
                   turnOrder={turnOrder}
                   onTurnOrderChange={setTurnOrder}
