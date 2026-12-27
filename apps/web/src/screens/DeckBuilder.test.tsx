@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createBlankDeck, type DeckListing } from "@/game/decks";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -33,4 +33,37 @@ it("duplicates a saved deck under a new id without its community link", () => {
     { ...original, id: "custom-2", name: "Aggro (copy)", community: undefined },
     false,
   );
+});
+
+it("changes the art of every card in the edited deck", async () => {
+  const onSaveDeck = vi.fn<(deck: DeckListing, setActive: boolean) => void>();
+  const editing = { ...createBlankDeck([], "Red", "Aggro"), mainDeck: ["BT1-010", "BT1-010"], eggDeck: ["BT1-001"] };
+  render(
+    <I18nProvider>
+      <DeckBuilder
+        decks={[editing]}
+        activeDeckId={editing.id}
+        initialEditingDeck={editing}
+        onSelectDeck={() => undefined}
+        onSaveDeck={onSaveDeck}
+        onDeleteDeck={() => undefined}
+        onNav={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "日本語" }));
+  await waitFor(() =>
+    expect(onSaveDeck.mock.lastCall?.[0]).toMatchObject({
+      mainDeckArts: ["BT1-010-J", "BT1-010-J"],
+      eggDeckArts: ["BT1-001-J"],
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Use parallel art" }));
+  await waitFor(() =>
+    expect(onSaveDeck.mock.lastCall?.[0]).toMatchObject({
+      mainDeckArts: ["BT1-010_P1-J", "BT1-010_P1-J"],
+      eggDeckArts: ["BT1-001-J"],
+    }),
+  );
+  expect(screen.getByText("Cards without a matching image, left unchanged: 1")).toBeTruthy();
 });

@@ -52,6 +52,7 @@ import { DeckSplitHandle, DeckSplitPresets, useDeckShare } from "./DeckSplitHand
 import { setDeckBuilderPreferences, useDeckBuilderPreferences } from "./deckBuilderPreferences";
 import { DeckCoverPicker } from "@/screens/DeckCoverPicker";
 import { DeckArtworkPicker } from "./DeckArtworkPicker";
+import { DeckArtworkActions } from "@/screens/cardLanguage/DeckArtworkActions";
 import { useTranslation } from "../i18n";
 import { ColorBalance } from "./ColorBalance";
 import { DeckDrawOdds } from "@/screens/deckSimulation/DeckDrawOdds";
@@ -630,6 +631,11 @@ export function DeckEditor({
               </div>
               {!boundedPool ? (
                 <>
+                  <DeckArtworkActions
+                    buildDeck={buildEditedDeck}
+                    empty={deckCardIds.length === 0}
+                    onChange={(next) => setArts(artsByCard(next))}
+                  />
                   <Field
                     className="deck-current__folder"
                     label={t("deck.folder")}
