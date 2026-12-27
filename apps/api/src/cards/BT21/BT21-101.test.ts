@@ -256,12 +256,12 @@ describe("BT21-101 Gaiamon", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision !== undefined);
     const pending = s.state.pendingDecision;
-    expect(pending?.kind).toBe("optional");
+    expect(pending?.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: pending!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => !observe(s.engine).isAttacking());

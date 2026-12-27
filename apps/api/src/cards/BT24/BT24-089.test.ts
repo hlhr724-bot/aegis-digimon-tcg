@@ -150,7 +150,12 @@ describe("BT24-089 Unique Emblem: Blazing Conductor", () => {
 
   it("reacts to a public Owen-triggered suspension and Delay-evolves the other host for zero", async () => {
     const preferred: string[] = [];
-    const options = { autoDeclineOptional: true, autoSelectCards: true, preferInstanceIds: preferred };
+    const options = {
+      autoDeclineOptional: true,
+      autoAcceptOptional: false,
+      autoSelectCards: true,
+      preferInstanceIds: preferred,
+    };
     const s = setupEngine(
       {
         0: {
@@ -246,17 +251,17 @@ describe("BT24-089 Unique Emblem: Blazing Conductor", () => {
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.slice(decisionOffset).filter(({ req }) => req.kind === "optional").length >= 4);
-    const evolvePrompt = [...s.decisions]
-      .reverse()
-      .find(({ req }) => req.kind === "optional" && req.promptText === "Digivolve")?.req;
-    if (evolvePrompt === undefined || evolvePrompt.kind !== "optional")
-      throw new Error("Expected Delay evolution decision");
+    await settle(() => s.decisions.at(-1)?.req.options?.purpose === "optionalTarget");
+    const evolvePrompt = s.decisions.at(-1)!.req;
+    expect(evolvePrompt.sourceCardId).toBe("BT24-089");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: evolvePrompt.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("secondBase").topCard.instanceId === s.inst("secondEvolution").instanceId);

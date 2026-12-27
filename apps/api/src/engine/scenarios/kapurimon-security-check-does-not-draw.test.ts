@@ -7,7 +7,7 @@ const record = JSON.parse(
   readFileSync(new URL("./kapurimon-security-check-does-not-draw.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
 
-const attackInput = 29;
+const attackInput = 28;
 
 describe("Kapurimon inherited draw on a security check", () => {
   it("replays the recorded match up to the attack", async () => {

@@ -9,15 +9,17 @@ const optionPermanent = (s: ReturnType<typeof setupEngine>, seat: 0 | 1, instanc
   s.state.players[seat]!.battleArea.find((permanent) => permanent.topCard?.instanceId === instanceId);
 
 const answerOptional = async (s: ReturnType<typeof setupEngine>, prompt: string, accept: boolean) => {
-  await settle(() => s.state.pendingDecision?.kind === "optional");
-  const decision = s.state.pendingDecision;
-  expect(decision?.kind).toBe("optional");
-  expect(decision?.promptText).toContain(prompt);
+  await settle(() => s.state.pendingDecision?.promptText.includes(prompt));
+  const decision = s.state.pendingDecision!;
+  const candidates = s.decisions.at(-1)!.req.options?.candidateInstanceIds ?? [];
   expect(
-    s.engine.applyIntent(decision!.seat, {
+    s.engine.applyIntent(decision.seat, {
       type: "respondDecision",
-      decisionId: decision!.decisionId,
-      response: { kind: "optional", accept },
+      decisionId: decision.decisionId,
+      response:
+        decision.kind === "optional"
+          ? { kind: "optional", accept }
+          : { kind: "selectCards", instanceIds: accept ? candidates.slice(0, 1) : [] },
     }),
   ).toEqual({ ok: true });
 };
@@ -284,7 +286,7 @@ describe("BT23-098 Unique Emblem: Soul Banquet", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     const optionId = s.perm("option").topCard!.instanceId;
     s.state.memory = 5;
@@ -335,7 +337,7 @@ describe("BT23-098 Unique Emblem: Soul Banquet", () => {
           security: ["BT1-012", "BT1-013"],
         },
       },
-      { autoSelectCards: true, preferInstanceIds: prefer },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: prefer },
     );
     const optionId = s.inst("option").instanceId;
     const delayBaseId = s.perm("delayGhost").topCard!.instanceId;
@@ -374,7 +376,7 @@ describe("BT23-098 Unique Emblem: Soul Banquet", () => {
     ).toEqual({ ok: true });
     await answerOptional(s, "by suspending this Tamer", true);
     await answerOptional(s, "Trash this card to activate its ＜Delay＞", true);
-    await answerOptional(s, "Digivolve", true);
+    await answerOptional(s, "Unique Emblem: Soul Banquet", true);
     await settle(() => s.perm("delayGhost").topCard?.cardId === "BT20-079");
 
     expect(s.perm("violet").isSuspended).toBe(true);

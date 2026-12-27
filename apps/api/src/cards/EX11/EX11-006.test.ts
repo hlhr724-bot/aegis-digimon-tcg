@@ -3,7 +3,6 @@ import { runtimeCompiledCard } from "../../engine/effects/interpreter.js";
 import { advance } from "../../engine/testkit/advance.js";
 import { assertNoLoudGap, setupEngine, settle } from "../../engine/testkit/harness.js";
 import "../index.js";
-import { offeredIds } from "./qaRulings.testSupport.js";
 
 describe("EX11-006 Flickmon", () => {
   it("publicly finds the exact Maquinamon peer and preserves the text-search boundary", async () => {
@@ -347,7 +346,8 @@ describe("EX11-006 Flickmon — KB Q&A rulings", () => {
     await settle(() => s.perm("host").topCard.instanceId === s.inst("turbomon").instanceId);
 
     expect(s.perm("host").topCard.instanceId).toBe(s.inst("turbomon").instanceId);
-    expect(offeredIds(s).has(s.inst("galemon").instanceId)).toBe(false);
+    const flickmonOffer = s.decisions.find(({ req }) => req.sourceCardId === "EX11-006")!.req;
+    expect(flickmonOffer.options?.candidateInstanceIds).toEqual([s.inst("turbomon").instanceId]);
     expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).toContain(s.inst("galemon").instanceId);
     expect(s.state.memory).toBe(10);
   });

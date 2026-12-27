@@ -379,20 +379,20 @@ describe("EX13-008 Dracomon", () => {
         },
         1: { deck: ["BT1-012", "BT1-013", "BT1-014"], security: ["BT1-014"] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
 
     const turn = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     advance(s.engine).endMainPhaseIfOpen(0);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await turn;

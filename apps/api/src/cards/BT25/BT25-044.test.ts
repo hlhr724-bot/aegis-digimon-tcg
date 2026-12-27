@@ -679,10 +679,14 @@ describe("BT25-044 Junomon", () => {
         target: { kind: "player" },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.players[0]!.battleArea.some((permanent) => permanent.topCard?.cardId === "BT25-034"));
+    await settle(
+      () =>
+        s.state.players[0]!.battleArea.some((permanent) => permanent.topCard?.cardId === "BT25-034") &&
+        !observe(s.engine).isAttacking(),
+    );
 
     const securityEffectResolved = s.events.findIndex(
-      (event) => event.kind === "effectResolved" && event.sourceCardId === "AD1-020" && event.timing === "OnPlay",
+      (event) => event.kind === "effectResolved" && event.sourceCardId === "AD1-020" && event.timing === "Security",
     );
     expect(securityEffectResolved).toBeGreaterThanOrEqual(0);
 

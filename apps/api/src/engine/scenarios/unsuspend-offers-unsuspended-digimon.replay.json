@@ -928,21 +928,6 @@
         "type": "respondDecision",
         "decisionId": "dec-17",
         "response": {
-          "kind": "optional",
-          "accept": true
-        }
-      },
-      "ok": true,
-      "stateVersion": 87,
-      "engineEvents": 130
-    },
-    {
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-18",
-        "response": {
           "kind": "chooseTargets",
           "instanceIds": ["perm-3"]
         }
@@ -956,7 +941,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-19",
+        "decisionId": "dec-18",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s0-726bf47eec9232df6968aa7ae7e8b3425cb772794dda6abfc2fe874776b82c73"]

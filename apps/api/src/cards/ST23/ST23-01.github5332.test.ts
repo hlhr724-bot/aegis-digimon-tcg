@@ -73,15 +73,6 @@ describe("GitHub #5332 Geckomon inherited cost selection", () => {
         response: { kind: "selectCards", instanceIds: [s.inst(`tamer-${payer}`).instanceId] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const may = s.decisions.at(-1)!.req;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: may.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const evolution = s.decisions.at(-1)!.req;
     expect(evolution.options?.candidateInstanceIds).toEqual([

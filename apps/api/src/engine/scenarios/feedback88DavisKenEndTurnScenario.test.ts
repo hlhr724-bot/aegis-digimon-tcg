@@ -41,7 +41,7 @@ function board(eligible = true, historicalMaterials = false) {
         security: Array(5).fill("ST2-02"),
       },
     },
-    { autoSelectCards: true },
+    { autoAcceptOptional: false, autoSelectCards: true },
   );
   s.state.turnCount = 5;
   s.state.isFirstPlayersFirstTurn = false;
@@ -83,8 +83,8 @@ async function declineDnaPayload(s: Setup) {
   const cost = await answer(s, { kind: "optional", accept: true });
   expect(cost.promptText).toMatch(/suspending this Tamer/);
   await answer(s, { kind: "chooseOption", optionIndex: 1 });
-  const payload = await answer(s, { kind: "optional", accept: false });
-  expect(payload.promptText).toBe("DNA digivolve");
+  const payload = await answer(s, { kind: "selectCards", instanceIds: [] });
+  expect(payload.options?.selectionGoal).toBe("evolve");
   expect(s.perm("tamer").isSuspended).toBe(true);
   expect(s.perm("blue").topCard.instanceId).toBe(s.inst("blue").instanceId);
   expect(s.state.players[0]!.hand.some((c) => c.instanceId === s.inst("paildramon").instanceId)).toBe(true);
@@ -133,7 +133,7 @@ describe("Feedback #88: EX13-070 End of Your Turn rearming", () => {
       const cost = await answer(s, { kind: "optional", accept: true });
       expect(cost.sourceInstanceId).toBe(s.inst("tamer").instanceId);
       expect(s.state.memory).toBe(-1);
-      await answer(s, { kind: "optional", accept: true });
+      await answer(s, { kind: "selectCards", instanceIds: [s.inst("fighter").instanceId] });
       // Both the result's optional response and the newly played BT16 Tamer's
       // memory response are refused; neither may obscure the EX13 Tamer's offer.
       for (let response = 0; response < 4; response++) {
@@ -245,7 +245,10 @@ describe("Feedback #88: EX13-070 End of Your Turn rearming", () => {
       await answer(s, { kind: "optional", accept: true });
       expect(s.state.memory).toBe(-1);
       await answer(s, { kind: "chooseOption", optionIndex: 1 });
-      await answer(s, { kind: "optional", accept: true });
+      await answer(s, {
+        kind: "chooseTargets",
+        instanceIds: [s.perm("green").permanentId, s.perm("blue").permanentId],
+      });
       await settle(() => s.state.memory === 1 && !s.state.pendingDecision);
       await advance(s.engine).waitForMainPhase(0);
       await settle(() => s.engine.inputSeat === 0);
@@ -311,9 +314,8 @@ describe("Feedback #88: EX13-070 End of Your Turn rearming", () => {
         expect(s.state.turnCount).toBe(10);
         expect(s.state.turnSeat).toBe(0);
         expect(s.state.memory).toBe(ending === "cost crossing" ? -1 : -3);
-        await answer(s, { kind: "optional", accept: true });
-        // Single legal targets are selected by the normal test player. Paladin has
-        // the required name/trait but cannot evolve from this level 5.
+        await answer(s, { kind: "selectCards", instanceIds: [s.inst("fighter").instanceId] });
+        // Paladin has the required name/trait but cannot evolve from this level 5.
         await settle(
           () =>
             s.decisions.some(

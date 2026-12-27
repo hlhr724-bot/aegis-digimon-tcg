@@ -16,11 +16,11 @@ it("preserves Breakdramon's suspension trigger after the suspended ally is delet
   try {
     const offset = ({ kind, expected, actual }: (typeof replay.divergences)[number]) =>
       `${kind}:${Number(actual) - Number(expected)}`;
-    const earlierLinkTrashDivergences = replay.divergences.filter(({ index }) => index < 168);
-    expect(earlierLinkTrashDivergences.map(({ index }) => index)).toEqual([135, 135, 136, 136]);
+    const earlierLinkTrashDivergences = replay.divergences.filter(({ index }) => index < 156);
+    expect(earlierLinkTrashDivergences.map(({ index }) => index)).toEqual([125, 125, 126, 126]);
     expect(new Set(earlierLinkTrashDivergences.map(offset))).toEqual(new Set(["state-version:1", "event-count:1"]));
-    const exhaustedRikaRetriggerDivergences = replay.divergences.filter(({ index }) => index >= 168);
-    expect(exhaustedRikaRetriggerDivergences[0]?.index).toBe(168);
+    const exhaustedRikaRetriggerDivergences = replay.divergences.filter(({ index }) => index >= 156);
+    expect(exhaustedRikaRetriggerDivergences[0]?.index).toBe(156);
     expect(new Set(exhaustedRikaRetriggerDivergences.map(offset))).toEqual(
       new Set(["state-version:1", "event-count:3"]),
     );

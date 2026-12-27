@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 import { compiled } from "./BT16-097.js";
 import "../index.js";
 
@@ -96,7 +97,7 @@ describe("BT16-097", () => {
 });
 
 describe("BT16-097 Advent of the Ancient Steel Angel — KB Q&A rulings", () => {
-  function setupDnaReadyBoard(declinePrompts: string[]) {
+  function setupDnaReadyBoard() {
     const preferred: string[] = [];
     const s = setupEngine(
       {
@@ -115,7 +116,7 @@ describe("BT16-097 Advent of the Ancient Steel Angel — KB Q&A rulings", () => 
           deck: ["BT16-050", "BT16-050", "BT16-050"],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, declinePrompts, preferInstanceIds: preferred },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     preferred.push(s.perm("aquilamon").topCard!.instanceId, s.perm("fieldAngemon").topCard!.instanceId);
     s.state.memory = 10;
@@ -127,16 +128,17 @@ describe("BT16-097 Advent of the Ancient Steel Angel — KB Q&A rulings", () => 
   }
 
   it("can play Angemon and skip the DNA digivolution (Q2694)", async () => {
-    const s = setupDnaReadyBoard(["DNA digivolve"]);
+    const s = setupDnaReadyBoard();
     await s.ready();
 
     expect(
       s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId, useAs: "option" } as never),
     ).toEqual({ ok: true });
+    await answerPick(s, [s.inst("handAngemon").instanceId]);
+    await answerPick(s, []);
     await settle(() => s.state.players[0]!.trash.some((card) => card.instanceId === s.inst("option").instanceId));
     await settle();
 
-    expect(s.decisions.some(({ req }) => req.promptText === "DNA digivolve")).toBe(true);
     expect(onField(s, s.inst("handAngemon").instanceId)).toBe(true);
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toEqual([s.inst("silphymon").instanceId]);
     expect(onField(s, s.perm("aquilamon").topCard!.instanceId)).toBe(true);
@@ -145,15 +147,16 @@ describe("BT16-097 Advent of the Ancient Steel Angel — KB Q&A rulings", () => 
   });
 
   it("can skip the play and DNA digivolve 2 Digimon already in the battle area (Q2695)", async () => {
-    const s = setupDnaReadyBoard(["Advent of the Ancient Steel Angel"]);
+    const s = setupDnaReadyBoard();
     await s.ready();
 
     expect(
       s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId, useAs: "option" } as never),
     ).toEqual({ ok: true });
+    await answerPick(s, []);
+    await answerPick(s, [s.perm("aquilamon").permanentId, s.perm("fieldAngemon").permanentId]);
     await settle(() => onField(s, s.inst("silphymon").instanceId) && s.state.players[0]!.security.length === 2);
 
-    expect(s.decisions.some(({ req }) => req.options?.purpose === "optionalTarget")).toBe(true);
     const silphymon = s.state.players[0]!.battleArea.find(
       (permanent) => permanent.topCard?.instanceId === s.inst("silphymon").instanceId,
     );

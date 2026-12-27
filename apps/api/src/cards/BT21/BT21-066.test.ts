@@ -39,13 +39,16 @@ describe("BT21-066 Arresterdramon", () => {
       await settle(() => s.state.pendingDecision !== undefined, 5000);
       const pending = s.state.pendingDecision;
       if (pending === undefined) break;
-      expect(pending.kind).toBe("optional");
       optionalCount += 1;
+      expect(pending.kind).toBe(optionalCount === 1 ? "selectCards" : "optional");
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: pending.decisionId,
-          response: { kind: "optional", accept: optionalCount === 1 ? firstPlacement : secondSave },
+          response:
+            optionalCount === 1
+              ? { kind: "selectCards", instanceIds: firstPlacement ? [savedId] : [] }
+              : { kind: "optional", accept: secondSave },
         }),
       ).toEqual({ ok: true });
       await settle(() => s.state.pendingDecision?.decisionId !== pending.decisionId);

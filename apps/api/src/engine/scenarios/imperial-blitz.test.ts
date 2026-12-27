@@ -52,10 +52,7 @@ for (const ending of ["attack", "decline", "pass-after-accept"] as const) {
       expect(s.events.filter((e) => e.kind === "attackDeclared")).toHaveLength(1);
       expect(s.state.memory).toBe(2);
       act({ type: "playCard", instanceId: hand("BT1-080").instanceId });
-      await answer("EX3-008", { kind: "optional", accept: true });
-      await settle(() => s.state.pendingDecision !== undefined);
-      if (s.state.pendingDecision!.kind === "selectCards")
-        await answer("EX3-008", { kind: "selectCards", instanceIds: [hand("EX3-063").instanceId] });
+      await answer("EX3-008", { kind: "selectCards", instanceIds: [hand("EX3-063").instanceId] });
       await settle(() => s.state.pendingDecision?.kind === "optional");
       expect(JSON.parse(s.state.pendingDecision!.payloadJson).promptKey).toBe("activateBlitz");
       expect(s.engine.mainPhase.hasEnded).toBe(true);

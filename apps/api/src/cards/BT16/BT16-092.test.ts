@@ -12,6 +12,7 @@ import { compiled } from "./BT16-092.js";
 import "./BT16-018.js";
 import "./BT16-025.js";
 import "./BT16-041.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 
 describe("BT16-092", () => {
   it("plays ExVeemon or Stingmon and DNA digivolves in the main phase", () => {
@@ -83,7 +84,7 @@ describe("BT16-092", () => {
 });
 
 describe("BT16-092 Invincible Dragon - Insect Fusion — KB Q&A rulings", () => {
-  function paildramonFixture(hand: CardSpec[], declinePrompts: string[]): EngineSetup {
+  function paildramonFixture(hand: CardSpec[]): EngineSetup {
     const s = setupEngine(
       {
         0: {
@@ -96,35 +97,29 @@ describe("BT16-092 Invincible Dragon - Insect Fusion — KB Q&A rulings", () => 
         },
         1: { security: ["BT1-009", "BT1-010"], deck: ["BT1-009", "BT1-010"] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, declineDigiXros: true, declinePrompts },
+      { autoAcceptOptional: false, autoSelectCards: true, declineDigiXros: true },
     );
     s.state.memory = 10;
     return s;
   }
 
-  async function playOption(s: EngineSetup): Promise<void> {
+  async function playOption(s: EngineSetup, picks: string[][]): Promise<void> {
     await s.ready();
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId })).toEqual({
       ok: true,
     });
+    for (const pick of picks) await answerPick(s, pick);
     await settle(() => s.state.players[0]!.trash.some((card) => card.cardId === "BT16-092"));
     await drainMicrotasks();
   }
 
-  const offeredPrompt = (s: EngineSetup, prompt: string): boolean =>
-    s.decisions.some(({ req }) => req.sourceCardId === "BT16-092" && req.promptText.includes(prompt));
-
   it("can play ExVeemon or Stingmon without DNA digivolving (Q2692)", async () => {
-    const s = paildramonFixture(
-      [
-        { card: "BT16-018", as: "exveemonInHand" },
-        { card: "BT16-025", as: "paildramon" },
-      ],
-      ["DNA digivolve"],
-    );
-    await playOption(s);
+    const s = paildramonFixture([
+      { card: "BT16-018", as: "exveemonInHand" },
+      { card: "BT16-025", as: "paildramon" },
+    ]);
+    await playOption(s, [[s.inst("exveemonInHand").instanceId], []]);
 
-    expect(offeredPrompt(s, "DNA digivolve")).toBe(true);
     const board = s.state.players[0]!.battleArea;
     expect(board.map((permanent) => permanent.topCard?.cardId).sort()).toEqual(["BT16-018", "BT16-018", "BT16-041"]);
     expect(board.some((permanent) => permanent.topCard?.instanceId === s.inst("exveemonInHand").instanceId)).toBe(true);
@@ -133,16 +128,12 @@ describe("BT16-092 Invincible Dragon - Insect Fusion — KB Q&A rulings", () => 
   });
 
   it("can skip the play and DNA digivolve 2 Digimon already in the battle area (Q2693)", async () => {
-    const s = paildramonFixture(
-      [
-        { card: "BT16-041", as: "stingmonInHand" },
-        { card: "BT16-025", as: "paildramon" },
-      ],
-      ["Invincible Dragon"],
-    );
-    await playOption(s);
+    const s = paildramonFixture([
+      { card: "BT16-041", as: "stingmonInHand" },
+      { card: "BT16-025", as: "paildramon" },
+    ]);
+    await playOption(s, [[], [s.inst("paildramon").instanceId]]);
 
-    expect(offeredPrompt(s, "Invincible Dragon")).toBe(true);
     const paildramon = findPermanent(s, 0, "BT16-025");
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
     expect(paildramon.stack.map((card) => card.cardId).sort()).toEqual(["BT16-018", "BT16-041"]);

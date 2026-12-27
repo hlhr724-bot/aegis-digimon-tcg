@@ -121,7 +121,10 @@ describe("EX5-062 Anubismon", () => {
     expect(s.state.pendingDecision).toBeUndefined();
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "EX5-062")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "EX5-062",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[When Digivolving] [Main] [Once Per Turn] You may trash up to 3 cards from your hand.",

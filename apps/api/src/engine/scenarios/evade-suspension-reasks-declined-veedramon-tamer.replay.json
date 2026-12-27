@@ -855,8 +855,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-1f5633611fe6d8943f7e56e4e5478883ef377846c777a660793882ea64600cf9"]
         },
         "decisionId": "dec-10"
       },
@@ -897,8 +897,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-d0091a469ae24598c39497a4c1276bfd58c583f12c118d8667bd53bddb9294a9"]
         },
         "decisionId": "dec-12"
       },
@@ -1053,8 +1053,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["hidden-s1-831df38a458986eff092d621"]
         },
         "decisionId": "dec-19"
       },
@@ -1069,24 +1069,9 @@
         "type": "respondDecision",
         "response": {
           "kind": "selectCards",
-          "instanceIds": ["hidden-s1-831df38a458986eff092d621"]
-        },
-        "decisionId": "dec-20"
-      },
-      "engineEvents": 168,
-      "stateVersion": 116
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 1,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
-          "kind": "selectCards",
           "instanceIds": ["s1-2467cb542191abcfc6fd23dac348820d1d2134277c2672ba910e3c69d604472a"]
         },
-        "decisionId": "dec-21"
+        "decisionId": "dec-20"
       },
       "engineEvents": 173,
       "stateVersion": 118
@@ -1102,7 +1087,7 @@
           "order": [],
           "orderIndexes": [0, 1]
         },
-        "decisionId": "dec-22"
+        "decisionId": "dec-21"
       },
       "engineEvents": 177,
       "stateVersion": 121
@@ -1117,7 +1102,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-1"]
         },
-        "decisionId": "dec-23"
+        "decisionId": "dec-22"
       },
       "engineEvents": 182,
       "stateVersion": 126
@@ -1147,7 +1132,7 @@
           "kind": "optional",
           "accept": false
         },
-        "decisionId": "dec-24"
+        "decisionId": "dec-23"
       },
       "engineEvents": 188,
       "stateVersion": 132
@@ -1162,7 +1147,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-246aeb155339c877ce4277e49812f959c6fa57cb3dc77b9b1774ff783c41c0e4"]
         },
-        "decisionId": "dec-25"
+        "decisionId": "dec-24"
       },
       "engineEvents": 192,
       "stateVersion": 133
@@ -1189,7 +1174,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-3"]
         },
-        "decisionId": "dec-26"
+        "decisionId": "dec-25"
       },
       "engineEvents": 205,
       "stateVersion": 142
@@ -1205,7 +1190,7 @@
           "order": [],
           "orderIndexes": [0, 1]
         },
-        "decisionId": "dec-27"
+        "decisionId": "dec-26"
       },
       "engineEvents": 207,
       "stateVersion": 144
@@ -1241,7 +1226,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-246aeb155339c877ce4277e49812f959c6fa57cb3dc77b9b1774ff783c41c0e4"]
         },
-        "decisionId": "dec-28"
+        "decisionId": "dec-27"
       },
       "engineEvents": 223,
       "stateVersion": 158
@@ -1282,7 +1267,7 @@
           "orderIndexes": [1, 2, 0],
           "optionalAnswersByIndex": [true, true, true]
         },
-        "decisionId": "dec-29"
+        "decisionId": "dec-28"
       },
       "engineEvents": 235,
       "stateVersion": 166
@@ -1311,7 +1296,7 @@
           "orderIndexes": [0, 1],
           "optionalAnswersByIndex": [true]
         },
-        "decisionId": "dec-30"
+        "decisionId": "dec-29"
       },
       "engineEvents": 247,
       "stateVersion": 177
@@ -1326,7 +1311,7 @@
           "kind": "optional",
           "accept": false
         },
-        "decisionId": "dec-31"
+        "decisionId": "dec-30"
       },
       "engineEvents": 256,
       "stateVersion": 185

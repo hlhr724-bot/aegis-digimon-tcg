@@ -38,12 +38,15 @@ it.each([0, 1])("live arena pays Tamer %s and completes the inherited attack", a
         req.kind === "optional"
           ? {
               kind: "optional" as const,
-              accept: req.sourceCardId !== "ST23-01" || req.options?.activationConfirmation === true,
+              accept: true,
             }
           : req.kind === "selectCards" || req.kind === "chooseTargets"
             ? {
                 kind: req.kind,
-                instanceIds: [req.options?.purpose === "cost" ? tamers[0]!.topCard.instanceId : helper.permanentId],
+                instanceIds:
+                  req.sourceCardId === "ST23-01" && req.options?.purpose === "optionalTarget"
+                    ? []
+                    : [req.options?.purpose === "cost" ? tamers[0]!.topCard.instanceId : helper.permanentId],
               }
             : { kind: "chooseOption" as const, optionIndex: 0 };
       expect(s.engine.applyIntent(0, { type: "respondDecision", decisionId: req.decisionId, response })).toEqual({
@@ -56,7 +59,7 @@ it.each([0, 1])("live arena pays Tamer %s and completes the inherited attack", a
     expect(helperDecisions).toEqual([
       "optional/ST23-01/payload",
       "selectCards/ST23-01/cost",
-      "optional/ST23-01/payload",
+      "selectCards/ST23-01/optionalTarget",
       "optional/ST23-13/payload",
       "chooseTargets/ST23-13/payload",
       "optional/BT25-090/payload",
@@ -95,18 +98,9 @@ it.each([0, 1])("live arena pays Tamer %s and completes the inherited attack", a
         response: { kind: "selectCards", instanceIds: [tamers[payer]!.topCard.instanceId] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const evolutionConsent = s.decisions.at(-1)!.req;
-    expect(evolutionConsent.sourceCardId).toBe("ST23-01");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: evolutionConsent.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    await settle(() => s.decisions.at(-1)?.req.options?.purpose === "optionalTarget");
     const evolution = s.decisions.at(-1)!.req;
+    expect(evolution.sourceCardId).toBe("ST23-01");
     expect(evolution.options?.candidateInstanceIds).toEqual([
       fixtureInstanceId("evolution-0-card"),
       fixtureInstanceId("evolution-1-card"),

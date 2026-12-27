@@ -779,28 +779,13 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-48e8cd65825b6e7858d284d0370fde7e6b5c01d7167b4067b397bdf142f21ab3"]
         },
         "decisionId": "dec-9"
       },
       "engineEvents": 100,
       "stateVersion": 64
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 1,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
-          "kind": "selectCards",
-          "instanceIds": ["s1-48e8cd65825b6e7858d284d0370fde7e6b5c01d7167b4067b397bdf142f21ab3"]
-        },
-        "decisionId": "dec-10"
-      },
-      "engineEvents": 101,
-      "stateVersion": 65
     },
     {
       "ok": true,

@@ -341,18 +341,6 @@ describe("EX11-046 — [When Digivolving] mass-delete spares the highest-play-co
       }),
     ).toEqual({ ok: true });
 
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional" && req.promptText === "Digivolve"));
-    const digivolveDecision = s.decisions.find(
-      ({ req }) => req.kind === "optional" && req.promptText === "Digivolve",
-    )!.req;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: digivolveDecision.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-
     await settle(
       () => s.perm("snatchmon").topCard?.instanceId === ex11InstanceId && s.state.pendingDecision === undefined,
     );

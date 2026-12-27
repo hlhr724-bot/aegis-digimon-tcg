@@ -7,7 +7,7 @@ it("labels a DUAL Option used by another card's effect with the Option's own tex
   const record: ReplayRecord = JSON.parse(
     readFileSync(new URL("./used-dual-option-prompt-shows-own-text.replay.json", import.meta.url), "utf8"),
   );
-  const run = await runReplay(record, { untilInput: 70 });
+  const run = await runReplay(record, { untilInput: 66 });
   try {
     expect(run.divergences).toEqual([]);
     const pending = run.pendingRequest;

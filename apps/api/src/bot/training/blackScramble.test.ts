@@ -59,7 +59,6 @@ describe("Black Scramble through the asynchronous training policy", () => {
         windows.push(window);
         if (window.kind === "main")
           return window.actions.findIndex(({ intent }) => intent.type === "playCard" && intent.instanceId === optionId);
-        if (window.kind === "optional") return hostIndex < 0 ? 1 : 0;
         if (window.selected.length) return window.actions.findIndex((action) => action.label === "Finish selection");
         return window.actions.findIndex(
           (action) =>
@@ -83,18 +82,17 @@ describe("Black Scramble through the asynchronous training policy", () => {
       expect(mainActionReady(setup.engine)).toBe(true);
       expect(setup.state.pendingDecision).toBeUndefined();
       expect(setup.events.filter((event) => event.kind === "actionRejected")).toEqual([]);
-      expect(windows.filter((window) => window.kind === "optional")).toHaveLength(1);
+      expect(windows.filter((window) => window.kind === "optional")).toEqual([]);
       const accepted = hostIndex >= 0;
       for (const [index, host] of hosts.entries()) {
         expect(host.topCard.instanceId).toBe(index === hostIndex ? evolutions[evolutionIndex] : bases[index]);
         expect(host.stack.map((card) => card.instanceId)).toEqual(index === hostIndex ? [bases[index]] : []);
       }
-      const selections = windows.filter(
-        (window) => window.request && window.kind !== "optional" && window.selected.length === 0,
-      );
-      expect(selections.map((window) => window.actions.map((action) => action.sourceId))).toEqual(
-        accepted ? [hosts.map((host) => host.permanentId), evolutions] : [],
-      );
+      const selections = windows.filter((window) => window.request && window.selected.length === 0);
+      expect(selections.map((window) => window.actions.map((action) => action.sourceId))).toEqual([
+        [...hosts.map((host) => host.permanentId), undefined],
+        ...(accepted ? [evolutions] : []),
+      ]);
       expect(setup.state.memory).toBe(accepted && paidRemainder ? 0 : 3);
       expect(setup.state.players[seat]!.trash).toHaveLength(0);
       expect(setup.state.players[seat]!.battleArea.map((unit) => unit.topCard.instanceId)).toEqual([

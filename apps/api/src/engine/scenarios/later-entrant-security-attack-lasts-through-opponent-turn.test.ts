@@ -10,7 +10,7 @@ const record = JSON.parse(
   ),
 ) as ReplayRecord;
 
-const opponentTurnStartInput = 161;
+const opponentTurnStartInput = 157;
 
 describe("Kazuchimon Security Attack -1 on a later entrant", () => {
   it("reaches a Digimon the opponent plays from security and lasts through the opponent's next turn", async () => {

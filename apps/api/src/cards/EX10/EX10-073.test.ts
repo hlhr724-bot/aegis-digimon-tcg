@@ -100,7 +100,10 @@ describe("A3 EX10-073 — whenLinkTrashed consumer: delete opponent's lowest-pla
     expect(s.state.pendingDecision).toBeUndefined();
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "EX10-073")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "EX10-073",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[When Digivolving] [End of Opponent's Turn] You may link 1 Digimon card from your hand to this Digimon " +

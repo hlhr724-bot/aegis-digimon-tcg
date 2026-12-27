@@ -33,17 +33,20 @@ describe("BT8-104 Eiseiryūoujin", () => {
         instanceId: s.inst("option").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
     const optional = s.state.pendingDecision!;
     const request = s.decisions.find(({ req }) => req.decisionId === optional.decisionId)!.req;
     expect(request.sourceCardId).toBe("BT8-104");
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    expect(s.decisions.filter(({ req }) => req.kind === "selectCards")).toHaveLength(1);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: optional.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
 
@@ -86,13 +89,13 @@ describe("BT8-104 Eiseiryūoujin", () => {
         instanceId: s.inst("option").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const optional = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: optional.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

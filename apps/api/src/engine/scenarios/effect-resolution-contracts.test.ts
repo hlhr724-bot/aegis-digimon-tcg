@@ -69,18 +69,17 @@ it("may decline DNA with legal materials and still attack", async () => {
       },
       1: { security: ["BT1-009", "BT1-009", "BT1-009"] },
     },
-    { autoSelectCards: true, autoChooseOption: true },
+    { autoAcceptOptional: false, autoSelectCards: true, autoChooseOption: true },
   );
   const turn = s.engine.runOneTurn();
   await advance(s.engine).waitForMainPhase(0);
   expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-  await settle(() => s.state.pendingDecision?.kind === "optional");
-  expect(s.state.pendingDecision?.promptText).toMatch(/DNA/i);
+  await settle(() => s.state.pendingDecision?.kind === "selectCards");
   expect(
     s.engine.applyIntent(0, {
       type: "respondDecision",
       decisionId: s.state.pendingDecision!.decisionId,
-      response: { kind: "optional", accept: false },
+      response: { kind: "selectCards", instanceIds: [] },
     }),
   ).toEqual({ ok: true });
   await settle(() => s.state.pendingDecision?.kind === "optional");

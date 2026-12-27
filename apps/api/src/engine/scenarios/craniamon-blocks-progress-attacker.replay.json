@@ -720,8 +720,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-14"]
         },
         "decisionId": "dec-6"
       },

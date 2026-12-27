@@ -6,6 +6,7 @@ import { observe } from "../../engine/testkit/observe.js";
 import { setupEngine } from "../../engine/testkit/harness.js";
 import "./index.js";
 import { compiled } from "./EX8-027.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 
 describe("EX8-027", () => {
   it("matches committed catalog identity and every printed text field", () => {
@@ -159,7 +160,10 @@ describe("EX8-027", () => {
     expect(dna).toBeDefined();
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "EX8-027")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "EX8-027",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[Your Turn] [Once Per Turn] When any of your Digimon are played or digivolve, if any of them have the [DS] trait, " +
@@ -343,26 +347,13 @@ describe("EX8-027", () => {
         },
         1: { security: 5, deck: neutralDeck },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();
 
-    const declineOptional = async (): Promise<void> => {
-      await settle(() => s.state.pendingDecision?.kind === "optional");
-      const { decisionId } = s.state.pendingDecision!;
-      expect(
-        s.engine.applyIntent(0, {
-          type: "respondDecision",
-          decisionId,
-          response: { kind: "optional", accept: false },
-        }),
-      ).toEqual({ ok: true });
-      await settle(() => s.state.pendingDecision === undefined);
-    };
-
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("first").instanceId })).toEqual({ ok: true });
-    await declineOptional();
+    await answerPick(s, []);
     expect(s.state.players[0]!.battleArea.some((p) => p.topCard?.instanceId === s.inst("first").instanceId)).toBe(true);
 
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("second").instanceId })).toEqual({
@@ -372,7 +363,7 @@ describe("EX8-027", () => {
     // refusal never activated it and its [Once Per Turn] use is still available (CR 15-6-3,
     // KB Q1818). The second play therefore offers the watcher again, and refusing it once
     // more likewise leaves the use unspent.
-    await declineOptional();
+    await answerPick(s, []);
     expect(s.state.players[0]!.battleArea.some((p) => p.topCard?.instanceId === s.inst("second").instanceId)).toBe(
       true,
     );
@@ -390,7 +381,7 @@ describe("EX8-027", () => {
     await advance(s.engine).waitForMainPhase(0);
     s.state.memory = 10;
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("third").instanceId })).toEqual({ ok: true });
-    await declineOptional();
+    await answerPick(s, []);
     expect(s.state.players[0]!.battleArea.some((p) => p.topCard?.instanceId === s.inst("third").instanceId)).toBe(true);
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("aegis").instanceId)).toBe(true);
     advance(s.engine).endMainPhaseIfOpen(0);

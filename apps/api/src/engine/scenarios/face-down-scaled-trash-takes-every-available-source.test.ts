@@ -4,7 +4,7 @@ import { runReplay } from "#api/replays/inputs/run";
 import type { ReplayRecord } from "#api/replays/inputs/types";
 import { settle } from "#api/engine/testkit/harness";
 
-const placeCardUnderGarurumonInput = 74;
+const placeCardUnderGarurumonInput = 71;
 
 it("trashes every available opposing source when face-down sources outnumber them after paying the placement cost", async () => {
   const record: ReplayRecord = JSON.parse(

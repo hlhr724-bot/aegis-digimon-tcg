@@ -809,8 +809,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["hidden-s1-2175c9f47c6f8478bcc4eb6e"]
         },
         "decisionId": "dec-10"
       },

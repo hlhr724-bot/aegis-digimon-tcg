@@ -546,7 +546,7 @@ describe("§8-4 App Fusion (comprehensive-0134)", () => {
     // shared harness's `autoAcceptOptional` only supports accepting, and leaving it unanswered
     // hangs) instead of auto-accepting it and letting AD1-005's own [When Digivolving] ability
     // consume the very card App Fusion just placed.
-    const s = setup({ autoSelectCards: true });
+    const s = setup({ autoAcceptOptional: false, autoSelectCards: true });
     const p0 = s.state.players[0]!;
     const fuser = digimon(0, 10000, "BT21-023"); // topCard Globemon
     const linkedCard = instance("BT21-073", 0, true); // linked Charismon
@@ -568,12 +568,12 @@ describe("§8-4 App Fusion (comprehensive-0134)", () => {
     // it comes up — this test's fixture never gives the Delete branch a legal target either way.
     await settle(() => {
       const pending = s.state.pendingDecision;
-      if (pending !== undefined && pending.kind === "optional" && !answeredDecisions.has(pending.decisionId)) {
+      if (pending !== undefined && pending.kind === "selectCards" && !answeredDecisions.has(pending.decisionId)) {
         answeredDecisions.add(pending.decisionId);
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: pending.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         });
       }
       return settled;

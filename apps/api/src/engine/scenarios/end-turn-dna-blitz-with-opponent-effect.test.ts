@@ -7,20 +7,20 @@ import fixture from "#api/engine/scenarios/end-turn-dna-blitz-with-opponent-effe
 import "#api/cards/index";
 
 it("keeps end-turn DNA Blitz active while the opponent's pending end-turn effect resolves", async () => {
-  const s = setupScenario(fixture, { autoOrderTriggers: true, autoSelectCards: true });
+  const s = setupScenario(fixture, { autoOrderTriggers: true, autoAcceptOptional: false, autoSelectCards: true });
   const loop = s.engine.startTurnLoop();
   try {
     await advance(s.engine).waitForMainPhase(0);
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("turnEndingTamer").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(s.decisions.at(-1)!.req.sourceCardId).toBe("EX3-008");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.inst("dragonMode").instanceId] },
       }),
     ).toEqual({ ok: true });
     await settle(

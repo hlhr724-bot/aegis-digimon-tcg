@@ -20,8 +20,8 @@ it("has no eligible Decode source in the recorded Junomon stack", async () => {
         offset: Number(actual) - Number(expected),
       })),
     ).toEqual([
-      { index: 122, kind: "state-version", offset: -1 },
-      { index: 122, kind: "event-count", offset: -1 },
+      { index: 107, kind: "state-version", offset: -1 },
+      { index: 107, kind: "event-count", offset: -1 },
     ]);
     const host = replay.state.players[0]!.battleArea.find((permanent) => permanent.permanentId === "perm-19")!;
     expect(host.stack.map((card) => card.cardId)).toEqual(["BT21-071", "BT25-083", "BT25-085"]);

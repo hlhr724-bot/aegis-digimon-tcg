@@ -46,7 +46,7 @@ describe("Alphamon X Antibody SEC / promo deck", () => {
     ).toEqual({ ok: true });
     await settle(() => {
       const request = s.decisions.at(-1)?.req;
-      return request?.kind === "optional" && request.sourceCardId === "BT9-109";
+      return request?.kind === "selectCards" && request.sourceCardId === "BT9-109";
     });
 
     const optional = s.decisions.at(-1)!.req;
@@ -57,7 +57,10 @@ describe("Alphamon X Antibody SEC / promo deck", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: optional.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
 

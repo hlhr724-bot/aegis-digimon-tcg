@@ -136,9 +136,7 @@ describe("BT14-033", () => {
         s.decisions
           .filter(({ req }) => req.sourceCardId === "BT14-033" && req.kind === "optional")
           .map(({ req }) => req.options?.effectTextPart),
-      ).toEqual([
-        "If digivolved by this effect, you may place 1 yellow card with the [Vaccine] trait from your hand at the bottom of your security stack.",
-      ]);
+      ).toEqual([]);
       advance(s.engine).endMainPhaseIfOpen(0);
       await turn;
       assertNoLoudGap(s);
@@ -265,7 +263,10 @@ describe("BT14-033", () => {
     assertNoLoudGap(s);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT14-033")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "BT14-033",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "If digivolved by this effect, you may place 1 yellow card with the [Vaccine] trait from your hand at the bottom of your security stack.",

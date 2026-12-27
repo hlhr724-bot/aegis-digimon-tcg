@@ -3,6 +3,7 @@ import { advance } from "../../engine/testkit/advance.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { observe } from "../../engine/testkit/observe.js";
 import { compiled } from "./BT10-026.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 
 describe("BT10-026 DeckerGreymon", () => {
   it("encodes Armor Purge, exact DigiXros materials, and matching On Play/evolution sequences", () => {
@@ -89,6 +90,7 @@ describe("BT10-026 DeckerGreymon", () => {
         instanceId: s.inst("source").instanceId,
       }),
     ).toEqual({ ok: true });
+    await answerPick(s, [s.inst("material").instanceId]);
     await settle(() => s.decisions.some(({ req }) => req.kind === "chooseTargets"));
     expect(
       s.state.players[0]!.battleArea.find(

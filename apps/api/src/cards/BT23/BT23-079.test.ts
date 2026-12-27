@@ -31,6 +31,8 @@ async function answerPrompts(
       if (pending.kind === "optional")
         return { kind: "optional" as const, accept: !decline.has(pending.sourceCardId ?? "") };
       if (pending.kind === "selectCards") {
+        if (pending.options?.purpose === "optionalTarget" && decline.has(pending.sourceCardId ?? ""))
+          return { kind: "selectCards" as const, instanceIds: [] };
         const ids = pending.options?.candidateInstanceIds;
         if (ids === undefined) throw new Error("selectCards decision omitted candidates");
         const wanted = ids.find((id) => prefer.includes(id));

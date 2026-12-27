@@ -20,7 +20,7 @@ function eventIndex(events: readonly ServerEvent[], kind: ServerEvent["kind"], e
 describe("Interrupting DNA digivolution during a removal effect", () => {
   it("finishes the removal effect before the new Digimon's [When Digivolving] activates", async () => {
     const events: ServerEvent[] = [];
-    const replay = await runReplay(record, { untilInput: 42, onBatch: (_state, batch) => events.push(...batch) });
+    const replay = await runReplay(record, { untilInput: 39, onBatch: (_state, batch) => events.push(...batch) });
     try {
       expect(replay.divergences).toEqual([]);
       const materials = replay.state.pendingDecision!;
@@ -50,12 +50,15 @@ describe("Interrupting DNA digivolution during a removal effect", () => {
       ).toEqual({ ok: true });
 
       const dnaPrompt = replay.state.pendingDecision!;
-      expect(dnaPrompt).toMatchObject({ seat: 0, kind: "optional" });
+      expect(dnaPrompt).toMatchObject({ seat: 0, kind: "selectCards" });
       expect(
         await replay.applyIntent(0, {
           type: "respondDecision",
           decisionId: dnaPrompt.decisionId,
-          response: { kind: "optional", accept: true },
+          response: {
+            kind: "selectCards",
+            instanceIds: (JSON.parse(dnaPrompt.payloadJson) as { candidateInstanceIds: string[] }).candidateInstanceIds,
+          },
         }),
       ).toEqual({ ok: true });
 

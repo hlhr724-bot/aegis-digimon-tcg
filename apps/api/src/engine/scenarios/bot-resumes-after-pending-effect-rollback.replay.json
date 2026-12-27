@@ -611,8 +611,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-c039492ec8eba003d93cc1aa4d038fe98f57652c19954602f7f6ac98acb26ab6"]
         },
         "decisionId": "dec-4"
       },

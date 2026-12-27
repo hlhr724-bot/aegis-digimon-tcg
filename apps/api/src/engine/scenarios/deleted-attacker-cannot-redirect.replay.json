@@ -1188,8 +1188,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": false
+          "kind": "selectCards",
+          "instanceIds": []
         },
         "decisionId": "dec-30"
       },
@@ -1471,8 +1471,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-42"]
         },
         "decisionId": "dec-47"
       },
@@ -1498,8 +1498,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-10"]
         },
         "decisionId": "dec-48"
       },

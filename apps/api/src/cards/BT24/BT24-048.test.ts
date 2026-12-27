@@ -123,7 +123,7 @@ describe("BT24-048 Deramon", () => {
     expect(s.perm("avian").stack.map((card) => card.instanceId)).toEqual([s.inst("avian").instanceId]);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT24-048")
+        .filter(({ req }) => req.options?.purpose === "optionalTarget" && req.sourceCardId === "BT24-048")
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "Then, 1 of your Digimon with [Avian] or [Bird]\u00a0in any of its traits in the breeding area may digivolve into a level 5 or lower Digimon card with [Avian] or [Bird]\u00a0in any of its traits in the hand without paying the cost.",

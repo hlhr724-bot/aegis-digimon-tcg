@@ -26,10 +26,16 @@ function activate(s: EngineSetup, alias: string): void {
   ).toEqual({ ok: true });
 }
 
-async function declinePayload(s: EngineSetup): Promise<void> {
+async function declinePayload(s: EngineSetup, kind: "optional" | "selectCards" = "selectCards"): Promise<void> {
   await settle(() => s.state.pendingDecision !== undefined);
-  expect(s.state.pendingDecision?.kind).toBe("optional");
-  await answer(s, false);
+  expect(s.state.pendingDecision?.kind).toBe(kind);
+  expect(
+    s.engine.applyIntent(0, {
+      type: "respondDecision",
+      decisionId: s.state.pendingDecision!.decisionId,
+      response: kind === "optional" ? { kind, accept: false } : { kind, instanceIds: [] },
+    }),
+  ).toEqual({ ok: true });
   await drainMicrotasks();
   expect(s.state.pendingDecision).toBeUndefined();
 }
@@ -46,7 +52,7 @@ describe("GitHub #5300 independent processing condition families", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     s.state.memory = 10;
@@ -73,7 +79,7 @@ describe("GitHub #5300 independent processing condition families", () => {
           security: ["BT1-009"],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     s.state.memory = 10;
@@ -102,7 +108,7 @@ describe("GitHub #5300 independent processing condition families", () => {
           hand: ["EX5-020"],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     s.state.memory = 5;
@@ -133,7 +139,7 @@ describe("GitHub #5300 independent processing condition families", () => {
         },
         1: { battleArea: [{ card: "BT1-009", as: "enemy" }] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     s.state.memory = 10;
@@ -167,7 +173,7 @@ describe("GitHub #5300 independent processing condition families", () => {
     activate(s, "source");
     await answer(s, true);
     await settle(() => s.perm("source").isSuspended);
-    await declinePayload(s);
+    await declinePayload(s, "optional");
     expect(s.perm("host").topCard.cardId).toBe("BT1-064");
     expect(s.state.players[0]!.security[0]!.cardId).toBe("BT1-071");
     expect(s.state.players[0]!.hand[0]!.cardId).toBe("BT19-045");
@@ -187,7 +193,7 @@ describe("GitHub #5300 independent processing condition families", () => {
         },
         1: { deck: ["BT1-009"] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 5;
     const loop = s.engine.startTurnLoop();
@@ -228,7 +234,7 @@ it("#5300 trash source: EX9-006 may trash its bottom hidden card then decline le
   ).toEqual({ ok: true });
   await answer(s, true);
   await settle(() => s.state.players[0]!.trash.some((c) => c.cardId === "BT1-009"));
-  await declinePayload(s);
+  await declinePayload(s, "optional");
   expect(s.perm("source").topCard.cardId).toBe("EX9-007");
   expect(s.perm("source").stack.map((c) => c.cardId)).toEqual(["EX9-006"]);
   expect(s.state.memory).toBe(5);
@@ -270,7 +276,7 @@ it("#5300 placeAsSecurity: Lucemon may put a level6 into security then decline l
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
     await answer(s, true);
     await settle(() => s.state.players[0]!.security.some((c) => c.cardId === "BT1-063"));
-    await declinePayload(s);
+    await declinePayload(s, "optional");
     expect(s.perm("source").topCard.cardId).toBe("BT18-034");
     expect(s.state.players[0]!.trash.some((c) => c.cardId === "BT18-082")).toBe(true);
   } finally {
@@ -292,7 +298,7 @@ it("#5300 moveToBattleArea: Fellowship may move its selected breeding Digimon th
       },
       1: { battleArea: [{ card: "BT1-009" }], hand: [{ card: "ST1-16", as: "trigger" }] },
     },
-    { autoSelectCards: true },
+    { autoAcceptOptional: false, autoSelectCards: true },
   );
   s.state.turnSeat = 1;
   s.state.memory = 8;

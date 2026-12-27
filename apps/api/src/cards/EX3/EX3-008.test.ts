@@ -344,14 +344,6 @@ describe("EX3-008 Flamedramon", () => {
       instanceId: s.inst("flamedramon").instanceId,
     });
     expect(resolution).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(
       () =>
         s.state.pendingDecision?.kind === "chooseTargets" &&
@@ -365,7 +357,7 @@ describe("EX3-008 Flamedramon", () => {
       options: {
         candidateInstanceIds: [compatiblePartnerId, secondCompatiblePartnerId],
         visibleInstanceIds: expect.arrayContaining([compatiblePartnerId, incompatiblePartnerId]),
-        min: 1,
+        min: 0,
         max: 1,
         timing: "WhenDigivolving",
       },
@@ -474,14 +466,6 @@ describe("EX3-008 Flamedramon", () => {
     const resolution = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     advance(s.engine).endMainPhaseIfOpen(0);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
 
     const partnerRequest = [...s.decisions].reverse().find(({ req }) => req.kind === "chooseTargets")!.req;
@@ -495,7 +479,7 @@ describe("EX3-008 Flamedramon", () => {
           secondCompatiblePartnerId,
           incompatiblePartnerId,
         ]),
-        min: 1,
+        min: 0,
         max: 1,
         timing: "EndOfYourTurn",
       },

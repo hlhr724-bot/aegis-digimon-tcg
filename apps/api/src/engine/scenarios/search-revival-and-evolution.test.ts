@@ -117,10 +117,14 @@ it("arena: BlitzGreymon's End of Turn DNA can be declined and the attack still h
   const cres = fixturePermanentId("decline-dna-0-field-1");
   expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
 
-  const dna = await nextDecision("optional");
+  const dna = await nextDecision("selectCards");
   expect(dna.sourceCardId).toBe("AD1-009");
-  expect(dna.promptText).toMatch(/DNA/i);
-  respond(dna, { type: "respondDecision", decisionId: dna.decisionId, response: { kind: "optional", accept: false } });
+  expect(dna.options?.effectText).toMatch(/DNA/i);
+  respond(dna, {
+    type: "respondDecision",
+    decisionId: dna.decisionId,
+    response: { kind: "selectCards", instanceIds: [] },
+  });
 
   const attack = await nextDecision("optional", dna.decisionId);
   expect(attack.sourceCardId).toBe("AD1-009");

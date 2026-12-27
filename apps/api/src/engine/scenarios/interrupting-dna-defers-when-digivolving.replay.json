@@ -776,8 +776,8 @@
         "type": "respondDecision",
         "decisionId": "dec-8",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-28"]
         }
       },
       "ok": true,
@@ -928,8 +928,8 @@
         "type": "respondDecision",
         "decisionId": "dec-16",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-6"]
         }
       },
       "ok": true,
@@ -943,21 +943,6 @@
         "type": "respondDecision",
         "decisionId": "dec-17",
         "response": {
-          "kind": "selectCards",
-          "instanceIds": ["s1-6"]
-        }
-      },
-      "ok": true,
-      "stateVersion": 80,
-      "engineEvents": 117
-    },
-    {
-      "kind": "intent",
-      "seat": 1,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-18",
-        "response": {
           "kind": "chooseOption",
           "optionIndex": 1
         }
@@ -968,48 +953,18 @@
     },
     {
       "kind": "intent",
-      "seat": 1,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-19",
-        "response": {
-          "kind": "optional",
-          "accept": true
-        }
-      },
-      "ok": true,
-      "stateVersion": 83,
-      "engineEvents": 122
-    },
-    {
-      "kind": "intent",
-      "seat": 1,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-20",
-        "response": {
-          "kind": "optional",
-          "accept": true
-        }
-      },
-      "ok": true,
-      "stateVersion": 86,
-      "engineEvents": 125
-    },
-    {
-      "kind": "intent",
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-21",
+        "decisionId": "dec-18",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "chooseTargets",
+          "instanceIds": ["perm-8"]
         }
       },
       "ok": true,
-      "stateVersion": 91,
-      "engineEvents": 131
+      "stateVersion": 88,
+      "engineEvents": 128
     }
   ]
 }

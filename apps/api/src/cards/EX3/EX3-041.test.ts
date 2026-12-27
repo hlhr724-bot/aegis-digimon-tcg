@@ -8,6 +8,7 @@ import "./EX3-041.js";
 import "./EX3-044.js";
 import "./EX3-063.js";
 import "./EX3-074.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 import "../index.js";
 
 describe("EX3-041 Groundramon", () => {
@@ -274,13 +275,13 @@ describe("EX3-041 Groundramon", () => {
     const resolution = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const memoryAtPrompt = s.state.memory;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     expect(s.state.memory).toBe(memoryAtPrompt);
@@ -349,7 +350,7 @@ describe("EX3-041 Groundramon", () => {
           s.perm("firstSlayerdramon").permanentId,
           s.perm("secondSlayerdramon").permanentId,
         ]),
-        min: 1,
+        min: 0,
         max: 1,
         timing: "EndOfYourTurn",
       },
@@ -402,6 +403,8 @@ describe("EX3-041 Groundramon", () => {
         response: { kind: "selectCards", instanceIds: [s.inst("firstExamon").instanceId] },
       }),
     ).toEqual({ ok: true });
+    await answerPick(s, []);
+    await answerPick(s, []);
     await resolution;
     await settle(() => s.state.players[0]!.battleArea.some(({ topCard }) => topCard.cardId === "EX3-074"));
   });
@@ -421,16 +424,16 @@ describe("EX3-041 Groundramon", () => {
           deck: ["BT1-014"],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     const resolution = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const request = s.decisions.find(({ req }) => req.kind === "optional")!.req;
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
+    const request = s.decisions.find(({ req }) => req.kind === "chooseTargets")!.req;
     expect(request).toMatchObject({
-      kind: "optional",
+      kind: "chooseTargets",
       sourceCardId: "EX3-041",
       options: {
         timing: "EndOfYourTurn",
@@ -442,7 +445,7 @@ describe("EX3-041 Groundramon", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await resolution;

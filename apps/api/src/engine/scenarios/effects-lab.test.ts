@@ -278,7 +278,7 @@ describe("Effects Lab dev scenarios", () => {
   it("effects-lab-prod-ghost: Execute attack chains Violet Inboots, Soul Banquet, Kunlun and Phantomon", async () => {
     const s = await startScenario(fixtureProdGhost, {
       preferInstanceIds: [fixtureInstanceId("lab-ghost-discard-card")],
-      declinePrompts: ["Digivolve"],
+      declinePrompts: ["Violet Inboots", "Unique Emblem: Soul Banquet"],
     });
     try {
       const firstEvent = s.events.length;

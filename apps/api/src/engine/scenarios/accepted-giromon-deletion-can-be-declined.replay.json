@@ -748,8 +748,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-030fab41df48082ff4c6d9427f462e65e916f2b89c008554dfc41835ea1790e2"]
         },
         "decisionId": "dec-8"
       },
@@ -878,8 +878,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-45ee621526ccd21f8c0c47edb068a7bd1ebbfab543b9885388e2ccf582359f6d"]
         },
         "decisionId": "dec-14"
       },
@@ -893,25 +893,10 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "selectCards",
-          "instanceIds": ["s0-45ee621526ccd21f8c0c47edb068a7bd1ebbfab543b9885388e2ccf582359f6d"]
-        },
-        "decisionId": "dec-15"
-      },
-      "engineEvents": 119,
-      "stateVersion": 77
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-16"
+        "decisionId": "dec-15"
       },
       "engineEvents": 120,
       "stateVersion": 78
@@ -929,7 +914,7 @@
             "s0-0d43da65f2de9783f0d929d01be73eb0074fc07295e293d90974da268a561eeb"
           ]
         },
-        "decisionId": "dec-17"
+        "decisionId": "dec-16"
       },
       "engineEvents": 121,
       "stateVersion": 79
@@ -944,7 +929,7 @@
           "kind": "optional",
           "accept": false
         },
-        "decisionId": "dec-18"
+        "decisionId": "dec-17"
       },
       "engineEvents": 123,
       "stateVersion": 81
@@ -1289,21 +1274,6 @@
       },
       "engineEvents": 214,
       "stateVersion": 148
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
-          "kind": "optional",
-          "accept": true
-        },
-        "decisionId": "dec-20"
-      },
-      "engineEvents": 218,
-      "stateVersion": 149
     },
     {
       "ok": true,

@@ -162,17 +162,6 @@ describe("EX3-034 Angewomon", () => {
       s.perm("base").permanentId,
       s.inst("angewomon").instanceId,
     );
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(s.decisions.at(-1)?.req).toMatchObject({
-      kind: "optional",
-      sourceCardId: "EX3-034",
-      options: {
-        timing: "WhenDigivolving",
-        effectText: expect.stringContaining("may place 1 [Trial of the Four Great Dragons]"),
-      },
-    });
-    respond(s, { kind: "optional", accept: true });
-
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(s.decisions.at(-1)?.req).toMatchObject({
       kind: "selectCards",

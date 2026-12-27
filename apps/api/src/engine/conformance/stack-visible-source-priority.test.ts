@@ -153,7 +153,12 @@ describe("public Succession source priority", () => {
 
   it("proves the public Giromon-to-Succession producer chain", async () => {
     const preferred: string[] = [];
-    const options = { autoSelectCards: true, autoChooseOption: true, preferInstanceIds: preferred };
+    const options = {
+      autoAcceptOptional: false,
+      autoSelectCards: true,
+      autoChooseOption: true,
+      preferInstanceIds: preferred,
+    };
     const s = setupEngine(
       {
         0: {
@@ -182,14 +187,14 @@ describe("public Succession source priority", () => {
     expect(
       s.engine.applyIntent(0, { type: "digivolve", permanentId: s.perm("base").permanentId, instanceId: giromonId }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placeDecision = s.state.pendingDecision!;
     expect(placeDecision.payloadJson).toContain("place");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placeDecision.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [hiddenBacchusmonId] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("base").stack.some((card) => card.instanceId === hiddenBacchusmonId));

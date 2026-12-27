@@ -57,7 +57,7 @@ describe("Rie Kishibe end-of-turn digivolution into LordKnightmon", () => {
   it("digivolves the same board into EX13-064 once security is down to 3", async () => {
     const { human, riePrompts, finish } = await endTurnWithRie(3);
 
-    expect(riePrompts).toEqual([expect.stringMatching(/^Pay cost: By deleting/), "Digivolve"]);
+    expect(riePrompts).toEqual([expect.stringMatching(/^Pay cost: By deleting/)]);
 
     expect(human.trash.map(({ instanceId }) => instanceId)).toContain(PAYMENT);
     const lord = human.battleArea.find(({ permanentId }) => permanentId === RIE);

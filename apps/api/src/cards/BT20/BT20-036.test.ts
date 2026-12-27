@@ -278,7 +278,10 @@ describe("BT20-036 BanchoLeomon", () => {
     );
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT20-036")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "BT20-036",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[End of Your Turn] This Digimon and any of your other Digimon may DNA digivolve into a Digimon card with [Chaosmon] in its name in the hand.",

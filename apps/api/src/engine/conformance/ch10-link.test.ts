@@ -573,7 +573,7 @@ describe("§4-9-5 / §17-1-3-2-5 Link limit — a link at the limit lands and th
     expect(effectGame.engine.applyIntent(0, { type: "playCard", instanceId: effectSource.instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => effectGame.state.pendingDecision?.kind === "optional");
+    await settle(() => effectGame.state.pendingDecision?.kind === "selectCards");
     const effectHost = findPermanent(effectGame, 0, "AD1-005")!;
     (
       effectGame.engine as unknown as {
@@ -584,7 +584,7 @@ describe("§4-9-5 / §17-1-3-2-5 Link limit — a link at the limit lands and th
       effectGame.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: effectGame.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [effectCand1.instanceId, effectCand2.instanceId] },
       }),
     ).toEqual({ ok: true });
     await settle(() => effectHost.linked.length === 1);

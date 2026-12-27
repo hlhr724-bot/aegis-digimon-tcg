@@ -9,14 +9,14 @@ const record = JSON.parse(
 
 describe("relinked card [When Linking] triggers again", () => {
   it("replays the match up to the God Grade Unleashed link choice as recorded", async () => {
-    const { divergences, state } = await runReplay(record, { untilInput: 54 });
+    const { divergences, state } = await runReplay(record, { untilInput: 53 });
 
     expect(divergences).toEqual([]);
     expect(state.pendingDecision).toMatchObject({ seat: 1, kind: "selectCards", promptText: "God Grade Unleashed" });
   });
 
   it("offers Weatherdramon's battle again after it is linked from the trash to the same Digimon", async () => {
-    const replay = await runReplay(record, { untilInput: 54 });
+    const replay = await runReplay(record, { untilInput: 53 });
     const { state } = replay;
     const decision = state.pendingDecision!;
     const weatherdramon = state.players[1]!.trash.find((card) => card.cardId === "BT26-037")!;

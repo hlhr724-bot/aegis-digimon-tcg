@@ -27,6 +27,7 @@ describe("EX9-070", () => {
     async ({ base, evolution, egg, suspended, cost, copies = 1 }) => {
       const options = {
         autoDeclineOptional: false,
+        autoAcceptOptional: false,
         autoSelectCards: true,
         autoChooseOption: true,
         preferInstanceIds: [] as string[],
@@ -68,13 +69,16 @@ describe("EX9-070", () => {
           response: { kind: "optional", accept: true },
         }),
       ).toEqual({ ok: true });
-      await settle(() => s.state.pendingDecision?.kind === "optional");
+      await settle(() => s.state.pendingDecision?.kind === "selectCards");
       options.autoDeclineOptional = true;
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: s.state.pendingDecision!.decisionId,
-          response: { kind: "optional", accept: true },
+          response: {
+            kind: "selectCards",
+            instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+          },
         }),
       ).toEqual({ ok: true });
 
@@ -121,9 +125,9 @@ describe("EX9-070", () => {
         effectKey: training.effectKey,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const choice = s.state.pendingDecision!;
-    expect(choice.kind).toBe("optional");
+    expect(choice.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, { type: "activateEffect", sourceInstanceId: meatId, effectKey: meat.effectKey }).ok,
     ).toBe(false);
@@ -133,7 +137,10 @@ describe("EX9-070", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: choice.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
     await settle();
@@ -178,9 +185,8 @@ describe("EX9-070", () => {
           target: { kind: "player" },
         }),
       ).toEqual({ ok: true });
-      await settle(() => s.state.pendingDecision?.kind === "optional");
+      await settle(() => s.state.pendingDecision !== undefined);
       const choice = s.state.pendingDecision!;
-      expect(choice.kind).toBe("optional");
       expect(
         s.engine.applyIntent(0, { type: "activateEffect", sourceInstanceId: meatId, effectKey: ability.effectKey }).ok,
       ).toBe(false);
@@ -190,7 +196,13 @@ describe("EX9-070", () => {
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: choice.decisionId,
-          response: { kind: "optional", accept: true },
+          response:
+            choice.kind === "optional"
+              ? { kind: "optional", accept: true }
+              : {
+                  kind: "selectCards",
+                  instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+                },
         }),
       ).toEqual({ ok: true });
       await settle();

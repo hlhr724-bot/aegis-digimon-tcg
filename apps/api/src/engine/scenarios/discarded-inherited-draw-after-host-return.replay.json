@@ -3,7 +3,11 @@
   "matchId": "6751cb5b-f943-4886-a9a1-00a3c80cbec3",
   "serverRevision": "416fc9bdbaeb8c9ebb3ccc9e0005d4b6234ff044",
   "seed": 1163737009,
-  "rules": { "deckFormat": "standard", "unlimited": false, "betaBattle": true },
+  "rules": {
+    "deckFormat": "standard",
+    "unlimited": false,
+    "betaBattle": true
+  },
   "seats": [
     {
       "deck": {
@@ -286,7 +290,11 @@
         ],
         "eggDeckArts": ["BT26-006", "BT26-006", "BT26-006", "BT26-006"]
       },
-      "deckRules": { "betaBattleMode": true, "unlimited": false, "format": "standard" },
+      "deckRules": {
+        "betaBattleMode": true,
+        "unlimited": false,
+        "format": "standard"
+      },
       "stateVersion": 0,
       "engineEvents": 0
     },
@@ -348,17 +356,37 @@
         ],
         "eggDeck": ["BT11-002", "BT11-002", "BT11-002", "BT11-002", "BT14-002"]
       },
-      "deckRules": { "betaBattleMode": true, "unlimited": false, "format": "standard" },
+      "deckRules": {
+        "betaBattleMode": true,
+        "unlimited": false,
+        "format": "standard"
+      },
       "bot": true,
       "stateVersion": 0,
       "engineEvents": 0
     },
-    { "kind": "startMatch", "stateVersion": 0, "engineEvents": 0 },
-    { "kind": "intent", "seat": 0, "intent": { "type": "ready" }, "ok": true, "stateVersion": 1, "engineEvents": 5 },
+    {
+      "kind": "startMatch",
+      "stateVersion": 0,
+      "engineEvents": 0
+    },
+    {
+      "kind": "intent",
+      "seat": 0,
+      "intent": {
+        "type": "ready"
+      },
+      "ok": true,
+      "stateVersion": 1,
+      "engineEvents": 5
+    },
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "mulligan", "keep": true },
+      "intent": {
+        "type": "mulligan",
+        "keep": true
+      },
       "ok": true,
       "stateVersion": 1,
       "engineEvents": 5
@@ -366,16 +394,32 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "mulligan", "keep": true },
+      "intent": {
+        "type": "mulligan",
+        "keep": true
+      },
       "ok": true,
       "stateVersion": 1,
       "engineEvents": 5
     },
-    { "kind": "intent", "seat": 1, "intent": { "type": "hatchEgg" }, "ok": true, "stateVersion": 4, "engineEvents": 8 },
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "digivolve", "permanentId": "perm-1", "instanceId": "s1-3" },
+      "intent": {
+        "type": "hatchEgg"
+      },
+      "ok": true,
+      "stateVersion": 4,
+      "engineEvents": 8
+    },
+    {
+      "kind": "intent",
+      "seat": 1,
+      "intent": {
+        "type": "digivolve",
+        "permanentId": "perm-1",
+        "instanceId": "s1-3"
+      },
       "ok": true,
       "stateVersion": 6,
       "engineEvents": 11
@@ -383,7 +427,11 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "digivolve", "permanentId": "perm-1", "instanceId": "s1-13" },
+      "intent": {
+        "type": "digivolve",
+        "permanentId": "perm-1",
+        "instanceId": "s1-13"
+      },
       "ok": true,
       "stateVersion": 8,
       "engineEvents": 14
@@ -391,7 +439,9 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "hatchEgg" },
+      "intent": {
+        "type": "hatchEgg"
+      },
       "ok": true,
       "stateVersion": 14,
       "engineEvents": 23
@@ -399,7 +449,11 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "digivolve", "permanentId": "perm-2", "instanceId": "s0-9" },
+      "intent": {
+        "type": "digivolve",
+        "permanentId": "perm-2",
+        "instanceId": "s0-9"
+      },
       "ok": true,
       "stateVersion": 16,
       "engineEvents": 26
@@ -410,7 +464,10 @@
       "intent": {
         "type": "playCard",
         "instanceId": "s0-37",
-        "digiXros": { "materialInstanceIds": ["s0-17"], "expanderPermanentIds": [] }
+        "digiXros": {
+          "materialInstanceIds": ["s0-17"],
+          "expanderPermanentIds": []
+        }
       },
       "ok": true,
       "stateVersion": 18,
@@ -419,7 +476,10 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "moveFromBreeding", "permanentId": "perm-1" },
+      "intent": {
+        "type": "moveFromBreeding",
+        "permanentId": "perm-1"
+      },
       "ok": true,
       "stateVersion": 24,
       "engineEvents": 37
@@ -427,7 +487,13 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "attack", "attackerPermanentId": "perm-1", "target": { "kind": "player" } },
+      "intent": {
+        "type": "attack",
+        "attackerPermanentId": "perm-1",
+        "target": {
+          "kind": "player"
+        }
+      },
       "ok": true,
       "stateVersion": 26,
       "engineEvents": 40
@@ -435,7 +501,10 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "playCard", "instanceId": "s1-16" },
+      "intent": {
+        "type": "playCard",
+        "instanceId": "s1-16"
+      },
       "ok": true,
       "stateVersion": 30,
       "engineEvents": 45
@@ -443,7 +512,10 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "moveFromBreeding", "permanentId": "perm-2" },
+      "intent": {
+        "type": "moveFromBreeding",
+        "permanentId": "perm-2"
+      },
       "ok": true,
       "stateVersion": 35,
       "engineEvents": 53
@@ -454,7 +526,10 @@
       "intent": {
         "type": "respondDecision",
         "decisionId": "dec-1",
-        "response": { "kind": "optional", "accept": true }
+        "response": {
+          "kind": "chooseTargets",
+          "instanceIds": ["perm-2"]
+        }
       },
       "ok": true,
       "stateVersion": 37,
@@ -466,7 +541,10 @@
       "intent": {
         "type": "respondDecision",
         "decisionId": "dec-2",
-        "response": { "kind": "chooseTargets", "instanceIds": ["perm-2"] }
+        "response": {
+          "kind": "selectCards",
+          "instanceIds": ["s0-14"]
+        }
       },
       "ok": true,
       "stateVersion": 38,
@@ -476,18 +554,12 @@
       "kind": "intent",
       "seat": 0,
       "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-3",
-        "response": { "kind": "selectCards", "instanceIds": ["s0-14"] }
+        "type": "attack",
+        "attackerPermanentId": "perm-2",
+        "target": {
+          "kind": "player"
+        }
       },
-      "ok": true,
-      "stateVersion": 38,
-      "engineEvents": 57
-    },
-    {
-      "kind": "intent",
-      "seat": 0,
-      "intent": { "type": "attack", "attackerPermanentId": "perm-2", "target": { "kind": "player" } },
       "ok": true,
       "stateVersion": 40,
       "engineEvents": 59
@@ -497,8 +569,11 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-4",
-        "response": { "kind": "optional", "accept": true }
+        "decisionId": "dec-3",
+        "response": {
+          "kind": "optional",
+          "accept": true
+        }
       },
       "ok": true,
       "stateVersion": 41,
@@ -509,8 +584,11 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-5",
-        "response": { "kind": "selectCards", "instanceIds": ["s0-14", "s0-51"] }
+        "decisionId": "dec-4",
+        "response": {
+          "kind": "selectCards",
+          "instanceIds": ["s0-14", "s0-51"]
+        }
       },
       "ok": true,
       "stateVersion": 42,
@@ -521,8 +599,11 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-6",
-        "response": { "kind": "selectCards", "instanceIds": ["s0-42"] }
+        "decisionId": "dec-5",
+        "response": {
+          "kind": "selectCards",
+          "instanceIds": ["s0-42"]
+        }
       },
       "ok": true,
       "stateVersion": 43,
@@ -533,8 +614,11 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-7",
-        "response": { "kind": "optional", "accept": true }
+        "decisionId": "dec-6",
+        "response": {
+          "kind": "optional",
+          "accept": true
+        }
       },
       "ok": true,
       "stateVersion": 50,
@@ -543,7 +627,10 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "playCard", "instanceId": "s0-39" },
+      "intent": {
+        "type": "playCard",
+        "instanceId": "s0-39"
+      },
       "ok": true,
       "stateVersion": 57,
       "engineEvents": 80
@@ -553,8 +640,26 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
+        "decisionId": "dec-7",
+        "response": {
+          "kind": "selectCards",
+          "instanceIds": ["s0-36"]
+        }
+      },
+      "ok": true,
+      "stateVersion": 59,
+      "engineEvents": 89
+    },
+    {
+      "kind": "intent",
+      "seat": 0,
+      "intent": {
+        "type": "respondDecision",
         "decisionId": "dec-8",
-        "response": { "kind": "selectCards", "instanceIds": ["s0-36"] }
+        "response": {
+          "kind": "selectCards",
+          "instanceIds": ["s0-43"]
+        }
       },
       "ok": true,
       "stateVersion": 59,
@@ -566,19 +671,10 @@
       "intent": {
         "type": "respondDecision",
         "decisionId": "dec-9",
-        "response": { "kind": "selectCards", "instanceIds": ["s0-43"] }
-      },
-      "ok": true,
-      "stateVersion": 59,
-      "engineEvents": 89
-    },
-    {
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-10",
-        "response": { "kind": "orderCards", "order": ["s0-44", "s0-48"] }
+        "response": {
+          "kind": "orderCards",
+          "order": ["s0-44", "s0-48"]
+        }
       },
       "ok": true,
       "stateVersion": 60,
@@ -587,7 +683,9 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "hatchEgg" },
+      "intent": {
+        "type": "hatchEgg"
+      },
       "ok": true,
       "stateVersion": 66,
       "engineEvents": 96
@@ -595,7 +693,11 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "digivolve", "permanentId": "perm-7", "instanceId": "s1-0" },
+      "intent": {
+        "type": "digivolve",
+        "permanentId": "perm-7",
+        "instanceId": "s1-0"
+      },
       "ok": true,
       "stateVersion": 68,
       "engineEvents": 99
@@ -603,7 +705,13 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "attack", "attackerPermanentId": "perm-4", "target": { "kind": "player" } },
+      "intent": {
+        "type": "attack",
+        "attackerPermanentId": "perm-4",
+        "target": {
+          "kind": "player"
+        }
+      },
       "ok": true,
       "stateVersion": 70,
       "engineEvents": 102
@@ -611,7 +719,11 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "digivolve", "permanentId": "perm-7", "instanceId": "s1-12" },
+      "intent": {
+        "type": "digivolve",
+        "permanentId": "perm-7",
+        "instanceId": "s1-12"
+      },
       "ok": true,
       "stateVersion": 74,
       "engineEvents": 107
@@ -619,7 +731,9 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "hatchEgg" },
+      "intent": {
+        "type": "hatchEgg"
+      },
       "ok": true,
       "stateVersion": 80,
       "engineEvents": 116
@@ -627,7 +741,11 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "digivolve", "permanentId": "perm-8", "instanceId": "s0-33" },
+      "intent": {
+        "type": "digivolve",
+        "permanentId": "perm-8",
+        "instanceId": "s0-33"
+      },
       "ok": true,
       "stateVersion": 82,
       "engineEvents": 119
@@ -635,7 +753,13 @@
     {
       "kind": "intent",
       "seat": 0,
-      "intent": { "type": "attack", "attackerPermanentId": "perm-6", "target": { "kind": "player" } },
+      "intent": {
+        "type": "attack",
+        "attackerPermanentId": "perm-6",
+        "target": {
+          "kind": "player"
+        }
+      },
       "ok": true,
       "stateVersion": 84,
       "engineEvents": 122
@@ -646,7 +770,25 @@
       "intent": {
         "type": "playCard",
         "instanceId": "s0-36",
-        "digiXros": { "materialInstanceIds": ["s0-5"], "expanderPermanentIds": [] }
+        "digiXros": {
+          "materialInstanceIds": ["s0-5"],
+          "expanderPermanentIds": []
+        }
+      },
+      "ok": true,
+      "stateVersion": 89,
+      "engineEvents": 130
+    },
+    {
+      "kind": "intent",
+      "seat": 0,
+      "intent": {
+        "type": "respondDecision",
+        "decisionId": "dec-10",
+        "response": {
+          "kind": "optional",
+          "accept": true
+        }
       },
       "ok": true,
       "stateVersion": 89,
@@ -658,19 +800,10 @@
       "intent": {
         "type": "respondDecision",
         "decisionId": "dec-11",
-        "response": { "kind": "optional", "accept": true }
-      },
-      "ok": true,
-      "stateVersion": 89,
-      "engineEvents": 130
-    },
-    {
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-12",
-        "response": { "kind": "selectCards", "instanceIds": ["s0-9"] }
+        "response": {
+          "kind": "selectCards",
+          "instanceIds": ["s0-9"]
+        }
       },
       "ok": true,
       "stateVersion": 89,
@@ -679,7 +812,10 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "moveFromBreeding", "permanentId": "perm-7" },
+      "intent": {
+        "type": "moveFromBreeding",
+        "permanentId": "perm-7"
+      },
       "ok": true,
       "stateVersion": 95,
       "engineEvents": 139
@@ -687,7 +823,13 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "attack", "attackerPermanentId": "perm-7", "target": { "kind": "player" } },
+      "intent": {
+        "type": "attack",
+        "attackerPermanentId": "perm-7",
+        "target": {
+          "kind": "player"
+        }
+      },
       "ok": true,
       "stateVersion": 97,
       "engineEvents": 142
@@ -697,8 +839,11 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-13",
-        "response": { "kind": "optional", "accept": true }
+        "decisionId": "dec-12",
+        "response": {
+          "kind": "optional",
+          "accept": true
+        }
       },
       "ok": true,
       "stateVersion": 98,
@@ -707,7 +852,10 @@
     {
       "kind": "intent",
       "seat": 1,
-      "intent": { "type": "playCard", "instanceId": "s1-25" },
+      "intent": {
+        "type": "playCard",
+        "instanceId": "s1-25"
+      },
       "ok": true,
       "stateVersion": 104,
       "engineEvents": 150
@@ -717,8 +865,11 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-14",
-        "response": { "kind": "selectCards", "instanceIds": ["s0-17", "s0-5"] }
+        "decisionId": "dec-13",
+        "response": {
+          "kind": "selectCards",
+          "instanceIds": ["s0-17", "s0-5"]
+        }
       },
       "ok": true,
       "stateVersion": 106,

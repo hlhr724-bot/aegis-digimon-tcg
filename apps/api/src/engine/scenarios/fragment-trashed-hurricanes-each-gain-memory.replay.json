@@ -1434,8 +1434,8 @@
         "type": "respondDecision",
         "decisionId": "dec-28",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-18c582b1c280231713557d65d35568b2d650bd8ff7c5c803fa122a11135cddd3"]
         }
       },
       "ok": true,
