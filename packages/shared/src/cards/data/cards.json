@@ -115143,6 +115143,29 @@
     "imageId": "EX14-020"
   },
   {
+    "cardId": "EX14-021",
+    "set": "EX14",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "nameEn": "Renamon",
+    "nameJp": "レナモン",
+    "colors": ["Yellow", "Purple"],
+    "kinds": ["Digimon"],
+    "level": 3,
+    "playCost": 3,
+    "dp": 2000,
+    "evoCosts": [
+      { "color": "Yellow", "level": 2, "memoryCost": 1 },
+      { "color": "Purple", "level": 2, "memoryCost": 1 }
+    ],
+    "forms": ["Rookie"],
+    "attributes": ["Data"],
+    "types": ["Beastkin", "Lust", "DATA SQUAD"],
+    "effectText": "[Digivolve] [Viximon]/Lv.2 w/[Lust] trait: Cost 0\n[On Play] By trashing 1 card with [Renamon] or [Lilithmon] in its text or the [Lust], [Onmyōjutsu] or [Plug-In] trait from your hand, ＜Draw 2＞.",
+    "inheritedEffectText": "＜Barrier＞ (When this Digimon would be deleted in battle, by trashing your top security card, it isn't deleted.)",
+    "imageId": "EX14-021"
+  },
+  {
     "cardId": "EX14-026",
     "set": "EX14",
     "rarity": "C",
