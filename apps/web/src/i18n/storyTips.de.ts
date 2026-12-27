@@ -19,5 +19,5 @@ export const storyTipsDe = {
   "story.tip.xw07":
     "Titamon gibt allen Ver.4-Digimon auf seiner Seite Blocker und Retaliation. Wenn Ihr Digimon eines davon im Kampf löscht, wird auch Ihres gelöscht. Greifen Sie mit einem Digimon an, das Sie verlieren können, oder entfernen Sie sie mit Effekten.",
   "story.tip.re03":
-    "Ghoulmon löscht Ihr Digimon mit den niedrigsten Spielkosten, wenn es ausgespielt wird, wenn es angreift und wenn es gelöscht wird. Haben Sie kein Digimon zum Löschen, verlieren Sie eine Security-Karte. Halten Sie ein günstiges Digimon neben Ihrem wichtigsten bereit.",
+    "Ghoulmon löscht Ihr Digimon mit den niedrigsten Spielkosten beim Ausspielen, beim Angreifen und beim Löschen. Haben Sie kein Digimon zum Löschen, verlieren Sie eine Security-Karte. Halten Sie ein günstiges Digimon neben Ihrem wichtigsten bereit.",
 };

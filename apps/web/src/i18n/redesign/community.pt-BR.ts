@@ -157,9 +157,9 @@ export const communityPtBR: Record<keyof typeof communityEn, string> = {
   "community.meta.description": "Ranqueadas desta temporada · {count} participações de decks",
   "community.meta.presence": "Presença",
   "community.meta.usage": "Uso",
-  "community.meta.cards": "Cartas mais usadas",
+  "community.meta.cards": "Cartas mais jogadas",
   "community.meta.cardsNote":
-    "Parcela de jogadores cujo deck mais recente inclui a carta. Exibido a partir de {players} jogadores, e só para cartas usadas por pelo menos {cardPlayers} deles.",
+    "Parcela de jogadores cujo deck mais recente inclui cada carta. Exige pelo menos {players} jogadores e mostra só cartas usadas por {cardPlayers} ou mais.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "Abrir estatísticas das ranqueadas",
   "community.trending.title": "Em alta esta semana",

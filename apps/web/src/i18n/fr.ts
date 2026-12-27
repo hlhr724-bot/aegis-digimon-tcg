@@ -1130,7 +1130,7 @@ const interfaceMessages = {
   "deck.copyName": "{name} (copie)",
   "boosterBinder.title": "Classeurs",
   "boosterBinder.hint":
-    "Enregistrez sous un nom toutes les cartes ouvertes de la boîte actuelle. Les classeurs restent dans ce navigateur.",
+    "Enregistrez sous un nom toutes les cartes ouvertes de cette boîte. Les classeurs restent dans ce navigateur.",
   "boosterBinder.name": "Nom du classeur",
   "boosterBinder.save": "Enregistrer les cartes ouvertes ({count})",
   "boosterBinder.empty": "Aucun classeur pour le moment.",
@@ -1299,7 +1299,7 @@ const interfaceMessages = {
     "Joue un son quand une action de l'adversaire demande votre réponse, même dans un autre onglet",
   "settings.titleAlert": "Alerte dans le titre de l'onglet",
   "settings.titleAlertDesc":
-    "Fait clignoter le titre de l'onglet quand vous devez agir et que vous êtes dans un autre onglet ou une autre fenêtre",
+    "Fait clignoter le titre de l'onglet quand vous devez agir depuis un autre onglet ou une autre fenêtre",
   "settings.music": "Ambiance de fond",
   "settings.musicDesc": "Une bande-son originale et discrète pendant les matchs",
   "settings.musicVolume": "Volume de la musique",
@@ -1411,8 +1411,7 @@ const interfaceMessages = {
     "Autorise les spectateurs à voir les mains des deux joueurs en direct dans cette salle privée.",
   "lobby.spectatorHands.guest": "Les spectateurs peuvent voir les deux mains dans cette salle.",
   "lobby.spectatorChat.label": "Les spectateurs peuvent discuter avec les joueurs",
-  "lobby.spectatorChat.hint":
-    "Les joueurs et les spectateurs de cette salle privée lisent et écrivent dans le même chat.",
+  "lobby.spectatorChat.hint": "Les joueurs et les spectateurs de cette salle privée partagent un même chat.",
   "lobby.spectatorChat.guest": "Les spectateurs peuvent discuter avec les deux joueurs dans cette salle.",
   "lobby.cooldown.title": "Délai de matchmaking : {time}",
   "lobby.cooldown.body":
@@ -3103,7 +3102,7 @@ const interfaceMessages = {
   "community.meta.usage": "Usage",
   "community.meta.cards": "Cartes les plus jouées",
   "community.meta.cardsNote":
-    "Part des joueurs dont le deck le plus récent contient la carte. Affiché à partir de {players} joueurs, et seulement pour les cartes utilisées par au moins {cardPlayers} d’entre eux.",
+    "Part des joueurs dont le deck le plus récent contient chaque carte. Requiert au moins {players} joueurs et affiche seulement les cartes jouées par {cardPlayers} ou plus.",
   "community.meta.versus": "{deck} contre {opponent}",
   "community.meta.openRanked": "Ouvrir les statistiques classées",
   "community.trending.title": "Tendances de la semaine",

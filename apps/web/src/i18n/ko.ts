@@ -1102,7 +1102,7 @@ const interfaceMessages = {
   "deck.duplicate": "덱 복제",
   "deck.copyName": "{name} (복사본)",
   "boosterBinder.title": "바인더",
-  "boosterBinder.hint": "현재 박스에서 개봉한 모든 카드를 이름을 붙여 저장합니다. 바인더는 이 브라우저에 보관됩니다.",
+  "boosterBinder.hint": "이 박스에서 개봉한 모든 카드에 이름을 붙여 저장합니다. 바인더는 이 브라우저에 보관됩니다.",
   "boosterBinder.name": "바인더 이름",
   "boosterBinder.save": "개봉한 카드 저장 ({count}장)",
   "boosterBinder.empty": "아직 바인더가 없습니다.",
@@ -1364,7 +1364,7 @@ const interfaceMessages = {
   "lobby.spectatorHands.hint": "이 비공개 방에서 관전자가 양 플레이어의 패를 실시간으로 볼 수 있게 합니다.",
   "lobby.spectatorHands.guest": "이 방에서는 관전자가 양쪽 패를 볼 수 있습니다.",
   "lobby.spectatorChat.label": "관전자가 플레이어와 채팅 가능",
-  "lobby.spectatorChat.hint": "이 비공개 방의 플레이어와 관전자가 같은 채팅에서 읽고 씁니다.",
+  "lobby.spectatorChat.hint": "이 비공개 방의 플레이어와 관전자가 하나의 채팅을 함께 사용합니다.",
   "lobby.spectatorChat.guest": "이 방에서는 관전자가 두 플레이어와 채팅할 수 있습니다.",
   "lobby.cooldown.title": "매치메이킹 대기 시간: {time}",
   "lobby.cooldown.body":
@@ -3005,7 +3005,7 @@ const interfaceMessages = {
   "community.meta.usage": "사용률",
   "community.meta.cards": "많이 쓰는 카드",
   "community.meta.cardsNote":
-    "최신 덱에 해당 카드를 넣은 플레이어의 비율입니다. 플레이어가 {players}명 이상일 때, {cardPlayers}명 이상이 쓰는 카드만 표시합니다.",
+    "최신 덱에 각 카드를 넣은 플레이어의 비율입니다. 최소 {players}명의 플레이어가 필요하며, {cardPlayers}명 이상이 쓰는 카드만 표시합니다.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "랭크 통계 열기",
   "community.trending.title": "이번 주 인기",

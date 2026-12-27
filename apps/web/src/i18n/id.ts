@@ -1111,7 +1111,7 @@ const interfaceMessages = {
   "deck.copyName": "{name} (salinan)",
   "boosterBinder.title": "Binder",
   "boosterBinder.hint":
-    "Simpan semua kartu yang dibuka dari kotak saat ini dengan sebuah nama. Binder tersimpan di browser ini.",
+    "Simpan semua kartu yang dibuka dari kotak ini dengan sebuah nama. Binder tersimpan di browser ini.",
   "boosterBinder.name": "Nama binder",
   "boosterBinder.save": "Simpan kartu yang dibuka ({count})",
   "boosterBinder.empty": "Belum ada binder.",
@@ -1274,7 +1274,7 @@ const interfaceMessages = {
   "settings.decisionPing": "Ping keputusan",
   "settings.decisionPingDesc": "Putar suara saat aksi lawan membutuhkan tanggapan Anda, bahkan di tab lain",
   "settings.titleAlert": "Peringatan di judul tab",
-  "settings.titleAlertDesc": "Kedipkan judul tab saat Anda harus bertindak dan sedang berada di tab atau jendela lain",
+  "settings.titleAlertDesc": "Kedipkan judul tab saat Anda perlu bertindak ketika berada di tab atau jendela lain",
   "settings.music": "Suara latar",
   "settings.musicDesc": "Soundtrack orisinal yang tenang selama pertandingan",
   "settings.musicVolume": "Volume musik",
@@ -1384,7 +1384,7 @@ const interfaceMessages = {
     "Izinkan penonton melihat kartu tangan kedua pemain secara langsung di ruang privat ini.",
   "lobby.spectatorHands.guest": "Penonton dapat melihat kedua tangan di ruang ini.",
   "lobby.spectatorChat.label": "Penonton dapat mengobrol dengan pemain",
-  "lobby.spectatorChat.hint": "Pemain dan penonton di ruang privat ini membaca dan menulis di chat yang sama.",
+  "lobby.spectatorChat.hint": "Pemain dan penonton di ruang privat ini berbagi satu chat yang sama.",
   "lobby.spectatorChat.guest": "Penonton dapat mengobrol dengan kedua pemain di ruang ini.",
   "lobby.cooldown.title": "Cooldown matchmaking: {time}",
   "lobby.cooldown.body":
@@ -3054,7 +3054,7 @@ const interfaceMessages = {
   "community.meta.usage": "Penggunaan",
   "community.meta.cards": "Kartu yang paling sering dipakai",
   "community.meta.cardsNote":
-    "Persentase pemain yang deck terbarunya memuat kartu ini. Ditampilkan mulai dari {players} pemain, dan hanya untuk kartu yang dipakai oleh setidaknya {cardPlayers} pemain.",
+    "Persentase pemain yang deck terbarunya memuat tiap kartu. Memerlukan minimal {players} pemain, dan hanya menampilkan kartu yang dipakai oleh {cardPlayers} pemain atau lebih.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "Buka statistik ranked",
   "community.trending.title": "Tren minggu ini",
