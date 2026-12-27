@@ -1130,6 +1130,17 @@ const interfaceMessages = {
   "deck.folderRemove": "Aus Ordner entfernen",
   "deck.duplicate": "Deck duplizieren",
   "deck.copyName": "{name} (Kopie)",
+  "boosterBinder.title": "Sammelordner",
+  "boosterBinder.hint":
+    "Alle geöffneten Karten aus dem aktuellen Display lassen sich unter einem Namen sichern. Sammelordner bleiben in diesem Browser.",
+  "boosterBinder.name": "Name des Sammelordners",
+  "boosterBinder.save": "Geöffnete Karten sichern ({count})",
+  "boosterBinder.empty": "Noch keine Sammelordner.",
+  "boosterBinder.delete": "Sammelordner löschen",
+  "boosterBinder.deleteHint":
+    "Der Sammelordner wird aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
+  "boosterBinder.storageError":
+    "Der Browserspeicher ist nicht verfügbar oder voll. Ihre Sammelordner sind unverändert.",
   "deck.artwork.language": "Kartenbilder dieses Decks ändern zu",
   "deck.artwork.parallel": "Parallel-Artworks nutzen",
   "deck.artwork.done": "Kartenbilder aktualisiert.",

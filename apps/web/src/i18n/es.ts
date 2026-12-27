@@ -836,6 +836,16 @@ export const es: Record<keyof typeof en, string> = {
   "deck.folderRemove": "Quitar de la carpeta",
   "deck.duplicate": "Duplicar mazo",
   "deck.copyName": "{name} (copia)",
+  "boosterBinder.title": "Carpetas",
+  "boosterBinder.hint":
+    "Guarda con un nombre todas las cartas abiertas de la caja actual. Las carpetas se quedan en este navegador.",
+  "boosterBinder.name": "Nombre de la carpeta",
+  "boosterBinder.save": "Guardar cartas abiertas ({count})",
+  "boosterBinder.empty": "Aún no hay carpetas.",
+  "boosterBinder.delete": "Eliminar carpeta",
+  "boosterBinder.deleteHint": "Esto elimina la carpeta de este navegador. No se puede deshacer.",
+  "boosterBinder.storageError":
+    "El almacenamiento del navegador no está disponible o está lleno. Tus carpetas no han cambiado.",
   "deck.artwork.language": "Cambiar las imágenes de cartas de este mazo a",
   "deck.artwork.parallel": "Usar arte paralelo",
   "deck.artwork.done": "Imágenes de cartas actualizadas.",
