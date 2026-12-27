@@ -35,7 +35,6 @@ for (const width of [1440, 390]) {
       await epulse.focus();
       await epulse.press("Enter");
       await page.getByRole("button", { name: "Play Option", exact: true }).click();
-      await page.getByRole("button", { name: /^(Use|Yes, activate)$/ }).click();
       const panel = page.getByRole("dialog");
       const trashLiollmon = panel.locator(`[data-instance-id="${fixtureZoneId(id, 0, "trash", 0)}"]`);
       await expect(trashLiollmon).toBeEnabled();
@@ -138,8 +137,10 @@ test("Mervamon selects Iliad cards from hand and trash", async ({ page }) => {
   try {
     await openScenario(page, id);
     await digivolve(page, "Mervamon", `${fixtureZoneId(id, 0, "field", 0)}`);
-    await page.getByRole("dialog", { name: "Digivolve cost", exact: true }).getByRole("button").first().click();
-    await page.getByRole("button", { name: /^(Use|Yes, activate)$/ }).click();
+    await page
+      .getByRole("dialog", { name: "Digivolve cost", exact: true })
+      .getByRole("button", { name: /^\[TS\] trait/ })
+      .click();
     const panel = page.getByRole("dialog");
     const handKamemon = panel.locator(`[data-instance-id="${fixtureZoneId(id, 0, "hand", 1)}"]`);
     const trashCyclonemon = panel.locator(`[data-instance-id="${fixtureZoneId(id, 0, "trash", 0)}"]`);
