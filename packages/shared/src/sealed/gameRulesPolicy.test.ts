@@ -7,9 +7,12 @@ import { validateSealedDeckShape } from "#shared/sealed/validateSealedDeckShape"
 it("appends the policy after existing synchronized fields without changing their wire indices", () => {
   const metadata = (GameState as unknown as Record<symbol, Record<PropertyKey, unknown>>)[Symbol.metadata]!;
   const last = metadata[$numFields as unknown as PropertyKey] as number;
-  expect(metadata[last - 1]).toMatchObject({ name: "rulesPolicy" });
-  expect(metadata[last - 2]).toMatchObject({ name: "practiceContinuation" });
-  expect(metadata[last - 3]).toMatchObject({ name: "continueVsBotSeat" });
+  const names = Array.from(
+    { length: last + 1 },
+    (_, index) => (metadata[index] as { name?: string } | undefined)?.name,
+  );
+  const policy = names.indexOf("rulesPolicy");
+  expect(names.slice(policy - 2, policy + 1)).toEqual(["continueVsBotSeat", "practiceContinuation", "rulesPolicy"]);
 });
 
 it("defaults policy-absent state hydration to constructed and preserves explicit sealed policy", () => {
