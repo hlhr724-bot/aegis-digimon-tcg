@@ -60,7 +60,7 @@ export const rankedZhCn = {
   "ranked.season.sampleHelp": "胜率需要至少 30 场对局和 10 名不同玩家。卡组列表保持私密。",
   "ranked.season.clock": "BO1 · 48 分钟 + 最多 3 个额外回合 / 6 分钟",
   "ranked.season.seriesClock":
-    "BO3 · 每局 48 分钟 + 最多 3 个额外回合 / 6 分钟。投降、离开或超时三次将输掉整个系列赛。",
+    "BO3 · 每局 48 分钟 + 最多 3 个额外回合 / 6 分钟。离开将输掉整个系列赛。投降或超时三次只会输掉当局。",
   "ranked.season.round": "轮次",
   "ranked.season.overtime": "加时 · 回合 {turn}/3",
   "ranked.tier.bronze": "青铜",

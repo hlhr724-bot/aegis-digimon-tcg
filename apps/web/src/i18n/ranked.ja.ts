@@ -63,7 +63,7 @@ export const rankedJa = {
   "ranked.season.sampleHelp": "勝率の表示には、30戦と10人以上の異なるプレイヤーが必要です。デッキリストは非公開です。",
   "ranked.season.clock": "BO1 · 48分 + 最大3ターンの延長 / 6分",
   "ranked.season.seriesClock":
-    "BO3 · 1ゲーム48分 + 最大3ターンの延長 / 6分。降参、退出、3回の時間切れはシリーズの敗北になります。",
+    "BO3 · 1ゲーム48分 + 最大3ターンの延長 / 6分。退出するとシリーズの敗北になります。降参または3回の時間切れは、そのゲームのみの敗北になります。",
   "ranked.season.round": "ラウンド",
   "ranked.season.overtime": "延長 · ターン {turn}/3",
   "ranked.tier.bronze": "ブロンズ",

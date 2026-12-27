@@ -1484,7 +1484,7 @@ export class AegisRoom extends Room<{
           this.finishedGameReason = event.reason;
           this.casualSeries?.recordGame(
             event.result.outcome === "draw" ? -1 : event.result.winnerSeat,
-            this.getSeriesForfeitSeat(event),
+            this.departingSeat,
           );
           if (!this.casualSeries || this.casualSeries.over) {
             this.rematchOffer?.open({
@@ -1734,14 +1734,6 @@ export class AegisRoom extends Room<{
       }
     }, MATCH_LIMIT_CHECK_MS);
     roomRegistry.set(this.roomId, this);
-  }
-
-  private getSeriesForfeitSeat(event: Extract<ServerEvent, { kind: "gameOver" }>): Seat | undefined {
-    if (this.departingSeat !== undefined || !this.rankedPairId || event.result.outcome === "draw") {
-      return this.departingSeat;
-    }
-    const lostByLeavingTheGame = event.reason === "surrender" || event.reason === "timeout";
-    return lostByLeavingTheGame ? ((1 - event.result.winnerSeat) as Seat) : undefined;
   }
 
   private recordRankedSeriesResult({ winnerSeat, reason, seats }: SeriesOutcome): void {

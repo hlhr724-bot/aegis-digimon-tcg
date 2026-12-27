@@ -65,7 +65,7 @@ export const rankedPt = {
     "Taxas de vitória exigem 30 partidas e 10 jogadores diferentes. As listas de deck continuam privadas.",
   "ranked.season.clock": "BO1 · 48 minutos + até 3 turnos extras / 6 minutos",
   "ranked.season.seriesClock":
-    "BO3 · 48 minutos por jogo + até 3 turnos extras / 6 minutos. Desistir, sair ou ficar sem tempo três vezes perde a série.",
+    "BO3 · 48 minutos por jogo + até 3 turnos extras / 6 minutos. Sair perde a série. Desistir ou ficar sem tempo três vezes perde só aquele jogo.",
   "ranked.season.round": "Rodada",
   "ranked.season.overtime": "Prorrogação · turno {turn}/3",
   "ranked.tier.bronze": "Bronze",

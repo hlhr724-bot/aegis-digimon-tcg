@@ -66,7 +66,7 @@ export const rankedEs = {
     "El porcentaje de victorias requiere 30 partidas y 10 jugadores distintos. Las listas de deck son privadas.",
   "ranked.season.clock": "BO1 · 48 minutos + hasta 3 turnos extra / 6 minutos",
   "ranked.season.seriesClock":
-    "BO3 · 48 minutos por partida + hasta 3 turnos extra / 6 minutos. Rendirse, salir o quedarse sin tiempo tres veces pierde la serie.",
+    "BO3 · 48 minutos por partida + hasta 3 turnos extra / 6 minutos. Salir pierde la serie. Rendirse o quedarse sin tiempo tres veces pierde solo esa partida.",
   "ranked.season.round": "Ronda",
   "ranked.season.overtime": "Tiempo extra · turno {turn}/3",
   "ranked.tier.bronze": "Bronce",

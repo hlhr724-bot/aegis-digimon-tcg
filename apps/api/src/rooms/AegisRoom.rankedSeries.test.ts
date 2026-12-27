@@ -301,23 +301,24 @@ describe("ranked best-of-three result", () => {
     await expectNoRatingChangeYet();
   });
 
-  it("gives the series to the opponent when a player surrenders a game", async () => {
+  it("keeps the series going when a player surrenders a game", async () => {
     const first = await openFirstGame();
     keepHands(first);
     sendIntent(first.room, first.clients[1], { type: "surrender" });
 
-    expect(first.room.state.series).toMatchObject({ phase: "over", winnerSeat: 0, endReason: "forfeit" });
-    await expectOneRatedSeries(0, first.room.roomId);
+    expect(first.room.state.series).toMatchObject({ phase: "choosing", wins0: 1, wins1: 0 });
+    await expectNoRatingChangeYet();
   });
 
-  it("gives the series to the opponent when a player's clock runs out", async () => {
+  it("keeps the series going when a player's clock runs out", async () => {
     const first = await openFirstGame();
     winGame(first, 0);
     const second = await continueSeries(first);
     keepHands(second);
     internalsOf(second.room).withBatch(() => internalsOf(second.room).engine.expireMatchTimer(0));
 
-    await expectOneRatedSeries(1, second.room.roomId);
+    expect(second.room.state.series).toMatchObject({ phase: "choosing", wins0: 1, wins1: 1 });
+    await expectNoRatingChangeYet();
   });
 
   it("gives the series to the opponent when a player leaves during a later game without acting", async () => {
