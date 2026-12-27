@@ -454,6 +454,9 @@ const interfaceMessages = {
   "replay.playFromHere": "Ab hier spielen",
   "replay.playFromHereHint":
     "Spielen Sie dieses Brett gegen den Bot als die angezeigte Seite. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
+  "replay.playBothSides": "Beide Seiten spielen",
+  "replay.playBothSidesHint":
+    "Spielen Sie dieses Brett allein und steuern Sie beide Spieler. Die Ansicht folgt der Seite, die handeln muss, und beide Hände bleiben sichtbar. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
   "replay.log": "Aktionsverlauf",
   "replay.copyLog": "Aktionsverlauf kopieren",
   "replay.copyLogFailed": "Kopieren fehlgeschlagen. Bitte erneut versuchen.",
@@ -1474,6 +1477,7 @@ const interfaceMessages = {
   "game.acting.you": "Sie sind dran",
   "game.acting.opponent": "Gegner ist dran",
   "game.acting.player": "Ist dran",
+  "game.acting.bothSeats": "Sie steuern diese Seite",
   "game.noDigimon": "kein Digimon im Spiel",
   "game.dropToPlay": "zum Ausspielen ablegen",
   "game.pile.deck": "Deck",

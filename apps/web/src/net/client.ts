@@ -1,3 +1,4 @@
+import { actingSeatOf } from "@/game/actingSeatOf";
 import { IntentReceipts } from "@/net/IntentReceipts";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { connectRankedMatch } from "@/ranked/connectRankedMatch";
@@ -706,7 +707,11 @@ const pendingIntents: { type: string; payload: Record<string, unknown> }[] = [];
 
 export function sendIntent(room: AegisRoom, intent: Intent): void {
   const { type, ...fields } = intent;
-  const payload = { ...fields, rollbackRevision: room.state.rollbackRevision ?? 0 };
+  const payload = {
+    ...fields,
+    rollbackRevision: room.state.rollbackRevision ?? 0,
+    ...(room.state.controlsBothSeats ? { actingSeat: actingSeatOf(room.state) } : {}),
+  };
   const receiptId = IntentReceipts.track({ room, type });
   if (room.connection?.isOpen) {
     room.send(type, receiptId === undefined ? payload : { ...payload, receiptId });

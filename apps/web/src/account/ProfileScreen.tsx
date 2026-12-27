@@ -33,7 +33,7 @@ export function ProfileScreen({
   avatarMenuRequest,
 }: {
   onCopyDeck?: (deck: DeckListing) => void;
-  onPlayFromHere?: (position: ReplayPosition) => void;
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
   account: RemoteAccount | null | undefined;
   onAccountChange?: (account: RemoteAccount) => void;
   player: PlayerIdentity;

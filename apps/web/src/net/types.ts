@@ -16,6 +16,7 @@ export interface AegisJoinOptions {
   storyBattleId?: string;
   storyOwnDeck?: boolean;
   replayPractice?: ReplayPosition;
+  controlsBothSeats?: boolean;
   storyGuestToken?: string;
   allowRollback?: boolean;
   requireApproval?: boolean;

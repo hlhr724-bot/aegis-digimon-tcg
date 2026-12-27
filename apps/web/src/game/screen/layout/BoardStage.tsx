@@ -792,7 +792,8 @@ export function BoardStage({
             handCount={seats.shownOpponentHandCount}
             revealedHand={
               seats.revealed?.opponent.hand ??
-              ((replayMode || (spectating && state.spectatorsSeeHands)) && opponent.hand.length > 0
+              ((replayMode || state.controlsBothSeats || (spectating && state.spectatorsSeeHands)) &&
+              opponent.hand.length > 0
                 ? Array.from(opponent.hand)
                 : undefined)
             }

@@ -455,6 +455,9 @@ const interfaceMessages = {
   "replay.playFromHere": "Jouer à partir d'ici",
   "replay.playFromHereHint":
     "Jouez ce plateau contre le bot avec le camp affiché. Le tour recommence depuis son début, les cartes cachées sont remélangées depuis les listes et les effets durables sont retirés. La partie ne compte pas dans vos statistiques.",
+  "replay.playBothSides": "Jouer les deux camps",
+  "replay.playBothSidesHint":
+    "Jouez ce plateau seul et contrôlez les deux joueurs. La vue suit le camp qui doit agir et les deux mains restent visibles. Le tour recommence depuis son début, les cartes cachées sont remélangées depuis les listes et les effets durables sont retirés. La partie ne compte pas dans vos statistiques.",
   "replay.log": "Historique des actions",
   "replay.copyLog": "Copier l’historique des actions",
   "replay.copyLogFailed": "La copie a échoué. Réessayez.",
@@ -1467,6 +1470,7 @@ const interfaceMessages = {
   "game.acting.you": "À vous",
   "game.acting.opponent": "Son tour",
   "game.acting.player": "Doit jouer",
+  "game.acting.bothSeats": "Vous contrôlez ce camp",
   "game.noDigimon": "pas de Digimon en jeu",
   "game.dropToPlay": "relâchez pour jouer",
   "game.pile.deck": "deck",

@@ -447,6 +447,9 @@ const interfaceMessages = {
   "replay.playFromHere": "Main dari sini",
   "replay.playFromHereHint":
     "Mainkan papan ini melawan bot sebagai sisi yang sedang Anda lihat. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+  "replay.playBothSides": "Mainkan kedua sisi",
+  "replay.playBothSidesHint":
+    "Mainkan papan ini sendirian dan kendalikan kedua pemain. Tampilan mengikuti sisi yang harus beraksi dan kedua tangan tetap terlihat. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.log": "Riwayat aksi",
   "replay.copyLog": "Salin riwayat aksi",
   "replay.copyLogFailed": "Penyalinan gagal. Coba lagi.",
@@ -1440,6 +1443,7 @@ const interfaceMessages = {
   "game.acting.you": "Giliran Anda",
   "game.acting.opponent": "Giliran lawan",
   "game.acting.player": "Giliran beraksi",
+  "game.acting.bothSeats": "Anda mengendalikan sisi ini",
   "game.noDigimon": "tidak ada Digimon di field",
   "game.dropToPlay": "lepas untuk memainkan",
   "game.pile.deck": "deck",

@@ -192,7 +192,7 @@ it.each([
 function renderPlayer(
   replay: MatchReplay,
   onCopyDeck?: (deck: DeckListing) => void,
-  onPlayFromHere?: (position: ReplayPosition) => void,
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void,
 ) {
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => undefined });
@@ -277,15 +277,18 @@ it("offers no deck copy when the replay is opened without a deck library", () =>
 });
 
 it("offers to play from the current position only when both decklists are known", () => {
-  const onPlayFromHere = vi.fn<(position: ReplayPosition) => void>();
+  const onPlayFromHere = vi.fn<(position: ReplayPosition, controlsBothSeats: boolean) => void>();
   const deck = { deckName: "Starter", mainDeck: ["BT1-010"], eggDeck: [] };
   renderPlayer({ ...buildReplay(), decks: [deck, null] }, undefined, onPlayFromHere);
   expect(screen.queryByRole("button", { name: "Play from here" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Play both sides" })).toBeNull();
   cleanup();
 
   renderPlayer({ ...buildReplay(), decks: [deck, deck] }, undefined, onPlayFromHere);
   fireEvent.click(screen.getByRole("button", { name: "Play from here" }));
-  expect(onPlayFromHere).toHaveBeenCalledWith(expect.objectContaining({ seats: expect.any(Array) }));
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), false);
+  fireEvent.click(screen.getByRole("button", { name: "Play both sides" }));
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), true);
 });
 
 it("copies the action history as plain text", async () => {

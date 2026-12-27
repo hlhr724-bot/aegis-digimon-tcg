@@ -449,6 +449,9 @@ const interfaceMessages = {
   "replay.playFromHere": "ここからプレイ",
   "replay.playFromHereHint":
     "表示中の側として、この盤面からボットと対戦します。ターンは最初からやり直しになり、非公開のカードはデッキリストから再シャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
+  "replay.playBothSides": "両方の側をプレイ",
+  "replay.playBothSidesHint":
+    "この盤面を一人でプレイし、両方のプレイヤーを操作します。画面は行動する側に切り替わり、両方の手札が表示されます。ターンは最初からやり直しになり、非公開のカードはデッキリストから再シャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
   "replay.log": "行動履歴",
   "replay.copyLog": "行動履歴をコピー",
   "replay.copyLogFailed": "コピーできませんでした。もう一度お試しください。",
@@ -1431,6 +1434,7 @@ const interfaceMessages = {
   "game.acting.you": "あなたの番",
   "game.acting.opponent": "相手の番",
   "game.acting.player": "行動中",
+  "game.acting.bothSeats": "この側を操作中",
   "game.noDigimon": "場にデジモンがいません",
   "game.dropToPlay": "ドロップして登場",
   "game.pile.deck": "デッキ",

@@ -41,6 +41,7 @@ export function rollbackStateFingerprint(engine: Pick<GameEngine, "state" | "ref
     "guestApproval",
     "continueVsBotSeat",
     "practiceContinuation",
+    "controlsBothSeats",
   ])
     delete json[key];
   for (const player of json.players as Record<string, unknown>[]) {

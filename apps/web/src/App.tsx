@@ -674,7 +674,7 @@ function LoadedAegisClient({
   const [spectatedTournamentMatch, setSpectatedTournamentMatch] = useState<TournamentSpectateTarget>();
   const [storyBattleId, setStoryBattleId] = useState<string>();
   const [storyOwnDeck, setStoryOwnDeck] = useState(false);
-  const [replayPractice, setReplayPractice] = useState<ReplayPosition>();
+  const [replayPractice, setReplayPractice] = useState<{ position: ReplayPosition; controlsBothSeats: boolean }>();
   const [startMode, setStartMode] = useState<StartMode>("casual");
   const [editingDeck, setEditingDeck] = useState<DeckListing | null>(null);
   // A community deck picked to play with. It lives for this session only and is never saved.
@@ -853,9 +853,9 @@ function LoadedAegisClient({
     navigateScreen("game");
   };
 
-  const playFromReplay = (position: ReplayPosition) => {
+  const playFromReplay = (position: ReplayPosition, controlsBothSeats: boolean) => {
     startMatch("bot");
-    setReplayPractice(position);
+    setReplayPractice({ position, controlsBothSeats });
     setMatchNumber((current) => current + 1);
   };
 
@@ -901,7 +901,8 @@ function LoadedAegisClient({
       storyBattleId,
       storyGuestToken: storyBattleId ? getStoryGuestToken() : undefined,
       ...(storyBattleId && storyOwnDeck ? { storyOwnDeck: true } : {}),
-      ...(startMode === "bot" && replayPractice ? { replayPractice } : {}),
+      ...(startMode === "bot" && replayPractice ? { replayPractice: replayPractice.position } : {}),
+      ...(startMode === "bot" && replayPractice?.controlsBothSeats ? { controlsBothSeats: true } : {}),
       gameMode: effectiveGameMode,
       allowRollback: effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
       ...(startMode === "private_host" && requireGuestApproval ? { requireApproval: true } : {}),

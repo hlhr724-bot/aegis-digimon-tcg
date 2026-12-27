@@ -1169,6 +1169,7 @@ export const en = {
   "game.acting.you": "Your move",
   "game.acting.opponent": "Their move",
   "game.acting.player": "To move",
+  "game.acting.bothSeats": "You control this side",
   "game.noDigimon": "no Digimon in play",
   "game.dropToPlay": "drop to play",
   "game.pile.deck": "deck",
