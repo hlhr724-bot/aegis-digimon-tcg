@@ -1292,7 +1292,7 @@ export class AegisRoom extends Room<{
             options.unlimited === true)));
     if (options.format !== undefined && !isDeckFormat(options.format))
       throw new ServerError(400, "Unknown deck format");
-    const format = deckFormat(options.format, this.isUnlimitedRoom);
+    const format: DeckFormat = this.replayPractice ? "unlimited" : deckFormat(options.format, this.isUnlimitedRoom);
     if (
       ((options.rankedRoom && !this.rankedPairId) ||
         (options.tournamentRoom && this.tournamentRules === undefined) ||

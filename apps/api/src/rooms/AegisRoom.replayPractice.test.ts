@@ -149,6 +149,13 @@ it.each([
   expect(() => createRoom(position)).toThrow("Invalid replay practice room");
 });
 
+it("opens as unlimited when the client sends its lobby format", () => {
+  const room = createRoom(practicePosition(), { format: "standard" });
+
+  expect(room.state.format).toBe("unlimited");
+  expect(room.state.unlimited).toBe(true);
+});
+
 describe("one player controlling both seats", () => {
   function startBothSeats() {
     const room = createRoom(practicePosition(), { controlsBothSeats: true });
