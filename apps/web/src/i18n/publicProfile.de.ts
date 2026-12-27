@@ -4,7 +4,7 @@ export const publicProfileDe = {
   "publicProfile.copies": "Kopien",
   "publicProfile.statsTitle": "Statistiken",
   "publicProfile.statsScope": "Matches und Siege umfassen die letzten {limit} Spiele und gespeicherte Replays.",
-  "publicProfile.ranked": "Ranked (S–N–U)",
+  "publicProfile.ranked": "Gewertet (S–N–U)",
   "publicProfile.tournamentsWon": "Gewonnene Turniere",
   "publicProfile.showcase": "Vorzeigedeck",
   "publicProfile.bannerAlt": "Bannerkarte",
