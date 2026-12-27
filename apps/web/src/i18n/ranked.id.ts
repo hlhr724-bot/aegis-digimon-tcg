@@ -64,7 +64,7 @@ export const rankedId = {
     "Tingkat kemenangan baru ditampilkan setelah ada 30 game dari 10 pemain berbeda. Daftar deck tetap privat.",
   "ranked.season.clock": "BO1 · 48 menit + hingga 3 giliran tambahan / 6 menit",
   "ranked.season.seriesClock":
-    "BO3 · 48 menit per game + hingga 3 giliran tambahan / 6 menit. Keluar berarti kalah seri. Menyerah atau tiga kali kehabisan waktu hanya berarti kalah di game itu.",
+    "BO3 · 48 menit per game + hingga 3 giliran tambahan / 6 menit. Keluar dari ruang berarti kalah dalam seri ini. Menyerah atau tiga kali kehabisan waktu hanya berarti kalah di game itu.",
   "ranked.season.round": "Ronde",
   "ranked.season.overtime": "Perpanjangan waktu · giliran {turn}/3",
   "ranked.tier.bronze": "Perunggu",

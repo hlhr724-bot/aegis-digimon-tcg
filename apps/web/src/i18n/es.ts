@@ -542,13 +542,13 @@ export const es: Record<keyof typeof en, string> = {
   "lobby.timer.rules":
     "Cada carta jugada, digievolución, ataque y elección de efecto suma {bonus}s, hasta {max}s por turno.",
   "lobby.timer.timeoutHint":
-    "Si se agota tu tiempo, el servidor termina tu turno. A la vez número {limit}, pierdes la partida.",
+    "Si se agota tu tiempo, el servidor termina tu turno. Al agotar el tiempo {limit} veces, pierdes la partida.",
   "game.timer.decisionLabel": "Decisión",
   "game.timer.matchLabel": "Partida",
   "game.timer.decisionAndMatch": "Decisión: {decision}s. Partida: {match}s.",
   "game.timer.inactivity": "Juega o pierde",
   "game.timer.inactivityWarning": "Actúa en {seconds}s o perderás por inactividad.",
-  "game.timer.timeouts": "Agotado",
+  "game.timer.timeouts": "Sin tiempo",
   "game.timer.timeoutInfo": "Veces sin tiempo: {count} de {limit}",
   "game.timer.you": "Tu tiempo",
   "game.timer.opponent": "Oponente",

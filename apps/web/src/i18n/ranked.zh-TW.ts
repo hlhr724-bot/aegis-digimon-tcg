@@ -59,7 +59,7 @@ export const rankedZhTw = {
   "ranked.season.sampleHelp": "勝率需要至少 30 場對局和 10 位不同玩家。卡組列表保持私密。",
   "ranked.season.clock": "BO1 · 48 分鐘 + 最多 3 個額外回合 / 6 分鐘",
   "ranked.season.seriesClock":
-    "BO3 · 每局 48 分鐘 + 最多 3 個額外回合 / 6 分鐘。離開將輸掉整個系列賽。投降或超時三次只會輸掉當局。",
+    "BO3 · 每局 48 分鐘 + 最多 3 個額外回合 / 6 分鐘。離開房間將輸掉整個系列賽。投降或超時三次只會輸掉當局。",
   "ranked.season.round": "輪次",
   "ranked.season.overtime": "延長賽 · 第 {turn}/3 回合",
   "ranked.tier.bronze": "青銅",

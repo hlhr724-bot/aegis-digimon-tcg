@@ -545,7 +545,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "lobby.timer.rules":
     "Cada carta jogada, digievolução, ataque e escolha de efeito soma {bonus}s, até {max}s por turno.",
   "lobby.timer.timeoutHint":
-    "Se o seu tempo acabar, o servidor encerra o seu turno. No estouro número {limit}, você perde a partida.",
+    "Se o seu tempo acabar, o servidor encerra o seu turno. No {limit}º estouro de tempo, você perde a partida.",
   "game.timer.decisionLabel": "Decisão",
   "game.timer.matchLabel": "Partida",
   "game.timer.decisionAndMatch": "Decisão: {decision}s. Partida: {match}s.",
