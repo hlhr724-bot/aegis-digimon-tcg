@@ -970,6 +970,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.noticeSizeDesc": "O modo compacto deixa mais espaço para o campo.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Compacto",
+  "settings.cardNotices": "Avisos de cartas",
+  "settings.cardNoticesDesc": "Mostra as cartas jogadas, descartadas ou movidas. No computador, aparecem à direita.",
   "settings.noticeGrouping": "Agrupar avisos no celular",
   "settings.noticeGroupingDesc":
     "Junta os avisos em uma linha que você toca para abrir. Desligado, cada aviso aparece sozinho.",

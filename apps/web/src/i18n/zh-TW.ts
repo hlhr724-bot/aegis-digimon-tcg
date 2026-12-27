@@ -1182,6 +1182,8 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "精簡模式可減少遮擋。",
   "settings.noticeSizeNormal": "正常",
   "settings.noticeSizeCompact": "精簡",
+  "settings.cardNotices": "卡片通知",
+  "settings.cardNoticesDesc": "顯示登場、廢棄或移動的卡片。在電腦上顯示在右側。",
   "settings.noticeGrouping": "在手機上合併通知",
   "settings.noticeGroupingDesc": "將通知合併為一行，點按即可展開。關閉後，每則通知會單獨顯示。",
   "settings.groupIdenticalTamers": "合併相同馴獸師",

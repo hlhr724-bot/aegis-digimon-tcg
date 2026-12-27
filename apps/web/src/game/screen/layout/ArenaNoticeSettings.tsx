@@ -3,6 +3,7 @@ import { Switch } from "@/design/primitives";
 import { SEQUENTIAL_PACING_ENABLED } from "@/features";
 import { setEffectConfirmationHoldEnabled, useEffectConfirmationHold } from "@/game/effectConfirmationHold";
 import { EFFECT_PROMPT_POSITIONS, setEffectPromptPosition, useEffectPromptPosition } from "@/game/effectPromptPosition";
+import { cardNoticesPreference } from "@/game/cardNotices/cardNoticesPreference";
 import { MatchLogDisplay } from "@/game/log/MatchLogDisplay";
 import { matchLogDisplayPreference } from "@/game/log/matchLogDisplayPreference";
 import { useMatchLogDisplay } from "@/game/log/useMatchLogDisplay";
@@ -29,6 +30,7 @@ export function ArenaNoticeSettings() {
   const { t } = useTranslation();
   const noticeDuration = useNoticeDuration();
   const noticeSize = useNoticeSize();
+  const cardNotices = cardNoticesPreference.useEnabled();
   const noticeGrouping = useNoticeGrouping();
   const matchLogDisplay = useMatchLogDisplay();
   const effectPromptPosition = useEffectPromptPosition();
@@ -54,6 +56,12 @@ export function ArenaNoticeSettings() {
             label: t(NOTICE_DURATION_LABELS[duration]),
           }))}
           onChange={setNoticeDuration}
+        />
+        <Switch
+          checked={cardNotices}
+          label={t("settings.cardNotices")}
+          description={t("settings.cardNoticesDesc")}
+          onChange={cardNoticesPreference.setEnabled}
         />
         <Switch
           checked={noticeGrouping}

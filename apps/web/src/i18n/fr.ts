@@ -1251,6 +1251,9 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Le mode compact laisse plus de place au plateau.",
   "settings.noticeSizeNormal": "Normale",
   "settings.noticeSizeCompact": "Compacte",
+  "settings.cardNotices": "Notifications de cartes",
+  "settings.cardNoticesDesc":
+    "Affiche les cartes jouées, défaussées ou déplacées. Sur ordinateur, elles apparaissent à droite.",
   "settings.noticeGrouping": "Regrouper les notifications sur mobile",
   "settings.noticeGroupingDesc":
     "Réunit les notifications sur une ligne à toucher pour l’ouvrir. Si l’option est désactivée, chacune s’affiche séparément.",

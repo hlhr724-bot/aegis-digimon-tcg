@@ -1218,6 +1218,8 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "작게 표시하면 게임판을 덜 가립니다.",
   "settings.noticeSizeNormal": "보통",
   "settings.noticeSizeCompact": "작게",
+  "settings.cardNotices": "카드 알림",
+  "settings.cardNoticesDesc": "등장하거나 버리거나 이동한 카드를 표시합니다. 컴퓨터에서는 오른쪽에 표시됩니다.",
   "settings.noticeGrouping": "휴대폰에서 알림 묶기",
   "settings.noticeGroupingDesc": "알림을 한 줄로 묶고 탭하면 펼칩니다. 끄면 알림이 하나씩 표시됩니다.",
   "settings.groupIdenticalTamers": "동일한 테이머 묶기",

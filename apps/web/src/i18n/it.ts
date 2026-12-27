@@ -1127,6 +1127,8 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Gli avvisi compatti coprono meno spazio.",
   "settings.noticeSizeNormal": "Normale",
   "settings.noticeSizeCompact": "Compatta",
+  "settings.cardNotices": "Avvisi delle carte",
+  "settings.cardNoticesDesc": "Mostra le carte giocate, scartate o spostate. Su computer appaiono a destra.",
   "settings.noticeGrouping": "Raggruppa gli avvisi su telefono",
   "settings.noticeGroupingDesc":
     "Riunisce gli avvisi in una riga da toccare per aprirla. Se disattivato, ogni avviso appare da solo.",

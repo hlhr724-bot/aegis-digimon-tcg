@@ -28,6 +28,7 @@ import {
 import { noticeRemaining, type MatchNotice } from "./notices";
 import type { LowTimeWarning } from "@/game/useLowTimeWarning";
 import { motionPreference } from "@/design/motion/motionPreference";
+import { cardNoticesPreference } from "@/game/cardNotices/cardNoticesPreference";
 import { useNoticeGrouping } from "@/game/noticeGrouping/useNoticeGrouping";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
 import { getNoticeSizeStyle } from "@/game/noticeSize/getNoticeSizeStyle";
@@ -548,8 +549,10 @@ export function NarrationStack({
   // A refusal is a sentence about the viewer's own tap, so it reads with the clauses —
   // which on a phone is the only column there is.
   const textSlot: NarrationSlot = compact ? "narration" : "narration-text";
-  const items = [...narration.values()];
+  const showsCardNotices = cardNoticesPreference.useEnabled();
   const hasText = (item: NarrationItem) => Boolean(item.notice && !isCardListNotice(item.notice));
+  const recent = [...narration.values()];
+  const items = showsCardNotices ? recent : recent.filter(hasText).map((item) => ({ ...item, panel: undefined }));
   const textItems = compact ? items : items.filter(hasText);
   /* The phone's slot lies over the opponent's field, so the whole column collapses to the
      accordion: one line naming the newest moment and counting the rest, with the board
