@@ -376,7 +376,7 @@ describe("EX11-006 Flickmon — feedback #17 (linked Turbomon)", () => {
         autoAcceptOptional: true,
         autoSelectCards: true,
         autoChooseOption: true,
-        declinePrompts: ["Play without paying the cost"],
+        declinePrompts: ["Maneuvermon"],
       },
     );
 

@@ -152,14 +152,14 @@ describe("BT25-034 Angemon", () => {
     );
     await s.ready();
     const trash = advance(s.engine).verb.trashFromSecurity(0, 1, { fromTop: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.state.pendingDecision!;
-    expect(decision.promptText).toMatch(/play/i);
+    expect(JSON.parse(decision.payloadJson)).toMatchObject({ purpose: "optionalTarget" });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await trash;

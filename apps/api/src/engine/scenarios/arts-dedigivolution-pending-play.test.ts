@@ -19,6 +19,17 @@ describe("Arts digivolution retires the played card's pending effect", () => {
         s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("mickey").instanceId, useAs: "option" }),
       ).toEqual({ ok: true });
       await settle(() => s.state.pendingDecision?.kind === "selectCards");
+      const play = s.state.pendingDecision!;
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: play.decisionId,
+          response: { kind: "selectCards", instanceIds: [s.inst("blanc").instanceId] },
+        }),
+      ).toEqual({ ok: true });
+      await settle(
+        () => s.state.pendingDecision?.kind === "selectCards" && s.state.pendingDecision.decisionId !== play.decisionId,
+      );
       expect(s.state.pendingDecision!.promptText).toContain("Arts Digivolve");
       expect(
         s.engine.applyIntent(0, {

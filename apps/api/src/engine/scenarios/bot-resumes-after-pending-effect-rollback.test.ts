@@ -15,7 +15,7 @@ const record = asReplayRecord(
 );
 
 it("resumes bot actions after replacing an engine paused inside Execute", async () => {
-  const previous = await runReplay(record, { untilInput: 75 });
+  const previous = await runReplay(record, { untilInput: 73 });
   const restored = await runReplay(record);
   expect(previous.divergences).toEqual([]);
   expect(restored.divergences).toEqual([]);

@@ -705,8 +705,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-36"]
         },
         "decisionId": "dec-5"
       },
@@ -720,25 +720,10 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "selectCards",
-          "instanceIds": ["s1-36"]
-        },
-        "decisionId": "dec-6"
-      },
-      "engineEvents": 86,
-      "stateVersion": 62
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 1,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-7"
+        "decisionId": "dec-6"
       },
       "engineEvents": 89,
       "stateVersion": 64
@@ -794,7 +779,7 @@
             "s1-23::s1-23/keyword/Raid": false
           }
         },
-        "decisionId": "dec-8"
+        "decisionId": "dec-7"
       },
       "engineEvents": 111,
       "stateVersion": 79
@@ -842,7 +827,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-37"]
         },
-        "decisionId": "dec-9"
+        "decisionId": "dec-8"
       },
       "engineEvents": 146,
       "stateVersion": 104
@@ -857,7 +842,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-36"]
         },
-        "decisionId": "dec-10"
+        "decisionId": "dec-9"
       },
       "engineEvents": 146,
       "stateVersion": 104
@@ -876,7 +861,7 @@
             "s0-51::subtrigger/opt/s0-51/printed/BT13-007/ir-shared-1/s0-51/BT13-007/ir-shared-1/0"
           ]
         },
-        "decisionId": "dec-11"
+        "decisionId": "dec-10"
       },
       "engineEvents": 151,
       "stateVersion": 108
@@ -902,7 +887,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-12"
+        "decisionId": "dec-11"
       },
       "engineEvents": 161,
       "stateVersion": 115
@@ -917,7 +902,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-13"
+        "decisionId": "dec-12"
       },
       "engineEvents": 170,
       "stateVersion": 120
@@ -932,7 +917,7 @@
           "kind": "selectCards",
           "instanceIds": ["player"]
         },
-        "decisionId": "dec-14"
+        "decisionId": "dec-13"
       },
       "engineEvents": 171,
       "stateVersion": 121
@@ -947,7 +932,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-31"]
         },
-        "decisionId": "dec-15"
+        "decisionId": "dec-14"
       },
       "engineEvents": 176,
       "stateVersion": 123
@@ -976,7 +961,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-16"
+        "decisionId": "dec-15"
       },
       "engineEvents": 197,
       "stateVersion": 140
@@ -1013,7 +998,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-2"]
         },
-        "decisionId": "dec-17"
+        "decisionId": "dec-16"
       },
       "engineEvents": 224,
       "stateVersion": 158
@@ -1028,7 +1013,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-22"]
         },
-        "decisionId": "dec-18"
+        "decisionId": "dec-17"
       },
       "engineEvents": 224,
       "stateVersion": 158
@@ -1054,7 +1039,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-19"
+        "decisionId": "dec-18"
       },
       "engineEvents": 227,
       "stateVersion": 161
@@ -1069,7 +1054,7 @@
           "kind": "orderTriggers",
           "order": ["s1-36::BT17-080/ir-1-0", "s1-35::BT17-080/ir-1-0"]
         },
-        "decisionId": "dec-20"
+        "decisionId": "dec-19"
       },
       "engineEvents": 238,
       "stateVersion": 169
@@ -1084,7 +1069,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-21"
+        "decisionId": "dec-20"
       },
       "engineEvents": 245,
       "stateVersion": 174
@@ -1114,7 +1099,7 @@
           "kind": "orderTriggers",
           "order": ["s1-22::EX13-015/ir-shared-0"]
         },
-        "decisionId": "dec-22"
+        "decisionId": "dec-21"
       },
       "engineEvents": 249,
       "stateVersion": 178
@@ -1129,7 +1114,7 @@
           "kind": "selectCards",
           "instanceIds": []
         },
-        "decisionId": "dec-23"
+        "decisionId": "dec-22"
       },
       "engineEvents": 255,
       "stateVersion": 184

@@ -282,15 +282,6 @@ describe("EX11-046 — [When Digivolving] mass-delete spares the highest-play-co
     await advance(s.engine).waitForMainPhase(0);
 
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: emblemInstanceId })).toEqual({ ok: true });
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "P-244"));
-    const playDecision = s.decisions.find(({ req }) => req.kind === "optional" && req.sourceCardId === "P-244")!.req;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: playDecision.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(
       () =>
         s.state.players[0]!.battleArea.some(({ topCard }) => topCard.instanceId === emblemInstanceId) &&

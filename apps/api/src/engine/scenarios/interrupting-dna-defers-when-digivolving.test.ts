@@ -20,7 +20,7 @@ function eventIndex(events: readonly ServerEvent[], kind: ServerEvent["kind"], e
 describe("Interrupting DNA digivolution during a removal effect", () => {
   it("finishes the removal effect before the new Digimon's [When Digivolving] activates", async () => {
     const events: ServerEvent[] = [];
-    const replay = await runReplay(record, { untilInput: 43, onBatch: (_state, batch) => events.push(...batch) });
+    const replay = await runReplay(record, { untilInput: 42, onBatch: (_state, batch) => events.push(...batch) });
     try {
       expect(replay.divergences).toEqual([]);
       const materials = replay.state.pendingDecision!;

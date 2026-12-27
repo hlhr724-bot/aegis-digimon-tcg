@@ -220,7 +220,7 @@ describe("public Succession source priority", () => {
         instanceId: visibleBacchusmonId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const nativeDecision = s.state.pendingDecision!;
     expect(nativeDecision.decisionId).not.toBe(giromonDeleteDecision.decisionId);
     expect(nativeDecision.payloadJson).toContain("play 1 [TS]");
@@ -228,7 +228,7 @@ describe("public Succession source priority", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: nativeDecision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("base").topCard.instanceId === visibleBacchusmonId);
@@ -262,14 +262,14 @@ describe("public Succession source priority", () => {
     ).toEqual({ ok: true });
     await settle(() => s.perm("base").topCard.instanceId === finalId);
     const copiedFinalDecision = s.state.pendingDecision!;
-    expect(copiedFinalDecision.kind).toBe("optional");
+    expect(copiedFinalDecision.kind).toBe("selectCards");
     expect(copiedFinalDecision.payloadJson).toContain("play 1 [TS]");
     expect(copiedFinalDecision.decisionId).not.toBe(finalDecision.decisionId);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: copiedFinalDecision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");

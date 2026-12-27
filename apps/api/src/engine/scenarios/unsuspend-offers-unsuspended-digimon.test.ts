@@ -7,7 +7,7 @@ const record = JSON.parse(
   readFileSync(new URL("./unsuspend-offers-unsuspended-digimon.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
 
-const aegiochusmonDigivolveInput = 39;
+const aegiochusmonDigivolveInput = 38;
 const aegiochusmonPermanentId = "perm-3";
 const suspendedAegiomonPermanentId = "perm-4";
 

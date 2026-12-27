@@ -133,10 +133,9 @@ describe("EX13-067 Nokia Shiramine", () => {
     const prompts = s.decisions
       .map(({ req }) => req)
       .filter((req) => req.sourceCardId === "EX13-067" && req.options?.timing === "YourTurn");
-    expect(prompts.map((req) => req.kind)).toEqual(["optional", "optional", "selectCards"]);
+    expect(prompts.map((req) => req.kind)).toEqual(["optional", "selectCards"]);
     expect(prompts.map((req) => req.options?.effectTextEmphasis)).toEqual([
       "by suspending this Tamer",
-      "you may play 1 [Gabumon] if that Digimon has [Greymon] in its name or 1 [Agumon] if it has [Garurumon] in its name from your hand or trash without paying the cost.",
       "you may play 1 [Gabumon] if that Digimon has [Greymon] in its name or 1 [Agumon] if it has [Garurumon] in its name from your hand or trash without paying the cost.",
     ]);
     expect(prompts.every((req) => req.options?.effectText?.includes("by suspending this Tamer"))).toBe(true);

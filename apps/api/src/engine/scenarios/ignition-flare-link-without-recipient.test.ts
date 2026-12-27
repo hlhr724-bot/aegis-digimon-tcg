@@ -9,14 +9,14 @@ const record = JSON.parse(
 
 describe("Ignition Flare link without a recipient", () => {
   it("replays the reported match up to the security Ignition Flare trash choice as recorded", async () => {
-    const { divergences, state } = await runReplay(record, { untilInput: 69 });
+    const { divergences, state } = await runReplay(record, { untilInput: 67 });
 
     expect(divergences).toEqual([]);
     expect(state.pendingDecision).toMatchObject({ seat: 0, kind: "chooseTargets", promptText: "Ignition Flare" });
   });
 
   it("skips the optional link when its controller has no Digimon on the field", async () => {
-    const replay = await runReplay(record, { untilInput: 69 });
+    const replay = await runReplay(record, { untilInput: 67 });
     const { state } = replay;
     const controller = state.players[0]!;
     expect(controller.battleArea).toHaveLength(0);

@@ -145,7 +145,7 @@ describe("BT16-097 Advent of the Ancient Steel Angel — KB Q&A rulings", () => 
   });
 
   it("can skip the play and DNA digivolve 2 Digimon already in the battle area (Q2695)", async () => {
-    const s = setupDnaReadyBoard(["Play without paying the cost"]);
+    const s = setupDnaReadyBoard(["Advent of the Ancient Steel Angel"]);
     await s.ready();
 
     expect(
@@ -153,7 +153,7 @@ describe("BT16-097 Advent of the Ancient Steel Angel — KB Q&A rulings", () => 
     ).toEqual({ ok: true });
     await settle(() => onField(s, s.inst("silphymon").instanceId) && s.state.players[0]!.security.length === 2);
 
-    expect(s.decisions.some(({ req }) => req.promptText.includes("Play without paying the cost"))).toBe(true);
+    expect(s.decisions.some(({ req }) => req.options?.purpose === "optionalTarget")).toBe(true);
     const silphymon = s.state.players[0]!.battleArea.find(
       (permanent) => permanent.topCard?.instanceId === s.inst("silphymon").instanceId,
     );

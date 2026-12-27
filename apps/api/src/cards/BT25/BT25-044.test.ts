@@ -528,14 +528,13 @@ describe("BT25-044 Junomon", () => {
     await s.ready();
 
     const first = advance(s.engine).verb.trashFromSecurity(0, 1, { fromTop: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decline = s.state.pendingDecision!;
-    expect(decline.promptText).toMatch(/play/i);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decline.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await first;
@@ -543,13 +542,13 @@ describe("BT25-044 Junomon", () => {
     expect(s.state.players[0]!.security).toHaveLength(2);
 
     const second = advance(s.engine).verb.trashFromSecurity(0, 1, { fromTop: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const accept = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: accept.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.inst("firstAngel").instanceId] },
       }),
     ).toEqual({ ok: true });
     await second;
@@ -586,14 +585,13 @@ describe("BT25-044 Junomon", () => {
 
     await advance(s.engine).verb.draw(0, 1);
     const secondRemoval = advance(s.engine).verb.trashFromSecurity(0, 1, { fromTop: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.state.pendingDecision!;
-    expect(decision.promptText).toMatch(/play/i);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.inst("laterAngel").instanceId] },
       }),
     ).toEqual({ ok: true });
     await secondRemoval;

@@ -330,21 +330,34 @@ function targetsOneCard(action: Action): boolean {
   return target?.count === undefined || target.count === 1;
 }
 
+function playsFromHand(action: Action): boolean {
+  if (action.kind === "PlayMultiple") return [action.from].flat().includes("hand");
+  if (action.kind !== "PlayWithoutCost" && action.kind !== "PlayFromZone") return false;
+  return action.from?.includes("hand") === true || [action.target.filter.zone].flat().includes("hand");
+}
+
+function isFreeOptional(ctx: EffectContext, action: Exclude<Action, { kind: "RawUnparsed" }>): boolean {
+  return (
+    action.optional === true &&
+    action.cost === undefined &&
+    action.additionalCost === undefined &&
+    !action.additionalCosts?.length &&
+    !action.costOptions?.length &&
+    action.scaling === undefined &&
+    ctx.presetOptionalAnswer === undefined &&
+    !ctx.predecidedOptionalActions?.has(action)
+  );
+}
+
 /** A costless, independent one-card choice can ask its own "you may". */
 function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
+  if (action.kind === "PlayMultiple") return playsFromHand(action) && isFreeOptional(ctx, action);
   if (action.kind === "Digivolve") {
     return (
       action.preserveOncePerTurnOnDecline === true &&
       ctx.oncePerTurnActivationChosen !== true &&
-      action.optional === true &&
-      action.cost === undefined &&
-      action.additionalCost === undefined &&
-      !action.additionalCosts?.length &&
-      !action.costOptions?.length &&
+      isFreeOptional(ctx, action) &&
       action.abortOnDecline !== true &&
-      action.scaling === undefined &&
-      ctx.presetOptionalAnswer === undefined &&
-      !ctx.predecidedOptionalActions?.has(action) &&
       action.target.count === 1 &&
       action.target.countModifier === undefined &&
       (action.target.isSelf === true || action.target.filter.isSelfRef === true) &&
@@ -356,7 +369,8 @@ function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
     action.kind !== "Unsuspend" &&
     action.kind !== "Return" &&
     action.kind !== "Delete" &&
-    action.kind !== "PlayWithoutCost"
+    action.kind !== "PlayWithoutCost" &&
+    action.kind !== "PlayFromZone"
   )
     return false;
   if (
@@ -371,20 +385,14 @@ function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
   )
     return false;
   const target = action.target;
+  const fromHand = playsFromHand(action);
   return (
-    action.optional === true &&
-    action.cost === undefined &&
-    action.additionalCost === undefined &&
-    !action.additionalCosts?.length &&
-    !action.costOptions?.length &&
-    action.abortOnDecline !== true &&
-    action.scaling === undefined &&
-    ctx.presetOptionalAnswer === undefined &&
-    !ctx.predecidedOptionalActions?.has(action) &&
-    target.count === 1 &&
+    isFreeOptional(ctx, action) &&
+    (action.abortOnDecline !== true || fromHand) &&
+    (target.count === 1 || fromHand) &&
     target.countModifier === undefined &&
     target.chooser !== "opponent" &&
-    (action.kind === "PlayWithoutCost" || target.filter.zone === undefined) &&
+    (action.kind === "PlayWithoutCost" || fromHand || target.filter.zone === undefined) &&
     !target.isSelf &&
     !target.filter.isSelfRef &&
     !target.sameTarget &&
@@ -392,8 +400,9 @@ function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
     target.sourceRef === undefined &&
     target.fromSelectionRef === undefined &&
     (action.kind !== "Return" || action.from === undefined) &&
+    (action.kind !== "PlayFromZone" || fromHand) &&
     (action.kind !== "PlayWithoutCost" ||
-      (target.upTo === true &&
+      ((target.upTo === true || fromHand) &&
         !action.additionalSimultaneousTargets?.length &&
         !target.requiredNamesExact?.length &&
         !target.requiredNamesExactUpTo?.length &&
@@ -523,6 +532,7 @@ function optionalDigivolveImpossibleAfterCost(ctx: EffectContext, action: Action
 
 async function runActionInner(ctx: EffectContext, action: Action): Promise<boolean> {
   let acceptedBeforeItsPick = false;
+  let pickAsksAfterCost = false;
   let acceptedWithoutCost = false;
   const activationChosenBeforeAction = ctx.oncePerTurnActivationChosen === true;
   const paysCostFirst = paysProcessingCostBeforeOptional(action);
@@ -1439,7 +1449,8 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
       ctx.lastEffectActed = false;
       return false;
     }
-    const yes = await ctx.ask.optional(ctx, describeAction(action));
+    pickAsksAfterCost = playsFromHand(action) && targetsOneCard(action);
+    const yes = pickAsksAfterCost || (await ctx.ask.optional(ctx, describeAction(action)));
     if (!yes) {
       ctx.lastEffectActed = false;
       markActivationDeclined(ctx);
@@ -1474,23 +1485,28 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
       ctx.lastEffectActed = false;
       return false;
     }
+    const chooser = getOptionalChooser({ ctx, action });
+    const predecided = ctx.predecidedOptionalActions?.get(action);
+    pickAsksAfterCost =
+      predecided === undefined && chooser === ctx.ask && playsFromHand(action) && targetsOneCard(action);
     const yes =
-      ctx.predecidedOptionalActions?.get(action) ??
-      (await getOptionalChooser({ ctx, action }).optional(
-        {
-          ...ctx,
-          activeEffectTextPart: ctx.activeEffectText,
-          activeEffectTextEmphasis: action.optionalTextEmphasis ?? action.effectTextPart,
-        },
-        describeAction(action),
-      ));
+      predecided ??
+      (pickAsksAfterCost ||
+        (await chooser.optional(
+          {
+            ...ctx,
+            activeEffectTextPart: ctx.activeEffectText,
+            activeEffectTextEmphasis: action.optionalTextEmphasis ?? action.effectTextPart,
+          },
+          describeAction(action),
+        )));
     if (!yes) {
       ctx.lastEffectActed = false;
       markActivationDeclined(ctx);
       return action.abortOnDecline === true;
     }
     // Every cost is already paid, so backing out at the pick equals declining here.
-    acceptedBeforeItsPick = true;
+    acceptedBeforeItsPick = !pickAsksAfterCost;
     markActivationChosen(ctx);
   }
   // An "up to N" <Digi-Burst> cost scales its action by the number of cards actually paid
@@ -1579,8 +1595,9 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
     ((PICK_DECLINABLE_AFTER_YES.has(action.kind) && targetsOneCard(action)) || bindsSeveralPermanents(action)) &&
     !(action.kind === "RedirectAttack" && action.includePlayer === true);
 
-  if (targetAsksThisAction || (acceptedWithoutCost && ctx.pickingAcceptedOptional)) {
-    if (targetAsksThisAction) {
+  let optionalTargetDeclined = false;
+  if (targetAsksThisAction || pickAsksAfterCost || (acceptedWithoutCost && ctx.pickingAcceptedOptional)) {
+    if (targetAsksThisAction || pickAsksAfterCost) {
       markActivationDeclined(ctx);
       ctx.selectingOptionalTarget = true;
     }
@@ -1593,8 +1610,9 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
         if (selected.length > 0) markActivationChosen(ctx);
         else {
           ctx.lastEffectActed = false;
-          ctx.oncePerTurnActivationChosen = activationChosenBeforeAction;
+          if (!pickAsksAfterCost) ctx.oncePerTurnActivationChosen = activationChosenBeforeAction;
           markActivationDeclined(ctx);
+          optionalTargetDeclined = targetAsksThisAction || pickAsksAfterCost;
         }
       }
       return selected;
@@ -1668,7 +1686,7 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
     case "PlayFromZone":
     case "PlayToken":
     case "PlayPerLevel":
-      return await runPlayAction(ctx, action, scope);
+      return (await runPlayAction(ctx, action, scope)) || (optionalTargetDeclined && action.abortOnDecline === true);
     case "Restrict":
     case "DeclareCategoryImmunity":
     case "RestrictUnsuspendedDigivolve":

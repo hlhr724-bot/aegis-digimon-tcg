@@ -46,15 +46,6 @@ describe("ST17-09 Cherubimon", () => {
         response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    decision = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: decision.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     decision = s.state.pendingDecision!;
     expect(s.decisions.at(-1)?.req.options?.candidateInstanceIds).toEqual(
@@ -225,15 +216,6 @@ describe("ST17-09 Cherubimon", () => {
         response: { kind: "chooseTargets", instanceIds: [s.perm("ownTarget").permanentId] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const playChoiceConsent = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: playChoiceConsent.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const playChoice = s.state.pendingDecision!;
     const playCandidates = s.decisions.at(-1)?.req.options?.candidateInstanceIds ?? [];
@@ -299,6 +281,14 @@ describe("ST17-09 Cherubimon — KB Q&A rulings", () => {
         type: "respondDecision",
         decisionId: deleteChoice.decisionId,
         response: { kind: "chooseTargets", instanceIds: [deletedPermanentId] },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.state.pendingDecision!.decisionId,
+        response: { kind: "selectCards", instanceIds: [deletedInstanceId] },
       }),
     ).toEqual({ ok: true });
     await settle(

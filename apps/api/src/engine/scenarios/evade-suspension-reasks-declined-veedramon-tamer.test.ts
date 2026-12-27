@@ -7,7 +7,7 @@ const record = JSON.parse(
   readFileSync(new URL("./evade-suspension-reasks-declined-veedramon-tamer.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
 
-const secondEvadeInput = 69;
+const secondEvadeInput = 67;
 const veedramonPermanentId = "perm-3";
 const rinaPermanentId = "perm-8";
 

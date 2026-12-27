@@ -90,7 +90,7 @@ describe("BT12-012 Agunimon", () => {
   it("can decline the suspended Flamemon play", async () => {
     const s = setupEngine(
       { 0: { battleArea: [{ card: "BT12-012", as: "aguni" }], hand: [{ card: "BT12-009", as: "flame" }] } },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     let deletionSettled = false;
     void advance(s.engine)
@@ -100,11 +100,11 @@ describe("BT12-012 Agunimon", () => {
       });
     await settle(() => {
       const pending = s.state.pendingDecision;
-      if (pending?.kind === "optional") {
+      if (pending?.kind === "selectCards") {
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: pending.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         });
       }
       return deletionSettled;

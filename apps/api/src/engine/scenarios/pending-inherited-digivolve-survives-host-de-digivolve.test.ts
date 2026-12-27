@@ -12,7 +12,7 @@ const record = JSON.parse(
 
 const pagumonInstancePrefix = "s0-3e8f9fa1";
 const hostPermanentId = "perm-3";
-const afterGreymonDeDigivolveInput = 88;
+const afterGreymonDeDigivolveInput = 87;
 
 describe("pending inherited Pagumon digivolve after its placed card leaves", () => {
   it("still offers the digivolve once the placed card is trashed and the host is de-digivolved", async () => {

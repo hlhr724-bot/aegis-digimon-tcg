@@ -3250,8 +3250,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["hidden-s0-ab03aa75aa711e95e073b3a5"]
         },
         "decisionId": "dec-145"
       },
@@ -3265,40 +3265,10 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "selectCards",
-          "instanceIds": ["hidden-s0-ab03aa75aa711e95e073b3a5"]
-        },
-        "decisionId": "dec-146"
-      },
-      "engineEvents": 667,
-      "stateVersion": 478
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
-          "kind": "selectCards",
-          "instanceIds": []
-        },
-        "decisionId": "dec-147"
-      },
-      "engineEvents": 663,
-      "stateVersion": 474
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-148"
+        "decisionId": "dec-146"
       },
       "engineEvents": 670,
       "stateVersion": 480
@@ -3313,7 +3283,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-21", "perm-16"]
         },
-        "decisionId": "dec-149"
+        "decisionId": "dec-147"
       },
       "engineEvents": 671,
       "stateVersion": 481
@@ -3328,7 +3298,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-16", "perm-7"]
         },
-        "decisionId": "dec-150"
+        "decisionId": "dec-148"
       },
       "engineEvents": 671,
       "stateVersion": 481
@@ -3343,7 +3313,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-17"]
         },
-        "decisionId": "dec-151"
+        "decisionId": "dec-149"
       },
       "engineEvents": 678,
       "stateVersion": 486
@@ -3358,7 +3328,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-17"]
         },
-        "decisionId": "dec-152"
+        "decisionId": "dec-150"
       },
       "engineEvents": 681,
       "stateVersion": 488
@@ -3373,7 +3343,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-153"
+        "decisionId": "dec-151"
       },
       "engineEvents": 682,
       "stateVersion": 489

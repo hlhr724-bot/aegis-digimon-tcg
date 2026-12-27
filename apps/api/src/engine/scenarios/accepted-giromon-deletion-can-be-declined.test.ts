@@ -5,7 +5,7 @@ import { runReplay, type ReplayRun } from "#api/replays/inputs/run";
 import type { ReplayRecord } from "#api/replays/inputs/types";
 import { settle } from "#api/engine/testkit/harness";
 
-const trainingManualOfferInput = 39;
+const trainingManualOfferInput = 38;
 
 async function applyRecordedFrom(run: ReplayRun, record: ReplayRecord, start: number) {
   for (const input of record.inputs.slice(start)) {

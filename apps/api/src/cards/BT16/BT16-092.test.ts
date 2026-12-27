@@ -138,11 +138,11 @@ describe("BT16-092 Invincible Dragon - Insect Fusion — KB Q&A rulings", () => 
         { card: "BT16-041", as: "stingmonInHand" },
         { card: "BT16-025", as: "paildramon" },
       ],
-      ["Play without paying the cost"],
+      ["Invincible Dragon"],
     );
     await playOption(s);
 
-    expect(offeredPrompt(s, "Play without paying the cost")).toBe(true);
+    expect(offeredPrompt(s, "Invincible Dragon")).toBe(true);
     const paildramon = findPermanent(s, 0, "BT16-025");
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
     expect(paildramon.stack.map((card) => card.cardId).sort()).toEqual(["BT16-018", "BT16-041"]);

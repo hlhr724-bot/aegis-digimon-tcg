@@ -641,8 +641,8 @@
         "type": "respondDecision",
         "decisionId": "dec-1",
         "response": {
-          "kind": "optional",
-          "accept": false
+          "kind": "selectCards",
+          "instanceIds": []
         }
       },
       "ok": true,
@@ -747,8 +747,8 @@
         "type": "respondDecision",
         "decisionId": "dec-5",
         "response": {
-          "kind": "optional",
-          "accept": false
+          "kind": "selectCards",
+          "instanceIds": []
         }
       },
       "ok": true,
@@ -785,8 +785,8 @@
         "type": "respondDecision",
         "decisionId": "dec-6",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-6af0cbd82e1865e43dfae29a826e0407bcef495c8c7f7904dca3127d91936c7c"]
         }
       },
       "ok": true,
@@ -1159,27 +1159,12 @@
     {
       "kind": "intent",
       "seat": 1,
+      "ok": true,
+      "stateVersion": 144,
+      "engineEvents": 216,
       "intent": {
         "type": "respondDecision",
         "decisionId": "dec-24",
-        "response": {
-          "kind": "optional",
-          "accept": true
-        }
-      },
-      "ok": true,
-      "stateVersion": 144,
-      "engineEvents": 216
-    },
-    {
-      "kind": "intent",
-      "seat": 1,
-      "ok": true,
-      "stateVersion": 145,
-      "engineEvents": 217,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-25",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-8d89796296a29a969611512cb9c257cc123661ead075d5a5f145659cb05ea8ca"]
@@ -1191,7 +1176,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-26",
+        "decisionId": "dec-25",
         "response": {
           "kind": "orderTriggers",
           "order": [],
@@ -1207,7 +1192,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-27",
+        "decisionId": "dec-26",
         "response": {
           "kind": "optional",
           "accept": false
@@ -1222,7 +1207,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-28",
+        "decisionId": "dec-27",
         "response": {
           "kind": "optional",
           "accept": false

@@ -559,8 +559,8 @@
         "type": "respondDecision",
         "decisionId": "dec-1",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-41"]
         }
       },
       "ok": true,
@@ -575,21 +575,6 @@
         "decisionId": "dec-2",
         "response": {
           "kind": "selectCards",
-          "instanceIds": ["s0-41"]
-        }
-      },
-      "ok": true,
-      "stateVersion": 11,
-      "engineEvents": 20
-    },
-    {
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "decisionId": "dec-3",
-        "response": {
-          "kind": "selectCards",
           "instanceIds": ["s0-5"]
         }
       },
@@ -602,7 +587,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-4",
+        "decisionId": "dec-3",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s0-22"]
@@ -617,7 +602,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-5",
+        "decisionId": "dec-4",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s0-22"]
@@ -665,7 +650,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-6",
+        "decisionId": "dec-5",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-26"]
@@ -691,7 +676,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-7",
+        "decisionId": "dec-6",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-33"]
@@ -742,7 +727,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-8",
+        "decisionId": "dec-7",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s0-34", "s0-8"]
@@ -778,7 +763,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-9",
+        "decisionId": "dec-8",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-28"]
@@ -793,7 +778,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-10",
+        "decisionId": "dec-9",
         "response": {
           "kind": "orderCards",
           "order": ["s1-43", "s1-41"]
@@ -854,7 +839,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-11",
+        "decisionId": "dec-10",
         "response": {
           "kind": "optional",
           "accept": true
@@ -869,7 +854,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-12",
+        "decisionId": "dec-11",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-26"]
@@ -896,7 +881,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-13",
+        "decisionId": "dec-12",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-12"]
@@ -911,7 +896,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-14",
+        "decisionId": "dec-13",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-30"]
@@ -926,7 +911,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-15",
+        "decisionId": "dec-14",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-13"]
@@ -967,7 +952,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-16",
+        "decisionId": "dec-15",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s0-11"]
@@ -982,7 +967,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-17",
+        "decisionId": "dec-16",
         "response": {
           "kind": "orderTriggers",
           "order": [
@@ -1003,7 +988,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-18",
+        "decisionId": "dec-17",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s0-11"]
@@ -1018,7 +1003,7 @@
       "seat": 0,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-19",
+        "decisionId": "dec-18",
         "response": {
           "kind": "chooseOption",
           "optionIndex": 1
@@ -1056,7 +1041,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-20",
+        "decisionId": "dec-19",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-13"]
@@ -1071,7 +1056,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-21",
+        "decisionId": "dec-20",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-23"]
@@ -1086,7 +1071,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-22",
+        "decisionId": "dec-21",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-15"]
@@ -1113,7 +1098,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-23",
+        "decisionId": "dec-22",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s1-20"]
@@ -1128,7 +1113,7 @@
       "seat": 1,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-24",
+        "decisionId": "dec-23",
         "response": {
           "kind": "optional",
           "accept": true

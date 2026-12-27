@@ -178,7 +178,7 @@ describe("BT26-014 Darumamon", () => {
     expect(s.state.players[0]!.trash.some((card) => card.instanceId === selfId)).toBe(false);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT26-014")
+        .filter(({ req }) => ["optional", "selectCards"].includes(req.kind) && req.sourceCardId === "BT26-014")
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[On Deletion] You may return 1 [Shambala] trait card from your trash to the hand.",

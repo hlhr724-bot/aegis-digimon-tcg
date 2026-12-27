@@ -146,6 +146,84 @@ describe("optional target preflight", () => {
     },
   );
 
+  it.each([
+    { name: "one hand card", from: ["hand"], hand: ["ST1-03"], trash: [] },
+    { name: "several hand cards", from: ["hand"], hand: ["ST1-03", "ST1-02"], trash: [] },
+    { name: "hand and trash cards", from: ["hand", "trash"], hand: ["ST1-03"], trash: ["ST1-02"] },
+  ] as const)("asks an optional play that may use the hand once: $name", async ({ from, hand, trash }) => {
+    for (const accept of [false, true]) {
+      const s = setupEngine(
+        { 0: { battleArea: [{ card: "ST1-07", as: "source" }], hand: [...hand], trash: [...trash] } },
+        accept ? { autoAcceptOptional: true, autoSelectCards: true } : { autoDeclineOptional: true },
+      );
+      await s.ready();
+      const engine = internalsOf(s.engine);
+      const ctx = engine.buildEffectContext(engine.cardSourceOf(s.perm("source").topCard), {});
+      await runAction(ctx, {
+        kind: "PlayWithoutCost",
+        payCost: false,
+        optional: true,
+        from: [...from],
+        target: { filter: { controller: "mine", kind: ["Digimon"], level: "3" }, count: 1 },
+      });
+      expect(s.decisions.map(({ req }) => req.kind)).toEqual(["selectCards"]);
+      expect(s.decisions[0]?.req.options).toMatchObject({ min: 0, max: 1, purpose: "optionalTarget" });
+      expect(s.state.players[0]!.battleArea).toHaveLength(accept ? 2 : 1);
+      expect(ctx.oncePerTurnActivationChosen === true).toBe(accept);
+      expect(ctx.oncePerTurnActivationDeclined === true).toBe(!accept);
+    }
+  });
+
+  it.each([
+    {
+      name: "PlayFromZone",
+      action: {
+        kind: "PlayFromZone",
+        payCost: false,
+        optional: true,
+        abortOnDecline: true,
+        from: ["hand"],
+        target: { filter: { controller: "mine", kind: ["Digimon"], level: "3" }, count: 1 },
+      },
+    },
+    {
+      name: "PlayMultiple",
+      action: {
+        kind: "PlayMultiple",
+        payCost: false,
+        optional: true,
+        from: ["hand"],
+        filter: { controller: "mine", kind: ["Digimon"], level: "3" },
+        totalCost: 8,
+      },
+    },
+    {
+      name: "PlayWithoutCost that gates the rest",
+      action: {
+        kind: "PlayWithoutCost",
+        payCost: false,
+        optional: true,
+        abortOnDecline: true,
+        from: ["hand"],
+        target: { filter: { controller: "mine", kind: ["Digimon"], level: "3" }, count: 1 },
+      },
+    },
+  ] satisfies { name: string; action: Action }[])("asks once and reports the decline: $name", async ({ action }) => {
+    for (const accept of [false, true]) {
+      const s = setupEngine(
+        { 0: { battleArea: [{ card: "ST1-07", as: "source" }], hand: ["ST1-03"] } },
+        accept ? { autoAcceptOptional: true, autoSelectCards: true } : { autoDeclineOptional: true },
+      );
+      await s.ready();
+      const engine = internalsOf(s.engine);
+      const ctx = engine.buildEffectContext(engine.cardSourceOf(s.perm("source").topCard), {});
+      const abortsTheRest = await runAction(ctx, action);
+      expect(s.decisions.map(({ req }) => req.kind)).toEqual(["selectCards"]);
+      expect(s.state.players[0]!.battleArea).toHaveLength(accept ? 2 : 1);
+      expect(abortsTheRest).toBe(!accept && "abortOnDecline" in action);
+    }
+  });
+
   it.each(["Suspend", "Unsuspend", "Return"] as const)(
     "preserves the optional %s use when no target is available",
     async (kind) => {

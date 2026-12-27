@@ -16,7 +16,7 @@ describe("On Play bonus during an ordered attack", () => {
       readFileSync(new URL("./on-play-bonus-during-ordered-attack.replay.json", import.meta.url), "utf8"),
     ) as ReplayRecord;
     const events: ServerEvent[] = [];
-    const reactivationOfferInput = 46;
+    const reactivationOfferInput = 44;
     const replay = await runReplay(record, {
       untilInput: reactivationOfferInput,
       onBatch: (_state, batch) => events.push(...batch),

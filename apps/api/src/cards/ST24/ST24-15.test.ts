@@ -68,7 +68,7 @@ describe("ST24-15 DNA Charge", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     const optionId = s.inst("dnaCharge").instanceId;
     s.state.memory = 3;
@@ -81,15 +81,15 @@ describe("ST24-15 DNA Charge", () => {
         useAs: "option",
       } as never),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.some((decision) => decision.req.kind === "optional"));
-    const prompt = s.decisions.find((decision) => decision.req.kind === "optional");
+    await settle(() => s.decisions.some((decision) => decision.req.kind === "selectCards"));
+    const prompt = s.decisions.find((decision) => decision.req.kind === "selectCards");
     expect(prompt).toBeDefined();
     if (prompt !== undefined) {
       expect(
         s.engine.applyIntent(prompt.seat, {
           type: "respondDecision",
           decisionId: prompt.req.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
     }

@@ -63,7 +63,7 @@ describe("Self-deletion cost preserves the resolving effect", () => {
       readFileSync(new URL("./self-deletion-effect-continuation.replay.json", import.meta.url), "utf8"),
     ) as ReplayRecord;
     const events: ServerEvent[] = [];
-    const replay = await runReplay(record, { untilInput: 52, onBatch: (_state, batch) => events.push(...batch) });
+    const replay = await runReplay(record, { untilInput: 51, onBatch: (_state, batch) => events.push(...batch) });
     try {
       expect(replay.divergences).toEqual([]);
       expect(replay.state.players[0]!.battleArea.map(({ topCard }) => topCard.cardId)).toEqual([

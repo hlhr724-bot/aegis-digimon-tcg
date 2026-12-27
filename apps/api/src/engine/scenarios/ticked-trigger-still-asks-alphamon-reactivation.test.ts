@@ -8,7 +8,7 @@ const record = JSON.parse(
   readFileSync(new URL("./ticked-trigger-still-asks-alphamon-reactivation.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
 
-const triggerOrderInput = 78;
+const triggerOrderInput = 75;
 
 async function respond(run: ReplayRun, response: DecisionResponse) {
   const pending = run.state.pendingDecision!;

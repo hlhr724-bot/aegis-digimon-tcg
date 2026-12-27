@@ -204,14 +204,12 @@ describe("BT16-091 Beastly Storm Dance of Affection — KB Q&A rulings", () => {
         { card: "BT16-031", as: "gatomonInHand" },
         { card: "BT16-012", as: "silphymon" },
       ],
-      { autoAcceptOptional: true, declinePrompts: ["Play without paying the cost", "Security Attack"] },
+      { autoAcceptOptional: true, declinePrompts: ["Beastly Storm Dance of Affection", "Security Attack"] },
     );
     await playOption(s);
 
     expect(
-      s.decisions.some(
-        ({ req }) => req.sourceCardId === "BT16-091" && req.promptText.includes("Play without paying the cost"),
-      ),
+      s.decisions.some(({ req }) => req.sourceCardId === "BT16-091" && req.options?.purpose === "optionalTarget"),
     ).toBe(true);
     expect(cardIdsOnBoard(s)).toEqual(["BT16-012"]);
     expect(

@@ -9,7 +9,7 @@ import fixture from "#api/engine/scenarios/turn-player-evolution-before-opponent
 it.each([true, false])(
   "keeps turn-player evolution ahead of an opponent play watcher (evolve=%s)",
   async (acceptEvolution) => {
-    const s = setupScenario(fixture, { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: false });
+    const s = setupScenario(fixture, { autoSelectCards: true, autoOrderTriggers: false });
     const loop = s.engine.startTurnLoop();
     try {
       await advance(s.engine).waitForMainPhase(0);

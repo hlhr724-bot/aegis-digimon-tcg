@@ -381,8 +381,8 @@ describe("BT21-025 Lamiamon", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.players[1]!.security.length === 0 && !observe(s.engine).isAttacking());
 
-    await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length === 1);
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    await settle(() => s.decisions.filter(({ req }) => req.kind === "selectCards").length === 1);
+    expect(s.decisions.filter(({ req }) => req.kind === "selectCards")).toHaveLength(1);
     expect(s.state.memory).toBe(5);
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toEqual([
       s.inst("eligible4000").instanceId,
