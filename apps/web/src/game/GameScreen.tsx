@@ -4,6 +4,7 @@ import { SealedBreedingActions } from "@/game/SealedBreedingActions";
 import { useBoardStyle } from "@/game/arena3d/boardStyle/useBoardStyle";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
+import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
 import { GameMode } from "@aegis/shared/manual/GameMode";
@@ -1717,6 +1718,69 @@ function GameScreenSession({
     digivolveWithChoice,
     findPermanent,
   });
+  const findPermanentPick = (perm: Permanent): PermanentPick | undefined => {
+    const { permanentId } = perm;
+    if (dnaChoosing) {
+      return dnaChoice.candidates.has(permanentId)
+        ? { picked: dnaPicks.includes(permanentId), onToggle: () => toggleDnaPick(permanentId) }
+        : undefined;
+    }
+    if (combatWindows.counterWindow) {
+      const choices = counterSourceChoices.filter(
+        (choice) => counterTargetIds(choice.effectKey)?.permanentId === permanentId,
+      );
+      const fieldSource = counterPickableFieldSourceOf(permanentId);
+      if (choices.length === 1) {
+        return {
+          picked: false,
+          onToggle: () => combatWindowAnswers.onCounter(choices[0]!.instanceId, choices[0]!.effectKey),
+        };
+      }
+      if (choices.length > 1) {
+        return {
+          picked: false,
+          onToggle: () =>
+            setCounterHandChoice((current) => (current ? { ...current, targetPermanentId: permanentId } : current)),
+        };
+      }
+      return fieldSource ? { picked: false, onToggle: () => selectCounterSource(fieldSource) } : undefined;
+    }
+    if (combatWindows.blockWindow) {
+      return combatWindows.blockWindow.eligibleBlockerIds.includes(permanentId) && blockWindowKey
+        ? {
+            picked: false,
+            onToggle: () => {
+              blockConfirmationSubmittedRef.current = false;
+              setBlockConfirmation({ windowKey: blockWindowKey, permanentId });
+            },
+          }
+        : undefined;
+    }
+    if (combatWindows.allianceWindow) {
+      return combatWindows.allianceWindow.eligibleAllyIds.includes(permanentId) && allianceWindowKey
+        ? {
+            picked: false,
+            onToggle: () => {
+              allianceConfirmationSubmittedRef.current = false;
+              setAllianceConfirmation({ windowKey: allianceWindowKey, permanentId });
+            },
+          }
+        : undefined;
+    }
+    if (pickingSourceHost) {
+      return sourceHostChoice.cardIdsBySource.has(permanentId)
+        ? { picked: false, onToggle: () => chooseSourceHost(permanentId) }
+        : undefined;
+    }
+    const candidateId = fieldDecision ? decisionCandidateIdFor(perm) : undefined;
+    if (candidateId === undefined) {
+      return undefined;
+    }
+    const picked = picks.includes(candidateId);
+    return picked || decisionAllowsPick(candidateId)
+      ? { picked, onToggle: () => toggleDecisionPick(candidateId) }
+      : undefined;
+  };
   const cardMenuPermanent = cardMenu ? findPermanent(cardMenu.permanentId) : undefined;
   const stackViewPermanent = stackView ? findPermanent(stackView) : undefined;
   const stageEl = typeof document !== "undefined" ? document.getElementById("aegis-stage") : null;
@@ -1996,6 +2060,7 @@ function GameScreenSession({
       handPreviewActions={handPreviewActions}
       appFusionHostIdsOf={appFusionHostIdsOf}
       cardMenuPermanent={cardMenuPermanent}
+      cardMenuPick={cardMenuPermanent && !spectating ? findPermanentPick(cardMenuPermanent) : undefined}
       stackViewPermanent={stackViewPermanent}
       keywordLabels={demoConnection?.keywordLabels}
       narrowGameLayout={narrowGameLayout}
@@ -2053,6 +2118,25 @@ function GameScreenSession({
       return;
     }
     actions.showCardMenu(perm.permanentId, Side.Viewer, { preserveSelection: true });
+  };
+
+  const findPermanentTap = (perm: Permanent, side: Side): (() => void) | undefined => {
+    const pick = findPermanentPick(perm);
+    if (pick) {
+      return pick.onToggle;
+    }
+    const zoom = () => setZoomCardId(perm.topCard.cardId);
+    const act = side === Side.Viewer ? actions.onYourPerm(perm) : actions.onOppPerm(perm);
+    if (dnaChoosing) {
+      return zoom;
+    }
+    if (combatWindows.counterWindow) {
+      return side === Side.Viewer ? zoom : act;
+    }
+    if (combatWindows.blockWindow || combatWindows.allianceWindow) {
+      return side === Side.Viewer ? () => inspectViewerPermanent(perm) : act;
+    }
+    return pickingSourceHost ? zoom : act;
   };
 
   /** What both battle rows put on a permanent; only the sweep's stagger differs. */
@@ -2259,89 +2343,11 @@ function GameScreenSession({
       }}
       selection={selectionState}
       overlays={overlayState}
-      actions={
-        dnaChoosing
-          ? {
-              ...actions,
-              onYourPerm: (perm) => () => {
-                if (dnaChoice.candidates.has(perm.permanentId)) toggleDnaPick(perm.permanentId);
-                else setZoomCardId(perm.topCard.cardId);
-              },
-              onOppPerm: (perm) => () => setZoomCardId(perm.topCard.cardId),
-            }
-          : combatWindows.counterWindow
-            ? {
-                ...actions,
-                onYourPerm: (perm) => () => {
-                  const choices = counterSourceChoices.filter(
-                    (choice) => counterTargetIds(choice.effectKey)?.permanentId === perm.permanentId,
-                  );
-                  const fieldSource = counterPickableFieldSourceOf(perm.permanentId);
-                  if (choices.length === 1)
-                    combatWindowAnswers.onCounter(choices[0]!.instanceId, choices[0]!.effectKey);
-                  else if (choices.length > 1)
-                    setCounterHandChoice((current) =>
-                      current ? { ...current, targetPermanentId: perm.permanentId } : current,
-                    );
-                  else if (fieldSource) selectCounterSource(fieldSource);
-                  else setZoomCardId(perm.topCard.cardId);
-                },
-              }
-            : combatWindows.blockWindow
-              ? {
-                  ...actions,
-                  onYourPerm: (perm) => () => {
-                    if (combatWindows.blockWindow?.eligibleBlockerIds.includes(perm.permanentId) && blockWindowKey) {
-                      blockConfirmationSubmittedRef.current = false;
-                      setBlockConfirmation({ windowKey: blockWindowKey, permanentId: perm.permanentId });
-                    } else {
-                      inspectViewerPermanent(perm);
-                    }
-                  },
-                }
-              : combatWindows.allianceWindow
-                ? {
-                    ...actions,
-                    onYourPerm: (perm) => () => {
-                      if (
-                        combatWindows.allianceWindow?.eligibleAllyIds.includes(perm.permanentId) &&
-                        allianceWindowKey
-                      ) {
-                        allianceConfirmationSubmittedRef.current = false;
-                        setAllianceConfirmation({ windowKey: allianceWindowKey, permanentId: perm.permanentId });
-                      } else inspectViewerPermanent(perm);
-                    },
-                  }
-                : pickingSourceHost
-                  ? {
-                      ...actions,
-                      onYourPerm: (perm) => () => {
-                        if (sourceHostChoice?.cardIdsBySource.has(perm.permanentId)) chooseSourceHost(perm.permanentId);
-                        else setZoomCardId(perm.topCard.cardId);
-                      },
-                      onOppPerm: (perm) => () => {
-                        if (sourceHostChoice?.cardIdsBySource.has(perm.permanentId)) chooseSourceHost(perm.permanentId);
-                        else setZoomCardId(perm.topCard.cardId);
-                      },
-                    }
-                  : fieldDecision
-                    ? {
-                        ...actions,
-                        onYourPerm: (perm) => () => {
-                          const candidateId = decisionCandidateIdFor(perm);
-                          if (candidateId && (picks.includes(candidateId) || decisionAllowsPick(candidateId)))
-                            toggleDecisionPick(candidateId);
-                          else actions.onYourPerm(perm)?.();
-                        },
-                        onOppPerm: (perm) => () => {
-                          const candidateId = decisionCandidateIdFor(perm);
-                          if (candidateId && (picks.includes(candidateId) || decisionAllowsPick(candidateId)))
-                            toggleDecisionPick(candidateId);
-                          else actions.onOppPerm(perm)?.();
-                        },
-                      }
-                    : actions
-      }
+      actions={{
+        ...actions,
+        onYourPerm: (perm) => findPermanentTap(perm, Side.Viewer),
+        onOppPerm: (perm) => findPermanentTap(perm, Side.Opponent),
+      }}
       senders={matchSenders}
       drag={{
         state: drag,

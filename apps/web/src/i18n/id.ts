@@ -1731,6 +1731,8 @@ const interfaceMessages = {
   "overlay.continueVsBotHint": "Kemenangan Anda sudah tersimpan. Lanjutkan board ini melawan bot untuk latihan.",
   "overlay.practiceResult": "Latihan melawan bot. Hasil ini tidak disimpan.",
   "overlay.selectOnBoard": "Pilih di papan",
+  "overlay.selectThisCard": "Pilih kartu ini",
+  "overlay.deselectThisCard": "Batalkan pilihan kartu ini",
   "overlay.chooseSourceHost": "Pilih Digimon",
   "overlay.chooseSourceHostPrompt": "Ketuk Digimon yang digivolution card-nya ingin Anda gunakan.",
   "overlay.chooseAnotherSourceHost": "Pilih Digimon lain",

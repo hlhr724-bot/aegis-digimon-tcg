@@ -1722,6 +1722,8 @@ const interfaceMessages = {
   "overlay.continueVsBotHint": "勝利は記録済みです。この盤面のままボットと練習を続けられます。",
   "overlay.practiceResult": "ボットとの練習です。この結果は記録されていません。",
   "overlay.selectOnBoard": "盤面で選択してください",
+  "overlay.selectThisCard": "このカードを選ぶ",
+  "overlay.deselectThisCard": "このカードの選択を外す",
   "overlay.chooseSourceHost": "デジモンを選ぶ",
   "overlay.chooseSourceHostPrompt": "進化元を使いたいデジモンをタップしてください。",
   "overlay.chooseAnotherSourceHost": "別のデジモンを選ぶ",

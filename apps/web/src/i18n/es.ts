@@ -1453,6 +1453,8 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.continueVsBotHint": "Tu victoria está guardada. Sigue jugando esta mesa contra un bot para practicar.",
   "overlay.practiceResult": "Práctica contra un bot. Este resultado no se guardó.",
   "overlay.selectOnBoard": "Seleccionar en la mesa",
+  "overlay.selectThisCard": "Seleccionar esta carta",
+  "overlay.deselectThisCard": "Quitar selección de esta carta",
   "overlay.chooseSourceHost": "Elige un Digimon",
   "overlay.chooseSourceHostPrompt": "Toca el Digimon cuyas cartas de digievolución quieres usar.",
   "overlay.chooseAnotherSourceHost": "Elegir otro Digimon",

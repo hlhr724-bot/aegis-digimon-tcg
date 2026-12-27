@@ -1653,6 +1653,8 @@ const interfaceMessages = {
   "overlay.continueVsBotHint": "你的胜利已记录。可以在当前场面与机器人继续练习。",
   "overlay.practiceResult": "与机器人练习。此结果未被记录。",
   "overlay.selectOnBoard": "在场面上选择",
+  "overlay.selectThisCard": "选择这张卡",
+  "overlay.deselectThisCard": "取消选择这张卡",
   "overlay.chooseSourceHost": "选择一只数码宝贝",
   "overlay.chooseSourceHostPrompt": "点击你要使用其进化源的数码宝贝。",
   "overlay.chooseAnotherSourceHost": "选择另一只数码宝贝",

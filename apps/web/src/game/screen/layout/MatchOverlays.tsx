@@ -27,6 +27,7 @@ import { MatchStatusOverlays } from "./MatchStatusOverlays";
 import { PlayChoicePrompts } from "./PlayChoicePrompts";
 import { dnaMaterialPicks } from "../model/dnaMaterialSelection";
 import { FieldCardMenu } from "./FieldCardMenu";
+import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { PermanentStackView } from "./PermanentStackView";
 import { PileViewers } from "./PileViewers";
 import { Side } from "../../side";
@@ -100,6 +101,7 @@ export function MatchOverlays({
   handPreviewActions,
   appFusionHostIdsOf,
   cardMenuPermanent,
+  cardMenuPick,
   stackViewPermanent,
   keywordLabels,
   narrowGameLayout,
@@ -210,6 +212,7 @@ export function MatchOverlays({
   handPreviewActions: HandEntry | undefined;
   appFusionHostIdsOf: (instanceId: string | undefined) => readonly string[];
   cardMenuPermanent: Permanent | undefined;
+  cardMenuPick: PermanentPick | undefined;
   stackViewPermanent: Permanent | undefined;
   keywordLabels: Readonly<Record<string, Readonly<Record<string, string>>>> | undefined;
   narrowGameLayout: boolean;
@@ -480,6 +483,15 @@ export function MatchOverlays({
             })
           }
           linkTargets={mainActionBlocked ? [] : linkTargetsOfPermanent(cardMenuPermanent)}
+          pick={
+            cardMenuPick && {
+              picked: cardMenuPick.picked,
+              onToggle: () => {
+                overlays.setCardMenu(null);
+                cardMenuPick.onToggle();
+              },
+            }
+          }
           onPromote={() => {
             overlays.setCardMenu(null);
             actions.onBreeding();

@@ -1759,6 +1759,8 @@ const interfaceMessages = {
     "Votre victoire est enregistrée. Continuez sur ce plateau contre un bot pour vous entraîner.",
   "overlay.practiceResult": "Entraînement contre un bot. Ce résultat n'a pas été enregistré.",
   "overlay.selectOnBoard": "Sélectionner sur le plateau",
+  "overlay.selectThisCard": "Sélectionner cette carte",
+  "overlay.deselectThisCard": "Désélectionner cette carte",
   "overlay.chooseSourceHost": "Choisissez un Digimon",
   "overlay.chooseSourceHostPrompt": "Touchez le Digimon dont vous voulez utiliser les cartes de digivolution.",
   "overlay.chooseAnotherSourceHost": "Choisissez un autre Digimon",
