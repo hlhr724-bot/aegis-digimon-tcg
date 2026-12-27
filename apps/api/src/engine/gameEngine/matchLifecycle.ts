@@ -327,7 +327,8 @@ export function exposeCardToView(
   card: CardInstance,
 ): void {
   if (view === undefined) return;
-  exposeCardInZone(view, viewerSeat, ownerSeat, zone, card, engine.state.spectatorsSeeHands);
+  const seat = viewerSeat !== undefined && engine.state.controlsBothSeats ? ownerSeat : viewerSeat;
+  exposeCardInZone(view, seat, ownerSeat, zone, card, engine.state.spectatorsSeeHands);
 }
 
 /**

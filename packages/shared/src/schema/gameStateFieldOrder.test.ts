@@ -163,5 +163,8 @@ it("preserves every existing synchronized GameState field ordinal before appendi
     {
       name: "timerTimeouts1",
     },
+    {
+      name: "controlsBothSeats",
+    },
   ]);
 });

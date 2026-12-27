@@ -201,4 +201,5 @@ export class GameState extends Schema {
   @type("boolean") spectatorsCanChat = false;
   @type("uint8") timerTimeouts0 = 0;
   @type("uint8") timerTimeouts1 = 0;
+  @type("boolean") controlsBothSeats = false;
 }
