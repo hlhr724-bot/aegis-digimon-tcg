@@ -15,7 +15,7 @@ const PLAY_CLAUSE =
   "You may play 1 purple or yellow Digimon card with 6000 DP or less from your hand or trash without paying the cost.";
 
 for (const timing of ["digivolve", "attack"] as const) {
-  for (const payload of ["decline", "no selection", "hand", "trash"] as const) {
+  for (const payload of ["no selection", "hand", "trash"] as const) {
     test(`Feedback #84: ${timing} pays security then chooses ${payload} in the real GameScreen`, async ({
       scenario,
     }) => {
@@ -24,14 +24,12 @@ for (const timing of ["digivolve", "attack"] as const) {
       const before = await scenario.snapshot();
       let costId: string | undefined;
       let costChoices = 0;
-      let payloadChoices = 0;
       let cardChoices = 0;
       if (timing === "digivolve") await scenario.evolve("Mastemon", HOST);
       else await scenario.attack(HOST);
       await scenario.resolveUntil(
         (s) =>
-          payloadChoices === 1 &&
-          (payload === "decline" || cardChoices === 1) &&
+          cardChoices === 1 &&
           !s.pendingDecision &&
           !s.combatWindow &&
           s.phase === "Main" &&
@@ -40,7 +38,7 @@ for (const timing of ["digivolve", "attack"] as const) {
           if (decision.sourceCardId !== "P-187") return { accept: false };
           if (decision.kind === "optional") {
             const clause = COST_CLAUSE;
-            const emphasis = /Pay cost/i.test(decision.promptText) ? "By trashing your top security card" : PLAY_CLAUSE;
+            const emphasis = "By trashing your top security card";
             expect(decision.options.effectTextEmphasis).toBe(emphasis);
             const dialog = scenario.page.getByRole("dialog");
             await expect(dialog).toHaveAttribute("data-prompt-surface", "left");
@@ -52,21 +50,17 @@ for (const timing of ["digivolve", "attack"] as const) {
               timeout: 6_000,
             });
           }
-          if (decision.kind === "optional" && /Pay cost/i.test(decision.promptText)) {
+          if (decision.kind === "optional") {
             costChoices += 1;
             const state = await scenario.snapshot();
             costId = state.players[0]!.security[0]!.instanceId;
             return { accept: true };
           }
-          if (decision.kind === "optional") {
-            payloadChoices += 1;
-            const state = await scenario.snapshot();
-            expect(state.players[0]!.trash.map((c) => c.instanceId)).toContain(costId);
-            expect(decision.promptText).toMatch(/play/i);
-            return { accept: payload !== "decline" };
-          }
           if (decision.kind === "selectCards") {
             cardChoices += 1;
+            const state = await scenario.snapshot();
+            expect(state.players[0]!.trash.map((c) => c.instanceId)).toContain(costId);
+            expect(decision.options.effectTextPart).toBe(PLAY_CLAUSE);
             expect(decision.options).toMatchObject({ min: 0, max: 1 });
             expect(decision.options.candidateInstanceIds).toEqual(expect.arrayContaining([YELLOW, PURPLE]));
             expect(decision.options.candidateInstanceIds).toHaveLength(2);
@@ -79,8 +73,7 @@ for (const timing of ["digivolve", "attack"] as const) {
       );
       const after = await scenario.snapshot();
       expect(costChoices).toBe(1);
-      expect(payloadChoices).toBe(1);
-      expect(cardChoices).toBe(payload === "decline" ? 0 : 1);
+      expect(cardChoices).toBe(1);
       expect(after.memory).toBe(timing === "digivolve" ? 5 : 10);
       expect(after.players[0]!.security).toHaveLength(timing === "digivolve" ? 3 : 2);
       expect(after.players[0]!.trash.map((c) => c.instanceId)).toContain(costId);

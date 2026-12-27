@@ -818,8 +818,8 @@
         "type": "respondDecision",
         "decisionId": "dec-10",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s1-7e438b596a0ec486fd0a9efe3f3bed87c2b4124653b70405fc18a5765962ae49"]
         }
       },
       "ok": true,

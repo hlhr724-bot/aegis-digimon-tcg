@@ -362,16 +362,12 @@
       100dvh - 3.25rem - var(--ds-space-2) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
     );
   }
-  /* Same reason, and the attack call-out is centred, so it cannot dodge the band
-     sideways: it takes the top-left corner for the length of the arc. */
-  .attack-announcement {
-    top: calc(3.25rem + env(safe-area-inset-top, 0px));
-    left: max(var(--ds-space-2), env(safe-area-inset-left, 0px));
-    translate: none;
-  }
   /* 8rem above the middle of a 390px board puts the branch card's top edge off the
      screen. A smaller card and a shorter lift keep the whole of it in view; it still
      crosses the band, which is a two-second centre-stage beat like the clash. */
+  .battle-clash {
+    --clash-card-width: 72px;
+  }
   .battle-security-branch {
     --security-branch-lift: 2.5rem;
   }

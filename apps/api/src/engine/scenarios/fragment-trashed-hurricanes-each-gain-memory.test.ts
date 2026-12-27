@@ -8,7 +8,7 @@ const record = JSON.parse(
   readFileSync(new URL("./fragment-trashed-hurricanes-each-gain-memory.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
 
-const fragmentChoiceInput = 60;
+const fragmentChoiceInput = 59;
 const gundramonPermanentId = "perm-1";
 const fragmentTrashedInstanceIds = [
   "hidden-s0-2b3b81711142a462d0b57eff",

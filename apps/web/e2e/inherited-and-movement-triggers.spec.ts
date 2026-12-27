@@ -12,6 +12,7 @@ import fixtureCandlemonMain from "../../api/src/engine/scenarios/candlemon-main.
 import { test, expect, type Page } from "@playwright/test";
 import { startBrowserServer } from "./server";
 import { GamePage } from "./game-page";
+import { pickFromHand } from "./pickFromHand";
 
 async function openScenario(page: Page, id: ScenarioFixture) {
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -143,7 +144,7 @@ test("Candlemon runs its printed Start of Main security effect", async ({ page }
     await openScenario(page, fixtureCandlemonMain);
     await page.getByRole("button", { name: /^end breeding$/i }).click();
     await page.getByRole("button", { name: /^(Security Top|Top of the security stack)$/i }).click();
-    await page.getByRole("button", { name: /^(Use|Yes, activate)$/i }).click();
+    await pickFromHand(page, "Candlemon");
     await expect(page.getByRole("button", { name: /^end turn$/i })).toBeEnabled();
     await expect(page.getByTestId("hand").getByRole("img", { name: "Candlemon", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Your security · 3", exact: true })).toBeVisible();

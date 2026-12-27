@@ -1,5 +1,4 @@
 import fixture from "#api/engine/scenarios/suspension-before-zero-dp-deletion.fixture";
-import { withoutIncompleteAssemblyPrompt } from "#api/engine/scenarios/withoutIncompleteAssemblyPrompt";
 import { setupScenario } from "#api/engine/testkit/scenario";
 import { settle } from "#api/engine/testkit/harness";
 import { Phase } from "@aegis/shared/schema/enums";
@@ -13,15 +12,15 @@ const record = JSON.parse(
 ) as ReplayRecord;
 
 it("preserves Breakdramon's suspension trigger after the suspended ally is deleted at zero DP", async () => {
-  const replay = await runReplay(withoutIncompleteAssemblyPrompt(record));
+  const replay = await runReplay(record);
   try {
     const offset = ({ kind, expected, actual }: (typeof replay.divergences)[number]) =>
       `${kind}:${Number(actual) - Number(expected)}`;
-    const earlierLinkTrashDivergences = replay.divergences.filter(({ index }) => index < 168);
-    expect(earlierLinkTrashDivergences.map(({ index }) => index)).toEqual([135, 135, 136, 136]);
+    const earlierLinkTrashDivergences = replay.divergences.filter(({ index }) => index < 156);
+    expect(earlierLinkTrashDivergences.map(({ index }) => index)).toEqual([125, 125, 126, 126]);
     expect(new Set(earlierLinkTrashDivergences.map(offset))).toEqual(new Set(["state-version:1", "event-count:1"]));
-    const exhaustedRikaRetriggerDivergences = replay.divergences.filter(({ index }) => index >= 168);
-    expect(exhaustedRikaRetriggerDivergences[0]?.index).toBe(168);
+    const exhaustedRikaRetriggerDivergences = replay.divergences.filter(({ index }) => index >= 156);
+    expect(exhaustedRikaRetriggerDivergences[0]?.index).toBe(156);
     expect(new Set(exhaustedRikaRetriggerDivergences.map(offset))).toEqual(
       new Set(["state-version:1", "event-count:3"]),
     );

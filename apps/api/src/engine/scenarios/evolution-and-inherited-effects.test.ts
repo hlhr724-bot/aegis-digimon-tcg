@@ -310,7 +310,7 @@ describe("Evolution and inherited effects", () => {
 
   it("DUAL Blanc's Option effect affects Diarbbitmon despite Digimon immunity", async () => {
     const run = await start(fixtureDiarbbitmonDualOption, {
-      declinePrompts: ["You may play 1", "Arts Digivolve"],
+      declinePrompts: ["Sistermon Blanc (Awakened)", "Arts Digivolve"],
       preferInstanceIds: [fixturePermanentId("diarbbitmon-dual-option-1-field-1")],
     });
     const { s } = run;
@@ -521,7 +521,7 @@ describe("Evolution and inherited effects", () => {
   });
 
   it("protects MetalSeadramon while its owner has memory during an effect battle", async () => {
-    const run = await start(fixtureDeepSaversBattle, { declinePrompts: ["you may play or use"] });
+    const run = await start(fixtureDeepSaversBattle, { declinePrompts: ["Examon"] });
     const { s } = run;
     const metal = field(s, "EX8-026", 1);
     expect(
@@ -597,7 +597,7 @@ describe("Evolution and inherited effects", () => {
   it("Blanc's DUAL Option reduces DP through Digimon immunity and cannot be played as a Digimon", async () => {
     const preferred: string[] = [];
     const run = await start(fixtureBlancDualOption, {
-      declinePrompts: ["You may play 1", "Arts Digivolve"],
+      declinePrompts: ["Sistermon Blanc (Awakened)", "Arts Digivolve"],
       preferInstanceIds: preferred,
     });
     const { s } = run;

@@ -315,7 +315,7 @@ describe("security destroyed by an effect", () => {
 
 describe("central departure budget", () => {
   it.each([false, true])(
-    "retains the losing attacker=%s without shortening checked-card disposal",
+    "gives a battle its impact and the checked card's disposal when attackerDeleted=%s",
     (attackerDeleted) => {
       const scene = buildSecurityClashScene({
         key: 1,
@@ -326,7 +326,7 @@ describe("central departure budget", () => {
         attacker: { seat: 0, cardId: "BT1-019" },
         battle: { attackerDP: 1000, securityCardDP: 2000, attackerDeleted, securityDigimonDeleted: !attackerDeleted },
       });
-      expect(securityClashTailMs(scene)).toBe(350 + (attackerDeleted ? 250 : 140));
+      expect(securityClashTailMs(scene)).toBe(350 + 140);
     },
   );
 

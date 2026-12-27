@@ -71,7 +71,8 @@ async function resolve(
     else if (req.kind === "chooseOption") response = { kind: "chooseOption", optionIndex: 0 };
     else if (req.kind === "selectCards" || req.kind === "chooseTargets") {
       const ids = req.options?.candidateInstanceIds ?? [];
-      const count = req.options?.selectionContext === "attackTarget" ? 1 : (req.options?.min ?? 1);
+      const accepts = req.options?.selectionContext === "attackTarget" || req.options?.purpose === "optionalTarget";
+      const count = accepts ? 1 : (req.options?.min ?? 1);
       let instanceIds = ids.slice(0, count);
       if (count > 0 && ids.includes("player")) {
         instanceIds = ["player"];

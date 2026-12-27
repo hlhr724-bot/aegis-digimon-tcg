@@ -29,8 +29,6 @@ async function playTaiAndMattThroughDelay(s: EngineSetup) {
       effectKey: delay.effectKey,
     }),
   ).toEqual({ ok: true });
-  await settle(() => s.state.pendingDecision?.kind === "optional");
-  respond(s, { kind: "optional", accept: true });
   await settle(() => s.state.pendingDecision?.kind === "selectCards");
   respond(s, { kind: "selectCards", instanceIds: [s.inst("taiAndMatt").instanceId] });
   await settle(() => s.state.pendingDecision !== undefined && s.decisions.at(-1)?.req.sourceCardId === "EX9-066");

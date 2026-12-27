@@ -65,14 +65,14 @@ it.each(["digivolve", "attack"] as const)(
         }),
       ).toEqual({ ok: true });
       await settle(() => s.state.players[0]!.trash.some((c) => c.instanceId === costId) && !!s.state.pendingDecision);
-      expect(s.state.pendingDecision!.kind).toBe("optional");
+      expect(s.state.pendingDecision!.kind).toBe("selectCards");
       const request = s.decisions.at(-1)!.req;
-      expect(request.options!.effectTextPart).toBe(COST_CLAUSE);
+      expect(request.options!.effectTextPart).toBe(PLAY_CLAUSE);
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: s.state.pendingDecision!.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
       await settle(() => !s.state.pendingDecision && s.engine.mainVerbContinuationsInFlight === 0);
@@ -104,14 +104,19 @@ function respond(s: ReturnType<typeof setupEngine>, response: DecisionResponse) 
   ).toEqual({ ok: true });
 }
 
-async function optional(s: ReturnType<typeof setupEngine>, accept: boolean) {
+async function answerCost(s: ReturnType<typeof setupEngine>, accept: boolean) {
   await settle(() => s.state.pendingDecision?.kind === "optional");
   const request = s.decisions.at(-1)!.req;
   expect(request.options!.effectTextPart).toBe(COST_CLAUSE);
-  expect(request.options!.effectTextEmphasis).toBe(
-    request.promptText?.startsWith("Pay cost:") ? "By trashing your top security card" : PLAY_CLAUSE,
-  );
+  expect(request.options!.effectTextEmphasis).toBe("By trashing your top security card");
   respond(s, { kind: "optional", accept });
+}
+
+async function pickCards(s: ReturnType<typeof setupEngine>, instanceIds: string[]) {
+  await settle(() => s.state.pendingDecision?.kind === "selectCards");
+  const request = s.decisions.at(-1)!.req;
+  expect(request.options!.effectTextPart).toBe(PLAY_CLAUSE);
+  respond(s, { kind: "selectCards", instanceIds });
 }
 
 async function drained(s: ReturnType<typeof setupEngine>) {
@@ -180,13 +185,12 @@ async function trigger(s: ReturnType<typeof setupEngine>, timing: "digivolve" | 
 }
 
 it.each(["digivolve", "attack"] as const)(
-  "Feedback #84: %s can accept play, reject illegal targets, then back out of the paid min-0 pick",
+  "Feedback #84: %s goes from the paid cost to the pick, rejects illegal targets and can pick none",
   async (timing) => {
     const s = fixture(timing);
     try {
       await trigger(s, timing);
-      await optional(s, true);
-      await optional(s, true);
+      await answerCost(s, true);
       await settle(() => s.state.pendingDecision?.kind === "selectCards");
       const request = s.decisions.at(-1)!.req;
       expect(request.options).toMatchObject({ min: 0, max: 1 });
@@ -234,10 +238,8 @@ it.each(["yellow6000", "purple6000", "trashYellow", "trashPurple"])(
     const costId = s.inst("securityTop").instanceId;
     try {
       await trigger(s, "attack");
-      await optional(s, true);
-      await optional(s, true);
-      await settle(() => s.state.pendingDecision?.kind === "selectCards");
-      respond(s, { kind: "selectCards", instanceIds: [playedId] });
+      await answerCost(s, true);
+      await pickCards(s, [playedId]);
       await drained(s);
       expect(s.state.players[0]!.battleArea.map((p) => p.topCard.instanceId)).toContain(playedId);
       expect(s.state.players[0]!.hand.map((c) => c.instanceId)).not.toContain(playedId);
@@ -255,13 +257,13 @@ it("Feedback #84: declining the digivolution cost preserves the shared attack op
   const s = fixture("digivolve");
   try {
     await trigger(s, "digivolve");
-    await optional(s, false);
+    await answerCost(s, false);
     await drained(s);
     expect(s.state.players[0]!.security).toHaveLength(3);
     expect(s.state.players[0]!.trash.map((c) => c.instanceId)).not.toContain(s.inst("recovery").instanceId);
     attack(s);
-    await optional(s, true);
-    await optional(s, false);
+    await answerCost(s, true);
+    await pickCards(s, []);
     await drained(s);
     expect(s.state.players[0]!.security).toHaveLength(2);
     expect(s.state.players[0]!.trash.map((c) => c.instanceId)).toContain(s.inst("recovery").instanceId);
@@ -275,8 +277,7 @@ it.each(["digivolve", "attack"] as const)("Feedback #84: %s can pay with no elig
   const s = fixture(timing, true, false);
   try {
     await trigger(s, timing);
-    await optional(s, true);
-    await optional(s, true);
+    await answerCost(s, true);
     await drained(s);
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
     expect(s.state.players[0]!.trash.map((c) => c.instanceId)).toEqual([
@@ -308,8 +309,8 @@ it("Feedback #84: zero initial security on digivolution recovers before the opti
     await trigger(s, "digivolve");
     await settle(() => s.state.pendingDecision?.kind === "optional");
     expect(s.state.players[0]!.security.map((c) => c.instanceId)).toEqual([s.inst("recovery").instanceId]);
-    await optional(s, true);
-    await optional(s, false);
+    await answerCost(s, true);
+    await pickCards(s, []);
     await drained(s);
     expect(s.state.players[0]!.security).toHaveLength(0);
     expect(s.state.players[0]!.trash.map((c) => c.instanceId)).toContain(s.inst("recovery").instanceId);
@@ -324,9 +325,8 @@ it("Feedback #84: the trashed top security becomes a legal payload candidate onl
   const cost = s.give(0, Zone.Security, { card: "BT1-057", as: "costCandidate" });
   try {
     await trigger(s, "attack");
-    await optional(s, true);
-    await optional(s, true);
-    // The engine resolves the unique legal candidate after the explicit payload Yes.
+    await answerCost(s, true);
+    await pickCards(s, [cost.instanceId]);
     await drained(s);
     expect(s.state.players[0]!.security).toHaveLength(0);
     expect(s.state.players[0]!.trash).toHaveLength(0);
@@ -344,8 +344,8 @@ it("Feedback #84: paid payload refusal consumes WD-to-WA OPT and resets on a nat
   try {
     await advance(s.engine).waitForMainPhase(0);
     await trigger(s, "digivolve");
-    await optional(s, true);
-    await optional(s, false);
+    await answerCost(s, true);
+    await pickCards(s, []);
     await drained(s);
     const decisions = s.decisions.length;
     attack(s);
@@ -359,8 +359,8 @@ it("Feedback #84: paid payload refusal consumes WD-to-WA OPT and resets on a nat
     await advance(s.engine).waitForMainPhase(0);
     expect(s.perm("host").isSuspended).toBe(false);
     attack(s);
-    await optional(s, true);
-    await optional(s, false);
+    await answerCost(s, true);
+    await pickCards(s, []);
     await drained(s);
     expect(s.state.players[0]!.security.map((c) => c.instanceId)).toEqual([s.inst("securityBottom").instanceId]);
     expect(s.state.players[0]!.trash.map((c) => c.instanceId)).toEqual(
@@ -397,8 +397,8 @@ it.each(["digivolve", "attack"] as const)(
       ).toEqual({ ok: true });
       await settle(() => s.state.pendingDecision?.kind === "optional");
       const costId = s.state.players[0]!.security[0]!.instanceId;
-      await optional(s, true);
-      await optional(s, false);
+      await answerCost(s, true);
+      await pickCards(s, []);
       await drained(s);
       expect(s.state.players[0]!.trash.map((c) => c.instanceId)).toContain(costId);
       expect(s.state.players[0]!.security).toHaveLength(timing === "digivolve" ? 3 : 2);

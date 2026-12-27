@@ -1,31 +1,31 @@
 import { getCardTextField } from "@/i18n/getCardTextField";
 import { EffectText } from "./EffectText";
-/* The framed notice of the reference client: a blue corner-bracketed panel
+/* The framed notice of the reference client: a dark plate
    carrying the clause that just resolved next to the art of the card that
    resolved it.
 
    One notice, not a stack: the presentation queue decides which moment a slot is
    showing (narration.ts), and this file draws it. The name is kept because the
-   frame — the eroding border, the close button, the corner brackets — is the same
-   thing it always was.
+   frame — the draining bar, the close button — is the same thing it always was.
 
    The clause is always printed, on every layout. It is the one thing on the notice
    the player cannot get from the board itself, and the phone's single slot now
    shows one moment at a time, so there is room for it. */
 
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CardMini } from "../design/cards";
 import { DESKTOP_NOTICE_QUERY, useMediaQuery } from "../design/useMediaQuery";
 import { Icons } from "../design/icons";
 import { useTranslation } from "../i18n";
 import { CardLink, CardLinkedText, cardDisplayName, useCardOpener } from "./cardLinks";
-import { ErodeRing } from "./ErodeRing";
+import { ReadingBar } from "@/game/ReadingBar";
 import { TIMING_LABELS, noticeEffectClause } from "./overlay";
 import { type MatchNotice, type NoticeKeyword, type StackStripReason } from "./notices";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
 
 /** The art beside the clause: a thumbnail on a phone, a readable card on a desktop board. */
-const NOTICE_THUMB_WIDTH = 46;
-const NOTICE_THUMB_WIDTH_DESKTOP = 92;
+const NOTICE_THUMB_WIDTH = 32;
+const NOTICE_THUMB_WIDTH_DESKTOP = 64;
 
 const PREVENTION_KEYWORD_DESCRIPTION_KEYS = {
   scapegoat: "notice.keywordDescription.scapegoat",
@@ -42,7 +42,7 @@ interface ThumbWidthParams {
 
 function getThumbWidth({ material, desktop }: ThumbWidthParams): number {
   if (material) {
-    return desktop ? 42 : 32;
+    return desktop ? 42 : 26;
   }
   return desktop ? NOTICE_THUMB_WIDTH_DESKTOP : NOTICE_THUMB_WIDTH;
 }
@@ -71,6 +71,40 @@ function NoticeThumb({ cardId, artId, material = false }: { cardId: string; artI
   );
 }
 
+type FoldedClauseProps = { children: ReactNode; onExpandHold: (held: boolean) => void };
+
+function FoldedClause({ children, onExpandHold }: FoldedClauseProps) {
+  const { t } = useTranslation();
+  const clause = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const holdRef = useRef(onExpandHold);
+  holdRef.current = onExpandHold;
+  useEffect(() => {
+    if (!expanded) {
+      return;
+    }
+    holdRef.current(true);
+    return () => holdRef.current(false);
+  }, [expanded]);
+  function toggle() {
+    const text = clause.current?.querySelector(".match-notice__text");
+    const isCut = Boolean(text && text.scrollHeight > text.clientHeight + 1);
+    setExpanded((current) => !current && isCut);
+  }
+  return (
+    <div className="match-notice__clause" data-expanded={expanded || undefined} ref={clause}>
+      {children}
+      <button
+        className="match-notice__expand"
+        type="button"
+        aria-expanded={expanded}
+        aria-label={t(expanded ? "notice.collapse" : "notice.expand")}
+        onClick={toggle}
+      />
+    </div>
+  );
+}
+
 function EffectNoticeBody({
   cardId,
   timing,
@@ -80,6 +114,7 @@ function EffectNoticeBody({
   isInherited,
   activatedBy,
   count,
+  onExpandHold,
 }: {
   cardId: string;
   timing?: string;
@@ -89,6 +124,7 @@ function EffectNoticeBody({
   isInherited?: boolean;
   activatedBy?: { cardId: string; timing?: string };
   count?: number;
+  onExpandHold?: (held: boolean) => void;
 }) {
   const { t } = useTranslation();
   const clause = manualSignalText ?? noticeEffectClause({ cardId, timing, description, effectTextPart, isInherited });
@@ -96,34 +132,33 @@ function EffectNoticeBody({
   if (manualSignalText) {
     label = t("manual.signal.title");
   }
-  /* The clause prints its own timing in brackets and the art says which card raised it, so
-     with a clause on screen the label and the name only repeat what is already there. They
-     stay in the DOM — the name is how a keyboard and a screen reader open the card — and a
-     notice with no clause still shows both, because then they are all it has. */
+  /* The clause prints its own timing in brackets, so with a clause on screen the label only
+     repeats it. It stays in the DOM for a screen reader. */
+  const text = clause ? (
+    <p className="match-notice__text">
+      <EffectText
+        text={clause}
+        cardId={cardId}
+        field={getCardTextField({ cardId, timing, isInherited, text: clause })}
+        surface="notice"
+        timing={timing}
+        allowContext
+      />
+    </p>
+  ) : null;
   const restated = Boolean(clause) && !manualSignalText;
   return (
     <div className="match-notice__copy">
       <span className="match-notice__label" data-quiet={restated || undefined}>
         {label}
       </span>
-      <strong className="match-notice__title" data-quiet={restated || undefined}>
+      <strong className="match-notice__title">
         <CardLink cardId={cardId} />
       </strong>
       {count !== undefined && count > 1 ? <span className="match-notice__count">×{count}</span> : null}
       {/* The clause is the card's printed text: it names other cards, but only as
           prose this client cannot resolve to ids, so it stays unlinked. */}
-      {clause ? (
-        <p className="match-notice__text">
-          <EffectText
-            text={clause}
-            cardId={cardId}
-            field={getCardTextField({ cardId, timing, isInherited, text: clause })}
-            surface="notice"
-            timing={timing}
-            allowContext
-          />
-        </p>
-      ) : null}
+      {text && onExpandHold ? <FoldedClause onExpandHold={onExpandHold}>{text}</FoldedClause> : text}
       {activatedBy ? <ActivatedByLine activatedBy={activatedBy} /> : null}
     </div>
   );
@@ -166,22 +201,25 @@ function KeywordNoticeBody({
   keyword,
   cardId,
   materialCardIds,
+  onExpandHold,
 }: {
   keyword: NoticeKeyword;
   cardId: string;
   materialCardIds?: readonly string[];
+  onExpandHold?: (held: boolean) => void;
 }) {
   const { t } = useTranslation();
   const descriptionKey =
     keyword in PREVENTION_KEYWORD_DESCRIPTION_KEYS
       ? PREVENTION_KEYWORD_DESCRIPTION_KEYS[keyword as keyof typeof PREVENTION_KEYWORD_DESCRIPTION_KEYS]
       : undefined;
+  const text = descriptionKey ? <p className="match-notice__text">{t(descriptionKey)}</p> : null;
   return (
     <>
       <NoticeThumb cardId={cardId} />
       <div className="match-notice__copy">
         <strong className="match-notice__keyword">{t(`notice.keyword.${keyword}` as const)}</strong>
-        {descriptionKey ? <p className="match-notice__text">{t(descriptionKey)}</p> : null}
+        {text && onExpandHold ? <FoldedClause onExpandHold={onExpandHold}>{text}</FoldedClause> : text}
         {materialCardIds?.length ? (
           <div className="match-notice__materials" aria-label={t("notice.digiXrosMaterials")}>
             {materialCardIds.map((materialCardId, index) => (
@@ -275,6 +313,7 @@ export function NoticeStack({
   remainingMs,
   held = false,
   onDismiss,
+  onExpandHold,
 }: {
   notice: MatchNotice;
   /** What is left of the item's reading time, which is what the border erodes over. */
@@ -283,6 +322,7 @@ export function NoticeStack({
   held?: boolean;
   /** The close button, which advances to the next moment. */
   onDismiss: (id: string) => void;
+  onExpandHold?: (held: boolean) => void;
 }) {
   const { t } = useTranslation();
   const { body } = notice;
@@ -297,11 +337,10 @@ export function NoticeStack({
         role="status"
         aria-live="polite"
       >
-        {/* The clock a player can see: a ring that erodes clockwise over exactly the
-            time the queue is holding this item for. */}
-        <ErodeRing className="match-notice__erode" remainingMs={remainingMs} />
+        <ReadingBar className="match-notice__erode" remainingMs={remainingMs} />
         {body.variant === "effect" ? (
           <>
+            <NoticeThumb cardId={body.cardId} artId={body.artId} />
             <EffectNoticeBody
               cardId={body.cardId}
               timing={body.timing}
@@ -309,10 +348,10 @@ export function NoticeStack({
               effectTextPart={body.effectTextPart}
               manualSignalText={body.manualSignalText}
               isInherited={body.isInherited}
+              onExpandHold={onExpandHold}
               {...(body.activatedBy !== undefined ? { activatedBy: body.activatedBy } : {})}
               {...(body.count !== undefined ? { count: body.count } : {})}
             />
-            <NoticeThumb cardId={body.cardId} artId={body.artId} />
           </>
         ) : body.variant === "recovery" || body.variant === "securityGain" ? (
           <SecurityGainNoticeBody
@@ -321,7 +360,12 @@ export function NoticeStack({
             recovery={body.variant === "recovery"}
           />
         ) : body.variant === "keyword" ? (
-          <KeywordNoticeBody keyword={body.keyword} cardId={body.cardId} materialCardIds={body.materialCardIds} />
+          <KeywordNoticeBody
+            keyword={body.keyword}
+            cardId={body.cardId}
+            materialCardIds={body.materialCardIds}
+            onExpandHold={onExpandHold}
+          />
         ) : body.variant === "stackStrip" ? (
           <StackStripNoticeBody
             reason={body.reason}

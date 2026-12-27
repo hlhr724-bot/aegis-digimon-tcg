@@ -105,6 +105,7 @@ mobileScenario("reconnect-decision", () => {
       const trashBeforePlay = [...(opponent.room.state.players[0]?.trash ?? [])].map((card) => card.instanceId);
       const [yuuki] = within(screen.getByTestId("hand")).getAllByRole("img", { name: /yuuki/i });
       tap(yuuki!);
+      tap(yuuki!);
       fireEvent.click(await screen.findByRole("button", { name: /play (digimon|tamer|option)/i }));
 
       await findDecisionSurface();

@@ -79,7 +79,6 @@ it.each([
     await answer(s, "chooseOption", { optionIndex });
     expect(s.state.players[0]!.trash.map(({ instanceId }) => instanceId)).toContain(s.inst(trashed).instanceId);
     expect(securityIds(s)).toEqual(idsOf(s, kept));
-    await answer(s, "optional", { accept: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect([...s.decisions.at(-1)!.req.options!.candidateInstanceIds!].sort()).toEqual(
       idsOf(s, ["hand0", "under0"]).sort(),
@@ -103,13 +102,13 @@ it.each([
   { reason: "the player then refuses to use an Option", options: undefined },
   { reason: "there is no matching Option", options: { hand: ["BT10-105"], under: [] } },
 ])("Doumon pays the security cost and still gives -5000 DP when $reason", async ({ options }) => {
-  const s = await digivolveDoumon({ autoSelectCards: true }, options);
+  const s = await digivolveDoumon({ autoAcceptOptional: false, autoSelectCards: true }, options);
   const handSize = s.state.players[0]!.hand.length;
   await answer(s, "optional", { accept: true });
   await answer(s, "chooseOption", { optionIndex: 0 });
-  await settle(() => s.state.pendingDecision?.kind === "optional" || s.perm("rival").currentDP === 15000);
+  await settle(() => s.state.pendingDecision?.kind === "selectCards" || s.perm("rival").currentDP === 15000);
   if (s.state.pendingDecision) {
-    await answer(s, "optional", { accept: false });
+    await answer(s, "selectCards", { instanceIds: [] });
   }
   await settle(() => s.perm("rival").currentDP === 15000 && !s.state.pendingDecision);
   expect(securityIds(s)).toEqual(idsOf(s, ["middle", "bottom"]));

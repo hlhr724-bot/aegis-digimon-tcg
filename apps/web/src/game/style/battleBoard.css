@@ -47,6 +47,8 @@
   --battle-amber: #f08a24;
   /* The pink the reference client calls named mechanics out in ("DigiXros!"). */
   --battle-keyword: #e91e78;
+  --battle-plate: #0b1326;
+  --battle-plate-shape: polygon(0 0, calc(100% - 0.8rem) 0, 100% 0.8rem, 100% 100%, 0 100%);
   --battle-header-grad: linear-gradient(180deg, #2b57a8 0%, #16336e 55%, #102450 100%);
 }
 

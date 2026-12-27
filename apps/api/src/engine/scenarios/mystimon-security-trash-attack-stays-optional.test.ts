@@ -7,8 +7,6 @@ import { fixtureInstanceId, fixturePermanentId } from "#api/engine/scenario/refe
 import fixture from "#api/engine/scenarios/mystimon-security-trash-attack-stays-optional.fixture";
 import "#api/cards/index";
 
-const PLACE_CLAUSE =
-  "[On Play] [When Digivolving] You may place 1 [Witchelny] text card from your hand as the bottom security card.";
 const ATTACK_CLAUSE = "1 of your Digimon may attack";
 const TRASH_COST = "Then, by trashing your top security card";
 
@@ -26,7 +24,6 @@ async function playMistymonAndPayTrashCost(s: EngineSetup): Promise<void> {
   expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("mistymonCard").instanceId })).toEqual({
     ok: true,
   });
-  await answer(s, PLACE_CLAUSE, { kind: "optional", accept: false });
   await answer(s, TRASH_COST, { kind: "optional", accept: true });
   await settle(() => s.state.pendingDecision !== undefined);
   expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(fixtureInstanceId("topSecurity"));
@@ -85,7 +82,6 @@ describe("Mistymon's security-trash attack", () => {
       expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("mistymonCard").instanceId })).toEqual({
         ok: true,
       });
-      await answer(s, PLACE_CLAUSE, { kind: "optional", accept: false });
       await answer(s, TRASH_COST, { kind: "optional", accept: false });
       await settle(() => s.state.pendingDecision === undefined);
       await drainMicrotasks();

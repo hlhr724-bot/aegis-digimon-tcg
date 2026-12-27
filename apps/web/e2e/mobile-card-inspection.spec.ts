@@ -30,6 +30,8 @@ class MobileInspectionArena {
     await expect(this.page.getByRole("button", { name: /^end turn$/i })).toBeEnabled();
     await expect(this.page.locator(".game-permanent__inspect")).toHaveCount(0);
     if (!pendingChoice) return;
+    const enlargeHand = this.page.getByRole("button", { name: "Enlarge hand", exact: true });
+    if (await enlargeHand.isVisible()) await enlargeHand.tap();
     await this.page.getByTestId("hand").getByRole("img", { name: "Leopardmon", exact: true }).tap();
     await this.page.getByRole("button", { name: "Play Digimon", exact: true }).tap();
     const targets = this.page.getByRole("region", { name: "Confirm targets", exact: true });
@@ -56,8 +58,8 @@ class MobileInspectionArena {
     if (this.page.viewportSize()!.width < 768) {
       const art = targets.locator(".board-prompt__art-crop");
       const crop = (await art.boundingBox())!;
-      expect(crop.width).toBe(64);
-      expect(crop.height).toBe(48);
+      expect(crop.width).toBeCloseTo(48, 0);
+      expect(crop.width / crop.height).toBeCloseTo(5 / 7, 1);
       const heading = (await targets.locator(".board-prompt__heading").boundingBox())!;
       expect(heading.x).toBeGreaterThanOrEqual(crop.x + crop.width);
       await expect(targets.locator(".board-prompt__clause")).toBeVisible();

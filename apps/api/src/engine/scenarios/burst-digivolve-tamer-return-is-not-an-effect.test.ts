@@ -29,12 +29,12 @@ it.each(["BT11-033", "BT13-031", "BT25-029", "BT27-032", "BT25-087", "BT27-089"]
 
       await settle(() => s.state.pendingDecision !== undefined);
       const playPrompt = s.decisions.at(-1)!.req;
-      expect(playPrompt).toMatchObject({ seat: 0, kind: "optional", sourceCardId: "BT13-020" });
+      expect(playPrompt).toMatchObject({ seat: 0, kind: "selectCards", sourceCardId: "BT13-020" });
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: playPrompt.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
       await settle(() => s.state.pendingDecision === undefined && s.engine.mainVerbContinuationsInFlight === 0);

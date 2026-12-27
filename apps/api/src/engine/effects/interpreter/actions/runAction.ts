@@ -60,6 +60,7 @@ import { printedPassage } from "#api/engine/decisions/printedPassage";
 import { isSameAttackTarget } from "#api/engine/combat/isSameAttackTarget";
 import type { DecisionApi } from "#api/engine/effects/context/decisions";
 import { getOptionalPlayPreviewCards } from "#api/engine/effects/interpreter/actions/getOptionalPlayPreviewCards";
+import { picksFromHand } from "#api/engine/effects/interpreter/actions/picksFromHand";
 
 function clearDeleteOutcome(ctx: EffectContext, action: Extract<Action, { kind: "Delete" }>): void {
   ctx.lastDeleteCount = 0;
@@ -330,21 +331,30 @@ function targetsOneCard(action: Action): boolean {
   return target?.count === undefined || target.count === 1;
 }
 
+function isFreeOptional(ctx: EffectContext, action: Exclude<Action, { kind: "RawUnparsed" }>): boolean {
+  return (
+    action.optional === true &&
+    action.cost === undefined &&
+    action.additionalCost === undefined &&
+    !action.additionalCosts?.length &&
+    !action.costOptions?.length &&
+    action.scaling === undefined &&
+    ctx.presetOptionalAnswer === undefined &&
+    !ctx.predecidedOptionalActions?.has(action)
+  );
+}
+
 /** A costless, independent one-card choice can ask its own "you may". */
 function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
+  const fromHand = picksFromHand(action);
+  if (fromHand && action.kind !== "PlayWithoutCost" && action.kind !== "PlayFromZone" && action.kind !== "RawUnparsed")
+    return isFreeOptional(ctx, action);
   if (action.kind === "Digivolve") {
     return (
       action.preserveOncePerTurnOnDecline === true &&
       ctx.oncePerTurnActivationChosen !== true &&
-      action.optional === true &&
-      action.cost === undefined &&
-      action.additionalCost === undefined &&
-      !action.additionalCosts?.length &&
-      !action.costOptions?.length &&
+      isFreeOptional(ctx, action) &&
       action.abortOnDecline !== true &&
-      action.scaling === undefined &&
-      ctx.presetOptionalAnswer === undefined &&
-      !ctx.predecidedOptionalActions?.has(action) &&
       action.target.count === 1 &&
       action.target.countModifier === undefined &&
       (action.target.isSelf === true || action.target.filter.isSelfRef === true) &&
@@ -356,7 +366,8 @@ function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
     action.kind !== "Unsuspend" &&
     action.kind !== "Return" &&
     action.kind !== "Delete" &&
-    action.kind !== "PlayWithoutCost"
+    action.kind !== "PlayWithoutCost" &&
+    action.kind !== "PlayFromZone"
   )
     return false;
   if (
@@ -372,19 +383,12 @@ function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
     return false;
   const target = action.target;
   return (
-    action.optional === true &&
-    action.cost === undefined &&
-    action.additionalCost === undefined &&
-    !action.additionalCosts?.length &&
-    !action.costOptions?.length &&
-    action.abortOnDecline !== true &&
-    action.scaling === undefined &&
-    ctx.presetOptionalAnswer === undefined &&
-    !ctx.predecidedOptionalActions?.has(action) &&
-    target.count === 1 &&
+    isFreeOptional(ctx, action) &&
+    (action.abortOnDecline !== true || fromHand) &&
+    (target.count === 1 || fromHand) &&
     target.countModifier === undefined &&
     target.chooser !== "opponent" &&
-    (action.kind === "PlayWithoutCost" || target.filter.zone === undefined) &&
+    (action.kind === "PlayWithoutCost" || fromHand || target.filter.zone === undefined) &&
     !target.isSelf &&
     !target.filter.isSelfRef &&
     !target.sameTarget &&
@@ -392,8 +396,9 @@ function optionalTargetAsksAction(ctx: EffectContext, action: Action): boolean {
     target.sourceRef === undefined &&
     target.fromSelectionRef === undefined &&
     (action.kind !== "Return" || action.from === undefined) &&
+    (action.kind !== "PlayFromZone" || fromHand) &&
     (action.kind !== "PlayWithoutCost" ||
-      (target.upTo === true &&
+      ((target.upTo === true || fromHand) &&
         !action.additionalSimultaneousTargets?.length &&
         !target.requiredNamesExact?.length &&
         !target.requiredNamesExactUpTo?.length &&
@@ -523,6 +528,7 @@ function optionalDigivolveImpossibleAfterCost(ctx: EffectContext, action: Action
 
 async function runActionInner(ctx: EffectContext, action: Action): Promise<boolean> {
   let acceptedBeforeItsPick = false;
+  let pickAsksAfterCost = false;
   let acceptedWithoutCost = false;
   const activationChosenBeforeAction = ctx.oncePerTurnActivationChosen === true;
   const paysCostFirst = paysProcessingCostBeforeOptional(action);
@@ -1439,7 +1445,8 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
       ctx.lastEffectActed = false;
       return false;
     }
-    const yes = await ctx.ask.optional(ctx, describeAction(action));
+    pickAsksAfterCost = picksFromHand(action) && targetsOneCard(action);
+    const yes = pickAsksAfterCost || (await ctx.ask.optional(ctx, describeAction(action)));
     if (!yes) {
       ctx.lastEffectActed = false;
       markActivationDeclined(ctx);
@@ -1474,23 +1481,28 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
       ctx.lastEffectActed = false;
       return false;
     }
+    const chooser = getOptionalChooser({ ctx, action });
+    const predecided = ctx.predecidedOptionalActions?.get(action);
+    pickAsksAfterCost =
+      predecided === undefined && chooser === ctx.ask && picksFromHand(action) && targetsOneCard(action);
     const yes =
-      ctx.predecidedOptionalActions?.get(action) ??
-      (await getOptionalChooser({ ctx, action }).optional(
-        {
-          ...ctx,
-          activeEffectTextPart: ctx.activeEffectText,
-          activeEffectTextEmphasis: action.optionalTextEmphasis ?? action.effectTextPart,
-        },
-        describeAction(action),
-      ));
+      predecided ??
+      (pickAsksAfterCost ||
+        (await chooser.optional(
+          {
+            ...ctx,
+            activeEffectTextPart: ctx.activeEffectText,
+            activeEffectTextEmphasis: action.optionalTextEmphasis ?? action.effectTextPart,
+          },
+          describeAction(action),
+        )));
     if (!yes) {
       ctx.lastEffectActed = false;
       markActivationDeclined(ctx);
       return action.abortOnDecline === true;
     }
     // Every cost is already paid, so backing out at the pick equals declining here.
-    acceptedBeforeItsPick = true;
+    acceptedBeforeItsPick = !pickAsksAfterCost;
     markActivationChosen(ctx);
   }
   // An "up to N" <Digi-Burst> cost scales its action by the number of cards actually paid
@@ -1574,43 +1586,70 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
     markActivationChosen(ctx);
   }
 
-  ctx.pickingAcceptedOptional =
-    acceptedBeforeItsPick &&
+  const pickCanBackOut =
     ((PICK_DECLINABLE_AFTER_YES.has(action.kind) && targetsOneCard(action)) || bindsSeveralPermanents(action)) &&
     !(action.kind === "RedirectAttack" && action.includePlayer === true);
+  ctx.pickingAcceptedOptional = acceptedBeforeItsPick && pickCanBackOut;
 
-  if (targetAsksThisAction || (acceptedWithoutCost && ctx.pickingAcceptedOptional)) {
-    if (targetAsksThisAction) {
+  const pickAsks = targetAsksThisAction || pickAsksAfterCost;
+  const resolvedBeforeAction = ctx.lastResolvedPermanentIds;
+  let answered = false;
+  let optionalTargetDeclined = false;
+  if (pickAsks || (acceptedWithoutCost && ctx.pickingAcceptedOptional)) {
+    if (pickAsks) {
       markActivationDeclined(ctx);
       ctx.selectingOptionalTarget = true;
+      ctx.pickingAcceptedOptional = true;
     }
     const originalAsk = ctx.ask;
     const originalAction = action;
-    let answered = false;
-    const recordSelection = (answerCtx: EffectContext, selected: string[]) => {
-      if (!answered && answerCtx === ctx && ctx.activeCostDecisionAction === originalAction && !ctx.payingCostDepth) {
-        answered = true;
-        if (selected.length > 0) markActivationChosen(ctx);
-        else {
-          ctx.lastEffectActed = false;
-          ctx.oncePerTurnActivationChosen = activationChosenBeforeAction;
-          markActivationDeclined(ctx);
+    const asksForThisAction = (answerCtx: EffectContext) =>
+      answerCtx === ctx && ctx.activeCostDecisionAction === originalAction && !ctx.payingCostDepth;
+    const recordSelection = async (answerCtx: EffectContext, ask: () => Promise<string[]>) => {
+      if (!asksForThisAction(answerCtx)) return ask();
+      if (optionalTargetDeclined) return [];
+      const selected = await ask();
+      if (answered) return selected;
+      answered = true;
+      if (selected.length > 0) {
+        markActivationChosen(ctx);
+        if (pickAsks) {
+          ctx.selectingOptionalTarget = false;
+          ctx.pickingAcceptedOptional = pickCanBackOut;
         }
+      } else {
+        ctx.lastEffectActed = false;
+        if (!pickAsksAfterCost) ctx.oncePerTurnActivationChosen = activationChosenBeforeAction;
+        markActivationDeclined(ctx);
+        optionalTargetDeclined = pickAsks;
       }
       return selected;
     };
     ctx.ask = {
       ...originalAsk,
-      chooseTargets: async (answerCtx, request) =>
-        recordSelection(answerCtx, await originalAsk.chooseTargets(answerCtx, request)),
-      selectCards: async (answerCtx, request) =>
-        recordSelection(answerCtx, await originalAsk.selectCards(answerCtx, request)),
+      chooseTargets: (answerCtx, request) =>
+        recordSelection(answerCtx, () => originalAsk.chooseTargets(answerCtx, request)),
+      selectCards: (answerCtx, request) =>
+        recordSelection(answerCtx, () => originalAsk.selectCards(answerCtx, request)),
     };
   }
 
   // Everything the prologue worked out that a case body still needs.
   const scope: ActionScope = { scale, deferredCostSuspensions };
+  const aborted = await dispatchAction(ctx, action, scope, targetAsksThisAction);
+  if (!pickAsks || !picksFromHand(action) || action.kind === "RawUnparsed") return aborted;
+  if (!answered) await askNothingToDo(ctx, action);
+  if (answered && !optionalTargetDeclined) return aborted;
+  ctx.lastResolvedPermanentIds = resolvedBeforeAction;
+  return aborted || action.abortOnDecline === true;
+}
 
+async function dispatchAction(
+  ctx: EffectContext,
+  action: Action,
+  scope: ActionScope,
+  targetAsksThisAction: boolean,
+): Promise<boolean> {
   switch (action.kind) {
     case "Draw":
     case "GainMemory":

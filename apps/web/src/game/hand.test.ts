@@ -13,6 +13,12 @@ describe("hand fan overlap", () => {
     expect(handOverlap(1, 300)).toBe(MIN_OVERLAP);
   });
 
+  it("uses the edges for flat cards that need no room to tilt", () => {
+    const overlap = handOverlap(5, 366, 95, 43, -6, 8);
+    expect(95 * 5 - overlap * 4).toBeLessThanOrEqual(358);
+    expect((95 - overlap) / 95).toBeGreaterThan(0.65);
+  });
+
   it("tightens the fan until it fits the dock", () => {
     for (const [cards, width] of [
       [7, 600],
@@ -44,6 +50,13 @@ describe("hand fan overlap", () => {
     const TOUCH_EXPOSURE = 44;
     const overlap = handOverlap(20, 200, 104, TOUCH_EXPOSURE);
     expect(overlap).toBeLessThanOrEqual(104 - TOUCH_EXPOSURE);
+  });
+
+  it("spreads the cards apart until a full row has to overlap", () => {
+    expect(handOverlap(3, 374, 56, 26, -6)).toBe(-6);
+    const overlap = handOverlap(10, 374, 56, 26, -6);
+    expect(overlap).toBeGreaterThan(0);
+    expect(fannedWidth(10, overlap, 56)).toBeLessThanOrEqual(374);
   });
 
   it("falls back to the printed spacing before the dock is measured", () => {

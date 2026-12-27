@@ -23,10 +23,8 @@
     font-size: var(--ds-text-xs);
   }
 
-  .battle-clash__art > div {
-    width: 78px !important;
-    height: auto !important;
-    aspect-ratio: 5 / 7;
+  .battle-clash {
+    --clash-card-width: 84px;
   }
   /* The same arc stays inside the narrow card lane, with its curve and clock
      intact. The resting card and caption layout keep their existing sizes. */

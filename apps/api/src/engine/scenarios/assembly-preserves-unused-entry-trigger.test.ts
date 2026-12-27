@@ -23,7 +23,7 @@ describe("Assembly preserves an unused entry trigger", () => {
       });
       const recordDecision = s.decisions.push.bind(s.decisions);
       s.decisions.push = (...entries) => {
-        if (entries.some(({ req }) => req.promptText?.includes("You may play 1 [Chronicle]")))
+        if (entries.some(({ req }) => req.sourceCardId === "EX13-060" && req.options?.purpose === "optionalTarget"))
           declinePrompts.splice(0, declinePrompts.length, "activate 1 of this Digimon's");
         const played = s.state.players[0]!.battleArea.find(
           ({ topCard }) => topCard.instanceId === s.inst("playedGrademon").instanceId,

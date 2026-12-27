@@ -47,10 +47,10 @@ function playableScenario(scenario: ScenarioFixture) {
           intent.type === "respondDecision" &&
           (intent.response.kind === "selectCards" || intent.response.kind === "chooseTargets")
         )
-          intent.response.instanceIds = (req.options?.candidateInstanceIds ?? []).slice(
-            0,
-            Math.max(1, req.options?.min ?? 0),
-          );
+          intent.response.instanceIds =
+            req.options?.purpose === "optionalTarget" && req.sourceCardId !== "BT25-089"
+              ? []
+              : (req.options?.candidateInstanceIds ?? []).slice(0, Math.max(1, req.options?.min ?? 0));
         const result = engine.applyIntent(0, intent);
         if (!result.ok) failures.push({ intent, result });
       });
@@ -225,12 +225,12 @@ describe("human-controlled real-turn arena", () => {
           expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
           await waitFor(
             () =>
-              s.events.some(
+              (!legal && s.state.turnSeat === 1) ||
+              (s.events.some(
                 (event) =>
-                  (event.kind === "effectResolved" || event.kind === "effectHadNoEffect") &&
-                  event.sourceCardId === "BT25-089" &&
-                  event.timing === "OnEndTurn",
-              ) && s.state.pendingDecision === undefined,
+                  event.kind === "effectResolved" && event.sourceCardId === "BT25-089" && event.timing === "OnEndTurn",
+              ) &&
+                s.state.pendingDecision === undefined),
           );
           if (!legal)
             expect(

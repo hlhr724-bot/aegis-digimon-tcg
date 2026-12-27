@@ -59,24 +59,23 @@ describe("ST22-05 Sakuyamon Option-use windows", () => {
     ).toEqual({ ok: true });
     await settle(
       () =>
-        s.state.pendingDecision?.kind === "optional" &&
-        s.state.pendingDecision.promptText === "Use an Option without paying the cost",
+        s.state.pendingDecision?.kind === "selectCards" &&
+        s.decisions.at(-1)?.req.options?.purpose === "optionalTarget",
     );
     const useOption = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: useOption.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.battleArea.some((perm) => perm.topCard.cardId.includes("TOKEN")));
     expect(
       s.decisions.some(
         ({ req }) =>
-          req.kind === "optional" &&
           req.sourceCardId === "ST22-05" &&
-          req.promptText === "Use an Option without paying the cost",
+          req.options?.candidateInstanceIds?.includes(s.inst("option").instanceId) === true,
       ),
     ).toBe(true);
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("option").instanceId)).toBe(true);

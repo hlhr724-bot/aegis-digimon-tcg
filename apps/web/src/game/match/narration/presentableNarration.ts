@@ -1,4 +1,5 @@
 import { narrationReadingTime, TOUCH_NARRATION_LIFETIME_SCALE, type NarrationItem } from "../../narration";
+import { noticeGroupingPreference } from "@/game/noticeGrouping/noticeGroupingPreference";
 import { noticeDurationScale } from "../../noticeDuration";
 
 /** Start the reading clock when the animation queue actually publishes this moment. */
@@ -6,7 +7,7 @@ export function presentableNarration(
   item: NarrationItem,
   { collapseNarration }: { collapseNarration: boolean },
 ): NarrationItem {
-  const layoutScale = collapseNarration ? TOUCH_NARRATION_LIFETIME_SCALE : 1;
+  const layoutScale = collapseNarration && noticeGroupingPreference.isEnabled() ? TOUCH_NARRATION_LIFETIME_SCALE : 1;
   const scale = layoutScale * noticeDurationScale();
   return {
     ...item,

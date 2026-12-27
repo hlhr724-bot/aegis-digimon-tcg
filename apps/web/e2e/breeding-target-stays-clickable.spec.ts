@@ -1,6 +1,7 @@
 import linkToBreeding from "@api-fixtures/link-to-breeding-through-effect.fixture";
 import fixture from "@api-fixtures/breeding-target-stays-clickable.fixture";
-import { test, expect, answerActivation } from "@e2e/scenario-page";
+import { test, expect } from "@e2e/scenario-page";
+import { pickFromHand } from "@e2e/pickFromHand";
 import { stubCardArtwork } from "@e2e/card-artwork";
 
 const desktopBoards = [
@@ -21,7 +22,7 @@ for (const board of desktopBoards) {
     await scenario.openFixture(fixture, "normal", "none");
     await scenario.idle();
     await scenario.play("Dokuson Aruba", "Tamer");
-    await answerActivation(page, true);
+    await pickFromHand(page, "Lucemon");
     await expect(page.getByText("This Digimon may move.", { exact: false })).toBeVisible({ timeout: 30_000 });
     const accept = page.getByRole("button", { name: "Yes, activate" });
     const decline = page.getByRole("button", { name: "No, decline" });

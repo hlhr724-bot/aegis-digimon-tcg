@@ -39,8 +39,6 @@ it.each([true, false])(
       : [s.inst("tamer").instanceId, s.inst("kudamon").instanceId];
     expect(selection).toBeDefined();
     expect(selection?.req.options?.candidateInstanceIds ?? []).toEqual(expect.arrayContaining(expectedCandidates));
-    const hasOptionalPlay = s.decisions.some(({ req }) => req.sourceCardId === "ST24-15" && req.kind === "optional");
-    expect(hasPillomon && hasOptionalPlay).toBe(hasPillomon);
     const playedIds = s.state.players[0]!.battleArea.map((permanent) => permanent.topCard.instanceId);
     expect(playedIds).toContain(s.inst("dnaCharge").instanceId);
     expect(playedIds.includes(s.inst("kudamon").instanceId)).toBe(!hasPillomon);

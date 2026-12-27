@@ -87,7 +87,7 @@ export function ArenaAudioSettings() {
   const [soundVolume, setSoundVolumeChoice] = useState(() => toPercent(getSoundVolume()));
   return (
     <section className="game-arena-audio" aria-labelledby={titleId}>
-      <h3 id={titleId} className="game-arena-settings__title">
+      <h3 id={titleId} className="aegis-sr-only">
         {t("redesign.arena.audio.title")}
       </h3>
       <div className="game-arena-settings__panel">

@@ -203,13 +203,16 @@ describe("BT26-055 Giromon", () => {
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("giromon").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placementDecision = s.state.pendingDecision!.decisionId;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placementDecision,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
     await settle(

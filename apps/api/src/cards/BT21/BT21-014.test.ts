@@ -323,14 +323,14 @@ describe("BT21-014 BurningGreymon — KB Q&A rulings", () => {
         },
         1: { security: [{ card: TAI_KAMIYA, as: "securityTai" }, "BT1-010"], deck: [...FILLER] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 5;
     await s.ready();
 
     expect(attackPlayer(s, "burningGreymon")).toEqual({ ok: true });
     const isDigivolveOffer = ({ seat, req }: EngineSetup["decisions"][number]) =>
-      seat === 0 && req.kind === "optional" && req.sourceCardId === "BT21-014";
+      seat === 0 && req.options?.purpose === "optionalTarget" && req.sourceCardId === "BT21-014";
     await settle(() => s.decisions.some(isDigivolveOffer));
     const offer = s.decisions.find(isDigivolveOffer)!.req;
 
@@ -343,7 +343,7 @@ describe("BT21-014 BurningGreymon — KB Q&A rulings", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: offer.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.decisions.at(-1)!.req.options!.candidateInstanceIds![0]!] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("burningGreymon").topCard.cardId === ALDAMON);

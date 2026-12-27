@@ -320,8 +320,8 @@ describe("BT21-009 Gatchmon", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("gatchmon").linked.some((card) => card.instanceId === s.inst("link").instanceId));
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional"));
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards"));
+    expect(s.decisions.filter(({ req }) => req.kind === "selectCards")).toHaveLength(1);
     expect(s.state.memory).toBe(0);
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("haru").instanceId)).toBe(true);
     expect(s.state.players[0]!.battleArea.filter((p) => p.topCard.cardId === "BT21-084")).toHaveLength(0);

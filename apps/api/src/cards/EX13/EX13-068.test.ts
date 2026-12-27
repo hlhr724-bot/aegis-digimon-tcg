@@ -1,4 +1,5 @@
 import { EffectTiming, getCardDefinition } from "@aegis/shared";
+import type { DecisionResponse } from "@aegis/shared/protocol/intents";
 import { describe, expect, it } from "vitest";
 import { advance } from "../../engine/testkit/advance.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
@@ -202,10 +203,10 @@ describe("EX13-068 Takato Matsuki", () => {
       .map(({ req }) => req)
       .filter(
         (req) =>
-          req.kind === "optional" &&
+          ["optional", "selectCards"].includes(req.kind) &&
           req.sourceCardId === CARD_ID &&
           req.options?.selectionGoal === "play" &&
-          req.options.activationConfirmation === false,
+          !req.options.activationConfirmation,
       );
     expect(playPrompts.map((req) => req.options?.effectTextPart)).toEqual([
       "By returning this Tamer to the bottom of the deck, you may play 1 [Takato Matsuki] from your hand without paying the cost.",
@@ -452,7 +453,7 @@ describe("EX13-068 Takato Matsuki", () => {
         },
         1: { deck: ["BT1-011", "BT1-012"] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     const sourceId = s.inst("source").instanceId;
     await s.ready();
@@ -460,24 +461,25 @@ describe("EX13-068 Takato Matsuki", () => {
     const turn = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
 
-    const accepted: boolean[] = [];
-    for (let index = 0; index < 3; index += 1) {
-      await settle(() => s.state.pendingDecision?.kind === "optional");
+    const responses = [
+      { kind: "optional", accept: true },
+      { kind: "selectCards", instanceIds: [] },
+      { kind: "optional", accept: true },
+    ] satisfies DecisionResponse[];
+    for (const response of responses) {
+      await settle(() => s.state.pendingDecision?.kind === response.kind);
       const decision = s.state.pendingDecision!;
-      const accept = index !== 1;
-      accepted.push(accept);
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: decision.decisionId,
-          response: { kind: "optional", accept },
+          response,
         }),
       ).toEqual({ ok: true });
     }
     await settle(() => s.state.pendingDecision === undefined);
     await settle();
 
-    expect(accepted).toEqual([true, false, true]);
     expect(s.state.players[0]!.battleArea.map((permanent) => permanent.topCard.instanceId)).toEqual([
       s.inst("guilmon").instanceId,
     ]);

@@ -130,7 +130,7 @@ describe("issue #5356: hard-played SaviorHuckmon at end of turn", () => {
           },
           [opponent]: { deck: ["BT1-009", "BT1-009"] },
         },
-        { autoSelectCards: true, autoOrderTriggers: false },
+        { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: false },
       );
       s.state.turnSeat = seat;
       s.state.memory = 3;
@@ -191,39 +191,13 @@ describe("issue #5356: hard-played SaviorHuckmon at end of turn", () => {
         () => s.state.pendingDecision !== undefined && s.decisions.at(-1)!.req.decisionId !== saviorOffer.decisionId,
       );
       const suspensionOffer = s.decisions.at(-1)!.req;
-      expect(suspensionOffer.kind).toBe("optional");
+      expect(suspensionOffer.kind).toBe("selectCards");
       expect(suspensionOffer.sourceCardId).toBe("BT20-014");
       expect(
         s.engine.applyIntent(seat, {
           type: "respondDecision",
           decisionId: suspensionOffer.decisionId,
-          response: { kind: "optional", accept: true },
-        }),
-      ).toEqual({ ok: true });
-      // Jesmon's own evolution window remains independently answerable after recovery.
-      await settleAcrossTimers(
-        () =>
-          s.state.pendingDecision !== undefined && s.decisions.at(-1)!.req.decisionId !== suspensionOffer.decisionId,
-      );
-      const jesmonOrder = s.decisions.at(-1)!.req;
-      if (jesmonOrder.kind === "orderTriggers") {
-        expect(
-          s.engine.applyIntent(seat, {
-            type: "respondDecision",
-            decisionId: jesmonOrder.decisionId,
-            response: { kind: "orderTriggers", order: jesmonOrder.options!.triggerKeys! },
-          }),
-        ).toEqual({ ok: true });
-        await settleAcrossTimers(() => s.state.pendingDecision?.kind === "optional");
-      }
-      const jesmonOffer = s.decisions.at(-1)!.req;
-      expect(jesmonOffer.kind).toBe("optional");
-      expect(jesmonOffer.sourceCardId).toBe("EX13-014");
-      expect(
-        s.engine.applyIntent(seat, {
-          type: "respondDecision",
-          decisionId: jesmonOffer.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [s.decisions.at(-1)!.req.options!.candidateInstanceIds![0]!] },
         }),
       ).toEqual({ ok: true });
       await turn;

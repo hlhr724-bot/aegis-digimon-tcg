@@ -55,7 +55,7 @@ describe("EX11-060 Arisa Kinosaki", () => {
     assertNoLoudGap(s);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "EX11-060")
+        .filter(({ req }) => ["optional", "selectCards"].includes(req.kind) && req.sourceCardId === "EX11-060")
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[All Turns] When any of your Tokens or [Puppet] trait Digimon are deleted, by suspending this Tamer, ＜Draw 1＞",

@@ -24,7 +24,7 @@ describe("BT15-091", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();
@@ -41,7 +41,8 @@ describe("BT15-091", () => {
       }),
     ).toEqual({ ok: true });
     await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== payment.decisionId,
+      () =>
+        s.state.pendingDecision?.kind === "selectCards" && s.state.pendingDecision.decisionId !== payment.decisionId,
     );
     const evolution = s.state.pendingDecision!;
     expect(s.perm("host").stack.map(({ cardId }) => cardId)).toEqual(expect.arrayContaining(["BT15-024", "BT15-026"]));
@@ -50,7 +51,7 @@ describe("BT15-091", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: evolution.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(
@@ -109,7 +110,7 @@ describe("BT15-091", () => {
         response: { kind: "orderCards", order: requestedOrder },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const evolution = s.state.pendingDecision!;
     expect(s.perm("host").stack.map(({ instanceId }) => instanceId)).toEqual([
       ...requestedOrder,
@@ -119,7 +120,7 @@ describe("BT15-091", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: evolution.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

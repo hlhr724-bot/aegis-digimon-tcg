@@ -70,12 +70,12 @@ describe("EX9-068", () => {
       () => s.state.pendingDecision !== undefined && s.state.pendingDecision.decisionId !== cost!.decisionId,
     );
     const placement = s.state.pendingDecision;
-    expect(placement?.kind).toBe("optional");
+    expect(placement?.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placement!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle();

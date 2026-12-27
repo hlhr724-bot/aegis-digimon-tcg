@@ -49,6 +49,12 @@ type ErrorDetails = {
   stack: string;
 };
 
+const ERROR_TAG = /^\[object (?:Error|DOMException)\]$/;
+
+function isErrorFromAnyRealm(value: unknown): value is Error {
+  return value instanceof Error || ERROR_TAG.test(Object.prototype.toString.call(value));
+}
+
 function describeValue(value: unknown): string {
   if (typeof value === "string") {
     return value;
@@ -61,7 +67,7 @@ function describeValue(value: unknown): string {
 }
 
 function readErrorDetails(error: unknown): ErrorDetails {
-  if (!(error instanceof Error)) {
+  if (!isErrorFromAnyRealm(error)) {
     return { message: describeValue(error), stack: "" };
   }
   const chain: Error[] = [];
@@ -77,7 +83,7 @@ function readErrorDetails(error: unknown): ErrorDetails {
     } catch {
       break;
     }
-    if (!(cause instanceof Error)) {
+    if (!isErrorFromAnyRealm(cause)) {
       if (cause !== undefined) {
         thrownValue = { message: describeValue(cause), stack: "" };
       }

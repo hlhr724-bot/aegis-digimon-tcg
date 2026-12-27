@@ -8,6 +8,7 @@ import {
   isEffectSpeed,
 } from "./animationPause.js";
 import { ANIMATION_TIMINGS } from "./animationTimings.js";
+import { SECURITY_CHECK_NARRATION_MS } from "./pacing.js";
 
 describe("eventAnimationMs", () => {
   it("scales effect beats by the viewer's Effect speed", () => {
@@ -37,5 +38,16 @@ describe("eventAnimationMs", () => {
     expect(isEffectSpeed("slow")).toBe(true);
     expect(isEffectSpeed("turbo")).toBe(false);
     expect(isEffectSpeed(undefined)).toBe(false);
+  });
+});
+
+describe("SECURITY_CHECK_NARRATION_MS", () => {
+  it("covers the arrow, the shield break and the whole clash", () => {
+    const timing = ANIMATION_TIMINGS;
+    const shieldBreak =
+      timing.suspendRotate + timing.arrowExtend + timing.arrowHold + timing.shieldBreak + timing.securityBreakHold;
+    const clash =
+      timing.clashAttackerEnter + timing.clashReveal + timing.clashHold + timing.clashOutcome + timing.securityCardExit;
+    expect(SECURITY_CHECK_NARRATION_MS).toBeGreaterThanOrEqual(shieldBreak + clash);
   });
 });

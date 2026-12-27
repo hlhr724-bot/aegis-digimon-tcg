@@ -150,7 +150,7 @@ describe("BT21-042 compiled implementation", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();
@@ -159,13 +159,13 @@ describe("BT21-042 compiled implementation", () => {
     });
     await settle(() => s.decisions.length > 0);
     const refusal = s.decisions.at(-1)!.req;
-    expect(refusal.kind).toBe("optional");
-    if (refusal.kind !== "optional") throw new Error("expected optional first trigger decision");
+    expect(refusal.kind).toBe("selectCards");
+    if (refusal.kind !== "selectCards") throw new Error("expected optional first trigger decision");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: refusal.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);
@@ -178,13 +178,13 @@ describe("BT21-042 compiled implementation", () => {
     // "this Digimon may digivolve ... without paying the cost" is wholly optional, so
     // refusing it never activated the effect and the [Once Per Turn] use stays available
     // (CR 15-6-3, KB Q1818). The second Marcus play offers it again; refuse it as well.
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const secondOffer = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: secondOffer.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

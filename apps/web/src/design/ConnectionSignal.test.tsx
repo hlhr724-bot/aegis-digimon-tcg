@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { createLatencyStore } from "@/net/createLatencyStore";
@@ -46,4 +46,24 @@ it("stays hidden before the first measurement and shows a drop after it", () => 
   rerender(signal(false));
   expect(screen.getByRole("img", { name: "Disconnected" })).toBeTruthy();
   expect(litBars()).toBe(0);
+});
+
+it("opens and closes the latency details with a tap", () => {
+  const latency = createLatencyStore();
+  latency.set(80);
+  render(
+    <I18nProvider>
+      <ConnectionSignal connected latency={latency} />
+    </I18nProvider>,
+  );
+  const signal = screen.getByTestId("connection-signal");
+  const tap = () => {
+    fireEvent.pointerDown(signal, { pointerType: "touch" });
+    fireEvent.pointerUp(signal, { pointerType: "touch" });
+    fireEvent.click(signal);
+  };
+  tap();
+  expect(screen.getByRole("tooltip").textContent).toContain("80 ms");
+  tap();
+  expect(screen.queryByRole("tooltip")).toBeNull();
 });

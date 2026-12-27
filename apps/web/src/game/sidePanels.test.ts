@@ -188,22 +188,17 @@ describe("sidePanelFromEvent", () => {
     ]);
   });
 
-  it("numbers a reveal from its first card, because reveal order is the point", () => {
-    const theirs: ServerEvent = { kind: "cardRevealed", seat: 1, cardId: "BT1-021" };
-    const result = sidePanelFromEvent(theirs, VIEWER, lookup({}, {}), "b", 0);
-    expect(result?.titleKey).toBe("panel.revealedCards");
-    expect(result?.side).toBe("opp");
-    expect(result?.ordered).toBe(true);
+  it.each([
+    ["the opponent", 1, false],
+    ["the viewer", 0, false],
+    ["the seat a spectator watches from", 0, true],
+  ] as const)("opens no panel for a reveal by %s", (_label, seat, spectating) => {
+    const reveal: ServerEvent = { kind: "cardRevealed", seat, cardId: "BT1-021" };
+    expect(sidePanelFromEvent(reveal, VIEWER, lookup({}, {}), "a", 0, false, spectating)).toBeNull();
   });
 
-  it("skips a reveal by the viewer, because a reveal informs the other player", () => {
-    const mine: ServerEvent = { kind: "cardRevealed", seat: 0, cardId: "BT1-021" };
-    expect(sidePanelFromEvent(mine, VIEWER, lookup({}, {}), "b", 0)).toBeNull();
-  });
-
-  it("shows a spectator the reveals, public picks and plays of the seat it watches from", () => {
+  it("shows a spectator the public picks and plays of the seat it watches from", () => {
     const spectating = true;
-    const reveal: ServerEvent = { kind: "cardRevealed", seat: VIEWER, cardId: "BT1-021" };
     const pick: ServerEvent = {
       kind: "cardsMoved",
       instanceIds: ["a"],
@@ -214,11 +209,6 @@ describe("sidePanelFromEvent", () => {
       cardIds: ["BT26-081"],
     };
     const play: ServerEvent = { kind: "cardPlayed", seat: VIEWER, cardId: "BT1-030" };
-    expect(sidePanelFromEvent(reveal, VIEWER, lookup({}, {}), "a", 0, true, spectating)).toMatchObject({
-      titleKey: "panel.revealedCards",
-      side: Side.Viewer,
-      cards: [{ cardId: "BT1-021", badge: 1 }],
-    });
     expect(sidePanelFromEvent(pick, VIEWER, lookup({}, {}), "b", 0, true, spectating)).toMatchObject({
       titleKey: "panel.cardsAddedToHand",
       side: Side.Viewer,
@@ -340,7 +330,7 @@ describe("pushSidePanel", () => {
   it("keeps every panel of the batch: the queue presents them one at a time, so nothing is dropped", () => {
     const a = panel({ id: "a", titleKey: "panel.discardedCards", createdAt: 0 });
     const b = panel({ id: "b", titleKey: "panel.deletedCards", createdAt: 1 });
-    const c = panel({ id: "c", titleKey: "panel.revealedCards", createdAt: 2 });
+    const c = panel({ id: "c", titleKey: "panel.selectedCards", createdAt: 2 });
     const theirs = panel({ id: "d", side: Side.Opponent, titleKey: "panel.playedCard", createdAt: 3 });
     const result = pushSidePanel(pushSidePanel(pushSidePanel([a], b), c), theirs);
     expect(result.map((p) => p.id)).toEqual(["a", "b", "c", "d"]);

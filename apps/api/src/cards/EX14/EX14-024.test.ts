@@ -68,7 +68,6 @@ it.each([
     await answer(s, "optional", { accept: true });
     await answer(s, "chooseOption", { optionIndex });
     expect(securityIds(s)).toEqual(idsOf(s, kept));
-    await answer(s, "optional", { accept: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const { options } = s.decisions.at(-1)!.req;
     expect([...options!.candidateInstanceIds!].sort()).toEqual(idsOf(s, Object.keys(playable)).sort());

@@ -18,13 +18,12 @@
   }
   .narration-slot[data-slot="narration-text"],
   .narration-slot[data-slot="narration"] {
-    width: min(calc(33.25rem * var(--notice-scale, 1)), calc(100% - var(--ds-space-8)));
+    width: min(calc(27rem * var(--notice-scale, 1)), calc(100% - var(--ds-space-8)));
   }
 
   /* The column runs from just under the top-bar buttons to just above the corner counters,
-     the only furniture in its lane, so two panels of revealed cards fit on a 765px board
-     before it scrolls. The width fits the row below plus its 1.8rem of padding, so no card
-     is clipped. */
+     the only furniture in its lane, so several card strips fit on a 765px board before it
+     scrolls. */
   .narration-slot[data-slot="narration-cards"] {
     width: min(calc(26rem * var(--notice-scale, 1)), calc(100% - var(--ds-space-8)));
     height: min(34rem, calc(100dvh - 15.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
@@ -34,36 +33,16 @@
     overscroll-behavior: contain;
   }
 
-  /* A deletion often takes several Digimon at once (Gate of Deadly Sins takes the whole
-     field), so its fan gets a wider row and each deleted card shows more of its art. */
-  .narration-slot[data-slot="narration-cards"]:has(.side-panel[data-kind="deletion"]) {
-    width: min(calc(32rem * var(--notice-scale, 1)), calc(100% - var(--ds-space-8)));
-  }
-
-  .narration-slot[data-slot="narration-cards"] .side-panel__cards {
-    --panel-row-w: calc(24rem * var(--notice-scale, 1));
-  }
-
-  .narration-slot[data-slot="narration-cards"] .side-panel[data-kind="deletion"] .side-panel__cards {
-    --panel-row-w: calc(30rem * var(--notice-scale, 1));
-  }
-
   .match-notice {
-    min-height: calc(6.5rem * var(--notice-scale, 1));
-    padding: calc(1.05rem * var(--notice-scale, 1)) 2.9rem calc(1.05rem * var(--notice-scale, 1))
-      calc(1.05rem * var(--notice-scale, 1));
-    gap: calc(1rem * var(--notice-scale, 1));
-  }
-
-  /* The variant rule outweighs the one above, so it repeats the desktop padding. */
-  .match-notice[data-variant="effect"] {
-    padding: calc(1.05rem * var(--notice-scale, 1)) 2.9rem calc(1.05rem * var(--notice-scale, 1))
-      calc(1.05rem * var(--notice-scale, 1));
+    min-height: calc(3.75rem * var(--notice-scale, 1));
+    padding: calc(0.7rem * var(--notice-scale, 1)) 2.6rem calc(0.8rem * var(--notice-scale, 1))
+      calc(0.7rem * var(--notice-scale, 1));
+    gap: calc(0.75rem * var(--notice-scale, 1));
   }
 
   .match-notice__icon {
-    width: calc(3.4rem * var(--notice-scale, 1));
-    height: calc(3.4rem * var(--notice-scale, 1));
+    width: calc(2.75rem * var(--notice-scale, 1));
+    height: calc(2.75rem * var(--notice-scale, 1));
   }
 
   .match-notice__label {
@@ -71,22 +50,16 @@
   }
 
   .match-notice__title {
-    font-size: max(var(--ds-text-sm), calc(1.22rem * var(--notice-text-scale, 1)));
+    font-size: max(var(--ds-text-sm), calc(1rem * var(--notice-text-scale, 1)));
   }
 
   .match-notice__text {
-    font-size: max(var(--ds-text-sm), calc(1.02rem * var(--notice-text-scale, 1)));
+    font-size: max(var(--ds-text-sm), calc(0.92rem * var(--notice-text-scale, 1)));
     line-height: 1.5;
   }
 
   .match-notice__keyword {
-    font-size: 1.2rem;
-    padding: 0.28rem 0.95rem;
-  }
-
-  .match-notice[data-keyword="guard"] .match-notice__keyword {
-    font-size: 0.96rem;
-    padding: 0.22rem 0.75rem;
+    font-size: max(var(--ds-text-sm), calc(1rem * var(--notice-text-scale, 1)));
   }
 
   .match-notice__close {
@@ -405,7 +378,6 @@
 .narration-peek {
   --narration-peek-rgb: 255 166 61;
   --narration-peek-ink: rgb(255 199 130);
-  --narration-peek-tint: 60 38 14;
 
   position: relative;
   display: flex;
@@ -415,20 +387,15 @@
   min-height: 4rem;
   margin-inline: auto;
   padding: 0.4rem 0.55rem 0.4rem 0.45rem;
-  border: 1px solid rgb(var(--narration-peek-rgb) / 52%);
-  /* The rail on the leading edge is what the eye catches first. */
-  border-left: 3px solid rgb(var(--narration-peek-rgb));
+  border: 0;
   border-radius: 0.5rem;
-  background: linear-gradient(180deg, rgb(var(--narration-peek-tint) / 88%) 0%, rgb(20 15 10 / 90%) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--narration-peek-rgb) / 12%),
-    0 6px 18px rgb(2 8 20 / 45%);
-  color: rgb(255 244 232);
+  background: var(--battle-plate);
+  box-shadow: 0 6px 18px rgb(2 8 20 / 45%);
+  color: #fff;
   cursor: pointer;
   gap: 0.45rem;
   align-items: center;
   pointer-events: auto;
-  backdrop-filter: blur(2px);
   /* Opening out of a pill, then announcing itself once. Both replay per moment because the
      row is remounted for each one rather than rewritten in place. */
   animation:
@@ -440,28 +407,24 @@
 .narration-peek[data-tone="rejection"] {
   --narration-peek-rgb: 255 45 31;
   --narration-peek-ink: rgb(255 186 178);
-  --narration-peek-tint: 58 16 12;
 }
 
 /* Cards leaving the board: the attack red, because that is what deletion is drawn in. */
 .narration-peek[data-tone="deletion"] {
   --narration-peek-rgb: 255 82 64;
   --narration-peek-ink: rgb(255 190 180);
-  --narration-peek-tint: 54 20 16;
 }
 
 /* A named mechanic keeps the pink pill the notices call it out in. */
 .narration-peek[data-tone="keyword"] {
   --narration-peek-rgb: 233 30 120;
   --narration-peek-ink: rgb(255 180 213);
-  --narration-peek-tint: 56 14 36;
 }
 
 /* The two lines that are good news for whoever they name. */
 .narration-peek[data-tone="gain"] {
   --narration-peek-rgb: 74 222 128;
   --narration-peek-ink: rgb(187 247 208);
-  --narration-peek-tint: 12 46 26;
 }
 
 /**
@@ -525,14 +488,10 @@
 @keyframes narration-peek-flash {
   0%,
   100% {
-    border-color: rgb(var(--narration-peek-rgb) / 52%);
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--narration-peek-rgb) / 12%),
-      0 6px 18px rgb(2 8 20 / 45%);
+    box-shadow: 0 6px 18px rgb(2 8 20 / 45%);
   }
 
   22% {
-    border-color: rgb(var(--narration-peek-rgb) / 95%);
     box-shadow:
       0 0 0 3px rgb(var(--narration-peek-rgb) / 45%),
       0 6px 24px rgb(var(--narration-peek-rgb) / 34%);
@@ -547,7 +506,7 @@
   bottom: 0;
   left: 0;
   height: 2px;
-  background: linear-gradient(90deg, rgb(var(--narration-peek-rgb)) 0%, var(--narration-peek-ink) 100%);
+  background: rgb(var(--narration-peek-rgb));
   pointer-events: none;
   transform-origin: left center;
   animation: narration-peek-life linear forwards;
@@ -601,6 +560,7 @@
    never the part that gets cut. */
 .narration-peek__label {
   flex: none;
+  font-family: var(--ds-font-display);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -625,7 +585,7 @@
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgb(232 219 202);
+  color: rgb(226 236 255 / 85%);
 }
 
 /* How much is queued behind this one, so a folded band never hides that more is running.
@@ -765,7 +725,7 @@
 
 /* The visible reading clocks pause with the records while a decision is open. */
 [data-reading-paused] .match-notice__erode,
-[data-reading-paused] .side-panel__erode,
+[data-reading-paused] .card-move-strip__life,
 [data-reading-paused] .narration-peek__life {
   animation-play-state: paused;
 }

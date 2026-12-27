@@ -442,7 +442,7 @@ for (const width of [390, 720, 1440]) {
       expect(clause.y + clause.height, "notice must sit below the printed clause").toBeLessThanOrEqual(notice.y);
       const art = (await panel.locator(".decision-overlay__source-art").boundingBox())!;
       for (const text of [clause, notice]) {
-        expect(text.x + text.width, "text must leave room for the card artwork").toBeLessThanOrEqual(art.x + 1);
+        expect(text.x, "text must leave room for the card artwork").toBeGreaterThanOrEqual(art.x + art.width - 1);
       }
       await page.screenshot({ path: info.outputPath("paildramon-prompt.png") });
     });

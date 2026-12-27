@@ -174,7 +174,10 @@ describe("BT17-085 Rika Nonaka", () => {
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("option").instanceId)).toBe(true);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === RIKA)
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === RIKA,
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[Main] By placing this Tamer and 1 [Kyubimon] and 1 [Taomon] from your trash in any order as the bottom digivolution cards of one of your [Renamon], that Digimon may digivolve into [Sakuyamon] in your hand for a digivolution cost of 4, ignoring its digivolution requirements.",
@@ -207,13 +210,13 @@ describe("BT17-085 Rika Nonaka", () => {
         effectKey: mainEffectKey(s),
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional"));
-    const evolution = s.decisions.findLast(({ req }) => req.kind === "optional")!;
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards"));
+    const evolution = s.decisions.findLast(({ req }) => req.kind === "selectCards")!;
     expect(
       s.engine.applyIntent(evolution.seat, {
         type: "respondDecision",
         decisionId: evolution.req.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("renamon").stack.length === 3);
@@ -279,7 +282,7 @@ describe("BT17-085 Rika Nonaka", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 4;
 
@@ -291,13 +294,13 @@ describe("BT17-085 Rika Nonaka", () => {
         effectKey: mainEffectKey(s),
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const evolution = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: evolution.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined && s.perm("renamon").stack.length === 3);
@@ -446,7 +449,7 @@ async function placeMaterialsAndAnswerDigivolution(acceptDigivolution: boolean) 
   expect(
     s.engine.applyIntent(0, { type: "activateEffect", sourceInstanceId: rikaId, effectKey: mainEffectKey(s) }),
   ).toEqual({ ok: true });
-  await settle(() => s.state.pendingDecision?.kind === "optional");
+  await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
   expect(s.perm("renamon").topCard.cardId).toBe("BT17-031");
   expect(
@@ -461,7 +464,10 @@ async function placeMaterialsAndAnswerDigivolution(acceptDigivolution: boolean) 
     s.engine.applyIntent(0, {
       type: "respondDecision",
       decisionId: s.state.pendingDecision!.decisionId,
-      response: { kind: "optional", accept: acceptDigivolution },
+      response: {
+        kind: "selectCards",
+        instanceIds: acceptDigivolution ? s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1) : [],
+      },
     }),
   ).toEqual({ ok: true });
   await settle();

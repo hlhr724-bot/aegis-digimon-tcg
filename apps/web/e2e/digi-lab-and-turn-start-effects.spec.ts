@@ -20,6 +20,7 @@ import fixtureJesmonGankoomonImmunity from "../../api/src/engine/scenarios/jesmo
 import fixtureExamonBt23PartitionChoice from "../../api/src/engine/scenarios/examon-bt23-partition-choice.fixture";
 import { test, expect, type Page } from "@playwright/test";
 import { answerActivation } from "./scenario-page";
+import { pickFromHand } from "./pickFromHand";
 import { startBrowserServer } from "./server";
 
 class DiscordFollowupArena {
@@ -110,7 +111,7 @@ for (const [suffix, memory] of [
       await page.getByRole("button", { name: "Attack", exact: true }).click();
       await page.locator('[data-drop="opp-security"]').click();
       await answerActivation(page, true, "add your top security card to the hand");
-      await answerActivation(page, true);
+      await pickFromHand(page, "Jupitermon");
       await expect(
         page.locator('[data-drop="perm-you"]').getByRole("img", { name: "Jupitermon", exact: true }),
       ).toBeVisible();
@@ -192,9 +193,9 @@ test("Inferno Divide affects Alphamon after real Grademon protection", async ({ 
       .locator(".trigger-chooser__footer")
       .getByRole("button", { name: /resolve/i })
       .click();
-    await answerActivation(page, true);
+    await pickFromHand(page, "Grademon");
     await page.getByRole("button", { name: "Alternate requirement, pays 3 memory", exact: true }).click();
-    await answerActivation(page, true);
+    await pickFromHand(page, "Alphamon");
     await page.getByRole("button", { name: "Alternate requirement, pays 4 memory", exact: true }).click();
     await expect(ownDigimon.getByRole("img", { name: "Alphamon", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: /^end turn$/i })).toBeEnabled();

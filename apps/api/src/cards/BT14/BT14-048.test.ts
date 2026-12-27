@@ -88,12 +88,19 @@ describe("BT14-048 Leomon — KB Q&A rulings", () => {
     expect(blocked.state.players[1]!.security).toHaveLength(1);
     expect(digivolvedIntoSaberLeomon(blocked)).toBe(false);
     expect(blocked.state.players[0]!.hand.map((card) => card.cardId)).toContain("BT14-054");
-    expect(blocked.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "BT14-048")).toBe(false);
+    expect(
+      blocked.decisions.some(
+        ({ req }) =>
+          (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "BT14-048",
+      ),
+    ).toBe(false);
 
     const declaredOnDigimon = await attackWithLeomon({ target: "suspendedDigimon", block: false });
     expect(digivolvedIntoSaberLeomon(declaredOnDigimon)).toBe(true);
     expect(
-      declaredOnDigimon.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "BT14-048"),
+      declaredOnDigimon.decisions.some(
+        ({ req }) => req.options?.purpose === "optionalTarget" && req.sourceCardId === "BT14-048",
+      ),
     ).toBe(true);
   });
 

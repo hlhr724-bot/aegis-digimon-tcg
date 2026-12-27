@@ -391,11 +391,8 @@ function announce(
 }
 
 describe("collectBatchAnnouncements: reveals and public hand additions", () => {
-  it("lists the opponent's reveals in the narration panel when no centre row shows them", () => {
-    expect(announce(opponentReveal).panels.map((panel) => panel.titleKey)).toEqual([
-      "panel.revealedCards",
-      "panel.revealedCards",
-    ]);
+  it("opens no narration panel for the opponent's reveals", () => {
+    expect(announce(opponentReveal).panels).toEqual([]);
   });
 
   it("leaves the reveal and the card taken from it to the centre row", () => {

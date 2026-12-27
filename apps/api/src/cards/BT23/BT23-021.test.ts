@@ -547,12 +547,12 @@ describe("BT23-021 Dosukomon", () => {
       );
     }
     const trailing = s.decisions.find(({ req }) => req.decisionId === s.state.pendingDecision?.decisionId)?.req;
-    if (trailing?.kind === "optional" && trailing.sourceCardId === "BT23-021") {
+    if (trailing?.options?.purpose === "optionalTarget" && trailing.sourceCardId === "BT23-021") {
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: trailing.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
       await settle(() => s.state.pendingDecision === undefined, 100);

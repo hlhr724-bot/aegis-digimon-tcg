@@ -228,3 +228,25 @@ body:has(.board-prompt--counter:not([data-variant="prompt"])) .game-permanent--c
     border-radius: var(--ds-radius-lg) !important;
   }
 }
+
+@media (width >= 768px) and (height >= 520px) {
+  .board-prompt:is(.board-prompt--block, .board-prompt--counter)[data-prompt-surface="left"] {
+    padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-4) !important;
+
+    .board-prompt__text {
+      font-size: 1.05rem !important;
+    }
+    .board-prompt__actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--ds-space-2);
+    }
+    .board-prompt__actions > button {
+      min-width: 0;
+      padding-inline: var(--ds-space-2);
+    }
+    .board-prompt__actions > :is(.board-prompt__use, .board-prompt__counter-effect, :only-child) {
+      grid-column: 1 / -1;
+    }
+  }
+}

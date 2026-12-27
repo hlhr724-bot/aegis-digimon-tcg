@@ -238,8 +238,8 @@ describe("BT21-082 Takuya Kanbara", () => {
     await s.ready();
     const turn = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional"));
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    await settle(() => s.decisions.some(({ req }) => req.options?.purpose === "optionalTarget"));
+    expect(s.decisions.filter(({ req }) => req.options?.purpose === "optionalTarget")).toHaveLength(1);
     expect(s.state.memory).toBe(2);
     advance(s.engine).endMainPhaseIfOpen(0);
     await turn;
@@ -305,7 +305,7 @@ describe("BT21-082 Takuya Kanbara", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.players[1]!.security.length === 0 && !observe(s.engine).isAttacking());
     expect(s.state.players[1]!.security).toHaveLength(0);
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    expect(s.decisions.filter(({ req }) => req.kind === "selectCards")).toHaveLength(1);
     expect(s.state.players[0]!.hand.some((card) => card.cardId === "BT4-092")).toBe(true);
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
     expect(s.state.memory).toBe(3);

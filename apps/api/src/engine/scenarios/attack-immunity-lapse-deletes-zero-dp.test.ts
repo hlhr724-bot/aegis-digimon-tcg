@@ -56,7 +56,7 @@ describe("DP reductions held by attack immunity", () => {
   it.each([{ preventLeaving: false }, { preventLeaving: true }])(
     "removes the reported Alphamon: Ouryuken before it can attack again when leave prevention is $preventLeaving",
     async ({ preventLeaving }) => {
-      const run = await runReplay(record, { untilInput: 64 });
+      const run = await runReplay(record, { untilInput: 61 });
       const prompt = run.state.pendingDecision;
 
       expect(run.divergences).toEqual([]);

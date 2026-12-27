@@ -53,7 +53,7 @@ describe("ST24-07 ShineGreymon", () => {
         },
         1: { battleArea: [{ card: "BT1-009", as: "opponent", dp: 10000 }] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();
@@ -64,8 +64,8 @@ describe("ST24-07 ShineGreymon", () => {
         instanceId: s.inst("shineGreymon").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.some((decision) => decision.req.kind === "optional"));
-    const prompt = s.decisions.find((decision) => decision.req.kind === "optional");
+    await settle(() => s.decisions.some((decision) => decision.req.kind === "selectCards"));
+    const prompt = s.decisions.find((decision) => decision.req.kind === "selectCards");
     expect(prompt).toBeDefined();
     if (prompt === undefined) throw new Error("Optional prompt missing");
     {
@@ -73,7 +73,7 @@ describe("ST24-07 ShineGreymon", () => {
         s.engine.applyIntent(prompt.seat, {
           type: "respondDecision",
           decisionId: prompt.req.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
     }

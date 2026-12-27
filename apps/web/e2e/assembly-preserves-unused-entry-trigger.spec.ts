@@ -13,7 +13,7 @@ for (const declineFirst of [true, false]) {
     await scenario.resolveUntil((state) => state.phase === "Main" && !state.pendingDecision);
     await scenario.play("Alphamon", "Digimon");
     const panel = page.getByRole("dialog", { name: "＜Assembly＞ Alphamon", exact: true });
-    const materials = panel.locator(".material-prompt__body").getByRole("button");
+    const materials = panel.locator(".material-prompt__body [aria-pressed]");
     await expect(materials).toHaveCount(3);
     for (const material of await materials.all()) await material.click();
     await panel.getByRole("button", { name: "Assembly (3 cards)", exact: true }).click();
@@ -21,7 +21,7 @@ for (const declineFirst of [true, false]) {
     await scenario.resolveUntil(
       (state) => state.turnSeat === 1 && !state.pendingDecision && !state.combatWindow,
       async (decision) => {
-        if (decision.promptText?.includes("You may play 1 [Chronicle]")) endOfTurn = true;
+        if (decision.sourceCardId === "EX13-060" && decision.options.purpose === "optionalTarget") endOfTurn = true;
         if (decision.kind === "orderTriggers") return { triggerCardId: "EX13-060" };
         if (decision.promptText?.includes("activate 1 of this Digimon's"))
           return { accept: !endOfTurn && !declineFirst };

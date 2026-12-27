@@ -255,7 +255,9 @@ describe("BT14-102 Angemon — KB Q&A rulings", () => {
     expect(
       s.decisions.some(
         (decision) =>
-          decision.seat === 0 && decision.req.kind === "optional" && decision.req.sourceCardId === "BT14-102",
+          decision.seat === 0 &&
+          decision.req.options?.purpose === "optionalTarget" &&
+          decision.req.sourceCardId === "BT14-102",
       ),
     ).toBe(true);
     expect(s.state.pendingDecision).toBeUndefined();

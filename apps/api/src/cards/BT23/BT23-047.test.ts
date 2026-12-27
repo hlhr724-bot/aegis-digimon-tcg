@@ -477,7 +477,7 @@ describe("BT23-047 Examon", () => {
         expect(wormmon).toBeDefined();
         preferred.push(wormmon.permanentId);
         // Refuse the next start-of-main replay so the returned Wormmon stays in hand.
-        declinePrompts.push("Play without paying the cost");
+        declinePrompts.push("Davis Motomiya & Ken Ichijoji");
         expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
         await advance(s.engine).waitForMainPhase(1);
         expect(s.engine.applyIntent(1, { type: "endPhase" })).toEqual({ ok: true });

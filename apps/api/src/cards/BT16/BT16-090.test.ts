@@ -247,7 +247,7 @@ describe("BT16-090 Lui Ohwada — KB Q&A rulings", () => {
       3000,
     );
 
-    expect(s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "BT16-090")).toBe(true);
+    expect(s.decisions.some(({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT16-090")).toBe(true);
     expect(handIds(s)).toContain(bigId);
     expect(s.state.players[0]!.breeding).toBeUndefined();
     expect(s.state.memory).toBe(5);

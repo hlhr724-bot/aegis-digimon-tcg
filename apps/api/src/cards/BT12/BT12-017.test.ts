@@ -89,11 +89,11 @@ it("can play Takuya from hand on deletion and can decline the optional play", as
     });
   await settle(() => {
     const pending = declined.state.pendingDecision;
-    if (pending?.kind === "optional") {
+    if (pending?.kind === "selectCards") {
       declined.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: pending.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       });
     }
     return resolved;

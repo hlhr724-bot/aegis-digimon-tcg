@@ -9,15 +9,17 @@ import "../index.js";
 const CARD_ID = "EX10-042";
 
 async function answerOptional(s: EngineSetup, accept: boolean, promptMatch: RegExp): Promise<void> {
-  await settle(() => s.state.pendingDecision?.kind === "optional");
-  const pending = s.state.pendingDecision;
-  expect(pending?.kind, "an optional prompt was expected").toBe("optional");
-  expect(pending!.promptText).toMatch(promptMatch);
+  await settle(() => promptMatch.test(s.state.pendingDecision?.promptText ?? ""));
+  const pending = s.state.pendingDecision!;
+  const candidates = s.decisions.at(-1)!.req.options?.candidateInstanceIds ?? [];
   expect(
     s.engine.applyIntent(0, {
       type: "respondDecision",
-      decisionId: pending!.decisionId,
-      response: { kind: "optional", accept },
+      decisionId: pending.decisionId,
+      response:
+        pending.kind === "optional"
+          ? { kind: "optional", accept }
+          : { kind: "selectCards", instanceIds: accept ? candidates.slice(0, 1) : [] },
     }),
   ).toEqual({ ok: true });
 }
@@ -118,7 +120,12 @@ describe("EX10-042 GulusGammamon", () => {
           ],
         },
       },
-      { autoSelectCards: true, autoChooseOption: true, preferInstanceIds: preferred },
+      {
+        autoAcceptOptional: false,
+        autoSelectCards: true,
+        autoChooseOption: true,
+        preferInstanceIds: preferred,
+      },
     );
     preferred.push(s.inst("gammamon").instanceId, s.inst("regulus").instanceId);
     s.state.memory = 9;
@@ -126,7 +133,7 @@ describe("EX10-042 GulusGammamon", () => {
 
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("gulus").instanceId })).toEqual({ ok: true });
     await answerOptional(s, true, /place/i);
-    await answerOptional(s, true, /digivolve/i);
+    await answerOptional(s, true, /GulusGammamon/);
     await settle(() => s.state.players[0]!.battleArea.some((p) => p.topCard?.cardId === "BT21-077"));
 
     const gulus = s.state.players[0]!.battleArea.find((p) => p.topCard?.cardId === "BT21-077")!;
@@ -176,7 +183,12 @@ describe("EX10-042 GulusGammamon", () => {
           ],
         },
       },
-      { autoSelectCards: true, autoChooseOption: true, preferInstanceIds: preferred },
+      {
+        autoAcceptOptional: false,
+        autoSelectCards: true,
+        autoChooseOption: true,
+        preferInstanceIds: preferred,
+      },
     );
     preferred.push(s.inst("gammamon").instanceId);
     s.state.memory = 5;
@@ -192,7 +204,7 @@ describe("EX10-042 GulusGammamon", () => {
       }),
     ).toEqual({ ok: true });
     await answerOptional(s, true, /place/i);
-    await answerOptional(s, false, /digivolve/i);
+    await answerOptional(s, false, /GulusGammamon/);
     await settle(() => stackCardIds(s, "base").length === 2);
 
     expect(s.perm("base").topCard.instanceId).toBe(s.inst("gulus").instanceId);
@@ -317,7 +329,12 @@ describe("EX10-042 GulusGammamon", () => {
           security: ["BT1-009", "BT1-013"],
         },
       },
-      { autoSelectCards: true, autoChooseOption: true, preferInstanceIds: preferred },
+      {
+        autoAcceptOptional: false,
+        autoSelectCards: true,
+        autoChooseOption: true,
+        preferInstanceIds: preferred,
+      },
     );
     preferred.push(s.perm("gulus").permanentId, s.perm("gulus").topCard.instanceId);
     const loop = s.engine.startTurnLoop();
@@ -327,7 +344,7 @@ describe("EX10-042 GulusGammamon", () => {
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("xAntibody").instanceId })).toEqual({
       ok: true,
     });
-    await answerOptional(s, false, /digivolve/i);
+    await answerOptional(s, false, /GulusGammamon/);
     await settle(() => s.perm("gulus").stack.length === 1 && s.state.pendingDecision === undefined);
     expect(stackCardIds(s, "gulus")).toEqual(["BT9-109"]);
     expect(s.perm("gulus").topCard.cardId).toBe(CARD_ID);
@@ -338,14 +355,14 @@ describe("EX10-042 GulusGammamon", () => {
     // "this Digimon may digivolve into [Regulusmon] ..." is wholly optional, so refusing the
     // first offer never activated the clause and its [Once Per Turn] use is still available
     // for this second placement (CR 15-6-3, KB Q1818).
-    await answerOptional(s, false, /digivolve/i);
+    await answerOptional(s, false, /GulusGammamon/);
     await settle(() => s.perm("gulus").stack.length === 2 && s.state.pendingDecision === undefined);
 
     expect(stackCardIds(s, "gulus")).toEqual(["P-097", "BT9-109"]);
     expect(
       s.decisions
         .slice(decisionsBefore)
-        .filter((entry) => entry.req.kind === "optional" && /digivolve/i.test(entry.req.promptText ?? "")),
+        .filter((entry) => entry.req.options?.purpose === "optionalTarget" && entry.req.sourceCardId === CARD_ID),
     ).toHaveLength(1);
     expect(s.perm("gulus").topCard.cardId).toBe(CARD_ID);
     expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(s.inst("regulus").instanceId);
@@ -359,7 +376,7 @@ describe("EX10-042 GulusGammamon", () => {
 
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("arms2").instanceId })).toEqual({ ok: true });
     await answerOptional(s, true, /plac/i);
-    await answerOptional(s, false, /digivolve/i);
+    await answerOptional(s, false, /GulusGammamon/);
     await settle(() => s.perm("gulus").stack.length === 3 && s.state.pendingDecision === undefined);
 
     expect(stackCardIds(s, "gulus")).toEqual(["ST13-02", "P-097", "BT9-109"]);
@@ -433,7 +450,7 @@ describe("EX10-042 GulusGammamon", () => {
     expect(
       s.decisions
         .slice(decisionsBefore)
-        .filter((entry) => entry.req.kind === "optional" && /digivolve/i.test(entry.req.promptText ?? "")),
+        .filter((entry) => entry.req.options?.purpose === "optionalTarget" && entry.req.sourceCardId === CARD_ID),
     ).toEqual([]);
     expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toEqual([s.inst("regulus").instanceId]);
     expect(s.state.players[0]!.battleArea).toHaveLength(1);

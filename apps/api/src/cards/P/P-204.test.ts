@@ -8,15 +8,17 @@ import "../index.js";
 
 describe("P-204 Release of the Sealed Knight!", () => {
   const answerOptional = async (s: ReturnType<typeof setupEngine>, prompt: string, accept: boolean) => {
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const decision = s.state.pendingDecision;
-    expect(decision?.kind).toBe("optional");
-    expect(decision?.promptText).toContain(prompt);
+    await settle(() => s.state.pendingDecision?.promptText.includes(prompt));
+    const decision = s.state.pendingDecision!;
+    const candidates = s.decisions.at(-1)!.req.options?.candidateInstanceIds ?? [];
     expect(
-      s.engine.applyIntent(decision!.seat, {
+      s.engine.applyIntent(decision.seat, {
         type: "respondDecision",
-        decisionId: decision!.decisionId,
-        response: { kind: "optional", accept },
+        decisionId: decision.decisionId,
+        response:
+          decision.kind === "optional"
+            ? { kind: "optional", accept }
+            : { kind: "selectCards", instanceIds: accept ? candidates.slice(0, 1) : [] },
       }),
     ).toEqual({ ok: true });
   };
@@ -234,20 +236,13 @@ describe("P-204 Release of the Sealed Knight!", () => {
     await settle(
       () => s.state.pendingDecision?.kind === "optional" && s.events.every((event) => event.kind !== "securityChecked"),
     );
-    if (s.state.pendingDecision?.promptText === "Digivolve") {
-      await answerOptional(s, "Digivolve", false);
-      await settle(
-        () =>
-          s.state.pendingDecision?.kind === "optional" && s.events.every((event) => event.kind !== "securityChecked"),
-      );
-    }
     expect(s.state.pendingDecision?.promptText).toContain("Trash this card to activate its ＜Delay＞");
     expect(s.state.players[0]!.battleArea.some((permanent) => permanent.topCard?.instanceId === optionId)).toBe(true);
     expect(s.perm("host").topCard.instanceId).toBe(hostSourceId);
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toContain(s.inst("chronicleEvolution").instanceId);
     expect(observe(s.engine).isAttacking()).toBe(true);
     await answerOptional(s, "Trash this card to activate its ＜Delay＞", true);
-    await answerOptional(s, "Digivolve", true);
+    await answerOptional(s, "Release of the Sealed Knight!", true);
     await settle(
       () =>
         s.events.filter((event) => event.kind === "securityChecked").length === 1 &&
@@ -359,7 +354,7 @@ describe("P-204 Release of the Sealed Knight!", () => {
           security: Array.from({ length: 5 }, () => "BT1-009"),
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     s.state.turnSeat = 1;
@@ -380,7 +375,7 @@ describe("P-204 Release of the Sealed Knight!", () => {
       () => s.state.pendingDecision?.kind === "optional" && s.events.every((event) => event.kind !== "securityChecked"),
     );
     await answerOptional(s, "Trash this card to activate its ＜Delay＞", true);
-    await answerOptional(s, "Digivolve", false);
+    await answerOptional(s, "Release of the Sealed Knight!", false);
     await settle(
       () =>
         s.events.filter((event) => event.kind === "securityChecked").length === 1 &&

@@ -18,7 +18,7 @@ describe("Rina / Evade next-turn arena", () => {
           autoDeclineOptional: choice === "decline-draw",
           autoSelectCards: true,
           preferTriggerKeys: ["EX13-069"],
-          declinePrompts: choice === "decline-evolution" ? ["Digivolve"] : [],
+          declinePrompts: choice === "decline-evolution" ? ["Rina Shinomiya"] : [],
         },
       );
       layScenarioFixture(s.state, fixtureRinaEvadeUnsuspend, [BLUE_DECK, RED_DECK], true);

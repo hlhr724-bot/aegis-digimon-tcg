@@ -177,19 +177,9 @@ describe("EX3-023 Plesiomon", () => {
       }),
     ).toEqual({ ok: true });
 
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const placeOptional = s.state.pendingDecision!;
-    expect(s.decisions.at(-1)!.req.sourceCardId).toBe("EX3-023");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: placeOptional.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placeChoice = s.state.pendingDecision!;
+    expect(s.decisions.at(-1)!.req.sourceCardId).toBe("EX3-023");
     const placePayload = JSON.parse(placeChoice.payloadJson) as { candidateInstanceIds: string[] };
     expect(placePayload.candidateInstanceIds).toEqual(
       expect.arrayContaining([s.inst("firstBlueToPlace").instanceId, s.inst("secondBlueToPlace").instanceId]),
@@ -255,7 +245,7 @@ describe("EX3-023 Plesiomon", () => {
           deck: ["BT1-031"],
         },
       },
-      { autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     preferred.push(s.inst("toPlace").instanceId);
     s.state.memory = 3;
@@ -277,14 +267,17 @@ describe("EX3-023 Plesiomon", () => {
         response: { kind: "optional", accept: false },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placeOptional = s.state.pendingDecision!;
     expect(placeOptional.decisionId).not.toBe(playOptional.decisionId);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placeOptional.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("base").stack[0]?.instanceId === s.inst("toPlace").instanceId);
@@ -314,28 +307,19 @@ describe("EX3-023 Plesiomon", () => {
         instanceId: s.inst("plesiomon").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
     const placeOptional = s.state.pendingDecision!;
     expect(s.decisions).toHaveLength(1);
     expect(s.decisions[0]!.req).toMatchObject({
       sourceCardId: "EX3-023",
-      kind: "optional",
+      kind: "selectCards",
       options: { timing: "WhenDigivolving", effectText: expect.stringContaining("place 1 blue Digimon") },
     });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placeOptional.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "selectCards");
-    const choice = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: choice.decisionId,
         response: { kind: "selectCards", instanceIds: [s.inst("toPlace").instanceId] },
       }),
     ).toEqual({ ok: true });

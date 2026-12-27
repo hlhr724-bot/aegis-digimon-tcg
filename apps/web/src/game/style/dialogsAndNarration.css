@@ -10,6 +10,7 @@
 .opponent-permanent-inspector,
 .stack-sheet .card-action-sheet__panel,
 .combat-prompt,
+.game-confirm-dialog,
 .evo-cost-prompt {
   --battle-panel: var(--ds-game-sheet, #101b30);
   --battle-panel-border: var(--ds-game-line-strong, #3b5c9e);
@@ -198,134 +199,24 @@
   pointer-events: none;
 }
 
-.side-panel {
-  position: relative;
-  overflow: hidden;
-  /* `overflow: hidden` zeroes the flex min-height, so a crowded column squeezed
-     the panel and cut its cards off. The column scrolls instead. */
-  flex-shrink: 0;
-  border: 1px solid var(--battle-panel-border);
-  border-radius: 0.65rem;
-  background: var(--battle-panel);
-  box-shadow: 0 10px 28px rgb(4 14 31 / 55%);
-  pointer-events: auto;
-  /* The reference client's SelectCommandPanel open clip runs 0.233 s. */
-  animation: side-panel-in var(--t-side-panel-in, 230ms) ease-out;
-}
-
-/* The clock the player can see: a ring that erodes clockwise over the fixed
-   reading time the panel was opened with. */
-/* A decision is waiting and the clocks are stopped (useMatchCues holds them), so
-   the rings stop where they are rather than running out on a paused clock. */
-[data-held] .side-panel__erode,
+[data-held] .card-move-strip__life,
 [data-held] .match-notice__erode {
   animation-play-state: paused;
 }
 
-.side-panel__erode,
-.match-notice__erode {
+.reading-bar {
   position: absolute;
   z-index: 2;
-  padding: 2px;
-  border-radius: inherit;
-  inset: 0;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: rgb(var(--notice-rgb, 121 183 255));
   pointer-events: none;
-  container-type: size;
+  transform-origin: left center;
+  animation: narration-peek-life linear forwards;
 }
 
-/* The ring drains as two halves, left first. Each half is clipped to its side of the
-   panel and holds a cover larger than the panel's diagonal that turns away from it,
-   so a geometric angle on the cover is the same angle a conic gradient would sweep.
-   The timing set inline on the ring, and a held or wound-back clock, pass down to
-   the covers. */
-.erode-ring__half {
-  position: absolute;
-  inset: 0;
-  /* The rotating clock is larger than the notice. Its hidden decoration must
-     not extend the narration column's scrollable area. */
-  overflow: clip;
-  animation-duration: inherit;
-  animation-delay: inherit;
-  animation-play-state: inherit;
-}
-
-.erode-ring__half--left {
-  clip-path: inset(0 50% 0 0);
-}
-
-.erode-ring__half--right {
-  clip-path: inset(0 0 0 50%);
-}
-
-.erode-ring__half::before {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(1.5 * max(100cqw, 100cqh));
-  height: calc(1.5 * max(100cqw, 100cqh));
-  content: "";
-  translate: -50% -50%;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-  animation-duration: inherit;
-  animation-delay: inherit;
-  animation-play-state: inherit;
-}
-
-.erode-ring__half--left::before {
-  background: linear-gradient(to right, var(--battle-cyan) 50%, transparent 50%);
-  animation-name: erode-ring-left;
-}
-
-.erode-ring__half--right::before {
-  background: linear-gradient(to left, var(--battle-cyan) 50%, transparent 50%);
-  animation-name: erode-ring-right;
-}
-
-/* The title is centred over the cards it names, with the close button laid over it rather
-   than taking a column of its own — a three-column header cannot centre its middle. */
-.side-panel__header {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  padding: 0.5rem 2rem;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-space-2);
-  align-items: center;
-  justify-items: center;
-  background: var(--battle-header-grad);
-}
-
-.side-panel__title {
-  overflow: hidden;
-  margin: 0;
-  font-family: var(--ds-font-display);
-  font-size: max(var(--ds-text-sm), calc(1.15rem * var(--notice-text-scale, 1)));
-  font-weight: 700;
-  color: #fff;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Whose cards these are is carried by the panel's side marker and by its label; spelled
-   out beside the title it only crowded the one line the panel has. */
-.side-panel__owner {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  padding: 0;
-  margin: -1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.side-panel__close,
 .match-notice__close {
   display: grid;
   width: 1.35rem;
@@ -336,139 +227,13 @@
   color: #fff;
   border: 0;
   border-radius: 0.25rem;
-  background: rgb(255 255 255 / 12%);
+  background: none;
   cursor: pointer;
   place-items: center;
 }
 
-.side-panel__close:hover,
 .match-notice__close:hover {
   background: rgb(255 255 255 / 24%);
-}
-
-/* After the shared rule so the panel's larger chrome wins, while the notices
-   this file also draws keep the compact button. */
-.side-panel__close {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.35rem;
-  width: 1.7rem;
-  height: 1.7rem;
-  font-size: 1.2rem;
-}
-
-/* Art in one row, never wrapped: the panel answers "which cards?", and a card is
-   recognised by its picture faster than it is read by its name. Past two cards the row
-   fans like a hand — each card partly over the one before it — so a six-card reveal
-   still reads as one line at the panel's width instead of growing a second row. */
-.side-panel__cards {
-  --panel-card-w: calc(128px * var(--notice-scale, 1));
-  /* The row is the panel's width: the same panel whether it lists two cards or six. */
-  --panel-row-w: calc(19.5rem * var(--notice-scale, 1));
-  /* Pitch between cards. Capped below the card's own width so the row always fans, and
-     otherwise whatever divides the fixed row evenly. */
-  --panel-card-step: min(
-    calc(var(--panel-card-w) * 0.62),
-    calc((var(--panel-row-w) - var(--panel-card-w)) / max(1, var(--panel-card-count, 1) - 1))
-  );
-
-  display: flex;
-  box-sizing: content-box;
-  width: var(--panel-row-w);
-  padding: calc(1rem * var(--notice-scale, 1)) calc(0.9rem * var(--notice-scale, 1))
-    calc(1.1rem * var(--notice-scale, 1));
-  /* The row is a fixed width so the panel is the same whether it lists two cards or six,
-     which leaves it narrower than the panel wherever the panel is wide — the phone's
-     full-width slot most of all. `justify-content` centres the fan inside the row; this
-     centres the row inside the panel, without which the cards sat against its left edge. */
-  margin: 0 auto;
-  flex-wrap: nowrap;
-  gap: 0;
-  align-items: flex-start;
-  justify-content: center;
-  list-style: none;
-}
-
-.side-panel__card {
-  position: relative;
-  display: grid;
-  flex: none;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.2rem;
-  justify-items: center;
-}
-
-/* Each card slides onto the left edge of the one before it, so every badge stays clear. */
-.side-panel__card + .side-panel__card {
-  margin-inline-start: calc(var(--panel-card-step) - var(--panel-card-w));
-}
-
-/* Reading one card out of the fan lifts it clear of its neighbours. */
-.side-panel__card:hover,
-.side-panel__card:focus-within {
-  z-index: 2;
-}
-
-.side-panel__art {
-  position: relative;
-  line-height: 0;
-}
-
-/* The name stays in the DOM as the card's link — it is how a keyboard and a screen reader
-   reach the card — but the row reads as art alone, so it is taken out of the picture
-   rather than out of the page. */
-.side-panel__name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  padding: 0;
-  margin: -1px;
-  border: 0;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.side-panel__name:focus-visible {
-  position: static;
-  width: auto;
-  height: auto;
-  padding: 0.1rem 0.3rem;
-  margin: 0;
-  overflow: visible;
-  clip-path: none;
-  color: #fff;
-  font-size: 0.7rem;
-  border-radius: 0.25rem;
-  background: rgb(0 0 0 / 70%);
-}
-
-/* The panel is navy, so the link tints towards white rather than down into it. */
-button.side-panel__name {
-  color: color-mix(in srgb, #fff 45%, var(--ds-accent));
-}
-
-button.side-panel__name:hover,
-button.side-panel__name:focus-visible {
-  color: #fff;
-}
-
-/* The reference client numbers each card in the panel with a blue circle at its top-left. */
-.side-panel__badge {
-  position: absolute;
-  top: -0.3rem;
-  left: -0.3rem;
-  display: grid;
-  width: 1.35rem;
-  height: 1.35rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-  border: 1px solid rgb(255 255 255 / 55%);
-  border-radius: 50%;
-  background: #2b57a8;
-  place-items: center;
 }
 
 /* --- Framed notices -------------------------------------------------- */
@@ -481,37 +246,38 @@ button.side-panel__name:focus-visible {
   pointer-events: none;
 }
 
-/* The reference client frames a notice with bracketed corners rather than a full
-   box, which is what keeps a large panel from reading as a dialog. */
 .match-notice {
+  --notice-rgb: 255 178 77;
+
   position: relative;
   display: grid;
-  /* The floor is the icon-bodied notices' height: with it, a recovery chip and
-     an effect chip in the same stack read as one family rather than two sizes. */
-  min-height: calc(3.75rem * var(--notice-scale, 1));
-  /* The right inset clears the corner close button. */
-  padding: calc(0.55rem * var(--notice-scale, 1)) 2.6rem calc(0.55rem * var(--notice-scale, 1))
-    calc(0.55rem * var(--notice-scale, 1));
+  padding: calc(0.35rem * var(--notice-scale, 1)) 2.2rem calc(0.45rem * var(--notice-scale, 1))
+    calc(0.35rem * var(--notice-scale, 1));
   grid-template-columns: auto minmax(0, 1fr);
-  gap: calc(0.6rem * var(--notice-scale, 1));
+  gap: calc(0.55rem * var(--notice-scale, 1));
   align-items: center;
-  /* The clause is what the player reads, so it leads; the art sits at the end of the row,
-     against the top, as the badge that says which card is talking. */
-  border-radius: 0.45rem;
-  background: linear-gradient(180deg, rgb(20 40 76 / 96%) 0%, rgb(10 20 40 / 96%) 100%);
-  box-shadow: 0 12px 30px rgb(4 14 31 / 55%);
+  clip-path: var(--battle-plate-shape);
+  background: var(--battle-plate);
   pointer-events: auto;
   animation: match-notice-in var(--t-notice-in, 200ms) ease-out;
 }
 
-.match-notice::before,
-.match-notice::after {
-  position: absolute;
-  width: 0.85rem;
-  height: 0.85rem;
-  content: "";
-  border: 2px solid var(--battle-marker);
-  pointer-events: none;
+.match-notice[data-variant="effect"],
+.match-notice:has(.match-notice__text) {
+  align-items: start;
+}
+
+.match-notice[data-variant="rejection"] {
+  --notice-rgb: 255 122 107;
+}
+
+.match-notice[data-variant="timeWarning"] {
+  --notice-rgb: 255 209 106;
+}
+
+.match-notice[data-variant="recovery"],
+.match-notice[data-variant="securityGain"] {
+  --notice-rgb: 74 222 128;
 }
 
 /* Accepted clauses enter fully opaque from one panel width beyond their anchor. */
@@ -534,50 +300,14 @@ button.side-panel__name:focus-visible {
   }
 }
 
-.match-notice::before {
-  top: 0;
-  left: 0;
-  border-right: 0;
-  border-bottom: 0;
-  border-radius: 0.45rem 0 0;
-}
-
-.match-notice::after {
-  right: 0;
-  bottom: 0;
-  border-top: 0;
-  border-left: 0;
-  border-radius: 0 0 0.45rem;
-}
-
-.match-notice[data-variant="rejection"]::before,
-.match-notice[data-variant="rejection"]::after {
-  border-color: var(--battle-attack);
-}
-
 .match-notice__icon {
   display: grid;
-  width: calc(2.25rem * var(--notice-scale, 1));
-  height: calc(2.25rem * var(--notice-scale, 1));
+  width: calc(2rem * var(--notice-scale, 1));
+  height: calc(2rem * var(--notice-scale, 1));
   border-radius: 0.5rem;
-  color: #fff;
-  background: rgb(255 255 255 / 10%);
+  color: rgb(var(--notice-rgb));
+  background: rgb(var(--notice-rgb) / 18%);
   place-items: center;
-}
-
-.match-notice[data-variant="rejection"] .match-notice__icon {
-  color: #ffd7d2;
-  background: rgb(255 45 31 / 22%);
-}
-
-.match-notice[data-variant="timeWarning"]::before,
-.match-notice[data-variant="timeWarning"]::after {
-  border-color: #ffd16a;
-}
-
-.match-notice[data-variant="timeWarning"] .match-notice__icon {
-  color: #ffe7b0;
-  background: rgb(255 209 106 / 22%);
 }
 
 .match-notice__copy {
@@ -588,23 +318,9 @@ button.side-panel__name:focus-visible {
   gap: 0.15rem;
 }
 
-/* An effect notice reads text-first, with the card's picture at the end of the row. */
-.match-notice[data-variant="effect"] {
-  padding: calc(0.7rem * var(--notice-scale, 1)) 2.6rem calc(0.7rem * var(--notice-scale, 1))
-    calc(0.75rem * var(--notice-scale, 1));
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: calc(0.75rem * var(--notice-scale, 1));
-  align-items: start;
-}
-
-.match-notice[data-variant="effect"] .match-notice__thumb {
-  align-self: start;
-}
-
 /* Kept in the page for the screen reader and the keyboard, out of the picture for the eye
    wherever the clause beside it already says the same thing. */
-.match-notice__label[data-quiet],
-.match-notice__title[data-quiet] {
+.match-notice__label[data-quiet] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -615,17 +331,10 @@ button.side-panel__name:focus-visible {
   white-space: nowrap;
 }
 
-.match-notice__title[data-quiet] .card-link:focus-visible {
-  position: static;
-  width: auto;
-  height: auto;
-  clip-path: none;
-}
-
 .match-notice__label {
   font-size: 0.6rem;
   font-weight: 700;
-  color: var(--battle-cyan);
+  color: rgb(var(--notice-rgb));
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -636,24 +345,27 @@ button.side-panel__name:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.match-notice[data-variant="rejection"] .match-notice__label {
-  color: #ff9a90;
-}
-
-.match-notice[data-variant="timeWarning"] .match-notice__label {
-  color: #ffd16a;
-}
-
 .match-notice__title {
   font-family: var(--ds-font-display);
   font-size: max(var(--ds-text-xs), calc(0.85rem * var(--notice-text-scale, 1)));
-  color: #fff;
+  line-height: 1.25;
+  color: rgb(var(--notice-rgb));
   overflow-wrap: anywhere;
+}
+
+.match-notice .match-notice__title .card-link {
+  min-height: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.match-notice .match-notice__title .card-link:hover {
+  text-decoration: underline;
 }
 
 /* The same effect resolving several times in a row, announced once. */
 .match-notice__count {
-  justify-self: start;
+  align-self: flex-start;
   padding: 0 0.4rem;
   border-radius: 999px;
   font-family: var(--ds-font-display);
@@ -663,51 +375,44 @@ button.side-panel__name:focus-visible {
   background: var(--battle-cyan);
 }
 
-/* Never clamped: the clause is the card's printed text, and a cut clause hides
-   the part a player has to read to know what just resolved. */
 .match-notice__text {
   margin: 0;
-  font-size: max(var(--ds-text-xs), calc(0.8rem * var(--notice-text-scale, 1)));
-  line-height: 1.45;
+  font-size: max(var(--ds-text-xs), calc(0.75rem * var(--notice-text-scale, 1)));
+  line-height: 1.4;
   color: rgb(226 236 255 / 92%);
 }
 
-/* A named mechanic announces itself in the accent-blue pill, next to the card that
-   did it. Every keyword notice shares this colour for its pill, frame and label;
-   variants only change the pill's size or shape. */
-.match-notice[data-variant="keyword"]::before,
-.match-notice[data-variant="keyword"]::after,
-.match-notice[data-variant="stackStrip"]::before,
-.match-notice[data-variant="stackStrip"]::after {
-  border-color: var(--ds-accent);
+.match-notice__clause {
+  position: relative;
+}
+
+.match-notice__clause:not([data-expanded]) > .match-notice__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.match-notice__expand {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .match-notice__keyword {
-  align-self: flex-start;
-  padding: 0.2rem 0.75rem;
   font-family: var(--ds-font-display);
-  font-size: 0.86rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: #fff;
-  text-transform: uppercase;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--ds-ink-accent) 0%, var(--ds-accent) 100%);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--ds-accent) 45%, transparent);
-}
-
-.match-notice[data-variant="keyword"] .match-notice__label,
-.match-notice[data-variant="stackStrip"] .match-notice__label {
+  font-size: max(var(--ds-text-xs), calc(0.85rem * var(--notice-text-scale, 1)));
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--ds-ink-accent);
 }
 
-.match-notice[data-keyword="guard"] .match-notice__keyword {
-  padding: 0.16rem 0.6rem;
-  font-size: 0.72rem;
-}
-
-.match-notice[data-keyword="digiXros"] .match-notice__keyword {
-  border-radius: 0.125rem;
+.match-notice:is([data-variant="keyword"], [data-variant="stackStrip"]) .match-notice__label {
+  color: var(--ds-ink-accent);
 }
 
 .match-notice__materials {
@@ -721,9 +426,9 @@ button.side-panel__name:focus-visible {
   flex: none;
 }
 
-.match-notice__erode {
-  padding: 1px;
-  opacity: 0.8;
+.match-notice[data-variant="keyword"] .match-notice__erode,
+.match-notice[data-variant="stackStrip"] .match-notice__erode {
+  background: var(--ds-ink-accent);
 }
 
 /* The same corner control the panels use, so the two toasts read as one family. */
@@ -734,49 +439,6 @@ button.side-panel__name:focus-visible {
   width: 1.7rem;
   height: 1.7rem;
   font-size: 1.2rem;
-}
-
-/* The attack call-out: a glance at the attacker while the target arrow advances. */
-.attack-announcement {
-  position: absolute;
-  z-index: calc(var(--ds-z-dialog) - 5);
-  top: calc(9.5rem + env(safe-area-inset-top, 0px));
-  left: 50%;
-  display: flex;
-  padding: 0.3rem 0.7rem 0.3rem 0.35rem;
-  gap: var(--ds-space-2);
-  align-items: center;
-  border: 1px solid var(--battle-attack);
-  border-radius: 0.5rem;
-  background: var(--battle-panel);
-  box-shadow: 0 0 18px var(--battle-attack-glow);
-  pointer-events: none;
-  translate: -50% 0;
-  /* Centred by a translate, so its entrance can only fade — a keyframe that also
-     owned `translate` would fight the centring. */
-  animation: attack-announcement-in var(--t-attack-announce-in, 140ms) ease-out;
-}
-
-.attack-announcement__copy {
-  font-size: 0.8rem;
-  color: #fff;
-}
-
-@keyframes erode-ring-left {
-  50%,
-  100% {
-    rotate: -180deg;
-  }
-}
-
-@keyframes erode-ring-right {
-  0%,
-  50% {
-    rotate: 0deg;
-  }
-  100% {
-    rotate: -180deg;
-  }
 }
 
 @keyframes side-panel-in {
@@ -797,15 +459,6 @@ button.side-panel__name:focus-visible {
   }
   to {
     translate: 0 0;
-    opacity: 1;
-  }
-}
-
-@keyframes attack-announcement-in {
-  from {
-    opacity: 0;
-  }
-  to {
     opacity: 1;
   }
 }

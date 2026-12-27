@@ -121,7 +121,7 @@ describe("BT13-054 Lilamon", () => {
       s.state.players[0]!.battleArea.some((p) => p.topCard.instanceId === s.inst("ruleYoshino").instanceId),
     );
     expect(s.state.players[0]!.hand).toHaveLength(0);
-    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(true);
+    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(false);
   });
 
   it("dynamically grants inherited Security Attack +1 only on its turn with a suspended opponent", async () => {

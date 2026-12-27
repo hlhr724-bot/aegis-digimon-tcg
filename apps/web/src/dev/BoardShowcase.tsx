@@ -21,10 +21,7 @@ import { BoardOptionalPrompt, BoardSelectionRail, OpponentSelectingPill } from "
 import { CardBurst } from "../game/CardBurst";
 import { SecurityBranch, SecurityClash, SecurityEdgeFlash } from "../game/SecurityClashView";
 import { ZoneShowcase } from "../game/ZoneShowcase";
-import { NoticeStack } from "../game/NoticeStack";
-import { SidePanelStack } from "../game/SidePanelStack";
-import { NOTICE_LIFETIME_MS } from "../game/notices";
-import { SIDE_PANEL_LIFETIME_MS } from "../game/sidePanels";
+import { NarrationShowcase } from "@/dev/NarrationShowcase";
 import { Side } from "../game/side";
 import { useTranslation } from "../i18n";
 import {
@@ -446,14 +443,12 @@ export function BoardShowcase() {
       <Section
         id="showcase-side-panels"
         title="timed side panels"
-        note="One panel at a time: the presentation queue decides which moment a slot is showing. The cyan ring erodes clockwise over the fixed reading time the panel opened with, which nothing else on the board shortens."
+        note="One panel at a time: the presentation queue decides which moment a slot is showing. The bottom bar drains over the fixed reading time the panel opened with, which nothing else on the board shortens."
         stacked
       >
         {PANEL_CASES.map(({ label, panels }) => (
           <Stage key={label} label={label} height={560}>
-            {panels.map((panel) => (
-              <SidePanelStack key={panel.id} panel={panel} remainingMs={SIDE_PANEL_LIFETIME_MS} onDismiss={noop} />
-            ))}
+            <NarrationShowcase panels={panels} />
           </Stage>
         ))}
       </Section>
@@ -466,9 +461,7 @@ export function BoardShowcase() {
       >
         {NOTICE_CASES.map(({ label, notices }) => (
           <Stage key={label} label={label} height={460}>
-            {notices.map((notice) => (
-              <NoticeStack key={notice.id} notice={notice} remainingMs={NOTICE_LIFETIME_MS} onDismiss={noop} />
-            ))}
+            <NarrationShowcase notices={notices} />
           </Stage>
         ))}
       </Section>

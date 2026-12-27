@@ -244,14 +244,14 @@ describe("BT26-022 Sorcermon", () => {
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const playChoice = s.state.pendingDecision!;
     expect(playChoice.decisionId).not.toBe(costChoice.decisionId);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: playChoice.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await resolving;

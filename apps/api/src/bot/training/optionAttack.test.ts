@@ -69,7 +69,10 @@ describe("BT26-026 paid Option during attack through the asynchronous policy", (
               intent.target.kind === "permanent" &&
               intent.target.permanentId === targets[0]!.permanentId,
           );
-        if (window.kind === "optional") return window.request?.sourceCardId === "BT26-026" && useOption ? 0 : 1; // Decline the Option's separate extra security-trash cost.
+        if (window.kind === "optional") {
+          expect(window.request?.sourceCardId).not.toBe("BT26-026");
+          return 1; // Decline the Option's separate extra security-trash cost.
+        }
         if (window.kind === "chooseOption") {
           modals.push(window);
           expect(window.actions).toHaveLength(3);
@@ -88,7 +91,9 @@ describe("BT26-026 paid Option during attack through the asynchronous policy", (
         if (offered.some((id) => optionIds.includes(id))) {
           choices++;
           expect(offered).toEqual(optionIds);
-          return window.actions.findIndex((action) => action.sourceId === optionIds[copy]);
+          return window.actions.findIndex((action) =>
+            useOption ? action.sourceId === optionIds[copy] : action.label === "Finish selection",
+          );
         }
         if (window.request?.promptText.startsWith("＜Arts Digivolve＞")) {
           artsChoices++;
@@ -115,7 +120,7 @@ describe("BT26-026 paid Option during attack through the asynchronous policy", (
       expect(setup.state.pendingDecision).toBeUndefined();
       expect(setup.engine.combat.isAttacking).toBe(false);
       expect(modals).toHaveLength(1);
-      expect(choices).toBe(useOption ? 1 : 0);
+      expect(choices).toBe(payment < 0 ? 0 : 1);
       expect(artsChoices).toBe(useOption ? 1 : 0);
       expect(setup.state.memory).toBe(10 - (useOption ? Math.max(0, getCardDefinition("BT26-031")!.playCost - 2) : 0));
       expect(setup.state.players[seat]!.hand.map((item) => item.instanceId)).toEqual([

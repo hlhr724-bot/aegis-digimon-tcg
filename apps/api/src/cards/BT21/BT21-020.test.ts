@@ -175,7 +175,7 @@ describe("BT21-020 Aldamon", () => {
       () => s.state.players[0]!.trash.some((card) => card.instanceId === aldamonId) && !observe(s.engine).isAttacking(),
     );
     expect(s.state.players[0]!.trash.some((card) => card.instanceId === aldamonId)).toBe(true);
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    expect(s.decisions.filter(({ req }) => req.options?.purpose === "optionalTarget")).toHaveLength(1);
     expect(s.state.players[0]!.battleArea.some((p) => p.topCard.instanceId === tamerId)).toBe(accept);
     expect(s.state.players[0]![zone].some((card) => card.instanceId === tamerId)).toBe(!accept);
     expect(s.state.memory).toBe(3);

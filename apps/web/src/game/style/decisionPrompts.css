@@ -140,10 +140,6 @@ body:has(.decision-overlay--selection) .narration-slot {
   scrollbar-gutter: stable;
 }
 
-.decision-overlay__order-card {
-  position: relative;
-  flex: none;
-}
 .decision-overlay__order-badge {
   position: absolute;
   top: -6px;
@@ -179,10 +175,6 @@ body:has(.decision-overlay--selection) .narration-slot {
 .decision-overlay__pick-mark[data-picked="true"] {
   border-color: var(--ds-sheet);
   background: var(--battle-amber);
-}
-.decision-overlay__order-row {
-  outline: 2px solid var(--battle-amber);
-  outline-offset: -2px;
 }
 
 /* --- Trigger chooser ------------------------------------------------------ */
@@ -479,8 +471,8 @@ body:has(.decision-overlay--selection) .narration-slot {
   border-left: 0;
 }
 .trigger-chooser__preset-option[aria-pressed="true"] {
-  color: var(--ds-on-accent);
-  background: var(--ds-accent);
+  color: #fff;
+  background: #c92b7e;
 }
 .trigger-chooser__preset-option:focus-visible {
   outline: 2px solid var(--ds-focus);
@@ -498,9 +490,8 @@ body:has(.decision-overlay--selection) .narration-slot {
   padding: var(--ds-space-3);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px dashed var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  opacity: 0.8;
+  border-radius: 6px;
+  background: var(--ds-fill);
 }
 .trigger-chooser__scroll-cue {
   flex: none;
@@ -510,13 +501,12 @@ body:has(.decision-overlay--selection) .narration-slot {
   gap: var(--ds-space-1);
   min-height: 32px;
   padding: var(--ds-space-1) var(--ds-space-3);
-  color: var(--ds-on-accent);
+  color: var(--ds-text-2);
   font-size: var(--ds-text-xs);
-  font-weight: 700;
+  font-weight: 600;
   border: none;
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-accent);
-  box-shadow: var(--ds-shadow-raise);
+  background: var(--ds-fill);
   cursor: pointer;
 }
 .trigger-chooser__scroll-cue:focus-visible {
@@ -625,14 +615,18 @@ body:has(.decision-overlay--selection) .narration-slot {
     display: none;
   }
   .trigger-chooser__waiting {
+    min-height: 48px;
+    margin-top: 0;
     padding-block: var(--ds-space-2);
   }
 }
-@media (width < 640px) {
+@media (width < 640px), (height < 520px) and (orientation: landscape) {
   .game-modal__panel.effect-prompt-family.decision-overlay--resolution-plan[data-prompt-surface]
     .trigger-chooser__status {
     flex-wrap: wrap;
+    justify-content: space-between;
     gap: 0 var(--ds-space-3);
+    font-size: var(--ds-text-xs);
   }
   .game-modal__panel.effect-prompt-family.decision-overlay--resolution-plan[data-prompt-surface]
     .trigger-chooser__status
@@ -642,11 +636,14 @@ body:has(.decision-overlay--selection) .narration-slot {
     color: var(--ds-accent);
     border: 0;
     background: none;
+    box-shadow: none;
+    clip-path: none;
+    font-family: inherit;
     font-size: var(--ds-text-xs);
     letter-spacing: 0;
-    text-transform: none;
     text-decoration: underline;
     text-underline-offset: 3px;
+    text-transform: none;
     white-space: nowrap;
   }
   .game-modal__panel.effect-prompt-family.decision-overlay--resolution-plan[data-prompt-surface]

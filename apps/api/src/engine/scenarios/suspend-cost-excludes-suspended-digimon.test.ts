@@ -7,7 +7,7 @@ import type { ReplayRecord } from "#api/replays/inputs/types";
 const record = JSON.parse(
   readFileSync(new URL("./suspend-cost-excludes-suspended-digimon.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
-const suspendCostInput = 57;
+const suspendCostInput = 53;
 
 describe("Suspend cost excludes suspended Digimon", () => {
   it("offers only unsuspended Digimon to pay a borrowed [When Digivolving] suspend cost and then plays the card", async () => {

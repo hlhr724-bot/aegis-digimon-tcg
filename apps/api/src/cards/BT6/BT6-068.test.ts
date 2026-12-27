@@ -78,12 +78,12 @@ describe("BT6-068 Impmon — KB Q&A rulings", () => {
     await settle(() => s.state.pendingDecision?.seat === 0);
     const prompt = s.decisions.at(-1)!.req;
     expect(prompt.sourceCardId).toBe("BT6-068");
-    expect(prompt.kind).toBe("optional");
+    expect(prompt.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: prompt.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await drainMicrotasks();

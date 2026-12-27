@@ -13,7 +13,7 @@ import {
 } from "../../timings";
 import { CueTrack } from "../enums";
 import type { NarrationPlacement } from "../narration/narrationStream";
-import type { SecurityBreakCue, SecurityClause } from "../types";
+import type { MatchCueAnchors, SecurityBreakCue, SecurityClause } from "../types";
 import { shieldBreakStep } from "../steps/shieldBreakStep";
 import { CONSEQUENCE_GATE_MAX_MS, createPresentationGate, type PresentationGate } from "../presentationGate";
 import { exitSecurityCard } from "./securityCardExit";
@@ -33,6 +33,7 @@ export interface SecurityRevealSceneDeps {
   queue: AnimationQueue;
   enqueue: (step: AnimationStep) => void;
   viewerSeat: Seat;
+  attackArrowClock?: MatchCueAnchors["attackArrowClock"];
   replayingHistory: boolean;
   /** The server state version of the batch that raised the check. */
   stateVersion: number;
@@ -95,6 +96,7 @@ export function securityRevealScene(deps: SecurityRevealSceneDeps) {
     queue,
     enqueue,
     viewerSeat,
+    attackArrowClock,
     replayingHistory,
     stateVersion,
     revealOnStageRef,
@@ -214,7 +216,8 @@ export function securityRevealScene(deps: SecurityRevealSceneDeps) {
         queue,
         setSecurityBreak,
         setSecurityHitSeat,
-        scene: buildSecurityBreakScene({ key, defenderSeat: seat, viewerSeat }),
+        attackArrowClock,
+        scene: buildSecurityBreakScene({ key, defenderSeat: seat, viewerSeat, attackArrow: scene.attackArrow }),
         replace,
         ...(replayingHistory ? {} : { clausesThrough: stateVersion }),
         ...(battlePending

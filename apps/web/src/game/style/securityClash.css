@@ -1,89 +1,22 @@
-/* The security clash: the two cards, the impact and its fall. */
+/* The security clash: the revealed card on its owner's shaded field, the claw and its fall. */
 
-/* --- Security clash ------------------------------------------------------ */
-
-/* The reference client resolves a security check centre-stage: the attacking Digimon
-   faces the revealed card, their DP is compared, then the outcome plays between
-   them. The beats below are the ones ./securityClash.ts publishes, so the two
-   must be retimed together:
-     0ms      attacker slides in from its own half        (150ms)
-     150ms    revealed card plays the 233ms EnterSecurity clip
-     383ms    both hold, readable                         (470ms)
-     853ms    battle outcome                              (350ms)
-     1203ms   checked card narrows and rises               (140ms CSS)
-   A no-battle check starts its disposal directly at 853ms. The queue retains
-   either disposal through its actual painted CSS finish, after React commits.
-   Destruction and isolated specimens retain the separate 160ms scene fade.
-   Everything from 853ms on is a separate, skippable queue step: a click through
-   the scene takes the board back at the outcome rather than at the fade.
-
-   A check the server has not closed yet holds at `data-resolution="pending"`: the
-   entrance plays, the cards stay up, and nothing that belongs to the outcome is
-   applied. When the close finally lands, the scene sets `--t-clash-outcome-at` to
-   zero, so the outcome beat and the fade after it run from that moment rather than
-   from a clock that started at the reveal. */
 .battle-clash {
+  --clash-card-width: 120px;
+
   position: absolute;
   z-index: calc(var(--ds-z-dialog) - 5);
   inset: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-2);
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  /* The board underneath is bright card art on a coloured field, and the scene has
-     to win against it. The dim travels with the scene's own fade, and the layer
-     stays pointer-transparent, so nothing under it stops being clickable. */
   animation: battle-clash-in var(--t-clash-enter, 150ms) linear both;
 }
 
-.battle-clash::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(ellipse at center, rgb(4 8 20 / 74%) 0%, rgb(4 8 20 / 58%) 55%, rgb(4 8 20 / 28%) 100%);
-  content: "";
-  transition: opacity var(--t-clash-recede, 240ms) linear;
-}
-
-.battle-clash[data-receded="true"]::before {
-  opacity: 0;
-}
-
-.battle-clash__art > div {
-  transition: width var(--t-clash-recede, 240ms) cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-.battle-clash[data-receded="true"] .battle-clash__art > div {
-  width: var(--battle-clash-receded-card-width, 96px) !important;
+.battle-clash:not([data-cause="destruction"]) .battle-clash__art > div {
+  width: var(--clash-card-width) !important;
   height: auto !important;
   aspect-ratio: 5 / 7;
-}
-
-.battle-clash[data-receded="true"] .battle-clash__role {
-  display: none;
-}
-
-.battle-clash[data-receded="true"] .battle-clash__caption {
-  width: auto;
-  padding: var(--ds-space-1) var(--ds-space-2);
-  border: 1px solid var(--battle-panel-border);
-  border-radius: 0.5rem;
-  background: var(--battle-panel);
-}
-
-@media (width < 600px), (height < 520px) and (orientation: landscape) {
-  .battle-clash[data-receded="true"] {
-    --battle-clash-receded-card-width: 64px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .battle-clash::before,
-  .battle-clash__art > div {
-    transition: none;
-  }
 }
 
 /* The exit is its own animation rather than the tail of one long scene keyframe, so a
@@ -93,7 +26,7 @@
   animation:
     battle-clash-in var(--t-clash-enter, 150ms) linear both,
     battle-clash-out var(--t-clash-exit, 160ms) linear
-      var(--t-clash-stage-out-at, calc(var(--t-clash-outcome-at, 853ms) + var(--t-clash-outcome, 350ms))) both;
+      calc(var(--t-clash-outcome-at, 853ms) + var(--t-clash-outcome, 350ms)) both;
 }
 
 /* The dock owns the moving card immediately. Only the abandoned stage fades. */
@@ -105,35 +38,23 @@
   visibility: hidden;
 }
 
-.battle-clash__badge {
-  display: flex;
-  margin: 0;
-  padding: 0.2rem 0.7rem;
-  gap: var(--ds-space-2);
-  align-items: center;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1px solid var(--battle-panel-border);
-  border-radius: 999px;
-  background: var(--battle-panel);
-  box-shadow: 0 2px 12px rgb(6 12 28 / 45%);
-}
-
 .battle-clash__stage {
   display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-1);
-  align-items: center;
+  flex-direction: row-reverse;
+  gap: var(--ds-space-6);
+  align-items: flex-start;
+}
+
+.battle-clash[data-duel] .battle-clash__stage {
+  position: absolute;
+  top: var(--duel-y);
+  left: var(--duel-x);
+  translate: -50% -50%;
 }
 
 .battle-clash__card {
-  display: flex;
+  position: relative;
   margin: 0;
-  gap: var(--ds-space-3);
-  align-items: center;
 }
 
 .battle-clash__art {
@@ -143,7 +64,7 @@
   border-radius: var(--ds-radius-sm);
   box-shadow:
     0 0 0 2px rgb(255 255 255 / 22%),
-    0 12px 34px rgb(4 8 20 / 75%);
+    0 8px 20px rgb(4 8 20 / 45%);
 }
 
 .battle-clash__card[data-role="attacker"][data-side="you"] .battle-clash__art {
@@ -245,9 +166,12 @@
   animation: none;
 }
 
-.battle-clash[data-exiting="true"] .battle-clash__card[data-role="revealed"] .game-claw,
-.battle-clash[data-exiting="true"] .battle-clash__card[data-role="revealed"] .battle-clash__dp {
+.battle-clash[data-exiting="true"] .battle-clash__card[data-role="revealed"] .game-claw {
   visibility: hidden;
+}
+
+.battle-clash[data-exiting="true"] :is(.battle-clash__dp, .battle-clash__card[data-role="attacker"]) {
+  animation: battle-clash-out var(--t-security-card-exit, 140ms) linear both;
 }
 
 @keyframes battle-security-exit {
@@ -275,16 +199,6 @@
   }
 }
 
-.battle-clash__caption {
-  z-index: 1;
-  display: flex;
-  width: 13rem;
-  flex-direction: column;
-  gap: 0.1rem;
-  color: #fff;
-  text-shadow: 0 1px 5px rgb(4 8 20 / 95%);
-}
-
 /* Blue light appears after the face settles, then clears before the verdict.
    The existing Aegis rays stay behind the card and caption, without rings. */
 .battle-security-reveal-light {
@@ -296,61 +210,55 @@
   animation-delay: calc(var(--t-clash-enter, 150ms) + var(--t-clash-reveal, 233ms));
 }
 
-.battle-clash__role {
-  font-size: 0.76rem;
-  color: var(--battle-marker);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.battle-clash__name {
-  font-size: 1.15rem;
-  line-height: 1.2;
-}
-
 .battle-clash__dp {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--battle-cyan);
-  font-variant-numeric: tabular-nums;
-}
-
-.battle-clash__mark {
-  position: relative;
-  display: grid;
-  width: 3rem;
-  height: 3rem;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 900;
-  font-style: normal;
-  letter-spacing: 0.04em;
-  place-items: center;
-  border: 2px solid var(--battle-attack);
-  border-radius: 50%;
-  background: var(--battle-panel);
-  box-shadow: 0 0 16px var(--battle-attack-glow);
-}
-
-/* The clash burst: only a battle resolution has two Digimon actually trading blows. */
-.battle-clash__flash {
   position: absolute;
-  inset: -0.6rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 255 255 / 90%) 0%, var(--battle-attack) 45%, transparent 70%);
-  animation: battle-clash-burst var(--t-clash-outcome, 350ms) ease-out var(--t-clash-outcome-at, 853ms) both;
+  z-index: 2;
+  bottom: -0.6rem;
+  left: 50%;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.3rem;
+  color: #fff;
+  background: var(--battle-plate);
+  font: 800 0.8rem/1.2 var(--ds-font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: battle-clash-in var(--t-clash-enter, 150ms) linear
+    calc(var(--t-clash-enter, 150ms) + var(--t-clash-reveal, 233ms)) both;
 }
 
-.battle-clash__outcome {
-  margin: 0;
-  padding: 0.3rem 1rem;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 700;
-  border: 1px solid var(--battle-panel-border);
-  border-radius: 0.5rem;
-  background: var(--battle-panel);
-  box-shadow: 0 4px 18px rgb(4 8 20 / 70%);
+.battle-clash[data-revealed-ready="true"] .battle-clash__dp {
+  animation: none;
+}
+
+.battle-clash__shade {
+  position: absolute;
+  border-radius: 16px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ds-ink) 88%, transparent),
+    color-mix(in srgb, var(--ds-ink) 58%, transparent)
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.battle-clash[data-exiting="true"] .battle-clash__shade {
+  animation: battle-clash-out var(--t-security-card-exit, 140ms) linear both;
+}
+
+.battle-attacker-claw {
+  position: absolute;
+  z-index: 3;
+}
+
+.battle-attacker-claw .game-claw svg {
+  animation-delay: var(--t-clash-outcome-at, 853ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-clash__dp {
+    animation: none;
+  }
 }
 
 @keyframes battle-clash-in {
@@ -634,21 +542,6 @@
     opacity: 0.0188;
   }
   100% {
-    opacity: 0;
-  }
-}
-
-@keyframes battle-clash-burst {
-  0% {
-    transform: scale(0.2);
-    opacity: 0;
-  }
-  30% {
-    transform: scale(1.15);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.6);
     opacity: 0;
   }
 }

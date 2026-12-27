@@ -4,6 +4,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { RED_DECK } from "../../api/dist/engine/testDecks.js";
 import { startBrowserServer } from "./server";
 import type {} from "./harness";
+import { pickFromHand } from "./pickFromHand";
 
 class SakuyamonScenario {
   constructor(readonly page: Page) {}
@@ -78,16 +79,10 @@ for (const speed of ["normal", "slow"] as const) {
       await scenario.hand("Taomon");
       await page.getByRole("button", { name: "Digivolve", exact: true }).click();
       await page
-        .getByRole("group", { name: "Your Digimon", exact: true })
-        .getByRole("button", { name: "Kyubimon", exact: true })
+        .locator('[data-drop="perm-you"]')
+        .filter({ has: page.getByRole("img", { name: "Kyubimon", exact: true }) })
         .click();
-      await scenario.activate("Taomon");
-      const endSelection = page.getByRole("button", { name: /^end selection$/i });
-      await expect(endSelection).toBeVisible();
-      const scramble = page.getByTestId("hand").getByRole("button", { name: "Pick Yellow Scramble", exact: true });
-      await scramble.focus();
-      await scramble.press("Enter");
-      await endSelection.click();
+      await pickFromHand(page, "Yellow Scramble");
       // Taomon must hand off to the Option decision without waiting for the
       // Option dock, which stays open until that decision is answered.
       await expect
@@ -95,12 +90,12 @@ for (const speed of ["normal", "slow"] as const) {
           page.evaluate(() => {
             const settled = window
               .browserTestPresentation()
-              .steps.find((step) => step.id.startsWith("effect-unit-resettle-") && step.phase === "finished");
+              .steps.find((step) => step.id.startsWith("effect-unit-settle-") && step.phase === "finished");
             return settled?.durationMs;
           }),
         )
         .toBeLessThan(speed === "slow" ? 3_000 : 2_000);
-      await scenario.activate("Yellow Scramble");
+      await pickFromHand(page, "Sakuyamon: Maid Mode");
 
       // Observe the complete automatic evolution and draw before answering later
       // triggers. Keeping the routed Option open here used to hit its 45 s ceiling.
@@ -133,14 +128,10 @@ for (const speed of ["normal", "slow"] as const) {
       expect(JSON.parse(evolved.pendingDecision!.payloadJson).triggerTimings).not.toContain("AllTurns");
       await ordering.getByRole("button", { name: "Select all, top to bottom", exact: true }).click();
       await ordering.getByRole("button", { name: "Resolve in this order", exact: true }).click();
-      await page
-        .getByRole("dialog", { name: "Sakuyamon: Maid Mode · effect", exact: true })
-        .getByRole("button", { name: "No, decline", exact: true })
-        .click();
       await expect(page.getByRole("button", { name: "Confirm targets", exact: true })).toBeVisible();
       await page
-        .getByRole("group", { name: "Opponent's Digimon", exact: true })
-        .getByRole("button", { name: "Agumon", exact: true })
+        .locator('[data-drop="perm-opp"]')
+        .filter({ has: page.getByRole("img", { name: "Agumon", exact: true }) })
         .click();
       await page.getByRole("button", { name: "Confirm targets", exact: true }).click();
       await scenario.idle();
