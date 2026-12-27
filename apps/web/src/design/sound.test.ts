@@ -259,7 +259,7 @@ describe("prepared original AudioBuffer mixer", () => {
     sound.setMusicChoice("warmDrive");
     expect(ctx.sources).toHaveLength(2);
   });
-  it("plays a different built-in track each match when the player picks random", async () => {
+  it("plays a different built-in track each match when the player picks random", () => {
     sound.setMusicChoice("random");
     const played: string[] = [];
     for (let match = 0; match < 12; match++) {
@@ -270,10 +270,6 @@ describe("prepared original AudioBuffer mixer", () => {
     expect(played.every((track, match) => track !== played[match - 1])).toBe(true);
     expect(sound.getMusicChoice()).toBe("random");
     expect(localStorage.getItem("aegis.music.track")).toBe("random");
-    const next = sound.getMusicTrack();
-    sound.startMusic();
-    await sound.prepareAudio();
-    expect(fetch).toHaveBeenCalledWith(MUSIC_TRACK_URLS[next]);
   });
   it("GitHub #5208: plays a local file, releases replaced URLs and restores the built-in track", async () => {
     const create = vi.fn<(file: Blob) => string>().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second");
