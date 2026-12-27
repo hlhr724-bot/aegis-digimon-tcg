@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { RankedSeason, RankedStanding } from "@aegis/shared/ranked/RankedContracts";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { Translate } from "@/i18n/translationTypes";
@@ -18,7 +19,7 @@ import { RankedRecordValue } from "@/ranked/RankedRecordValue";
 type Props = {
   player?: PlayerIdentity;
   season?: RankedSeason;
-  format: string;
+  format: DeckFormat;
   mine: RankedStanding | null;
   onPlay: () => void;
   formats?: ReactNode;
