@@ -61,4 +61,8 @@ export const replayAnnotationsEn = {
   "replayAnnotations.endAction": "Stop at action (optional)",
   "replayAnnotations.search": "Search notes",
   "replayAnnotations.noMatches": "No notes match.",
+  "replayAnnotations.comments.title": "Comments for both players",
+  "replayAnnotations.comments.hint": "Your opponent can read these comments and gets a notification.",
+  "replayAnnotations.comments.label": "Comment on this moment",
+  "replayAnnotations.comments.notification": "{name} commented on the replay of your match.",
 } as const;

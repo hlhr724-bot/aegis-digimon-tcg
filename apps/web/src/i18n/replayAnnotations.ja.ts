@@ -63,4 +63,8 @@ export const replayAnnotationsJa: Record<keyof typeof replayAnnotationsEn, strin
   "replayAnnotations.endAction": "停止するアクション（任意）",
   "replayAnnotations.search": "メモを検索",
   "replayAnnotations.noMatches": "一致するメモはありません。",
+  "replayAnnotations.comments.title": "両プレイヤー向けのコメント",
+  "replayAnnotations.comments.hint": "対戦相手もこのコメントを読むことができ、通知が届きます。",
+  "replayAnnotations.comments.label": "この場面にコメント",
+  "replayAnnotations.comments.notification": "{name}さんがあなたの対戦のリプレイにコメントしました。",
 };

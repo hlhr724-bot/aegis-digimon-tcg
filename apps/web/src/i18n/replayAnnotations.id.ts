@@ -64,4 +64,8 @@ export const replayAnnotationsId: Record<keyof typeof replayAnnotationsEn, strin
   "replayAnnotations.endAction": "Berhenti di aksi (opsional)",
   "replayAnnotations.search": "Cari catatan",
   "replayAnnotations.noMatches": "Tidak ada catatan yang cocok.",
+  "replayAnnotations.comments.title": "Komentar untuk kedua pemain",
+  "replayAnnotations.comments.hint": "Lawan Anda dapat membaca komentar ini dan menerima notifikasi.",
+  "replayAnnotations.comments.label": "Komentari momen ini",
+  "replayAnnotations.comments.notification": "{name} mengomentari replay pertandingan Anda.",
 };

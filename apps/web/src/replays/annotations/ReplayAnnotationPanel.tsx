@@ -15,6 +15,7 @@ import { ReplayNoteCategorySelect } from "@/replays/annotations/ReplayNoteCatego
 import { ReplayNoteForm } from "@/replays/annotations/ReplayNoteForm";
 import { ReplayAnnotationTools } from "@/replays/annotations/ReplayAnnotationTools";
 import type { ReplayAnnotationsState } from "@/replays/annotations/useReplayAnnotations";
+import { ReplayComments } from "@/replays/comments/ReplayComments";
 import "@/replays/annotations/replayAnnotations.css";
 
 type Props = {
@@ -214,6 +215,7 @@ export function ReplayAnnotationPanel({ replay, annotations, index, skipThinking
       ) : (
         <ol className="replay-annotations__list">{shownEntries.map(renderEntry)}</ol>
       )}
+      <ReplayComments matchId={replay.id} index={index} turn={turn} onJump={onJump} />
       <ReplayAnnotationTools
         replay={replay}
         annotations={annotations}

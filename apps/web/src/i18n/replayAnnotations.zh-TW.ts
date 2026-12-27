@@ -63,4 +63,8 @@ export const replayAnnotationsZhTW: Record<keyof typeof replayAnnotationsEn, str
   "replayAnnotations.endAction": "停在第幾步（選填）",
   "replayAnnotations.search": "搜尋筆記",
   "replayAnnotations.noMatches": "沒有符合的筆記。",
+  "replayAnnotations.comments.title": "雙方玩家可見的留言",
+  "replayAnnotations.comments.hint": "你的對手可以閱讀這些留言，並會收到通知。",
+  "replayAnnotations.comments.label": "在此刻留言",
+  "replayAnnotations.comments.notification": "{name} 在你的對局錄影留言了。",
 };

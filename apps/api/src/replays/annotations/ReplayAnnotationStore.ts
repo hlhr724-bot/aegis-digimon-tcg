@@ -48,7 +48,7 @@ type AuthorParams = { authorId: string; matchId: string };
 export type AddMarkerResult = { kind: "added"; marker: ReplayMarker } | { kind: "limit_reached" };
 export type AddNoteResult = { kind: "added"; note: ReplayNote } | { kind: "limit_reached" };
 
-const ANNOTATION_TABLES = ["replay_markers", "replay_notes"] as const;
+const ANNOTATION_TABLES = ["replay_markers", "replay_notes", "replay_comments"] as const;
 
 function toMarker(row: MarkerRow): ReplayMarker {
   return {

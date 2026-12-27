@@ -64,4 +64,8 @@ export const replayAnnotationsDe: Record<keyof typeof replayAnnotationsEn, strin
   "replayAnnotations.endAction": "Bei Aktion stoppen (optional)",
   "replayAnnotations.search": "Notizen durchsuchen",
   "replayAnnotations.noMatches": "Keine passenden Notizen.",
+  "replayAnnotations.comments.title": "Kommentare für beide Spieler",
+  "replayAnnotations.comments.hint": "Ihr Gegner kann diese Kommentare lesen und wird benachrichtigt.",
+  "replayAnnotations.comments.label": "Diesen Moment kommentieren",
+  "replayAnnotations.comments.notification": "{name} hat das Replay Ihres Matches kommentiert.",
 };

@@ -63,4 +63,8 @@ export const replayAnnotationsKo: Record<keyof typeof replayAnnotationsEn, strin
   "replayAnnotations.endAction": "멈출 액션(선택)",
   "replayAnnotations.search": "메모 검색",
   "replayAnnotations.noMatches": "일치하는 메모가 없습니다.",
+  "replayAnnotations.comments.title": "두 플레이어가 보는 댓글",
+  "replayAnnotations.comments.hint": "상대도 이 댓글을 읽을 수 있고 알림을 받습니다.",
+  "replayAnnotations.comments.label": "이 순간에 댓글 작성",
+  "replayAnnotations.comments.notification": "{name}님이 내 매치 리플레이에 댓글을 남겼습니다.",
 };

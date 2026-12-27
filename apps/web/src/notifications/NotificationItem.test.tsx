@@ -96,3 +96,25 @@ describe("community deck notifications", () => {
     expect(text).toContain("Great curve!");
   });
 });
+
+describe("replay comment notifications", () => {
+  it("tells a player who commented on their match and what they said", () => {
+    renderItem({
+      id: 6,
+      kind: "replay_comment",
+      payload: {
+        matchId: "00000000-0000-4000-8000-000000000042",
+        frameIndex: 7,
+        commenterId: "bob",
+        commenterName: "Bob",
+        excerpt: "Why not block here?",
+      },
+      createdAt,
+      readAt: null,
+    });
+
+    const text = screen.getByRole("button").textContent;
+    expect(text).toContain("Bob commented on the replay of your match.");
+    expect(text).toContain("Why not block here?");
+  });
+});

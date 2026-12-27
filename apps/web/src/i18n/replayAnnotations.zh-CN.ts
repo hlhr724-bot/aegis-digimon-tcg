@@ -63,4 +63,8 @@ export const replayAnnotationsZhCN: Record<keyof typeof replayAnnotationsEn, str
   "replayAnnotations.endAction": "停在第几步（可选）",
   "replayAnnotations.search": "搜索笔记",
   "replayAnnotations.noMatches": "没有匹配的笔记。",
+  "replayAnnotations.comments.title": "双方玩家可见的评论",
+  "replayAnnotations.comments.hint": "你的对手可以阅读这些评论，并会收到通知。",
+  "replayAnnotations.comments.label": "评论此刻",
+  "replayAnnotations.comments.notification": "{name} 评论了你的对局录像。",
 };

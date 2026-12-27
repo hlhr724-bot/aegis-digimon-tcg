@@ -63,4 +63,8 @@ export const replayAnnotationsPtBR: Record<keyof typeof replayAnnotationsEn, str
   "replayAnnotations.endAction": "Parar na ação (opcional)",
   "replayAnnotations.search": "Buscar notas",
   "replayAnnotations.noMatches": "Nenhuma nota encontrada.",
+  "replayAnnotations.comments.title": "Comentários para os dois jogadores",
+  "replayAnnotations.comments.hint": "Seu oponente pode ler estes comentários e recebe uma notificação.",
+  "replayAnnotations.comments.label": "Comentar este momento",
+  "replayAnnotations.comments.notification": "{name} comentou no replay da sua partida.",
 };

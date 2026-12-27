@@ -223,6 +223,19 @@
   display: block;
   padding: 12px 16px;
 }
+.replay-comments {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--ds-line);
+}
+.replay-comments .replay-annotations__hint,
+.replay-comments [role="alert"] {
+  padding: 0;
+}
+.replay-comments .replay-annotations__list {
+  margin-inline: -16px;
+}
 .replay-annotations__tools {
   display: grid;
   gap: 12px;
