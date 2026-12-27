@@ -29,6 +29,37 @@ function renderOverlay(cardsRevealed = false) {
   );
 }
 
+describe("rematch after a randomly drawn bot deck", () => {
+  it("offers the same bot deck and a new random deck as separate actions", () => {
+    const calls: string[] = [];
+    render(
+      <I18nProvider>
+        <GameOverOverlay
+          result="loss"
+          reason="security"
+          stats={[]}
+          onMenu={() => calls.push("menu")}
+          onRematch={() => calls.push("new random deck")}
+          onRematchSameBotDeck={() => calls.push("same deck")}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByRole("button", { name: "Find rematch" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Rematch same deck" }));
+    fireEvent.click(screen.getByRole("button", { name: "New random deck" }));
+    expect(calls).toEqual(["same deck", "new random deck"]);
+  });
+
+  it("keeps the single rematch when the bot deck was not drawn at random", () => {
+    renderOverlay();
+
+    expect(screen.getByRole("button", { name: "Find rematch" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Rematch same deck" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "New random deck" })).toBeNull();
+  });
+});
+
 describe("continuing against a bot", () => {
   it("offers the bot after the opponent left and says a practice result was not saved", () => {
     const onContinueVsBot = vi.fn<() => void>();

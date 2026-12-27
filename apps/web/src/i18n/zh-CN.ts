@@ -1803,6 +1803,8 @@ const interfaceMessages = {
   "overlay.mainMenu": "主菜单",
   "overlay.backToRoom": "返回房间",
   "overlay.findRematch": "再来一局",
+  "overlay.rematchSameBotDeck": "与同一卡组再战",
+  "overlay.rematchNewBotDeck": "新的随机卡组",
   "overlay.showResult": "查看结果",
   "overlay.reveal.hint": "点击牌堆查看其中的卡牌",
   "overlay.reveal.deck": "{name} 的卡组",

@@ -2,6 +2,7 @@ import { isDeckFormat } from "@aegis/shared/deckFormat";
 import type { Intent, IntentResult } from "@aegis/shared/protocol/intents";
 import type { Seat } from "@aegis/shared/schema/enums";
 import type { GameState } from "@aegis/shared/schema/GameState";
+import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
 import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import {
   REPLAY_FORMAT,
@@ -23,7 +24,13 @@ export function createMatchReplayRecorder({ seed, firstSeat, state }: Params) {
   if (!isDeckFormat(deckFormat)) {
     throw new Error(`Bot match replay requires a known deck format: ${deckFormat}`);
   }
-  const rules: ReplayRules = { deckFormat, unlimited: state.unlimited, betaBattle: false, ...OPENING_HAND_RULES };
+  const rules: ReplayRules = {
+    deckFormat,
+    unlimited: state.unlimited,
+    betaBattle: false,
+    ...BREEDING_PHASE_RULES,
+    ...OPENING_HAND_RULES,
+  };
   const inputs: ReplayInput[] = [];
   const decks: ReplayDeck[] = [];
   let stateVersion = 0;

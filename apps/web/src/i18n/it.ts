@@ -1778,6 +1778,8 @@ const interfaceMessages = {
   "overlay.mainMenu": "Menu principale",
   "overlay.backToRoom": "Torna alla stanza",
   "overlay.findRematch": "Trova una rivincita",
+  "overlay.rematchSameBotDeck": "Rivincita contro lo stesso mazzo",
+  "overlay.rematchNewBotDeck": "Nuovo mazzo casuale",
   "overlay.showResult": "Mostra il risultato",
   "overlay.reveal.hint": "Clicca su una pila per vederne le carte",
   "overlay.reveal.deck": "Mazzo di {name}",

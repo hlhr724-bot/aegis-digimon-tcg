@@ -1612,6 +1612,8 @@ export const en = {
   "overlay.mainMenu": "Main menu",
   "overlay.backToRoom": "Back to room",
   "overlay.findRematch": "Find rematch",
+  "overlay.rematchSameBotDeck": "Rematch same deck",
+  "overlay.rematchNewBotDeck": "New random deck",
   "overlay.showResult": "Show result",
   "overlay.reveal.hint": "Click a pile to see its cards",
   "overlay.reveal.deck": "{name}'s deck",

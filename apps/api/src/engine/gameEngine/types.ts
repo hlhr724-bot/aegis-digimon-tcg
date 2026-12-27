@@ -32,6 +32,7 @@ export interface GameEngineHooks {
   onActionSettled?: (seat: Seat, intentType: Intent["type"]) => void;
   deferHandAffordances?: boolean;
   keepTurnOpenWithoutActions?: boolean;
+  breedingHonorsMoveProhibition?: boolean;
 }
 
 /**

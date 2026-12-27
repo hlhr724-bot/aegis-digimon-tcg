@@ -1882,6 +1882,8 @@ const interfaceMessages = {
   "overlay.mainMenu": "Menu utama",
   "overlay.backToRoom": "Kembali ke ruang",
   "overlay.findRematch": "Cari pertandingan ulang",
+  "overlay.rematchSameBotDeck": "Tanding ulang deck yang sama",
+  "overlay.rematchNewBotDeck": "Deck acak baru",
   "overlay.showResult": "Tampilkan hasil",
   "overlay.reveal.hint": "Klik tumpukan untuk melihat kartunya",
   "overlay.reveal.deck": "Deck {name}",

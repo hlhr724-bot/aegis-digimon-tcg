@@ -47,6 +47,8 @@ describe("bot match replay recording", () => {
       const record = result.replay!;
       expect(record.rules.smoothOpeningHands).toBe(true);
       expect(live.hooks.smoothOpeningHands).toBe(true);
+      expect(record.rules.breedingHonorsMoveProhibition).toBe(true);
+      expect(live.hooks.breedingHonorsMoveProhibition).toBe(true);
       expect(record.seats.every((seat) => seat.bot)).toBe(true);
       expect(record.firstSeat).toBe(firstSeat);
       expect(record.inputs.filter((input) => input.kind === "intent").length).toBeGreaterThan(10);

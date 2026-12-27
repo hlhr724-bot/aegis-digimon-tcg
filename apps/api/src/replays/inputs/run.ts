@@ -143,6 +143,7 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
   const replayHooks: GameEngineHooks = {
     deferHandAffordances: true,
     ...(record.rules.keepTurnOpenWithoutActions === true ? { keepTurnOpenWithoutActions: true } : {}),
+    ...(record.rules.breedingHonorsMoveProhibition === true ? { breedingHonorsMoveProhibition: true } : {}),
     smoothLevel3Opening: record.rules.smoothLevel3Opening === true,
     smoothOpeningHands: record.rules.smoothOpeningHands === true,
     ...(record.rules.securityStackSizes ? { securityStackSizes: record.rules.securityStackSizes } : {}),

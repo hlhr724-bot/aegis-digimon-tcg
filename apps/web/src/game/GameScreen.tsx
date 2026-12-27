@@ -263,6 +263,7 @@ function GameScreenSession({
   seriesGame,
   startMode = "casual",
   botDeckId,
+  offersSameBotDeckRematch = false,
   botSettings,
   onExit,
   onResumeMatch,
@@ -300,6 +301,7 @@ function GameScreenSession({
   waitForHost?: boolean;
   /** Famous-deck preset the seated bot should play; absent means the server picks at random. */
   botDeckId?: string;
+  offersSameBotDeckRematch?: boolean;
   botSettings?: BotSettings;
   betaBattleMode?: boolean;
   unlimited?: boolean;
@@ -319,6 +321,7 @@ function GameScreenSession({
     format?: import("@aegis/shared").DeckFormat,
     gameMode?: GameMode,
     startMode?: StartMode,
+    sameBotDeckId?: string,
   ) => void;
   /** Only shapes what the report dialog says about follow-up questions; reporting needs no account. */
   signedIn?: boolean;
@@ -445,10 +448,11 @@ function GameScreenSession({
 
   const botCalledRef = useRef(false);
   const [botError, setBotError] = useState<string>();
+  const [seatedBotDeckId, setSeatedBotDeckId] = useState<string>();
   useEffect(() => {
     if (!vsBot || botCalledRef.current || !room || status !== "connected") return;
     botCalledRef.current = true;
-    void joinWithBot(room.roomId, botDeckId, botSettings).catch((botJoinError: unknown) => {
+    void joinWithBot(room.roomId, botDeckId, botSettings).then(setSeatedBotDeckId, (botJoinError: unknown) => {
       console.error("[BOT_JOIN_CLIENT] failed", {
         roomId: room.roomId,
         error: botJoinError instanceof Error ? botJoinError.message : String(botJoinError),
@@ -1856,6 +1860,16 @@ function GameScreenSession({
     />
   );
   const tutorialLesson = spectating || replayMode ? undefined : findTutorialLesson(joinOptions.storyBattleId);
+  const requestRematch = (sameBotDeckId?: string) =>
+    onRematch?.(
+      isPrivateMatch ? state?.roomCode || hostRoomCode || roomCode : undefined,
+      state?.unlimited,
+      isPrivateMatch ? viewerSeat === 0 : undefined,
+      state?.format as DeckFormat | undefined,
+      state?.gameMode,
+      getRoomStartMode({ roomName: connectedRoom?.name }),
+      sameBotDeckId,
+    );
   const matchOverlays = (
     <MatchOverlays
       state={state}
@@ -2089,20 +2103,11 @@ function GameScreenSession({
       returnsToRoom={isPrivateMatch}
       arenaDeckColors={arenaLook.deckColors}
       mulliganHeld={matchIntro.visible}
-      onRematch={
-        spectating
-          ? () => onExit("lobby")
-          : onRematch
-            ? () =>
-                onRematch(
-                  isPrivateMatch ? state?.roomCode || hostRoomCode || roomCode : undefined,
-                  state?.unlimited,
-                  isPrivateMatch ? viewerSeat === 0 : undefined,
-                  state?.format as import("@aegis/shared").DeckFormat | undefined,
-                  state?.gameMode,
-                  getRoomStartMode({ roomName: connectedRoom?.name }),
-                )
-            : () => onExit("lobby")
+      onRematch={spectating || !onRematch ? () => onExit("lobby") : () => requestRematch()}
+      onRematchSameBotDeck={
+        !spectating && onRematch && offersSameBotDeckRematch && seatedBotDeckId
+          ? () => requestRematch(seatedBotDeckId)
+          : undefined
       }
     />
   );

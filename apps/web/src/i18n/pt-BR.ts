@@ -1621,6 +1621,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "overlay.mainMenu": "Menu principal",
   "overlay.backToRoom": "Voltar para a sala",
   "overlay.findRematch": "Buscar revanche",
+  "overlay.rematchSameBotDeck": "Revanche contra o mesmo deck",
+  "overlay.rematchNewBotDeck": "Novo deck aleatório",
   "overlay.showResult": "Ver resultado",
   "overlay.reveal.hint": "Clique nos montes para ver as cartas",
   "overlay.reveal.deck": "Deck de {name}",
