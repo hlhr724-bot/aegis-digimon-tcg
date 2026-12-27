@@ -1138,6 +1138,8 @@ const interfaceMessages = {
   "settings.hoverZoomDesc": "Mostra un'anteprima grande della carta accanto al puntatore mentre è sopra la carta",
   "settings.fieldScrollArrows": "Frecce di scorrimento del campo",
   "settings.fieldScrollArrowsDesc": "Puoi scorrere il campo anche senza frecce.",
+  "settings.sidewaysSecurity": "Sicurezza in orizzontale",
+  "settings.sidewaysSecurityDesc": "Dispone la pila di sicurezza in orizzontale sul campo 2D, come su un tappetino.",
   "settings.motion": "Animazioni",
   "settings.motionDesc": "Segui il dispositivo o ignora la sua impostazione di movimento ridotto solo in Aegis",
   "settings.motionSystem": "Segui il dispositivo",

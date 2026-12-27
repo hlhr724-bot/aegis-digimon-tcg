@@ -134,7 +134,7 @@ export function SecurityShieldPile({
       <span key={count} className="game-security-shield__count" aria-hidden>
         {count}
       </span>
-      <span className="game-security-cards">
+      <span className="game-security-cards" style={{ "--security-card-count": Math.min(count, 10) } as CSSProperties}>
         {/* Index 0 is checked first, so it paints above later/bottom slots. */}
         {Array.from({ length: Math.min(count, 10) }, (_, index) => (
           <SecurityCardSlot

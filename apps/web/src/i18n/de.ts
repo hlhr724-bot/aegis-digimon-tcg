@@ -1267,6 +1267,8 @@ const interfaceMessages = {
   "settings.hoverZoomDesc": "Zeigt eine große Kartenvorschau neben dem Mauszeiger, solange er über einer Karte liegt",
   "settings.fieldScrollArrows": "Scrollpfeile auf dem Feld",
   "settings.fieldScrollArrowsDesc": "Wischen funktioniert auch ohne Pfeile.",
+  "settings.sidewaysSecurity": "Security quer legen",
+  "settings.sidewaysSecurityDesc": "Legt den Security-Stapel auf dem 2D-Spielfeld quer, wie auf einer Spielmatte.",
   "settings.motion": "Animationen",
   "settings.motionDesc": "Dem Gerät folgen oder dessen Einstellung für reduzierte Bewegung nur in Aegis überschreiben",
   "settings.motionSystem": "Gerät folgen",

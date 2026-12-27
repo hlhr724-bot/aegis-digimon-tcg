@@ -1193,6 +1193,8 @@ const interfaceMessages = {
   "settings.hoverZoomDesc": "指標懸停在卡牌上時，在指標旁顯示大圖預覽",
   "settings.fieldScrollArrows": "場地捲動箭頭",
   "settings.fieldScrollArrowsDesc": "隱藏箭頭後仍可滑動。",
+  "settings.sidewaysSecurity": "安防區橫置",
+  "settings.sidewaysSecurityDesc": "在2D棋盤上將安防區卡牌橫置，與實體牌墊一致。",
   "settings.motion": "動畫",
   "settings.motionDesc": "跟隨裝置設定，或僅在 Aegis 中覆寫減少動態效果設定",
   "settings.motionSystem": "跟隨裝置",

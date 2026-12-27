@@ -1241,6 +1241,8 @@ const interfaceMessages = {
   "settings.hoverZoomDesc": "Tampilkan pratinjau kartu besar di samping kursor saat berada di atas kartu",
   "settings.fieldScrollArrows": "Panah gulir arena",
   "settings.fieldScrollArrowsDesc": "Arena tetap bisa digeser tanpa panah.",
+  "settings.sidewaysSecurity": "Security menyamping",
+  "settings.sidewaysSecurityDesc": "Letakkan tumpukan security menyamping di papan 2D, seperti di playmat.",
   "settings.motion": "Animasi",
   "settings.motionDesc": "Ikuti perangkat, atau timpa pengaturan kurangi gerakan khusus untuk Aegis",
   "settings.motionSystem": "Ikuti perangkat",

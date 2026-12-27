@@ -30,6 +30,8 @@ import { hoverZoomPreference } from "@/design/hoverZoomPreference";
 import { useHoverZoomPreference } from "@/design/useHoverZoomPreference";
 import { fieldScrollArrowsPreference } from "@/game/fieldScrollArrows/fieldScrollArrowsPreference";
 import { useFieldScrollArrows } from "@/game/fieldScrollArrows/useFieldScrollArrows";
+import { sidewaysSecurityPreference } from "@/game/sidewaysSecurity/sidewaysSecurityPreference";
+import { useSidewaysSecurity } from "@/game/sidewaysSecurity/useSidewaysSecurity";
 import { cardViewer3dPreference } from "@/game/overlay/viewer/cardViewer3d/cardViewer3dPreference";
 import { cardShinePreference } from "@/game/overlay/viewer/cardFoil/cardShinePreference";
 import { useCardViewer3dEnabled } from "@/game/overlay/viewer/cardViewer3d/useCardViewer3dEnabled";
@@ -56,6 +58,7 @@ export function ArenaBoardSettings() {
   const pileCountsShown = usePileCountsShown();
   const hoverZoom = useHoverZoomPreference();
   const fieldScrollArrows = useFieldScrollArrows();
+  const sidewaysSecurity = useSidewaysSecurity();
   const cardViewer3d = useCardViewer3dEnabled();
   const cardShineEnabled = cardShinePreference.useEnabled();
   const textScale = useTextScale();
@@ -298,6 +301,14 @@ export function ArenaBoardSettings() {
             label={t("settings.fieldScrollArrows")}
             description={t("settings.fieldScrollArrowsDesc")}
             onChange={fieldScrollArrowsPreference.setShown}
+          />
+        </div>
+        <div className="game-arena-settings__row">
+          <Switch
+            checked={sidewaysSecurity}
+            label={t("settings.sidewaysSecurity")}
+            description={t("settings.sidewaysSecurityDesc")}
+            onChange={sidewaysSecurityPreference.setEnabled}
           />
         </div>
         <div className="game-arena-settings__row">

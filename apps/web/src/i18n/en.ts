@@ -975,6 +975,8 @@ export const en = {
   "settings.hoverZoomDesc": "Show a large card preview next to the pointer while hovering a card",
   "settings.fieldScrollArrows": "Field scroll arrows",
   "settings.fieldScrollArrowsDesc": "Show arrows on overflowing rows. Swiping still works without them.",
+  "settings.sidewaysSecurity": "Sideways security",
+  "settings.sidewaysSecurityDesc": "Lay the security stack sideways on the 2D board, as on a playmat.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Follow your device, or override its reduced-motion setting for Aegis only",
   "settings.motionSystem": "Follow device",

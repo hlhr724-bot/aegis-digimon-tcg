@@ -1229,6 +1229,8 @@ const interfaceMessages = {
   "settings.hoverZoomDesc": "카드 위에 포인터를 올리면 포인터 옆에 큰 카드 미리보기를 표시합니다",
   "settings.fieldScrollArrows": "필드 스크롤 화살표",
   "settings.fieldScrollArrowsDesc": "화살표 없이도 밀어서 이동할 수 있습니다.",
+  "settings.sidewaysSecurity": "시큐리티 가로로 놓기",
+  "settings.sidewaysSecurityDesc": "2D 게임판에서 시큐리티를 플레이 매트처럼 가로로 놓습니다.",
   "settings.motion": "애니메이션",
   "settings.motionDesc": "기기 설정을 따르거나 Aegis에서만 동작 줄이기 설정을 무시합니다",
   "settings.motionSystem": "기기 설정 따르기",

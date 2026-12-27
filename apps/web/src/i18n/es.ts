@@ -972,6 +972,8 @@ export const es: Record<keyof typeof en, string> = {
   "settings.hoverZoomDesc": "Muestra una vista previa grande de la carta junto al puntero mientras está sobre ella",
   "settings.fieldScrollArrows": "Flechas de desplazamiento del campo",
   "settings.fieldScrollArrowsDesc": "Puedes deslizar el campo incluso sin flechas.",
+  "settings.sidewaysSecurity": "Seguridad de lado",
+  "settings.sidewaysSecurityDesc": "Coloca la pila de seguridad de lado en el tablero 2D, como en un tapete.",
   "settings.motion": "Animaciones",
   "settings.motionDesc": "Sigue tu dispositivo o ignora su ajuste de movimiento reducido solo en Aegis",
   "settings.motionSystem": "Seguir el dispositivo",

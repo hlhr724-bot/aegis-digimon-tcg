@@ -982,6 +982,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.hoverZoomDesc": "Mostra uma prévia grande da carta ao lado do ponteiro enquanto ele está sobre a carta",
   "settings.fieldScrollArrows": "Setas de rolagem do campo",
   "settings.fieldScrollArrowsDesc": "Mostra setas em fileiras cheias. Você ainda pode deslizar sem elas.",
+  "settings.sidewaysSecurity": "Segurança na horizontal",
+  "settings.sidewaysSecurityDesc": "Coloca a pilha de segurança na horizontal no tabuleiro 2D, como em um playmat.",
   "settings.motion": "Animações",
   "settings.motionDesc": "Siga o dispositivo ou substitua a configuração de movimento reduzido só no Aegis",
   "settings.motionSystem": "Seguir dispositivo",

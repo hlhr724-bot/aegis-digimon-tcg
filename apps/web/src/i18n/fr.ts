@@ -1263,6 +1263,9 @@ const interfaceMessages = {
   "settings.hoverZoomDesc": "Affiche un grand aperçu de la carte à côté du pointeur pendant le survol",
   "settings.fieldScrollArrows": "Flèches de défilement du terrain",
   "settings.fieldScrollArrowsDesc": "Le balayage reste possible sans les flèches.",
+  "settings.sidewaysSecurity": "Sécurité à l'horizontale",
+  "settings.sidewaysSecurityDesc":
+    "Place la pile de sécurité à l'horizontale sur le plateau 2D, comme sur un tapis de jeu.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Suivre l'appareil ou remplacer son réglage de réduction des animations pour Aegis uniquement",
   "settings.motionSystem": "Suivre l'appareil",
