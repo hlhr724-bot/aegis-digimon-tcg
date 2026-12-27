@@ -5,7 +5,7 @@ export const publicProfileFr = {
   "publicProfile.statsTitle": "Statistiques",
   "publicProfile.statsScope":
     "Les parties et victoires couvrent les {limit} derniers matchs et les replays enregistrés.",
-  "publicProfile.ranked": "Classé (V–D–N)",
+  "publicProfile.ranked": "Classé (V–D–É)",
   "publicProfile.tournamentsWon": "Tournois gagnés",
   "publicProfile.showcase": "Deck vedette",
   "publicProfile.bannerAlt": "Carte de bannière",

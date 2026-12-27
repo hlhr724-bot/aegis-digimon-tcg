@@ -1,26 +1,26 @@
 export const rankedDe = {
   "ranked.queue.mode": "Warteschlangentyp",
   "ranked.queue.casual": "Ungewertet",
-  "ranked.queue.ranked": "Rangliste",
+  "ranked.queue.ranked": "Gewertet",
   "ranked.queue.casualDescription": "Spielen Sie ohne Einfluss auf Ihre Saisonwertung.",
   "ranked.queue.rankedDescription": "Spielen Sie um Wertung und Saisonbelohnungen.",
-  "ranked.queue.enterRanked": "Ranglistenwarteschlange beitreten",
+  "ranked.queue.enterRanked": "Gewerteter Warteschlange beitreten",
   "ranked.season.cosmetics": "Abzeichen und Profilrahmen",
   "ranked.season.title": "Ranglisten-Saison",
   "ranked.season.subtitle":
     "Finden Sie ein faires Match. Verfolgen Sie Ihren Fortschritt. Bereiten Sie sich auf Ihr nächstes Turnier vor.",
   "ranked.season.context":
-    "Die Ergebnisse beschreiben Spiele in Aegis. Statistiken aus Simulator, Turnieren und Präsenzveranstaltungen bleiben getrennt.",
+    "Ergebnisse umfassen nur Matches in Aegis. Statistiken aus Simulator, Turnieren und Präsenzveranstaltungen bleiben getrennt.",
   "ranked.season.number": "Saison {number}",
   "ranked.season.beta": "Beta-Saison",
   "ranked.season.betaBadge": "Beta",
   "ranked.season.betaNotice":
-    "Dies ist die Testsaison von Ranked. Ihr Elo und Ihre Belohnungen sind echt und bleiben in Saison 1 erhalten. Die Regeln können sich durch Ihr Feedback ändern.",
+    "Gewertete Testsaison. Ihre Wertung und Belohnungen sind echt und bleiben in Saison 1 erhalten. Die Regeln können sich durch Spielerfeedback ändern.",
   "ranked.season.leaderboard": "Rangliste",
   "ranked.season.matchups": "Matchups",
   "ranked.personalMatchups.title": "Ihre Matchups",
   "ranked.personalMatchups.hint":
-    "Ihre Siegquote mit jedem Archetyp (Zeilen) gegen jeden gegnerischen Archetyp (Spalten) für Herkunft und Zeitraum oben.",
+    "Ihre Siegquote mit jedem Deck-Archetyp (Zeilen) gegen jeden gegnerischen Archetyp (Spalten) für Herkunft der Matches und Zeitraum oben.",
   "ranked.personalMatchups.empty": "In diesem Zeitraum noch keine Spiele.",
   "ranked.personalMatchups.corner": "Ihr Deck",
   "ranked.personalMatchups.record": "{wins}S {losses}N {draws}U",
@@ -39,16 +39,16 @@ export const rankedDe = {
   "ranked.season.mine": "Ihre Saison",
   "ranked.season.play": "Match suchen",
   "ranked.season.eligibility":
-    "Spielen Sie 10 Spiele, um sich zu qualifizieren. Ihr höchster qualifizierter Rang bringt ein dauerhaftes Abzeichen und einen Profilrahmen.",
+    "Spielen Sie 10 Spiele, um sich zu qualifizieren. Ihre höchste qualifizierte Stufe bringt ein dauerhaftes Abzeichen und einen Profilrahmen.",
   "ranked.season.equip": "Ausrüsten",
   "ranked.season.unequip": "Ablegen",
   "ranked.season.equipped": "Ausgerüstet",
   "ranked.season.signIn": "Melden Sie sich an, um Ihre Belohnungen zu sehen.",
   "ranked.season.noRewards":
-    "Belohnungen erscheinen, sobald die Saison endet und ihre verbleibenden Spiele abgeschlossen sind.",
-  "ranked.season.discord": "Meinen Rang der letzten Saison mit Discord synchronisieren",
+    "Belohnungen erscheinen, sobald die Saison endet und alle verbleibenden Spiele abgeschlossen sind.",
+  "ranked.season.discord": "Meine Stufe der letzten Saison mit Discord synchronisieren",
   "ranked.season.discordUnavailable":
-    "Discord-Belohnungen sind noch nicht eingerichtet. Ihre kosmetischen Aegis-Gegenstände bleiben verfügbar.",
+    "Discord-Belohnungen sind noch nicht eingerichtet. Ihre Aegis-Abzeichen und -Rahmen bleiben verfügbar.",
   "ranked.season.discordPending":
     "Discord-Synchronisierung ausstehend. Fehlgeschlagene Versuche werden automatisch wiederholt.",
   "ranked.season.discordSynced": "Discord-Rolle synchronisiert.",
@@ -74,7 +74,7 @@ export const rankedDe = {
   "ranked.tier.gold": "Gold",
   "ranked.tier.platinum": "Platin",
   "ranked.tier.diamond": "Diamant",
-  "ranked.season.unavailable": "Gewertetes Matchmaking ist in dieser Umgebung noch nicht verfügbar.",
+  "ranked.season.unavailable": "Gewertetes Matchmaking ist auf diesem Server noch nicht verfügbar.",
   "ranked.season.savedDeck": "Wählen Sie ein gespeichertes Deck, um gewertet zu spielen.",
   "ranked.season.unsupportedFormat": "Dieses Format ist für gewertete Matches noch nicht freigeschaltet.",
   "ranked.season.cancel": "Suche abbrechen",
@@ -82,17 +82,16 @@ export const rankedDe = {
   "ranked.season.searchHelp":
     "Suche nach Format, Wertung und Region. Je länger Sie warten, desto breiter wird die Suche.",
   "ranked.season.invalidDeck": "Wählen Sie ein gespeichertes, legales Deck für dieses Format.",
-  "ranked.season.alreadyPlaying": "Ihr Konto hat bereits ein aktives Match.",
-  "ranked.season.queueExpired": "Ihre Reservierung ist abgelaufen. Kehren Sie zur Lobby zurück, um erneut zu suchen.",
+  "ranked.season.alreadyPlaying": "Sie haben bereits ein aktives Match.",
+  "ranked.season.queueExpired":
+    "Ihr Platz in der Warteschlange ist abgelaufen. Kehren Sie zur Lobby zurück, um erneut zu suchen.",
   "ranked.season.searchMovedTitle": "Suche abgebrochen",
-  "ranked.season.searchMoved":
-    "Sie haben in einem anderen Tab eine Ranglistensuche gestartet, daher wurde diese Suche abgebrochen.",
-  "ranked.season.discordRetry":
-    "Discord konnte nicht synchronisiert werden. Ein neuer Versuch ist automatisch geplant.",
+  "ranked.season.searchMoved": "Suche abgebrochen, da Sie in einem anderen Tab eine gewertete Suche gestartet haben.",
+  "ranked.season.discordRetry": "Discord konnte nicht synchronisiert werden. Automatischer Neuversuch läuft.",
   "ranked.season.duration": "8 Wochen",
   "ranked.season.qualification": "Saisonqualifikation",
   "ranked.season.qualifying": "Spielen Sie 10 Spiele, um sich zu qualifizieren",
-  "ranked.season.qualified": "Qualifikation abgeschlossen",
+  "ranked.season.qualified": "Qualifiziert",
   "ranked.season.clockShort": "48 Min. + Nachspielzeit",
   "ranked.season.wins": "Siege",
   "ranked.season.losses": "Niederlagen",
@@ -101,14 +100,13 @@ export const rankedDe = {
   "ranked.season.boardTitle": "Saison-Rangliste",
   "ranked.season.reports": "Berichte",
   "ranked.report.intro":
-    "Haben Sie ein gewertetes Spiel wegen eines Fehlers verloren? Melden Sie es innerhalb von 24 Stunden. Ein Schiedsrichter prüft das Replay. Wird der Fehler bestätigt, wird das Spiel annulliert und beide Spieler erhalten die dadurch veränderten Elo-Punkte zurück.",
+    "Haben Sie ein gewertetes Spiel wegen eines Fehlers verloren? Melden Sie es innerhalb von 24 Stunden. Ein Schiedsrichter prüft das Replay. Bei Bestätigung wird das Spiel annulliert und die Wertung beider Spieler wiederhergestellt.",
   "ranked.report.quota": "{used} von {limit} Berichten in dieser Saison genutzt",
   "ranked.report.reportable": "Spiele, die Sie melden können",
-  "ranked.report.noneReportable":
-    "Sie haben in den letzten 24 Stunden keine gewerteten Niederlagen, die Sie melden können.",
+  "ranked.report.noneReportable": "Keine gewerteten Niederlagen aus den letzten 24 Stunden zum Melden.",
   "ranked.report.game": "Niederlage gegen {opponent} · {format}",
   "ranked.report.deadline": "Melden bis {time}",
-  "ranked.report.noneLeft": "Sie haben alle Berichte dieser Saison genutzt.",
+  "ranked.report.noneLeft": "Keine Berichte mehr für diese Saison übrig.",
   "ranked.report.start": "Fehler melden",
   "ranked.report.turn": "Zugnummer",
   "ranked.report.turnHint": "Der Zug, der im Replay angezeigt wird, als der Fehler auftrat.",
@@ -122,12 +120,12 @@ export const rankedDe = {
   "ranked.report.status.confirmed": "Bestätigt · Spiel annulliert",
   "ranked.report.status.rejected": "Abgelehnt · Ergebnis bleibt bestehen",
   "ranked.report.ratingChange": "Elo-Änderung: {change}",
-  "ranked.report.error.ranked_report_not_loser": "Nur der Spieler, der verloren hat, kann ein Spiel melden.",
+  "ranked.report.error.ranked_report_not_loser": "Nur der unterlegene Spieler kann ein Spiel melden.",
   "ranked.report.error.ranked_report_window_closed":
     "Die 24-Stunden-Frist für Meldungen zu diesem Spiel ist abgelaufen.",
   "ranked.report.error.ranked_report_duplicate": "Dieses Spiel wurde bereits gemeldet.",
-  "ranked.report.error.ranked_report_limit_reached": "Sie haben alle Berichte dieser Saison genutzt.",
-  "ranked.report.error.ranked_report_season_finalized": "Diese Saison ist bereits abgeschlossen.",
+  "ranked.report.error.ranked_report_limit_reached": "Keine Berichte mehr für diese Saison übrig.",
+  "ranked.report.error.ranked_report_season_finalized": "Diese Saison ist beendet.",
   "ranked.report.error.ranked_report_game_voided": "Dieses Spiel wurde bereits annulliert.",
   "ranked.report.error.ranked_report_not_found": "Dieses Spiel kann nicht gemeldet werden.",
   "ranked.report.error.generic":
@@ -179,10 +177,10 @@ export const rankedDe = {
   "ranked.meta.played": "Meistgespielte Decks",
   "ranked.meta.appearanceCount": "{count} Einsätze",
   "ranked.meta.share": "Anteil der Deck-Einsätze",
-  "ranked.meta.successful": "Erfolgreichste Decks",
+  "ranked.meta.successful": "Decks mit höchster Siegquote",
   "ranked.meta.minimum": "Siegquoten erfordern 30 Einsätze und 10 Spieler.",
   "ranked.meta.note":
-    "Jeder Einsatz ist das Deck eines Spielers in einem Spiel. Nicht zugeordnete Decks werden als Nicht erkannt gruppiert. Der Anteil zeigt, wie oft ein Deck gespielt wird, nicht wie oft es gewinnt.",
+    "Jeder Einsatz ist das Deck eines Spielers in einem Spiel. Nicht zugeordnete Decks erscheinen als Nicht erkannt. Der Anteil zeigt, wie oft ein Deck gespielt wird, nicht wie oft es gewinnt.",
   "ranked.player.decks": "Decks",
   "ranked.player.close": "Spielerdetails schließen",
   "ranked.player.view": "Decks von {player} anzeigen",
@@ -198,10 +196,10 @@ export const rankedDe = {
   "ranked.deck.result.win": "Sieg",
   "ranked.deck.result.loss": "Niederlage",
   "ranked.deck.result.draw": "Unentschieden",
-  "ranked.settings.hideDecks": "Meine Ranked-Decks verbergen",
+  "ranked.settings.hideDecks": "Meine gewerteten Decks verbergen",
   "ranked.settings.hideDecksDesc":
-    "Andere Spieler sehen Ihr Rating und Ihre Bilanz, aber nicht die Decks, die Sie in Ranked gespielt haben.",
+    "Andere Spieler sehen Ihre Wertung und Ihre Bilanz, aber nicht die Decks, die Sie in gewerteten Spielen genutzt haben.",
   "ranked.settings.hideDecksFailed":
     "Diese Einstellung konnte nicht geladen oder gespeichert werden. Versuchen Sie es erneut oder öffnen Sie die Einstellungen neu.",
-  "ranked.deck.hidden": "Dieser Spieler hält seine Ranked-Decks privat.",
+  "ranked.deck.hidden": "Dieser Spieler hält seine gewerteten Decks privat.",
 } as const;
