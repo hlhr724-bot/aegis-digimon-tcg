@@ -81,9 +81,22 @@
 }
 
 .aegis-arena .game-board[data-sideways-security] .game-security-shield .game-security-cards i + i {
+  --security-revealed-step: 0rem;
   margin-top: calc(
-    min(var(--security-side) * 0.2, var(--security-side) * 0.4 / (var(--security-card-count) - 1)) -
-      var(--security-side)
+    min(var(--security-side) * 0.2, var(--security-side) * 0.4 / (var(--security-card-count) - 1)) +
+      var(--security-revealed-step) - var(--security-side)
+  );
+}
+
+.aegis-arena
+  .game-board[data-sideways-security]
+  .game-security-shield
+  .game-security-cards
+  i
+  + i.game-security-card--revealed {
+  --security-revealed-step: min(
+    var(--security-side) * 0.3,
+    var(--security-side) * 0.6 / var(--security-revealed-count)
   );
 }
 

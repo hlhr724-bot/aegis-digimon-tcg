@@ -108,6 +108,19 @@ describe("GitHub #5299 security fan order", () => {
     expect(frontToBack(slots)).toEqual(slots);
   });
 
+  it("tells the stack how many shown cards are face up so each one gets room in the sideways pile", () => {
+    const { container } = render(
+      <SecurityShieldPile
+        count={3}
+        label="Security"
+        shield={Side.Viewer}
+        securityCards={[securityCard("BT1-010", false), securityCard("ST20-15", true), securityCard("ST21-15", true)]}
+      />,
+    );
+    const stack = container.querySelector<HTMLElement>(".game-security-cards")!;
+    expect(stack.style.getPropertyValue("--security-revealed-count")).toBe("2");
+  });
+
   for (const shield of [Side.Viewer, Side.Opponent]) {
     for (const topFaceUp of [false, true]) {
       it(`${shield}: paints the top ${topFaceUp ? "face-up" : "hidden"} card over face-up bottom Ravemon`, () => {
