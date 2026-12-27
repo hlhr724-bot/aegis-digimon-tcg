@@ -9,7 +9,8 @@ import { useTranslation } from "@/i18n";
 import type { TranslationKey } from "@/i18n/translationTypes";
 
 const STRIP_CARD_WIDTH = 30;
-const STRIP_CARD_WIDTH_DESKTOP = 46;
+const STRIP_CARD_WIDTH_DESKTOP = 58;
+const LAST_STAGGERED_CARD = 5;
 
 const TONE_BY_TITLE_KEY: Partial<Record<TranslationKey, "deletion" | "trash" | "gain">> = {
   "notice.deletion": "deletion",
@@ -49,8 +50,12 @@ export function CardMoveStrip({ panel, remainingMs, onDismiss }: CardMoveStripPr
         style={{ "--strip-card-w": `${cardWidth}px`, "--strip-card-count": panel.cards.length } as CSSProperties}
         aria-hidden="true"
       >
-        {panel.cards.map((card) => (
-          <span className="card-move-strip__art" key={card.badge}>
+        {panel.cards.map((card, index) => (
+          <span
+            className="card-move-strip__art"
+            key={card.badge}
+            style={{ "--strip-card-order": Math.min(index, LAST_STAGGERED_CARD) } as CSSProperties}
+          >
             <CardMini
               cardId={card.cardId}
               artId={card.artId}

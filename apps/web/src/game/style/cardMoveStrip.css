@@ -41,9 +41,10 @@
 }
 
 .card-move-strip__fan {
+  --strip-fan-room: 7.5rem;
   --strip-card-step: min(
     calc(var(--strip-card-w) * 0.5),
-    calc((7.5rem - var(--strip-card-w)) / max(1, var(--strip-card-count) - 1))
+    calc((var(--strip-fan-room) - var(--strip-card-w)) / max(1, var(--strip-card-count) - 1))
   );
 
   display: flex;
@@ -176,8 +177,63 @@
 
 @media (width >= 768px) and (height >= 520px) {
   .card-move-strip {
-    gap: 0.7rem;
-    padding: 0.45rem 0.4rem 0.5rem 0.5rem;
+    width: min(calc(22.5rem * var(--notice-scale, 1)), 100%);
+    gap: calc(0.85rem * var(--notice-scale, 1));
+    padding: calc(0.6rem * var(--notice-scale, 1)) 0.5rem calc(0.7rem * var(--notice-scale, 1))
+      calc(0.65rem * var(--notice-scale, 1));
+  }
+
+  .card-move-strip__fan {
+    --strip-fan-room: calc(9.5rem * var(--notice-scale, 1));
+  }
+
+  .card-move-strip__copy {
+    gap: 0.2rem;
+  }
+
+  .card-move-strip__title {
+    font-size: max(var(--ds-text-xs), calc(0.9rem * var(--notice-text-scale, 1)));
+  }
+
+  .card-move-strip .card-move-strip__name,
+  .card-move-strip__count {
+    font-size: max(var(--ds-text-sm), calc(1.05rem * var(--notice-text-scale, 1)));
+  }
+}
+
+@media (width >= 768px) and (height >= 520px) and (prefers-reduced-motion: no-preference) {
+  .narration-slot[data-slot="narration-cards"] .card-move-strip {
+    animation: card-move-strip-open calc(var(--t-side-panel-in, 230ms) * 1.4) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .narration-slot[data-slot="narration-cards"] .card-move-strip__art {
+    animation: card-move-strip-deal calc(var(--t-side-panel-in, 230ms) * 1.5) cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+    animation-delay: calc(var(--t-side-panel-in, 230ms) * (0.35 + 0.25 * var(--strip-card-order, 0)));
+  }
+
+  .narration-slot[data-slot="narration-cards"] .card-move-strip__copy {
+    animation: card-move-strip-copy-in var(--t-side-panel-in, 230ms) ease-out backwards;
+    animation-delay: calc(var(--t-side-panel-in, 230ms) * 0.8);
+  }
+}
+
+@keyframes card-move-strip-open {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 0.8rem, 100% 100%, 100% 100%);
+  }
+}
+
+@keyframes card-move-strip-deal {
+  from {
+    transform: perspective(37.5rem) translateX(1.75rem) rotateY(-85deg);
+    opacity: 0;
+  }
+}
+
+@keyframes card-move-strip-copy-in {
+  from {
+    translate: 0.6rem 0;
+    opacity: 0;
   }
 }
 
