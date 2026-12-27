@@ -165,6 +165,8 @@ import {
   CasualSeries,
   type RematchOpening,
   type SeriesContinuationOptions,
+  type SeriesOutcome,
+  type SeriesOutcomeSeat,
   type SeriesRoomPort,
   type SeriesSeatDeck,
 } from "./series/CasualSeries.js";
@@ -578,7 +580,7 @@ export class AegisRoom extends Room<{
   private lastPlayerActionAt: number | undefined;
   private readonly seatsThatActed = new Set<Seat>();
   private rankedResultVoided = false;
-  /** How many games this room's match runs to; only casual and private rooms play more than one. */
+  private finishedGameReason: Extract<ServerEvent, { kind: "gameOver" }>["reason"] | undefined;
   private bestOf: MatchBestOf = 1;
   private casualSeries: CasualSeries | undefined;
   private rematchOffer: RematchOffer | undefined;
@@ -880,9 +882,14 @@ export class AegisRoom extends Room<{
     const seat = this.casualSeries?.seatForToken(options.seriesToken);
     if (seat === undefined || [...this.seriesSeatByClient.values()].includes(seat)) return false;
     const entry = record.seats[seat];
-    if (entry.accountId && getRankedConfig().enabled) {
+    if (entry.accountId && (getRankedConfig().enabled || this.rankedPairId)) {
       const claimRefusal = getAccountRoomClaimRefusal({
-        claim: await claimAccountRoom({ accounts: this.accounts(), accountId: entry.accountId, roomId: this.roomId }),
+        claim: await claimAccountRoom({
+          accounts: this.accounts(),
+          accountId: entry.accountId,
+          roomId: this.roomId,
+          rankedPairId: this.rankedPairId,
+        }),
       });
       if (claimRefusal) {
         return refuseJoin({ roomId: this.roomId, reason: claimRefusal, accountId: entry.accountId });
@@ -901,7 +908,7 @@ export class AegisRoom extends Room<{
     options.deckName = entry.deckName;
     options.community = entry.community;
     options.presentationPacing = entry.presentationPacing;
-    options.ranked = false;
+    options.ranked = this.rankedPairId !== undefined;
     options.betaBattleMode = this.isBetaBattleRoom;
     options.unlimited = this.isUnlimitedRoom;
     options.format = this.state.format as DeckFormat;
@@ -957,7 +964,7 @@ export class AegisRoom extends Room<{
       };
       const store = new RankedStore(this.accounts());
       const entry = await store.claimSeat({ ...params, consume: false });
-      if (!entry) {
+      if (!entry || entry.bestOf !== this.bestOf) {
         return undefined;
       }
       this.rankedRules = { format: entry.format, banlistCards: entry.banlist };
@@ -1119,6 +1126,14 @@ export class AegisRoom extends Room<{
   private async continueSeries(options: RoomCreateOptions): Promise<void> {
     const record = await CasualSeries.loadContinuation(this.roomName, options);
     if (!record) throw new ServerError(403, "This series cannot continue here.");
+    if (record.rankedPairId) {
+      const rules = options.rankedRoom
+        ? await new RankedStore(this.accounts()).continueSeries({ pairId: record.rankedPairId, roomId: this.roomId })
+        : undefined;
+      if (!rules) throw new ServerError(403, "This series cannot continue here.");
+      this.rankedPairId = record.rankedPairId;
+      this.rankedRules = { format: rules.format, banlistCards: rules.banlist };
+    }
     const settings: RoomCreateOptions = {
       private: options.private,
       botRoom: options.botRoom,
@@ -1128,7 +1143,7 @@ export class AegisRoom extends Room<{
       allowUnlimitedSelection: options.allowUnlimitedSelection,
       unlimited: record.unlimited === true,
       format: record.format,
-      allowFormatSelection: options.allowFormatSelection,
+      allowFormatSelection: options.allowFormatSelection === true || this.rankedPairId !== undefined,
       tournamentRoom: options.tournamentRoom,
       allowRollback: record.allowRollback === true,
       matchTimer: record.matchTimer,
@@ -1282,7 +1297,7 @@ export class AegisRoom extends Room<{
         if (!this.matchStartRequested) void this.disconnect();
       }, WAITING_ROOM_TIMEOUT_SECONDS * 1000);
     }
-    if (this.offersSeries()) {
+    if (this.offersSeries() || this.rankedPairId !== undefined) {
       this.bestOf = matchBestOf(options.bestOf);
       if (continuation) this.casualSeries = CasualSeries.continueFrom(this.seriesPort(), continuation);
       else if (this.bestOf > 1)
@@ -1295,7 +1310,10 @@ export class AegisRoom extends Room<{
           timerStartSeconds: options.timerStartSeconds ?? MATCH_TIMER_START_SECONDS,
           ...(this.isPrivate ? { roomCode: this.state.roomCode } : {}),
           ...(this.state.spectatorCode ? { spectatorCode: this.state.spectatorCode } : {}),
+          ...(this.rankedPairId ? { rankedPairId: this.rankedPairId } : {}),
         });
+    }
+    if (this.offersSeries()) {
       this.rematchOffer = new RematchOffer({
         readState: () => this.state,
         startSeries: (opening) => this.startRematchSeries(opening),
@@ -1423,9 +1441,10 @@ export class AegisRoom extends Room<{
           if (this.state.roomCode) roomCodes.release(this.state.roomCode, this.roomId);
           if (this.state.spectatorCode && !this.isPrivate) roomCodes.release(this.state.spectatorCode, this.roomId);
           this.refreshLiveListing();
+          this.finishedGameReason = event.reason;
           this.casualSeries?.recordGame(
             event.result.outcome === "draw" ? -1 : event.result.winnerSeat,
-            this.departingSeat,
+            this.getSeriesForfeitSeat(event),
           );
           if (!this.casualSeries || this.casualSeries.over) {
             this.rematchOffer?.open({
@@ -1664,6 +1683,7 @@ export class AegisRoom extends Room<{
     this.matchLimitInterval = this.clock.setInterval(() => {
       this.enforceMatchLimits();
       this.publishActiveMatches();
+      if (this.casualSeries) this.sendRankedHeartbeat(Date.now());
       if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId) && !this.state.gameOver) {
         void this.accounts()
           .pool.query("UPDATE account_active_rooms SET expires_at=$2 WHERE room_id=$1", [
@@ -1676,7 +1696,58 @@ export class AegisRoom extends Room<{
     roomRegistry.set(this.roomId, this);
   }
 
-  /** Bot, ranked, tournament and hand-laid rooms always play a single game. */
+  private getSeriesForfeitSeat(event: Extract<ServerEvent, { kind: "gameOver" }>): Seat | undefined {
+    if (this.departingSeat !== undefined || !this.rankedPairId || event.result.outcome === "draw") {
+      return this.departingSeat;
+    }
+    const lostByLeavingTheGame = event.reason === "surrender" || event.reason === "timeout";
+    return lostByLeavingTheGame ? ((1 - event.result.winnerSeat) as Seat) : undefined;
+  }
+
+  private recordRankedSeriesResult({ winnerSeat, reason, seats }: SeriesOutcome): void {
+    const pairId = this.rankedPairId;
+    if (!pairId) {
+      return;
+    }
+    const [first, second] = seats;
+    const gameReason = reason === "forfeit" ? "surrender" : (this.finishedGameReason ?? "surrender");
+    const record = async () => {
+      if (this.rankedResultVoided || reason === "aborted" || !first?.accountId || !second?.accountId) {
+        await new RankedStore(this.accounts()).voidStartedPair(pairId, this.roomId);
+        return;
+      }
+      await this.accounts().recordMatch({
+        roomId: this.roomId,
+        mode: "ranked",
+        rankedPairId: pairId,
+        matchLogId: this.state.matchLogId || undefined,
+        format: this.state.format as DeckFormat,
+        playerAccountIds: [first.accountId, second.accountId],
+        winnerAccountId: winnerSeat === -1 ? undefined : seats[winnerSeat]?.accountId,
+        reason: gameReason,
+        deckSnapshots: [getSeriesDeckSnapshot(first), getSeriesDeckSnapshot(second)],
+      });
+    };
+    void record().catch((error: unknown) => this.debugError("[ranked] failed to persist series result", error));
+  }
+
+  private sendRankedHeartbeat(now: number): void {
+    if (!this.rankedPairId || now - this.rankedHeartbeatAt < 15_000) {
+      return;
+    }
+    this.rankedHeartbeatAt = now;
+    void new RankedStore(this.accounts())
+      .heartbeat(this.rankedPairId, this.roomId, now)
+      .catch((error: unknown) => this.debugError("[ranked] heartbeat failed", error));
+  }
+
+  private startRankedGame(): void {
+    this.rankedRoundClock = new RankedRoundClock(Date.now());
+    this.state.rankedDeadlineAt = this.rankedRoundClock.getDeadline();
+    this.state.rankedRemainingSeconds = 48 * 60;
+    this.startAuthorizedMatch();
+  }
+
   private offersSeries(): boolean {
     return (
       this.state.gameMode !== GameMode.MANUAL.value &&
@@ -1745,6 +1816,7 @@ export class AegisRoom extends Room<{
         this.clients.find((client) => this.seatByClient.get(client.sessionId) === seat)?.send(SERIES_CHANNEL, message),
       createNextRoom: async (options) => (await matchMaker.createRoom(this.roomName, options)).roomId,
       logError: (...data) => this.debugError(...data),
+      seriesFinished: (outcome) => this.recordRankedSeriesResult(outcome),
     };
   }
 
@@ -1946,7 +2018,7 @@ export class AegisRoom extends Room<{
       );
       return;
     }
-    if (!ranked) return;
+    if (!ranked || (this.rankedPairId && this.casualSeries)) return;
     if (this.rankedResultVoided && this.rankedPairId) {
       await new RankedStore(this.accounts()).voidStartedPair(this.rankedPairId, this.roomId);
       return;
@@ -2743,6 +2815,10 @@ export class AegisRoom extends Room<{
   /** Idempotent: only the first caller (ready-gate or timeout) actually starts the match. */
   private startMatchNow(): void {
     if (this.matchStartRequested || this.rankedStartPending || this.guestApproval?.blocksMatchStart()) return;
+    if (this.rankedPairId && this.casualSeries?.continuation) {
+      this.startRankedGame();
+      return;
+    }
     if (this.rankedPairId) {
       this.rankedStartPending = true;
       void new RankedStore(this.accounts())
@@ -2757,10 +2833,7 @@ export class AegisRoom extends Room<{
             this.closeReservedRoom();
             return;
           }
-          this.rankedRoundClock = new RankedRoundClock(Date.now());
-          this.state.rankedDeadlineAt = this.rankedRoundClock.getDeadline();
-          this.state.rankedRemainingSeconds = 48 * 60;
-          this.startAuthorizedMatch();
+          this.startRankedGame();
         })
         .catch((error: unknown) => {
           this.debugError("[ranked] failed to start reserved game", error);
@@ -2898,7 +2971,9 @@ export class AegisRoom extends Room<{
         await this.unlock();
       }
       this.seatByClient.delete(client.sessionId);
-      if (countsAsDodge && !this.seatsThatActed.has(seat)) this.rankedResultVoided = true;
+      if (countsAsDodge && !this.seatsThatActed.has(seat) && !this.casualSeries?.continuation) {
+        this.rankedResultVoided = true;
+      }
       this.concede(seat);
       this.settleGuestApprovalDeparture(client.sessionId);
       this.releaseActiveMatch(accountId);
@@ -3004,7 +3079,9 @@ export class AegisRoom extends Room<{
       this.seatByClient.delete(client.sessionId);
       this.readyTimeout?.clear();
       this.readyTimeout = undefined;
-      if (countsAsDodge && !this.seatsThatActed.has(seat)) this.rankedResultVoided = true;
+      if (countsAsDodge && !this.seatsThatActed.has(seat) && !this.casualSeries?.continuation) {
+        this.rankedResultVoided = true;
+      }
       const incidentProtected = this.incidentProtectedDropSessions.delete(client.sessionId);
       const abandonEligible =
         accountId !== undefined &&
@@ -4550,12 +4627,7 @@ export class AegisRoom extends Room<{
   private syncMatchClock(): void {
     if (this.rankedRoundClock && !this.state.gameOver) {
       const now = Date.now();
-      if (this.rankedPairId && now - this.rankedHeartbeatAt >= 15_000) {
-        this.rankedHeartbeatAt = now;
-        void new RankedStore(this.accounts())
-          .heartbeat(this.rankedPairId, this.roomId, now)
-          .catch((error: unknown) => this.debugError("[ranked] heartbeat failed", error));
-      }
+      this.sendRankedHeartbeat(now);
       const safe = this.engine.inputSeat !== undefined && !this.state.pendingDecision && !this.state.combatWindow;
       if (this.rankedRoundClock.shouldDraw({ now, turn: this.state.turnCount, safe })) {
         this.recordReplayInput({ kind: "expireRankedRound" });
@@ -5056,6 +5128,10 @@ export class AegisRoom extends Room<{
     // The engine awaits the matching "respondDecision" intent (correlated by decisionId).
     client?.send(DECISION_CHANNEL, { ...req, stateVersion: this.decisionStateVersion() });
   }
+}
+
+function getSeriesDeckSnapshot(seat: SeriesOutcomeSeat): DeckSnapshot {
+  return { ...seat.deck, deckId: seat.deckId ?? null, deckName: seat.deckName ?? "" };
 }
 
 function isOptionalCardList(value: unknown): value is string[] | undefined {

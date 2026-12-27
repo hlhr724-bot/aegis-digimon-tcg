@@ -53,6 +53,8 @@ type JoinParams = {
   searchId?: string;
   now?: number;
 };
+type ContinueSeriesParams = { pairId: string; roomId: string; now?: number };
+type SeriesRules = { format: DeckFormat; banlist: TournamentBanlistCard[] };
 type ClaimParams = {
   accountId: string;
   pairId: string;
@@ -251,6 +253,23 @@ export class RankedStore {
           );
         }
         return true;
+      },
+    });
+  }
+
+  async continueSeries({ pairId, roomId, now = Date.now() }: ContinueSeriesParams): Promise<SeriesRules | undefined> {
+    return runRankedTransaction({
+      accounts: this.accounts,
+      work: async (db) => {
+        const moved = await db.query(
+          "UPDATE ranked_pairs SET room_id=$2,heartbeat_at=$3 WHERE id=$1 AND status=$4 AND best_of>1",
+          [pairId, roomId, now, RankedQueueStatus.PLAYING.value],
+        );
+        const entry = (await db.query<Entry>("SELECT * FROM ranked_queue WHERE pair_id=$1 LIMIT 1", [pairId])).rows[0];
+        if (!moved.rowCount || !entry) {
+          return undefined;
+        }
+        return { format: entry.format, banlist: entry.banlist };
       },
     });
   }
