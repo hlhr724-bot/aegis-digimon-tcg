@@ -2,6 +2,7 @@ import type { PrivateSealedGameTicket } from "@aegis/shared/sealed/private/Priva
 import { ConnectionSignal } from "@/design/ConnectionSignal";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
 import { deckLegality } from "@aegis/shared/decks/legality";
+import { RANDOM_SET_BOT_DECK_PREFIX } from "@aegis/shared/decks/randomSetBotDeckPrefix";
 import { enqueueDeckMutation } from "@/account/decks/enqueueDeckMutation";
 import { getDeletedDecks } from "@/account/decks/getDeletedDecks";
 import { getSyncedDeckIds } from "@/account/decks/getSyncedDeckIds";
@@ -680,6 +681,7 @@ function LoadedAegisClient({
   const [queueChallenge, setQueueChallenge] = useState<MatchQueueSelection>();
   const [privateRoom, setPrivateRoom] = useState<PrivateRoom>();
   const [botDeckId, setBotDeckId] = useState<string>();
+  const [rematchBotDeckId, setRematchBotDeckId] = useState<string>();
   const [botSettings, setBotSettings] = useState<BotSettings>();
   const [unlimited, setUnlimited] = useState(false);
   const [deckFormat, setDeckFormat] = useState<import("@aegis/shared").DeckFormat>("standard");
@@ -823,6 +825,7 @@ function LoadedAegisClient({
     }
     setRoomCode(code);
     setBotDeckId(requestedBotDeckId);
+    setRematchBotDeckId(undefined);
     setBotSettings(requestedBotSettings);
     setBetaBattleMode(requestedBetaBattleMode === true);
     setUnlimited(requestedUnlimited === true);
@@ -874,6 +877,11 @@ function LoadedAegisClient({
     startMode === "bot" && botDeckId?.startsWith("mine:")
       ? decks.find((deck) => deck.id === botDeckId.slice(5))
       : undefined;
+  const drawsRandomBotDeck =
+    startMode === "bot" &&
+    !storyBattleId &&
+    !replayPractice &&
+    (botDeckId === undefined || botDeckId.startsWith(RANDOM_SET_BOT_DECK_PREFIX));
   const effectiveGameMode =
     startMode === "bot" || startMode === "ranked" || tournamentGame || privateSealedGame
       ? GameMode.AUTOMATIC.value
@@ -1501,7 +1509,8 @@ function LoadedAegisClient({
                   roomCode={roomCode}
                   tournamentMatch={spectatedTournamentMatch}
                   waitForHost={startMode === "private_guest" && privateRoom?.code === roomCode}
-                  botDeckId={botDeckId}
+                  botDeckId={rematchBotDeckId ?? botDeckId}
+                  offersSameBotDeckRematch={drawsRandomBotDeck}
                   botSettings={botSettings}
                   betaBattleMode={betaBattleMode}
                   unlimited={unlimited}
@@ -1551,7 +1560,15 @@ function LoadedAegisClient({
                       .then(({ getMatchExitScreen }) => navigateScreen(getMatchExitScreen({ storyBattleId, next })))
                       .catch(() => navigateScreen(next));
                   }}
-                  onRematch={(privateRoomCode, roomUnlimited, roomHost, roomFormat, roomGameMode, roomStartMode) => {
+                  onRematch={(
+                    privateRoomCode,
+                    roomUnlimited,
+                    roomHost,
+                    roomFormat,
+                    roomGameMode,
+                    roomStartMode,
+                    sameBotDeckId,
+                  ) => {
                     if (privateSealedGame) {
                       setPrivateSealedGame(undefined);
                       sessionStorage.removeItem("aegis:private-sealed-playing");
@@ -1587,6 +1604,7 @@ function LoadedAegisClient({
                       setDeckFormat(roomFormat ?? deckFormat);
                       setUnlimited(roomUnlimited ?? unlimited);
                     }
+                    setRematchBotDeckId(sameBotDeckId);
                     setMatchNumber((current) => current + 1);
                   }}
                 />

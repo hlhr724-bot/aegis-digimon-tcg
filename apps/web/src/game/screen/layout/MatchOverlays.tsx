@@ -115,6 +115,7 @@ export function MatchOverlays({
   handDockRef,
   onExit,
   onRematch,
+  onRematchSameBotDeck,
   returnsToRoom,
   arenaDeckColors,
   mulliganHeld,
@@ -226,6 +227,7 @@ export function MatchOverlays({
   handDockRef: RefObject<HTMLDivElement | null>;
   onExit: (screen: "home" | "lobby") => void;
   onRematch: () => void;
+  onRematchSameBotDeck?: () => void;
   /** A private match offers its room again instead of a public rematch. */
   returnsToRoom?: boolean;
   /** Each side's main card color, for the board look settings' deck-color palette. */
@@ -421,6 +423,7 @@ export function MatchOverlays({
         onCloseBugReport={() => overlays.setBugReportOpen(false)}
         onMenu={() => onExit("home")}
         onRematch={onRematch}
+        onRematchSameBotDeck={onRematchSameBotDeck}
         onLeaveDropped={() => overlays.setSurrenderConfirmOpen(true)}
         returnsToRoom={returnsToRoom}
       />

@@ -1865,6 +1865,8 @@ const interfaceMessages = {
   "overlay.mainMenu": "メインメニュー",
   "overlay.backToRoom": "ルームに戻る",
   "overlay.findRematch": "再戦相手を探す",
+  "overlay.rematchSameBotDeck": "同じデッキと再戦",
+  "overlay.rematchNewBotDeck": "新しいランダムデッキ",
   "overlay.showResult": "結果を表示",
   "overlay.reveal.hint": "カードの山をクリックすると、その中身を表示します",
   "overlay.reveal.deck": "{name}のデッキ",

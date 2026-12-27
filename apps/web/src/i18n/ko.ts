@@ -1848,6 +1848,8 @@ const interfaceMessages = {
   "overlay.mainMenu": "메인 메뉴",
   "overlay.backToRoom": "방으로 돌아가기",
   "overlay.findRematch": "다시 대전 찾기",
+  "overlay.rematchSameBotDeck": "같은 덱과 재대전",
+  "overlay.rematchNewBotDeck": "새 랜덤 덱",
   "overlay.showResult": "결과 표시",
   "overlay.reveal.hint": "카드 더미를 클릭하면 카드를 볼 수 있습니다",
   "overlay.reveal.deck": "{name}의 덱",

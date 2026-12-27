@@ -1600,6 +1600,8 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.mainMenu": "Menú principal",
   "overlay.backToRoom": "Volver a la sala",
   "overlay.findRematch": "Buscar revancha",
+  "overlay.rematchSameBotDeck": "Revancha contra el mismo deck",
+  "overlay.rematchNewBotDeck": "Nuevo deck aleatorio",
   "overlay.digivolveCost": "Costo de digievolución",
   "overlay.dualPlayTitle": "Elige qué lado usar",
   "overlay.dualPlayDetail": "Juega esta carta como Digimon o usa su efecto de Option.",

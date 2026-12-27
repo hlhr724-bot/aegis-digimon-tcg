@@ -1913,6 +1913,8 @@ const interfaceMessages = {
   "overlay.mainMenu": "Hauptmenü",
   "overlay.backToRoom": "Zurück zum Raum",
   "overlay.findRematch": "Neues Match suchen",
+  "overlay.rematchSameBotDeck": "Revanche gegen dasselbe Deck",
+  "overlay.rematchNewBotDeck": "Neues zufälliges Deck",
   "overlay.showResult": "Ergebnis anzeigen",
   "overlay.reveal.hint": "Klicken Sie auf einen Stapel, um seine Karten anzuzeigen",
   "overlay.reveal.deck": "Deck von {name}",
