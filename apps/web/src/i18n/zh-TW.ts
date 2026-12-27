@@ -779,8 +779,7 @@ const interfaceMessages = {
   "lobby.timer.shortSeconds": "{seconds}秒",
   "lobby.timer.capHint": "最多 {seconds} 秒 · 在你思考時計時",
   "lobby.timer.offHint": "適用於雙方玩家。按你自己的步調對戰。",
-  "lobby.timer.rules":
-    "在你思考時計時；播放動畫以及對手重新連線時暫停。你的回合增加 60 秒，對手回合增加 30 秒，最多不超過初始時間。超時判負。",
+  "lobby.timer.rules": "每次登場、進化、攻擊和效果選擇增加 {bonus} 秒，每回合最多 {max} 秒。",
   "game.timer.decisionLabel": "決策",
   "game.timer.matchLabel": "對局",
   "game.timer.decisionAndMatch": "決策時間：{decision}秒。對局時間：{match}秒。",

@@ -189,7 +189,7 @@ describe("room clock enforcement", () => {
     expect(game.state.timerRemaining0).toBe(230);
   });
 
-  it("#39 adds combo time only for confirmed card plays and digivolutions", () => {
+  it("adds combo time for confirmed card plays, digivolutions and attack declarations", () => {
     const now = vi.spyOn(performance, "now").mockReturnValue(0);
     const game = room();
     begin(game, 0);
@@ -206,8 +206,18 @@ describe("room clock enforcement", () => {
       mechanic: "normal",
     });
     expect(game.state.timerRemaining0).toBe(10 + 2 * MATCH_TIMER_DECISION_BONUS_SECONDS);
+    const attack = {
+      kind: "attackDeclared",
+      seat: 0,
+      attackerPermanentId: "test",
+      attackerCardId: "BT1-015",
+      target: { kind: "player" },
+    } as const;
+    engine(game).hooks.emit(attack);
+    expect(game.state.timerRemaining0).toBe(10 + 3 * MATCH_TIMER_DECISION_BONUS_SECONDS);
+    engine(game).hooks.emit({ ...attack, redirected: true });
     engine(game).hooks.emit({ kind: "memoryChanged", from: 1, to: 0, reason: "play" });
-    expect(game.state.timerRemaining0).toBe(10 + 2 * MATCH_TIMER_DECISION_BONUS_SECONDS);
+    expect(game.state.timerRemaining0).toBe(10 + 3 * MATCH_TIMER_DECISION_BONUS_SECONDS);
   });
 
   function presentingRoom() {
@@ -607,17 +617,21 @@ describe("timer improvements from the Discord suggestion", () => {
     expect(game.state.inactivityRemainingSeconds).toBe(0);
   });
 
-  it("D: adds 3 s per effect decision, up to 30 s per player per turn, and none for the mulligan", async () => {
-    const { game, internals, advance, turnSeat } = await inMainPhase();
+  it("D: adds 3 s per effect decision, up to 60 s per player per turn, and none for the mulligan", async () => {
+    const { game, internals, advance, turnSeat } = await inMainPhase({
+      private: true,
+      matchTimer: true,
+      timerStartSeconds: 180,
+    });
     const request = (kind: string, id: string) =>
       internals.requestDecision(turnSeat, { decisionId: id, seat: turnSeat, kind, promptText: "" });
-    advance(50_000);
+    advance(170_000);
     expect(remaining(game, turnSeat)).toBe(10);
     request("mulligan", "m");
     expect(remaining(game, turnSeat)).toBe(10);
     request("orderTriggers", "a");
     expect(remaining(game, turnSeat)).toBe(10 + MATCH_TIMER_DECISION_BONUS_SECONDS);
-    for (let index = 0; index < 20; index += 1) request("chooseTargets", `t${index}`);
+    for (let index = 0; index < 30; index += 1) request("chooseTargets", `t${index}`);
     expect(remaining(game, turnSeat)).toBe(10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN);
     game.state.turnCount += 1;
     request("optional", "next-turn");

@@ -813,7 +813,7 @@ const interfaceMessages = {
   "lobby.timer.capHint": "Maksimal {seconds} dtk · Berjalan saat Anda berpikir",
   "lobby.timer.offHint": "Berlaku untuk kedua pemain. Mainkan dengan kecepatan Anda sendiri.",
   "lobby.timer.rules":
-    "Waktu berjalan saat Anda berpikir; dijeda selama animasi dan saat lawan menyambung kembali. Menambah 60 dtk di giliran Anda dan 30 dtk di giliran lawan, maksimal sampai waktu awal. Kehabisan waktu berarti kalah.",
+    "Setiap kartu yang dimainkan, Digivolution, serangan, dan pilihan efek menambah {bonus} dtk, maksimal {max} dtk per giliran.",
   "game.timer.decisionLabel": "Keputusan",
   "game.timer.matchLabel": "Pertandingan",
   "game.timer.decisionAndMatch": "Keputusan: {decision}d. Pertandingan: {match}d.",

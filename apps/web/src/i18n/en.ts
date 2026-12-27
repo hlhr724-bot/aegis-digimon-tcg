@@ -524,8 +524,7 @@ export const en = {
   "lobby.timer.shortSeconds": "{seconds}s",
   "lobby.timer.capHint": "Maximum {seconds}s · Counts while you decide",
   "lobby.timer.offHint": "Applies to both players. Play at your own pace.",
-  "lobby.timer.rules":
-    "Counts while you decide; pauses for animations and while your opponent reconnects. Adds 60s on your turn and 30s on the opponent's, up to the starting time. Time out means defeat.",
+  "lobby.timer.rules": "Each play, digivolution, attack and effect choice adds {bonus}s, up to {max}s per turn.",
   "game.timer.decisionLabel": "Decision",
   "game.timer.matchLabel": "Match",
   "game.timer.decisionAndMatch": "Decision: {decision}s. Match: {match}s.",

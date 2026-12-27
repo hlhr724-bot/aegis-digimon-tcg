@@ -807,8 +807,7 @@ const interfaceMessages = {
   "lobby.timer.shortSeconds": "{seconds}초",
   "lobby.timer.capHint": "최대 {seconds}초 · 결정하는 동안 줄어듦",
   "lobby.timer.offHint": "두 플레이어 모두에게 적용됩니다. 원하는 속도로 플레이하세요.",
-  "lobby.timer.rules":
-    "결정하는 동안 시간이 줄어들며, 애니메이션 중과 상대가 재접속하는 동안에는 일시 정지됩니다. 내 턴에 60초, 상대 턴에 30초가 추가되며 시작 시간이 최대입니다. 시간이 다 되면 패배합니다.",
+  "lobby.timer.rules": "카드 플레이, 진화, 어택, 효과 선택마다 {bonus}초가 추가되며, 턴당 최대 {max}초입니다.",
   "game.timer.decisionLabel": "결정",
   "game.timer.matchLabel": "경기",
   "game.timer.decisionAndMatch": "결정 시간: {decision}초. 경기 시간: {match}초.",

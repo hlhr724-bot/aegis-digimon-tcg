@@ -156,8 +156,7 @@ export class MatchClock {
     this.grantComboBonus(seat);
   }
 
-  /** Feedback #39: a confirmed card play or digivolution earns the same bounded combo time. */
-  grantCardBonus(seat: Seat): void {
+  grantActionBonus(seat: Seat): void {
     this.grantComboBonus(seat);
   }
 

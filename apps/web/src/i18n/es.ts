@@ -527,7 +527,7 @@ export const es: Record<keyof typeof en, string> = {
   "lobby.timer.capHint": "Máximo {seconds}s · Corre mientras decides",
   "lobby.timer.offHint": "Se aplica a ambos jugadores. Juega a tu ritmo.",
   "lobby.timer.rules":
-    "Corre mientras decides; se pausa durante animaciones y mientras el oponente se reconecta. Suma 60s en tu turno y 30s en el del oponente, hasta el tiempo inicial. Si se agota, pierdes.",
+    "Cada carta jugada, digievolución, ataque y elección de efecto suma {bonus}s, hasta {max}s por turno.",
   "game.timer.decisionLabel": "Decisión",
   "game.timer.matchLabel": "Partida",
   "game.timer.decisionAndMatch": "Decisión: {decision}s. Partida: {match}s.",

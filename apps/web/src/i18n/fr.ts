@@ -831,7 +831,7 @@ const interfaceMessages = {
   "lobby.timer.capHint": "Maximum {seconds} s · S'écoule pendant que vous décidez",
   "lobby.timer.offHint": "S'applique aux deux joueurs. Jouez à votre rythme.",
   "lobby.timer.rules":
-    "Le temps s'écoule pendant que vous décidez ; il est en pause pendant les animations et pendant que votre adversaire se reconnecte. Ajoute 60 s à votre tour et 30 s au tour adverse, sans dépasser le temps de départ. Si le temps est écoulé, la partie est perdue.",
+    "Chaque carte jouée, digivolution, attaque et choix d'effet ajoute {bonus} s, jusqu'à {max} s par tour.",
   "game.timer.decisionLabel": "Décision",
   "game.timer.matchLabel": "Partie",
   "game.timer.decisionAndMatch": "Décision : {decision}s. Partie : {match}s.",

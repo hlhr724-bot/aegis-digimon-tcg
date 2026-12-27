@@ -816,8 +816,7 @@ const interfaceMessages = {
   "lobby.timer.shortSeconds": "{seconds}秒",
   "lobby.timer.capHint": "最大{seconds}秒 · 判断している間にカウント",
   "lobby.timer.offHint": "両プレイヤーに適用されます。自分のペースでプレイしてください。",
-  "lobby.timer.rules":
-    "判断している間にカウントされ、アニメーション中と対戦相手の再接続中は停止します。自分のターンに60秒、相手のターンに30秒が追加され、初期時間が上限です。時間切れになると敗北です。",
+  "lobby.timer.rules": "プレイ、進化、アタック、効果の選択ごとに{bonus}秒が追加されます。1ターンの上限は{max}秒です。",
   "game.timer.decisionLabel": "判断",
   "game.timer.matchLabel": "対戦",
   "game.timer.decisionAndMatch": "判断時間: {decision}秒。対戦時間: {match}秒。",

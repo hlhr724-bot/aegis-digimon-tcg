@@ -530,7 +530,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "lobby.timer.capHint": "Máximo de {seconds}s · Conta enquanto você decide",
   "lobby.timer.offHint": "Vale para os dois jogadores. Jogue no seu ritmo.",
   "lobby.timer.rules":
-    "Conta enquanto você decide; pausa nas animações e enquanto o adversário reconecta. Repõe 60s no seu turno e 30s no do oponente, até o tempo inicial. Zerar significa derrota.",
+    "Cada carta jogada, digievolução, ataque e escolha de efeito soma {bonus}s, até {max}s por turno.",
   "game.timer.decisionLabel": "Decisão",
   "game.timer.matchLabel": "Partida",
   "game.timer.decisionAndMatch": "Decisão: {decision}s. Partida: {match}s.",

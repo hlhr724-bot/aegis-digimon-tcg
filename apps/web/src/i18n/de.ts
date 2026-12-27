@@ -833,7 +833,7 @@ const interfaceMessages = {
   "lobby.timer.capHint": "Maximal {seconds}s · Läuft, während Sie entscheiden",
   "lobby.timer.offHint": "Gilt für beide Spieler. Spielen Sie in Ihrem eigenen Tempo.",
   "lobby.timer.rules":
-    "Läuft, während Sie entscheiden, und pausiert bei Animationen und während sich Ihr Gegner neu verbindet. Fügt in Ihrem Zug 60s und im gegnerischen Zug 30s hinzu, höchstens bis zur Startzeit. Läuft die Zeit ab, verlieren Sie.",
+    "Jedes Ausspielen, jede Digitation, jeder Angriff und jede Effektauswahl gibt Ihnen {bonus}s, höchstens {max}s pro Zug.",
   "game.timer.decisionLabel": "Entscheidung",
   "game.timer.matchLabel": "Partie",
   "game.timer.decisionAndMatch": "Entscheidung: {decision}s. Partie: {match}s.",

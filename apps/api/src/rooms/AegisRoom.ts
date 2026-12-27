@@ -1426,7 +1426,13 @@ export class AegisRoom extends Room<{
         this.bots[seat]?.onActionSettled(intentType);
       },
       emit: (event) => {
-        if (event.kind === "cardPlayed" || event.kind === "digivolved") this.matchClock?.grantCardBonus(event.seat);
+        if (
+          event.kind === "cardPlayed" ||
+          event.kind === "digivolved" ||
+          (event.kind === "attackDeclared" && event.redirected !== true)
+        ) {
+          this.matchClock?.grantActionBonus(event.seat);
+        }
         this.engineEvents += 1;
         this.refreshRollbackAvailability();
         if (event.kind === "matchStarted") {

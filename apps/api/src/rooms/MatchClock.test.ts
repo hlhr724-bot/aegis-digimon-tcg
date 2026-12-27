@@ -230,11 +230,11 @@ describe("mulligan window, disconnect freeze and combo time", () => {
   });
 
   it("adds combo time per decision up to the per-turn ceiling, never past the starting reserve", () => {
-    const { state, timer } = clock();
+    const { state, timer } = clock({ matchTimer: true, timerStartSeconds: 180, timerRefillSeconds: 15 });
     state.turnCount = 1;
     timer.update(0, 0);
-    timer.update(50_000, 0);
-    for (let index = 0; index < 20; index += 1) timer.grantDecisionBonus(0);
+    timer.update(170_000, 0);
+    for (let index = 0; index < 30; index += 1) timer.grantDecisionBonus(0);
     expect(state.timerRemaining0).toBe(10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN);
     state.turnCount = 2;
     timer.grantDecisionBonus(0);
@@ -242,19 +242,19 @@ describe("mulligan window, disconnect freeze and combo time", () => {
       10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN + MATCH_TIMER_DECISION_BONUS_SECONDS,
     );
     timer.grantDecisionBonus(1);
-    expect(state.timerRemaining1).toBe(60);
+    expect(state.timerRemaining1).toBe(180);
   });
 });
 
-it("#39 shares a bounded combo allowance between confirmed cards and effect decisions", () => {
-  const { state, timer } = clock();
+it("#39 shares a bounded combo allowance between confirmed actions and effect decisions", () => {
+  const { state, timer } = clock({ matchTimer: true, timerStartSeconds: 180, timerRefillSeconds: 15 });
   state.turnCount = 1;
   timer.update(0, 0);
-  timer.update(50_000, 0);
-  timer.grantCardBonus(0);
+  timer.update(170_000, 0);
+  timer.grantActionBonus(0);
   expect(state.timerRemaining0).toBe(10 + MATCH_TIMER_DECISION_BONUS_SECONDS);
-  for (let index = 0; index < 20; index++) {
-    timer.grantCardBonus(0);
+  for (let index = 0; index < 30; index++) {
+    timer.grantActionBonus(0);
     timer.grantDecisionBonus(0);
   }
   expect(state.timerRemaining0).toBe(10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN);

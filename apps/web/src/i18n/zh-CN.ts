@@ -776,8 +776,7 @@ const interfaceMessages = {
   "lobby.timer.shortSeconds": "{seconds} 秒",
   "lobby.timer.capHint": "最多 {seconds} 秒 · 你思考时计时",
   "lobby.timer.offHint": "对双方玩家均生效。按自己的节奏慢慢来。",
-  "lobby.timer.rules":
-    "你思考时计时；动画播放和对手重连时暂停。你的回合增加 60 秒，对手回合增加 30 秒，最多不超过初始时间。超时判负。",
+  "lobby.timer.rules": "每次登场、进化、攻击和效果选择增加 {bonus} 秒，每回合最多 {max} 秒。",
   "game.timer.decisionLabel": "决策",
   "game.timer.matchLabel": "对局",
   "game.timer.decisionAndMatch": "决策时间：{decision}秒。对局时间：{match}秒。",
