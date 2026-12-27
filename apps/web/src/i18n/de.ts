@@ -2,6 +2,8 @@ import { ideaForumDe } from "@/i18n/ideaForum.de";
 import { bugForumDe } from "@/i18n/bugForum.de";
 import { deckMatchupDe } from "@/i18n/deckMatchup.de";
 import { deckOddsDe } from "@/i18n/deckOdds.de";
+import { openingHandDe } from "@/i18n/openingHand.de";
+import { storyTipsDe } from "@/i18n/storyTips.de";
 import { chatActionsDe } from "@/i18n/chatActions.de";
 import { tournamentCircuitsDe } from "@/i18n/tournamentCircuits.de";
 import { tournamentOfficialRequestDe } from "@/i18n/tournamentOfficialRequest.de";
@@ -3356,6 +3358,8 @@ const interfaceMessages = {
   ...matchQueueDe,
   ...deckMatchupDe,
   ...deckOddsDe,
+  ...openingHandDe,
+  ...storyTipsDe,
   ...chatActionsDe,
   ...matchIntroDe,
   ...connectionSignalDe,

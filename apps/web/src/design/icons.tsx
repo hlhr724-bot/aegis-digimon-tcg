@@ -318,6 +318,11 @@ const Plus = (p: IconProps) => (
     <line x1="5" y1="12" x2="19" y2="12" />
   </Svg>
 );
+const Minus = (p: IconProps) => (
+  <Svg {...p}>
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </Svg>
+);
 const Check = (p: IconProps) => (
   <Svg {...p}>
     <polyline points="20 6 9 17 4 12" />
@@ -766,6 +771,7 @@ export const Icons = {
   RotateCcw,
   Search,
   Plus,
+  Minus,
   Check,
   CircleAlert,
   CircleCheck,

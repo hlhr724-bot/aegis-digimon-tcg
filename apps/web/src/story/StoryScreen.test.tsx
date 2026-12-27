@@ -194,3 +194,10 @@ it("renders catalog battle titles and chapters in English", async () => {
   expect(screen.getAllByText(/ · Chapter 4/).length).toBeGreaterThan(0);
   expect(screen.queryByText(/Capítulo|A batalha/)).toBeNull();
 });
+
+it("shows a strategy tip only on battles that have one", async () => {
+  renderStory("fr10");
+  const finale = (await screen.findByRole("heading", { name: /Lucemon Larva/ })).closest("li")!;
+  expect(within(finale).getByText(/Lucemon: Chaos Mode asks you to delete/)).toBeTruthy();
+  expect(screen.getAllByText("Strategy tip:")).toHaveLength(1);
+});

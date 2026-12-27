@@ -2,6 +2,8 @@ import { ideaForumPtBR } from "@/i18n/ideaForum.pt-BR";
 import { bugForumPtBR } from "@/i18n/bugForum.pt-BR";
 import { deckMatchupPtBR } from "@/i18n/deckMatchup.pt-BR";
 import { deckOddsPtBR } from "@/i18n/deckOdds.pt-BR";
+import { openingHandPtBR } from "@/i18n/openingHand.pt-BR";
+import { storyTipsPtBR } from "@/i18n/storyTips.pt-BR";
 import { chatActionsPtBR } from "@/i18n/chatActions.pt-BR";
 import { tournamentCircuitsPtBR } from "@/i18n/tournamentCircuits.pt-BR";
 import { tournamentOfficialRequestPtBR } from "@/i18n/tournamentOfficialRequest.pt-BR";
@@ -2493,6 +2495,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...matchQueuePtBR,
   ...deckMatchupPtBR,
   ...deckOddsPtBR,
+  ...openingHandPtBR,
+  ...storyTipsPtBR,
   ...chatActionsPtBR,
   ...matchIntroPtBR,
   ...connectionSignalPtBR,

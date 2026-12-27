@@ -9,6 +9,7 @@ import { createInterface } from "node:readline";
 import type { DeckFormat, Intent, Seat } from "@aegis/shared";
 import type { ScenarioFixture } from "../../engine/scenario/types.js";
 import { REPLAY_LINE_NAMES } from "#api/replays/inputs/replayLineNames";
+import { isOpeningHands } from "#api/replays/inputs/isOpeningHands";
 import { isSecurityStackSizes } from "#api/replays/inputs/isSecurityStackSizes";
 import {
   REPLAY_FORMAT,
@@ -298,6 +299,7 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
       ...(header.smoothLevel3Opening === true ? { smoothLevel3Opening: true as const } : {}),
       ...(header.smoothOpeningHands === true ? { smoothOpeningHands: true as const } : {}),
       ...(isSecurityStackSizes(header.securityStackSizes) ? { securityStackSizes: header.securityStackSizes } : {}),
+      ...(isOpeningHands(header.openingHands) ? { openingHands: header.openingHands } : {}),
     },
     seats: [seats[0]!, seats[1]!],
     inputs,

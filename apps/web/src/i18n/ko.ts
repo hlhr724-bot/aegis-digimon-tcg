@@ -2,6 +2,8 @@ import { ideaForumKo } from "@/i18n/ideaForum.ko";
 import { bugForumKo } from "@/i18n/bugForum.ko";
 import { deckMatchupKo } from "@/i18n/deckMatchup.ko";
 import { deckOddsKo } from "@/i18n/deckOdds.ko";
+import { openingHandKo } from "@/i18n/openingHand.ko";
+import { storyTipsKo } from "@/i18n/storyTips.ko";
 import { chatActionsKo } from "@/i18n/chatActions.ko";
 import { tournamentCircuitsKo } from "@/i18n/tournamentCircuits.ko";
 import { tournamentOfficialRequestKo } from "@/i18n/tournamentOfficialRequest.ko";
@@ -3236,6 +3238,8 @@ const interfaceMessages = {
   ...matchQueueKo,
   ...deckMatchupKo,
   ...deckOddsKo,
+  ...openingHandKo,
+  ...storyTipsKo,
   ...chatActionsKo,
   ...matchIntroKo,
   ...connectionSignalKo,
