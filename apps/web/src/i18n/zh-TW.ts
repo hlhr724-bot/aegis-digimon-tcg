@@ -1666,6 +1666,8 @@ const interfaceMessages = {
   "overlay.practiceResult": "與機器人練習。此結果未被記錄。",
   "overlay.selectOnBoard": "在場上選擇",
   "overlay.selectThisCard": "選擇這張卡",
+  "overlay.moveLeft": "向左移動",
+  "overlay.moveRight": "向右移動",
   "overlay.deselectThisCard": "取消選擇這張卡",
   "overlay.chooseSourceHost": "選擇一隻數碼寶貝",
   "overlay.chooseSourceHostPrompt": "點擊你想使用其進化源的數碼寶貝。",

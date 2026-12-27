@@ -1777,6 +1777,8 @@ const interfaceMessages = {
   "overlay.practiceResult": "Übung gegen einen Bot. Dieses Ergebnis wurde nicht gespeichert.",
   "overlay.selectOnBoard": "Auf dem Spielfeld wählen",
   "overlay.selectThisCard": "Diese Karte wählen",
+  "overlay.moveLeft": "Nach links",
+  "overlay.moveRight": "Nach rechts",
   "overlay.deselectThisCard": "Auswahl dieser Karte aufheben",
   "overlay.chooseSourceHost": "Digimon wählen",
   "overlay.chooseSourceHostPrompt": "Tippen Sie auf das Digimon, dessen Digitationskarten Sie verwenden möchten.",

@@ -6,6 +6,8 @@ import { ArenaPermanentInspector, type ArenaInspectionOptions } from "../../Aren
 import { type PermanentDetail } from "../../permanentDetail";
 import { type PendingFateBadge } from "../../pendingFate";
 import type { PermanentPick } from "@/game/screen/model/PermanentPick";
+import type { FieldMove } from "@/game/fieldOrder/FieldMove";
+import { FieldMoveButtons } from "@/game/fieldOrder/FieldMoveButtons";
 import { CardZoomOverlay } from "./CardZoomOverlay";
 import { CardActionEffectLabel } from "./CardActionEffectLabel";
 import type { CardActionEffect, CardActionLink, CardActionPromote } from "./cardActionMenuTypes";
@@ -27,6 +29,7 @@ export function ArenaCardActions({
   link,
   effects,
   pick,
+  move,
   promote,
 }: {
   detail: PermanentDetail;
@@ -44,6 +47,7 @@ export function ArenaCardActions({
   link?: CardActionLink;
   effects?: CardActionEffect[];
   pick?: PermanentPick;
+  move?: FieldMove;
   promote?: CardActionPromote;
 }) {
   const { t } = useTranslation();
@@ -58,7 +62,7 @@ export function ArenaCardActions({
         onZoom={onZoom}
         onClose={onClose}
         actions={
-          pick || canAttack || (canVortex && onVortex) || link || effects?.length || promote ? (
+          pick || canAttack || (canVortex && onVortex) || link || effects?.length || promote || move ? (
             <>
               {pick ? (
                 <Button size="sm" variant="primary" icon={Icons.Check} onClick={pick.onToggle}>
@@ -103,6 +107,7 @@ export function ArenaCardActions({
                   {promote.label}
                 </Button>
               ) : null}
+              {move ? <FieldMoveButtons move={move} /> : null}
             </>
           ) : undefined
         }

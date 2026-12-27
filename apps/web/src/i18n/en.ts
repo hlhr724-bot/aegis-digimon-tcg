@@ -1471,6 +1471,8 @@ export const en = {
   "overlay.practiceResult": "Practice against a bot. This result was not saved.",
   "overlay.selectOnBoard": "Select on board",
   "overlay.selectThisCard": "Select this card",
+  "overlay.moveLeft": "Move left",
+  "overlay.moveRight": "Move right",
   "overlay.deselectThisCard": "Deselect this card",
   "overlay.chooseSourceHost": "Choose a Digimon",
   "overlay.chooseSourceHostPrompt": "Tap the Digimon whose digivolution cards you want to use.",

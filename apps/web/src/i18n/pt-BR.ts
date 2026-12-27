@@ -1480,6 +1480,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "overlay.practiceResult": "Treino contra um bot. Este resultado não foi salvo.",
   "overlay.selectOnBoard": "Ver mesa",
   "overlay.selectThisCard": "Selecionar esta carta",
+  "overlay.moveLeft": "Mover para a esquerda",
+  "overlay.moveRight": "Mover para a direita",
   "overlay.deselectThisCard": "Desmarcar esta carta",
   "overlay.chooseSourceHost": "Escolha um Digimon",
   "overlay.chooseSourceHostPrompt": "Toque no Digimon cujas cartas de digievolução você quer usar.",

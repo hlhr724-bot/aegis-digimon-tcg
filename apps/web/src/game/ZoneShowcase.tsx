@@ -6,6 +6,8 @@ import { useState, type CSSProperties } from "react";
 import { CardFull } from "../design/cards";
 import { useTranslation } from "../i18n";
 import { CardBurst } from "./CardBurst";
+import { GrandEntrance } from "@/game/GrandEntrance";
+import { isGrandEntrance } from "@/game/isGrandEntrance";
 import type { ZoneShowcase as ZoneShowcaseModel } from "./showcases";
 import { showcaseExtraHoldMs } from "./pacing";
 import { SHOWCASE_OUT_AT_MS } from "./timings";
@@ -16,11 +18,12 @@ export function ZoneShowcase({ showcase }: { showcase: ZoneShowcaseModel }) {
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
   const showcaseName = getCardName(showcase.cardId);
+  const grand = isGrandEntrance(showcase.cardId);
   const digivolving = showcase.kind === "digivolve";
   const [extraHoldMs] = useState(() => showcaseExtraHoldMs(showcase));
   return (
     <div
-      className="battle-showcase battle-showcase--arrival"
+      className={`battle-showcase battle-showcase--arrival${grand ? " battle-showcase--grand" : ""}`}
       data-testid="zone-showcase"
       data-card-id={showcase.cardId}
       data-showcase-key={showcase.key}
@@ -31,6 +34,7 @@ export function ZoneShowcase({ showcase }: { showcase: ZoneShowcaseModel }) {
           : undefined
       }
     >
+      {grand ? <GrandEntrance color={showcase.color} /> : null}
       <figure className="battle-showcase__frame">
         <span className="battle-showcase__halo" aria-hidden="true">
           <CardBurst variant={digivolving ? "evolve" : "play"} color={showcase.color} />

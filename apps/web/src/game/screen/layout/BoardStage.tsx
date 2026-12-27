@@ -109,6 +109,8 @@ import { RightPileColumn } from "./RightPileColumn";
 import { Sidebar } from "./Sidebar";
 import { TurnBanner } from "./TurnBanner";
 import { ViewerBattleRow } from "./ViewerBattleRow";
+import { orderFieldDigimon } from "@/game/fieldOrder/orderFieldDigimon";
+import { useFieldOrder } from "@/game/fieldOrder/useFieldOrder";
 import { ViewerPiles } from "./ViewerPiles";
 import { EffectConfirmButton } from "../../EffectConfirmButton";
 import { useBreedingTransferOrigins } from "../../breedingTransfer";
@@ -362,6 +364,7 @@ export function BoardStage({
   // A spectator watches from one player's seat but is not that player.
   const viewerName = spectating ? viewer.displayName || t("log.player", { n: viewer.seat + 1 }) : t("chat.you");
   const { shownViewer, shownOpponent, breedingViewer, breedingOpponent } = seats;
+  const fieldOrder = useFieldOrder(state.matchLogId);
   const viewerSecurityCount =
     cues.securityDealCounts.get(viewerSeat) ??
     shieldSecurityCount(shownViewer.securityCount, cues.heldSecurityCounts.get(viewerSeat));
@@ -503,7 +506,7 @@ export function BoardStage({
   );
   const viewerBattleRow = (
     <ViewerBattleRow
-      permanents={shownViewer.battleArea}
+      permanents={orderFieldDigimon({ permanents: shownViewer.battleArea, chosenIds: fieldOrder })}
       chrome={{
         ...chrome.permanentChrome,
         suspendDelayMs: chrome.unsuspendStagger,
