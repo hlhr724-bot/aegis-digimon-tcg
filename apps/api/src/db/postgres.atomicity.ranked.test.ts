@@ -66,6 +66,26 @@ describe("ranked integrity against Postgres", () => {
     expect(await queue.markPlaying(pairId, roomId, at)).toBe(true);
     return { pairId, roomId };
   }
+  it("ranks each format of a season on its own leaderboard", async () => {
+    const seasons = new RankedSeasonStore(accounts);
+    const seasonId = (await seasons.getSeasons())[0]!.id;
+    for (const [accountId, format, rating] of [
+      [first, "standard", 1100],
+      [first, "pauper", 900],
+      [second, "pauper", 1200],
+    ] as const) {
+      await accounts.pool.query(
+        "INSERT INTO ranked_standings (season_id,account_id,format,rating,wins) VALUES ($1,$2,$3,$4,10)",
+        [seasonId, accountId, format, rating],
+      );
+    }
+    const standard = await seasons.getLeaderboard({ seasonId, format: "standard", page: 1, accountId: first });
+    const pauper = await seasons.getLeaderboard({ seasonId, format: "pauper", page: 1, accountId: first });
+    expect(standard.entries.map((entry) => entry.accountId)).toEqual([first]);
+    expect(standard.mine).toMatchObject({ rating: 1100, position: 1 });
+    expect(pauper.entries.map((entry) => entry.accountId)).toEqual([second, first]);
+    expect(pauper.mine).toMatchObject({ rating: 900, position: 2 });
+  });
   it("serializes duplicate queue requests and freezes the validated deck", async () => {
     const requests = await Promise.all(
       [1, 2].map(() => queue.joinQueue({ accountId: first, deckId: deck0, format: "BT10", region, slot: "blue", now })),

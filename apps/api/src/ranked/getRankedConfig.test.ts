@@ -17,15 +17,15 @@ describe("curated season formats", () => {
     expect(getRankedSeason(FIRST_SEASON_DATE).formats).toEqual(["standard"]);
   });
 
-  it("keeps Standard open in season two", () => {
+  it("offers Standard and Pauper in season two", () => {
     const first = getRankedSeason(FIRST_SEASON_DATE);
     expect(getRankedSeason(first.endsAt).id).toBe(2);
     expect(getRankedConfig({ env: { AEGIS_RANKED_ENABLED: "true" }, now: first.endsAt })).toEqual({
       enabled: true,
-      formats: ["standard"],
+      formats: ["standard", "pauper"],
       bestOf: [1, 3],
     });
-    expect(getRankedSeasonFormats({ seasonId: 2 })).toEqual(["standard"]);
+    expect(getRankedSeasonFormats({ seasonId: 2 })).toEqual(["standard", "pauper"]);
   });
 
   it("keeps unconfigured seasons closed instead of inheriting the previous season's formats", () => {
