@@ -2,7 +2,9 @@ import type { Permanent } from "@aegis/shared";
 import { describe, expect, it } from "vitest";
 import type { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
 import { BattleLanes } from "@/design/battleLanes";
-import { ARENA_ROW_LAYOUT } from "@/game/arena3d/field/arenaWorldLayout";
+import { CARD_DIMENSIONS } from "@/design/webglCard/cardDimensions";
+import { ARENA_PILE_CARD_WIDTH, ARENA_ROW_LAYOUT } from "@/game/arena3d/field/arenaWorldLayout";
+import type { ArenaRowSlot } from "@/game/arena3d/field/ArenaRowSlot";
 import { ArenaLayoutVariant } from "@/game/arena3d/field/ArenaLayoutVariant";
 import { computeArenaRowSlots } from "@/game/arena3d/field/computeArenaRowSlots";
 import { getArenaColumnX } from "@/game/arena3d/field/getArenaColumnX";
@@ -30,7 +32,36 @@ function buildPermanents(prefix: string, count: number): Permanent[] {
 const NEVER_SUSPENDED = () => false;
 const LAYOUTS = Object.values(ArenaLayoutVariant);
 
-describe.each(LAYOUTS)("computeArenaRowSlots on the $name layout", ({ lanes }) => {
+function buildCrowdedArrangement({ digimonCount, supportCount }: { digimonCount: number; supportCount: number }) {
+  return {
+    digimon: buildPermanents("d", digimonCount),
+    support: buildPermanents("s", supportCount).map((permanent) => ({
+      key: permanent.permanentId,
+      members: [permanent],
+    })),
+  };
+}
+
+function measureHalfWidth(slot: ArenaRowSlot): number {
+  return (slot.suspended ? slot.width * CARD_DIMENSIONS.height : slot.width) / 2;
+}
+
+function measureHalfDepth(slot: ArenaRowSlot): number {
+  return (slot.suspended ? slot.width : slot.width * CARD_DIMENSIONS.height) / 2;
+}
+
+function expectCardsApart(slots: readonly ArenaRowSlot[]) {
+  for (const [index, slot] of slots.entries()) {
+    for (const other of slots.slice(index + 1)) {
+      const isApart =
+        Math.abs(slot.x - other.x) > measureHalfWidth(slot) + measureHalfWidth(other) ||
+        Math.abs(slot.z - other.z) > measureHalfDepth(slot) + measureHalfDepth(other);
+      expect(isApart).toBe(true);
+    }
+  }
+}
+
+describe.each(LAYOUTS)("computeArenaRowSlots on the $name layout", ({ lanes, bounds, zones }) => {
   it.each([
     ["left", [0, 1, 0]],
     ["right", [3, 4, 4]],
@@ -123,18 +154,60 @@ describe.each(LAYOUTS)("computeArenaRowSlots on the $name layout", ({ lanes }) =
     expect(slot!.z).toBe(lanes.supportDepth);
   });
 
-  it("shrinks a crowded lane to fit its width", () => {
-    const crowded = Array.from({ length: 12 }, (_, index) => buildPermanent(`p${index}`, 3));
-    const slots = computeArenaRowSlots({
-      side: Side.Viewer,
-      lanes,
-      arrangement: { digimon: crowded, support: [] },
-      isSuspended: NEVER_SUSPENDED,
-    });
-    const last = slots[slots.length - 1]!;
-    expect(slots.every((slot) => slot.column === undefined)).toBe(true);
-    expect(slots[0]!.width).toBeLessThan(ARENA_ROW_LAYOUT.cardWidth);
-    expect(last.x + last.width / 2).toBeLessThanOrEqual(lanes.halfWidth + 0.001);
+  it.each([
+    { digimonCount: 8, supportCount: 0 },
+    { digimonCount: 8, supportCount: 3 },
+    { digimonCount: 12, supportCount: 2 },
+    { digimonCount: 3, supportCount: 10 },
+  ])(
+    "keeps $digimonCount Digimon and $supportCount support cards readable and apart",
+    ({ digimonCount, supportCount }) => {
+      for (const isSuspended of [NEVER_SUSPENDED, () => true]) {
+        const slots = computeArenaRowSlots({
+          side: Side.Viewer,
+          lanes,
+          arrangement: buildCrowdedArrangement({ digimonCount, supportCount }),
+          isSuspended,
+        });
+        expect(slots).toHaveLength(digimonCount + supportCount);
+        expect(Math.min(...slots.map((slot) => slot.width))).toBeGreaterThanOrEqual(0.68);
+        expectCardsApart(slots);
+        for (const slot of slots) {
+          expect(Math.abs(slot.x) + measureHalfWidth(slot)).toBeLessThanOrEqual(lanes.halfWidth + 0.001);
+          expect(Math.abs(slot.z) + measureHalfDepth(slot)).toBeLessThanOrEqual(bounds.halfDepth);
+          expect(Math.abs(slot.z) - measureHalfDepth(slot)).toBeGreaterThan(0.3);
+        }
+      }
+    },
+  );
+
+  it("keeps crowded cards off the piles beside and behind the field", () => {
+    for (const side of [Side.Viewer, Side.Opponent]) {
+      const slots = computeArenaRowSlots({
+        side,
+        lanes,
+        arrangement: buildCrowdedArrangement({ digimonCount: 14, supportCount: 14 }),
+        isSuspended: () => true,
+      });
+      for (const { x, z } of Object.values(zones)) {
+        for (const slot of slots) {
+          const isClear =
+            Math.abs(slot.x - x) >= measureHalfWidth(slot) + ARENA_PILE_CARD_WIDTH / 2 ||
+            Math.abs(slot.z - z) >= measureHalfDepth(slot) + (ARENA_PILE_CARD_WIDTH * CARD_DIMENSIONS.height) / 2;
+          expect(isClear).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("keeps the same rows when the Digimon suspend", () => {
+    const arrangement = buildCrowdedArrangement({ digimonCount: 8, supportCount: 2 });
+    const listRows = (isSuspended: () => boolean) => {
+      const slots = computeArenaRowSlots({ side: Side.Viewer, lanes, arrangement, isSuspended });
+      const depths = [...new Set(slots.map((slot) => slot.z))];
+      return slots.map((slot) => depths.indexOf(slot.z));
+    };
+    expect(listRows(() => true)).toEqual(listRows(NEVER_SUSPENDED));
   });
 
   it("keeps evolution sources and suspended cards on columns", () => {
@@ -168,21 +241,25 @@ describe.each(LAYOUTS)("computeArenaRowSlots with one lane on the $name layout",
     expect(slots.map((slot) => slot.column)).toEqual([0, 1, 2, 3]);
   });
 
-  it("packs a single lane that holds more than five cards inside the lane width", () => {
+  it("wraps a crowded single lane into two rows that keep the Digimon first", () => {
     const slots = computeArenaRowSlots({
       side: Side.Opponent,
       lanes,
-      arrangement: {
-        digimon: buildPermanents("d", 4),
-        support: buildPermanents("s", 3).map((permanent) => ({ key: permanent.permanentId, members: [permanent] })),
-      },
+      arrangement: buildCrowdedArrangement({ digimonCount: 6, supportCount: 4 }),
       isSuspended: NEVER_SUSPENDED,
     });
 
-    expect(slots).toHaveLength(7);
-    expect(new Set(slots.map((slot) => slot.z))).toEqual(new Set([-lanes.digimonDepth]));
-    expect(slots.every((slot) => slot.column === undefined)).toBe(true);
-    const last = slots.at(-1)!;
-    expect(last.x + last.width / 2).toBeLessThanOrEqual(lanes.halfWidth + 0.001);
+    const depths = [...new Set(slots.map((slot) => slot.z))];
+    expect(depths).toHaveLength(2);
+    expect(Math.abs(depths[0]!)).toBeLessThan(Math.abs(depths[1]!));
+    expect(slots.filter((slot) => slot.z === depths[0]).map((slot) => slot.fieldKey)).toEqual([
+      "d0",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+    ]);
+    expect(slots.every((slot) => slot.width >= ARENA_ROW_LAYOUT.readableCardWidth)).toBe(true);
+    expectCardsApart(slots);
   });
 });

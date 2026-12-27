@@ -39,7 +39,19 @@ type LaneParams = {
   side: Side;
   lanes: ArenaLaneLayout;
   depth: number;
+  halfWidth: number;
 };
+
+type PackedParams = LaneParams & {
+  maximumWidth: number;
+};
+
+type WrapPlan = {
+  rows: readonly (readonly LaneCard[])[];
+  width: number;
+};
+
+type SidePlacement = Pick<LaneParams, "side" | "lanes" | "alignmentShare">;
 
 const MINIMUM_CLEARANCE = 0.06;
 
@@ -79,19 +91,36 @@ function placeOnColumns({ cards, side, lanes, depth, alignmentShare }: LaneParam
   }));
 }
 
-function placePacked({ cards, side, lanes, depth, alignmentShare }: LaneParams): ArenaRowSlot[] {
-  const naturalTotal =
-    cards.reduce((sum, card) => {
-      const footprint = measureFootprint(card, ARENA_ROW_LAYOUT.cardWidth);
-      return sum + footprint.body + footprint.before + footprint.after;
-    }, 0) +
-    ARENA_ROW_LAYOUT.gap * (cards.length - 1);
-  const scale = Math.min(1, (lanes.halfWidth * 2) / naturalTotal);
-  const width = ARENA_ROW_LAYOUT.cardWidth * scale;
+function measureNaturalWidth(cards: readonly LaneCard[]): number {
+  const cardsWidth = cards.reduce((sum, card) => {
+    const footprint = measureFootprint(card, ARENA_ROW_LAYOUT.cardWidth);
+    return sum + footprint.body + footprint.before + footprint.after;
+  }, 0);
+  return cardsWidth + ARENA_ROW_LAYOUT.gap * (cards.length - 1);
+}
+
+function measureFittedWidth(cards: readonly LaneCard[], halfWidth: number): number {
+  if (cards.length === 0) {
+    return ARENA_ROW_LAYOUT.cardWidth;
+  }
+  return ARENA_ROW_LAYOUT.cardWidth * Math.min(1, (halfWidth * 2) / measureNaturalWidth(cards));
+}
+
+function placePacked({
+  cards,
+  side,
+  lanes,
+  depth,
+  halfWidth,
+  alignmentShare,
+  maximumWidth,
+}: PackedParams): ArenaRowSlot[] {
+  const width = Math.min(maximumWidth, measureFittedWidth(cards, halfWidth));
+  const scale = width / ARENA_ROW_LAYOUT.cardWidth;
   const gap = ARENA_ROW_LAYOUT.gap * scale;
   const gridEdge = getArenaColumnX(ARENA_ROW_LAYOUT.columns - 1, lanes) + ARENA_ROW_LAYOUT.cardWidth / 2;
-  const packedWidth = naturalTotal * scale;
-  const freeSpace = Math.max(0, Math.min(gridEdge, lanes.halfWidth) * 2 - packedWidth);
+  const packedWidth = measureNaturalWidth(cards) * scale;
+  const freeSpace = Math.max(0, Math.min(gridEdge, halfWidth) * 2 - packedWidth);
   let cursor = -packedWidth / 2 + freeSpace * (alignmentShare - 0.5);
   const z = side === Side.Viewer ? depth : -depth;
   return cards.map((card) => {
@@ -102,6 +131,75 @@ function placePacked({ cards, side, lanes, depth, alignmentShare }: LaneParams):
   });
 }
 
+function getRowHalfWidth(index: number, lanes: ArenaLaneLayout): number {
+  return index === 0 && lanes.count === BattleLanes.Two ? lanes.halfWidth : lanes.backHalfWidth;
+}
+
+function getWidthForRowCount(count: number, lanes: ArenaLaneLayout): number {
+  const depthPerWidth = count * CARD_DIMENSIONS.height + (count - 1) * ARENA_ROW_LAYOUT.rowGapRatio;
+  return Math.min(ARENA_ROW_LAYOUT.cardWidth, (lanes.wrapHalfDepth * 2) / depthPerWidth);
+}
+
+function measureSmallestWidth(rows: readonly (readonly LaneCard[])[], lanes: ArenaLaneLayout): number {
+  const widths = rows.map((cards, index) =>
+    measureFittedWidth(
+      cards.map((card) => ({ ...card, suspended: true })),
+      getRowHalfWidth(index, lanes),
+    ),
+  );
+  return Math.min(...widths);
+}
+
+function splitRow(cards: readonly LaneCard[]): (readonly LaneCard[])[] {
+  const middle = Math.ceil(cards.length / 2);
+  return [cards.slice(0, middle), cards.slice(middle)];
+}
+
+function planWrap(laneCards: readonly (readonly LaneCard[])[], lanes: ArenaLaneLayout): WrapPlan | undefined {
+  let best: WrapPlan | undefined;
+  let bestWidth = measureSmallestWidth(laneCards, lanes);
+  if (bestWidth >= ARENA_ROW_LAYOUT.readableCardWidth) {
+    return undefined;
+  }
+  const [digimon = [], support = []] = laneCards;
+  const candidates = [
+    [...splitRow(digimon), support],
+    [digimon, ...splitRow(support)],
+    [...splitRow(digimon), ...splitRow(support)],
+  ];
+  for (const candidate of candidates) {
+    const rows = candidate.filter((cards) => cards.length > 0);
+    const width = getWidthForRowCount(rows.length, lanes);
+    const smallest = Math.min(width, measureSmallestWidth(rows, lanes));
+    if (smallest > bestWidth + 0.001) {
+      best = { rows, width };
+      bestWidth = smallest;
+    }
+  }
+  return best;
+}
+
+function placeWrapped({ rows, width: maximumWidth }: WrapPlan, placement: SidePlacement): ArenaRowSlot[] {
+  const { lanes } = placement;
+  const width = Math.min(
+    maximumWidth,
+    ...rows.map((cards, index) => measureFittedWidth(cards, getRowHalfWidth(index, lanes))),
+  );
+  const length = width * CARD_DIMENSIONS.height;
+  const roomiestPitch = (lanes.wrapHalfDepth * 2 - length) / Math.max(1, rows.length - 1);
+  const pitch = Math.min(roomiestPitch, length + ARENA_ROW_LAYOUT.maxRowGap);
+  const center = (lanes.digimonDepth + lanes.supportDepth) / 2;
+  return rows.flatMap((cards, index) =>
+    placePacked({
+      ...placement,
+      cards,
+      depth: center + (index - (rows.length - 1) / 2) * pitch,
+      halfWidth: getRowHalfWidth(index, lanes),
+      maximumWidth: width,
+    }),
+  );
+}
+
 function placeLane(params: LaneParams): ArenaRowSlot[] {
   if (params.cards.length === 0) {
     return [];
@@ -109,7 +207,7 @@ function placeLane(params: LaneParams): ArenaRowSlot[] {
   if (params.cards.length <= ARENA_ROW_LAYOUT.columns && fitsColumns(params.cards, params.lanes)) {
     return placeOnColumns(params);
   }
-  return placePacked(params);
+  return placePacked({ ...params, maximumWidth: ARENA_ROW_LAYOUT.cardWidth });
 }
 
 function buildLaneCard(
@@ -129,18 +227,20 @@ function buildLaneCard(
 }
 
 export function computeArenaRowSlots({ side, lanes, arrangement, isSuspended, alignment }: Params): ArenaRowSlot[] {
-  const placement = { side, lanes, alignmentShare: getFieldCardAlignment(alignment).share };
+  const placement: SidePlacement = { side, lanes, alignmentShare: getFieldCardAlignment(alignment).share };
   const digimon = arrangement.digimon.map((permanent) =>
     buildLaneCard(permanent, [permanent], permanent.permanentId, isSuspended),
   );
   const support = arrangement.support.map((group) =>
     buildLaneCard(group.members[0]!, group.members, group.key, isSuspended),
   );
-  if (lanes.count === BattleLanes.One) {
-    return placeLane({ cards: [...digimon, ...support], ...placement, depth: lanes.digimonDepth });
+  const laneCards = lanes.count === BattleLanes.One ? [[...digimon, ...support]] : [digimon, support];
+  const wrapPlan = planWrap(laneCards, lanes);
+  if (wrapPlan) {
+    return placeWrapped(wrapPlan, placement);
   }
-  return [
-    ...placeLane({ cards: digimon, ...placement, depth: lanes.digimonDepth }),
-    ...placeLane({ cards: support, ...placement, depth: lanes.supportDepth }),
-  ];
+  const depths = [lanes.digimonDepth, lanes.supportDepth];
+  return laneCards.flatMap((cards, index) =>
+    placeLane({ ...placement, cards, depth: depths[index]!, halfWidth: getRowHalfWidth(index, lanes) }),
+  );
 }

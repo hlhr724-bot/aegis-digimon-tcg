@@ -75,8 +75,10 @@ export function Arena3dPositionedRow({ side, arrangement, isSuspended, renderCar
   }
   const { frame, camera } = arena;
   const direction = side === Side.Viewer ? 1 : -1;
-  const nearDepth = direction * (lanes.digimonDepth - ROW_FRONT_MARGIN);
-  const farDepth = direction * (lanes.supportDepth + ROW_BACK_MARGIN);
+  const cardNearDepths = slots.map((slot) => Math.abs(slot.z) - (slot.width * CARD_DIMENSIONS.height) / 2);
+  const cardFarDepths = slots.map((slot) => Math.abs(slot.z) + (slot.width * CARD_DIMENSIONS.height) / 2);
+  const nearDepth = direction * Math.min(lanes.digimonDepth - ROW_FRONT_MARGIN, ...cardNearDepths);
+  const farDepth = direction * Math.max(lanes.supportDepth + ROW_BACK_MARGIN, ...cardFarDepths);
   const halfWidth = lanes.halfWidth + ROW_MARGIN_X;
   const corners = [
     projectArenaPoint({ frame, camera, x: -halfWidth, z: nearDepth }),
