@@ -41,6 +41,7 @@ export interface ReplayRules {
   betaBattle: boolean;
   devScenario?: string;
   keepTurnOpenWithoutActions?: true;
+  breedingHonorsMoveProhibition?: true;
   smoothLevel3Opening?: true;
   smoothOpeningHands?: true;
   securityStackSizes?: [number, number];

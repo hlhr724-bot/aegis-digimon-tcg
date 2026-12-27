@@ -3,6 +3,7 @@ import { EffectTiming, Zone, type CardInstance, type Seat } from "@aegis/shared"
 import { insertCard, takeTop } from "../state/access.js";
 import { type DurationBoundary as TurnBoundary } from "../TurnStateMachine.js";
 import { canHatch, canMove } from "../actions/breeding.js";
+import { breedingDeps } from "./actionDeps.js";
 import { fireTiming } from "./timing.js";
 import { fireOncePerTurnWatchersOverSimultaneousSubjects, withPendingSubTriggers } from "./subTriggers.js";
 import type { GameEngine } from "../GameEngine.js";
@@ -219,7 +220,11 @@ export function unsuspendRebootForSeat(engine: GameEngine, seat: Seat): string[]
 export async function runBreedingPhase(engine: GameEngine, seat: Seat): Promise<void> {
   const possible =
     canHatch(engine.state, seat) ||
-    canMove(engine.state, seat) ||
+    canMove(
+      engine.state,
+      seat,
+      engine.hooks.breedingHonorsMoveProhibition === true ? breedingDeps(engine) : undefined,
+    ) ||
     engine.state.players[seat]!.hand.some(
       (card) => validateSealedRookie({ state: engine.state, seat, instanceId: card.instanceId }).ok,
     );

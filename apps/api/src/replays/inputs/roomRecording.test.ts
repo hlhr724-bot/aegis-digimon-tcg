@@ -117,6 +117,7 @@ describe("AegisRoom replay recording", () => {
         unlimited: false,
         betaBattle: false,
         keepTurnOpenWithoutActions: true,
+        breedingHonorsMoveProhibition: true,
         smoothOpeningHands: true,
       },
     ]);
@@ -134,6 +135,24 @@ describe("AegisRoom replay recording", () => {
     const room = makeRoom(options);
     expect(replayLines(room, "replay.header")[0]?.smoothOpeningHands).toBe(true);
     expect(internals(room).engine.hooks.smoothOpeningHands).toBe(true);
+  });
+
+  it("records that the breeding window honors move prohibitions and replays it", async () => {
+    const room = makeRoom({ seed: 6 });
+    expect(internals(room).engine.hooks.breedingHonorsMoveProhibition).toBe(true);
+    const [client] = await startedMatch(room);
+    internals(room).handleIntent(client, { type: "surrender" });
+    await macrotask();
+    const record = extractReplay(lines, room.state.matchLogId);
+    expect(record.rules.breedingHonorsMoveProhibition).toBe(true);
+    const replay = await runReplay(record);
+    expect(replay.divergences).toEqual([]);
+    expect(replay.engine.hooks.breedingHonorsMoveProhibition).toBe(true);
+
+    delete record.rules.breedingHonorsMoveProhibition;
+    const recordedBeforeRule = await runReplay(record);
+    expect(recordedBeforeRule.divergences).toEqual([]);
+    expect(recordedBeforeRule.engine.hooks.breedingHonorsMoveProhibition).toBeUndefined();
   });
 
   it("records a bot handicap as each seat's security stack size", () => {

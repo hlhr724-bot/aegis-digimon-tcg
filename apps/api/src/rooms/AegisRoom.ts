@@ -84,6 +84,7 @@ import { CloseCode, Room, Client, ServerError, matchMaker, type Delayed } from "
 import { canCreateRoom, deploymentDrainStartedAt } from "../deployment/admission.js";
 import { tokenBucketLimiter, type TokenBucketOptions } from "../http/rateLimit.js";
 import { getRoomRandomness } from "#api/rooms/getRoomRandomness";
+import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
 import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import { randomBytes, randomUUID } from "node:crypto";
 import { ReplayRecording } from "../replays/recording.js";
@@ -1318,8 +1319,12 @@ export class AegisRoom extends Room<{
         ? options.botHandicap
         : undefined;
     this.botHandicapped = botHandicap !== undefined;
-    const matchRules: Pick<ReplayRules, "keepTurnOpenWithoutActions" | "smoothOpeningHands" | "securityStackSizes"> = {
+    const matchRules: Pick<
+      ReplayRules,
+      "keepTurnOpenWithoutActions" | "breedingHonorsMoveProhibition" | "smoothOpeningHands" | "securityStackSizes"
+    > = {
       keepTurnOpenWithoutActions: true,
+      ...BREEDING_PHASE_RULES,
       ...OPENING_HAND_RULES,
       ...(botHandicap
         ? {
