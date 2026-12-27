@@ -24,7 +24,7 @@ describe("match timer readouts", () => {
     expect(budgets("viewer-match-timer")).toEqual(["90", "300"]);
     expect(screen.getByText("Decision")).toBeTruthy();
     expect(screen.getByText("Match")).toBeTruthy();
-    expect(screen.queryByText("Act now")).toBeNull();
+    expect(screen.queryByText("Play or lose")).toBeNull();
   });
   it("keeps both banks visible while ownership changes, pauses and the game ends", () => {
     const state = new GameState();
@@ -137,19 +137,19 @@ describe("match timer readouts", () => {
       </I18nProvider>
     );
     const { rerender } = render(view());
-    expect(screen.getByTestId("viewer-match-timer").textContent).toContain("Act now");
+    expect(screen.getByTestId("viewer-match-timer").textContent).toContain("Play or lose");
     expect(budgets("viewer-match-timer")).toEqual(["30", "300"]);
-    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("the server plays for you");
-    expect(screen.getByTestId("opponent-match-timer").textContent).not.toContain("Act now");
+    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("lose for inactivity");
+    expect(screen.getByTestId("opponent-match-timer").textContent).not.toContain("Play or lose");
     state.inactivityRemainingSeconds = 90;
     rerender(view());
-    expect(screen.queryByText("Act now")).toBeNull();
+    expect(screen.queryByText("Play or lose")).toBeNull();
     expect(screen.getAllByText("300")).toHaveLength(2);
     expect(budgets("viewer-match-timer")).toEqual(["90", "300"]);
     state.timerActiveSeat = -1;
     state.inactivityRemainingSeconds = 20;
     rerender(view());
-    expect(screen.queryByText("Act now")).toBeNull();
+    expect(screen.queryByText("Play or lose")).toBeNull();
     expect(budgets("viewer-match-timer")).toEqual(["20", "300"]);
     expect(screen.getByTestId("viewer-match-timer").getAttribute("data-active")).toBeNull();
     state.gameOver = true;

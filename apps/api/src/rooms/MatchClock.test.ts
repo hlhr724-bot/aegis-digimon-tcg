@@ -321,8 +321,8 @@ describe("public unanswered-input budget", () => {
     timer.update(60_000, 0, "match", "main:0");
     expect(state.inactivitySeat).toBe(0);
     expect(state.inactivityRemainingSeconds).toBe(30);
-    expect(timer.update(90_000, 0, "match", "main:0")).toBeUndefined();
-    expect(state.timerTimeouts0).toBe(1);
+    expect(timer.update(90_000, 0, "match", "main:0")).toEqual({ seat: 0, clock: "match" });
+    expect(state.timerTimeouts0).toBe(0);
     expect(state.timerRemaining0).toBe(210);
   });
 
@@ -337,8 +337,7 @@ describe("public unanswered-input budget", () => {
     timer.update(100_000, 0, "match", "decision:one");
     expect(state.inactivityRemainingSeconds).toBe(70);
     expect(timer.update(169_000, 0, "match", "decision:one")).toBeUndefined();
-    expect(timer.update(170_000, 0, "match", "decision:one")).toBeUndefined();
-    expect(state.timerTimeouts0).toBe(1);
+    expect(timer.update(170_000, 0, "match", "decision:one")).toEqual({ seat: 0, clock: "match" });
   });
 
   it("resets on accepted activity and new decisions, but refuses an answer at the deadline", () => {
@@ -350,8 +349,7 @@ describe("public unanswered-input budget", () => {
     expect(state.inactivityRemainingSeconds).toBe(90);
     timer.update(160_000, 0, "match", "decision:next");
     expect(state.inactivityRemainingSeconds).toBe(90);
-    expect(timer.update(250_000, 1, "match", "decision:late")).toBeUndefined();
-    expect(state.timerTimeouts0).toBe(1);
+    expect(timer.update(250_000, 1, "match", "decision:late")).toEqual({ seat: 0, clock: "match" });
   });
 
   it("does not penalize private clocks or charge mulligan time to inactivity", () => {
@@ -393,8 +391,7 @@ it.each([0, 1] as const)(
     expect(state.inactivityRemainingSeconds).toBe(30);
     timer.update(200_000, seat, "match", `first:${seat}`);
     expect(timer.update(229_999, seat, "match", `first:${seat}`)).toBeUndefined();
-    expect(timer.update(230_000, seat, "match", `first:${seat}`)).toBeUndefined();
-    expect([state.timerTimeouts0, state.timerTimeouts1][seat]).toBe(1);
+    expect(timer.update(230_000, seat, "match", `first:${seat}`)).toEqual({ seat, clock: "match" });
     expect(state.inactivityRemainingSeconds).toBe(0);
     expect(state.inactivitySeat).toBe(-1);
     expect(seat === 0 ? state.timerRemaining0 : state.timerRemaining1).toBe(210);

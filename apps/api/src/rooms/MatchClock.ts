@@ -116,15 +116,13 @@ export class MatchClock {
       }
       this.lastTime = now;
       // Expiry wins over a turn bonus or an answer arriving at the deadline.
-      if (
-        bank[charged.seat] === 0 ||
-        (this.inactivityEnabled && charged.mode === "match" && this.inactivityRemaining === 0)
-      ) {
+      const inactive = this.inactivityEnabled && charged.mode === "match" && this.inactivityRemaining === 0;
+      if (bank[charged.seat] === 0 || inactive) {
         this.running = undefined;
         this.publish();
         this.state.timerActiveSeat = -1;
         this.state.inactivitySeat = -1;
-        return charged.mode === "match"
+        return charged.mode === "match" && !inactive
           ? this.recordTimeout(charged.seat)
           : { seat: charged.seat, clock: charged.mode };
       }

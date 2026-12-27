@@ -454,7 +454,6 @@ describe("timer improvements from the Discord suggestion", () => {
       finishPresentation();
       advance(89_999);
       expect(game.state.gameOver).toBe(false);
-      spendTimeouts(game, seat);
       advance(1);
       expect(game.state.gameOver).toBe(true);
       expect(game.state.winnerSeat).toBe(1 - seat);
@@ -621,7 +620,6 @@ describe("timer improvements from the Discord suggestion", () => {
     expect(game.state.inactivityRemainingSeconds).toBe(70);
     advance(69_999);
     expect(game.state.gameOver).toBe(false);
-    spendTimeouts(game, turnSeat);
     advance(1);
     expect(game.state.gameOver).toBe(true);
     expect(game.state.winnerSeat).toBe(away);
@@ -703,7 +701,6 @@ describe("public inactivity enforcement", () => {
     expect(apply(1, { type: "endPhase" }).ok).toBe(false);
     expect(apply(0, { type: "ready" }).ok).toBe(true);
     expect(game.state.inactivityRemainingSeconds).toBe(30);
-    spendTimeouts(game, 0);
     now.mockReturnValue(90_000);
     sync(game);
     expect(game.state.gameOver).toBe(true);
@@ -727,7 +724,6 @@ describe("ranked inactivity enforcement", () => {
     now.mockReturnValue(89_999);
     sync(game);
     expect(game.state.gameOver).toBe(false);
-    spendTimeouts(game, 0);
     now.mockReturnValue(90_000);
     sync(game);
     expect(game.state.gameOver).toBe(true);
@@ -819,7 +815,6 @@ it.each(
   now.mockReturnValue(89_999);
   sync(game);
   expect(game.state.gameOver).toBe(false);
-  spendTimeouts(game, seat);
   now.mockReturnValue(90_000);
   sync(game);
   await waiting;
@@ -848,7 +843,6 @@ it.each(["block", "counter", "alliance", "evade", "barrier"] as const)(
     now.mockReturnValue(89_999);
     sync(game);
     expect(game.state.gameOver).toBe(false);
-    spendTimeouts(game, seat);
     now.mockReturnValue(90_000);
     sync(game);
     expect(game.state.gameOver).toBe(true);
