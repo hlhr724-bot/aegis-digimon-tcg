@@ -151,3 +151,23 @@
     width: 100vw !important;
   }
 }
+
+@media (height < 520px) and (orientation: landscape) {
+  .game-modal__panel.decision-overlay.decision-overlay--attack-target.effect-prompt-family[data-prompt-surface]:has(
+      > .decision-overlay__selection
+    ) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "header body" "effect body" "footer body";
+  }
+
+  .decision-overlay--attack-target > .attack-target__header {
+    grid-area: header;
+  }
+
+  .decision-overlay--attack-target > .attack-target__effect {
+    grid-area: effect;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+}

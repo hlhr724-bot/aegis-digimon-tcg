@@ -383,3 +383,44 @@ describe.each(PHONE_VIEWPORTS)("long prompts on a phone at $name", (viewport) =>
     expectScrolls(viewerRow, "x", viewport);
   });
 });
+
+describe.each([
+  { name: "667x375 landscape", width: 667, height: 375 },
+  { name: "740x360 landscape", width: 740, height: 360 },
+  { name: "844x390 landscape", width: 844, height: 390 },
+])("attack targets on a phone at $name", (viewport) => {
+  beforeEach(() => stubViewport(viewport));
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the printed effect in the side column so it never takes height from the targets", () => {
+    const candidates = manyCandidates(4);
+    const panel = renderDecision(
+      {
+        decisionId: "attack-target",
+        seat: 0,
+        kind: "chooseTargets",
+        promptText: "Choose an attack target.",
+        sourceCardId: "EX13-062",
+        options: {
+          selectionContext: "attackTarget",
+          effectText: longestPrintedClauses(["EX13-062"], 1)[0]!.clause,
+          min: 1,
+          max: 1,
+          candidateInstanceIds: candidates.map((card) => card.instanceId),
+        },
+      },
+      candidates,
+    );
+    const effect = panel.querySelector<HTMLElement>(".attack-target__effect")!;
+    const targets = panel.querySelector<HTMLElement>(".decision-overlay__selection")!;
+
+    expect(cascadedValue(panel, "display", viewport)).toBe("grid");
+    expect(cascadedValue(effect, "grid-area", viewport)).toBe("effect");
+    expect(cascadedValue(targets, "grid-area", viewport)).toBe("body");
+    expect(cascadedValue(panel, "grid-template-areas", viewport)).toBe('"header body" "effect body" "footer body"');
+    expectScrolls(effect, "y", viewport);
+  });
+});
