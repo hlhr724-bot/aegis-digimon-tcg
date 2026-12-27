@@ -743,7 +743,6 @@ export function ReplayPlayer({
                     </label>
                   ) : null}
                   <Button
-                    className="replay-controls__flip"
                     size="sm"
                     variant="secondary"
                     icon={Icons.RotateCcw}

@@ -802,7 +802,7 @@
 .replay-controls__group .aegis-switch__copy strong {
   font: 600 var(--ds-text-sm) / 1.25 var(--ds-font-body);
 }
-.replay-controls__flip {
+.replay-controls__group > button {
   align-self: end;
   min-width: 0;
   line-height: 1.2;
