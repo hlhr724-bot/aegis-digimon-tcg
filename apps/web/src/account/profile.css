@@ -90,6 +90,9 @@
   margin: 0;
   font: 800 var(--ds-text-xl) / 1.2 var(--ds-font-display);
 }
+.profile-ranked__stats .ranked-record-split {
+  white-space: normal;
+}
 
 /* ---- Identity ---- */
 
