@@ -1688,3 +1688,47 @@ describe("battle deck strip", () => {
     expect(cover?.getAttribute("src")).toContain(artId);
   });
 });
+
+it("sends a chosen starting hand when starting practice and drops it for a random one", () => {
+  const onStart = vi.fn();
+  const deck = DECKS[0]!;
+  renderConfiguredLobby(
+    <I18nProvider>
+      <Lobby
+        player={{ name: "Tamer", color: "Blue", shards: 0 }}
+        decks={DECKS}
+        activeDeckId={deck.id}
+        onSelectDeck={() => undefined}
+        onCopyDeck={() => undefined}
+        onNav={() => undefined}
+        onStart={onStart}
+      />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Practice vs AI/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Your starting hand Random" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Choose your starting hand" }));
+  const confirm = dialog.getByRole("button", { name: "Confirm" });
+  const hand: string[] = [];
+  for (const cardId of new Set(deck.mainDeck)) {
+    const add = dialog.getByRole("button", { name: new RegExp(`^Add .*${cardId}$`) });
+    while (hand.length < 5 && !(add as HTMLButtonElement).disabled) {
+      expect(confirm).toHaveProperty("disabled", true);
+      fireEvent.click(add);
+      hand.push(cardId);
+    }
+  }
+  expect(dialog.getByRole("status").textContent).toBe("5 of 5 cards");
+  fireEvent.click(confirm);
+  expect(hand.filter((cardId) => cardId === hand[0])).toHaveLength(
+    Math.min(5, deck.mainDeck.filter((cardId) => cardId === hand[0]).length),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Play vs Bot" }));
+  expect(onStart.mock.lastCall?.[7]).toMatchObject({ openingHand: hand });
+  expect(localStorage.getItem("aegis.botSettings")).not.toContain("openingHand");
+
+  fireEvent.click(screen.getByRole("button", { name: "Your starting hand 5 chosen cards" }));
+  fireEvent.click(screen.getByRole("button", { name: "Use a random hand" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play vs Bot" }));
+  expect(onStart.mock.lastCall?.[7]).not.toHaveProperty("openingHand");
+});

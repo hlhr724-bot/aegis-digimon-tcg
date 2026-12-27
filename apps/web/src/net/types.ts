@@ -44,6 +44,7 @@ export interface AegisJoinOptions {
   format?: import("@aegis/shared").DeckFormat;
   botDeck?: AegisJoinOptions["deck"];
   botHandicap?: import("@aegis/shared/bot/BotHandicap").BotHandicap;
+  openingHand?: readonly string[];
   authTicket?: string;
   /** How this client paces a chain of triggered effects; a bot opponent follows `sequential` pacing. */
   presentationPacing?: "current" | "sequential";

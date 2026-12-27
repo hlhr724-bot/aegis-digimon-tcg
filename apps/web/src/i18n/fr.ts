@@ -2,6 +2,7 @@ import { ideaForumFr } from "@/i18n/ideaForum.fr";
 import { bugForumFr } from "@/i18n/bugForum.fr";
 import { deckMatchupFr } from "@/i18n/deckMatchup.fr";
 import { deckOddsFr } from "@/i18n/deckOdds.fr";
+import { openingHandFr } from "@/i18n/openingHand.fr";
 import { storyTipsFr } from "@/i18n/storyTips.fr";
 import { chatActionsFr } from "@/i18n/chatActions.fr";
 import { tournamentCircuitsFr } from "@/i18n/tournamentCircuits.fr";
@@ -3348,6 +3349,7 @@ const interfaceMessages = {
   ...matchQueueFr,
   ...deckMatchupFr,
   ...deckOddsFr,
+  ...openingHandFr,
   ...storyTipsFr,
   ...chatActionsFr,
   ...matchIntroFr,

@@ -182,6 +182,24 @@ describe("AegisRoom replay recording", () => {
     expect(internals(room).engine.hooks.securityStackSizes).toBeUndefined();
   });
 
+  it("deals a chosen starting hand and rebuilds it from the extracted replay", async () => {
+    const openingHand = [...new Set(RED_DECK.mainDeck)].slice(-5);
+    const room = makeRoom({ seed: 6, botRoom: true, openingHand });
+    expect(replayLines(room, "replay.header")[0]?.openingHands).toEqual([openingHand, null]);
+    await startedMatch(room);
+    const player = room.state.players[0]!;
+    expect(player.hand.map((card) => card.cardId)).toEqual(openingHand);
+    expect(player.deck).toHaveLength(RED_DECK.mainDeck.length - openingHand.length - player.security.length);
+
+    const replay = await runReplay(extractReplay(lines, room.state.matchLogId));
+    expect(replay.divergences).toEqual([]);
+    for (const zone of ["hand", "security", "deck"] as const) {
+      expect(replay.state.players[0]![zone].map((card) => card.instanceId)).toEqual(
+        player[zone].map((card) => card.instanceId),
+      );
+    }
+  });
+
   const replayRoomModes = [{}, { rankedRoom: true }, { tournamentRoom: true }];
   it.each(replayRoomModes)("replays smoothed and legacy openings in %o", async (options) => {
     const room = makeRoom({ seed: 6, ...options });

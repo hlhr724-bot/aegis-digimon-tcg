@@ -479,6 +479,7 @@ button.lobby-active-strip__jump {
 }
 
 .lobby-bot-deck label,
+.lobby-bot-deck__label,
 .lobby-random-pool > span {
   color: var(--ds-text-3);
   font: 700 var(--ds-text-xs) / 1.2 var(--ds-font-display);
@@ -496,6 +497,13 @@ button.lobby-active-strip__jump {
   border-radius: var(--ds-radius-md);
   background: var(--ds-sheet);
   cursor: pointer;
+}
+
+.lobby-opening-hand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
 }
 
 .dark .lobby-bot-deck-select {

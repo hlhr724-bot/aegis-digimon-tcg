@@ -2,6 +2,7 @@ import { ideaForumId } from "@/i18n/ideaForum.id";
 import { bugForumId } from "@/i18n/bugForum.id";
 import { deckMatchupId } from "@/i18n/deckMatchup.id";
 import { deckOddsId } from "@/i18n/deckOdds.id";
+import { openingHandId } from "@/i18n/openingHand.id";
 import { storyTipsId } from "@/i18n/storyTips.id";
 import { chatActionsId } from "@/i18n/chatActions.id";
 import { tournamentCircuitsId } from "@/i18n/tournamentCircuits.id";
@@ -3293,6 +3294,7 @@ const interfaceMessages = {
   ...matchQueueId,
   ...deckMatchupId,
   ...deckOddsId,
+  ...openingHandId,
   ...storyTipsId,
   ...chatActionsId,
   ...matchIntroId,

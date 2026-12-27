@@ -44,6 +44,8 @@ import type { BotStyle } from "@aegis/shared/bot/BotStyle";
 import { isBotDifficulty } from "@aegis/shared/bot/isBotDifficulty";
 import { isBotStyle } from "@aegis/shared/bot/isBotStyle";
 import { isBotHandicap } from "@aegis/shared/bot/isBotHandicap";
+import { isOpeningHand } from "@aegis/shared/decks/openingHand/isOpeningHand";
+import { isOpeningHandInDeck } from "@aegis/shared/decks/openingHand/isOpeningHandInDeck";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { createLevelBotOptions } from "#api/bot/levels/createLevelBotOptions";
 import { defaultStyleForDeck } from "#api/bot/levels/defaultStyleForDeck";
@@ -248,6 +250,7 @@ interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   roomCode?: unknown;
   botRoom?: boolean;
   botHandicap?: unknown;
+  openingHand?: unknown;
   rankedRoom?: boolean;
   manualRoom?: boolean;
   betaBattleRoom?: boolean;
@@ -533,6 +536,7 @@ export class AegisRoom extends Room<{
   private storyOwnDeck = false;
   private replayPractice = false;
   private botHandicapped = false;
+  private openingHand: readonly string[] | undefined;
   private storyAccountId: string | undefined;
   private storyGuestHash: string | undefined;
   private readonly BOT_SEAT = 1 as Seat;
@@ -797,6 +801,9 @@ export class AegisRoom extends Room<{
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
     if (options.botDeck && (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck))) return false;
+    if (this.openingHand && !isOpeningHandInDeck({ hand: this.openingHand, mainDeck: options.deck.mainDeck })) {
+      return false;
+    }
     // A guest of a private room plays whatever the host set; a public joiner must have asked for it.
     if (
       !this.isPrivate &&
@@ -1236,6 +1243,19 @@ export class AegisRoom extends Room<{
       this.scenarioFixture = battle.fixture;
       options.allowRollback = false;
     }
+    if (options.openingHand !== undefined) {
+      if (
+        !isOpeningHand(options.openingHand) ||
+        !this.isBotRoom ||
+        options.rankedRoom ||
+        options.tournamentRoom ||
+        options.private ||
+        this.scenarioFixture !== undefined
+      ) {
+        throw new ServerError(400, "Invalid starting hand room");
+      }
+      this.openingHand = options.openingHand;
+    }
     this.isRankedRoom = options.rankedRoom === true;
     this.isBetaBattleRoom = options.betaBattleRoom === true || this.replayPractice;
     this.isUnlimitedRoom =
@@ -1325,7 +1345,11 @@ export class AegisRoom extends Room<{
     this.botHandicapped = botHandicap !== undefined;
     const matchRules: Pick<
       ReplayRules,
-      "keepTurnOpenWithoutActions" | "breedingHonorsMoveProhibition" | "smoothOpeningHands" | "securityStackSizes"
+      | "keepTurnOpenWithoutActions"
+      | "breedingHonorsMoveProhibition"
+      | "smoothOpeningHands"
+      | "securityStackSizes"
+      | "openingHands"
     > = {
       keepTurnOpenWithoutActions: true,
       ...BREEDING_PHASE_RULES,
@@ -1338,6 +1362,7 @@ export class AegisRoom extends Room<{
                 : [botHandicap.botSecurity, botHandicap.playerSecurity],
           }
         : {}),
+      ...(this.openingHand ? { openingHands: [this.openingHand, null] } : {}),
     };
     this.state.allowRollback = options.allowRollback === true && !this.isRankedRoom && !this.isTournamentRoom;
     const offersBotContinuation =
@@ -1776,6 +1801,7 @@ export class AegisRoom extends Room<{
       this.storyBattleId ||
       this.replayPractice ||
       this.botHandicapped ||
+      this.openingHand ||
       this.state.gameMode === GameMode.MANUAL.value
     )
       return;
@@ -3427,7 +3453,8 @@ export class AegisRoom extends Room<{
       this.devScenario ||
       this.storyBattleId ||
       this.replayPractice ||
-      this.botHandicapped
+      this.botHandicapped ||
+      this.openingHand
     ) {
       return undefined;
     }

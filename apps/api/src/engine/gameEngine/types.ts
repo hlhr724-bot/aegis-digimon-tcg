@@ -1,3 +1,4 @@
+import type { OpeningHands } from "#api/engine/random/OpeningHands";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type {
   CardDefinition,
@@ -21,6 +22,7 @@ export interface GameEngineHooks {
   smoothLevel3Opening?: boolean;
   smoothOpeningHands?: boolean;
   securityStackSizes?: readonly [number, number];
+  openingHands?: OpeningHands;
   beforeTurn?: (turn: number) => Promise<void> | void;
   /** Who goes first, when the room already knows (a later game of a series). Otherwise the seed decides. */
   firstSeat?: Seat;

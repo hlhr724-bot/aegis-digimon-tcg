@@ -1,3 +1,4 @@
+import type { OpeningHands } from "#api/engine/random/OpeningHands";
 import type { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type { GameMode } from "@aegis/shared/manual/GameMode";
@@ -45,6 +46,7 @@ export interface ReplayRules {
   smoothLevel3Opening?: true;
   smoothOpeningHands?: true;
   securityStackSizes?: [number, number];
+  openingHands?: OpeningHands;
 }
 
 export interface ReplayDeck {

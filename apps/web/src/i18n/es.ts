@@ -2,6 +2,7 @@ import { ideaForumEs } from "@/i18n/ideaForum.es";
 import { bugForumEs } from "@/i18n/bugForum.es";
 import { deckMatchupEs } from "@/i18n/deckMatchup.es";
 import { deckOddsEs } from "@/i18n/deckOdds.es";
+import { openingHandEs } from "@/i18n/openingHand.es";
 import { storyTipsEs } from "@/i18n/storyTips.es";
 import { chatActionsEs } from "@/i18n/chatActions.es";
 import { tournamentCircuitsEs } from "@/i18n/tournamentCircuits.es";
@@ -2717,6 +2718,7 @@ export const es: Record<keyof typeof en, string> = {
   ...matchQueueEs,
   ...deckMatchupEs,
   ...deckOddsEs,
+  ...openingHandEs,
   ...storyTipsEs,
   ...chatActionsEs,
   ...matchIntroEs,

@@ -28,6 +28,7 @@ import { SocialInvites } from "@/social/SocialInvites";
 import type { Friend } from "@aegis/shared/friends/Friend";
 import { FriendsScreen } from "@/friends/FriendsScreen";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
+import { isOpeningHandInDeck } from "@aegis/shared/decks/openingHand/isOpeningHandInDeck";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { PrivateTurnOrder } from "@aegis/shared/protocol/PrivateTurnOrder";
 import { getStoryGuestToken } from "@/story/getStoryGuestToken";
@@ -912,6 +913,13 @@ function LoadedAegisClient({
       deckName: matchDeck?.name,
       community: matchDeck?.community,
       ...(startMode === "bot" && botSettings?.handicap ? { botHandicap: botSettings.handicap } : {}),
+      ...(startMode === "bot" &&
+      !storyBattleId &&
+      !replayPractice &&
+      botSettings?.openingHand &&
+      isOpeningHandInDeck({ hand: botSettings.openingHand, mainDeck: matchDeck?.mainDeck ?? [] })
+        ? { openingHand: botSettings.openingHand }
+        : {}),
       botDeck: customBotDeck
         ? {
             mainDeck: customBotDeck.mainDeck,

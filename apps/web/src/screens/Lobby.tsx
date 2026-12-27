@@ -8,6 +8,8 @@ import { isBotStyle } from "@aegis/shared/bot/isBotStyle";
 import { readBotSettings } from "@/bot/readBotSettings";
 import { withSecurityCount } from "@/bot/withSecurityCount";
 import { BOT_HANDICAP_MAX_SECURITY, BOT_HANDICAP_MIN_SECURITY } from "@aegis/shared/bot/BotHandicap";
+import { isOpeningHandInDeck } from "@aegis/shared/decks/openingHand/isOpeningHandInDeck";
+import { OpeningHandPicker } from "@/screens/OpeningHandPicker";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { readBotDeckPreference } from "@/bot/readBotDeckPreference";
 import { saveBotDeckPreference } from "@/bot/saveBotDeckPreference";
@@ -383,6 +385,8 @@ export function Lobby({
   const [roomCodeInput, setRoomCodeInput] = useState(invitedRoomCode ?? "");
   const [preferredBotDeckId, setPreferredBotDeckId] = useState(readBotDeckPreference);
   const [botSettings, setBotSettings] = useState(readBotSettings);
+  const [chosenHand, setChosenHand] = useState<readonly string[]>([]);
+  const [handPickerOpen, setHandPickerOpen] = useState(false);
   useEffect(() => {
     try {
       localStorage.setItem("aegis.botSettings", JSON.stringify(botSettings));
@@ -554,6 +558,10 @@ export function Lobby({
   const activeIsPreset = activeCollection !== undefined;
   const activeIsBorrowed = borrowedDeck !== undefined && active?.id === borrowedDeck.id;
   const vsBot = mode === "practice";
+  const openingHand = useMemo(() => {
+    const playable = !randomSelected && active && isOpeningHandInDeck({ hand: chosenHand, mainDeck: active.mainDeck });
+    return playable ? chosenHand : [];
+  }, [randomSelected, active, chosenHand]);
   const banViolations = useMemo(() => {
     if (!active || unlimited) return [];
     const cardIds = [...active.mainDeck, ...active.eggDeck];
@@ -656,7 +664,10 @@ export function Lobby({
     async (startMode: StartMode, code?: string, requestedBotDeckId?: string, requestedBetaBattleMode?: boolean) => {
       function submitMatch(...args: Parameters<typeof onStart>): void {
         if (args[0] === "bot") {
-          onStart(args[0], args[1], args[2], args[3], args[4], args[5], args[6], botSettings);
+          onStart(args[0], args[1], args[2], args[3], args[4], args[5], args[6], {
+            ...botSettings,
+            ...(openingHand.length > 0 ? { openingHand } : {}),
+          });
           return;
         }
         onStart(...args);
@@ -720,6 +731,7 @@ export function Lobby({
       betaQueueMode,
       onStart,
       botSettings,
+      openingHand,
       randomPool,
       randomSelected,
       customBotDeck,
@@ -1434,6 +1446,26 @@ export function Lobby({
                                 </select>
                               </Fragment>
                             ))}
+                            {active && !randomSelected ? (
+                              <>
+                                <span id="lobby-opening-hand-label" className="lobby-bot-deck__label">
+                                  {t("openingHand.label")}
+                                </span>
+                                <button
+                                  type="button"
+                                  id="lobby-opening-hand"
+                                  className="lobby-bot-deck-select lobby-opening-hand"
+                                  aria-labelledby="lobby-opening-hand-label lobby-opening-hand"
+                                  aria-haspopup="dialog"
+                                  onClick={() => setHandPickerOpen(true)}
+                                >
+                                  {openingHand.length > 0
+                                    ? t("openingHand.chosen", { count: openingHand.length })
+                                    : t("openingHand.random")}
+                                  <Icons.ChevronRight size={16} />
+                                </button>
+                              </>
+                            ) : null}
                             <label htmlFor="lobby-bot-deck">{t("lobby.botDeck")}</label>
                             <select
                               id="lobby-bot-deck"
@@ -1566,6 +1598,17 @@ export function Lobby({
             setViewedDeck(null);
           }}
           onClose={() => setViewedDeck(null)}
+        />
+      ) : null}
+      {handPickerOpen && active ? (
+        <OpeningHandPicker
+          deck={active}
+          initialHand={openingHand}
+          onChoose={(hand) => {
+            setChosenHand(hand);
+            setHandPickerOpen(false);
+          }}
+          onClose={() => setHandPickerOpen(false)}
         />
       ) : null}
       {betaConfirmationOpen ? (

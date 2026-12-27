@@ -125,6 +125,7 @@ export async function runMatch(engine: GameEngine): Promise<void> {
     randomKey: engine.hooks.randomKey,
     smoothLevel3Opening: engine.hooks.smoothLevel3Opening,
     smoothOpeningHands: engine.hooks.smoothOpeningHands,
+    openingHands: engine.hooks.openingHands,
     onShuffled: (seat, deck) => engine.hooks.emit({ kind: "deckShuffled", seat, deck }),
   });
   engine.rngForSeat = setup.rngForSeat;
