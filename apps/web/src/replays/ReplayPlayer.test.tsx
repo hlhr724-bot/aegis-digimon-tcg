@@ -439,3 +439,26 @@ it("explains a replay stopped by a rules change instead of announcing a result",
   expect(screen.queryByText("Your opponent surrendered.")).toBeNull();
   expect(screen.queryByText("Winner: Player 0")).toBeNull();
 });
+
+it("offers fullscreen in the playback options only where the browser supports it", () => {
+  const requestFullscreen = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+  Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
+  Object.defineProperty(document.documentElement, "requestFullscreen", {
+    configurable: true,
+    value: requestFullscreen,
+  });
+  try {
+    renderPlayer(buildReplay());
+    expect(screen.queryByRole("button", { name: "Full screen" })).toBeNull();
+    cleanup();
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
+    renderPlayer(buildReplay());
+    fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+    expect(requestFullscreen).toHaveBeenCalledOnce();
+  } finally {
+    Reflect.deleteProperty(document, "fullscreenElement");
+    Reflect.deleteProperty(document, "fullscreenEnabled");
+    Reflect.deleteProperty(document.documentElement, "requestFullscreen");
+  }
+});

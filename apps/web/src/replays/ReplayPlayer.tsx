@@ -22,6 +22,7 @@ import { ReplayHistoryDecision } from "@/replays/decisions/ReplayHistoryDecision
 import { interpolateReplayClock } from "@/replays/clock/interpolateReplayClock";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useMediaQuery } from "@/design/useMediaQuery";
+import { useFullscreen } from "@/game/screen/hooks/useFullscreen";
 import { ReplayQuickAnnotate } from "@/replays/annotations/ReplayQuickAnnotate";
 import { ReplayAnnotationPanel } from "@/replays/annotations/ReplayAnnotationPanel";
 import { useReplayAnnotations } from "@/replays/annotations/useReplayAnnotations";
@@ -59,6 +60,7 @@ export function ReplayPlayer({
   const observer = useRef(devProbe);
   observer.current = devProbe;
   const { t, locale } = useTranslation();
+  const fullscreen = useFullscreen();
   const [cursor, setCursor] = useState(() => {
     const start = Math.max(0, Math.min(replay.frames.length - 1, initialIndex));
     return { index: start, from: start, epoch: 0, animate: false };
@@ -741,6 +743,16 @@ export function ReplayPlayer({
                   >
                     {t("replay.flip")}
                   </Button>
+                  {fullscreen.supported ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={fullscreen.active ? Icons.Minimize : Icons.Maximize}
+                      onClick={fullscreen.toggle}
+                    >
+                      {t(fullscreen.active ? "game.fullscreen.exit" : "game.fullscreen.enter")}
+                    </Button>
+                  ) : null}
                   {onPlayFromHere && replay.decks?.every(Boolean) ? (
                     <Button
                       size="sm"
