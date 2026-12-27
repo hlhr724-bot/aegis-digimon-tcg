@@ -7,7 +7,7 @@ const STATEMENTS = [
 ];
 
 export const replayNoteSegments: Migration = {
-  id: "079-replay-note-segments",
+  id: "081-replay-note-segments",
   up: async (db) => {
     for (const statement of STATEMENTS) {
       await db.query(statement);

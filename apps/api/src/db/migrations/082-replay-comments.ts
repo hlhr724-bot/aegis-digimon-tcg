@@ -14,7 +14,7 @@ const STATEMENTS = [
 ];
 
 export const replayComments: Migration = {
-  id: "080-replay-comments",
+  id: "082-replay-comments",
   up: async (db) => {
     for (const statement of STATEMENTS) {
       await db.query(statement);

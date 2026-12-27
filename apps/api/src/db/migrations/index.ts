@@ -77,8 +77,8 @@ import { tournamentTiebreakValues } from "#api/db/migrations/054-tournament-tieb
 import { replayMarkers } from "#api/db/migrations/055-replay-markers";
 import { replayNotes } from "#api/db/migrations/056-replay-notes";
 import { feedbackReplayPlayback } from "#api/db/migrations/078-feedback-replay-playback";
-import { replayNoteSegments } from "#api/db/migrations/079-replay-note-segments";
-import { replayComments } from "#api/db/migrations/080-replay-comments";
+import { replayNoteSegments } from "#api/db/migrations/081-replay-note-segments";
+import { replayComments } from "#api/db/migrations/082-replay-comments";
 import { matchAbandonCooldowns } from "#api/db/migrations/070-match-abandon-cooldowns";
 import { deckFolder } from "#api/db/migrations/071-deck-folder";
 import { communityDeckComments } from "#api/db/migrations/072-community-deck-comments";
