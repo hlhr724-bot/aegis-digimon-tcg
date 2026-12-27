@@ -1745,8 +1745,6 @@ const interfaceMessages = {
   "overlay.presetMandatory": "必发",
   "overlay.triggerReason": "触发原因：{reason}",
   "overlay.triggerSubject": "触发卡牌：{name}",
-  "overlay.triggerOpponentEffect": "对手的效果",
-  "overlay.orderOpponentEffectsNote": "你是回合玩家，因此由你决定这些效果的顺序，包括对手的效果。",
   "overlay.presetLabel": "为 {name} 的可选项作答",
   "overlay.triggerSourceField": "场上",
   "overlay.triggerSourceGranted": "被赋予的效果",

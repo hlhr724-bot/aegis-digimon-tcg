@@ -238,10 +238,6 @@ export function createRestrictionsVerbs(pc: PrimitivesContext) {
       event: "endOfTurn",
       sourcePermanentId: playedPermanentId,
       once: true,
-      // Pending processing, not an activated effect: the turn player orders it against the
-      // other end-of-turn effects even when the deleted Digimon is the opponent's
-      // (KB Q5564/Q5566/Q5568).
-      orderedByTurnPlayer: true,
       publicBadge: "deleteAtTurnEnd",
       ...(expiresOnTurnEndOf === undefined ? {} : { publicBadgeTurnEndSeat: expiresOnTurnEndOf }),
       ...(deferredToTurnCount === undefined ? {} : { publicBadgeTurnCount: deferredToTurnCount }),
@@ -278,9 +274,6 @@ export function createRestrictionsVerbs(pc: PrimitivesContext) {
     subTriggers.subscribe({
       event: "endOfTurn",
       once: true,
-      // Pending processing, not an activated effect: the turn player orders it against the
-      // other end-of-turn processing (KB Q5564/Q5566/Q5568), as the delayed deletion is.
-      orderedByTurnPlayer: true,
       // CR 18-1-2: order this pending processing with the printed end-of-turn effects.
       // Keep its activated context without anchoring it to a card that may leave play;
       // a contextless watcher would bypass the pending pool and fire only afterwards.

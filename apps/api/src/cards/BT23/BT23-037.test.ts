@@ -4,7 +4,6 @@ import { advance } from "../../engine/testkit/advance.js";
 import {
   assertNoLoudGap,
   settle,
-  settleAcrossTimers,
   setupEngine,
   type CardSpec,
   type EngineSetup,
@@ -579,39 +578,6 @@ describe("BT23-037 Tentomon", () => {
     await loop;
   });
 
-  it("offers the turn player the end-of-turn processing order", async () => {
-    const board = inheritedBoard();
-    const s = setupEngine(
-      {
-        0: { ...board[0], security: Array(5).fill("BT1-011") },
-        1: {
-          battleArea: [{ card: "BT23-036", as: "bancho", dp: 13000 }],
-          security: Array(5).fill("BT1-011"),
-          deck: Array(8).fill("BT1-012"),
-        },
-      },
-      { autoAcceptOptional: true, autoSelectCards: true, autoOrderTriggers: false },
-    );
-    const loop = s.engine.startTurnLoop();
-    await advance(s.engine).waitForMainPhase(0);
-    expect(attackPlayer(s)).toEqual({ ok: true });
-    await settle(() => permanentWithTop(s, s.inst("eligible").instanceId) !== undefined);
-    await settle(() => !observe(s.engine).isAttacking());
-
-    expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-    await advance(s.engine).waitForMainPhase(1);
-    expect(s.engine.applyIntent(1, { type: "endPhase" })).toEqual({ ok: true });
-    await settleAcrossTimers(() => s.state.pendingDecision?.kind === "orderTriggers");
-    expect(s.decisions.some((decision) => decision.seat === 1 && decision.req.kind === "orderTriggers")).toBe(true);
-    const pending = s.state.pendingDecision!;
-    expect(pending.kind).toBe("orderTriggers");
-    expect(pending.seat).toBe(1);
-    expect((JSON.parse(pending.payloadJson) as { triggerKeys?: string[] }).triggerKeys ?? []).toHaveLength(2);
-
-    expect(s.engine.applyIntent(s.state.turnSeat, { type: "surrender" })).toEqual({ ok: true });
-    await loop;
-  });
-
   it("tracks the once-per-turn cap per Tentomon copy, so two hosts each play one Hudie", async () => {
     const board = inheritedBoard();
     const s = setupEngine(
@@ -730,51 +696,43 @@ describe("BT23-037 Tentomon — KB Q&A rulings", () => {
     await loop;
   });
 
-  it.each([
-    ["the opponent's end-of-turn effect first", "BT23-036", true],
-    ["the scheduled deletion first", "Delete this Digimon", false],
-  ] as const)(
-    "lets the turn player order an end-of-turn effect and the scheduled deletion: %s (Q5566)",
-    async (_label, preferred, banchoFirst) => {
-      const board = hudieAttackBoard("BT23-050");
-      const s = setupEngine(
-        {
-          0: board[0],
-          1: {
-            battleArea: [{ card: "BT23-036", as: "bancho", dp: 13000 }],
-            security: Array(5).fill("BT1-011"),
-            deck: Array(8).fill("BT1-012"),
-          },
+  it("resolves the turn player's end-of-turn effect before the scheduled deletion (Q5566)", async () => {
+    const board = hudieAttackBoard("BT23-050");
+    const s = setupEngine(
+      {
+        0: board[0],
+        1: {
+          battleArea: [{ card: "BT23-036", as: "bancho", dp: 13000 }],
+          security: Array(5).fill("BT1-011"),
+          deck: Array(8).fill("BT1-012"),
         },
-        { autoAcceptOptional: true, autoSelectCards: true, preferTriggerKeys: [preferred] },
-      );
-      const loop = s.engine.startTurnLoop();
-      await advance(s.engine).waitForMainPhase(0);
-      expect(attackWithHost(s)).toEqual({ ok: true });
-      await settle(() => permanentWithTop(s, s.inst("hudie").instanceId) !== undefined);
-      await settle(() => !observe(s.engine).isAttacking());
-      const playedCardId = s.inst("hudie").instanceId;
+      },
+      { autoAcceptOptional: true, autoSelectCards: true, preferTriggerKeys: ["Delete this Digimon"] },
+    );
+    const loop = s.engine.startTurnLoop();
+    await advance(s.engine).waitForMainPhase(0);
+    expect(attackWithHost(s)).toEqual({ ok: true });
+    await settle(() => permanentWithTop(s, s.inst("hudie").instanceId) !== undefined);
+    await settle(() => !observe(s.engine).isAttacking());
+    const playedCardId = s.inst("hudie").instanceId;
 
-      expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-      await advance(s.engine).waitForMainPhase(1);
-      expect(s.engine.applyIntent(1, { type: "endPhase" })).toEqual({ ok: true });
-      await advance(s.engine).waitForMainPhase(0);
+    expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
+    await advance(s.engine).waitForMainPhase(1);
+    expect(s.engine.applyIntent(1, { type: "endPhase" })).toEqual({ ok: true });
+    await advance(s.engine).waitForMainPhase(0);
 
-      const orderDecision = s.decisions.find(({ req }) => req.kind === "orderTriggers");
-      expect(orderDecision?.seat).toBe(1);
-      const banchoIndex = s.events.findIndex(
-        (event) => event.kind === "effectTriggered" && event.sourceCardId === "BT23-036",
-      );
-      const deletionIndex = s.events.findIndex(
-        (event) => event.kind === "cardsMoved" && event.turnEndDeletion?.deletedCardId === "BT23-050",
-      );
-      expect(banchoIndex).toBeGreaterThan(-1);
-      expect(deletionIndex).toBeGreaterThan(-1);
-      expect(banchoIndex < deletionIndex).toBe(banchoFirst);
-      expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(playedCardId);
+    expect(s.decisions.some(({ req }) => req.kind === "orderTriggers")).toBe(false);
+    const banchoIndex = s.events.findIndex(
+      (event) => event.kind === "effectTriggered" && event.sourceCardId === "BT23-036",
+    );
+    const deletionIndex = s.events.findIndex(
+      (event) => event.kind === "cardsMoved" && event.turnEndDeletion?.deletedCardId === "BT23-050",
+    );
+    expect(banchoIndex).toBeGreaterThan(-1);
+    expect(deletionIndex).toBeGreaterThan(banchoIndex);
+    expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(playedCardId);
 
-      expect(s.engine.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
-      await loop;
-    },
-  );
+    expect(s.engine.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
+    await loop;
+  });
 });

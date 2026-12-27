@@ -165,17 +165,19 @@ async function surrender(s: EngineSetup, loop: Promise<unknown>): Promise<void> 
   await loop;
 }
 
-async function endOpponentTurnWithKaguyamon(firstTriggerCardId: string) {
+async function endOpponentTurnWithKaguyamon() {
   const { s, loop } = await digivolveIntoClimbmon(
     3,
     { battleArea: [{ card: "EX9-033", as: "kaguyamon" }], trash: [{ card: "EX9-027", as: "kokeshimon" }] },
-    { autoAcceptOptional: true, autoSelectCards: true, preferTriggerKeys: [firstTriggerCardId] },
+    { autoAcceptOptional: true, autoSelectCards: true, preferTriggerKeys: ["BT16-043"] },
   );
   await passTurn(s, 0);
   advance(s.engine).endMainPhaseIfOpen(1);
   await advance(s.engine).waitForMainPhase(0);
 
-  const offeredOrder = s.decisions.find((decision) => decision.req.kind === "orderTriggers" && decision.seat === 1);
+  const offeredOrder = s.decisions.find(
+    ({ req }) => req.kind === "orderTriggers" && req.options?.triggerCardIds?.includes("BT16-043"),
+  );
   const revivedId = s.inst("revived").instanceId;
   const kokeshimonPlayedAt = s.events.findIndex(
     (event) => event.kind === "cardPlayed" && event.seat === 1 && event.cardId === "EX9-027",
@@ -239,18 +241,11 @@ describe("BT16-074 Climbmon — KB Q&A rulings", () => {
     await surrender(s, protectedOnce.loop);
   });
 
-  it("lets the turn player order an end-of-turn trigger against this deletion (Q5533)", async () => {
-    const kaguyamonFirst = await endOpponentTurnWithKaguyamon("EX9-033");
+  it("resolves the turn player's end-of-turn trigger before this deletion (Q5533)", async () => {
+    const { offeredOrder, kokeshimonPlayedAt, revivedDeletedAt } = await endOpponentTurnWithKaguyamon();
 
-    expect(kaguyamonFirst.offeredOrder?.req.options?.triggerCardIds).toEqual(["EX9-033", "BT16-043"]);
-    expect(kaguyamonFirst.offeredOrder?.req.options?.triggerDescriptions?.[1]).toMatch(/Delete this Digimon/);
-    expect(kaguyamonFirst.kokeshimonPlayedAt).toBeGreaterThan(-1);
-    expect(kaguyamonFirst.revivedDeletedAt).toBeGreaterThan(kaguyamonFirst.kokeshimonPlayedAt);
-
-    const deletionFirst = await endOpponentTurnWithKaguyamon("BT16-043");
-
-    expect(deletionFirst.offeredOrder?.req.options?.triggerCardIds).toEqual(["EX9-033", "BT16-043"]);
-    expect(deletionFirst.revivedDeletedAt).toBeGreaterThan(-1);
-    expect(deletionFirst.kokeshimonPlayedAt).toBeGreaterThan(deletionFirst.revivedDeletedAt);
+    expect(offeredOrder).toBeUndefined();
+    expect(kokeshimonPlayedAt).toBeGreaterThan(-1);
+    expect(revivedDeletedAt).toBeGreaterThan(kokeshimonPlayedAt);
   });
 });

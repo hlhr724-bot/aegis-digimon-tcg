@@ -126,19 +126,6 @@ describe("trigger chooser source labels", () => {
     ]);
   });
 
-  it("marks only the effects controlled by the other seat", () => {
-    const { viewer, opponent } = players();
-    const decision = orderTriggers(["opponent-field", "field-a", "trash-card"]);
-    const marked = triggerDetailsFor({
-      decision: { ...decision, options: { ...decision.options, triggerControllerSeats: [1, 0] } },
-      viewer,
-      opponent,
-      handInstanceIds: [],
-      t: translator("en"),
-    });
-    expect(marked.map((detail) => detail.controlledByOpponent)).toEqual([true, undefined, undefined]);
-  });
-
   it("names the Digimon that triggered each entry of identical source cards", () => {
     const { viewer, opponent } = players();
     const decision = orderTriggers(["delay-card", "trash-card", "field-a", "security-card"]);

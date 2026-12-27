@@ -18,7 +18,6 @@ export function collectPendingBurstDigivolveTrash(engine: GameEngine): Collected
       const permanentId = permanent.permanentId;
       pending.push({
         source: cardSourceOf(engine, permanent.topCard),
-        orderingSeat: engine.state.turnSeat,
         timing: EffectTiming.OnEndTurn,
         effect: {
           effectKey: `burst-digivolve-trash/${permanentId}`,

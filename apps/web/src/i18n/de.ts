@@ -1861,9 +1861,6 @@ const interfaceMessages = {
   "overlay.presetMandatory": "Pflicht",
   "overlay.triggerReason": "Ausgelöst durch: {reason}",
   "overlay.triggerSubject": "Auslösende Karte: {name}",
-  "overlay.triggerOpponentEffect": "Effekt des Gegners",
-  "overlay.orderOpponentEffectsNote":
-    "Sie sind der Spieler am Zug und bestimmen die Reihenfolge dieser Effekte, auch die Ihres Gegners.",
   "overlay.presetLabel": "Antwort für die optionalen Entscheidungen von {name}",
   "overlay.triggerSourceField": "Feld",
   "overlay.triggerSourceGranted": "Gewährter Effekt",
