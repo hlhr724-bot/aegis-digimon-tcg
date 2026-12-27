@@ -12,6 +12,7 @@ import { validateCompetitiveDeck } from "#api/tournaments/participants/deckLegal
 import { resolveBanlistPolicy } from "#api/tournaments/rules/banlistPolicy";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 import { canPairRankedPlayers } from "#api/ranked/canPairRankedPlayers";
+import { getLastRankedOpponents } from "#api/ranked/getLastRankedOpponents";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
 
 type Entry = {
@@ -360,15 +361,20 @@ export class RankedStore {
         slot: entry.slot,
         bestOf: entry.best_of,
       };
-      const candidate = candidates.find(
+      const lastOpponents = candidates.length ? await getLastRankedOpponents({ db, now }) : new Map<string, string>();
+      const isRematch = (second: Entry) =>
+        lastOpponents.get(accountId) === second.account_id || lastOpponents.get(second.account_id) === accountId;
+      const pairable = candidates.filter(
         (second) =>
           JSON.stringify(second.banlist) === JSON.stringify(entry.banlist) &&
           canPairRankedPlayers({
             first,
             second: { ...second, queuedAt: Number(second.queued_at), bestOf: second.best_of },
             now,
+            isRematch: isRematch(second),
           }),
       );
+      const candidate = pairable.find((second) => !isRematch(second)) ?? pairable[0];
       if (candidate) {
         const pairId = randomUUID();
         await db.query(

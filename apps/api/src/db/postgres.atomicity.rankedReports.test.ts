@@ -72,7 +72,7 @@ describe("ranked game reports against Postgres", () => {
       region,
       slot: "blue",
       bestOf,
-      now: startedAt,
+      now: startedAt - 15_000,
     });
     const second = await queue.joinQueue({
       accountId: loser,

@@ -29,6 +29,11 @@ describe("competitive matchmaking rules", () => {
     ).toBe(false);
     expect(canPairRankedPlayers({ first: entry, second: { ...entry, rating: 1401 }, now: 900_000 })).toBe(false);
   });
+  it("delays a rematch for fifteen seconds and then allows it", () => {
+    expect(canPairRankedPlayers({ first: entry, second: entry, now: 14_999, isRematch: true })).toBe(false);
+    expect(canPairRankedPlayers({ first: entry, second: entry, now: 15_000, isRematch: true })).toBe(true);
+    expect(canPairRankedPlayers({ first: entry, second: entry, now: 0 })).toBe(true);
+  });
   it("pairs players without a region preference immediately", () => {
     const global = { ...entry, region: null };
     expect(canPairRankedPlayers({ first: global, second: { ...entry, region: "europe" }, now: 0 })).toBe(true);

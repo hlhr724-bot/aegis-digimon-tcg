@@ -35,7 +35,14 @@ afterEach(async () => {
 });
 
 async function playPair({ bestOf, now, winner }: PlayParams): Promise<string> {
-  await queue.joinQueue({ accountId: players[0]!, deckId: decks[0]!, format: "BT10", slot: "blue", bestOf, now });
+  await queue.joinQueue({
+    accountId: players[0]!,
+    deckId: decks[0]!,
+    format: "BT10",
+    slot: "blue",
+    bestOf,
+    now: now - 15_000,
+  });
   const second = await queue.joinQueue({
     accountId: players[1]!,
     deckId: decks[1]!,
