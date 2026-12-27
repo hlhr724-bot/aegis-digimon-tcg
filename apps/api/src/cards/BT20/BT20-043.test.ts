@@ -226,7 +226,10 @@ describe("BT20-043 Varodurumon", () => {
     );
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT20-043")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "BT20-043",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[End of Your Turn] This Digimon and any of your other Digimon may DNA digivolve into a Digimon card with [Chaosmon] in its name in the hand.",

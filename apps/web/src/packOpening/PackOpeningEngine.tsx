@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 import type { PackOpeningSource } from "@/packOpening/PackOpeningSource";
 import { CardDetailDrawer } from "@/screens/CardDetailDrawer";
@@ -46,9 +46,10 @@ type PackOpeningParams = {
   source: PackOpeningSource;
   onBack?: () => void;
   backLabel?: string;
+  children?: ReactNode;
 };
 
-export function PackOpeningEngine({ source, onBack, backLabel }: PackOpeningParams) {
+export function PackOpeningEngine({ source, onBack, backLabel, children }: PackOpeningParams) {
   const { t } = useTranslation();
   const { progress, saveFailed, drawPacks, startBox, startNextBox, sets, totalPacks, allocation } = source;
   const restored = source.presentation;
@@ -810,6 +811,7 @@ export function PackOpeningEngine({ source, onBack, backLabel }: PackOpeningPara
           setPhase(PackOpeningPhase.SUMMARY.value);
         }}
       />
+      {children}
       {allocation ? null : (
         <div className="pack-opening-page__note">
           <p>Practice opening · Cards are not added to your collection</p>

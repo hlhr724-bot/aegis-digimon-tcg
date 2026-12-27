@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nContext } from "@/i18n/I18nContext";
 import { translator } from "@/i18n/translator";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { noticeGroupingPreference } from "@/game/noticeGrouping/noticeGroupingPreference";
 import { I18nProvider } from "../i18n";
 import { CardOpenerProvider } from "./cardLinks";
 import { NarrationStack } from "./NarrationStack";
@@ -11,6 +12,8 @@ import { activePacing } from "./pacing";
 import type { MatchNotice } from "./notices";
 import { Side } from "./side";
 import { TIMINGS } from "./timings";
+
+beforeEach(() => noticeGroupingPreference.setEnabled(true));
 
 afterEach(cleanup);
 
@@ -107,7 +110,7 @@ function cardItem(id: string): NarrationItem {
     createdAt: 0,
     panel: {
       id,
-      titleKey: "panel.revealedCards",
+      titleKey: "panel.playedCard",
       side: Side.Opponent,
       cards: [{ cardId: "BT1-010", badge: 1 }],
       ordered: false,
@@ -211,9 +214,11 @@ it("counts each card panel when one occurrence contains two card toasts", () => 
     </I18nProvider>,
   );
   const right = container.querySelector('[data-slot="narration-cards"]')!;
-  expect(right.querySelectorAll(".side-panel")).toHaveLength(3);
-  expect(right.querySelectorAll('[data-narration-id="dual"] .side-panel')).toHaveLength(2);
-  fireEvent.click(right.querySelector('[data-narration-id="dual"] .side-panel__close')!);
+  expect(right.querySelectorAll('[data-testid="side-panel"]')).toHaveLength(3);
+  expect(right.querySelectorAll('[data-narration-id="dual"] [data-testid="side-panel"]')).toHaveLength(2);
+  fireEvent.click(
+    right.querySelector('[data-narration-id="dual"] [data-testid="side-panel"] button[aria-label^="Dismiss"]')!,
+  );
   expect(onAdvance).toHaveBeenCalledExactlyOnceWith("dual");
 });
 
@@ -640,7 +645,7 @@ it("marks the prompt's own clause while retaining other accepted effects", () =>
 });
 
 it("keeps an opponent's picked cards in the card column when later card panels arrive", () => {
-  const panel = (id: string, titleKey: "panel.revealedCards" | "panel.cardsAddedToHand" | "panel.deckBottomCard") => {
+  const panel = (id: string, titleKey: "panel.playedCard" | "panel.cardsAddedToHand" | "panel.deckBottomCard") => {
     const base = cardItem(id);
     return { ...base, panel: { ...base.panel!, titleKey } };
   };
@@ -658,7 +663,7 @@ it("keeps an opponent's picked cards in the card column when later card panels a
     },
   };
   const entries = [
-    panel("revealed", "panel.revealedCards"),
+    panel("played", "panel.playedCard"),
     panel("picked", "panel.cardsAddedToHand"),
     panel("rest", "panel.deckBottomCard"),
     deletion,
@@ -675,8 +680,8 @@ it("keeps an opponent's picked cards in the card column when later card panels a
     </I18nProvider>,
   );
   const column = container.querySelector('[data-slot="narration-cards"]')!;
-  expect([...column.querySelectorAll(".side-panel__title")].map((title) => title.textContent)).toEqual([
-    "Revealed Cards",
+  expect([...column.querySelectorAll('[data-testid="side-panel"] h3')].map((title) => title.textContent)).toEqual([
+    "Played Card",
     "Cards added to hand",
     "Returned to the deck bottom",
     "Deleted",
@@ -741,4 +746,65 @@ it("keeps following the newest card panel when an expiry, not the viewer, scroll
   rerender(view([cardItem("picked"), cardItem("rest"), cardItem("deleted"), cardItem("later")]));
   await new Promise((resolve) => requestAnimationFrame(resolve));
   expect(column.scrollTop).toBe(0);
+});
+
+it("shows each phone notice on its own when grouping is off, keeping the three newest moments", () => {
+  noticeGroupingPreference.setEnabled(false);
+  const onAdvance = vi.fn<(id: string) => void>();
+  const entries = ["one", "two", "three", "four"].map((id) => item(id));
+  const { container } = render(
+    <I18nProvider>
+      <NarrationStack
+        narration={new Map(entries.map((entry) => [entry.id, entry]))}
+        compact
+        nowMs={0}
+        rejection={null}
+        onAdvance={onAdvance}
+        onDismissRejection={() => {}}
+      />
+    </I18nProvider>,
+  );
+  expect(container.querySelector(".narration-peek")).toBeNull();
+  expect(container.querySelector(".narration-slot__peek")).toBeNull();
+  const shown = [...container.querySelectorAll<HTMLElement>("[data-narration-id]")];
+  expect(shown.map((element) => element.dataset.narrationId)).toEqual(["two", "three", "four"]);
+  fireEvent.click(shown[0]!.querySelector(".match-notice__close")!);
+  expect(onAdvance).toHaveBeenCalledExactlyOnceWith("two");
+});
+
+it("opens a cut phone clause on tap and holds the reading clocks until it is folded back", () => {
+  noticeGroupingPreference.setEnabled(false);
+  const onHold = vi.fn<(held: boolean) => void>();
+  const entry: NarrationItem = {
+    ...item("long"),
+    notice: {
+      id: "long",
+      side: Side.Viewer,
+      fromSecurity: false,
+      createdAt: 0,
+      body: { variant: "effect", cardId: "BT26-059", timing: "OnPlay", description: "Trash 1, then play a Titan." },
+    },
+  };
+  const { container } = render(
+    <I18nProvider>
+      <NarrationStack
+        narration={new Map([[entry.id, entry]])}
+        compact
+        nowMs={0}
+        rejection={null}
+        onAdvance={() => {}}
+        onDismissRejection={() => {}}
+        onHold={onHold}
+      />
+    </I18nProvider>,
+  );
+  const text = container.querySelector(".match-notice__text")!;
+  fireEvent.click(screen.getByRole("button", { name: "Show the full notice" }));
+  expect(onHold).not.toHaveBeenCalled();
+  Object.defineProperty(text, "scrollHeight", { value: 80 });
+  Object.defineProperty(text, "clientHeight", { value: 32 });
+  fireEvent.click(screen.getByRole("button", { name: "Show the full notice" }));
+  expect(onHold).toHaveBeenLastCalledWith(true);
+  fireEvent.click(screen.getByRole("button", { name: "Fold the notice back" }));
+  expect(onHold).toHaveBeenLastCalledWith(false);
 });

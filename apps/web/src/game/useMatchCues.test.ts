@@ -787,6 +787,30 @@ describe("match cues grouped by server batch", () => {
     expect(result.current.securityRevealPending).toBe(false);
   });
 
+  it("reads what a security battle caused only after its blow", async () => {
+    const { result, rerender } = renderCuesOnBatches();
+    await advance(0);
+    const reveal = singleServerBatch([{ ...REVEAL, isDigimon: true }]);
+    rerender([reveal]);
+    await advance(REVEAL_SHOWN_AT_MS);
+    const deletion: ServerEvent = {
+      kind: "cardsMoved",
+      instanceIds: ["attacker-card"],
+      from: "battleArea",
+      to: "trash",
+      deletedPermanents: [{ permanentId: "perm-1", instanceId: "attacker-card", seat: 1, cardId: "BT1-010" }],
+    };
+    rerender([reveal, singleServerBatch([CHECK, deletion])]);
+    await advance(TIMINGS.clashHold + 40);
+    expect(result.current.securityClash?.resolution).toBe("battle");
+    while (result.current.securityClash) {
+      expect(result.current.notices).toEqual([]);
+      await advance(40);
+    }
+    await advance(40);
+    expect(result.current.notices).toHaveLength(1);
+  });
+
   it("presents one batch split across two renders once, as one moment", async () => {
     const { result, rerender } = renderCuesOnBatches();
     await advance(0);
@@ -2615,8 +2639,8 @@ describe("match cues", () => {
 
   // BT10-087 Taiki Kudo: a [Security] "play this card" whose [On Play] then reveals four
   // cards. What the play caused belongs after the dock and after the card reaches the
-  // field, so neither its notice nor its revealed-cards panel may appear before them.
-  it("holds an [On Play] notice and its revealed-cards panel until the card has docked and entered the field", async () => {
+  // field, so neither its notice nor its revealed cards may appear before them.
+  it("holds an [On Play] notice and its revealed cards until the card has docked and entered the field", async () => {
     const { result, rerender } = renderCues();
     await advance(0);
 
@@ -2644,11 +2668,8 @@ describe("match cues", () => {
     expect(result.current.zoneShowcase).toBeNull();
     // The arrival releases the effect and its results while Security remains readable.
     expect(result.current.notices).toHaveLength(2);
-    // The clause takes the screen first; the cards it turned up follow a beat later.
-    await advance(TIMINGS.narrationCardsLag);
-    const panel = result.current.sidePanels.at(-1);
-    expect(panel?.titleKey).toBe("panel.revealedCards");
-    expect(panel?.cards).toHaveLength(4);
+    expect(result.current.revealShowcase?.cards).toHaveLength(4);
+    expect(result.current.sidePanels).toEqual([]);
   });
 
   /* An attack checking several cards: the server ships the whole rest of the attack while
@@ -2710,9 +2731,8 @@ describe("match cues", () => {
     await advance(SECURITY_DOCK_CLOSE_MS);
     expect(result.current.securityBranch).toBeNull();
     expect(result.current.notices).toHaveLength(2);
-    await advance(TIMINGS.narrationCardsLag);
-    expect(result.current.sidePanels.at(-1)?.titleKey).toBe("panel.revealedCards");
-    expect(result.current.sidePanels.at(-1)?.cards).toHaveLength(4);
+    expect(result.current.revealShowcase?.cards).toHaveLength(4);
+    expect(result.current.sidePanels).toEqual([]);
   });
 
   it("holds the cards a [Security] play revealed centre-stage once the dock has left", async () => {
@@ -2799,7 +2819,8 @@ describe("match cues", () => {
       expect(
         result.current.notices.some((notice) => notice.body.variant === "effect" && notice.body.timing === "On Play"),
       ).toBe(true);
-      expect(result.current.sidePanels.at(-1)?.cards).toHaveLength(4);
+      expect(result.current.revealShowcase?.cards).toHaveLength(4);
+      expect(result.current.sidePanels).toEqual([]);
     },
   );
 
@@ -2951,8 +2972,8 @@ describe("match cues", () => {
     // The showcase holds the card up, so the "played card" panel must not repeat it.
     expect(result.current.sidePanels.some((panel) => panel.titleKey === "panel.playedCard")).toBe(false);
 
-    // Step 4: it has landed, so the [On Play] result reads out — the panel of cards it
-    // turned up first, then the clause that turned them up.
+    // Step 4: it has landed, so the [On Play] result reads out — the clause, and the cards
+    // it turned up in the centre row.
     await advance(SHOWCASE_TOTAL_MS);
     expect(result.current.zoneShowcase).toBeNull();
     expect(result.current.pendingPermanentIds.has("perm-1")).toBe(false);
@@ -2964,11 +2985,7 @@ describe("match cues", () => {
     expect(result.current.notices).toHaveLength(1);
     expect(result.current.notices[0]?.body.variant).toBe("effect");
 
-    // The clause takes the screen first; the cards it turned up follow a beat later.
-    await advance(TIMINGS.narrationCardsLag);
-    const panel = result.current.sidePanels.at(-1);
-    expect(panel?.titleKey).toBe("panel.revealedCards");
-    expect(panel?.cards).toHaveLength(4);
+    expect(result.current.revealShowcase?.cards).toHaveLength(4);
     await advance(Math.max(TIMINGS.noticeLifetime, SIDE_PANEL_LIFETIME_MS) + NARRATION_TICK_MS);
     expect(result.current.sidePanels).toHaveLength(0);
   }
@@ -3024,12 +3041,8 @@ describe("match cues", () => {
       await advance(DOCKED_AT_MS + CLAUSE_HOLD_MS + SECURITY_DOCK_CLOSE_MS);
 
       expect(result.current.zoneShowcase).toBeNull();
-      expect(result.current.sidePanels.some((panel) => panel.titleKey === "panel.playedCard")).toBe(false);
-      // The reveal stays beside its clause, even when the decorative cues are drained.
+      expect(result.current.sidePanels).toEqual([]);
       expect(result.current.notices.map((notice) => notice.body.variant)).toEqual(["effect"]);
-      expect(result.current.sidePanels.at(-1)?.titleKey).toBe("panel.revealedCards");
-      await advance(1000);
-      expect(result.current.sidePanels.at(-1)?.cards).toHaveLength(4);
     } finally {
       hidden.mockRestore();
     }
@@ -3081,8 +3094,8 @@ describe("match cues", () => {
     expect(result.current.zoneShowcase?.cardId).toBe("BT10-087");
     expect(result.current.notices.some((notice) => notice.body.variant === "effect")).toBe(false);
 
-    // Step 4: it has landed, so what it did reads out — the panel of revealed cards
-    // first, and the clause that revealed them behind it.
+    // Step 4: it has landed, so what it did reads out — the clause, and the cards it
+    // revealed in the centre row.
     await advance(SHOWCASE_TOTAL_MS);
     expect(result.current.zoneShowcase).toBeNull();
     expect(result.current.pendingPermanentIds.has("perm-taiki")).toBe(false);
@@ -3092,9 +3105,8 @@ describe("match cues", () => {
     expect(result.current.securityBranch).toBeNull();
     expect(result.current.notices.map((notice) => notice.body.variant)).toEqual(["effect"]);
 
-    await advance(NOTICE_ITEM_MS);
-    expect(result.current.sidePanels.at(-1)?.titleKey).toBe("panel.revealedCards");
-    expect(result.current.sidePanels.at(-1)?.cards).toHaveLength(4);
+    expect(result.current.revealShowcase?.cards).toHaveLength(4);
+    expect(result.current.sidePanels).toEqual([]);
   });
 
   // The permanent is rendered from state the instant its patch lands, so a card whose
@@ -3114,8 +3126,8 @@ describe("match cues", () => {
 
   /* The real engine order: the reveal and its [Security] clause, then the play, then the
      Tamer's [On Play]. The dock has nothing left to hold once the card is on the field, so
-     it must be gone before the [On Play] panels open. */
-  it("closes the dock on the security card's own play, before its [On Play] panels open", async () => {
+     it must be gone before the [On Play] reveal opens. */
+  it("closes the dock on the security card's own play, before its [On Play] reveal opens", async () => {
     const { result, rerender } = renderCues();
     await advance(0);
 
@@ -3129,9 +3141,9 @@ describe("match cues", () => {
     expect(result.current.securityBranch).toBeNull();
 
     rerender([ATTACK, OPP_EFFECT_REVEAL, OPP_SECURITY_NOTICE, OPP_TAIKI_PLAY, OPP_ON_PLAY, ...TAIKI_REVEALS]);
-    await advance(SECURITY_DOCK_CLOSE_MS + SHOWCASE_TOTAL_MS + NOTICE_ITEM_MS);
+    await advance(SECURITY_DOCK_CLOSE_MS + SHOWCASE_TOTAL_MS);
     expect(result.current.securityBranch).toBeNull();
-    expect(result.current.sidePanels.at(-1)?.titleKey).toBe("panel.revealedCards");
+    expect(result.current.revealShowcase?.cards).toHaveLength(4);
   });
 
   // A security card whose effect does NOT play it keeps its dock until the check closes.
@@ -5666,7 +5678,7 @@ it("plays the whole battle when the close arrives after the hold gave up", async
 
   // It stays for the whole scene: the attacker's entrance, the reveal and the hold all
   // still have to play before the outcome beat the tail alone used to cover.
-  await advance(CLASH_OUTCOME_AT_MS + TIMINGS.clashOutcome + TIMINGS.cardShatter - 1);
+  await advance(CLASH_OUTCOME_AT_MS + TIMINGS.clashOutcome + TIMINGS.securityCardExit - 1);
   expect(result.current.securityClash?.resolution).toBe("battle");
   await advance(1);
   expect(result.current.securityClash).toBeNull();
@@ -5917,7 +5929,7 @@ it("highlights the opponent's Plutomon when its All Turns hand-trash effect acti
 });
 
 describe("Taiki hand-play reveal on a single narration slot", () => {
-  it("holds all four cards centre-stage and keeps them readable in a side panel", async () => {
+  it("holds all four cards centre-stage without repeating them in a side panel", async () => {
     const feed = batchFeed();
     const state = {
       players: [
@@ -5977,16 +5989,15 @@ describe("Taiki hand-play reveal on a single narration slot", () => {
     rerender(feed([play, effect, ...reveals]));
     await advance(SHOWCASE_TOTAL_MS + TIMINGS.cardBurst + TIMINGS.effectSourceHold + TIMINGS.narrationCardsLag);
     expect(result.current.revealShowcase?.cards.map((card) => card.cardId)).toEqual(cardIds);
-    expect(result.current.sidePanels.some((panel) => panel.titleKey === "panel.revealedCards")).toBe(true);
     expect(result.current.notices.at(-1)?.body).toMatchObject({
       variant: "effect",
       cardId: "BT10-087",
     });
     await advance(1000);
-    expect(result.current.sidePanels.some((panel) => panel.titleKey === "panel.revealedCards")).toBe(true);
+    expect(result.current.sidePanels).toEqual([]);
   });
 
-  it("keeps the cards the opponent took readable in a side panel", async () => {
+  it("marks the card the opponent took in the centre row without a side panel", async () => {
     const feed = batchFeed();
     const state = {
       players: [
@@ -6045,39 +6056,10 @@ describe("Taiki hand-play reveal on a single narration slot", () => {
     await advance(
       2 * SHOWCASE_TOTAL_MS + TIMINGS.cardBurst + TIMINGS.effectSourceHold + TIMINGS.narrationCardsLag + 1000,
     );
-    expect(result.current.sidePanels.some((panel) => panel.titleKey === "panel.cardsAddedToHand")).toBe(true);
-  });
-
-  it("shows a spectator the reveals of the seat it watches from in a side panel", async () => {
-    const feed = batchFeed();
-    const state = {
-      players: [
-        { battleArea: [], trash: [], hand: [] },
-        { battleArea: [], trash: [], hand: [] },
-      ],
-    };
-    const { result, rerender } = renderHook(
-      (batches: readonly ServerBatch[]) =>
-        useMatchCues({
-          narrationLimit: 1,
-          batches,
-          state: state as unknown as GameState,
-          viewerSeat: VIEWER,
-          spectating: true,
-          mulliganOpen: false,
-          anchors,
-          onActionRejected: vi.fn<(reason: string) => void>(),
-        }),
-      { initialProps: [] as readonly ServerBatch[] },
-    );
-    await advance(0);
-    rerender(feed([{ kind: "cardRevealed", seat: VIEWER, cardId: "BT19-014", artId: "BT19-014" }]));
-    await advance(TIMINGS.narrationCardsLag + 1000);
-    expect(
-      result.current.sidePanels.some(
-        (panel) => panel.titleKey === "panel.revealedCards" && panel.cards[0]?.cardId === "BT19-014",
-      ),
-    ).toBe(true);
+    expect(result.current.revealShowcase?.cards.filter((card) => card.taken).map((card) => card.cardId)).toEqual([
+      "BT19-014",
+    ]);
+    expect(result.current.sidePanels).toEqual([]);
   });
 });
 

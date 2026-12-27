@@ -156,7 +156,7 @@ describe("ST13-16 Legend-Arms Alliance — KB Q&A rulings", () => {
     await settle(() => s.state.players[0]!.battleArea.some((p) => p.topCard.cardId === "ST13-16"));
     await settle();
 
-    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(true);
+    expect(s.decisions.some(({ req }) => req.kind === "selectCards")).toBe(true);
     expect(s.state.players[0]!.battleArea.some((p) => p.topCard.cardId === "ST13-16")).toBe(true);
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toContain(s.inst("legendArm").instanceId);
     expect(s.state.players[0]!.battleArea).toHaveLength(2);

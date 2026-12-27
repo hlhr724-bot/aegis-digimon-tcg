@@ -1,3 +1,4 @@
+import { decisionToneStyle } from "@/game/overlay/decisionToneStyle";
 import { useId, useState } from "react";
 import { getCardDefinition, type AssemblyRequirement } from "@aegis/shared";
 import { Button, IconButton } from "../../../design/primitives";
@@ -116,6 +117,7 @@ export function AssemblyMaterialOverlay({
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
         style={{
+          ...decisionToneStyle({ cardId: playingCardId }),
           maxWidth: 640,
           width: "100%",
           background: "var(--ds-sheet)",

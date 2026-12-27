@@ -129,7 +129,7 @@ describe("EX9-072", () => {
   ])(
     "Q4839 real face-up security check: $candidate from $from, accept=$accept",
     async ({ from, candidate, accept }) => {
-      const options = { autoSelectCards: true, autoDeclineOptional: false, preferInstanceIds: [] as string[] };
+      const options = { autoDeclineOptional: false };
       const s = setupEngine(
         {
           0: { battleArea: [{ card: "BT1-009", as: "attacker" }] },
@@ -141,7 +141,6 @@ describe("EX9-072", () => {
         },
         options,
       );
-      options.preferInstanceIds.push(s.inst("candidate").instanceId);
       s.state.memory = 3;
       await s.ready();
       expect(
@@ -151,15 +150,15 @@ describe("EX9-072", () => {
           target: { kind: "player" },
         }),
       ).toEqual({ ok: true });
-      await settle(() => s.state.pendingDecision?.kind === "optional");
-      expect(s.state.pendingDecision?.kind).toBe("optional");
+      await settle(() => s.state.pendingDecision?.kind === "selectCards");
+      expect(s.state.pendingDecision?.kind).toBe("selectCards");
       const choice = s.state.pendingDecision!;
       options.autoDeclineOptional = true;
       expect(
         s.engine.applyIntent(1, {
           type: "respondDecision",
           decisionId: choice.decisionId,
-          response: { kind: "optional", accept },
+          response: { kind: "selectCards", instanceIds: accept ? [s.inst("candidate").instanceId] : [] },
         }),
       ).toEqual({ ok: true });
       await settle();

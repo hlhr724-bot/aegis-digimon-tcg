@@ -5,10 +5,12 @@ import { advance } from "../testkit/advance.js";
 import { type EngineSetup, settle, setupEngine } from "../testkit/harness.js";
 
 // Feedback #40 follow-up: a printed "By [cost], ... may digivolve" pays its cost even with no
-// legal destination (CR 15-7-5), but then must not ask a "Digivolve" yes/no that can do nothing.
+// legal destination (CR 15-7-5), but then must not ask for a digivolution that can do nothing.
 function digivolvePrompts(s: EngineSetup, sourceCardId: string): number {
   return s.decisions.filter(
-    ({ req }) => req.sourceCardId === sourceCardId && req.kind === "optional" && req.promptText === "Digivolve",
+    ({ req }) =>
+      req.sourceCardId === sourceCardId &&
+      (req.promptText === "Digivolve" || req.options?.purpose === "optionalTarget"),
   ).length;
 }
 

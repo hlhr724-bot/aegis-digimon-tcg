@@ -465,7 +465,7 @@ describe("§15-7 Optional Processing Conditions (comprehensive-0169/0170)", () =
       "737c0a936dea309e4f0e22b82bfd9c68e62b0bc59aff99ebbd3473c61906fc2e",
     );
 
-    const s = setup({ autoSelectCards: true });
+    const s = setup({ autoAcceptOptional: false, autoSelectCards: true });
     const p0 = s.state.players[0]!;
     const base = digimon(0, 9000, "BT10-022"); // real Black Lv.5, matches BT9-042's evoCost
     p0.battleArea.push(base);
@@ -484,16 +484,16 @@ describe("§15-7 Optional Processing Conditions (comprehensive-0169/0170)", () =
       instanceId: evolver.instanceId,
     });
     expect(digResult).toEqual({ ok: true });
-    await settle(() => s.decisions.some((d) => d.req.kind === "optional"), 5000);
+    await settle(() => s.decisions.some((d) => d.req.kind === "selectCards"), 5000);
 
-    const optionalDecision = s.decisions.find((d) => d.req.kind === "optional");
+    const optionalDecision = s.decisions.find((d) => d.req.kind === "selectCards");
     if (optionalDecision === undefined) {
       throw new Error("Expected the inherited OnDeletion effect to request an optional decision");
     }
     const acceptResult = s.engine.applyIntent(0, {
       type: "respondDecision",
       decisionId: optionalDecision.req.decisionId,
-      response: { kind: "optional", accept: true },
+      response: { kind: "selectCards", instanceIds: [machineCard.instanceId] },
     });
     expect(acceptResult).toEqual({ ok: true });
     await settle(() => p0.trash.some(({ instanceId }) => instanceId === machineCard.instanceId));

@@ -65,15 +65,15 @@ describe("optional once-per-turn processing costs", () => {
     ).toEqual({ ok: true });
     await settle(() => {
       const latest = s.decisions.at(-1)?.req;
-      return latest?.kind === "optional" && latest.decisionId !== retriedCost.decisionId;
+      return latest?.kind === "selectCards" && latest.decisionId !== retriedCost.decisionId;
     });
     const declineUse = s.decisions.at(-1)?.req;
-    if (declineUse?.kind !== "optional") throw new Error("Expected the optional Option use");
+    if (declineUse?.kind !== "selectCards") throw new Error("Expected the optional Option use");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: declineUse.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await second;

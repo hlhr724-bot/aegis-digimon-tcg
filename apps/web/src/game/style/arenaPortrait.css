@@ -24,15 +24,17 @@
     --arena-pile-width: 44px;
     --arena-utility-height: 80px;
     --arena-memory-height: 56px;
-    --arena-hand-width: 88px;
-    --arena-hand-height: 178px;
+    --arena-hand-width: var(--arena-scaled-hand-width, 88px);
     /* The counter strip band the hand cards must never grow into. */
-    --arena-hand-reserved: 40px;
+    --arena-hand-reserved: 36px;
     /* Headroom above the cards for a picked card's lift and its corner badges:
        the row clips its own overflow, so whatever rises past it disappears. */
     --arena-hand-lift: 10px;
     /* The row's own bottom padding plus the dock's top margin and borders. */
     --arena-hand-row-chrome: 9px;
+    --arena-hand-height: calc(
+      var(--arena-hand-width) * 1.4 + var(--arena-hand-reserved) + var(--arena-hand-lift) + var(--arena-hand-row-chrome)
+    );
     --arena-hand-card-height: min(
       calc(var(--arena-hand-width) * 1.4),
       calc(

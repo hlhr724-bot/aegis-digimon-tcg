@@ -30,18 +30,6 @@ describe("ST15-08 Greymon security picks from hand and trash", () => {
       s.engine.applyIntent(1, { type: "attack", attackerPermanentId: ATTACKER_ID, target: { kind: "player" } }),
     ).toEqual({ ok: true });
     await settleAcrossTimers(() => s.state.pendingDecision?.seat === 0);
-    const activation = s.state.pendingDecision!;
-    expect(activation.kind).toBe("optional");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: activation.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settleAcrossTimers(
-      () => s.state.pendingDecision?.seat === 0 && s.state.pendingDecision.decisionId !== activation.decisionId,
-    );
     const pendingId = s.state.pendingDecision!.decisionId;
     const decision = s.decisions.find(({ req }) => req.decisionId === pendingId)!.req;
     expect(decision.sourceCardId).toBe("ST15-08");

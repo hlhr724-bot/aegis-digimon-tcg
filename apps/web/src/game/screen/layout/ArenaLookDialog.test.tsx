@@ -28,6 +28,7 @@ describe("match settings board section", () => {
         <ArenaLookDialog deckColors={{}} onClose={() => undefined} />
       </I18nProvider>,
     );
+    fireEvent.focus(screen.getByRole("tab", { name: "Appearance" }));
     expect(screen.queryByRole("group", { name: "Board colors" })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Green vs purple" }));
     expect(getArenaPaletteId()).toBe("green-purple");
@@ -62,6 +63,30 @@ describe("match settings board section", () => {
 
     expect(screen.queryByRole("group", { name: "You" })).toBeNull();
   });
+});
+
+it("opens on the board tab and keeps every other setting one tab away", () => {
+  localStorage.setItem("aegis.locale", "en");
+  render(
+    <I18nProvider>
+      <ArenaLookDialog deckColors={{}} onClose={() => undefined} handoffUrl="https://aegis.test/" />
+    </I18nProvider>,
+  );
+  expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Board");
+  expect(screen.getByRole("combobox", { name: "Field card alignment" })).toBeTruthy();
+  expect(screen.queryByRole("combobox", { name: "Notice size" })).toBeNull();
+
+  fireEvent.focus(screen.getByRole("tab", { name: "Notices" }));
+  expect(screen.getByRole("combobox", { name: "Notice size" })).toBeTruthy();
+  expect(screen.getByRole("combobox", { name: "Effect prompt position" })).toBeTruthy();
+  expect(screen.queryByRole("combobox", { name: "Field card alignment" })).toBeNull();
+
+  fireEvent.focus(screen.getByRole("tab", { name: "Gameplay" }));
+  expect(screen.getByRole("switch", { name: /^Auto hatch/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Show QR code" })).toBeTruthy();
+
+  fireEvent.focus(screen.getByRole("tab", { name: "Sound" }));
+  expect(screen.getByRole("slider", { name: "Music volume" })).toBeTruthy();
 });
 
 it("keeps hand sorting out of match settings", () => {

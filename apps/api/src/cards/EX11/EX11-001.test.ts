@@ -107,7 +107,7 @@ describe("EX11-001 Koromon", () => {
         },
         1: { deck: ["BT1-011", "BT1-012"], security: ["BT1-013"] },
       },
-      { autoSelectCards: true, autoOrderTriggers: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: true },
     );
     s.state.memory = 10;
     const loop = s.engine.startTurnLoop();
@@ -121,12 +121,12 @@ describe("EX11-001 Koromon", () => {
         target: { kind: "player" },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle();
@@ -145,12 +145,12 @@ describe("EX11-001 Koromon", () => {
         target: { kind: "player" },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.decisions.at(-1)!.req.options!.candidateInstanceIds![0]!] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("host").topCard.instanceId === s.inst("greymon").instanceId);
@@ -271,12 +271,15 @@ describe("EX11-001 Koromon", () => {
         response: { kind: "orderTriggers", order: [attackKeys[peerIndex]!] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("host").topCard.cardId === "EX11-010");
@@ -297,13 +300,16 @@ describe("EX11-001 Koromon", () => {
         response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(JSON.parse(s.state.pendingDecision!.payloadJson)).toMatchObject({ timing: "WhenAttacking" });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("host").topCard.cardId === "EX11-011");
@@ -339,14 +345,17 @@ describe("EX11-001 Koromon — KB Q&A rulings", () => {
 
     const offeredTimings: string[] = [];
     async function answerNextOptional(accept: boolean): Promise<void> {
-      await settle(() => s.state.pendingDecision?.kind === "optional");
+      await settle(() => s.state.pendingDecision?.kind === "selectCards");
       const decision = s.state.pendingDecision!;
       offeredTimings.push((JSON.parse(decision.payloadJson) as { timing: string }).timing);
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: decision.decisionId,
-          response: { kind: "optional", accept },
+          response: {
+            kind: "selectCards",
+            instanceIds: accept ? s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1) : [],
+          },
         }),
       ).toEqual({ ok: true });
     }

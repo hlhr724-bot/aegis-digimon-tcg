@@ -26,12 +26,10 @@ it("plays the first fresh attack through real GameScreen and restores manual pur
   fireEvent.click(screen.getByRole("menuitem", { name: "Draw your card" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Automatically preview keywords" }));
   expect(container.querySelector(".aegis-arena-demo-toolbar")!.hasAttribute("inert")).toBe(true);
-  expect(screen.queryByTestId("attack-announcement")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Pause after this scene" }));
   await act(async () => {
     await vi.advanceTimersByTimeAsync(650);
   });
-  expect(screen.getByTestId("attack-announcement").textContent).toContain("Plutomon");
   expect(screen.getByRole("button", { name: /1\/44 · Blocker/ })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Close playback and return to the demo" }));
   expect(container.querySelector(".aegis-arena-demo-toolbar")!.hasAttribute("inert")).toBe(false);

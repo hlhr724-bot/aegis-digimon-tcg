@@ -441,16 +441,16 @@ describe("BT17-038 Sakuyamon — KB Q&A rulings", () => {
     const optionId = s.inst("option").instanceId;
 
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: optionId })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const mainEffectPrompt = s.state.pendingDecision!;
-    expect(s.decisions.at(-1)?.req).toMatchObject({ kind: "optional", sourceCardId: "BT10-100" });
+    expect(s.decisions.at(-1)?.req).toMatchObject({ kind: "selectCards", sourceCardId: "BT10-100" });
     expect(isReturnProtected(s)).toBe(false);
 
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: mainEffectPrompt.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => isReturnProtected(s));

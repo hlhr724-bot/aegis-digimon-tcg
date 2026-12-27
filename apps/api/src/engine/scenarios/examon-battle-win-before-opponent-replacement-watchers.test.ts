@@ -8,7 +8,7 @@ const record = JSON.parse(readFileSync(fixture, "utf8")) as ReplayRecord;
 let replay: ReplayRun;
 
 beforeAll(async () => {
-  replay = await runReplay(record, { untilInput: 194 });
+  replay = await runReplay(record, { untilInput: 190 });
 }, 60_000);
 
 describe("examon-battle-win-before-opponent-replacement-watchers", () => {

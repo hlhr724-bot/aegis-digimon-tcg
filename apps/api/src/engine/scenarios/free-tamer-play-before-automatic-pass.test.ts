@@ -13,7 +13,7 @@ describe("Free Tamer play before automatic pass", () => {
   it.each([true, false])("charges no memory when accepting the free play is %s", async (accept) => {
     const events: SequencedServerEvent[] = [];
     const replay = await runReplay(record, {
-      untilInput: 50,
+      untilInput: 49,
       onBatch(_state, batch) {
         events.push(...batch);
       },
@@ -29,22 +29,12 @@ describe("Free Tamer play before automatic pass", () => {
         await replay.applyIntent(1, {
           type: "respondDecision",
           decisionId: replay.state.pendingDecision!.decisionId,
-          response: { kind: "optional", accept },
-        }),
-      ).toEqual({ ok: true });
-      if (accept) {
-        const selected = await replay.applyIntent(1, {
-          type: "respondDecision",
-          decisionId: replay.state.pendingDecision!.decisionId,
           response: {
             kind: "selectCards",
-            instanceIds: [player.hand.find((card) => card.cardId === "BT12-094")!.instanceId],
+            instanceIds: accept ? [player.hand.find((card) => card.cardId === "BT12-094")!.instanceId] : [],
           },
-        });
-        if (!selected.ok) {
-          throw new Error(selected.reason);
-        }
-      }
+        }),
+      ).toEqual({ ok: true });
       const changes = events.filter((event) => event.kind === "memoryChanged");
       expect(changes.filter((event) => event.reason !== "passTurn")).toEqual([]);
       expect(player.battleArea.some((permanent) => permanent.topCard.cardId === "BT12-094")).toBe(accept);

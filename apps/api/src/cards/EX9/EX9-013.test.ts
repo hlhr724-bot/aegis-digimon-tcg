@@ -71,19 +71,19 @@ describe("EX9-013", () => {
         },
         1: { security: ["BT1-009"] },
       },
-      { autoSelectCards: true, autoChooseOption: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoChooseOption: true },
     );
     const turn = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     advance(s.engine).endMainPhaseIfOpen(0);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const dnaChoice = s.state.pendingDecision!;
-    expect(dnaChoice.kind).toBe("optional");
+    expect(dnaChoice.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: dnaChoice.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(

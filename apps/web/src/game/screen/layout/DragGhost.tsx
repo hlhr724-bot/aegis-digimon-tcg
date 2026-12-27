@@ -42,7 +42,7 @@ export function DragGhost({
             filter: "drop-shadow(0 18px 30px rgba(15,23,42,0.4))",
           }}
         >
-          <CardFull cardId={cardId} artId={artId} width={124} />
+          <CardFull cardId={cardId} artId={artId} width={coarsePointer ? 72 : 124} />
         </div>,
         document.body,
       )}

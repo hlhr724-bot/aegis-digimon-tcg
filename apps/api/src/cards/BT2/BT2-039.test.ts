@@ -99,13 +99,13 @@ describe("BT2-039 Magnadramon", () => {
     );
 
     const attackEffect = advance(s.engine).fire(EffectTiming.OnUseAttack, s.perm("magnadramon"));
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await attackEffect;

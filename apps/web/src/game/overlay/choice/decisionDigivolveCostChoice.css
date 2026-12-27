@@ -41,16 +41,16 @@
   gap: var(--ds-space-3);
   min-height: 48px;
   padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
-  border: 1px solid var(--ds-accent);
-  border-radius: var(--ds-radius-md, 10px);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 6px;
   font-family: var(--ds-font-display);
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-align: left;
   text-transform: uppercase;
-  color: var(--ds-accent);
-  background: var(--ds-sheet);
+  color: var(--ds-text);
+  background: #1c2b4d;
   cursor: pointer;
 }
 
@@ -59,8 +59,9 @@
 }
 
 .digivolve-cost-choice__option[data-recommended] {
-  color: var(--ds-on-accent);
-  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
 }
 
 .digivolve-cost-choice__option:focus-visible {
@@ -78,22 +79,4 @@
   white-space: nowrap;
   color: var(--ds-text);
   background: var(--ds-sheet);
-}
-
-.digivolve-cost-choice__view-board {
-  display: inline-flex;
-  align-self: center;
-  align-items: center;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-2);
-  border: 0;
-  font-weight: 600;
-  color: var(--ds-accent);
-  background: none;
-  cursor: pointer;
-}
-
-.digivolve-cost-choice__view-board:focus-visible {
-  outline: 3px solid var(--ds-focus);
-  outline-offset: 2px;
 }

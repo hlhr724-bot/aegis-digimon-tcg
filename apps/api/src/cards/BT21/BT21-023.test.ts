@@ -132,7 +132,7 @@ describe("BT21-023 Globemon", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoDeclineOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();

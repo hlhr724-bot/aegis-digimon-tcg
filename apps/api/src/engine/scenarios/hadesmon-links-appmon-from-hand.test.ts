@@ -32,25 +32,11 @@ describe("Hadesmon When Digivolving link", () => {
       }),
     ).toEqual({ ok: true });
 
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-
-    await settle(() => s.state.pendingDecision !== undefined);
-    const cardChoice = s.state.pendingDecision!;
-    expect(cardChoice.kind).toBe("selectCards");
-    expect(candidatesOf(cardChoice.payloadJson)).toEqual(
-      expect.arrayContaining([s.inst("raidramon").instanceId, s.inst("protecmon").instanceId]),
-    );
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: cardChoice.decisionId,
         response: { kind: "selectCards", instanceIds: [s.inst("raidramon").instanceId] },
       }),
     ).toEqual({ ok: true });

@@ -62,11 +62,13 @@ export function ChatBubble({
   side,
   senderName,
   boardRef,
+  held = false,
 }: {
   entry: ChatEntry | undefined;
   side: "player" | "opponent";
   senderName: string;
   boardRef: RefObject<HTMLElement | null>;
+  held?: boolean;
 }) {
   const messageText = useChatMessageText();
   const [shown, setShown] = useState<{ id: number; position: CSSProperties }>();
@@ -75,7 +77,7 @@ export function ChatBubble({
 
   useEffect(() => {
     const board = boardRef.current;
-    if (entryId === undefined || !board) {
+    if (held || entryId === undefined || !board) {
       setShown(undefined);
       return;
     }
@@ -85,7 +87,7 @@ export function ChatBubble({
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [entryId, duration, side, boardRef]);
+  }, [entryId, duration, side, boardRef, held]);
 
   const visible = entry !== undefined && shown?.id === entry.id;
   return (

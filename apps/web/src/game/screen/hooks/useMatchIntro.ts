@@ -40,6 +40,7 @@ export function useMatchIntro({ roomId, eligible, awaitingOpponent, matchStartin
     }
     markMatchIntroPlayed(roomId);
     setRun({ roomId, phase: skipRequested ? "leaving" : "showing" });
+    setSkipRequested(false);
   }, [startsNow, roomId, skipRequested]);
 
   const runRoomId = currentRun?.roomId;
@@ -55,10 +56,14 @@ export function useMatchIntro({ roomId, eligible, awaitingOpponent, matchStartin
     return () => window.clearTimeout(timer);
   }, [runRoomId, runPhase]);
 
+  const running = currentRun !== undefined;
   const skip = useCallback(() => {
-    setSkipRequested(true);
+    if (!running) {
+      setSkipRequested(true);
+      return;
+    }
     setRun((previous) => (previous?.phase === "showing" ? { ...previous, phase: "leaving" } : previous));
-  }, []);
+  }, [running]);
 
   return {
     visible: holding || startsNow || (runPhase !== undefined && runPhase !== "done"),

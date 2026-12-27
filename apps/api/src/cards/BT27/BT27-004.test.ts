@@ -82,7 +82,7 @@ describe("Kapurimon inherited Chessmon digivolution", () => {
     await settle(() => s.state.players[0]!.battleArea.length === 2 && s.state.pendingDecision === undefined);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT27-004")
+        .filter(({ req }) => req.options?.purpose === "optionalTarget" && req.sourceCardId === "BT27-004")
         .map(({ req }) => req.options?.effectText),
     ).toEqual([
       "[Your Turn] [Once Per Turn] When any of your other Digimon with [Chessmon] in their names are played, this Digimon may digivolve into a Digimon card with [Chessmon] in its name in the hand with the cost reduced by 2.",

@@ -193,15 +193,15 @@ describe("BT12-089", () => {
       }),
     ).toEqual({ ok: true });
 
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const evolution = s.state.pendingDecision!;
-    expect(evolution.kind).toBe("optional");
+    expect(evolution.kind).toBe("selectCards");
     expect(evolution.seat).toBe(0);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: evolution.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
 
@@ -280,7 +280,7 @@ async function activateTakatoAndPlaceMaterials(s: EngineSetup): Promise<string[]
     await settle(() => s.state.pendingDecision?.kind === "orderCards");
   }
   respond(s, { kind: "orderCards", order: placedOrder });
-  await settle(() => s.state.pendingDecision?.kind === "optional");
+  await settle(() => s.state.pendingDecision?.kind === "selectCards");
   return placedOrder;
 }
 
@@ -291,7 +291,7 @@ describe("BT12-089 Takato Matsuki — KB Q&A rulings", () => {
     s.state.memory = 4;
     const placedOrder = await activateTakatoAndPlaceMaterials(s);
 
-    respond(s, { kind: "optional", accept: false });
+    respond(s, { kind: "selectCards", instanceIds: [] });
     await settle(() => s.state.pendingDecision === undefined);
 
     expect(s.perm("guilmon").topCard?.cardId).toBe("BT12-007");
@@ -352,7 +352,7 @@ describe("BT12-089 Takato Matsuki — KB Q&A rulings", () => {
     s.state.memory = 3;
     await activateTakatoAndPlaceMaterials(s);
 
-    respond(s, { kind: "optional", accept: true });
+    respond(s, { kind: "selectCards", instanceIds: [s.inst("gallantmon").instanceId] });
     await settle(() => s.state.pendingDecision?.kind === "chooseOption");
     const { choices } = JSON.parse(s.state.pendingDecision!.payloadJson) as { choices: string[] };
     expect(choices).toEqual([

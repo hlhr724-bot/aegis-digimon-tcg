@@ -152,7 +152,7 @@ export function presentSecurityClose({
             await context.wait(scene.resolution === "battle" ? TIMINGS.clashOutcome : 0);
             if (scene.resolution === "battle") await waitForSecurityBattleClock(key, context);
             if (context.cancelled) return;
-            await exitSecurityCard({ key, context, setSecurityClash, shatter: scene.loser?.attacker === true });
+            await exitSecurityCard({ key, context, setSecurityClash });
           }
         } finally {
           setSecurityClash((current) => (current?.key === key ? null : current));

@@ -8,7 +8,7 @@ import { advance } from "../testkit/advance.js";
 import { assertNoLoudGap, setupEngine, settle } from "../testkit/harness.js";
 
 it("Hawkmon DNA completes before Craniamon selects the new Digimon in the real turn loop", async () => {
-  const s = setupEngine({ 0: {}, 1: {} }, { autoSelectCards: true });
+  const s = setupEngine({ 0: {}, 1: {} }, { autoAcceptOptional: false, autoSelectCards: true });
   layScenarioFixture(s.state, fixtureHawkmonCraniamonPriority, [BLUE_DECK, RED_DECK], true);
   const loop = s.engine.startTurnLoop();
   try {
@@ -16,7 +16,7 @@ it("Hawkmon DNA completes before Craniamon selects the new Digimon in the real t
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
     await advance(s.engine).waitForMainPhase(0);
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const dnaChoice = s.decisions.at(-1)!;
     expect(dnaChoice.seat).toBe(0);
     expect(dnaChoice.req.sourceCardId).toBe("P-119");
@@ -24,7 +24,7 @@ it("Hawkmon DNA completes before Craniamon selects the new Digimon in the real t
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: dnaChoice.req.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: dnaChoice.req.options!.candidateInstanceIds! },
       }),
     ).toEqual({ ok: true });
     await settle(

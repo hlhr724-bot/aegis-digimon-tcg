@@ -346,14 +346,14 @@ describe("BT21-098 Ragnarok Cannon", () => {
         target: { kind: "player" },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.state.pendingDecision;
-    expect(decision?.kind).toBe("optional");
+    expect(decision?.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(

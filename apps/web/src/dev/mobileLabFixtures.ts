@@ -350,11 +350,11 @@ export function queuedNarration(): NarrationItem[] {
   return [
     effectNarration(),
     narrationItem({
-      id: "lab-revealed",
+      id: "lab-added",
       side: Side.Opponent,
       panel: panel({
-        id: "lab-revealed",
-        titleKey: "panel.revealedCards",
+        id: "lab-added",
+        titleKey: "panel.cardsAddedToHand",
         side: Side.Opponent,
         cardIds: [CARDS.opponentChampion, CARDS.opponentUltimate, CARDS.egg],
         ordered: true,
@@ -407,16 +407,6 @@ export function trashedPanel(): SidePanel {
     id: "lab-trashed",
     titleKey: "panel.trashedCards",
     cardIds: [CARDS.rookie, CARDS.option, CARDS.champion, CARDS.tamer],
-  });
-}
-
-export function revealedPanel(): SidePanel {
-  return panel({
-    id: "lab-revealed-five",
-    titleKey: "panel.revealedCards",
-    side: Side.Opponent,
-    cardIds: [CARDS.opponentChampion, CARDS.opponentUltimate, CARDS.egg, CARDS.rookie, CARDS.mega],
-    ordered: true,
   });
 }
 

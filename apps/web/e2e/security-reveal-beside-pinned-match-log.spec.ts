@@ -10,7 +10,7 @@ test("revealed security cards stay clickable while the match log is pinned", asy
   await expect(matchLog).toBeVisible();
 
   await scenario.attack(refs.permanentId("attacker"));
-  const revealedCard = page.getByTestId("side-panel").locator(".side-panel__card").first();
+  const revealedCard = page.getByTestId("side-panel").locator(".card-move-strip__art").first();
   await Promise.all([
     revealedCard.hover({ timeout: 30_000 }),
     scenario.resolveUntil(

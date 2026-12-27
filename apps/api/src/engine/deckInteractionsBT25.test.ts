@@ -33,7 +33,7 @@ describe("BT25 deck-specific interaction oracles", () => {
         },
         1: { battleArea: [{ card: "BT1-009", as: "opponent" }], security: ["BT1-090", "BT1-090"] },
       },
-      { autoSelectCards: true },
+      { autoSelectCards: true, declinePrompts: ["Junomon"] },
     );
     s.state.memory = 10;
     digivolve(s, "base", "junomon");
@@ -44,19 +44,6 @@ describe("BT25 deck-specific interaction oracles", () => {
         type: "respondDecision",
         decisionId: placement.decisionId,
         response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(
-      () =>
-        s.state.pendingDecision?.kind === "optional" &&
-        s.state.players[0]!.trash.some((card) => card.cardId === "BT25-034"),
-    );
-    const freePlay = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: freePlay.decisionId,
-        response: { kind: "optional", accept: false },
       }),
     ).toEqual({ ok: true });
     await settle(

@@ -232,21 +232,11 @@ describe("EX3-011 Lavogaritamon", () => {
         response: { kind: "chooseTargets", instanceIds: [targetId] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
     expect(s.state.players[1]!.trash.map(({ instanceId }) => instanceId)).toContain(targetInstanceId);
     expect(s.state.players[1]!.battleArea.some(({ topCard }) => topCard.cardId === "BT1-010")).toBe(true);
     expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).toContain(hinaId);
-    expect(s.state.pendingDecision).toMatchObject({ kind: "optional" });
-
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(s.state.pendingDecision).toMatchObject({ kind: "selectCards" });
     expect(
       s.engine.applyIntent(0, {
@@ -390,7 +380,7 @@ describe("EX3-011 Lavogaritamon", () => {
         },
         1: { battleArea: [{ card: "BT1-013", as: "target" }] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 8;
     await s.ready();
@@ -400,13 +390,13 @@ describe("EX3-011 Lavogaritamon", () => {
       ok: true,
     });
     await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.decisions.at(-1)?.req.sourceCardId === "EX3-011",
+      () => s.state.pendingDecision?.kind === "selectCards" && s.decisions.at(-1)?.req.sourceCardId === "EX3-011",
     );
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

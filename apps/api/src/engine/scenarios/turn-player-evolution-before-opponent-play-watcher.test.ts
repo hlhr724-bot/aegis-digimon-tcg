@@ -9,7 +9,11 @@ import fixture from "#api/engine/scenarios/turn-player-evolution-before-opponent
 it.each([true, false])(
   "keeps turn-player evolution ahead of an opponent play watcher (evolve=%s)",
   async (acceptEvolution) => {
-    const s = setupScenario(fixture, { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: false });
+    const s = setupScenario(fixture, {
+      autoAcceptOptional: false,
+      autoSelectCards: true,
+      autoOrderTriggers: false,
+    });
     const loop = s.engine.startTurnLoop();
     try {
       await advance(s.engine).waitForMainPhase(0);
@@ -27,7 +31,7 @@ it.each([true, false])(
         if (pending.kind === "orderTriggers") {
           break;
         }
-        expect(["optional", "chooseOption"]).toContain(pending.kind);
+        expect(["optional", "chooseOption", "selectCards", "chooseTargets"]).toContain(pending.kind);
         expect(
           s.engine.applyIntent(pending.seat, {
             type: "respondDecision",
@@ -35,7 +39,12 @@ it.each([true, false])(
             response:
               pending.kind === "chooseOption"
                 ? { kind: "chooseOption", optionIndex: 0 }
-                : { kind: "optional", accept: true },
+                : pending.kind === "optional"
+                  ? { kind: "optional", accept: true }
+                  : {
+                      kind: pending.kind === "chooseTargets" ? "chooseTargets" : "selectCards",
+                      instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+                    },
           }),
         ).toEqual({ ok: true });
         await settle(() => s.state.pendingDecision?.decisionId !== pending.decisionId);
@@ -55,7 +64,7 @@ it.each([true, false])(
       ).toEqual({ ok: true });
       await settle(
         () =>
-          s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "BT26-001") ||
+          s.decisions.some(({ req }) => req.options?.purpose === "optionalTarget" && req.sourceCardId === "BT26-001") ||
           s.events.some(
             (event) =>
               event.kind === "effectTriggered" && event.sourceCardId === "EX12-034" && event.timing === "whenPlayed",
@@ -70,11 +79,12 @@ it.each([true, false])(
       expect(s.state.pendingDecision?.seat).toBe(0);
       expect(s.decisions.at(-1)?.req.sourceCardId).toBe("BT26-001");
       const evolution = s.state.pendingDecision!;
+      const candidates = s.decisions.at(-1)!.req.options!.candidateInstanceIds!;
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: evolution.decisionId,
-          response: { kind: "optional", accept: acceptEvolution },
+          response: { kind: "selectCards", instanceIds: acceptEvolution ? candidates : [] },
         }),
       ).toEqual({ ok: true });
       for (let step = 0; step < 8; step += 1) {
@@ -83,7 +93,7 @@ it.each([true, false])(
         if (pending === undefined) {
           break;
         }
-        expect(["optional", "chooseOption"]).toContain(pending.kind);
+        expect(["optional", "chooseOption", "selectCards", "chooseTargets"]).toContain(pending.kind);
         expect(
           s.engine.applyIntent(pending.seat, {
             type: "respondDecision",
@@ -91,7 +101,12 @@ it.each([true, false])(
             response:
               pending.kind === "chooseOption"
                 ? { kind: "chooseOption", optionIndex: 0 }
-                : { kind: "optional", accept: true },
+                : pending.kind === "optional"
+                  ? { kind: "optional", accept: true }
+                  : {
+                      kind: pending.kind === "chooseTargets" ? "chooseTargets" : "selectCards",
+                      instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+                    },
           }),
         ).toEqual({ ok: true });
         await settle(() => s.state.pendingDecision?.decisionId !== pending.decisionId);

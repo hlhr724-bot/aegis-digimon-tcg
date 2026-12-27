@@ -1,7 +1,7 @@
 export const storyTipsIt = {
   "story.tipLabel": "Consiglio strategico",
   "story.tip.dw1-038":
-    "Volcanomon inizia in gioco con Blocker e 9000 DP, quindi porta un Digimon più grande o un effetto che lo rimuova. Ogni Machinedramon può scartare due carte sotto di sé per restare in gioco, quindi tieni pronto più di un modo per rimuoverlo.",
+    "Volcanomon inizia in gioco con Blocker e 9000 DP. Porta un Digimon più grande o un effetto che lo rimuova. Ogni Machinedramon può scartare due carte sotto di sé per restare in gioco, quindi tieni pronto più di un modo per rimuoverlo.",
   "story.tip.ad23":
     "I Dark Masters possono entrare in gioco a un costo ridotto, ma vengono eliminati alla fine di quel turno. Non affidarti a un solo Digimon grande: quando entra in gioco, Piedmon elimina un Digimon non sospeso e Puppetmon rimette nel mazzo un Digimon sospeso.",
   "story.tip.z210":
@@ -15,7 +15,7 @@ export const storyTipsIt = {
   "story.tip.sa06":
     "King Drasil_7D6 raccoglie Royal Knights sotto di sé nell'area di allevamento. Omnimon può giocarne uno per tipo da lì, e possono attaccare nello stesso turno. Tieni pronti dei Blocker e cerca di vincere prima che la pila cresca.",
   "story.tip.xw06":
-    "Yuu Amano usa le carte Digimon viola conservate sotto i Tamer per giocare a meno i Digimon Bagra Army di livello 4 o superiore, quindi rimuovi quel Tamer quando puoi. Tuwarmon può attaccare nel turno in cui entra in gioco e obbliga i tuoi Digimon a bloccare.",
+    "Yuu Amano usa le carte Digimon viola sotto i Tamer per giocare a meno i Digimon Bagra Army di livello 4 o superiore. Rimuovi quel Tamer quando puoi. Tuwarmon può attaccare nel turno in cui entra in gioco e obbliga i tuoi Digimon a bloccare.",
   "story.tip.xw07":
     "Titamon dà Blocker e Retaliation a tutti i Digimon Ver.4 dalla sua parte. Se il tuo Digimon ne elimina uno in battaglia, viene eliminato anche il tuo. Attacca con un Digimon che puoi perdere oppure rimuovili con gli effetti.",
   "story.tip.re03":

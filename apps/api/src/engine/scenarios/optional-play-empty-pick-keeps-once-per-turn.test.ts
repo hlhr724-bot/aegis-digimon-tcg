@@ -24,9 +24,9 @@ describe("optional play with an empty pick", () => {
         }),
       ).toEqual({ ok: true });
 
-      for (const battle of [1, 2]) {
+      for (const instanceIds of [[], [s.inst("wingdramon").instanceId]]) {
         await settleAcrossTimers(() => s.state.pendingDecision?.kind === "selectCards");
-        expect(countBattleWinTriggers()).toBe(battle);
+        expect(countBattleWinTriggers()).toBe(0);
         const request = s.decisions.at(-1)!.req;
         expect(request.sourceCardId).toBe("EX13-045");
         expect(request.options).toMatchObject({ candidateInstanceIds: [s.inst("wingdramon").instanceId] });
@@ -34,13 +34,13 @@ describe("optional play with an empty pick", () => {
           s.engine.applyIntent(0, {
             type: "respondDecision",
             decisionId: request.decisionId,
-            response: { kind: "selectCards", instanceIds: battle === 1 ? [] : [s.inst("wingdramon").instanceId] },
+            response: { kind: "selectCards", instanceIds },
           }),
         ).toEqual({ ok: true });
       }
 
       await settle(() => s.state.combatWindow === undefined && s.state.pendingDecision === undefined);
-      expect(countBattleWinTriggers()).toBe(2);
+      expect(countBattleWinTriggers()).toBe(1);
       expect(s.state.players[0]!.battleArea.map((permanent) => permanent.topCard.cardId)).toEqual([
         "EX13-045",
         "EX13-021",

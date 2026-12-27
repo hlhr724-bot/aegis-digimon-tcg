@@ -9,7 +9,7 @@ import {
   type TrackingArrow,
 } from "../../trackingArrow";
 import type { FieldClashScene } from "../../fieldClash";
-import type { SecurityClashScene } from "../../securityClash";
+import type { SecurityBreakScene, SecurityClashScene } from "../../securityClash";
 import { readAttackArrowClock, type AttackArrowClock } from "../../attackArrowClock";
 import { DragKind } from "../enums";
 import { permanentVisualElement } from "../dropZones";
@@ -35,6 +35,7 @@ export function useTrackingArrow({
   picks,
   viewerSeat,
   fieldClash,
+  securityBreak,
   securityClash,
   phasePresentationPending = false,
   effectSelection,
@@ -51,6 +52,7 @@ export function useTrackingArrow({
   picks: readonly string[];
   viewerSeat: Seat;
   fieldClash: FieldClashScene | null;
+  securityBreak?: SecurityBreakScene | null;
   securityClash?: SecurityClashScene | null;
   /** Raw attack publication can precede the phase that introduces its action. */
   phasePresentationPending?: boolean;
@@ -101,6 +103,7 @@ export function useTrackingArrow({
       : null) ??
     fieldClashArrow ??
     (securityClash && !securityClash.departing && !securityClash.exiting ? securityClash.attackArrow : null) ??
+    securityBreak?.attackArrow ??
     (phasePresentationPending ? null : openAttackArrow);
 
   const [trackingArrow, setTrackingArrow] = useState<TrackingArrowGeometry | null>(null);
@@ -112,6 +115,7 @@ export function useTrackingArrow({
   arrowClockRef.current = fieldClash?.arrowClock;
   const paintedArrowRef = useRef<{ key: string; permanentId: string } | null>(null);
   const retainedClockRef = useRef<AttackArrowClock | undefined>(undefined);
+  const sweepRestartKeyRef = useRef<string | null>(null);
   const lastPermanentBoxesRef = useRef(new Map<string, ArrowBox>());
   const trackingArrowActive = trackingArrowRequest !== null;
   const requestIdentity = JSON.stringify(trackingArrowRequest);
@@ -179,6 +183,8 @@ export function useTrackingArrow({
                 animation.playState !== "idle",
             );
         if (rotating) {
+          sweepRestartKeyRef.current = request.key;
+          retainedClockRef.current = undefined;
           if (applied !== "") {
             applied = "";
             setTrackingArrow(null);
@@ -223,9 +229,12 @@ export function useTrackingArrow({
           end.kind === "permanent" ? end.permanentId : end.seat === viewerSeat ? "security-you" : "security-opp",
         ),
         clock:
-          arrowClockRef.current ??
-          (retainedClockRef.current?.key === request.key ? retainedClockRef.current : undefined),
+          sweepRestartKeyRef.current === request.key
+            ? undefined
+            : (arrowClockRef.current ??
+              (retainedClockRef.current?.key === request.key ? retainedClockRef.current : undefined)),
       });
+      sweepRestartKeyRef.current = null;
     };
     if (shownArrowRef.current) solve();
     else frame = window.requestAnimationFrame(solve);

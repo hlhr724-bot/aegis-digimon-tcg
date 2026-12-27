@@ -38,11 +38,12 @@ function declareRika(s: ReturnType<typeof rikaFixture>) {
 
 async function finishOptional(s: ReturnType<typeof rikaFixture>) {
   const pending = s.state.pendingDecision;
-  if (pending?.kind !== "optional") return;
+  if (pending === undefined) return;
   const refusal = s.engine.applyIntent(0, {
     type: "respondDecision",
     decisionId: pending.decisionId,
-    response: { kind: "optional", accept: false },
+    response:
+      pending.kind === "selectCards" ? { kind: "selectCards", instanceIds: [] } : { kind: "optional", accept: false },
   });
   if (!refusal.ok) throw new Error("Failed to finish the pending processing refusal");
   await settle(() => s.state.pendingDecision === undefined);
@@ -138,7 +139,7 @@ describe("declared optional processing conditions", () => {
     const materialIds = [s.inst("kyubimon").instanceId, s.inst("taomon").instanceId];
     try {
       expect(declareRika(s)).toEqual({ ok: true });
-      await settle(() => s.state.pendingDecision?.kind === "optional");
+      await settle(() => s.state.pendingDecision?.kind === "selectCards");
       expect(s.perm("renamon").stack.map(({ instanceId }) => instanceId)).toEqual(
         expect.arrayContaining([rikaId, ...materialIds]),
       );
@@ -175,7 +176,7 @@ describe("declared optional processing conditions", () => {
             hand: withDestination ? [{ card: "ST17-08", as: "mega" }] : [],
           },
         },
-        { autoSelectCards: true },
+        { autoAcceptOptional: false, autoSelectCards: true },
       );
       await s.ready();
       s.state.memory = 10;
@@ -195,7 +196,7 @@ describe("declared optional processing conditions", () => {
         ).toEqual({ ok: true });
         await settle(() =>
           withDestination
-            ? s.state.pendingDecision?.kind === "optional"
+            ? s.state.pendingDecision?.kind === "selectCards"
             : s.perm("host").stack.length === 3 && s.state.pendingDecision === undefined,
         );
         expect(s.perm("host").stack.map(({ instanceId }) => instanceId)).toEqual(expect.arrayContaining(paymentIds));

@@ -1,7 +1,7 @@
 import { CardMovePosition } from "@aegis/shared/protocol/CardMovePosition";
 /* Timed side panels, ported from the reference client's right-hand stack.
    Whenever cards move in a way the player must see — discarded, deleted,
-   revealed, added to hand, put under a stack — the reference client opens a
+   added to hand, put under a stack — the reference client opens a
    small titled panel listing the cards and leaves it up long enough to read,
    its border eroding clockwise as the clock runs out.
 
@@ -254,20 +254,6 @@ export function sidePanelFromEvent(
         createdAt: nowMs,
       };
     }
-    case "cardRevealed":
-      // A reveal exists to inform the other player; the revealer's own client
-      // already shows the card through the zone it came from or moves to.
-      if (event.seat === ownSeat) return null;
-      return {
-        id,
-        titleKey: "panel.revealedCards",
-        side: sideOf(event.seat, viewerSeat),
-        cards: numbered([{ cardId: event.cardId, ...(event.artId ? { artId: event.artId } : {}) }]),
-        // A reveal is shown in the order it came off the deck, so it is numbered
-        // from the first card even before a second one joins it.
-        ordered: true,
-        createdAt: nowMs,
-      };
     case "cardPlayed":
       // Only the opponent's play needs announcing; the viewer just made theirs.
       if (event.seat === ownSeat) return null;

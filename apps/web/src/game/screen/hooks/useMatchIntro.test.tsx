@@ -53,6 +53,19 @@ describe("match intro", () => {
     expect(result.current.visible).toBe(false);
   });
 
+  it("remembers a skip made before the room is known, for that match only", () => {
+    const waiting = buildOptions({ roomId: undefined, awaitingOpponent: true, matchStarting: false });
+    const { result, rerender } = renderHook((props: IntroOptions) => useMatchIntro(props), { initialProps: waiting });
+    act(() => result.current.skip());
+    rerender(buildOptions());
+    expect(result.current.leaving).toBe(true);
+
+    act(() => vi.advanceTimersByTime(360));
+    rerender(buildOptions());
+    expect(result.current.visible).toBe(true);
+    expect(result.current.leaving).toBe(false);
+  });
+
   it("does not replay for a room after a remount or a reconnect", () => {
     const options = buildOptions();
     const first = renderHook(() => useMatchIntro(options));

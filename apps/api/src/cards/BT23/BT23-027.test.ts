@@ -218,13 +218,13 @@ describe("BT23-027 Angemon", () => {
     s.state.memory = 10;
     const angemonId = s.inst("angemon").instanceId;
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: angemonId })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     expect(s.state.pendingDecision).toBeDefined();
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle();

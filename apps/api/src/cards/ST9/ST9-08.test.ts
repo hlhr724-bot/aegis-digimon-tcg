@@ -99,6 +99,7 @@ describe("ST9-08 Wormmon — KB Q&A rulings", () => {
         1: { deck: DECK },
       },
       {
+        autoAcceptOptional: false,
         autoOrderTriggers: true,
         autoSelectCards: true,
         onEvent(event) {
@@ -113,9 +114,9 @@ describe("ST9-08 Wormmon — KB Q&A rulings", () => {
     const turn = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional", 3000);
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets", 3000);
 
-    expect(s.decisions.at(-1)?.req).toMatchObject({ seat: 0, kind: "optional", sourceCardId: "ST9-08" });
+    expect(s.decisions.at(-1)?.req).toMatchObject({ seat: 0, kind: "chooseTargets", sourceCardId: "ST9-08" });
     expect(s.state.turnSeat).toBe(0);
     expect(s.events.some((event) => event.kind === "turnEnded")).toBe(false);
     expect(s.state.players[0]!.battleArea).toHaveLength(2);
@@ -123,7 +124,10 @@ describe("ST9-08 Wormmon — KB Q&A rulings", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "chooseTargets",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 2),
+        },
       }),
     ).toEqual({ ok: true });
     await turn;

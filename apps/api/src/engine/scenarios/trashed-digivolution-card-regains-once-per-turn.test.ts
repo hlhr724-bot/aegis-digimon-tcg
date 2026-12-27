@@ -33,17 +33,16 @@ describe("a card trashed from digivolution cards leaves the field", () => {
     try {
       await settle(() => s.state.phase === Phase.Breeding);
       expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-      await respond(s, { kind: "optional", accept: false });
+      await respond(s, { kind: "selectCards", instanceIds: [] });
       await advance(s.engine).waitForMainPhase(0);
 
       await digivolve(s, "firstLadyDevimon", "beelStarmon");
-      await respond(s, { kind: "optional", accept: true });
       await respond(s, { kind: "selectCards", instanceIds: [s.inst("firstDerBlitz").instanceId] });
       await respond(s, { kind: "chooseTargets", instanceIds: [s.perm("firstTarget").permanentId] });
       await respond(s, { kind: "optional", accept: false });
 
       await digivolve(s, "firstLadyDevimon", "xAntibodyBeelStarmon");
-      await respond(s, { kind: "optional", accept: false });
+      await respond(s, { kind: "selectCards", instanceIds: [] });
       await respond(s, { kind: "optional", accept: true });
       await respond(s, { kind: "chooseTargets", instanceIds: [s.perm("secondTarget").permanentId] });
       expect(s.state.players[0]!.trash.map(({ instanceId }) => instanceId)).toContain(s.inst("beelStarmon").instanceId);
@@ -57,12 +56,12 @@ describe("a card trashed from digivolution cards leaves the field", () => {
         }),
       ).toEqual({ ok: true });
       await respond(s, { kind: "selectCards", instanceIds: [s.inst("asunaCost").instanceId] });
-      await respond(s, { kind: "optional", accept: true });
+      await respond(s, { kind: "selectCards", instanceIds: [s.inst("beelStarmon").instanceId] });
       await respond(s, { kind: "chooseOption", optionIndex: 1 });
       expect(s.perm("secondLadyDevimon").topCard.instanceId).toBe(s.inst("beelStarmon").instanceId);
 
       await settle(() => s.state.pendingDecision !== undefined);
-      expect(s.state.pendingDecision!.kind).toBe("optional");
+      expect(s.state.pendingDecision!.kind).toBe("selectCards");
       expect(JSON.parse(s.state.pendingDecision!.payloadJson)).toMatchObject({
         timing: "WhenDigivolving",
         effectKey: "BT25-085/ir-shared-0",

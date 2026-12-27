@@ -31,7 +31,7 @@ async function selectSecurityDracomon(
 }
 
 describe("BT20-093 Security arena", () => {
-  it.each(["hand", "trash", "decline", "skip"] as const)(
+  it.each(["hand", "trash", "decline"] as const)(
     "resolves a real security check through the turn loop (%s)",
     async (route) => {
       const options = { autoSelectCards: false };
@@ -61,27 +61,17 @@ describe("BT20-093 Security arena", () => {
           }),
         ).toEqual({ ok: true });
 
-        await settle(() => s.state.pendingDecision?.kind === "optional");
+        await settle(() => s.state.pendingDecision?.kind === "selectCards");
         const consent = s.decisions.at(-1)!;
         expect(consent.seat).toBe(0);
         expect(consent.req.sourceCardId).toBe("BT20-093");
         expect(human.battleArea.map((p) => p.topCard.instanceId)).toEqual([establishedId]);
-        expect(
-          s.engine.applyIntent(0, {
-            type: "respondDecision",
-            decisionId: consent.req.decisionId,
-            response: { kind: "optional", accept: route !== "decline" },
-          }),
-        ).toEqual({ ok: true });
-
-        if (route !== "decline") {
-          await selectSecurityDracomon(
-            s,
-            options,
-            [handId, trashId],
-            route === "skip" ? [] : [route === "hand" ? handId : trashId],
-          );
-        }
+        await selectSecurityDracomon(
+          s,
+          options,
+          [handId, trashId],
+          route === "decline" ? [] : [route === "hand" ? handId : trashId],
+        );
         await settle(
           () => s.events.some((event) => event.kind === "attackEnded") && s.state.pendingDecision === undefined,
         );

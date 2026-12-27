@@ -23,7 +23,7 @@ describe("fitLanes", () => {
       support: [{ ...upright, copies: 3 }, upright],
     };
     for (const width of [288, 343]) {
-      const lanes = fitLanes({ width, height: 186 }, 76, { ...content, digimonSources: 6 });
+      const lanes = fitLanes({ width, height: 164 }, 76, { ...content, digimonSources: 6 });
       expect(lanes).toMatchObject({ placement: LanePlacement.SideBySide, digimon: 76, support: 76 });
       const fitted = fitLanesToWidth(lanes, width, cards, content);
       expect(fitted.digimon).toBeGreaterThanOrEqual(65);
@@ -32,6 +32,26 @@ describe("fitLanes", () => {
         laneContentWidth(cards.digimon, fitted.digimon, 0.25, 1.25, true) +
           laneContentWidth(cards.support, fitted.support, 0.3, 1.25, true),
       ).toBeGreaterThan(width);
+    }
+  });
+
+  it("keeps two shelves on every phone from 740 to 800 pixels tall", () => {
+    for (const height of [186, 192, 197, 203]) {
+      const lanes = fitLanes({ width: 359, height }, 88, {
+        digimonCount: 1,
+        supportCount: 1,
+        digimonSources: 12,
+        supportSources: 12,
+        supportScale: 1,
+        reserveSupport: true,
+        preferStacked: true,
+        overlapLanes: true,
+        sourceTop: 3,
+        sourceStep: 3,
+      });
+      expect(lanes.placement).toBe(LanePlacement.Stacked);
+      expect(lanes.digimon).toBeGreaterThanOrEqual(38);
+      expect(lanes.support).toBe(lanes.digimon);
     }
   });
 

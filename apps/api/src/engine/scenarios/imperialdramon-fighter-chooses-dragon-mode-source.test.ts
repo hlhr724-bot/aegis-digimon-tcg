@@ -57,9 +57,9 @@ it.each(["dragonModeBt12", "dragonModeBt3"])(
       }),
     ).toEqual({ ok: true });
 
-    await nextDecision(s, "optional");
+    await nextDecision(s, "selectCards");
     expect(JSON.parse(s.state.pendingDecision!.payloadJson).effectKey).toMatch(/^BT12-030\//);
-    respond(s, { kind: "optional", accept: true });
+    respond(s, { kind: "selectCards", instanceIds: [s.inst("fighter").instanceId] });
 
     await nextDecision(s, "optional");
     expect(s.perm("dragon").topCard.instanceId).toBe(s.inst("fighter").instanceId);

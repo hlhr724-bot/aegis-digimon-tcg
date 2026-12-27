@@ -33,7 +33,7 @@ describe("BT25-039 Sirenmon", () => {
       expect(s.state.players[0]!.battleArea.some((p) => p.topCard.cardId === "BT25-059")).toBe(zone === "security");
       expect(
         s.decisions
-          .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT25-039")
+          .filter(({ req }) => ["optional", "selectCards"].includes(req.kind) && req.sourceCardId === "BT25-039")
           .map(({ req }) => req.options?.effectTextPart),
       ).toEqual(
         zone === "security"
@@ -280,13 +280,13 @@ describe("BT25-039 Sirenmon", () => {
     );
     s.state.memory = 5;
     const firing = advance(s.engine).fireForInstance(EffectTiming.OnEndTurn, s.inst("sirenmon"));
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decline = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decline.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await firing;
@@ -308,19 +308,16 @@ describe("BT25-039 Sirenmon", () => {
     );
     s.state.memory = 5;
     const firing = advance(s.engine).fireForInstance(EffectTiming.OnEndTurn, s.inst("sirenmon"));
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const acceptPlay = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: acceptPlay.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.inst("ceresmon").instanceId] },
       }),
     ).toEqual({ ok: true });
-    await settle(
-      () =>
-        s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== acceptPlay.decisionId,
-    );
+    await settle(() => s.state.pendingDecision?.kind === "optional");
     const declinePlacement = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {

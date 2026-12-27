@@ -73,7 +73,7 @@ describe("Zephagamon suspends your own Digimon", () => {
         response: { kind: "chooseTargets", instanceIds: [FIELD_PTEROMON_ID] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => openDecision(s)?.kind === "optional" || s.state.pendingDecision === undefined);
+    await settle(() => openDecision(s)?.kind === "selectCards");
     expect(permanent(s, 0, FIELD_PTEROMON_ID)?.isSuspended).toBe(true);
     const playOffer = openDecision(s)!;
     expect(playOffer.sourceCardId).toBe("EX11-035");
@@ -81,14 +81,6 @@ describe("Zephagamon suspends your own Digimon", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: playOffer.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => openDecision(s)?.kind === "selectCards");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: openDecision(s)!.decisionId,
         response: { kind: "selectCards", instanceIds: [HAND_PTEROMON] },
       }),
     ).toEqual({ ok: true });

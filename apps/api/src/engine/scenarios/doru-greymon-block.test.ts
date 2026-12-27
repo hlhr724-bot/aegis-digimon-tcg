@@ -50,13 +50,13 @@ describe("DoruGreymon block arena scenario", () => {
 
     await settle(() => s.state.pendingDecision?.seat === 0);
     const offer = s.state.pendingDecision!;
-    expect(offer).toMatchObject({ kind: "optional", promptText: "Digivolve" });
+    expect(offer).toMatchObject({ kind: "selectCards" });
     expect(JSON.parse(offer.payloadJson).effectText).toContain("When an attack target is switched");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: offer.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [DORUGORAMON] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.battleArea[0]?.topCard?.cardId === "BT16-064");

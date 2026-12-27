@@ -10,12 +10,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it("cuts the phone notice band out of a pending activation's backdrop, so a tap reaches it", async () => {
-  const band = document.createElement("div");
-  band.className = "narration-slot";
-  band.dataset.slot = "narration";
-  band.getBoundingClientRect = () => ({ left: 8, top: 48, right: 382, bottom: 112, width: 374, height: 64 }) as DOMRect;
-  document.body.append(band);
+async function readBackdropClipPath(): Promise<string> {
   render(
     <I18nProvider>
       <DecisionOverlay
@@ -30,6 +25,32 @@ it("cuts the phone notice band out of a pending activation's backdrop, so a tap 
   await act(async () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   });
-  const backdrop = document.querySelector<HTMLElement>(".decision-overlay-backdrop")!;
-  expect(backdrop.style.clipPath).toContain("8px 48px, 382px 48px, 382px 112px, 8px 112px");
+  return document.querySelector<HTMLElement>(".decision-overlay-backdrop")!.style.clipPath;
+}
+
+function createBox(className: string, left: number, top: number, right: number, bottom: number): HTMLElement {
+  const box = document.createElement("div");
+  box.className = className;
+  box.getBoundingClientRect = () =>
+    ({ left, top, right, bottom, width: right - left, height: bottom - top }) as DOMRect;
+  return box;
+}
+
+it("cuts the phone notice band out of a pending activation's backdrop, so a tap reaches it", async () => {
+  const band = createBox("narration-slot", 8, 48, 382, 112);
+  band.dataset.slot = "narration";
+  band.append(createBox("narration-peek", 8, 48, 382, 112));
+  document.body.append(band);
+  expect(await readBackdropClipPath()).toContain("8px 48px, 382px 48px, 382px 48px, 382px 112px, 8px 112px");
+});
+
+it("keeps the board dimmed beside notices narrower than the band", async () => {
+  const band = createBox("narration-slot", 8, 48, 382, 174);
+  band.dataset.slot = "narration";
+  band.append(createBox("match-notice", 8, 48, 382, 114), createBox("card-move-strip", 8, 122, 265, 174));
+  document.body.append(band);
+  const clipPath = await readBackdropClipPath();
+  expect(clipPath).toContain("382px 114px, 8px 114px");
+  expect(clipPath).toContain("265px 174px, 8px 174px");
+  expect(clipPath).not.toContain("382px 174px");
 });

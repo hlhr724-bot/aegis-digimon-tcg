@@ -1,3 +1,4 @@
+import { decisionToneStyle } from "@/game/overlay/decisionToneStyle";
 import { DecisionAttackTarget } from "@/game/overlay/choice/DecisionAttackTarget";
 import "@/game/overlay/choice/sourceCardPicker.css";
 import { getCardTextField } from "@/i18n/getCardTextField";
@@ -467,6 +468,7 @@ export function DecisionOverlay({
                 } as CSSProperties)
               : {}),
             ...sourceClear?.style,
+            ...decisionToneStyle({ cardId: headerCardId }),
           }}
         >
           {/* Artwork and the question share the same compact header as combat prompts. */}
@@ -558,7 +560,6 @@ export function DecisionOverlay({
             <DecisionOrderCardsPanel
               candidates={candidates}
               cardOrder={cardOrder}
-              wideDialog={wideDialog}
               orderDestination={request.options?.orderDestination}
               onMove={moveOrderedCard}
               onReorder={(from, to) => setCardOrder((current) => reorderDecisionItems(current, from, to))}

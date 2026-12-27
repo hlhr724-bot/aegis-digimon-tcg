@@ -167,15 +167,6 @@ describe("EX5-045 Chuumon", () => {
       }),
     ).toEqual({ ok: true });
 
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const securityPlay = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: securityPlay.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const handPick = s.state.pendingDecision!;
     expect(
@@ -188,7 +179,6 @@ describe("EX5-045 Chuumon", () => {
     await settle(() => s.state.players[0]!.battleArea.some((permanent) => permanent.topCard?.cardId === "EX5-045"));
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const revealPlay = s.state.pendingDecision!;
-    expect(revealPlay.decisionId).not.toBe(securityPlay.decisionId);
     expect(revealPlay.decisionId).not.toBe(handPick.decisionId);
     expect(
       s.engine.applyIntent(0, {

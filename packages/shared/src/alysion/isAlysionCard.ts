@@ -6,6 +6,7 @@ const alysionSets: ReadonlySet<string> = new Set([
   "BT2",
   "BT3",
   "BT4",
+  "BT5",
   "ST1",
   "ST2",
   "ST3",

@@ -25,7 +25,7 @@ describe("EX13 Alphamon end-of-turn attack arena scenario", () => {
     const playableHandAtAttackTarget: string[] = [];
     const recordDecision = s.decisions.push.bind(s.decisions);
     s.decisions.push = (...entries) => {
-      if (entries.some(({ req }) => req.promptText?.includes("You may play 1 [Chronicle]"))) {
+      if (entries.some(({ req }) => req.sourceCardId === "EX13-060" && req.options?.purpose === "optionalTarget")) {
         declinePrompts.length = 0;
       }
       // The Rush Grademon attacks, as in the reported match; Alphamon entered this turn.

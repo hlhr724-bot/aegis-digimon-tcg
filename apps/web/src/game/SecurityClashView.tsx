@@ -1,18 +1,18 @@
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
-/* The centre-stage security check the reference client plays: the attacking Digimon
-   faces the card that was just revealed, their DP is compared, and the outcome
-   resolves between them. Decoration only — it never takes pointer input, and the
-   contents and the timeline come from ./securityClash. */
+/* The security check, fought on the field: the revealed card lands on its owner's half,
+   which darkens around it, across from the attacking Digimon. Whoever loses takes the claw
+   where it stands. Decoration only — it never takes pointer input, and the contents and the timeline come from ./securityClash. */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { getCardDefinition } from "@aegis/shared";
 import { CardFull } from "../design/cards";
 import { colorKey, type ColorName } from "../design/theme";
-import { Icons } from "../design/icons";
 import { ClawSlash } from "./piece";
 import { CardBurst } from "./CardBurst";
 import { CardShatter } from "./CardShatterView";
-import { CLASH_OUTCOME_AT_MS, TIMINGS } from "./timings";
+import { AttackerClaw } from "./AttackerClaw";
+import { measureSecurityDuel, type SecurityDuelPlacement } from "./measureSecurityDuel";
+import { TIMINGS } from "./timings";
 import { useTranslation } from "../i18n";
 import { useCardOpener } from "./cardLinks";
 import {
@@ -24,7 +24,7 @@ import {
 } from "./securityClash";
 
 /* The narrow blocks in game.css override both widths, so these are the pointer sizes. */
-const CLASH_CARD_WIDTH = 158;
+const CLASH_CARD_WIDTH = 120;
 
 /* A destroyed card stands alone with nothing printed around it, so it takes the room a
    check splits between two cards and their captions. */
@@ -55,7 +55,6 @@ function ClashCard({
   fighter,
   role,
   fate,
-  spent,
   destroyed,
   width,
   lightOwner,
@@ -65,23 +64,12 @@ function ClashCard({
   width: number;
   /** `beaten` takes the claw, the shake and the dim; `stands` is emphasized. */
   fate: ClashFate;
-  /** This card leaves the board after the beat, whatever the verdict was. */
-  spent: boolean;
   /** An effect took this card out of the stack rather than a check flipping it. */
   destroyed: boolean;
   lightOwner?: SecurityClashScene["lightOwner"] & { id: string };
 }) {
-  const getCardName = useTranslatedCardName();
-  const { t } = useTranslation();
-  const fighterName = getCardName(fighter.cardId);
   return (
-    <figure
-      className="battle-clash__card"
-      data-role={role}
-      data-side={fighter.side}
-      data-fate={fate}
-      data-spent={spent ? "true" : undefined}
-    >
+    <figure className="battle-clash__card" data-role={role} data-side={fighter.side} data-fate={fate}>
       <div className="battle-clash__frame">
         {role === "revealed" ? (
           <CardBurst variant="play" color="Blue" className="battle-security-reveal-light" particleLight={false} />
@@ -91,7 +79,7 @@ function ClashCard({
         </div>
         {/* Drawn outside the art box, which clips its own entrance: the shards and
             the claw both reach past the card's edge. */}
-        {spent ? (
+        {destroyed ? (
           <span className="battle-clash__shatter" aria-hidden="true">
             <CardShatter
               cardId={fighter.cardId}
@@ -104,14 +92,8 @@ function ClashCard({
         ) : null}
         {fate === "beaten" ? <ClawSlash /> : null}
       </div>
-      {destroyed ? null : (
-        <figcaption className="battle-clash__caption">
-          <span className="battle-clash__role">
-            {role === "attacker" ? t("overlay.isAttacking", { name: fighterName }) : t("overlay.revealedFromSecurity")}
-          </span>
-          <strong className="battle-clash__name">{fighterName}</strong>
-          {fighter.dp === undefined ? null : <span className="battle-clash__dp">{fighter.dp.toLocaleString()} DP</span>}
-        </figcaption>
+      {destroyed || fighter.dp === undefined ? null : (
+        <figcaption className="battle-clash__dp">{fighter.dp.toLocaleString()} DP</figcaption>
       )}
     </figure>
   );
@@ -131,47 +113,37 @@ function clashFate(scene: SecurityClashScene, role: "attacker" | "revealed"): Cl
   return lost ? "beaten" : "stands";
 }
 
-/**
- * A destroyed stack card and a deleted attacker break apart. A checked card instead
- * narrows and rises after its result, whichever side won the compare. An effect card
- * follows its separate execution-slot disposal.
- */
-function clashSpent(scene: SecurityClashScene, role: "attacker" | "revealed"): boolean {
-  if (role === "attacker") return scene.resolution === "battle" && scene.loser?.attacker === true;
-  return scene.cause === "destruction";
-}
-
 /** The revealed card breaks in its own colour, the way a deleted permanent does. */
 function clashShatterColor(cardId: string): ColorName {
   return colorKey(getCardDefinition(cardId)?.colors[0]);
 }
 
-function useRecedesAfterReadableHold(pending: boolean): boolean {
-  const [receded, setReceded] = useState(false);
-  useEffect(() => {
-    if (!pending) return;
-    const timer = setTimeout(() => setReceded(true), CLASH_OUTCOME_AT_MS);
-    return () => clearTimeout(timer);
-  }, [pending]);
-  return receded;
-}
-
-export function SecurityClash({ scene }: { scene: SecurityClashScene }) {
+export function SecurityClash({ scene, board }: { scene: SecurityClashScene; board?: HTMLElement | null }) {
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
-  const lightOwners = useMemo(
-    () => ({
-      attacker: scene.lightOwner ? { ...scene.lightOwner, id: `security-light-${scene.key}-attacker` } : undefined,
-      revealed: scene.lightOwner ? { ...scene.lightOwner, id: `security-light-${scene.key}-revealed` } : undefined,
-    }),
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [duel, setDuel] = useState<SecurityDuelPlacement | null>(null);
+  const lightOwner = useMemo(
+    () => (scene.lightOwner ? { ...scene.lightOwner, id: `security-light-${scene.key}-revealed` } : undefined),
     [scene.lightOwner, scene.key],
   );
-  const fighters = orderSecurityClashFighters(scene);
-  const receded = useRecedesAfterReadableHold(scene.resolution === "pending");
+  useLayoutEffect(() => {
+    const layer = rootRef.current;
+    const art = rootRef.current?.querySelector<HTMLElement>('[data-role="revealed"] .battle-clash__frame');
+    if (!board || !layer || !art) return;
+    const card = { width: art.offsetWidth, height: art.offsetHeight };
+    setDuel(measureSecurityDuel({ board, layer, scene, card }));
+  }, [scene.key]);
   const destroyed = scene.cause === "destruction";
-  const cardWidth = destroyed ? DESTROYED_CARD_WIDTH : CLASH_CARD_WIDTH;
+  const loser = scene.resolution === "battle" ? scene.loser : undefined;
+  const draw = loser?.attacker === true && loser.revealed;
+  const winner =
+    !loser || loser.attacker === loser.revealed ? undefined : loser.attacker ? scene.revealed : scene.attacker;
+  const outcomeAt = scene.outcomeAtMs === undefined ? undefined : `${scene.outcomeAtMs}ms`;
+  const revealedName = getCardName(scene.revealed.cardId);
   return (
     <div
+      ref={rootRef}
       className="battle-clash"
       data-testid="security-clash"
       data-scene-key={scene.key}
@@ -180,69 +152,45 @@ export function SecurityClash({ scene }: { scene: SecurityClashScene }) {
       data-departing={scene.departing ? "true" : undefined}
       data-exiting={scene.exiting ? "true" : undefined}
       data-revealed-ready={scene.revealedReady ? "true" : undefined}
-      data-receded={receded ? "true" : undefined}
+      data-duel={duel ? "true" : undefined}
       // A scene that names its own outcome beat runs the break and the fade behind it from
       // that moment: zero for a check that held on stage while it resolved and has already
       // spent the lead-in, and the shorter destruction beat for a card no attacker faced.
       style={
         {
-          ...(scene.outcomeAtMs === undefined ? {} : { "--t-clash-outcome-at": `${scene.outcomeAtMs}ms` }),
+          ...(outcomeAt ? { "--t-clash-outcome-at": outcomeAt } : {}),
           ...(destroyed ? { "--t-clash-outcome": `${TIMINGS.cardShatter}ms` } : {}),
-          ...(scene.loser?.attacker
-            ? {
-                "--t-clash-stage-out-at":
-                  "calc(var(--t-clash-outcome-at, 853ms) + var(--t-clash-outcome, 350ms) + var(--t-card-shatter, 250ms))",
-              }
-            : {}),
+          ...(duel ? { "--duel-x": `${duel.x}px`, "--duel-y": `${duel.y}px` } : {}),
         } as CSSProperties
       }
       role="status"
       aria-live="assertive"
-      aria-label={destroyed ? `${t(DESTRUCTION_ROLE_KEY)}: ${getCardName(scene.revealed.cardId)}` : undefined}
+      aria-label={destroyed ? `${t(DESTRUCTION_ROLE_KEY)}: ${revealedName}` : undefined}
     >
+      {duel?.field ? <div className="battle-clash__shade" style={duel.field} aria-hidden="true" /> : null}
+      {duel?.attackerFace && loser?.attacker ? <AttackerClaw face={duel.attackerFace} /> : null}
+      <div className="battle-clash__stage">
+        {orderSecurityClashFighters(scene).map(({ role, fighter }) =>
+          duel && role === "attacker" ? null : (
+            <ClashCard
+              key={role}
+              fighter={fighter}
+              role={role}
+              fate={clashFate(scene, role)}
+              destroyed={destroyed}
+              width={destroyed ? DESTROYED_CARD_WIDTH : CLASH_CARD_WIDTH}
+              lightOwner={role === "revealed" ? lightOwner : undefined}
+            />
+          ),
+        )}
+      </div>
       {destroyed ? null : (
-        <p className="battle-clash__badge">
-          <Icons.Shield size={13} />
-          {t("overlay.securityCheck")}
+        <p className="aegis-sr-only">
+          {winner
+            ? t("overlay.clashWinner", { name: getCardName(winner.cardId) })
+            : t(draw ? "overlay.clashDraw" : RESOLUTION_LABEL_KEYS[scene.resolution])}
         </p>
       )}
-      <div className="battle-clash__stage">
-        <ClashCard
-          fighter={fighters[0]!.fighter}
-          role={fighters[0]!.role}
-          fate={clashFate(scene, fighters[0]!.role)}
-          spent={clashSpent(scene, fighters[0]!.role)}
-          destroyed={destroyed}
-          width={cardWidth}
-          lightOwner={lightOwners[fighters[0]!.role]}
-        />
-        {fighters.length > 1 ? (
-          <span
-            className="battle-clash__mark"
-            aria-hidden="true"
-            style={{ visibility: scene.resolution === "battle" ? "visible" : "hidden" }}
-          >
-            {scene.resolution === "battle" ? (
-              <>
-                VS
-                <i className="battle-clash__flash" />
-              </>
-            ) : null}
-          </span>
-        ) : null}
-        {fighters[1] ? (
-          <ClashCard
-            fighter={fighters[1].fighter}
-            role={fighters[1].role}
-            fate={clashFate(scene, fighters[1].role)}
-            spent={clashSpent(scene, fighters[1].role)}
-            destroyed={destroyed}
-            width={cardWidth}
-            lightOwner={lightOwners[fighters[1].role]}
-          />
-        ) : null}
-      </div>
-      {destroyed ? null : <p className="battle-clash__outcome">{t(RESOLUTION_LABEL_KEYS[scene.resolution])}</p>}
     </div>
   );
 }

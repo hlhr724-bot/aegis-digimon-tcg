@@ -30,23 +30,28 @@ test("DoruGreymon digivolves for free when it blocks the opponent's attack", asy
     .poll(async () => (await scenario.snapshot()).combatWindow, { timeout: 30_000 })
     .toMatchObject({ kind: "block", seat: 0, attackerPermanentId: ATTACKER });
   expect((await scenario.snapshot()).combatWindow!.eligiblePermanentIds).toContain(DORUGREYMON);
+  await expect(page.getByRole("region", { name: "Block window", exact: true })).toBeVisible();
   await page.locator(`[data-id="${DORUGREYMON}"][role="button"]`).click();
+  await page
+    .getByRole("dialog", { name: "Confirm block", exact: true })
+    .getByRole("button", { name: "Block", exact: true })
+    .click();
 
-  const offers: string[] = [];
+  const offers: (string | undefined)[] = [];
   await scenario.resolveUntil(
     (s) =>
       !s.combatWindow &&
       !s.pendingDecision &&
       !s.players[1]!.battleArea.some((permanent) => permanent.permanentId === ATTACKER),
     (decision) => {
-      offers.push(decision.promptText);
+      offers.push(decision.options.selectionGoal);
       // The battle deletion animation runs before the post-battle trigger order prompt.
       if (decision.kind === "orderTriggers") return { decisionBudgetMs: 10_000 };
-      return { accept: decision.promptText === "Digivolve" };
+      return { accept: decision.options.selectionGoal === "evolve" };
     },
   );
 
-  expect(offers).toContain("Digivolve");
+  expect(offers).toContain("evolve");
   const human = (await scenario.snapshot()).players[0]!;
   const doru = human.battleArea.find((permanent) => permanent.permanentId === DORUGREYMON);
   expect(doru?.topCard.cardId).toBe("BT16-064");

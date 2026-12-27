@@ -86,18 +86,18 @@ describe("BT10-039 Taomon", () => {
         instanceId: s.inst("evolving").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
     const pending = s.state.pendingDecision!;
     expect(s.decisions.at(-1)!.req).toMatchObject({
-      kind: "optional",
+      kind: "selectCards",
       sourceCardId: "BT10-039",
     });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: pending.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

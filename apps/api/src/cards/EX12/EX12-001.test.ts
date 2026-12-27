@@ -166,17 +166,17 @@ describe("EX12-001 Nyaromon", () => {
         },
         1: { battleArea: [{ card: "EX12-005", as: "target", dp: 10000 }] },
       },
-      { autoSelectCards: true, autoOrderTriggers: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: true },
     );
 
     const firing = advance(s.engine).fireForPermanent(EffectTiming.OnEndTurn, s.perm("source"));
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const dnaDecision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: dnaDecision.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.decisions.at(-1)!.req.options!.candidateInstanceIds![0]!] },
       }),
     ).toEqual({ ok: true });
 

@@ -202,7 +202,7 @@ for (const viewport of [
 }
 
 for (const width of [1440, 390]) {
-  test(`decision source artwork uses the same compact crop at ${width}px`, async ({ page }) => {
+  test(`decision source artwork shows the whole card at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     for (const specimen of [
       "decision-millennium-depth",
@@ -214,8 +214,8 @@ for (const width of [1440, 390]) {
       const art = page.locator(".mobile-prompt-art, .board-prompt__art-crop").first();
       await expect(art).toBeVisible();
       const bounds = (await art.boundingBox())!;
-      expect(bounds.width).toBeCloseTo(64, 0);
-      expect(bounds.height).toBeCloseTo(48, 0);
+      expect(bounds.width / bounds.height).toBeCloseTo(5 / 7, 1);
+      expect(bounds.width).toBeLessThanOrEqual(56);
     }
   });
 }
@@ -241,8 +241,8 @@ for (const width of [1440, 390]) {
       const art = panel.locator(".mobile-prompt-art, .board-prompt__art-crop").first();
       await expect(art).toBeVisible();
       const crop = (await art.boundingBox())!;
-      expect(crop.width).toBeCloseTo(64, 0);
-      expect(crop.height).toBeCloseTo(48, 0);
+      expect(crop.width / crop.height).toBeCloseTo(5 / 7, 1);
+      expect(crop.width).toBeLessThanOrEqual(56);
       if (scenario.startsWith("millennium-")) {
         await expect(page.locator('[data-permanent-id="gallery-millennium"]')).toHaveClass(
           /game-permanent--effect-linked/,

@@ -198,13 +198,13 @@ describe("P-249 [Start of Your Main Phase] placement cost and reduced Hybrid dig
         response: { kind: "chooseTargets", instanceIds: [s.perm("zoe").permanentId] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const digivolution = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: digivolution.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await firing;
@@ -246,7 +246,7 @@ describe("P-249 [Start of Your Main Phase] placement cost and reduced Hybrid dig
           trash: [{ card: HYBRID_PLACEMENT_CARD, as: "lobomon" }],
         },
       },
-      { autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     s.state.memory = 5;
     await s.ready();
@@ -263,13 +263,13 @@ describe("P-249 [Start of Your Main Phase] placement cost and reduced Hybrid dig
       }),
     ).toEqual({ ok: true });
 
-    await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length >= 2);
-    const digivolution = s.decisions.filter(({ req }) => req.kind === "optional")[1]!.req;
+    await settle(() => s.decisions.filter(({ req }) => req.kind === "selectCards").length >= 2);
+    const digivolution = s.decisions.filter(({ req }) => req.kind === "selectCards")[1]!.req;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: digivolution.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await firing;

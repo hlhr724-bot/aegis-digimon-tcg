@@ -113,7 +113,6 @@ describe("recovered nested Merciful On Play sequence (Q2859)", () => {
         await pick("BT21-075", "selectCards", [s.inst("palmon").instanceId]);
         await pick("ST21-07", "selectCards", [s.inst("discard").instanceId]);
         await optional("AD1-022");
-        await optional("AD1-022");
         // Palmon -> Togemon is the only legal evolution, but after paying the suspend cost the
         // destination is still asked so it can be declined (#5411). Togemon has no follow-up target.
         await pick("AD1-022", "selectCards", [s.inst("togemon").instanceId]);

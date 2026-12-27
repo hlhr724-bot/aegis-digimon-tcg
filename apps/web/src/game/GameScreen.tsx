@@ -32,6 +32,8 @@ import { decisionViewFor } from "./screen/model/decisionView";
 import { useBoardMeasurements } from "./screen/hooks/useBoardMeasurements";
 import { resolveFieldDepartureFace, type FieldShatterFace } from "./fieldShatter";
 import { useAttackPreviewArrow } from "./screen/hooks/useAttackPreviewArrow";
+import { handSizeOf } from "./screen/model/handSizeOf";
+import { useCompactHand } from "@/game/compactHand/useCompactHand";
 import { getAttackPreviewTarget } from "./screen/model/getAttackPreviewTarget";
 import { useBoardSelection } from "./screen/hooks/useBoardSelection";
 import { useOverlayState } from "./screen/hooks/useOverlayState";
@@ -50,7 +52,7 @@ import { isMatchIntroStarting } from "@/game/screen/model/isMatchIntroStarting";
 import { GUEST_APPROVAL_CHANNEL } from "@aegis/shared/protocol/GuestApprovalMessage";
 import { CONTINUE_VS_BOT_CHANNEL } from "@aegis/shared/protocol/continueVsBotChannel";
 import { sourceHostChoiceFor } from "./screen/model/sourceHostChoice";
-import { BoardStage, type BoardAnchors } from "./screen/layout/BoardStage";
+import { BoardStage, type BoardAnchors, type HandDockInputs } from "./screen/layout/BoardStage";
 import { useMatchChat } from "./chat/useMatchChat";
 import { useMatchChatWindow } from "./chat/useMatchChatWindow";
 import { useMatchChatEnabled } from "@/game/chat/matchChatEnabled/useMatchChatEnabled";
@@ -198,7 +200,12 @@ export type SeriesDeckPickerParams = Pick<
 
 const SERIES_HOP_DELAY_MS = 1500;
 
-export function GameScreen(props: Omit<Parameters<typeof GameScreenSession>[0], "liveConnection">) {
+type GameScreenProps = Omit<
+  Parameters<typeof GameScreenSession>[0],
+  "liveConnection" | "matchIntroVisible" | "botError" | "onBotError"
+>;
+
+export function GameScreen(props: GameScreenProps) {
   const {
     joinOptions,
     startMode = "casual",
@@ -241,7 +248,27 @@ export function GameScreen(props: Omit<Parameters<typeof GameScreenSession>[0], 
     }),
     [joinOptions, startMode, betaBattleMode, unlimited, presentationPacing, spectating],
   );
+  const { t } = useTranslation();
   const liveConnection = useRoom(roomOptions, matchConfig, demoConnection !== undefined);
+  const { room, status, state, sessionId } = demoConnection ?? liveConnection;
+  const [botFailure, setBotFailure] = useState<{ roomId: string | undefined; message: string }>();
+  const botError = botFailure && botFailure.roomId === room?.roomId ? botFailure.message : undefined;
+  const seated = bothSeated(state);
+  const matchIntro = useMatchIntro({
+    roomId: room?.roomId,
+    eligible:
+      !spectating &&
+      !replayMode &&
+      !demoConnection &&
+      !joinOptions.devScenario &&
+      !findTutorialLesson(joinOptions.storyBattleId),
+    awaitingOpponent:
+      startMode === "bot" && !botError && (status === "connecting" || status === "connected") && !seated,
+    matchStarting: isMatchIntroStarting({ status, state, guestApproval: getGuestApprovalView({ state, sessionId }) }),
+  });
+  const viewerSeat = viewerSeatOf(state, sessionId);
+  const introViewer = state?.players[viewerSeat];
+  const introOpponent = state?.players[otherSeat(viewerSeat)];
   const onPrivateRoomReady = props.onPrivateRoomReady;
   useEffect(() => {
     if (startMode === "private_host" && liveConnection.roomCode) {
@@ -249,16 +276,45 @@ export function GameScreen(props: Omit<Parameters<typeof GameScreenSession>[0], 
     }
   }, [startMode, liveConnection.roomCode, onPrivateRoomReady]);
   return (
-    <GameScreenSession
-      key={`${(demoConnection ?? liveConnection).room?.roomId ?? "preview"}:${(demoConnection?.state ?? liveConnection.state)?.rollbackRevision ?? 0}`}
-      {...props}
-      liveConnection={liveConnection}
-    />
+    <>
+      <GameScreenSession
+        key={`${room?.roomId ?? "preview"}:${state?.rollbackRevision ?? 0}`}
+        {...props}
+        liveConnection={liveConnection}
+        matchIntroVisible={matchIntro.visible}
+        botError={botError}
+        onBotError={(message) => setBotFailure({ roomId: room?.roomId, message })}
+      />
+      {matchIntro.visible ? (
+        <MatchIntroOverlay
+          viewer={{
+            name: introViewer?.displayName || joinOptions.displayName,
+            avatarId: introViewer?.avatarId,
+            avatarUrl: introViewer?.avatarUrl,
+          }}
+          opponent={
+            seated
+              ? {
+                  name: introOpponent?.displayName || t("game.opponent"),
+                  avatarId: introOpponent?.avatarId,
+                  avatarUrl: introOpponent?.avatarUrl,
+                  botPersonaId: introOpponent?.botPersonaId,
+                }
+              : undefined
+          }
+          leaving={matchIntro.leaving}
+          onSkip={matchIntro.skip}
+        />
+      ) : null}
+    </>
   );
 }
 
 function GameScreenSession({
   liveConnection,
+  matchIntroVisible,
+  botError,
+  onBotError,
   joinOptions,
   roomCode,
   seriesGame,
@@ -289,6 +345,9 @@ function GameScreenSession({
   renderSeriesDeckPicker,
 }: {
   liveConnection: UseRoomResult;
+  matchIntroVisible: boolean;
+  botError: string | undefined;
+  onBotError: (message: string) => void;
   joinOptions: AegisJoinOptions;
   identityColor: ColorName;
   identityAvatarId?: DigimonWorldAvatarId | null;
@@ -453,8 +512,9 @@ function GameScreenSession({
   const isPrivateMatch = startMode === "private_host" || startMode === "private_guest" || !!state?.roomCode;
 
   const botCalledRef = useRef(false);
-  const [botError, setBotError] = useState<string>();
   const [seatedBotDeckId, setSeatedBotDeckId] = useState<string>();
+  const onBotErrorRef = useRef(onBotError);
+  onBotErrorRef.current = onBotError;
   useEffect(() => {
     if (!vsBot || botCalledRef.current || !room || status !== "connected") return;
     botCalledRef.current = true;
@@ -463,11 +523,10 @@ function GameScreenSession({
         roomId: room.roomId,
         error: botJoinError instanceof Error ? botJoinError.message : String(botJoinError),
       });
-      setBotError(t("game.botConnectionFailedDetail"));
+      onBotErrorRef.current(t("game.botConnectionFailedDetail"));
     });
   }, [vsBot, room, status, botDeckId, botSettings, t]);
   const botSeatConnecting = vsBot && !botError && (status === "connecting" || status === "connected");
-  const botSeatPending = botSeatConnecting && !bothSeated(state);
   useBotMatchStartDeadline({
     connecting: botSeatConnecting,
     seated: bothSeated(state),
@@ -476,7 +535,7 @@ function GameScreenSession({
         kind: ClientErrorKind.ERROR.value,
         error: new Error(`Bot match did not start before the deadline (status ${status})`),
       });
-      setBotError(t("game.botConnectionFailedDetail"));
+      onBotError(t("game.botConnectionFailedDetail"));
     },
   });
 
@@ -560,6 +619,8 @@ function GameScreenSession({
   }>();
   const blockConfirmationSubmittedRef = useRef(false);
 
+  const compactHand = useCompactHand();
+  const [enlargedHandCount, setEnlargedHandCount] = useState<number | null>(null);
   const {
     drag,
     dragPointer,
@@ -907,6 +968,7 @@ function GameScreenSession({
     picks,
     viewerSeat,
     fieldClash,
+    securityBreak: cues.securityBreak,
     securityClash,
     phasePresentationPending:
       cues.phaseTransitionPending || cues.attackAwaitingCause || phaseBanner !== null || turnTransition !== null,
@@ -1108,41 +1170,6 @@ function GameScreenSession({
     return { entries, turns: groupLogEntries({ entries }), recent: flattenRecentLogEntries({ entries }) };
   }, [logHistory, extraLogEntries]);
 
-  const matchIntro = useMatchIntro({
-    roomId: room?.roomId,
-    eligible:
-      !spectating &&
-      !replayMode &&
-      !demoConnection &&
-      !joinOptions.devScenario &&
-      !findTutorialLesson(joinOptions.storyBattleId),
-    awaitingOpponent: botSeatPending,
-    matchStarting: isMatchIntroStarting({ status, state, guestApproval }),
-  });
-  const introViewer = state?.players[viewerSeat];
-  const introOpponent = state?.players[otherSeat(viewerSeat)];
-  const matchIntroOverlay = matchIntro.visible ? (
-    <MatchIntroOverlay
-      viewer={{
-        name: introViewer?.displayName || joinOptions.displayName,
-        avatarId: introViewer?.avatarId,
-        avatarUrl: introViewer?.avatarUrl,
-      }}
-      opponent={
-        bothSeated(state)
-          ? {
-              name: introOpponent?.displayName || t("game.opponent"),
-              avatarId: introOpponent?.avatarId,
-              avatarUrl: introOpponent?.avatarUrl,
-              botPersonaId: introOpponent?.botPersonaId,
-            }
-          : undefined
-      }
-      leaving={matchIntro.leaving}
-      onSkip={matchIntro.skip}
-    />
-  ) : null;
-
   if (
     status === "reconnecting" ||
     status === "error" ||
@@ -1192,7 +1219,7 @@ function GameScreenSession({
     const guestRequest = guestApproval?.kind === "hostReview" ? guestApproval.guest : undefined;
     return (
       <>
-        {matchIntro.visible ? null : (
+        {matchIntroVisible ? null : (
           <PendingMatchBoard
             title={notice.title}
             detail={notice.detail}
@@ -1228,7 +1255,6 @@ function GameScreenSession({
             onCancel={() => onExit("lobby")}
           />
         )}
-        {matchIntroOverlay}
       </>
     );
   }
@@ -1440,6 +1466,13 @@ function GameScreenSession({
     modelDropIntentAttrs({ target, id, drag, you, handEntries });
 
   const hoveredDragIntent = dragIntentAt(dragHover);
+  const selectionHasBase =
+    (selEntry?.digivolveTargetPermanentIds.length ?? 0) > 0 ||
+    (selEntry?.dnaDigivolveRoutes?.length ?? 0) > 0 ||
+    appFusionHostIdsOf(selEntry?.instanceId).length > 0;
+  const choosingBase = !!selEntry && !handPreview && selectionHasBase;
+  const aimingHandCard =
+    choosingBase || (dragIsPlay && !!drag && dragHover?.target !== "hand-you" && canDragGameAction(drag));
 
   // The bases in the battle area the card in the air would digivolve onto. Releasing it on
   // any other permanent plays it, which the battle row underneath already offers, so only
@@ -1493,7 +1526,12 @@ function GameScreenSession({
     linkTargetsOfPermanent,
   });
   const { findPermanent, handleTap, handleDrop, onYourPerm, onBreeding } = actions;
-  handleTapRef.current = handleTap;
+  handleTapRef.current = (pressed) => {
+    if (handSize.compact && pressed.kind === DragKind.Play) {
+      if (choosingBase || linkSel) clearSel();
+      setEnlargedHandCount(shownHandEntries.length);
+    } else handleTap(pressed);
+  };
   handleDropRef.current = (candidate, x, y) => {
     const hit = dropZoneAt(x, y);
     if (hit?.target === "hand-you" && candidate.kind === DragKind.Play) {
@@ -1617,6 +1655,43 @@ function GameScreenSession({
     if (!decisionAllowsPick(instanceId)) return;
     setPicks((current) => nextDecisionPicks({ picks: current, instanceId, max: decisionMax }));
   };
+  const handSelection: HandDockInputs["selection"] = dnaChoosing
+    ? {
+        selectableInstanceIds: [],
+        pickedInstanceIds: [],
+        onToggle: () => undefined,
+        onInspect: (id) => setZoomCardId(handEntries.find((entry) => entry.instanceId === id)?.cardId ?? null),
+      }
+    : combatWindows.counterWindow
+      ? {
+          selectableInstanceIds: eligibleCounterHandIds,
+          pickedInstanceIds: counterSourceInstanceId ? [counterSourceInstanceId] : [],
+          onToggle: (instanceId) => {
+            if (eligibleCounterHandIds.includes(instanceId)) selectCounterSource(instanceId);
+          },
+          onInspect: setHandPreview,
+        }
+      : !fieldDecision &&
+          decisionView.answerOnBoard &&
+          (decisionView.viewerDecision?.kind === "selectCards" || decisionView.viewerDecision?.kind === "chooseTargets")
+        ? {
+            selectableInstanceIds: (decisionView.viewerDecision.options?.candidateInstanceIds ?? []).filter(
+              decisionAllowsPick,
+            ),
+            pickedInstanceIds: picks,
+            onToggle: toggleDecisionPick,
+            onInspect: setHandPreview,
+          }
+        : undefined;
+  if (enlargedHandCount !== null && enlargedHandCount !== shownHandEntries.length)
+    setEnlargedHandCount(shownHandEntries.length < enlargedHandCount ? null : shownHandEntries.length);
+  const handSize = handSizeOf({
+    layout: arenaLayout,
+    picking: (handSelection?.selectableInstanceIds.length ?? 0) > 0,
+    available:
+      compactHand && (!spectating || ((replayMode || state.spectatorsSeeHands) && shownHandEntries.length > 0)),
+    enlarged: enlargedHandCount !== null && !aimingHandCard && !linkSel,
+  });
   const sourceHostChoice = sourceHostChoiceFor({
     decision: viewerDecision,
     answerOnBoard: decisionView.answerOnBoard,
@@ -2113,7 +2188,7 @@ function GameScreenSession({
       onExit={onExit}
       returnsToRoom={isPrivateMatch}
       arenaDeckColors={arenaLook.deckColors}
-      mulliganHeld={matchIntro.visible}
+      mulliganHeld={matchIntroVisible}
       onRematch={spectating || !onRematch ? () => onExit("lobby") : () => requestRematch()}
       onRematchSameBotDeck={
         !spectating && onRematch && offersSameBotDeckRematch && seatedBotDeckId
@@ -2220,6 +2295,7 @@ function GameScreenSession({
       room={spectating ? undefined : room}
       latency={spectating || replayMode || demoConnection ? undefined : liveConnection.latency}
       chat={liveChat}
+      chatBubblesHeld={matchIntroVisible || (decision?.kind === "mulligan" && decision.seat === viewerSeat)}
       chatWindow={chatWindow}
       look={arenaLook}
       boardStyle={boardStyle}
@@ -2301,6 +2377,19 @@ function GameScreenSession({
           isTrashSourceChoice(seat) ? () => chooseSourceHost(trashSourceIdOf(seat)) : undefined,
         pickingSource: pickingSourceHost,
       }}
+      handSize={{
+        ...handSize,
+        control:
+          handSelection || (!handSize.compact && !handSize.enlarged)
+            ? undefined
+            : {
+                expanded: handSize.enlarged,
+                onToggle: () => setEnlargedHandCount(handSize.compact ? shownHandEntries.length : null),
+                onDismiss: () => {
+                  if (!handPreview) setEnlargedHandCount(null);
+                },
+              },
+      }}
       handDock={{
         handSortMode,
         handSortDirection,
@@ -2324,43 +2413,12 @@ function GameScreenSession({
           handEffectSourceInstanceId?.zone === "hand" ? handEffectSourceInstanceId.instanceId : undefined,
         effectSourceMarks,
         shakeInstanceId: shakeHandInstanceId,
-        selection: dnaChoosing
-          ? {
-              selectableInstanceIds: [],
-              pickedInstanceIds: [],
-              onToggle: () => undefined,
-              onInspect: (id) => setZoomCardId(handEntries.find((entry) => entry.instanceId === id)?.cardId ?? null),
-            }
-          : combatWindows.counterWindow
-            ? {
-                selectableInstanceIds: eligibleCounterHandIds,
-                pickedInstanceIds: counterSourceInstanceId ? [counterSourceInstanceId] : [],
-                onToggle: (instanceId) => {
-                  if (eligibleCounterHandIds.includes(instanceId)) selectCounterSource(instanceId);
-                },
-                onInspect: setHandPreview,
-              }
-            : !fieldDecision &&
-                decisionView.answerOnBoard &&
-                (decisionView.viewerDecision?.kind === "selectCards" ||
-                  decisionView.viewerDecision?.kind === "chooseTargets")
-              ? {
-                  selectableInstanceIds: (decisionView.viewerDecision.options?.candidateInstanceIds ?? []).filter(
-                    decisionAllowsPick,
-                  ),
-                  pickedInstanceIds: picks,
-                  onToggle: toggleDecisionPick,
-                  onInspect: setHandPreview,
-                }
-              : undefined,
+        selection: handSelection,
         actionBar:
           !dnaChoosing && !selPerm && !combatWindows.counterWindow && !fieldDecision
             ? {
                 selCardId: handPreview ? undefined : selCardId,
-                hasBase:
-                  (selEntry?.digivolveTargetPermanentIds.length ?? 0) > 0 ||
-                  (selEntry?.dnaDigivolveRoutes?.length ?? 0) > 0 ||
-                  appFusionHostIdsOf(selEntry?.instanceId).length > 0,
+                hasBase: selectionHasBase,
                 linkingCardId: linkSel?.cardId,
                 onCancel: clearSel,
               }
@@ -2380,6 +2438,7 @@ function GameScreenSession({
         state: drag,
         pointer: dragPointer,
         isPlay: dragIsPlay,
+        aiming: aimingHandCard,
         cardId: dragCardId,
         hoveredIntent: hoveredDragIntent ?? undefined,
       }}
@@ -2406,7 +2465,6 @@ function GameScreenSession({
       <FieldReferenceForcedContext.Provider value={triggerNeedsFieldReferences}>
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
       </FieldReferenceForcedContext.Provider>
-      {matchIntroOverlay}
       {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
         <MatchConnectionNotice connection={liveConnection} />
       ) : null}

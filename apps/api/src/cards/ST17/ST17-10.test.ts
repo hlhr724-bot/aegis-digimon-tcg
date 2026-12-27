@@ -294,9 +294,9 @@ describe("ST17-10 Henry Wong — KB Q&A rulings", () => {
     await s.ready();
     s.state.memory = 10;
     expect(activateHenry(s)).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const digivolveOffer = s.state.pendingDecision!;
-    expect(s.decisions.at(-1)?.req.promptText).toBe("Digivolve");
+    expect(s.decisions.at(-1)?.req.promptText).toBe("Henry Wong");
     expect(s.perm("terriermon").stack.map((card) => card.instanceId)).toEqual(
       expect.arrayContaining([
         s.inst("henry").instanceId,
@@ -308,7 +308,7 @@ describe("ST17-10 Henry Wong — KB Q&A rulings", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: digivolveOffer.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

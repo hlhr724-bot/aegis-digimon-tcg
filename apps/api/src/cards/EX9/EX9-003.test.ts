@@ -238,7 +238,12 @@ describe("EX9-003", () => {
   });
 
   it("Q4743 stacks Tokomon's reduction with Meat's Delay reduction", async () => {
-    const options = { autoDeclineOptional: false, autoSelectCards: true, autoChooseOption: true };
+    const options = {
+      autoDeclineOptional: false,
+      autoAcceptOptional: false,
+      autoSelectCards: true,
+      autoChooseOption: true,
+    };
     const s = setupEngine(
       {
         0: {
@@ -278,13 +283,13 @@ describe("EX9-003", () => {
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     options.autoDeclineOptional = true;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.decisions.at(-1)!.req.options!.candidateInstanceIds![0]!] },
       }),
     ).toEqual({ ok: true });
 

@@ -711,29 +711,14 @@
       "stateVersion": 45
     },
     {
-      "ok": true,
       "kind": "intent",
       "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
-          "kind": "optional",
-          "accept": true
-        },
-        "decisionId": "dec-6"
-      },
+      "ok": true,
+      "stateVersion": 46,
       "engineEvents": 74,
-      "stateVersion": 46
-    },
-    {
-      "kind": "intent",
-      "seat": 0,
-      "ok": true,
-      "stateVersion": 47,
-      "engineEvents": 75,
       "intent": {
         "type": "respondDecision",
-        "decisionId": "dec-7",
+        "decisionId": "dec-6",
         "response": {
           "kind": "selectCards",
           "instanceIds": ["s0-42"]
@@ -756,7 +741,7 @@
             "s0-51::subtrigger/opt/s0-51/printed/EX13-002/ir-35-0/s0-51/EX13-002/ir-35-0/0": true
           }
         },
-        "decisionId": "dec-8"
+        "decisionId": "dec-7"
       },
       "engineEvents": 79,
       "stateVersion": 50
@@ -777,7 +762,7 @@
             "s0-36::subtrigger/whenUnsuspended~perm-2~s0-36~s0-36%2FEX13-069%2Fir-35-0%2F0/When any of your Digimon unsuspend, by suspending this Tamer, ＜Draw 1＞. After, 1 of your Digimon may digivolve into a Digimon card with [Veedramon] in its name in the hand with the cost reduced by 2.": true
           }
         },
-        "decisionId": "dec-9"
+        "decisionId": "dec-8"
       },
       "engineEvents": 86,
       "stateVersion": 57
@@ -792,7 +777,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-1"]
         },
-        "decisionId": "dec-10"
+        "decisionId": "dec-9"
       },
       "engineEvents": 93,
       "stateVersion": 63
@@ -807,7 +792,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-25"]
         },
-        "decisionId": "dec-11"
+        "decisionId": "dec-10"
       },
       "engineEvents": 93,
       "stateVersion": 63
@@ -837,7 +822,7 @@
           "kind": "optional",
           "accept": false
         },
-        "decisionId": "dec-12"
+        "decisionId": "dec-11"
       },
       "engineEvents": 106,
       "stateVersion": 73
@@ -862,7 +847,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-1"]
         },
-        "decisionId": "dec-13"
+        "decisionId": "dec-12"
       },
       "engineEvents": 110,
       "stateVersion": 77
@@ -899,7 +884,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-14"
+        "decisionId": "dec-13"
       },
       "engineEvents": 121,
       "stateVersion": 87
@@ -941,7 +926,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-14"]
         },
-        "decisionId": "dec-15"
+        "decisionId": "dec-14"
       },
       "engineEvents": 131,
       "stateVersion": 94
@@ -956,7 +941,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-16"
+        "decisionId": "dec-15"
       },
       "engineEvents": 136,
       "stateVersion": 99
@@ -971,7 +956,7 @@
           "kind": "chooseOption",
           "optionIndex": 1
         },
-        "decisionId": "dec-17"
+        "decisionId": "dec-16"
       },
       "engineEvents": 137,
       "stateVersion": 100
@@ -986,7 +971,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-24", "s1-32"]
         },
-        "decisionId": "dec-18"
+        "decisionId": "dec-17"
       },
       "engineEvents": 142,
       "stateVersion": 102
@@ -1001,7 +986,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-19"
+        "decisionId": "dec-18"
       },
       "engineEvents": 144,
       "stateVersion": 104
@@ -1016,7 +1001,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-11"]
         },
-        "decisionId": "dec-20"
+        "decisionId": "dec-19"
       },
       "engineEvents": 144,
       "stateVersion": 104
@@ -1038,7 +1023,7 @@
             "s1-52::subtrigger/whenTrashedFromHand~perm-3~s1-52~s1-52%2FBT14-006%2Fir-35-0%2F0/When a [Dark Animal] or [SoC] Digimon card is trashed from your hand, this Digimon may digivolve into that card./activation-3": true
           }
         },
-        "decisionId": "dec-21"
+        "decisionId": "dec-20"
       },
       "engineEvents": 147,
       "stateVersion": 106
@@ -1053,7 +1038,7 @@
           "kind": "selectCards",
           "instanceIds": []
         },
-        "decisionId": "dec-22"
+        "decisionId": "dec-21"
       },
       "engineEvents": 155,
       "stateVersion": 112
@@ -1089,7 +1074,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-23"
+        "decisionId": "dec-22"
       },
       "engineEvents": 163,
       "stateVersion": 119
@@ -1127,7 +1112,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-23"]
         },
-        "decisionId": "dec-24"
+        "decisionId": "dec-23"
       },
       "engineEvents": 193,
       "stateVersion": 140
@@ -1142,7 +1127,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-35"]
         },
-        "decisionId": "dec-25"
+        "decisionId": "dec-24"
       },
       "engineEvents": 193,
       "stateVersion": 140
@@ -1157,7 +1142,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-26"
+        "decisionId": "dec-25"
       },
       "engineEvents": 196,
       "stateVersion": 143
@@ -1207,7 +1192,7 @@
           "kind": "selectCards",
           "instanceIds": ["s0-41"]
         },
-        "decisionId": "dec-27"
+        "decisionId": "dec-26"
       },
       "engineEvents": 220,
       "stateVersion": 157
@@ -1222,7 +1207,7 @@
           "kind": "orderCards",
           "order": ["s0-44", "hidden-s0-443ea60430810668e62c17ce"]
         },
-        "decisionId": "dec-28"
+        "decisionId": "dec-27"
       },
       "engineEvents": 221,
       "stateVersion": 158
@@ -1256,25 +1241,10 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
-        },
-        "decisionId": "dec-29"
-      },
-      "engineEvents": 236,
-      "stateVersion": 171
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 1,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
           "kind": "chooseTargets",
           "instanceIds": ["perm-3"]
         },
-        "decisionId": "dec-30"
+        "decisionId": "dec-28"
       },
       "engineEvents": 236,
       "stateVersion": 171
@@ -1289,7 +1259,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-23"]
         },
-        "decisionId": "dec-31"
+        "decisionId": "dec-29"
       },
       "engineEvents": 236,
       "stateVersion": 171
@@ -1310,7 +1280,7 @@
             "s1-36::subtrigger/whenOneOfYoursDigivolves~perm-10~s1-36~s1-36%2FBT20-089%2Fir-35-1%2F1/whenOneOfYoursDigivolves/occurrence/whenOneOfYoursDigivolves%7Cperm-10%7Cs1-36%7CwhenOneOfYoursDigivolves%7C%7Cs1-36%2FBT20-089%2Fir-35-1%2F1%7Cdigivolve%3Aperm-3%3As1-23": true
           }
         },
-        "decisionId": "dec-32"
+        "decisionId": "dec-30"
       },
       "engineEvents": 241,
       "stateVersion": 173
@@ -1325,7 +1295,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-3"]
         },
-        "decisionId": "dec-33"
+        "decisionId": "dec-31"
       },
       "engineEvents": 243,
       "stateVersion": 175
@@ -1340,7 +1310,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-34"
+        "decisionId": "dec-32"
       },
       "engineEvents": 245,
       "stateVersion": 177
@@ -1359,7 +1329,7 @@
             "s1-13::subtrigger/opt/s1-13/printed/BT14-074/ir-35-0/s1-13/BT14-074/ir-35-0/0"
           ]
         },
-        "decisionId": "dec-35"
+        "decisionId": "dec-33"
       },
       "engineEvents": 251,
       "stateVersion": 181
@@ -1374,7 +1344,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-30"]
         },
-        "decisionId": "dec-36"
+        "decisionId": "dec-34"
       },
       "engineEvents": 257,
       "stateVersion": 183
@@ -1389,7 +1359,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-33"]
         },
-        "decisionId": "dec-37"
+        "decisionId": "dec-35"
       },
       "engineEvents": 257,
       "stateVersion": 183
@@ -1404,7 +1374,7 @@
           "kind": "orderCards",
           "order": ["s1-17", "s1-9"]
         },
-        "decisionId": "dec-38"
+        "decisionId": "dec-36"
       },
       "engineEvents": 258,
       "stateVersion": 184
@@ -1419,7 +1389,7 @@
           "kind": "selectCards",
           "instanceIds": ["s1-46"]
         },
-        "decisionId": "dec-39"
+        "decisionId": "dec-37"
       },
       "engineEvents": 259,
       "stateVersion": 185
@@ -1453,7 +1423,7 @@
             "s1-23::s1-23/alliance/0": true
           }
         },
-        "decisionId": "dec-40"
+        "decisionId": "dec-38"
       },
       "engineEvents": 270,
       "stateVersion": 194
@@ -1516,7 +1486,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-41"
+        "decisionId": "dec-39"
       },
       "engineEvents": 305,
       "stateVersion": 222
@@ -1531,7 +1501,7 @@
           "kind": "chooseTargets",
           "instanceIds": ["perm-3", "perm-17"]
         },
-        "decisionId": "dec-42"
+        "decisionId": "dec-40"
       },
       "engineEvents": 306,
       "stateVersion": 223
@@ -1546,7 +1516,7 @@
           "kind": "optional",
           "accept": true
         },
-        "decisionId": "dec-43"
+        "decisionId": "dec-41"
       },
       "engineEvents": 310,
       "stateVersion": 226

@@ -1,3 +1,4 @@
+import { decisionToneStyle } from "@/game/overlay/decisionToneStyle";
 import { Button } from "../../../design/primitives";
 import { CardFull, CardMini } from "../../../design/cards";
 import { Icons } from "@/design/icons";
@@ -72,6 +73,7 @@ export function ActionConfirmationOverlay({
         data-summary={showSummary || undefined}
         className="game-modal__panel action-confirmation effect-prompt-family"
         data-prompt-surface={effectPromptPosition}
+        style={decisionToneStyle({ cardId })}
       >
         {showSummary ? (
           <div className="action-confirmation__header">

@@ -7,7 +7,7 @@ const record = JSON.parse(
   readFileSync(new URL("./soloogarmon-unsuspend-requires-opponent-memory.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
 
-const secondAttackIndex = 50;
+const secondAttackIndex = 49;
 
 it("keeps an attacker with inherited Soloogarmon suspended after attacking while the opponent has no memory", async () => {
   const secondAttack = record.inputs[secondAttackIndex];

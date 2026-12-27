@@ -167,8 +167,8 @@ describe("scoped Option actions through the training adapter", () => {
     const policy = createTrainingPolicy(setup.engine, 0, (window) => {
       windows.push(window);
       if (window.kind === "main") return window.actions.findIndex(({ intent }) => intent.type === "activateEffect");
-      if (hostIndex < 0 && window.kind === "optional") return 1;
-      if (window.selected.length) return window.actions.findIndex((action) => action.label === "Finish selection");
+      if (hostIndex < 0 || window.selected.length)
+        return window.actions.findIndex((action) => action.label === "Finish selection");
       const selected = window.actions.findIndex(
         (action) => action.sourceId === host.permanentId || action.sourceId === evolution.instanceId,
       );
@@ -177,7 +177,7 @@ describe("scoped Option actions through the training adapter", () => {
     expect(setup.engine.applyIntent(0, policy.chooseMainAction(buildBotView(setup.state, 0)!))).toEqual({ ok: true });
     await answerUntilComplete(setup, policy);
     const accepted = hostIndex >= 0;
-    expect(windows.some((window) => window.kind === "optional")).toBe(true);
+    expect(windows.some((window) => window.kind === "optional")).toBe(false);
     expect(host.topCard.instanceId).toBe(accepted ? evolution.instanceId : setup.inst("host-0").instanceId);
     expect(setup.perm(`host-${1 - Math.max(hostIndex, 0)}`).topCard.cardId).toBe("BT25-032");
     expect(setup.state.memory).toBe(1);

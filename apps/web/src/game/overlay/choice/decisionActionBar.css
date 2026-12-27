@@ -3,7 +3,7 @@
   position: static;
   display: flex;
   flex: none;
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse;
   align-items: stretch;
   gap: var(--ds-space-2);
   grid-column: 1 / -1;
@@ -15,16 +15,18 @@
   background: none;
 }
 .decision-action-bar.decision-action-bar > * {
-  flex: 1 0 100%;
+  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
 }
 .decision-action-bar.decision-action-bar > .aegis-button {
+  flex-grow: 2;
+  gap: var(--ds-space-1);
   width: auto;
   max-width: none;
   min-height: var(--decision-action-height);
   height: auto;
-  padding: var(--ds-space-2) var(--ds-space-3);
+  padding: var(--ds-space-2);
   font-size: var(--ds-text-sm);
   line-height: 1.25;
   white-space: normal;
@@ -32,19 +34,37 @@
 }
 .decision-action-bar.decision-action-bar > .decision-action-bar__board {
   flex: 0 0 var(--decision-action-height);
+  order: -2;
   width: var(--decision-action-height);
   padding: 0;
 }
+.decision-action-bar.decision-action-bar > .decision-action-bar__board:only-child {
+  flex: 1 1 100%;
+  width: auto;
+}
 .decision-action-bar.decision-action-bar > .decision-action-bar__board ~ * {
-  flex: 1 1 0;
+  flex-grow: 1;
+  order: -1;
 }
-.decision-action-bar.decision-action-bar > .aegis-button--ghost {
-  color: var(--ds-accent);
-  border-color: var(--ds-accent);
-  background: transparent;
+.decision-action-bar.decision-action-bar > .decision-action-bar__board ~ *,
+.decision-action-bar.decision-action-bar:has(> .decision-action-bar__board:last-child) > :first-child:not(:last-child) {
+  max-width: calc(100% - var(--decision-action-height) - var(--ds-space-2));
 }
-.decision-action-bar.decision-action-bar > .aegis-button--ghost:hover,
-.decision-action-bar.decision-action-bar > .aegis-button--ghost:active {
-  color: var(--ds-accent);
-  background: var(--ds-accent-soft);
+.decision-action-bar.decision-action-bar > .trigger-chooser__status {
+  flex-basis: 100%;
+  order: 1;
+}
+.decision-action-bar.decision-action-bar[data-options] {
+  flex-wrap: wrap;
+}
+.decision-action-bar.decision-action-bar[data-options]:not(:has(> .decision-action-bar__board:last-child)) > * {
+  order: 0;
+}
+.decision-action-bar.decision-action-bar[data-options] > :has(~ .decision-action-bar__board:not(:last-child)) {
+  flex-basis: 100%;
+}
+@media (width < 400px) {
+  .decision-action-bar.decision-action-bar > .aegis-button {
+    font-size: var(--ds-text-xs);
+  }
 }

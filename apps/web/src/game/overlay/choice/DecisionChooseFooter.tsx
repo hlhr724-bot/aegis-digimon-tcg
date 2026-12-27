@@ -21,13 +21,14 @@ export function DecisionChooseFooter({
 }) {
   const { t } = useTranslation();
   const hasDecline = declineIndex !== undefined && declineIndex >= 0 && declineIndex < choices.length;
+  const optionVariant = choices.length - (hasDecline ? 1 : 0) > 1 ? "secondary" : "primary";
   const options = choices.map((label, i) =>
     hasDecline && i === declineIndex ? null : (
       <Button
         key={i}
         full
         size="lg"
-        variant={i === 0 ? "primary" : "secondary"}
+        variant={optionVariant}
         onClick={() => onRespond({ kind: "chooseOption", optionIndex: i })}
       >
         {choiceLabel({ choice: label, t, topBottomZone })}

@@ -84,14 +84,17 @@ describe("P-176 Dorimon", () => {
     await advance(s.engine).waitForMainPhase(0);
     const hostId = s.perm("host").permanentId;
     const resolveFirstEvolution = async () => {
-      await settle(() => s.state.pendingDecision?.kind === "optional");
+      await settle(() => s.state.pendingDecision?.kind === "selectCards");
       const first = s.decisions.at(-1)!.req;
       expect(first.sourceCardId).toBe("P-176");
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: first.decisionId,
-          response: { kind: "optional", accept: true },
+          response: {
+            kind: "selectCards",
+            instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+          },
         }),
       ).toEqual({ ok: true });
       await settle(

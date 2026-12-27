@@ -14,6 +14,7 @@ import { Side } from "../../side";
 import { HandSortDirection } from "@/game/HandSortDirection";
 import { HandSortMode } from "../../handSortMode";
 import { ActionBar } from "./ActionBar";
+import { HandSizeToggle, type HandSizeControl } from "./HandSizeToggle";
 import { HandSortControl } from "./HandSortControl";
 import { PlayerLine } from "./PlayerLine";
 import { RevealedHandCard } from "./RevealedHandCard";
@@ -38,6 +39,9 @@ export function PlayerDock({
   handDockRef,
   cardWidth,
   minExposure,
+  cardGap,
+  edgeRoom,
+  handSize,
   cards,
   selectedInstanceId,
   effectSourceInstanceId,
@@ -87,6 +91,9 @@ export function PlayerDock({
   handDockRef: RefObject<HTMLDivElement | null>;
   cardWidth: number;
   minExposure?: number;
+  cardGap?: number;
+  edgeRoom?: number;
+  handSize?: HandSizeControl;
   cards: HandEntry[];
   selectedInstanceId?: string;
   effectSourceInstanceId?: string;
@@ -172,6 +179,8 @@ export function PlayerDock({
             <Hand
               cardWidth={cardWidth}
               minExposure={minExposure}
+              cardGap={cardGap}
+              edgeRoom={edgeRoom}
               cards={cards}
               onMoveCard={spectating ? undefined : onMoveHandCard}
               reorderDropBeforeInstanceId={reorderDropBeforeInstanceId}
@@ -195,6 +204,7 @@ export function PlayerDock({
               onSort={onSortHand}
             />
           ) : null}
+          {handSize ? <HandSizeToggle {...handSize} dockRef={handDockRef} hasCards={cards.length > 0} /> : null}
         </div>
       </div>
       {pileDock ? (

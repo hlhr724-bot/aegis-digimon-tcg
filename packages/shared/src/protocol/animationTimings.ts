@@ -39,10 +39,8 @@ export const ANIMATION_TIMINGS = {
   /** Two 85 ms extensions, two 70 ms holds and a final 70 ms settle. */
   attackArrow: 380,
   attackArrowChevron: 160,
-  /** How long the attack call-out stays up. Long enough to read a card name, and no longer. */
+  /** How long an attack declaration is held before what it caused plays out. */
   attackAnnounce: 800,
-  /** The call-out fading in. */
-  attackAnnounceIn: 140,
   /** The security shield flashing when a card is actually checked. */
   securityHit: 350,
   /**

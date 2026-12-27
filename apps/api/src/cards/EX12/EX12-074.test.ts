@@ -190,7 +190,7 @@ describe("EX12-074 Genshi Continent & Ashino Island", () => {
 
     expect(s.perm("attacker").topCard?.cardId).toBe("EX12-025");
     expect(s.state.memory).toBe(2);
-    const optional = s.decisions.find(({ req }) => req.kind === "optional");
+    const optional = s.decisions.find(({ req }) => req.options?.purpose === "optionalTarget");
     expect(optional?.req).toMatchObject({
       options: {
         timing: "YourTurn",

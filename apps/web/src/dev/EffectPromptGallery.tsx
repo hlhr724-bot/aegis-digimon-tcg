@@ -50,6 +50,7 @@ export const EFFECT_PROMPT_CASES = [
   ["optional-field", "Optional effect · field", "left"],
   ["optional-attack-resolving", "Paildramon · attack already resolving", "left"],
   ["optional-hidden", "Optional effect · hidden/revealed", "left"],
+  ["optional-play", "Optional effect · card to play", "left"],
   ["millennium-depth", "Millenniummon · De-Digivolve depth", "left"],
   ["millennium-delete", "Millenniummon · optional deletion / field highlight", "left"],
   ["trash-recovery", "Matt Ishida · select from trash", "center"],
@@ -610,6 +611,15 @@ function GalleryPrompt({
     options: { timing: "OnUseAttack", effectText: getCardDefinition(CARDS.champion)?.effectText, min: 0, max: 2 },
   };
   if (caseId.startsWith("optional-")) candidates = [];
+  if (caseId === "optional-play") {
+    request.sourceCardId = "EX13-019";
+    request.options = {
+      timing: "WhenDigivolving",
+      effectText: getCardDefinition("EX13-019")?.effectText,
+      activationConfirmation: true,
+    };
+    candidates = [{ instanceId: "hand-tamer", cardId: "BT11-112", zone: "hand" }];
+  }
   if (caseId === "optional-attack-resolving") {
     request.sourceCardId = "BT20-016";
     request.options = {

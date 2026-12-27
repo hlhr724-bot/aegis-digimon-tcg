@@ -81,7 +81,7 @@ describe("BT18-038 ArkhaiAngemon", () => {
     expect(s.state.players[0]!.hand.some(({ instanceId }) => instanceId === s.inst("declinedAngel").instanceId)).toBe(
       true,
     );
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    expect(s.decisions.filter(({ req }) => req.options?.purpose === "optionalTarget")).toHaveLength(1);
     assertNoLoudGap(s);
   });
 

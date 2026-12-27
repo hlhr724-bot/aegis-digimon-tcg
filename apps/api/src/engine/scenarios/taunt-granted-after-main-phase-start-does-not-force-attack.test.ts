@@ -53,10 +53,6 @@ describe("Taunt granted after the main phase starts", () => {
         s.engine.applyIntent(1, { type: "declareBlock", blockerPermanentId: s.perm("blockingCraniamon").permanentId }),
       ).toEqual({ ok: true });
       await respond(s, 1, (request) => {
-        expect(request).toMatchObject({ kind: "optional", sourceCardId: "EX13-056" });
-        return { kind: "optional", accept: true };
-      });
-      await respond(s, 1, (request) => {
         expect(request).toMatchObject({ kind: "selectCards", sourceCardId: "EX13-056" });
         return { kind: "selectCards", instanceIds: [s.inst("blockPlayedTaunter").instanceId] };
       });

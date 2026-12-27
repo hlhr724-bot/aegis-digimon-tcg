@@ -87,6 +87,12 @@
   top: 0;
 }
 
+@media (max-width: 1023px) and (orientation: portrait) {
+  .game-utility-slot--you-raising .game-permanent .game-source-badge {
+    top: 5px;
+  }
+}
+
 .game-permanent .game-source-badge svg {
   width: 1.1em;
   height: 1.1em;
@@ -206,6 +212,7 @@
 }
 
 .game-permanent .game-keyword-badge {
+  position: relative;
   flex: 0 0 auto;
   padding: 1px 4px;
   pointer-events: auto;
@@ -215,6 +222,12 @@
   box-shadow: var(--badge-outline);
   font: 800 9px / 1.25 var(--ds-font-mono);
   white-space: nowrap;
+}
+
+.game-permanent .game-keyword-badge::after {
+  position: absolute;
+  inset: 100% 0 -3px;
+  content: "";
 }
 
 .game-permanent .game-keyword-badge--more {

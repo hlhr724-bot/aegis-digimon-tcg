@@ -448,7 +448,9 @@ it("opens the exact used deck after a duel and saves an independent personal cop
     format: "BT1",
     community: { id: "publication", author: { id: "author", displayName: "Original Author" } },
   };
-  const onCopy = vi.fn<(deck: DeckListing) => void>((deck: DeckListing) => saveDecks([copyDeckPreset(deck, [])]));
+  const onCopy = vi.fn<(deck: DeckListing) => void>((deck: DeckListing) =>
+    saveDecks([copyDeckPreset(deck, [], `${deck.name} (copy)`)]),
+  );
   render(
     <I18nProvider>
       <GameOverOverlay

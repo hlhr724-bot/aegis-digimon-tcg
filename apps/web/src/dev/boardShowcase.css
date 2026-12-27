@@ -85,8 +85,7 @@
 /* The eroding borders are held part-way through their sweep here: a live panel
    finishes the ring exactly as it disappears, which would leave the showcase
    with nothing to look at. */
-.board-showcase .side-panel__erode,
-.board-showcase .match-notice__erode {
+.board-showcase .reading-bar {
   animation-delay: -1200ms;
   animation-play-state: paused;
 }

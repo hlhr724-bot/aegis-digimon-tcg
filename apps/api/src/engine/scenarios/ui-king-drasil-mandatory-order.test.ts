@@ -29,7 +29,7 @@ it("orders three physical mandatory King Drasil triggers in a real turn", async 
     ).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placeUnder = s.decisions.at(-1)!.req;
     expect(placeUnder.sourceCardId).toBe("BT13-110");
     expect(s.state.memory).toBe(4);
@@ -37,7 +37,7 @@ it("orders three physical mandatory King Drasil triggers in a real turn", async 
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placeUnder.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "orderTriggers");

@@ -38,12 +38,12 @@ describe("securityChecked ordering around an attacker deleted by a Security Digi
     expect(checkedIndex).toBeGreaterThan(movedIndex);
     expect(triggeredIndex).toBe(-1);
     const request = s.decisions.find(({ req }) => req.sourceCardId === "AD1-002")!.req;
-    expect(request.options).toMatchObject({ activationConfirmation: true, effectKey: expect.any(String) });
+    expect(request.options).toMatchObject({ purpose: "optionalTarget", effectKey: expect.any(String) });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: request.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

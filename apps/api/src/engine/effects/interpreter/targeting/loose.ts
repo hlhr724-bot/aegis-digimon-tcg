@@ -531,6 +531,7 @@ export async function pickLoose(
   asker: SeatScopedDecisionApi = ctx.ask,
   visible?: string[],
 ): Promise<string[]> {
+  if (ctx.selectingOptionalTarget === true && asker === ctx.ask) target = { ...target, upTo: true };
   const maxTotalPlayCost = target.totalPlayCostBudget;
   const playCostOf = (candidate: LooseCandidate): number =>
     ctx.game.definitionOf({ cardId: candidate.cardId } as never).playCost ?? 0;

@@ -401,7 +401,7 @@ describe("bounded trigger ordering and pending source departure", () => {
         response: { kind: "chooseTargets", instanceIds: [s.perm("turnSacrifice").permanentId] },
       }),
     ).toMatchObject({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const derived = s.state.pendingDecision!;
     const derivedRequest = s.decisions.find(({ req }) => req.decisionId === derived.decisionId)?.req;
     expect(derived.seat).toBe(1);
@@ -410,7 +410,7 @@ describe("bounded trigger ordering and pending source departure", () => {
       s.engine.applyIntent(1, {
         type: "respondDecision",
         decisionId: derived.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toMatchObject({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "optional");

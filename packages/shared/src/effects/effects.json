@@ -260625,5 +260625,152 @@
         ]
       }
     ]
+  },
+  "BD05-01": {
+    "effects": [
+      {
+        "trigger": "YourTurn",
+        "actions": [
+          {
+            "kind": "Aura",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "effect": { "kind": "modifyDP", "amount": 2000 },
+            "while": {
+              "kind": "allOf",
+              "conditions": [
+                { "kind": "selfHasTrait", "filter": { "nameOrTrait": [{ "tokens": ["Wizard"], "match": "trait" }] } },
+                {
+                  "kind": "youHave",
+                  "filter": { "zone": "battleArea", "controllerDefault": "mine", "kind": ["Digimon"], "countMax": 1 }
+                }
+              ],
+              "raw": "you have no other Digimon in play and this Digimon has the [Wizard] trait"
+            }
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD05-02": {
+    "effects": [
+      { "trigger": "WhenDigivolving", "actions": [], "keywords": [{ "keyword": "Blitz", "raw": "＜Blitz＞" }] },
+      {
+        "trigger": "YourTurn",
+        "actions": [
+          {
+            "kind": "Aura",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "effect": { "kind": "keyword", "keyword": { "keyword": "Piercing", "raw": "＜Piercing＞" } },
+            "while": {
+              "kind": "selfTopHasText",
+              "filter": { "nameOrTrait": [{ "tokens": ["Blitz"], "match": "text" }] },
+              "raw": "this Digimon with ＜Blitz＞ in its text"
+            }
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD05-03": {
+    "effects": [
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "RevealAdd",
+            "revealCount": 3,
+            "add": [
+              {
+                "filter": {
+                  "controllerDefault": "mine",
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["Vegetation", "Fairy"], "match": "trait" }]
+                },
+                "count": 1,
+                "to": "hand"
+              }
+            ],
+            "rest": "deckBottom"
+          }
+        ]
+      },
+      {
+        "trigger": "YourTurn",
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldDigivolve",
+            "sourceFilter": { "isSelfRef": true },
+            "into": {
+              "controllerDefault": "mine",
+              "nameOrTrait": [{ "tokens": ["Rafflesimon"], "match": "nameExact" }]
+            },
+            "actions": [
+              {
+                "kind": "Replacement",
+                "event": "wouldDigivolve",
+                "mode": "reduceCost",
+                "amount": 1,
+                "raw": "reduce the digivolution cost by 1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDigiBurstCardDiscarded",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [
+              {
+                "kind": "GainKeyword",
+                "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+                "keyword": { "keyword": "SecurityAttack", "amount": 1, "raw": "＜Security A. +1＞" },
+                "duration": "forTheTurn"
+              }
+            ],
+            "raw": "When ＜Digi-Burst＞ trashes this card, 1 of your Digimon gains ＜Security A. +1＞ for the turn"
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD05-04": {
+    "effects": [
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDigiBurstCardDiscarded",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [
+              {
+                "kind": "GainKeyword",
+                "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+                "keyword": { "keyword": "Blocker", "raw": "＜Blocker＞" },
+                "duration": "untilOpponentTurnEnd"
+              }
+            ],
+            "raw": "When ＜Digi-Burst＞ trashes this card, 1 of your Digimon gains ＜Blocker＞ until your opponent's turn ends"
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
   }
 }
