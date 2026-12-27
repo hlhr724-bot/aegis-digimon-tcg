@@ -1,4 +1,16 @@
 {
+  "releases.1.107.0-beta.summary": {
+    "en": "This update adds Youkomon, Doumon and Kuzuhamon: Maid Mode from EX14.",
+    "pt-BR": "Esta atualização adiciona Youkomon, Doumon e Kuzuhamon: Maid Mode do EX14.",
+    "es": "Esta actualización añade a Youkomon, Doumon y Kuzuhamon: Maid Mode de EX14.",
+    "it": "Questo aggiornamento aggiunge Youkomon, Doumon e Kuzuhamon: Maid Mode di EX14."
+  },
+  "releases.1.107.0-beta.feature.kuzuhamon": {
+    "en": "Youkomon (EX14-022), Doumon (EX14-023) and Kuzuhamon: Maid Mode (EX14-024) are now playable, with English and Japanese artwork.",
+    "pt-BR": "Youkomon (EX14-022), Doumon (EX14-023) e Kuzuhamon: Maid Mode (EX14-024) já estão disponíveis para jogar, com artes em inglês e japonês.",
+    "es": "Ya puedes jugar a Youkomon (EX14-022), Doumon (EX14-023) y Kuzuhamon: Maid Mode (EX14-024), con ilustraciones en inglés y japonés.",
+    "it": "Youkomon (EX14-022), Doumon (EX14-023) e Kuzuhamon: Maid Mode (EX14-024) sono ora disponibili, con illustrazioni in inglese e giapponese."
+  },
   "releases.1.106.0-beta.summary": {
     "en": "This update adds Renamon from EX14.",
     "pt-BR": "Esta atualização adiciona Renamon do EX14.",
