@@ -77,7 +77,7 @@ export const rankedZhCn = {
   "ranked.season.alreadyPlaying": "你已有进行中的对局。",
   "ranked.season.queueExpired": "你的队列席位已过期。请返回大厅重新匹配。",
   "ranked.season.searchMovedTitle": "匹配已取消",
-  "ranked.season.searchMoved": "匹配已取消，因为你已在另一个标签页开始排位匹配。",
+  "ranked.season.searchMoved": "你已在另一个标签页开始排位匹配，因此本次匹配已取消。",
   "ranked.season.discordRetry": "无法同步 Discord，正在自动重试。",
   "ranked.season.duration": "8 周",
   "ranked.season.qualification": "赛季资格",

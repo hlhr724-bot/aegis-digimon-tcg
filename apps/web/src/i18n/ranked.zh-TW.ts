@@ -76,7 +76,7 @@ export const rankedZhTw = {
   "ranked.season.alreadyPlaying": "你已有進行中的對局。",
   "ranked.season.queueExpired": "你的佇列席位已過期。請返回大廳重新搜尋。",
   "ranked.season.searchMovedTitle": "搜尋已取消",
-  "ranked.season.searchMoved": "搜尋已取消，因為你已在另一個分頁開始排位搜尋。",
+  "ranked.season.searchMoved": "你已在另一個分頁開始排位搜尋，因此此搜尋已取消。",
   "ranked.season.discordRetry": "無法同步 Discord，正在自動重試。",
   "ranked.season.duration": "8 週",
   "ranked.season.qualification": "賽季資格",

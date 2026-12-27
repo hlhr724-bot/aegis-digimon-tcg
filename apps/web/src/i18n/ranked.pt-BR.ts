@@ -83,7 +83,7 @@ export const rankedPt = {
   "ranked.season.alreadyPlaying": "Você já tem uma partida em andamento.",
   "ranked.season.queueExpired": "Sua vaga na fila expirou. Volte ao lobby para buscar novamente.",
   "ranked.season.searchMovedTitle": "Busca cancelada",
-  "ranked.season.searchMoved": "Busca cancelada porque você iniciou uma busca ranqueada em outra aba.",
+  "ranked.season.searchMoved": "Você iniciou uma busca ranqueada em outra aba, então esta busca foi cancelada.",
   "ranked.season.discordRetry": "Não foi possível sincronizar com o Discord. Tentando novamente automaticamente.",
   "ranked.season.duration": "8 semanas",
   "ranked.season.qualification": "Qualificação da temporada",

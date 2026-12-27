@@ -83,7 +83,7 @@ export const rankedId = {
   "ranked.season.alreadyPlaying": "Anda sudah memiliki pertandingan yang sedang berjalan.",
   "ranked.season.queueExpired": "Tempat antrean Anda sudah kedaluwarsa. Kembali ke lobi untuk mencari lagi.",
   "ranked.season.searchMovedTitle": "Pencarian dibatalkan",
-  "ranked.season.searchMoved": "Pencarian dibatalkan karena Anda memulai pencarian ranked di tab lain.",
+  "ranked.season.searchMoved": "Anda memulai pencarian ranked di tab lain, jadi pencarian ini dibatalkan.",
   "ranked.season.discordRetry": "Discord gagal disinkronkan. Mencoba ulang secara otomatis.",
   "ranked.season.duration": "8 minggu",
   "ranked.season.qualification": "Kualifikasi musim",

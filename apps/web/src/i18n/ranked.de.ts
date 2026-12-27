@@ -86,7 +86,8 @@ export const rankedDe = {
   "ranked.season.queueExpired":
     "Ihr Platz in der Warteschlange ist abgelaufen. Kehren Sie zur Lobby zurück, um erneut zu suchen.",
   "ranked.season.searchMovedTitle": "Suche abgebrochen",
-  "ranked.season.searchMoved": "Suche abgebrochen, da Sie in einem anderen Tab eine gewertete Suche gestartet haben.",
+  "ranked.season.searchMoved":
+    "Sie haben in einem anderen Tab eine gewertete Suche gestartet, daher wurde diese Suche abgebrochen.",
   "ranked.season.discordRetry": "Discord konnte nicht synchronisiert werden. Automatischer Neuversuch läuft.",
   "ranked.season.duration": "8 Wochen",
   "ranked.season.qualification": "Saisonqualifikation",

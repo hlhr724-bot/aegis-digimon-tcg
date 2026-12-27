@@ -84,7 +84,8 @@ export const rankedEs = {
   "ranked.season.alreadyPlaying": "Ya tienes una partida activa.",
   "ranked.season.queueExpired": "Tu lugar en la cola expiró. Vuelve al lobby para buscar de nuevo.",
   "ranked.season.searchMovedTitle": "Búsqueda cancelada",
-  "ranked.season.searchMoved": "Búsqueda cancelada porque iniciaste una búsqueda clasificatoria en otra pestaña.",
+  "ranked.season.searchMoved":
+    "Iniciaste una búsqueda clasificatoria en otra pestaña, así que esta búsqueda se canceló.",
   "ranked.season.discordRetry": "No se pudo sincronizar con Discord. Reintentando automáticamente.",
   "ranked.season.duration": "8 semanas",
   "ranked.season.qualification": "Clasificación de la temporada",

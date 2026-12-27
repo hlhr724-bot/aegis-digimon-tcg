@@ -80,7 +80,7 @@ export const rankedEn = {
   "ranked.season.alreadyPlaying": "You already have an active match.",
   "ranked.season.queueExpired": "Your queue spot expired. Return to the lobby to search again.",
   "ranked.season.searchMovedTitle": "Search canceled",
-  "ranked.season.searchMoved": "Search canceled because you started a ranked search in another tab.",
+  "ranked.season.searchMoved": "You started a ranked search in another tab, so this search was canceled.",
   "ranked.season.discordRetry": "Could not sync Discord. Retrying automatically.",
   "ranked.season.duration": "8 weeks",
   "ranked.season.qualification": "Season qualification",
