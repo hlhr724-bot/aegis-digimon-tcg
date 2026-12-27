@@ -697,7 +697,7 @@ it("shows the ranked season section on a signed-in profile and not to a guest", 
     String(input).includes("/ranked/leaderboard")
       ? new Response(
           JSON.stringify({
-            season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"] },
+            season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"], bestOf: [1, 3] },
             entries: [],
             mine: null,
             page: 1,

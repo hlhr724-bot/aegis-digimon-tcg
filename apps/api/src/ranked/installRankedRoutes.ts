@@ -34,8 +34,8 @@ export function installRankedRoutes({
   session,
   queue = new RankedStore(
     accounts,
-    async ({ pairId, format }) =>
-      (await matchMaker.createRoom(ROOM_TYPE_RANKED, { rankedPairId: pairId, format })).roomId,
+    async ({ pairId, format, bestOf }) =>
+      (await matchMaker.createRoom(ROOM_TYPE_RANKED, { rankedPairId: pairId, format, bestOf })).roomId,
   ),
   reports = new RankedReportStore(accounts),
   replayCapture,
@@ -361,11 +361,13 @@ export function installRankedRoutes({
         } else {
           const config = getRankedConfig();
           const { deckId, format, region } = req.body ?? {};
+          const bestOf = config.bestOf.find((offered) => offered === (req.body?.bestOf ?? 1));
           if (
             typeof deckId !== "string" ||
             deckId.length > 200 ||
             !isDeckFormat(format) ||
             !config.formats.includes(format) ||
+            bestOf === undefined ||
             (region !== undefined && !isRegion(region))
           ) {
             res.status(400).json({ error: "ranked_invalid_queue" });
@@ -382,6 +384,7 @@ export function installRankedRoutes({
               deckId,
               format,
               region,
+              bestOf,
               slot: process.env.AEGIS_DEPLOYMENT_SLOT ?? "legacy",
               searchId: searchId as string | undefined,
             }),

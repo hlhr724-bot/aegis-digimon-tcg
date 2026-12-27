@@ -1,3 +1,4 @@
+import { getRankedSeasonBestOf } from "#api/ranked/getRankedSeasonBestOf";
 import { getRankedSeasonFormats } from "#api/ranked/getRankedSeasonFormats";
 import { RankedDiscordStatus } from "@aegis/shared/ranked/RankedDiscordStatus";
 import type { AccountStore } from "#api/accounts/AccountStore";
@@ -52,6 +53,7 @@ export class RankedSeasonStore {
       endsAt: Number(row.ends_at),
       finalized: row.finalized,
       formats: getRankedSeasonFormats({ seasonId: row.id }),
+      bestOf: getRankedSeasonBestOf({ seasonId: row.id }),
     }));
   }
 

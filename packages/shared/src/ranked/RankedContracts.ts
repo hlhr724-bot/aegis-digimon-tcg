@@ -1,18 +1,27 @@
 import type { RankedDiscordStatus } from "#shared/ranked/RankedDiscordStatus";
 import type { DeckFormat } from "#shared/deckFormat";
+import type { MatchBestOf } from "#shared/matchFormat";
 import type { RankedTier } from "#shared/ranked/RankedTier";
 import type { RankedRegion } from "#shared/ranked/RankedRegion";
 import type { RankedQueueStatus } from "#shared/ranked/RankedQueueStatus";
 import type { RankedReportRuling, RankedReportStatus } from "#shared/ranked/RankedReportStatus";
 
-export type RankedConfig = { enabled: boolean; formats: DeckFormat[] };
-export type RankedSeason = { id: number; startsAt: number; endsAt: number; finalized: boolean; formats: DeckFormat[] };
+export type RankedConfig = { enabled: boolean; formats: DeckFormat[]; bestOf: MatchBestOf[] };
+export type RankedSeason = {
+  id: number;
+  startsAt: number;
+  endsAt: number;
+  finalized: boolean;
+  formats: DeckFormat[];
+  bestOf: MatchBestOf[];
+};
 export type RankedQueueView = {
   status: RankedQueueStatus;
   searchId?: string;
   queuedAt?: number;
   format?: DeckFormat;
   region?: RankedRegion;
+  bestOf?: MatchBestOf;
   rating?: number;
   pairId?: string;
   roomId?: string;

@@ -77,6 +77,7 @@ import { tournamentTiebreakValues } from "#api/db/migrations/054-tournament-tieb
 import { replayMarkers } from "#api/db/migrations/055-replay-markers";
 import { replayNotes } from "#api/db/migrations/056-replay-notes";
 import { feedbackReplayPlayback } from "#api/db/migrations/078-feedback-replay-playback";
+import { rankedBestOf } from "#api/db/migrations/079-ranked-best-of";
 import { matchAbandonCooldowns } from "#api/db/migrations/070-match-abandon-cooldowns";
 import { deckFolder } from "#api/db/migrations/071-deck-folder";
 import { communityDeckComments } from "#api/db/migrations/072-community-deck-comments";
@@ -161,4 +162,5 @@ export const migrations: readonly Migration[] = [
   sealedTournaments,
   publicProfileCustomization,
   feedbackReplayPlayback,
+  rankedBestOf,
 ];

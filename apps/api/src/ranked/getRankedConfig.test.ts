@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getRankedConfig } from "#api/ranked/getRankedConfig";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
+import { getRankedSeasonBestOf } from "#api/ranked/getRankedSeasonBestOf";
 import { getRankedSeasonFormats } from "#api/ranked/getRankedSeasonFormats";
 
 const FIRST_SEASON_DATE = Date.UTC(2026, 10, 20);
@@ -12,7 +13,7 @@ describe("curated season formats", () => {
         env: { AEGIS_RANKED_ENABLED: "true", AEGIS_RANKED_FORMATS: "standard,BT10,pauper,unlimited" },
         now: FIRST_SEASON_DATE,
       }),
-    ).toEqual({ enabled: true, formats: ["standard"] });
+    ).toEqual({ enabled: true, formats: ["standard"], bestOf: [1] });
     expect(getRankedSeason(FIRST_SEASON_DATE).formats).toEqual(["standard"]);
   });
 
@@ -22,6 +23,7 @@ describe("curated season formats", () => {
     expect(getRankedConfig({ env: { AEGIS_RANKED_ENABLED: "true" }, now: first.endsAt })).toEqual({
       enabled: true,
       formats: ["standard"],
+      bestOf: [1, 3],
     });
     expect(getRankedSeasonFormats({ seasonId: 2 })).toEqual(["standard"]);
   });
@@ -31,6 +33,7 @@ describe("curated season formats", () => {
     expect(getRankedConfig({ env: { AEGIS_RANKED_ENABLED: "true" }, now: second.endsAt })).toEqual({
       enabled: true,
       formats: [],
+      bestOf: [1, 3],
     });
     expect(getRankedSeasonFormats({ seasonId: 3 })).toEqual([]);
   });
@@ -40,6 +43,7 @@ describe("curated season formats", () => {
     expect(getRankedConfig({ env: { AEGIS_RANKED_ENABLED: "true" }, now: first.startsAt - 1 })).toEqual({
       enabled: true,
       formats: [],
+      bestOf: [1],
     });
     expect(getRankedConfig({ env: { AEGIS_RANKED_ENABLED: "true" }, now: first.startsAt }).formats).toEqual([
       "standard",
@@ -51,5 +55,20 @@ describe("curated season formats", () => {
     formats.push("BT10");
     expect(getRankedSeasonFormats({ seasonId: 1 })).toEqual(["standard"]);
     expect(getRankedConfig({ env: {}, now: FIRST_SEASON_DATE }).enabled).toBe(false);
+  });
+});
+
+describe("season best-of rule", () => {
+  it("offers best of one only in season one and adds best of three from season two on", () => {
+    const first = getRankedSeason(FIRST_SEASON_DATE);
+    expect(first.bestOf).toEqual([1]);
+    expect(getRankedSeason(first.endsAt - 1).bestOf).toEqual([1]);
+    expect(getRankedSeason(first.endsAt).bestOf).toEqual([1, 3]);
+    expect(getRankedSeasonBestOf({ seasonId: 7 })).toEqual([1, 3]);
+  });
+
+  it("protects the season rule from caller mutation", () => {
+    getRankedSeasonBestOf({ seasonId: 1 }).push(3);
+    expect(getRankedSeasonBestOf({ seasonId: 1 })).toEqual([1]);
   });
 });

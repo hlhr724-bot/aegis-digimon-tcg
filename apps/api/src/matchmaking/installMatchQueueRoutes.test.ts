@@ -153,18 +153,20 @@ describe("matchmaking queue counts", () => {
     });
   });
 
-  it("adds ranked searchers per format", async () => {
+  it("adds ranked searchers per format and best-of", async () => {
     vi.mocked(matchMaker.query).mockResolvedValue([]);
 
     const { buckets } = await readCounts({
       countRankedSearchers: async () => [
-        { format: "standard", searching: 3 },
-        { format: "pauper", searching: 0 },
+        { format: "standard", bestOf: 1, searching: 3 },
+        { format: "standard", bestOf: 3, searching: 2 },
+        { format: "pauper", bestOf: 1, searching: 0 },
       ],
     });
 
     expect(buckets).toEqual([
       { queue: "ranked", format: "standard", matchTimer: true, bestOf: 1, allowRollback: false, searching: 3 },
+      { queue: "ranked", format: "standard", matchTimer: true, bestOf: 3, allowRollback: false, searching: 2 },
     ]);
   });
 

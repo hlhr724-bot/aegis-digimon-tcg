@@ -5,6 +5,9 @@ import { AccountStore, type Account, type AuthSession } from "#api/accounts/Acco
 import { AccountRole } from "@aegis/shared/account/AccountRole";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import { installRankedRoutes } from "#api/ranked/installRankedRoutes";
+import { playableBotDeck } from "#api/engine/botDeck";
+
+const STANDARD_DECK = playableBotDeck(undefined, "standard");
 
 let accounts: AccountStore;
 let server: Server;
@@ -17,6 +20,12 @@ function signIn(roles: AccountRole[]) {
     expiresAt: Number.MAX_SAFE_INTEGER,
     account: { id: "00000000-0000-4000-8000-000000000001", roles } as Account,
   };
+}
+
+async function signInWithDeck(): Promise<string> {
+  const account = await accounts.accountForIdentity("discord", "queue-player", "Queue player");
+  currentSession = { id: "session", expiresAt: Number.MAX_SAFE_INTEGER, account };
+  return (await accounts.saveDeck(account.id, { name: "Queue deck", ...STANDARD_DECK })).id;
 }
 
 function send(path: string, method: string, body?: unknown) {
@@ -86,7 +95,11 @@ describe("ranked route boundaries", () => {
   it("does not admit queue entries before the next season's formats are selected", async () => {
     vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2027, 2, 1));
     signIn([]);
-    expect(await (await send("/ranked/config", "GET")).json()).toEqual({ enabled: true, formats: [] });
+    expect(await (await send("/ranked/config", "GET")).json()).toEqual({
+      enabled: true,
+      formats: [],
+      bestOf: [1, 3],
+    });
     const response = await send("/ranked/queue", "POST", {
       deckId: "saved-deck",
       format: "standard",
@@ -95,6 +108,34 @@ describe("ranked route boundaries", () => {
     expect(response.status).toBe(400);
     expect((await accounts.pool.query("SELECT * FROM ranked_queue")).rows).toEqual([]);
   });
+  it("refuses a best-of-three queue entry in season one", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 20));
+    await signInWithDeck();
+    for (const bestOf of [3, "3", 2, 0]) {
+      const response = await send("/ranked/queue", "POST", { deckId: "saved-deck", format: "standard", bestOf });
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "ranked_invalid_queue" });
+    }
+    expect((await accounts.pool.query("SELECT * FROM ranked_queue")).rows).toEqual([]);
+  });
+
+  it("accepts best of one and best of three queue entries in season two", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2027, 0, 2));
+    const deckId = await signInWithDeck();
+    expect(await (await send("/ranked/config", "GET")).json()).toMatchObject({ bestOf: [1, 3] });
+    for (const [body, bestOf] of [
+      [{ deckId, format: "standard" }, 1],
+      [{ deckId, format: "standard", bestOf: 1 }, 1],
+      [{ deckId, format: "standard", bestOf: 3 }, 3],
+    ] as const) {
+      const response = await send("/ranked/queue", "POST", body);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ status: "waiting", bestOf });
+      expect((await accounts.pool.query("SELECT best_of FROM ranked_queue")).rows).toEqual([{ best_of: bestOf }]);
+    }
+    expect((await send("/ranked/queue", "POST", { deckId, format: "standard", bestOf: 5 })).status).toBe(400);
+  });
+
   it("requires authentication for queue, rewards and Discord mutations", async () => {
     for (const [method, path] of [
       ["POST", "/ranked/queue"],

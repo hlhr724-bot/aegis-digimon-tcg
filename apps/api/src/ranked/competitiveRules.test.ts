@@ -5,7 +5,7 @@ import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
 import { getRankedTier } from "@aegis/shared/ranked/getRankedTier";
 
-const entry = { rating: 1000, queuedAt: 0, region: "south_america", format: "standard", slot: "blue" };
+const entry = { rating: 1000, queuedAt: 0, region: "south_america", format: "standard", slot: "blue", bestOf: 1 };
 
 describe("competitive matchmaking rules", () => {
   it("uses expected results, draws and a nonnegative rating", () => {
@@ -35,9 +35,13 @@ describe("competitive matchmaking rules", () => {
     expect(canPairRankedPlayers({ first: entry, second: global, now: 0 })).toBe(true);
     expect(canPairRankedPlayers({ first: global, second: { ...global, rating: 1101 }, now: 0 })).toBe(false);
   });
-  it("never mixes formats or deployment slots", () => {
+  it("never mixes formats, deployment slots or best-of choices", () => {
     expect(canPairRankedPlayers({ first: entry, second: { ...entry, format: "BT10" }, now: 900_000 })).toBe(false);
     expect(canPairRankedPlayers({ first: entry, second: { ...entry, slot: "green" }, now: 900_000 })).toBe(false);
+    expect(canPairRankedPlayers({ first: entry, second: { ...entry, bestOf: 3 }, now: 900_000 })).toBe(false);
+    expect(canPairRankedPlayers({ first: { ...entry, bestOf: 3 }, second: { ...entry, bestOf: 3 }, now: 0 })).toBe(
+      true,
+    );
   });
   it("keeps contiguous eight-week UTC seasons and tier thresholds", () => {
     const first = getRankedSeason(Date.UTC(2026, 10, 13));
