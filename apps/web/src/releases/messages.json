@@ -1,4 +1,28 @@
 {
+  "releases.1.107.1-beta.summary": {
+    "en": "This update fixes the order of end-of-turn effects, ＜Retaliation＞ and the effect details in replays.",
+    "pt-BR": "Esta atualização corrige a ordem dos efeitos de fim de turno, o ＜Retaliation＞ e a identificação dos efeitos nos replays.",
+    "es": "Esta actualización corrige el orden de los efectos de fin de turno, ＜Retaliation＞ y la identificación de los efectos en las repeticiones.",
+    "it": "Questo aggiornamento corregge l'ordine degli effetti di fine turno, ＜Retaliation＞ e l'identificazione degli effetti nei replay."
+  },
+  "releases.1.107.1-beta.fix.turnEndOrder": {
+    "en": "At the end of the turn, the turn player now resolves all of their own effects first, and then the opponent resolves theirs. You no longer choose the order of your opponent's end-of-turn deletions.",
+    "pt-BR": "No fim do turno, o jogador do turno agora resolve primeiro todos os seus efeitos, e depois o oponente resolve os dele. Você não escolhe mais a ordem das deleções de fim de turno do oponente.",
+    "es": "Al final del turno, el jugador del turno ahora resuelve primero todos sus efectos y después el oponente resuelve los suyos. Ya no eliges el orden de las eliminaciones de fin de turno del oponente.",
+    "it": "Alla fine del turno, il giocatore di turno ora risolve prima tutti i propri effetti, poi l'avversario risolve i suoi. Non scegli più l'ordine delle eliminazioni di fine turno dell'avversario."
+  },
+  "releases.1.107.1-beta.fix.retaliationOwnDigimon": {
+    "en": "＜Retaliation＞ now deletes only an opponent's Digimon. If an effect makes two of your own Digimon battle, the winner stays in play.",
+    "pt-BR": "＜Retaliation＞ agora deleta apenas um Digimon do oponente. Se um efeito fizer dois Digimon seus batalharem, o vencedor continua em jogo.",
+    "es": "＜Retaliation＞ ahora solo elimina a un Digimon del oponente. Si un efecto hace que dos de tus Digimon combatan, el ganador sigue en juego.",
+    "it": "＜Retaliation＞ ora elimina solo un Digimon dell'avversario. Se un effetto fa combattere due tuoi Digimon, il vincitore resta in gioco."
+  },
+  "releases.1.107.1-beta.fix.replayEffectText": {
+    "en": "Replays now show the text of the effect that a player accepted or put in order, not only the card name.",
+    "pt-BR": "Os replays agora mostram o texto do efeito que o jogador aceitou ou ordenou, e não só o nome da carta.",
+    "es": "Las repeticiones ahora muestran el texto del efecto que el jugador aceptó u ordenó, y no solo el nombre de la carta.",
+    "it": "I replay ora mostrano il testo dell'effetto che il giocatore ha accettato o ordinato, non solo il nome della carta."
+  },
   "releases.1.107.0-beta.summary": {
     "en": "This update adds Youkomon, Doumon and Kuzuhamon: Maid Mode from EX14.",
     "pt-BR": "Esta atualização adiciona Youkomon, Doumon e Kuzuhamon: Maid Mode do EX14.",
