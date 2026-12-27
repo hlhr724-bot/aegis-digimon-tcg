@@ -457,6 +457,9 @@ export const en = {
   "settings.customMusicClear": "Use built-in music",
   "settings.customMusicChoose": "Choose audio file",
   "settings.customMusicError": "Choose a non-empty audio file up to 50 MB.",
+  "settings.climaxMusic": "Climax music file",
+  "settings.climaxMusicDesc": "Optional. Fades in when a player has no security left.",
+  "settings.climaxMusicClear": "Remove climax music",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":
     "Play in a separate unranked queue without banned cards, restricted cards or banned pairs. Printed copy limits still apply.",

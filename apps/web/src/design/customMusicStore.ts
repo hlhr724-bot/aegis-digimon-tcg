@@ -1,3 +1,5 @@
+import type { CustomMusicSlot } from "@/design/CustomMusicSlot";
+
 const DATABASE = "aegis-custom-music";
 const STORE = "files";
 
@@ -29,16 +31,16 @@ async function runOperation<Result>({ mode, operation }: RunParams<Result>): Pro
 class CustomMusicStore {
   private lastWrite: Promise<unknown> = Promise.resolve();
 
-  async load(slot: string): Promise<File | undefined> {
+  async load(slot: CustomMusicSlot): Promise<File | undefined> {
     const stored = await runOperation<unknown>({ mode: "readonly", operation: (store) => store.get(slot) });
     return stored instanceof File ? stored : undefined;
   }
 
-  save(slot: string, file: File): void {
+  save(slot: CustomMusicSlot, file: File): void {
     this.enqueueWrite((store) => store.put(file, slot));
   }
 
-  remove(slot: string): void {
+  remove(slot: CustomMusicSlot): void {
     this.enqueueWrite((store) => store.delete(slot));
   }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { playSound, startMusic, stopMusic } from "../design/sound";
+import { playSound, setMusicClimax, startMusic, stopMusic } from "../design/sound";
 import { EFFECT_SPEED_SCALE, getEffectSpeed } from "./pacing";
 import type { MatchCues } from "./match/types";
 import {
@@ -10,7 +10,13 @@ import {
 } from "./match/present/presentationAudio";
 import { soundsForReadouts, type AudioReadouts } from "./match/present/readoutAudio";
 
-export function usePresentationAudio(cues: MatchCues, board?: PresentationAudioBoard): void {
+type PresentationAudioParams = {
+  cues: MatchCues;
+  board: PresentationAudioBoard | undefined;
+  securityDepleted: boolean;
+};
+
+export function usePresentationAudio({ cues, board, securityDepleted }: PresentationAudioParams): void {
   const seen = useRef(new Set<string>());
   const outcome = securityOutcomeSound(cues.securityClash);
   const outcomeId = outcome?.id;
@@ -29,6 +35,11 @@ export function usePresentationAudio(cues: MatchCues, board?: PresentationAudioB
     startMusic();
     return stopMusic;
   }, []);
+  useEffect(() => {
+    if (!securityDepleted) return;
+    setMusicClimax(true);
+    return () => setMusicClimax(false);
+  }, [securityDepleted]);
   useEffect(() => {
     const fresh = takeNewPresentationSounds(soundsForPresentation(cues, board), seen.current);
     if (document.hidden) return;

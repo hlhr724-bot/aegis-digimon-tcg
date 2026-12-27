@@ -742,6 +742,9 @@ const interfaceMessages = {
   "settings.customMusicClear": "내장 음악 사용",
   "settings.customMusicChoose": "오디오 파일 선택",
   "settings.customMusicError": "50MB 이하이며 비어 있지 않은 오디오 파일을 선택하세요.",
+  "settings.climaxMusic": "클라이맥스 음악 파일",
+  "settings.climaxMusicDesc": "선택 사항. 한 플레이어의 시큐리티가 0장이 되면 이 음악으로 서서히 바뀝니다.",
+  "settings.climaxMusicClear": "클라이맥스 음악 제거",
   "lobby.unlimited": "무제한",
   "lobby.unlimitedDesc":
     "금지 카드, 제한 카드, 금지 조합이 없는 별도의 비랭크 대기열에서 플레이합니다. 카드에 적힌 매수 제한은 그대로 적용됩니다.",

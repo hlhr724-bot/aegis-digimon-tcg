@@ -764,6 +764,9 @@ const interfaceMessages = {
   "settings.customMusicClear": "Utiliser la musique intégrée",
   "settings.customMusicChoose": "Choisir un fichier audio",
   "settings.customMusicError": "Choisissez un fichier audio non vide jusqu'à 50 Mo.",
+  "settings.climaxMusic": "Fichier de musique du moment décisif",
+  "settings.climaxMusicDesc": "Facultatif. Apparaît en fondu quand un joueur n'a plus de sécurité.",
+  "settings.climaxMusicClear": "Retirer la musique du moment décisif",
   "lobby.unlimited": "Illimité",
   "lobby.unlimitedDesc":
     "Jouez dans une file d'attente séparée non classée, sans cartes interdites, cartes restreintes ni paires interdites. Les limites d'exemplaires imprimées sur les cartes s'appliquent toujours.",

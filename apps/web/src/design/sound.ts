@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { cueKey, type SoundKind, type SoundDetails } from "./audioRecipes";
 import { AUDIO_BANK_URL, AUDIO_CUES, PCM_AUDIO_BANK_URL } from "./audioBank";
+import { CustomMusicSlot } from "./CustomMusicSlot";
 import { customMusicStore } from "./customMusicStore";
 import { encodePcmWav } from "./encodePcmWav";
 import { isMusicChoice } from "./isMusicChoice";
@@ -59,13 +60,20 @@ let musicEnabled = readFlag("aegis.music.enabled");
 let musicVolume = readVolume("aegis.music.volume", 0.25);
 let musicChoice = readMusicChoice();
 let musicTrack = resolveMusicTrack(musicChoice);
-const CUSTOM_MUSIC_SLOT = "match";
-let customMusic: { url: string; name: string } | undefined;
-let customMusicChanged = false;
+type CustomMusic = { url: string; name: string };
+type CustomMusicParams = { slot: CustomMusicSlot; file: File };
+const MATCH_SLOT = CustomMusicSlot.MATCH.value;
+const CLIMAX_SLOT = CustomMusicSlot.CLIMAX.value;
+const customMusic = new Map<CustomMusicSlot, CustomMusic>();
+const changedMusicSlots = new Set<CustomMusicSlot>();
+let climaxActive = false;
 const musicListeners = new Set<() => void>();
-const musicUrl = () => customMusic?.url ?? MUSIC_TRACK_URLS[musicTrack];
-export function getCustomMusicName(): string | undefined {
-  return customMusic?.name;
+const musicUrl = () =>
+  (climaxActive ? customMusic.get(CLIMAX_SLOT)?.url : undefined) ??
+  customMusic.get(MATCH_SLOT)?.url ??
+  MUSIC_TRACK_URLS[musicTrack];
+export function getCustomMusicName(slot: CustomMusicSlot = MATCH_SLOT): string | undefined {
+  return customMusic.get(slot)?.name;
 }
 function subscribeMusic(listener: () => void): () => void {
   musicListeners.add(listener);
@@ -76,8 +84,12 @@ function notifyMusicListeners(): void {
     listener();
   }
 }
-export function useCustomMusicName(): string | undefined {
-  return useSyncExternalStore(subscribeMusic, getCustomMusicName, () => undefined);
+export function useCustomMusicName(slot: CustomMusicSlot = MATCH_SLOT): string | undefined {
+  return useSyncExternalStore(
+    subscribeMusic,
+    () => getCustomMusicName(slot),
+    () => undefined,
+  );
 }
 export function useMusicEnabled(): boolean {
   return useSyncExternalStore(subscribeMusic, isMusicEnabled, isMusicEnabled);
@@ -88,58 +100,78 @@ export function useMusicChoice(): MusicChoice {
 export function useMusicTrack(): MusicTrack {
   return useSyncExternalStore(subscribeMusic, getMusicTrack, getMusicTrack);
 }
-function releaseCustomMusic(): void {
-  if (!customMusic) return;
-  assets.delete(customMusic.url);
-  decoding.delete(customMusic.url);
-  URL.revokeObjectURL(customMusic.url);
-  customMusic = undefined;
+function releaseCustomMusic(slot: CustomMusicSlot): void {
+  const released = customMusic.get(slot);
+  if (!released) return;
+  assets.delete(released.url);
+  decoding.delete(released.url);
+  URL.revokeObjectURL(released.url);
+  customMusic.delete(slot);
+}
+function changeMusic(change: () => void): void {
+  const previousUrl = musicUrl();
+  change();
+  if (musicUrl() === previousUrl) {
+    notifyMusicListeners();
+  } else {
+    reloadMusic();
+  }
 }
 function reloadMusic(): void {
-  musicBuffer = null;
-  musicOrigin = null;
   stopMusicVoices();
-  syncMusic();
-  void prepareAudio();
+  loadCurrentMusic();
   notifyMusicListeners();
 }
-export function setCustomMusicFile(file: File): boolean {
+function loadCurrentMusic(): void {
+  musicBuffer = null;
+  musicOrigin = null;
+  syncMusic();
+  void prepareAudio();
+}
+export function setMusicClimax(active: boolean): void {
+  const previousUrl = musicUrl();
+  climaxActive = active;
+  if (musicUrl() !== previousUrl) {
+    loadCurrentMusic();
+  }
+}
+export function setCustomMusicFile(file: File, slot: CustomMusicSlot = MATCH_SLOT): boolean {
   if (
     !file.size ||
     file.size > 50 * 1024 * 1024 ||
     !(file.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name))
   )
     return false;
-  customMusicChanged = true;
-  customMusicStore.save(CUSTOM_MUSIC_SLOT, file);
-  playCustomMusic(file);
+  changedMusicSlots.add(slot);
+  customMusicStore.save(slot, file);
+  playCustomMusic({ slot, file });
   return true;
 }
-function playCustomMusic(file: File): void {
+function playCustomMusic({ slot, file }: CustomMusicParams): void {
   const next = { url: URL.createObjectURL(file), name: file.name };
-  releaseCustomMusic();
-  customMusic = next;
-  reloadMusic();
+  changeMusic(() => {
+    releaseCustomMusic(slot);
+    customMusic.set(slot, next);
+  });
 }
-function forgetCustomMusic(): void {
-  customMusicChanged = true;
-  customMusicStore.remove(CUSTOM_MUSIC_SLOT);
-  releaseCustomMusic();
+function forgetCustomMusic(slot: CustomMusicSlot): void {
+  changedMusicSlots.add(slot);
+  customMusicStore.remove(slot);
+  releaseCustomMusic(slot);
 }
-async function restoreCustomMusic(): Promise<void> {
+async function restoreCustomMusic(slot: CustomMusicSlot): Promise<void> {
   try {
-    const file = await customMusicStore.load(CUSTOM_MUSIC_SLOT);
-    if (file && !customMusic && !customMusicChanged) {
-      playCustomMusic(file);
+    const file = await customMusicStore.load(slot);
+    if (file && !customMusic.has(slot) && !changedMusicSlots.has(slot)) {
+      playCustomMusic({ slot, file });
     }
   } catch {
     return;
   }
 }
-export function clearCustomMusic(): void {
-  if (!customMusic) return;
-  forgetCustomMusic();
-  reloadMusic();
+export function clearCustomMusic(slot: CustomMusicSlot = MATCH_SLOT): void {
+  if (!customMusic.has(slot)) return;
+  changeMusic(() => forgetCustomMusic(slot));
 }
 let context: AudioContext | null = null;
 let effectsBus: GainNode | null = null;
@@ -148,6 +180,8 @@ let limiter: DynamicsCompressorNode | null = null;
 let unlocked = false;
 let musicWanted = false;
 const voices = new Set<AudioBufferSourceNode>();
+const MUSIC_FADE_SECONDS = 0.12;
+const CLIMAX_CROSSFADE_SECONDS = 3;
 type MusicVoice = { node: AudioBufferSourceNode; gate: GainNode };
 let musicVoices: MusicVoice[] = [];
 let retiringMusic: MusicVoice[] = [];
@@ -264,12 +298,13 @@ export function setMusicVolume(next: number): void {
 export const getMusicTrack = () => musicTrack;
 export const getMusicChoice = () => musicChoice;
 export function setMusicChoice(next: MusicChoice): void {
-  if (next === musicChoice && !customMusic) return;
-  forgetCustomMusic();
-  musicChoice = next;
-  musicTrack = resolveMusicTrack(next, musicTrack);
+  if (next === musicChoice && !customMusic.has(MATCH_SLOT)) return;
+  changeMusic(() => {
+    forgetCustomMusic(MATCH_SLOT);
+    musicChoice = next;
+    musicTrack = resolveMusicTrack(next, musicTrack);
+  });
   persist("aegis.music.track", next);
-  reloadMusic();
 }
 
 /** Called by trusted input listeners, before an action's delayed presentation. */
@@ -336,7 +371,11 @@ function syncMusic(): void {
     stopMusicVoices();
     return;
   }
-  if (!ctx || ctx.state !== "running" || !musicBus || !unlocked || musicVoices.length || !musicBuffer) return;
+  const replaced = musicVoices.some(({ node }) => node.buffer !== musicBuffer);
+  if (!ctx || ctx.state !== "running" || !musicBus || !unlocked || !musicBuffer || (musicVoices.length && !replaced)) {
+    return;
+  }
+  if (replaced) stopMusicVoices(CLIMAX_CROSSFADE_SECONDS);
   const when = ctx.currentTime + 0.02;
   musicOrigin ??= when;
   const offset = (when - musicOrigin) % musicBuffer.duration;
@@ -345,7 +384,7 @@ function syncMusic(): void {
   node.buffer = musicBuffer;
   node.loop = true;
   gate.gain.setValueAtTime(0, ctx.currentTime);
-  gate.gain.linearRampToValueAtTime(1, when + 0.08);
+  gate.gain.linearRampToValueAtTime(1, when + (replaced ? CLIMAX_CROSSFADE_SECONDS : 0.08));
   node.connect(gate).connect(musicBus);
   node.onended = () => {
     node.disconnect();
@@ -359,7 +398,7 @@ export function startMusic(): void {
   musicWanted = true;
   syncMusic();
 }
-function stopMusicVoices(): void {
+function stopMusicVoices(fadeSeconds = MUSIC_FADE_SECONDS): void {
   if (!musicVoices.length) return;
   for (const { node, gate } of retiringMusic) {
     try {
@@ -375,8 +414,8 @@ function stopMusicVoices(): void {
   for (const { node, gate } of musicVoices) {
     try {
       gate.gain.cancelScheduledValues(now);
-      gate.gain.setTargetAtTime(0, now, 0.02);
-      node.stop(now + 0.12);
+      gate.gain.setTargetAtTime(0, now, fadeSeconds / 6);
+      node.stop(now + fadeSeconds);
       retiringMusic.push({ node, gate });
     } catch {
       /* Already stopped. */
@@ -390,8 +429,9 @@ export function stopMusic(): void {
   ramp(musicBus, 0);
   stopMusicVoices();
   if (musicChoice === RANDOM_MUSIC_CHOICE) {
-    musicTrack = resolveMusicTrack(musicChoice, musicTrack);
-    reloadMusic();
+    changeMusic(() => {
+      musicTrack = resolveMusicTrack(musicChoice, musicTrack);
+    });
   }
 }
 
@@ -514,7 +554,7 @@ export function disposeAudio(): void {
 }
 /** App-scoped listeners, with no context allocation until real input. */
 export function installAudioLifecycle(): () => void {
-  void restoreCustomMusic().then(prepareAudio);
+  void Promise.all([restoreCustomMusic(MATCH_SLOT), restoreCustomMusic(CLIMAX_SLOT)]).then(prepareAudio);
   const gesture = (event: Event) => {
     if (event.isTrusted) unlockAudio();
   };

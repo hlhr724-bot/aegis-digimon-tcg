@@ -304,6 +304,31 @@ describe("prepared original AudioBuffer mixer", () => {
     sound.clearCustomMusic();
     expect(remove).toHaveBeenCalledExactlyOnceWith("match");
   });
+  it("crossfades to the climax file and back without cutting the match music", async () => {
+    let created = 0;
+    vi.stubGlobal("URL", { createObjectURL: () => `blob:${++created}`, revokeObjectURL: () => undefined });
+    sound.startMusic();
+    const ctx = await ready();
+    expect(sound.setCustomMusicFile(new File(["m"], "climax.mp3", { type: "audio/mpeg" }), "climax")).toBe(true);
+    await sound.prepareAudio();
+    expect(sound.getCustomMusicName("climax")).toBe("climax.mp3");
+    expect(sound.getCustomMusicName()).toBeUndefined();
+    expect(ctx.sources).toHaveLength(1);
+    sound.setMusicClimax(true);
+    expect(ctx.sources[0]!.stop).not.toHaveBeenCalled();
+    await sound.prepareAudio();
+    expect(ctx.sources).toHaveLength(2);
+    expect(ctx.sources[0]!.stop).toHaveBeenCalledWith(4);
+    expect(ctx.gains.at(-1)!.gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, 4.02);
+    sound.setMusicClimax(false);
+    await sound.prepareAudio();
+    expect(ctx.sources).toHaveLength(3);
+    expect(ctx.sources[1]!.stop).toHaveBeenCalledWith(4);
+    sound.clearCustomMusic("climax");
+    sound.setMusicClimax(true);
+    expect(ctx.sources[2]!.stop).not.toHaveBeenCalled();
+    sound.setMusicClimax(false);
+  });
   it.each([
     { name: "plays the remembered file after a reload", chooses: undefined, expected: "kept.mp3" },
     { name: "keeps a built-in track chosen while the file loads", chooses: "cipher" as const, expected: undefined },
@@ -311,7 +336,9 @@ describe("prepared original AudioBuffer mixer", () => {
     vi.resetModules();
     const { customMusicStore: store } = await import("./customMusicStore");
     const reloaded = await import("./sound");
-    vi.spyOn(store, "load").mockResolvedValue(new File(["music"], "kept.mp3", { type: "audio/mpeg" }));
+    vi.spyOn(store, "load").mockImplementation(async (slot) =>
+      slot === "match" ? new File(["music"], "kept.mp3", { type: "audio/mpeg" }) : undefined,
+    );
     vi.stubGlobal("URL", { createObjectURL: () => "blob:kept", revokeObjectURL: () => undefined });
     const cleanup = reloaded.installAudioLifecycle();
     if (chooses) {

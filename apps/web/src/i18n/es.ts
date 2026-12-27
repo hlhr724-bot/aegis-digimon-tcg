@@ -460,6 +460,9 @@ export const es: Record<keyof typeof en, string> = {
   "settings.customMusicClear": "Usar música del juego",
   "settings.customMusicChoose": "Elegir archivo de audio",
   "settings.customMusicError": "Elige un archivo de audio no vacío de hasta 50 MB.",
+  "settings.climaxMusic": "Archivo de música del clímax",
+  "settings.climaxMusicDesc": "Opcional. Entra con fundido cuando un jugador se queda sin seguridad.",
+  "settings.climaxMusicClear": "Quitar música del clímax",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":
     "Juega en una cola separada sin cartas prohibidas, restringidas ni pares prohibidos. Se mantienen los límites de copias impresos.",

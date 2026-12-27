@@ -746,6 +746,9 @@ const interfaceMessages = {
   "settings.customMusicClear": "Gunakan musik bawaan",
   "settings.customMusicChoose": "Pilih file audio",
   "settings.customMusicError": "Pilih file audio yang tidak kosong, maksimal 50 MB.",
+  "settings.climaxMusic": "File musik klimaks",
+  "settings.climaxMusicDesc": "Opsional. Masuk perlahan saat security salah satu pemain habis.",
+  "settings.climaxMusicClear": "Hapus musik klimaks",
   "lobby.unlimited": "Tidak terbatas",
   "lobby.unlimitedDesc":
     "Bermain dalam antrean terpisah tanpa peringkat, tanpa kartu terlarang, kartu terbatas, atau pasangan terlarang. Batas jumlah salinan yang tercetak tetap berlaku.",

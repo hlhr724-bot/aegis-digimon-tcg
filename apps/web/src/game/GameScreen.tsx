@@ -148,6 +148,7 @@ import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { useTitleAlert } from "@/game/useTitleAlert";
 import { useLowTimeWarning } from "@/game/useLowTimeWarning";
 import { viewerDecisionSeconds } from "@/game/viewerDecisionSeconds";
+import { isSecurityDepleted } from "@/game/match/present/isSecurityDepleted";
 import { usePresentationAudio, useReadoutAudio } from "./usePresentationAudio";
 import { audioBoardFromPresentedSeats } from "./match/present/presentationAudio";
 import { cardConfirmationPreference } from "@/game/cardConfirmation/cardConfirmationPreference";
@@ -791,7 +792,11 @@ function GameScreenSession({
           presentationPacing,
         })
       : undefined;
-  usePresentationAudio(cues, seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined);
+  usePresentationAudio({
+    cues,
+    board: seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined,
+    securityDepleted: !!shownState && !!seats && isSecurityDepleted({ shownState, seats, viewerSeat, cues }),
+  });
   useScreenWakeLock(isKeepAwakeEnabled() && !!state && !state.gameOver);
   const viewerTurnRunning = !spectating && !!state && !state.gameOver && state.turnSeat === viewerSeat;
   useTurnAttentionSound(viewerTurnRunning);

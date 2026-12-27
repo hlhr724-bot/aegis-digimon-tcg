@@ -462,6 +462,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.customMusicClear": "Usar música do jogo",
   "settings.customMusicChoose": "Escolher arquivo de áudio",
   "settings.customMusicError": "Escolha um arquivo de áudio não vazio de até 50 MB.",
+  "settings.climaxMusic": "Arquivo de música do clímax",
+  "settings.climaxMusicDesc": "Opcional. Entra aos poucos quando um jogador fica sem segurança.",
+  "settings.climaxMusicClear": "Remover música do clímax",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":
     "Jogue em uma fila separada sem cartas banidas, restritas ou pares proibidos. Os limites de cópias impressos continuam valendo.",

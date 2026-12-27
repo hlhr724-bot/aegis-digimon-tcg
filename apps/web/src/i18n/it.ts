@@ -644,6 +644,9 @@ const interfaceMessages = {
   "settings.customMusicClear": "Usa la musica del gioco",
   "settings.customMusicChoose": "Scegli file audio",
   "settings.customMusicError": "Scegli un file audio non vuoto fino a 50 MB.",
+  "settings.climaxMusic": "File musicale del gran finale",
+  "settings.climaxMusicDesc": "Facoltativo. Entra in dissolvenza quando un giocatore non ha più sicurezza.",
+  "settings.climaxMusicClear": "Rimuovi la musica del gran finale",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":
     "Gioca in una coda separata non classificata senza carte vietate, restrizioni o coppie vietate. Restano validi i limiti di copie stampati.",

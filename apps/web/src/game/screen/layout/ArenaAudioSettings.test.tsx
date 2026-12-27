@@ -147,16 +147,19 @@ describe("ArenaAudioSettings", () => {
     expect(sound.playSound).toHaveBeenCalledWith("select");
   });
 
-  it("hides the native file input behind a labelled choose button", () => {
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+  it.each([
+    { label: "Local music file", index: 0, slot: "match" },
+    { label: "Climax music file", index: 1, slot: "climax" },
+  ])("hides the native file input behind a labelled choose button for $slot music", ({ label, index, slot }) => {
+    const input = document.querySelectorAll<HTMLInputElement>('input[type="file"]')[index]!;
     const openChooser = vi.spyOn(input, "click").mockImplementation(() => {});
     expect(input.hidden).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Choose audio file" }));
+    fireEvent.click(screen.getByRole("button", { name: `Choose audio file ${label}` }));
     expect(openChooser).toHaveBeenCalled();
 
     const song = new File(["music"], "song.mp3", { type: "audio/mpeg" });
     fireEvent.change(input, { target: { files: [song] } });
-    expect(sound.setCustomMusicFile).toHaveBeenCalledWith(song);
+    expect(sound.setCustomMusicFile).toHaveBeenCalledWith(song, slot);
   });
 });

@@ -1,4 +1,5 @@
 import { CustomMusicPicker } from "../../../design/CustomMusicPicker";
+import { CustomMusicSlot } from "../../../design/CustomMusicSlot";
 import { MusicCredits } from "../../../design/MusicCredits";
 /* Music and sound effect controls for the match dialog. The Settings screen keeps
    its own audio controls, so these live here instead of in the shared look settings.
@@ -132,6 +133,7 @@ export function ArenaAudioSettings() {
         </div>
         <MusicCredits />
         <CustomMusicPicker />
+        <CustomMusicPicker slot={CustomMusicSlot.CLIMAX.value} />
         <AudioChannel
           name="sound"
           label={t("redesign.arena.audio.effects")}

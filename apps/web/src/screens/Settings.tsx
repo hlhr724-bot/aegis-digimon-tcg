@@ -17,6 +17,7 @@ import { ShareDeckAfterMatchSetting } from "@/account/ShareDeckAfterMatchSetting
 import { HideRankedDecksSetting } from "@/account/HideRankedDecksSetting";
 import { LiveMatchListingSetting } from "@/account/LiveMatchListingSetting";
 import { CustomMusicPicker } from "../design/CustomMusicPicker";
+import { CustomMusicSlot } from "../design/CustomMusicSlot";
 import { MusicCredits } from "../design/MusicCredits";
 import { InterfaceThemeDialog } from "../design/InterfaceThemePicker";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
@@ -588,6 +589,9 @@ export function Settings({
               </SettingRow>
               <div className="settings-row">
                 <CustomMusicPicker />
+              </div>
+              <div className="settings-row">
+                <CustomMusicPicker slot={CustomMusicSlot.CLIMAX.value} />
               </div>
             </SettingsCard>
 

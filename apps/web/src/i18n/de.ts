@@ -765,6 +765,9 @@ const interfaceMessages = {
   "settings.customMusicClear": "Integrierte Musik verwenden",
   "settings.customMusicChoose": "Audiodatei auswählen",
   "settings.customMusicError": "Wählen Sie eine nicht leere Audiodatei mit bis zu 50 MB.",
+  "settings.climaxMusic": "Musikdatei für das Finale",
+  "settings.climaxMusicDesc": "Optional. Wird eingeblendet, wenn ein Spieler keine Security mehr hat.",
+  "settings.climaxMusicClear": "Finalmusik entfernen",
   "lobby.unlimited": "Unbegrenzt",
   "lobby.unlimitedDesc":
     "Spielen Sie in einer separaten, ungewerteten Warteschlange ohne verbotene Karten, eingeschränkte Karten oder verbotene Paare. Die aufgedruckten Kopienlimits gelten weiterhin.",

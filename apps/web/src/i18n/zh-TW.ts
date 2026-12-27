@@ -715,6 +715,9 @@ const interfaceMessages = {
   "settings.customMusicClear": "使用內建音樂",
   "settings.customMusicChoose": "選擇音訊檔案",
   "settings.customMusicError": "請選擇不超過 50 MB 的非空音訊檔案。",
+  "settings.climaxMusic": "高潮音樂檔案",
+  "settings.climaxMusicDesc": "選用。任一玩家的安防歸零時漸入播放。",
+  "settings.climaxMusicClear": "移除高潮音樂",
   "lobby.unlimited": "無限制",
   "lobby.unlimitedDesc":
     "在獨立的非排位佇列中對戰，不受禁卡、限制卡和禁止組合的約束。卡片上印刷的同名卡數量限制仍然適用。",

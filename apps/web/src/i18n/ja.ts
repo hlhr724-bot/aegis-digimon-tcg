@@ -750,6 +750,9 @@ const interfaceMessages = {
   "settings.customMusicClear": "内蔵の音楽を使用",
   "settings.customMusicChoose": "音声ファイルを選択",
   "settings.customMusicError": "50 MBまでの空でない音声ファイルを選択してください。",
+  "settings.climaxMusic": "クライマックスの音楽ファイル",
+  "settings.climaxMusicDesc": "任意。どちらかのセキュリティが0枚になると、この曲に切り替わります。",
+  "settings.climaxMusicClear": "クライマックスの音楽を解除",
   "lobby.unlimited": "無制限",
   "lobby.unlimitedDesc":
     "禁止カード、制限カード、禁止ペアなしで、ランク対象外の専用キューで対戦します。カードに記載された枚数制限は引き続き適用されます。",
