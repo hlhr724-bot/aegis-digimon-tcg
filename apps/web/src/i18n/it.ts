@@ -1154,6 +1154,9 @@ const interfaceMessages = {
   "settings.decisionPing": "Avviso di decisione",
   "settings.decisionPingDesc":
     "Riproduce un suono quando un'azione dell'avversario richiede la tua risposta, anche in un'altra scheda",
+  "settings.titleAlert": "Avviso nel titolo della scheda",
+  "settings.titleAlertDesc":
+    "Fa lampeggiare il titolo della scheda quando devi agire e sei in un'altra scheda o finestra",
   "settings.music": "Musica di sottofondo",
   "settings.musicDesc": "Una colonna sonora originale discreta durante le partite",
   "settings.musicVolume": "Volume della musica",
@@ -1288,6 +1291,7 @@ const interfaceMessages = {
   "game.yourTurnEnded": "Il tuo turno è terminato",
   "game.opponentsTurn": "Turno avversario",
   "game.yourTurn": "Il tuo turno",
+  "game.titleAlert": "Tocca a te!",
   "game.acting.you": "Tocca a te",
   "game.acting.opponent": "Tocca a loro",
   "game.acting.player": "Di turno",

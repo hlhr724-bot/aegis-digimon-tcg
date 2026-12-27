@@ -1280,6 +1280,9 @@ const interfaceMessages = {
   "settings.decisionPing": "Alerte de décision",
   "settings.decisionPingDesc":
     "Joue un son quand une action de l'adversaire demande votre réponse, même dans un autre onglet",
+  "settings.titleAlert": "Alerte dans le titre de l'onglet",
+  "settings.titleAlertDesc":
+    "Fait clignoter le titre de l'onglet quand vous devez agir et que vous êtes dans un autre onglet ou une autre fenêtre",
   "settings.music": "Ambiance de fond",
   "settings.musicDesc": "Une bande-son originale et discrète pendant les matchs",
   "settings.musicVolume": "Volume de la musique",
@@ -1416,6 +1419,7 @@ const interfaceMessages = {
   "game.yourTurnEnded": "Votre tour est terminé",
   "game.opponentsTurn": "Tour de l'adversaire",
   "game.yourTurn": "Votre tour",
+  "game.titleAlert": "À vous de jouer !",
   "game.acting.you": "À vous",
   "game.acting.opponent": "Son tour",
   "game.acting.player": "Doit jouer",

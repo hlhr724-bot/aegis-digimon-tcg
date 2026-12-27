@@ -988,6 +988,9 @@ export const es: Record<keyof typeof en, string> = {
   "settings.decisionPing": "Aviso de decisión",
   "settings.decisionPingDesc":
     "Reproduce un sonido cuando una acción del rival requiere tu respuesta, incluso en otra pestaña",
+  "settings.titleAlert": "Aviso en el título de la pestaña",
+  "settings.titleAlertDesc":
+    "Hace parpadear el título de la pestaña cuando debes actuar y estás en otra pestaña o ventana",
   "settings.music": "Ambiente de fondo",
   "settings.musicDesc": "Una banda sonora original y tranquila durante las partidas",
   "settings.musicVolume": "Volumen de la música",
@@ -1115,6 +1118,7 @@ export const es: Record<keyof typeof en, string> = {
   "game.yourTurnEnded": "Tu turno terminó",
   "game.opponentsTurn": "Turno del oponente",
   "game.yourTurn": "Tu turno",
+  "game.titleAlert": "¡Te toca!",
   "game.acting.you": "Te toca",
   "game.acting.opponent": "Turno rival",
   "game.acting.player": "Le toca",

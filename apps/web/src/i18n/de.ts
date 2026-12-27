@@ -1283,6 +1283,9 @@ const interfaceMessages = {
   "settings.decisionPing": "Entscheidungs-Ping",
   "settings.decisionPingDesc":
     "Spielt einen Ton, wenn eine Aktion des Gegners Ihre Eingabe erfordert, auch in einem anderen Tab",
+  "settings.titleAlert": "Hinweis im Tab-Titel",
+  "settings.titleAlertDesc":
+    "Lässt den Tab-Titel blinken, wenn Sie handeln müssen und in einem anderen Tab oder Fenster sind",
   "settings.music": "Hintergrundambiente",
   "settings.musicDesc": "Ein leiser Original-Soundtrack während der Matches",
   "settings.musicVolume": "Musiklautstärke",
@@ -1422,6 +1425,7 @@ const interfaceMessages = {
   "game.yourTurnEnded": "Ihr Zug ist beendet",
   "game.opponentsTurn": "Zug des Gegners",
   "game.yourTurn": "Ihr Zug",
+  "game.titleAlert": "Sie sind am Zug!",
   "game.acting.you": "Sie sind dran",
   "game.acting.opponent": "Gegner ist dran",
   "game.acting.player": "Ist dran",

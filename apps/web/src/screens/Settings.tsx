@@ -44,6 +44,7 @@ import { setEffectConfirmationHoldEnabled, useEffectConfirmationHold } from "../
 import { finaleZoomPreference } from "../game/overlay/match/finaleZoomPreference";
 import { isKeepAwakeEnabled, setKeepAwakeEnabled } from "../design/keepAwake";
 import { isDecisionPingEnabled, setDecisionPingEnabled } from "@/design/decisionPing";
+import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { FieldLayout, setFieldLayout, useFieldLayout } from "../design/fieldLayout";
 import { setPileCountsShown, usePileCountsShown } from "../design/pileCounts";
 import { hoverZoomPreference } from "@/design/hoverZoomPreference";
@@ -307,6 +308,7 @@ export function Settings({
   const finaleZoomEnabled = finaleZoomPreference.useEnabled();
   const [keepAwakeOn, setKeepAwakeOn] = useState(isKeepAwakeEnabled());
   const [decisionPingOn, setDecisionPingOn] = useState(isDecisionPingEnabled());
+  const [titleAlertOn, setTitleAlertOn] = useState(titleAlertPreference.isEnabled());
   const [effectSpeed, setEffectSpeedChoice] = useState<EffectSpeed>(getEffectSpeed);
   const effectSpeedLabels: Record<EffectSpeed, string> = {
     slow: t("settings.effectSpeedSlow"),
@@ -520,6 +522,17 @@ export function Settings({
                     if (next) {
                       playSound("prompt");
                     }
+                  }}
+                />
+              </div>
+              <div className="settings-row">
+                <Switch
+                  checked={titleAlertOn}
+                  label={t("settings.titleAlert")}
+                  description={t("settings.titleAlertDesc")}
+                  onChange={(next) => {
+                    titleAlertPreference.setEnabled(next);
+                    setTitleAlertOn(next);
                   }}
                 />
               </div>

@@ -144,6 +144,8 @@ import { useTurnAttentionSound } from "./useTurnAttentionSound";
 import { useDecisionPing } from "@/game/useDecisionPing";
 import { resolveDecisionPromptKeys } from "@/game/resolveDecisionPromptKeys";
 import { isDecisionPingEnabled } from "@/design/decisionPing";
+import { titleAlertPreference } from "@/design/titleAlertPreference";
+import { useTitleAlert } from "@/game/useTitleAlert";
 import { useLowTimeWarning } from "@/game/useLowTimeWarning";
 import { viewerDecisionSeconds } from "@/game/viewerDecisionSeconds";
 import { usePresentationAudio, useReadoutAudio } from "./usePresentationAudio";
@@ -782,7 +784,8 @@ function GameScreenSession({
       : undefined;
   usePresentationAudio(cues, seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined);
   useScreenWakeLock(isKeepAwakeEnabled() && !!state && !state.gameOver);
-  useTurnAttentionSound(!spectating && !!state && !state.gameOver && state.turnSeat === viewerSeat);
+  const viewerTurnRunning = !spectating && !!state && !state.gameOver && state.turnSeat === viewerSeat;
+  useTurnAttentionSound(viewerTurnRunning);
   const lowTimeWarning = useLowTimeWarning({ state, viewerSeat, spectating });
   const viewerTimerRunning =
     !spectating && state?.matchTimer === true && !state.gameOver && state.timerActiveSeat === viewerSeat;
@@ -803,6 +806,12 @@ function GameScreenSession({
     pingEnabled: isDecisionPingEnabled(),
   });
   useDecisionPing(pingPromptKey);
+  useTitleAlert({
+    isMyTurn: viewerTurnRunning,
+    promptKey: spectating || state?.gameOver ? undefined : viewerPromptKey,
+    enabled: titleAlertPreference.isEnabled(),
+    text: t("game.titleAlert"),
+  });
   useReadoutAudio({
     memory: shownState
       ? displayMemory(
