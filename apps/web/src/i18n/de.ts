@@ -1255,6 +1255,8 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Kompakte Hinweise lassen mehr vom Spielfeld frei.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Kompakt",
+  "settings.cardNotices": "Kartenhinweise",
+  "settings.cardNoticesDesc": "Zeigt ausgespielte, abgelegte oder bewegte Karten. Am Computer erscheinen sie rechts.",
   "settings.noticeGrouping": "Hinweise auf dem Handy gruppieren",
   "settings.noticeGroupingDesc":
     "Fasst Hinweise in einer Zeile zusammen, die sich per Antippen öffnet. Ausgeschaltet erscheint jeder Hinweis einzeln.",

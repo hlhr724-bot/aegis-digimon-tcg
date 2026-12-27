@@ -1178,6 +1178,8 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "紧凑模式遮挡更少。",
   "settings.noticeSizeNormal": "正常",
   "settings.noticeSizeCompact": "紧凑",
+  "settings.cardNotices": "卡牌提示",
+  "settings.cardNoticesDesc": "显示登场、弃掉或移动的卡牌。在电脑上显示在右侧。",
   "settings.noticeGrouping": "在手机上合并提示",
   "settings.noticeGroupingDesc": "将提示合并为一行，点按即可展开。关闭后，每条提示单独显示。",
   "settings.groupIdenticalTamers": "合并相同驯兽师",

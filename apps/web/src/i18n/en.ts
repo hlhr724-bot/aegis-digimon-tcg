@@ -964,6 +964,9 @@ export const en = {
   "settings.noticeSizeDesc": "Compact covers less of the board.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Compact",
+  "settings.cardNotices": "Card notices",
+  "settings.cardNoticesDesc":
+    "Shows cards that were played, discarded or moved. On a computer, they appear on the right.",
   "settings.noticeGrouping": "Group notices on phones",
   "settings.noticeGroupingDesc": "Folds notices into one line you tap to open. When off, each notice shows on its own.",
   "settings.groupIdenticalTamers": "Group identical Tamers",

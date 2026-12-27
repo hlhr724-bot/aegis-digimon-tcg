@@ -1229,6 +1229,8 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "コンパクト表示なら盤面が広く見えます。",
   "settings.noticeSizeNormal": "普通",
   "settings.noticeSizeCompact": "コンパクト",
+  "settings.cardNotices": "カードの通知",
+  "settings.cardNoticesDesc": "登場、破棄、移動したカードを表示します。PCでは右側に表示されます。",
   "settings.noticeGrouping": "スマホで通知をまとめる",
   "settings.noticeGroupingDesc": "通知を1行にまとめ、タップで開きます。オフの場合は1件ずつ表示します。",
   "settings.groupIdenticalTamers": "同じテイマーをまとめる",

@@ -1230,6 +1230,9 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Mode ringkas menutupi lebih sedikit area papan.",
   "settings.noticeSizeNormal": "Biasa",
   "settings.noticeSizeCompact": "Ringkas",
+  "settings.cardNotices": "Notifikasi kartu",
+  "settings.cardNoticesDesc":
+    "Menampilkan kartu yang dimainkan, dibuang, atau dipindahkan. Di komputer, muncul di kanan.",
   "settings.noticeGrouping": "Kelompokkan notifikasi di ponsel",
   "settings.noticeGroupingDesc":
     "Menggabungkan notifikasi dalam satu baris yang dibuka dengan ketukan. Jika nonaktif, setiap notifikasi tampil sendiri.",

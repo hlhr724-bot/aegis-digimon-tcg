@@ -72,6 +72,7 @@ import { NoticeSize } from "@/game/noticeSize/NoticeSize";
 import { getNoticeSizeEntry } from "@/game/noticeSize/getNoticeSizeEntry";
 import { noticeSizePreference } from "@/game/noticeSize/noticeSizePreference";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
+import { cardNoticesPreference } from "@/game/cardNotices/cardNoticesPreference";
 import { noticeGroupingPreference } from "@/game/noticeGrouping/noticeGroupingPreference";
 import { useNoticeGrouping } from "@/game/noticeGrouping/useNoticeGrouping";
 import { SOUND_SETTINGS_SECTION_ID } from "@/screens/soundSettingsSectionId";
@@ -329,6 +330,7 @@ export function Settings({
   const effectPromptPosition = useEffectPromptPosition();
   const noticeDuration = useNoticeDuration();
   const noticeSize = useNoticeSize();
+  const cardNotices = cardNoticesPreference.useEnabled();
   const noticeGrouping = useNoticeGrouping();
   const matchLogDisplay = useMatchLogDisplay();
   const profileStatsShown = useProfileStatsShown();
@@ -699,6 +701,14 @@ export function Settings({
                   onSelect={noticeSizePreference.set}
                 />
               </SettingRow>
+              <div className="settings-row">
+                <Switch
+                  checked={cardNotices}
+                  label={t("settings.cardNotices")}
+                  description={t("settings.cardNoticesDesc")}
+                  onChange={cardNoticesPreference.setEnabled}
+                />
+              </div>
               <div className="settings-row">
                 <Switch
                   checked={noticeGrouping}
