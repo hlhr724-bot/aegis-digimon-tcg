@@ -1218,7 +1218,7 @@ function LoadedAegisClient({
                   activeDeckId={activeDeckId}
                   onSelectDeck={setActiveDeckId}
                   onCopyDeck={(preset) => {
-                    const copy = copyDeckPreset(preset, decks);
+                    const copy = copyDeckPreset(preset, decks, t("deck.copyName", { name: preset.name }));
                     saveDeck(copy, true);
                     navigateScreen("deck");
                   }}
@@ -1343,7 +1343,7 @@ function LoadedAegisClient({
                   onCopy={(deck) => {
                     saveDeck(
                       {
-                        ...copyDeckPreset(communityDeckListing(deck), decks),
+                        ...copyDeckPreset(communityDeckListing(deck), decks, t("deck.copyName", { name: deck.name })),
                         blurb: t("community.byAuthor", { name: deck.author.displayName }),
                       },
                       false,
@@ -1438,7 +1438,9 @@ function LoadedAegisClient({
                 <ReplaysScreen
                   key={route.replayId}
                   replayId={route.replayId}
-                  onCopyDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                  onCopyDeck={(deck) =>
+                    saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                  }
                   onPlayFromHere={playFromReplay}
                   tournamentReplay={route.tournamentReplay}
                   onCloseLink={() => {
@@ -1456,7 +1458,9 @@ function LoadedAegisClient({
 
               {screen === "settings" && route.profile && (
                 <ProfileScreen
-                  onCopyDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                  onCopyDeck={(deck) =>
+                    saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                  }
                   onPlayFromHere={playFromReplay}
                   account={account}
                   player={effectivePlayer}
@@ -1489,7 +1493,9 @@ function LoadedAegisClient({
 
               {screen === "game" && (
                 <GameScreen
-                  onCopyUsedDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                  onCopyUsedDeck={(deck) =>
+                    saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                  }
                   ownDeckIds={ownDeckIds}
                   onEditUsedDeck={(deckId) => {
                     const deck = decks.find((entry) => entry.id === deckId);
@@ -1505,7 +1511,9 @@ function LoadedAegisClient({
                       decks={decks}
                       activeDeckId={matchDeck?.id ?? ""}
                       accountId={account?.id}
-                      onCopyDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                      onCopyDeck={(deck) =>
+                        saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                      }
                       onChoose={(deck) => {
                         params.onChoose(deck);
                         if (!availableDecks.some((entry) => entry.id === deck.id)) {

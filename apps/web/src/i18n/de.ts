@@ -1130,6 +1130,23 @@ const interfaceMessages = {
   "deck.folderName": "Ordnername",
   "deck.folderPlaceholder": "Oben wählen oder neuen Namen eingeben",
   "deck.folderRemove": "Aus Ordner entfernen",
+  "deck.duplicate": "Deck duplizieren",
+  "deck.copyName": "{name} (Kopie)",
+  "boosterBinder.title": "Sammelordner",
+  "boosterBinder.hint":
+    "Alle geöffneten Karten aus dem aktuellen Display lassen sich unter einem Namen sichern. Sammelordner bleiben in diesem Browser.",
+  "boosterBinder.name": "Name des Sammelordners",
+  "boosterBinder.save": "Geöffnete Karten sichern ({count})",
+  "boosterBinder.empty": "Noch keine Sammelordner.",
+  "boosterBinder.delete": "Sammelordner löschen",
+  "boosterBinder.deleteHint":
+    "Der Sammelordner wird aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
+  "boosterBinder.storageError":
+    "Der Browserspeicher ist nicht verfügbar oder voll. Ihre Sammelordner sind unverändert.",
+  "deck.artwork.language": "Kartenbilder dieses Decks ändern zu",
+  "deck.artwork.parallel": "Parallel-Artworks nutzen",
+  "deck.artwork.done": "Kartenbilder aktualisiert.",
+  "deck.artwork.unavailable": "Karten ohne passendes Bild, unverändert: {count}",
   "deck.changeCover": "Cover ändern",
   "deck.coverAuto": "Automatisch beim Speichern",
   "deck.randomCover": "Zufällige Titelkarte wählen",
@@ -3094,6 +3111,9 @@ const interfaceMessages = {
   "community.meta.description": "Gewertete Partien dieser Saison · {count} Deck-Einsätze",
   "community.meta.presence": "Präsenz",
   "community.meta.usage": "Anteil",
+  "community.meta.cards": "Meistgespielte Karten",
+  "community.meta.cardsNote":
+    "Anteil der Spieler, deren neuestes Deck die Karte enthält. Sichtbar ab {players} Spielern und nur für Karten, die mindestens {cardPlayers} von ihnen spielen.",
   "community.meta.versus": "{deck} gegen {opponent}",
   "community.meta.openRanked": "Gewertete Statistiken öffnen",
   "community.trending.title": "Diese Woche angesagt",

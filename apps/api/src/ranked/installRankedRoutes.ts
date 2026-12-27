@@ -5,6 +5,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { matchMaker } from "colyseus";
 import type { AccountStore, AuthSession } from "#api/accounts/AccountStore";
 import { RankedStore } from "#api/ranked/RankedStore";
+import { RankedCardUsageStore } from "#api/ranked/RankedCardUsageStore";
 import { RankedMetaStore } from "#api/ranked/RankedMetaStore";
 import { RankedSeasonStore } from "#api/ranked/RankedSeasonStore";
 import { RankedRewardStore } from "#api/ranked/RankedRewardStore";
@@ -249,6 +250,24 @@ export function installRankedRoutes({
           seasonId: season.id,
         }),
       );
+    }),
+  );
+  app.get(
+    "/ranked/meta/cards",
+    handle(async (req, res) => {
+      const format = req.query.format ?? "standard";
+      const seasonId = Number(req.query.season);
+      const archetype = req.query.archetype;
+      if (!isDeckFormat(format) || typeof archetype !== "string" || !archetype || archetype.length > 200) {
+        res.status(400).json({ error: "ranked_invalid_filter" });
+        return;
+      }
+      const season = (await seasons.getSeasons()).find((entry) => entry.id === seasonId);
+      if (!season || !season.formats.includes(format)) {
+        res.status(400).json({ error: "ranked_invalid_filter" });
+        return;
+      }
+      res.json(await new RankedCardUsageStore(accounts).getCardUsage({ archetype, format, seasonId: season.id }));
     }),
   );
   app.get(

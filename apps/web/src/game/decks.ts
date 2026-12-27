@@ -92,7 +92,7 @@ export interface DeckListing {
 }
 
 /** Creates an editable personal copy without mutating or shadowing the preset. */
-export function copyDeckPreset(preset: DeckListing, personalDecks: readonly DeckListing[]): DeckListing {
+export function copyDeckPreset(preset: DeckListing, personalDecks: readonly DeckListing[], name: string): DeckListing {
   const baseId = `copy-${preset.id}`;
   let id = baseId;
   let copy = 2;
@@ -103,7 +103,7 @@ export function copyDeckPreset(preset: DeckListing, personalDecks: readonly Deck
   return {
     ...preset,
     id,
-    name: `${preset.name} (copy)`,
+    name,
     mainDeck: [...preset.mainDeck],
     eggDeck: [...preset.eggDeck],
     sideDeck: preset.sideDeck?.slice(),

@@ -567,6 +567,21 @@
   outline-offset: 1px;
 }
 
+.deck-artwork-actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-space-2);
+  margin-block: var(--ds-space-4);
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-xs);
+}
+
+.deck-artwork-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
 .deck-current__identity {
   display: flex;
   align-items: center;

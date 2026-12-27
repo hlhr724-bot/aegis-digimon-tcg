@@ -68,6 +68,7 @@ describe("ranked route boundaries", () => {
       ["GET", "/ranked/seasons"],
       ["GET", "/ranked/leaderboard"],
       ["GET", "/ranked/meta?season=1"],
+      ["GET", "/ranked/meta/cards?season=1&archetype=greymon"],
       ["GET", "/ranked/matchups"],
       ["GET", "/ranked/players/00000000-0000-4000-8000-000000000001/decks?season=1"],
       ["GET", "/ranked/reports"],
@@ -154,6 +155,9 @@ describe("ranked route boundaries", () => {
     for (const path of [
       "/ranked/leaderboard?region=constructor",
       "/ranked/leaderboard?page=NaN",
+      "/ranked/meta/cards?season=1",
+      "/ranked/meta/cards?season=1&archetype=a&archetype=b",
+      "/ranked/meta/cards?season=NaN&archetype=greymon",
       "/ranked/matchups?origin=casual",
       "/ranked/matchups?from=10&until=1",
     ]) {

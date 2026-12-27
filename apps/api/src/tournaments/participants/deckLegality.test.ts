@@ -241,10 +241,17 @@ describe("Alysion tournament decks", () => {
   it("accepts Story Deck cards the app released and rejects cards outside the Alysion pool", () => {
     vi.useFakeTimers({ now: new Date("2026-11-30T12:00:00Z") });
     expect(validateCompetitiveDeck(alysionDeckWith("SD01-02"), [], "alysion").legal).toBe(true);
-    expect(validateCompetitiveDeck(alysionDeckWith("BT5-001"), [], "alysion").violations).toContainEqual({
+    expect(validateCompetitiveDeck(alysionDeckWith("BT6-001"), [], "alysion").violations).toContainEqual({
       kind: "outside_format",
-      cardId: "BT5-001",
+      cardId: "BT6-001",
     });
     expect(validateCompetitiveDeck(alysionDeckWith("SD01-02"), [], "standard").legal).toBe(false);
+  });
+
+  it("accepts BT5 in Alysion only while beta cards are allowed", () => {
+    vi.useFakeTimers({ now: new Date("2026-11-30T12:00:00Z") });
+    const deck = alysionDeckWith("BT5-010");
+    expect(validateCompetitiveDeck(deck, [], "alysion").legal).toBe(false);
+    expect(validateCompetitiveDeck(deck, [], "alysion", true).legal).toBe(true);
   });
 });

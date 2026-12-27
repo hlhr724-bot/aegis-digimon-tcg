@@ -112752,6 +112752,97 @@
     "imageId": "BD04-10"
   },
   {
+    "cardId": "BD05-01",
+    "set": "BD05",
+    "nameEn": "Kapurimon",
+    "colors": ["Purple"],
+    "kinds": ["DigiEgg"],
+    "level": 2,
+    "playCost": -1,
+    "dp": 0,
+    "evoCosts": [],
+    "forms": ["In-Training"],
+    "types": ["Lesser"],
+    "inheritedEffectText": "[Your Turn] While you have no other Digimon in play, this Digimon with the [Wizard] trait gets +2000 DP.",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "imageId": "BD05-01"
+  },
+  {
+    "cardId": "BD05-02",
+    "set": "BD05",
+    "nameEn": "Shoutmon (King Version)",
+    "colors": ["Red"],
+    "kinds": ["Digimon"],
+    "level": 4,
+    "playCost": 5,
+    "dp": 5000,
+    "evoCosts": [
+      {
+        "color": "Red",
+        "level": 3,
+        "memoryCost": 2
+      }
+    ],
+    "forms": ["Champion"],
+    "attributes": ["Data"],
+    "types": ["Mini Dragon"],
+    "effectText": "[When Digivolving] ＜Blitz＞ (If your opponent has 1 or more memory, this Digimon may attack.)",
+    "inheritedEffectText": "[Your Turn] This Digimon with ＜Blitz＞ in its text gains ＜Piercing＞. (When this Digimon attacks and deletes your opponent's Digimon in battle, it checks security before the attack ends.)",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "imageId": "BD05-02"
+  },
+  {
+    "cardId": "BD05-03",
+    "set": "BD05",
+    "nameEn": "Lotosmon",
+    "colors": ["Green"],
+    "kinds": ["Digimon"],
+    "level": 6,
+    "playCost": 11,
+    "dp": 11000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 5,
+        "memoryCost": 3
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Data"],
+    "types": ["Fairy"],
+    "effectText": "[When Digivolving] Reveal the top 3 cards of your deck. Add 1 Digimon card with the [Vegetation] or [Fairy] trait among them to the hand. Return the rest to the bottom of the deck.\n[Your Turn] When this Digimon would digivolve into [Rafflesimon], reduce the digivolution cost by 1.",
+    "inheritedEffectText": "When ＜Digi-Burst＞ trashes this card, 1 of your Digimon gains ＜Security A. +1＞ for the turn. (This Digimon checks 1 additional security card.)",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "imageId": "BD05-03"
+  },
+  {
+    "cardId": "BD05-04",
+    "set": "BD05",
+    "nameEn": "Gabumon",
+    "colors": ["Black"],
+    "kinds": ["Digimon"],
+    "level": 3,
+    "playCost": 3,
+    "dp": 2000,
+    "evoCosts": [
+      {
+        "color": "Black",
+        "level": 2,
+        "memoryCost": 0
+      }
+    ],
+    "forms": ["Rookie"],
+    "attributes": ["Virus"],
+    "types": ["Reptile"],
+    "inheritedEffectText": "When ＜Digi-Burst＞ trashes this card, 1 of your Digimon gains ＜Blocker＞ until your opponent's turn ends. (This Digimon can block in the blocker timing.)",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "imageId": "BD05-04"
+  },
+  {
     "cardId": "BD05-05",
     "set": "BD05",
     "nameEn": "Kotemon",

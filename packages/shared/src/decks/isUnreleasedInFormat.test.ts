@@ -19,4 +19,10 @@ describe("isUnreleasedInFormat", () => {
     for (const cardId of ["BD05-08", "BD06-06", "SD03-05"])
       expect(isUnreleasedInFormat(card(cardId), "alysion", "2026-11-30")).toBe(true);
   });
+
+  it("gates BT5 behind the beta only in Alysion", () => {
+    expect(isUnreleasedInFormat(card("BT5-001"), "alysion", "2026-11-30")).toBe(true);
+    expect(isUnreleasedInFormat(card("BT5-001"), "alysion:unlimited", "2026-11-30")).toBe(true);
+    expect(isUnreleasedInFormat(card("BT5-001"), "standard", "2026-11-30")).toBe(false);
+  });
 });

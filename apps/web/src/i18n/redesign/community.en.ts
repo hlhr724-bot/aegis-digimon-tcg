@@ -155,6 +155,9 @@ export const communityEn = {
   "community.meta.description": "Ranked games this season · {count} deck appearances",
   "community.meta.presence": "Presence",
   "community.meta.usage": "Usage",
+  "community.meta.cards": "Cards players run",
+  "community.meta.cardsNote":
+    "Share of players whose latest deck includes the card. Shown from {players} players, and only cards that at least {cardPlayers} of them use.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "Open ranked statistics",
   "community.trending.title": "Trending this week",
