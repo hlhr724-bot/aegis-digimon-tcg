@@ -46,6 +46,7 @@ it.each<[string, "en" | "ja" | undefined, string, string[]]>([
     <I18nProvider>
       <ViewerCardArtIdsContext.Provider value={new Set(viewerArtIds)}>
         <PileViewers
+          matchId="card-language"
           trashView={Side.Opponent}
           securityView={null}
           viewer={new PlayerState()}

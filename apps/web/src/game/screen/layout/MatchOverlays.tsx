@@ -530,6 +530,7 @@ export function MatchOverlays({
       ) : null}
 
       <PileViewers
+        matchId={state.matchLogId}
         trashView={overlays.trashView}
         securityView={overlays.securityView}
         viewer={viewer}

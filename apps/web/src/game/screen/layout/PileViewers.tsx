@@ -13,9 +13,12 @@ import { TrashViewerOverlay } from "../../overlay";
 import { Side } from "../../side";
 import type { PresentedPlayer } from "../types";
 import type { RevealedZones, RevealedZoneView } from "../model/gameOutcome";
+import { trashSetAsideStore } from "@/game/trashSetAside/trashSetAsideStore";
+import { useTrashSetAside } from "@/game/trashSetAside/useTrashSetAside";
 import type { EffectSourceMark } from "@/game/effectMarks/EffectSourceMark";
 
 export function PileViewers({
+  matchId,
   trashView,
   securityView,
   viewer,
@@ -31,6 +34,7 @@ export function PileViewers({
   onCloseSecurity,
   onCloseRevealedZone,
 }: {
+  matchId: string;
   effectSourceMarks?: ReadonlyMap<string, EffectSourceMark>;
   /** Which player's trash is open, or nothing. */
   trashView: Side | null;
@@ -52,6 +56,7 @@ export function PileViewers({
   onCloseRevealedZone: () => void;
 }) {
   const { t } = useTranslation();
+  const setAsideIds = useTrashSetAside(matchId);
   const trashOwner = trashView === Side.Viewer ? viewer : opponent;
   const securityOwner = securityView === Side.Viewer ? viewer : opponent;
   const securitySide = securityView === Side.Viewer ? "viewer" : "opponent";
@@ -78,6 +83,8 @@ export function PileViewers({
           artIds={trashOwner.trash.map((c) => c.artId)}
           effects={trashEffects}
           effectSourceMarks={effectSourceMarks}
+          setAsideIds={setAsideIds}
+          onToggleSetAside={(instanceId) => trashSetAsideStore.toggle({ matchId, instanceId })}
           sheet={sheet}
           onActivateEffect={onActivateTrashEffect}
           onClose={onCloseTrash}

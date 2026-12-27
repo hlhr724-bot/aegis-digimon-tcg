@@ -290,6 +290,25 @@
   border-color: var(--ds-accent);
 }
 
+.trash-viewer__set-aside {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: var(--ds-touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-text-3);
+  background: none;
+  cursor: pointer;
+}
+.trash-viewer__set-aside:hover {
+  background: var(--ds-fill);
+}
+.trash-viewer__set-aside[aria-pressed="true"] {
+  color: var(--ds-accent);
+}
+
 .trash-viewer__confirm {
   position: fixed;
   inset: 0;
