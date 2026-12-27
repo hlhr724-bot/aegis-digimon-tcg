@@ -7,6 +7,7 @@ import { GameScreen } from "../game/GameScreen";
 import { buildMatchLog } from "../game/matchLog";
 import { LogEffectTags } from "@/game/log/LogEffectTags";
 import type { PresentationControls, PresentationProbe } from "../game/presentationProbe";
+import { EFFECT_UNIT_TRACK } from "@/game/match/effectSequence";
 import { useTranslation } from "../i18n";
 import { Icons } from "../design/icons";
 import { Button, Switch } from "../design/primitives";
@@ -67,6 +68,9 @@ export function ReplayPlayer({
   });
   const [playing, setPlaying] = useState(false);
   const [segment, setSegment] = useState<{ start: number; end: number }>();
+  const segmentEndVersion = useRef<number | undefined>(undefined);
+  segmentEndVersion.current = segment && replay.frames[segment.end]?.state.stateVersion;
+  const segmentPassed = useRef(false);
   const [jumping, setJumping] = useState(false);
   const pendingJump = useRef<number | undefined>(undefined);
   const [settled, setSettled] = useState(true);
@@ -124,6 +128,7 @@ export function ReplayPlayer({
   const turns = useMemo(() => turnPositions(replay), [replay]);
   const atEnd = cursor.index === replay.frames.length - 1;
   const atSegmentEnd = segment !== undefined && cursor.index >= segment.end;
+  const shownIndex = Math.min(cursor.index, segment?.end ?? cursor.index);
   const resultVisible = atEnd && settled && !playing;
   const endingFinished = useReplayEnding({ visible: resultVisible });
   const result = useMemo(() => getReplayResult({ replay, viewerSeat }), [replay, viewerSeat]);
@@ -142,12 +147,29 @@ export function ReplayPlayer({
         observer.current?.onQueue?.(next);
       },
       onStep(event) {
+        if (
+          event.phase === "started" &&
+          event.step.track === EFFECT_UNIT_TRACK &&
+          event.batch &&
+          segmentEndVersion.current !== undefined &&
+          event.batch.stateVersion > segmentEndVersion.current
+        ) {
+          segmentPassed.current = true;
+        }
         observer.current?.onStep?.(event);
       },
       onBatch(batch) {
         observer.current?.onBatch?.(batch);
       },
       onBoard(board) {
+        const shownVersion = board.displayed.stateVersion;
+        if (
+          segmentEndVersion.current !== undefined &&
+          shownVersion > segmentEndVersion.current &&
+          shownVersion !== board.live.stateVersion
+        ) {
+          segmentPassed.current = true;
+        }
         observer.current?.onBoard?.(board);
       },
     }),
@@ -254,7 +276,12 @@ export function ReplayPlayer({
   useEffect(() => {
     if (!playing && !jumping) return;
     const interval = setInterval(() => {
-      if (!controls.current?.queue.isIdle()) return;
+      const queueIdle = controls.current?.queue.isIdle() ?? false;
+      if (segment && cursor.index > segment.end && (queueIdle || segmentPassed.current)) {
+        seek(segment.end);
+        return;
+      }
+      if (!queueIdle) return;
       if (!playing || atEnd || atSegmentEnd) {
         setSettled(true);
         setPlaying(false);
@@ -272,7 +299,7 @@ export function ReplayPlayer({
       }));
     }, 50);
     return () => clearInterval(interval);
-  }, [clock, playing, jumping, atEnd, atSegmentEnd, replay, cursor.index, skipThinking]);
+  }, [clock, playing, jumping, atEnd, atSegmentEnd, segment, replay, cursor.index, skipThinking]);
   useEffect(() => {
     const element = surface.current;
     if (!element) return;
@@ -351,6 +378,7 @@ export function ReplayPlayer({
   function seek(index: number) {
     const target = Math.max(0, Math.min(replay.frames.length - 1, index));
     pendingJump.current = undefined;
+    segmentPassed.current = false;
     setPlaying(false);
     setJumping(false);
     setSettled(true);
@@ -386,7 +414,7 @@ export function ReplayPlayer({
       setJumping(false);
       return;
     }
-    if (atSegmentEnd) {
+    if (atSegmentEnd && settled) {
       setSegment(undefined);
     }
     if (atEnd && settled) seek(0);
@@ -491,7 +519,7 @@ export function ReplayPlayer({
           <ReplayAnnotationPanel
             replay={replay}
             annotations={annotations}
-            index={cursor.index}
+            index={shownIndex}
             skipThinking={skipThinking}
             shareId={shareId}
             onJump={openMoment}
@@ -599,7 +627,7 @@ export function ReplayPlayer({
         <ReplayTimeline
           replay={replay}
           logLines={logLines}
-          index={cursor.index}
+          index={shownIndex}
           annotations={annotationEntries}
           onSeek={seek}
           onJump={openMoment}
@@ -609,7 +637,7 @@ export function ReplayPlayer({
             <button
               type="button"
               className="replay-controls__icon"
-              disabled={cursor.index === 0}
+              disabled={shownIndex === 0}
               onClick={() => seek(0)}
               aria-label={t("replay.start")}
               title={t("replay.start")}
@@ -619,8 +647,8 @@ export function ReplayPlayer({
             <button
               type="button"
               className="replay-controls__icon"
-              disabled={cursor.index === 0}
-              onClick={() => seek(cursor.index - 1)}
+              disabled={shownIndex === 0}
+              onClick={() => seek(shownIndex - 1)}
               aria-label={t("replay.previous")}
               title={t("replay.previous")}
             >
@@ -641,7 +669,7 @@ export function ReplayPlayer({
               type="button"
               className="replay-controls__icon"
               disabled={atEnd}
-              onClick={() => jump(cursor.index + 1)}
+              onClick={() => jump(shownIndex + 1)}
               aria-label={t("replay.next")}
               title={t("replay.next")}
             >
@@ -660,22 +688,22 @@ export function ReplayPlayer({
           </div>
           <span className="replay-controls__status">
             <span className="replay-controls__time">
-              {t("replay.action", { current: cursor.index + 1, total: replay.frames.length })}
+              {t("replay.action", { current: shownIndex + 1, total: replay.frames.length })}
             </span>
             <span
               className="replay-controls__chapter"
               role="status"
-              title={atEnd && settled ? t("replay.finished") : labels[cursor.index]}
+              title={atEnd && settled ? t("replay.finished") : labels[shownIndex]}
             >
-              {atEnd && settled ? t("replay.finished") : labels[cursor.index]}
+              {atEnd && settled ? t("replay.finished") : labels[shownIndex]}
             </span>
           </span>
           <div className="replay-controls__end">
             {annotations.canAnnotate ? (
               <ReplayQuickAnnotate
                 annotations={annotations}
-                index={cursor.index}
-                turn={replay.frames[cursor.index]?.state.turnCount ?? 0}
+                index={shownIndex}
+                turn={replay.frames[shownIndex]?.state.turnCount ?? 0}
               />
             ) : null}
             <details className="replay-controls__options">

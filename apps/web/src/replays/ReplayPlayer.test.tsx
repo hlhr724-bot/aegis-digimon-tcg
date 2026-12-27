@@ -9,11 +9,15 @@ import { validateReplay } from "@/replays/validation";
 import type { PresentationProbe } from "@/game/presentationProbe";
 import type { DeckListing } from "@/game/decks";
 
-const playback = vi.hoisted(() => ({ idle: true }));
+const playback = vi.hoisted(() => ({
+  idle: true,
+  probe: undefined as PresentationProbe | undefined,
+}));
 vi.mock("../game/GameScreen", () => ({
   GameScreen: ({ devProbe, demoConnection }: { devProbe: PresentationProbe; demoConnection: { state: GameState } }) => {
     useEffect(() => {
       playback.idle = !demoConnection.state.gameOver;
+      playback.probe = devProbe;
       devProbe.onQueue?.({
         queue: {
           isIdle: () => playback.idle,
@@ -508,4 +512,79 @@ it("stops playback at the end of an opened segment and continues past it on the 
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   await advanceRenderedPlayback();
   expect(screen.getByText("Action 6 of 6")).toBeTruthy();
+});
+
+it.each(["effect", "board"])("cuts a linked attack when the next %s passes the opened segment", async (signal) => {
+  vi.useFakeTimers();
+  const segment = {
+    id: "n1",
+    matchId: "ending",
+    frameIndex: 1,
+    turn: 0,
+    text: "Attack line",
+    title: "Attack start",
+    category: "combo",
+    endFrameIndex: 3,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () =>
+      Response.json({ markers: [], notes: [segment], canAnnotate: true, ownReplayIds: [] }),
+    ),
+  );
+  const replay = buildReplay();
+  const first = replay.frames[0]!;
+  const attack = {
+    seat: 0,
+    attackerPermanentId: "attacker",
+    target: { kind: "player" },
+    batch: "attack",
+    stateVersion: 1,
+  };
+  const attackEvents = [
+    { ...attack, kind: "attackDeclared", seq: 2 },
+    { ...attack, kind: "attackEnded", seq: 5 },
+  ];
+  const frames = Array.from({ length: 6 }, (_, index) => ({
+    ...first,
+    atMs: index * 1000,
+    state: { ...first.state, stateVersion: index + 1 } as unknown as GameState,
+    events: attackEvents.filter((event) => event.seq === index),
+  })) as unknown as MatchReplay["frames"];
+  renderPlayer({ ...replay, frames, frameCount: frames.length });
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  fireEvent.click(screen.getByRole("button", { name: /Attack start/ }));
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(screen.getByText("Action 2 of 6")).toBeTruthy();
+
+  const present = (stateVersion: number) => {
+    if (signal === "effect") {
+      playback.probe?.onStep?.({
+        phase: "started",
+        step: { id: "beat", track: "effectUnit" },
+        batch: { batchId: "attack", stateVersion },
+      } as unknown as Parameters<NonNullable<PresentationProbe["onStep"]>>[0]);
+      return;
+    }
+    playback.probe?.onBoard?.({
+      live: { stateVersion: 6 },
+      displayed: { stateVersion },
+    } as unknown as Parameters<NonNullable<PresentationProbe["onBoard"]>>[0]);
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  for (let step = 0; step < 100 && !screen.queryByText("Action 4 of 6"); step++) {
+    await act(() => vi.advanceTimersByTimeAsync(50));
+  }
+  playback.idle = false;
+  await act(() => vi.advanceTimersByTimeAsync(500));
+  expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+  present(4);
+  await act(() => vi.advanceTimersByTimeAsync(100));
+  expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+  present(5);
+  await act(() => vi.advanceTimersByTimeAsync(100));
+  expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
 });
