@@ -460,6 +460,11 @@ export const en = {
   "settings.climaxMusic": "Climax music file",
   "settings.climaxMusicDesc": "Optional. Fades in when a player has no security left.",
   "settings.climaxMusicClear": "Remove climax music",
+  "settings.install": "App",
+  "settings.installApp": "Install app",
+  "settings.installAppDesc": "Opens Aegis in its own window from your home screen or desktop.",
+  "settings.installIosSteps":
+    "To install Aegis on iPhone or iPad, tap Share in your browser, then “Add to Home Screen”.",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":
     "Play in a separate unranked queue without banned cards, restricted cards or banned pairs. Printed copy limits still apply.",

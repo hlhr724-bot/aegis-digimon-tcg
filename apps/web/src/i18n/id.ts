@@ -749,6 +749,11 @@ const interfaceMessages = {
   "settings.climaxMusic": "File musik klimaks",
   "settings.climaxMusicDesc": "Opsional. Masuk perlahan saat security salah satu pemain habis.",
   "settings.climaxMusicClear": "Hapus musik klimaks",
+  "settings.install": "Aplikasi",
+  "settings.installApp": "Instal aplikasi",
+  "settings.installAppDesc": "Membuka Aegis di jendela sendiri dari layar utama atau desktop Anda.",
+  "settings.installIosSteps":
+    "Untuk menginstal Aegis di iPhone atau iPad, ketuk Bagikan di browser Anda, lalu “Tambah ke Layar Utama”.",
   "lobby.unlimited": "Tidak terbatas",
   "lobby.unlimitedDesc":
     "Bermain dalam antrean terpisah tanpa peringkat, tanpa kartu terlarang, kartu terbatas, atau pasangan terlarang. Batas jumlah salinan yang tercetak tetap berlaku.",

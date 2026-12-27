@@ -40,6 +40,8 @@ import {
   useMusicEnabled,
   useMusicChoice,
 } from "../design/sound";
+import { InstallAvailability } from "@/install/InstallAvailability";
+import { installPrompt } from "@/install/installPrompt";
 import { MUSIC_CHOICE_LABEL_KEYS, MUSIC_CHOICES } from "../design/musicTracks";
 import { setEffectConfirmationHoldEnabled, useEffectConfirmationHold } from "../game/effectConfirmationHold";
 import { finaleZoomPreference } from "../game/overlay/match/finaleZoomPreference";
@@ -298,6 +300,7 @@ export function Settings({
   const textScale = useTextScale();
   const [page, setPage] = useState<HTMLElement | null>(null);
   const [themeOpen, setThemeOpen] = useState(false);
+  const installAvailability = installPrompt.useAvailability();
   const musicOn = useMusicEnabled();
   const [musicVolume, setMusicVolumeChoice] = useState(Math.round(getMusicVolume() * 100));
   const musicChoice = useMusicChoice();
@@ -405,6 +408,22 @@ export function Settings({
                 />
               </SettingRow>
             </SettingsCard>
+
+            {installAvailability !== InstallAvailability.NONE.value ? (
+              <SettingsCard id="settings-install" title={t("settings.install")}>
+                {installAvailability === InstallAvailability.PROMPT.value ? (
+                  <SettingRow label={t("settings.installApp")} description={t("settings.installAppDesc")}>
+                    <Button icon={Icons.Download} onClick={() => void installPrompt.open()}>
+                      {t("settings.installApp")}
+                    </Button>
+                  </SettingRow>
+                ) : (
+                  <div className="settings-row">
+                    <p className="settings-row__lede">{t("settings.installIosSteps")}</p>
+                  </div>
+                )}
+              </SettingsCard>
+            ) : null}
 
             <SettingsCard id="settings-language" title={t("redesign.settings.languageText")}>
               <SettingRow

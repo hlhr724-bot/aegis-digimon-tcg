@@ -465,6 +465,11 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.climaxMusic": "Arquivo de música do clímax",
   "settings.climaxMusicDesc": "Opcional. Entra aos poucos quando um jogador fica sem segurança.",
   "settings.climaxMusicClear": "Remover música do clímax",
+  "settings.install": "Aplicativo",
+  "settings.installApp": "Instalar aplicativo",
+  "settings.installAppDesc": "Abre o Aegis em janela própria a partir da tela inicial ou da área de trabalho.",
+  "settings.installIosSteps":
+    "Para instalar o Aegis no iPhone ou iPad, toque em Compartilhar no navegador e depois em “Adicionar à Tela de Início”.",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":
     "Jogue em uma fila separada sem cartas banidas, restritas ou pares proibidos. Os limites de cópias impressos continuam valendo.",

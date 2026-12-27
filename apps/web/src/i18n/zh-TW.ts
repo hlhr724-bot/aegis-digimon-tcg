@@ -718,6 +718,10 @@ const interfaceMessages = {
   "settings.climaxMusic": "高潮音樂檔案",
   "settings.climaxMusicDesc": "選用。任一玩家的安防歸零時漸入播放。",
   "settings.climaxMusicClear": "移除高潮音樂",
+  "settings.install": "應用程式",
+  "settings.installApp": "安裝應用程式",
+  "settings.installAppDesc": "從主畫面或桌面以獨立視窗開啟 Aegis。",
+  "settings.installIosSteps": "若要在 iPhone 或 iPad 上安裝 Aegis，請點一下瀏覽器中的「分享」，再選擇「加入主畫面」。",
   "lobby.unlimited": "無限制",
   "lobby.unlimitedDesc":
     "在獨立的非排位佇列中對戰，不受禁卡、限制卡和禁止組合的約束。卡片上印刷的同名卡數量限制仍然適用。",

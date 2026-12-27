@@ -647,6 +647,11 @@ const interfaceMessages = {
   "settings.climaxMusic": "File musicale del gran finale",
   "settings.climaxMusicDesc": "Facoltativo. Entra in dissolvenza quando un giocatore non ha più sicurezza.",
   "settings.climaxMusicClear": "Rimuovi la musica del gran finale",
+  "settings.install": "App",
+  "settings.installApp": "Installa app",
+  "settings.installAppDesc": "Apre Aegis in una finestra dedicata dalla schermata Home o dal desktop.",
+  "settings.installIosSteps":
+    "Per installare Aegis su iPhone o iPad, tocca Condividi nel browser, poi “Aggiungi alla schermata Home”.",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":
     "Gioca in una coda separata non classificata senza carte vietate, restrizioni o coppie vietate. Restano validi i limiti di copie stampati.",

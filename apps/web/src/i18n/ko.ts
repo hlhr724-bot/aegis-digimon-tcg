@@ -745,6 +745,11 @@ const interfaceMessages = {
   "settings.climaxMusic": "클라이맥스 음악 파일",
   "settings.climaxMusicDesc": "선택 사항. 한 플레이어의 시큐리티가 0장이 되면 이 음악으로 서서히 바뀝니다.",
   "settings.climaxMusicClear": "클라이맥스 음악 제거",
+  "settings.install": "앱",
+  "settings.installApp": "앱 설치",
+  "settings.installAppDesc": "홈 화면이나 바탕 화면에서 Aegis를 별도 창으로 엽니다.",
+  "settings.installIosSteps":
+    "iPhone이나 iPad에 설치하려면 브라우저에서 공유를 누른 다음 ‘홈 화면에 추가’를 선택하세요.",
   "lobby.unlimited": "무제한",
   "lobby.unlimitedDesc":
     "금지 카드, 제한 카드, 금지 조합이 없는 별도의 비랭크 대기열에서 플레이합니다. 카드에 적힌 매수 제한은 그대로 적용됩니다.",

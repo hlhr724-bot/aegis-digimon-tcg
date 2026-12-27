@@ -767,6 +767,11 @@ const interfaceMessages = {
   "settings.climaxMusic": "Fichier de musique du moment décisif",
   "settings.climaxMusicDesc": "Facultatif. Apparaît en fondu quand un joueur n'a plus de sécurité.",
   "settings.climaxMusicClear": "Retirer la musique du moment décisif",
+  "settings.install": "Application",
+  "settings.installApp": "Installer l'application",
+  "settings.installAppDesc": "Ouvre Aegis dans sa propre fenêtre depuis l'écran d'accueil ou le bureau.",
+  "settings.installIosSteps":
+    "Pour installer Aegis sur iPhone ou iPad, touchez Partager dans le navigateur, puis « Sur l'écran d'accueil ».",
   "lobby.unlimited": "Illimité",
   "lobby.unlimitedDesc":
     "Jouez dans une file d'attente séparée non classée, sans cartes interdites, cartes restreintes ni paires interdites. Les limites d'exemplaires imprimées sur les cartes s'appliquent toujours.",

@@ -753,6 +753,11 @@ const interfaceMessages = {
   "settings.climaxMusic": "クライマックスの音楽ファイル",
   "settings.climaxMusicDesc": "任意。どちらかのセキュリティが0枚になると、この曲に切り替わります。",
   "settings.climaxMusicClear": "クライマックスの音楽を解除",
+  "settings.install": "アプリ",
+  "settings.installApp": "アプリをインストール",
+  "settings.installAppDesc": "ホーム画面やデスクトップから、Aegisを専用ウィンドウで開けます。",
+  "settings.installIosSteps":
+    "iPhoneやiPadにインストールするには、ブラウザの「共有」をタップし、「ホーム画面に追加」を選んでください。",
   "lobby.unlimited": "無制限",
   "lobby.unlimitedDesc":
     "禁止カード、制限カード、禁止ペアなしで、ランク対象外の専用キューで対戦します。カードに記載された枚数制限は引き続き適用されます。",

@@ -18,6 +18,7 @@ import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 import { clientErrorReporter } from "@/clientErrors/clientErrorReporter";
 import { installClientErrorListeners } from "@/clientErrors/installClientErrorListeners";
 import { reportRecoverableRenderError } from "@/clientErrors/reportRecoverableRenderError";
+import { installPrompt } from "@/install/installPrompt";
 import { installPreloadErrorRecovery } from "@/net/installPreloadErrorRecovery";
 import "./design/tokens.css";
 import "./design/base.css";
@@ -83,6 +84,7 @@ export function Startup() {
 }
 
 installClientErrorListeners({ target: window, reporter: clientErrorReporter });
+installPrompt.listen(window);
 installPreloadErrorRecovery({
   target: window,
   readStorage: () => window.sessionStorage,

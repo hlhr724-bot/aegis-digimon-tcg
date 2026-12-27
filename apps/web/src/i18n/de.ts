@@ -768,6 +768,11 @@ const interfaceMessages = {
   "settings.climaxMusic": "Musikdatei für das Finale",
   "settings.climaxMusicDesc": "Optional. Wird eingeblendet, wenn ein Spieler keine Security mehr hat.",
   "settings.climaxMusicClear": "Finalmusik entfernen",
+  "settings.install": "App",
+  "settings.installApp": "App installieren",
+  "settings.installAppDesc": "Öffnet Aegis in einem eigenen Fenster, direkt vom Startbildschirm oder Desktop.",
+  "settings.installIosSteps":
+    "So installieren Sie Aegis auf dem iPhone oder iPad: Tippen Sie im Browser auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
   "lobby.unlimited": "Unbegrenzt",
   "lobby.unlimitedDesc":
     "Spielen Sie in einer separaten, ungewerteten Warteschlange ohne verbotene Karten, eingeschränkte Karten oder verbotene Paare. Die aufgedruckten Kopienlimits gelten weiterhin.",
