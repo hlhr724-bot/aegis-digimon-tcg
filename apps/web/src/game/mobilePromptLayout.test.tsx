@@ -422,5 +422,28 @@ describe.each([
     expect(cascadedValue(targets, "grid-area", viewport)).toBe("body");
     expect(cascadedValue(panel, "grid-template-areas", viewport)).toBe('"header body" "effect body" "footer body"');
     expectScrolls(effect, "y", viewport);
+    expect(cascadedValue(panel, "width", viewport)).toBe("100vw");
+  });
+
+  it("gives the Digimon targets the width that the single security target does not need", () => {
+    const panel = renderDecision(
+      {
+        decisionId: "attack-security-or-digimon",
+        seat: 0,
+        kind: "chooseTargets",
+        promptText: "Choose an attack target.",
+        sourceCardId: "EX13-062",
+        options: {
+          selectionContext: "attackTarget",
+          min: 1,
+          max: 1,
+          candidateInstanceIds: ["player", "opponent-digimon"],
+        },
+      },
+      [{ instanceId: "player" }, { instanceId: "opponent-digimon", cardId: "BT1-010", zone: "opponentBattle" }],
+    );
+    const zones = panel.querySelector<HTMLElement>(".decision-overlay__zones--mixed")!;
+
+    expect(cascadedValue(zones, "grid-template-columns", viewport)).toBe("10rem minmax(0, 1fr)");
   });
 });

@@ -147,7 +147,8 @@
 }
 
 @media (width < 768px), (height < 520px) and (orientation: landscape) {
-  .game-modal__panel.effect-prompt-family.decision-overlay--attack-target[data-prompt-surface="center"] {
+  .game-modal__panel.effect-prompt-family.decision-overlay--attack-target[data-prompt-surface="center"],
+  .game-modal__panel.effect-prompt-family.decision-overlay--attack-target.decision-overlay--multiple-targets[data-prompt-surface="center"] {
     width: 100vw !important;
   }
 }
@@ -158,6 +159,11 @@
     ) {
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas: "header body" "effect body" "footer body";
+  }
+
+  .game-modal__panel.effect-prompt-family.decision-overlay--attack-target[data-prompt-surface]
+    .decision-overlay__zones--mixed {
+    grid-template-columns: 10rem minmax(0, 1fr);
   }
 
   .decision-overlay--attack-target > .attack-target__header {
