@@ -27,10 +27,9 @@ test("Flickmon reduces a linked Turbomon's digivolution only when it attacks", a
       s.phase === "Main",
     (decision) => {
       if (decision.sourceCardId === "EX11-006") {
-        if (decision.kind === "optional") return { accept: true };
         return { instanceId: MANEUVERMON };
       }
-      if (decision.kind === "optional") return { accept: false };
+      if (decision.kind === "optional" || decision.options.purpose === "optionalTarget") return { accept: false };
       return {};
     },
   );

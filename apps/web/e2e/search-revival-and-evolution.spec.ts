@@ -94,11 +94,13 @@ test("BlitzGreymon declines DNA and still attacks at End of Turn", async ({ page
         state.combatWindow?.kind === "alliance" ||
         (state.turnSeat === 1 && !state.pendingDecision && !state.combatWindow),
       (decision) => {
+        if (decision.options.purpose === "optionalTarget") {
+          declinedDna++;
+          return { accept: false };
+        }
         if (decision.kind === "optional") {
-          const dna = /DNA/i.test(decision.options.effectTextPart ?? decision.promptText);
-          if (dna) declinedDna++;
-          else acceptedAttack++;
-          return { accept: !dna };
+          acceptedAttack++;
+          return { accept: true };
         }
         const attacker = fixtureZoneId(fixture, 0, "field", 0);
         return decision.options.candidateInstanceIds?.includes(attacker) ? { instanceId: attacker } : {};
