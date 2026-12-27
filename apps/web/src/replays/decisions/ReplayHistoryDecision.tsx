@@ -32,7 +32,7 @@ type ChoiceListProps = { items: LogList["items"]; ordered?: boolean; chosen?: bo
 function ChoiceList({ items, ordered, chosen }: ChoiceListProps) {
   return (
     <span className="replay-history__choices">
-      {items.map(({ cardId, text }, position) => (
+      {items.map(({ cardId, text, effect }, position) => (
         <span
           key={position}
           className="replay-history__choice"
@@ -44,6 +44,7 @@ function ChoiceList({ items, ordered, chosen }: ChoiceListProps) {
           <span className="replay-history__choice-text">
             <strong>{text}</strong>
             {cardId ? <code>{cardId}</code> : null}
+            {effect ? <span className="replay-history__choice-effect">{effect}</span> : null}
           </span>
           {chosen && !ordered ? <Icons.Check size={16} aria-hidden /> : null}
         </span>

@@ -312,25 +312,19 @@ describe("EX4-063 Henry Wong & Shu-Chong Wong — KB Q&A rulings", () => {
     expect(evadePrompts).toBe(1);
   });
 
-  it("lets the turn player order its end-of-turn effect and the delayed deletion (Q5725)", async () => {
-    async function endOpponentTurn(preferred: string) {
-      const s = henryBoard([{ card: "BT8-081", as: "rasenmon" }], { preferTriggerKeys: [preferred] });
-      await s.ready();
-      await runTurn(s, 0);
-      await runTurn(s, 1);
+  it("resolves the turn player's end-of-turn effect before the delayed deletion (Q5725)", async () => {
+    const s = henryBoard([{ card: "BT8-081", as: "rasenmon" }], { preferTriggerKeys: ["ST17-02"] });
+    await s.ready();
+    await runTurn(s, 0);
+    await runTurn(s, 1);
 
-      const order = s.decisions.find(({ req }) => req.kind === "orderTriggers");
-      expect(order?.seat).toBe(1);
-      expect(order?.req.options?.triggerCardIds).toEqual(expect.arrayContaining(["BT8-081", "ST17-02"]));
-      expect(s.state.players[0]!.trash.map(({ instanceId }) => instanceId)).toContain(s.inst("terrier").instanceId);
-      expect(s.state.players[1]!.security).toHaveLength(2);
-      return s.events
-        .filter((event) => event.kind === "effectResolved")
-        .map((event) => (event as { sourceCardId?: string }).sourceCardId)
-        .filter((cardId) => cardId === "BT8-081" || cardId === "ST17-02");
-    }
-
-    expect(await endOpponentTurn("ST17-02")).toEqual(["ST17-02", "BT8-081"]);
-    expect(await endOpponentTurn("BT8-081")).toEqual(["BT8-081", "ST17-02"]);
+    expect(s.decisions.some(({ req }) => req.kind === "orderTriggers")).toBe(false);
+    expect(s.state.players[0]!.trash.map(({ instanceId }) => instanceId)).toContain(s.inst("terrier").instanceId);
+    expect(s.state.players[1]!.security).toHaveLength(2);
+    const resolved = s.events
+      .filter((event) => event.kind === "effectResolved")
+      .map((event) => event.sourceCardId)
+      .filter((cardId) => cardId === "BT8-081" || cardId === "ST17-02");
+    expect(resolved).toEqual(["BT8-081", "ST17-02"]);
   });
 });

@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.107.1-beta",
+    "releasedAt": "2026-12-27",
+    "summaryKey": "releases.1.107.1-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.107.1-beta.fix.turnEndOrder"
+      },
+      {
+        "textKey": "releases.1.107.1-beta.fix.retaliationOwnDigimon"
+      },
+      {
+        "textKey": "releases.1.107.1-beta.fix.replayEffectText"
+      }
+    ]
+  },
+  {
     "version": "1.107.0-beta",
     "releasedAt": "2026-12-27",
     "summaryKey": "releases.1.107.0-beta.summary",

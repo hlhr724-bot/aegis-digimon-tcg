@@ -1155,7 +1155,7 @@ describe("order-trigger chooser identity", () => {
     expect(screen.getByText("Field")).toBeTruthy();
   });
 
-  it("labels the opponent's pending turn-end deletions and shows their pending clause", () => {
+  it("shows the pending clause of each turn-end deletion", () => {
     const request: DecisionRequest = {
       decisionId: "turn-end-deletions",
       seat: 1,
@@ -1167,7 +1167,7 @@ describe("order-trigger chooser identity", () => {
           buildTriggerKey("metalseadramon", "subtrigger/endOfTurn~perm-45"),
         ],
         triggerCardIds: ["EX10-020", "EX10-012"],
-        triggerControllerSeats: [0, 0],
+        triggerControllerSeats: [1, 1],
         triggerDescriptions: [
           "[Pending] At turn end, delete this Digimon.",
           "[Pending] At turn end, delete this Digimon.",
@@ -1177,29 +1177,7 @@ describe("order-trigger chooser identity", () => {
         acceptsResolutionPlan: true,
       },
     };
-    const { container, rerender } = render(
-      <I18nProvider>
-        <DecisionOverlay
-          request={request}
-          candidates={[]}
-          picks={[]}
-          triggerDetails={[{ controlledByOpponent: true }, { controlledByOpponent: true }]}
-          onTogglePick={vi.fn()}
-          onRespond={vi.fn()}
-        />
-      </I18nProvider>,
-    );
-
-    expect(screen.getAllByText("Opponent's effect")).toHaveLength(2);
-    expect(screen.getByText(/You are the turn player/)).toBeTruthy();
-    const texts = [...container.querySelectorAll(".trigger-chooser__effect-text")].map((node) => node.textContent);
-    expect(texts).toHaveLength(2);
-    for (const text of texts) {
-      expect(text).toContain("At turn end, delete this Digimon.");
-      expect(text).not.toContain("[On Deletion]");
-    }
-
-    rerender(
+    const { container } = render(
       <I18nProvider>
         <DecisionOverlay
           request={request}
@@ -1211,8 +1189,13 @@ describe("order-trigger chooser identity", () => {
         />
       </I18nProvider>,
     );
-    expect(screen.queryByText("Opponent's effect")).toBeNull();
-    expect(screen.queryByText(/You are the turn player/)).toBeNull();
+
+    const texts = [...container.querySelectorAll(".trigger-chooser__effect-text")].map((node) => node.textContent);
+    expect(texts).toHaveLength(2);
+    for (const text of texts) {
+      expect(text).toContain("At turn end, delete this Digimon.");
+      expect(text).not.toContain("[On Deletion]");
+    }
   });
 
   it("uses full catalog text instead of shortened summaries", () => {

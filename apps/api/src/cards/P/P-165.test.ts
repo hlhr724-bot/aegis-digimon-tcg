@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runtimeCompiledCard } from "../../engine/effects/interpreter.js";
 import { EffectTiming } from "@aegis/shared";
 import { advance } from "../../engine/testkit/advance.js";
-import { setupEngine, settle, settleAcrossTimers, type EngineSetup } from "../../engine/testkit/harness.js";
+import { setupEngine, settle, type EngineSetup } from "../../engine/testkit/harness.js";
 import { observe } from "../../engine/testkit/observe.js";
 import "../ST19/ST19-12.js";
 import "../BT19/BT19-003.js";
@@ -241,52 +241,40 @@ describe("P-165 ShoeShoemon — KB Q&A rulings", () => {
     await loop;
   });
 
-  it.each([
-    ["the token deletion first", /Delete this Digimon/i],
-    ["the end-of-turn effect first", /BT19-003/],
-  ])(
-    "lets the turn player order an end-of-turn effect against the token deletion: %s (Q5757)",
-    async (_label, first) => {
-      const s = setupEngine(
-        {
-          0: { battleArea: [{ card: "P-165", as: "shoe" }], deck: filler(10), security: filler(3) },
-          1: {
-            battleArea: [{ card: "BT1-009", as: "plugHost", dp: 10000, under: ["BT19-003"] }],
-            trash: [{ card: "EX2-066", as: "plugIn" }],
-            deck: filler(10),
-            security: filler(3),
-          },
+  it("resolves the turn player's end-of-turn effect before the token deletion (Q5757)", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: "P-165", as: "shoe" }], deck: filler(10), security: filler(3) },
+        1: {
+          battleArea: [{ card: "BT1-009", as: "plugHost", dp: 10000, under: ["BT19-003"] }],
+          trash: [{ card: "EX2-066", as: "plugIn" }],
+          deck: filler(10),
+          security: filler(3),
         },
-        { autoAcceptOptional: true, autoSelectCards: true, autoOrderTriggers: false },
-      );
-      await s.ready();
-      await advance(s.engine).fire(EffectTiming.OnPlay, s.perm("shoe"));
-      await settle(() => familiarCount(s, 0) === 1);
-      const loop = s.engine.startTurnLoop();
-      await advance(s.engine).waitForMainPhase(0);
-      advance(s.engine).endMainPhaseIfOpen(0);
-      await advance(s.engine).waitForMainPhase(1);
-      advance(s.engine).endMainPhaseIfOpen(1);
-      await settleAcrossTimers(() => s.state.pendingDecision?.kind === "orderTriggers");
-      const pending = s.state.pendingDecision!;
-      expect(pending.kind).toBe("orderTriggers");
-      expect(pending.seat).toBe(1);
-      const keys = (JSON.parse(pending.payloadJson) as { triggerKeys?: string[] }).triggerKeys ?? [];
-      expect(keys).toHaveLength(2);
-      expect(keys.some((key) => /Delete this Digimon/i.test(key))).toBe(true);
-      const chosen = keys.find((key) => first.test(key)) ?? keys.find((key) => !/Delete this Digimon/i.test(key))!;
-      expect(
-        s.engine.applyIntent(1, {
-          type: "respondDecision",
-          decisionId: pending.decisionId,
-          response: { kind: "orderTriggers", order: [chosen] },
-        }),
-      ).toEqual({ ok: true });
-      await advance(s.engine).waitForMainPhase(0);
-      expect(familiarCount(s, 0)).toBe(0);
-      expect(s.state.players[1]!.hand.map((card) => card.instanceId)).toContain(s.inst("plugIn").instanceId);
-      expect(s.engine.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
-      await loop;
-    },
-  );
+      },
+      { autoAcceptOptional: true, autoSelectCards: true, preferTriggerKeys: ["Delete this Digimon"] },
+    );
+    await s.ready();
+    await advance(s.engine).fire(EffectTiming.OnPlay, s.perm("shoe"));
+    await settle(() => familiarCount(s, 0) === 1);
+    const loop = s.engine.startTurnLoop();
+    await advance(s.engine).waitForMainPhase(0);
+    advance(s.engine).endMainPhaseIfOpen(0);
+    await advance(s.engine).waitForMainPhase(1);
+    advance(s.engine).endMainPhaseIfOpen(1);
+    await advance(s.engine).waitForMainPhase(0);
+    const plugInAt = s.events.findIndex(
+      (event) => event.kind === "effectResolved" && event.sourceCardId === "BT19-003",
+    );
+    const deletionAt = s.events.findIndex(
+      (event) => event.kind === "cardsMoved" && event.turnEndDeletion !== undefined,
+    );
+    expect(s.decisions.some(({ req }) => req.kind === "orderTriggers")).toBe(false);
+    expect(plugInAt).toBeGreaterThan(-1);
+    expect(deletionAt).toBeGreaterThan(plugInAt);
+    expect(familiarCount(s, 0)).toBe(0);
+    expect(s.state.players[1]!.hand.map((card) => card.instanceId)).toContain(s.inst("plugIn").instanceId);
+    expect(s.engine.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
+    await loop;
+  });
 });

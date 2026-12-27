@@ -229,37 +229,33 @@ describe("BT16-089 Arukenimon & Mummymon — KB Q&A rulings", () => {
     expect(await advance(s.engine).verb.deletePermanent([revivedId])).toBe(1);
   });
 
-  it("lets the turn player order the delayed deletion against their own end-of-turn effect (Q5535)", async () => {
-    for (const first of ["delayedDeletion", "unsuspend"] as const) {
-      let emperorGreymonSuspendedAtDeletion: boolean | undefined;
-      let setup: EngineSetup | undefined;
-      const { s, revivedId } = await reviveDemiDevimon({
-        opponent: {
-          battleArea: [
-            { card: "BT1-009", as: "opponent" },
-            { card: "P-185", as: "emperorGreymon" },
-          ],
-        },
-        preferTriggerKeys: [first === "delayedDeletion" ? "BT15-070" : "P-185"],
-        onEvent: () => {
-          if (setup === undefined || emperorGreymonSuspendedAtDeletion !== undefined) return;
-          if (setup.state.players[0]!.trash.some((card) => card.instanceId === setup!.inst("revived").instanceId))
-            emperorGreymonSuspendedAtDeletion = setup.perm("emperorGreymon").isSuspended;
-        },
-      });
-      setup = s;
+  it("resolves the turn player's end-of-turn effect before the delayed deletion (Q5535)", async () => {
+    let emperorGreymonSuspendedAtDeletion: boolean | undefined;
+    let setup: EngineSetup | undefined;
+    const { s, revivedId } = await reviveDemiDevimon({
+      opponent: {
+        battleArea: [
+          { card: "BT1-009", as: "opponent" },
+          { card: "P-185", as: "emperorGreymon" },
+        ],
+      },
+      preferTriggerKeys: ["BT15-070"],
+      onEvent: () => {
+        if (setup === undefined || emperorGreymonSuspendedAtDeletion !== undefined) return;
+        if (setup.state.players[0]!.trash.some((card) => card.instanceId === setup!.inst("revived").instanceId))
+          emperorGreymonSuspendedAtDeletion = setup.perm("emperorGreymon").isSuspended;
+      },
+    });
+    setup = s;
 
-      await runOpponentTurn(s, () => advance(s.engine).verb.suspend([s.perm("emperorGreymon").permanentId]));
+    await runOpponentTurn(s, () => advance(s.engine).verb.suspend([s.perm("emperorGreymon").permanentId]));
 
-      const endOfTurnOrder = s.decisions.find(
-        (decision) =>
-          decision.req.kind === "orderTriggers" && (decision.req.options?.triggerCardIds ?? []).includes("P-185"),
-      );
-      expect(endOfTurnOrder?.seat).toBe(1);
-      expect(endOfTurnOrder?.req.options?.triggerKeys).toHaveLength(2);
-      expect(isOnBattleArea(s, revivedId)).toBe(false);
-      expect(s.perm("emperorGreymon").isSuspended).toBe(false);
-      expect(emperorGreymonSuspendedAtDeletion).toBe(first === "delayedDeletion");
-    }
+    const sharedOrder = s.decisions.find(
+      ({ req }) => req.kind === "orderTriggers" && req.options?.triggerCardIds?.includes("P-185"),
+    );
+    expect(sharedOrder).toBeUndefined();
+    expect(isOnBattleArea(s, revivedId)).toBe(false);
+    expect(s.perm("emperorGreymon").isSuspended).toBe(false);
+    expect(emperorGreymonSuspendedAtDeletion).toBe(false);
   });
 });
