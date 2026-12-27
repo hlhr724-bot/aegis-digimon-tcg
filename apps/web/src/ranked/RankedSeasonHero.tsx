@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { RankedSeason, RankedStanding } from "@aegis/shared/ranked/RankedContracts";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { Translate } from "@/i18n/translationTypes";
+import { deckFormatLabel } from "@/screens/deckFormatLabel";
 import { Button, type PlayerIdentity } from "@/design/primitives";
 import { Icons } from "@/design/icons";
 import { RankedCosmeticPreview } from "@/ranked/RankedCosmeticPreview";
@@ -44,7 +45,7 @@ export function RankedSeasonHero({ player, season, format, mine, onPlay, formats
       <div className="ranked-hero__season aegis-hero-panel">
         <div className="ranked-hero__heading">
           <p className="ranked-eyebrow">
-            {t("ranked.season.title")} · {format === "standard" ? "Standard" : format}
+            {t("ranked.season.title")} · {deckFormatLabel(format, t)}
           </p>
           <h2 className="ranked-hero__title">
             {season ? getRankedSeasonLabel({ seasonId: season.id, t }) : t("ranked.season.title")}

@@ -93,6 +93,28 @@ it("shows only the total record when the season has no best-of split", async () 
   expect(section.textContent).not.toContain("Best of");
 });
 
+it("shows the player's record for each ranked format of the season", async () => {
+  const season = { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard", "pauper"] };
+  const pauper = { ...STANDING, rating: 1120, wins: 4, losses: 2, draws: 0 };
+  const fetcher = vi.fn<typeof fetch>(async (input) => {
+    const mine = String(input).includes("format=pauper") ? pauper : STANDING;
+    return new Response(JSON.stringify({ season, entries: [], mine, page: 1, total: 0 }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  renderSection();
+
+  const standardSection = await screen.findByRole("region", { name: "Ranked season · Standard" });
+  const pauperSection = await screen.findByRole("region", { name: "Ranked season · Pauper · C / U" });
+  expect(standardSection.textContent).toContain("21 / 9 / 1");
+  expect(standardSection.textContent).toContain("1,540");
+  expect(pauperSection.textContent).toContain("4 / 2 / 0");
+  expect(pauperSection.textContent).toContain("1,120");
+  expect(screen.getAllByRole("region")).toHaveLength(2);
+});
+
 it("shows an empty state with the ranked link instead of zeros before the first ranked game", async () => {
   stubLeaderboard(null);
   renderSection();

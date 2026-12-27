@@ -2,6 +2,7 @@ import type { RankedSeason } from "@aegis/shared/ranked/RankedContracts";
 import { formatBanlistDate, type DeckFormat } from "@aegis/shared/deckFormat";
 import { Icons } from "@/design/icons";
 import { useTranslation } from "@/i18n/useTranslation";
+import { deckFormatLabel } from "@/screens/deckFormatLabel";
 
 type Props = { season?: RankedSeason; seasons: RankedSeason[]; format: DeckFormat };
 
@@ -16,7 +17,7 @@ export function RankedFormatCards({ season, seasons, format }: Props) {
           <Icons.PanelDeck size={22} />
           <h2>{t("ranked.format.current")}</h2>
         </div>
-        <strong>{format === "standard" ? "Standard" : format}</strong>
+        <strong>{deckFormatLabel(format, t)}</strong>
         <p>{t("ranked.format.restrictions", { date: formatBanlistDate(format) })}</p>
         <div className="ranked-format-card__rules">
           <h3>{t("ranked.format.rules")}</h3>
@@ -36,7 +37,7 @@ export function RankedFormatCards({ season, seasons, format }: Props) {
         </strong>
         <div className="ranked-format-card__formats">
           {next?.formats.length ? (
-            next.formats.map((value) => <span key={value}>{value === "standard" ? "Standard" : value}</span>)
+            next.formats.map((value) => <span key={value}>{deckFormatLabel(value, t)}</span>)
           ) : (
             <p>{t("ranked.format.unannounced")}</p>
           )}
