@@ -608,9 +608,9 @@ const interfaceMessages = {
   "community.meta.description": "Partite classificate di questa stagione · {count} presenze di mazzi",
   "community.meta.presence": "Presenza",
   "community.meta.usage": "Utilizzo",
-  "community.meta.cards": "Carte più usate",
+  "community.meta.cards": "Carte più giocate",
   "community.meta.cardsNote":
-    "Quota di giocatori il cui mazzo più recente include la carta. Visibile da {players} giocatori in su, e solo per le carte usate da almeno {cardPlayers} di loro.",
+    "Quota di giocatori il cui mazzo più recente include ogni carta. Richiede almeno {players} giocatori e mostra solo le carte usate da {cardPlayers} o più.",
   "community.meta.versus": "{deck} contro {opponent}",
   "community.meta.openRanked": "Apri le statistiche classificate",
   "community.trending.title": "Di tendenza questa settimana",
@@ -1011,7 +1011,7 @@ const interfaceMessages = {
   "deck.copyName": "{name} (copia)",
   "boosterBinder.title": "Raccoglitori",
   "boosterBinder.hint":
-    "Salva con un nome tutte le carte aperte del box attuale. I raccoglitori restano in questo browser.",
+    "Salva con un nome tutte le carte aperte da questo box. I raccoglitori restano in questo browser.",
   "boosterBinder.name": "Nome del raccoglitore",
   "boosterBinder.save": "Salva le carte aperte ({count})",
   "boosterBinder.empty": "Ancora nessun raccoglitore.",
@@ -1286,7 +1286,7 @@ const interfaceMessages = {
     "Consenti agli spettatori di vedere le mani di entrambi i giocatori in diretta in questa stanza privata.",
   "lobby.spectatorHands.guest": "Gli spettatori possono vedere entrambe le mani in questa stanza.",
   "lobby.spectatorChat.label": "Gli spettatori possono chattare con i giocatori",
-  "lobby.spectatorChat.hint": "Giocatori e spettatori di questa stanza privata leggono e scrivono nella stessa chat.",
+  "lobby.spectatorChat.hint": "Giocatori e spettatori di questa stanza privata condividono una sola chat.",
   "lobby.spectatorChat.guest": "Gli spettatori possono chattare con entrambi i giocatori in questa stanza.",
   "lobby.cooldown.title": "Pausa matchmaking: {time}",
   "lobby.cooldown.body":

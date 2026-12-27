@@ -1114,7 +1114,7 @@ const interfaceMessages = {
   "deck.copyName": "{name}（コピー）",
   "boosterBinder.title": "バインダー",
   "boosterBinder.hint":
-    "現在のボックスで開封したカードをまとめて、名前を付けて保存できます。バインダーはこのブラウザーに保存されます。",
+    "このボックスで開封したすべてのカードに名前を付けて保存できます。バインダーはこのブラウザーに保存されます。",
   "boosterBinder.name": "バインダー名",
   "boosterBinder.save": "開封したカードを保存（{count}枚）",
   "boosterBinder.empty": "バインダーはまだありません。",
@@ -1379,7 +1379,7 @@ const interfaceMessages = {
     "このプライベートルームで、観戦者が両プレイヤーの手札をリアルタイムで見られるようにします。",
   "lobby.spectatorHands.guest": "このルームでは観戦者が双方の手札を見られます。",
   "lobby.spectatorChat.label": "観戦者がプレイヤーとチャット可能",
-  "lobby.spectatorChat.hint": "このプライベートルームでは、プレイヤーと観戦者が同じチャットで読み書きします。",
+  "lobby.spectatorChat.hint": "このプライベートルームでは、プレイヤーと観戦者が同じチャットを共有します。",
   "lobby.spectatorChat.guest": "このルームでは観戦者が両プレイヤーとチャットできます。",
   "lobby.cooldown.title": "マッチング待機中: {time}",
   "lobby.cooldown.body":
@@ -3030,7 +3030,7 @@ const interfaceMessages = {
   "community.meta.usage": "使用率",
   "community.meta.cards": "よく使われるカード",
   "community.meta.cardsNote":
-    "最新のデッキにそのカードを入れているプレイヤーの割合です。{players}人以上のデータがある場合に、{cardPlayers}人以上が使っているカードだけを表示します。",
+    "最新デッキに各カードを入れているプレイヤーの割合です。{players}人以上のデータが必要で、{cardPlayers}人以上が使っているカードだけを表示します。",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "ランクマッチの統計を開く",
   "community.trending.title": "今週の注目",

@@ -1134,7 +1134,7 @@ const interfaceMessages = {
   "deck.copyName": "{name} (Kopie)",
   "boosterBinder.title": "Sammelordner",
   "boosterBinder.hint":
-    "Alle geöffneten Karten aus dem aktuellen Display lassen sich unter einem Namen sichern. Sammelordner bleiben in diesem Browser.",
+    "Sichern Sie alle geöffneten Karten aus diesem Display unter einem Namen. Sammelordner bleiben in diesem Browser.",
   "boosterBinder.name": "Name des Sammelordners",
   "boosterBinder.save": "Geöffnete Karten sichern ({count})",
   "boosterBinder.empty": "Noch keine Sammelordner.",
@@ -1419,7 +1419,7 @@ const interfaceMessages = {
   "lobby.spectatorHands.hint": "Ermöglicht Zuschauern in diesem privaten Raum, die Hände beider Spieler live zu sehen.",
   "lobby.spectatorHands.guest": "Zuschauer können in diesem Raum beide Hände sehen.",
   "lobby.spectatorChat.label": "Zuschauer können mit Spielern chatten",
-  "lobby.spectatorChat.hint": "Spieler und Zuschauer in diesem privaten Raum lesen und schreiben im selben Chat.",
+  "lobby.spectatorChat.hint": "Spieler und Zuschauer in diesem privaten Raum teilen sich einen Chat.",
   "lobby.spectatorChat.guest": "Zuschauer können in diesem Raum mit beiden Spielern chatten.",
   "lobby.cooldown.title": "Matchmaking-Sperre: {time}",
   "lobby.cooldown.body":
@@ -3113,7 +3113,7 @@ const interfaceMessages = {
   "community.meta.usage": "Anteil",
   "community.meta.cards": "Meistgespielte Karten",
   "community.meta.cardsNote":
-    "Anteil der Spieler, deren neuestes Deck die Karte enthält. Sichtbar ab {players} Spielern und nur für Karten, die mindestens {cardPlayers} von ihnen spielen.",
+    "Anteil der Spieler, deren neuestes Deck die jeweilige Karte enthält. Erfordert mindestens {players} Spieler und zeigt nur Karten, die {cardPlayers} oder mehr spielen.",
   "community.meta.versus": "{deck} gegen {opponent}",
   "community.meta.openRanked": "Gewertete Statistiken öffnen",
   "community.trending.title": "Diese Woche angesagt",
