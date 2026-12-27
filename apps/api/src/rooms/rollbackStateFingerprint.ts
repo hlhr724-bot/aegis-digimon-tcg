@@ -26,6 +26,8 @@ export function rollbackStateFingerprint(engine: Pick<GameEngine, "state" | "ref
     "rankedRemainingSeconds",
     "mulliganTimerRemaining0",
     "mulliganTimerRemaining1",
+    "timerTimeouts0",
+    "timerTimeouts1",
     "allowRollback",
     "rollbackRevision",
     "rollbackRequestId",

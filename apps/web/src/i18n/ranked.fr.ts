@@ -67,7 +67,7 @@ export const rankedFr = {
     "Les taux de victoire exigent 30 parties et 10 joueurs différents. Les listes de deck restent privées.",
   "ranked.season.clock": "BO1 · 48 minutes + jusqu'à 3 tours supplémentaires / 6 minutes",
   "ranked.season.seriesClock":
-    "BO3 · 48 minutes par partie + jusqu'à 3 tours supplémentaires / 6 minutes. Abandonner, quitter ou manquer de temps fait perdre la série.",
+    "BO3 · 48 minutes par partie + jusqu'à 3 tours supplémentaires / 6 minutes. Abandonner, quitter ou manquer trois fois de temps fait perdre la série.",
   "ranked.season.round": "Ronde",
   "ranked.season.overtime": "Prolongation · tour {turn}/3",
   "ranked.tier.bronze": "Bronze",

@@ -157,5 +157,11 @@ it("preserves every existing synchronized GameState field ordinal before appendi
     {
       name: "spectatorsCanChat",
     },
+    {
+      name: "timerTimeouts0",
+    },
+    {
+      name: "timerTimeouts1",
+    },
   ]);
 });

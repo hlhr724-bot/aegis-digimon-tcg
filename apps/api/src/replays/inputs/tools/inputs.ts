@@ -53,6 +53,7 @@ export function describeInput(input: ReplayInput, index: number, indexWidth?: nu
     case "reconnect":
     case "clearReady":
     case "expireMatchTimer":
+    case "expireTurnClock":
       parts.push(`seat ${input.seat}`);
       break;
     case "expireMulliganWindow":

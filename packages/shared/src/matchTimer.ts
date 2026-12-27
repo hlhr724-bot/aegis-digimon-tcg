@@ -16,6 +16,7 @@ export const MULLIGAN_TIMER_SECONDS = 30;
 export const MATCH_TIMER_DECISION_BONUS_SECONDS = 3;
 /** The most combo time one player can gain in a single turn. */
 export const MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN = 60;
+export const MATCH_TIMER_TIMEOUT_LIMIT = 3;
 export interface MatchTimerOptions {
   matchTimer: boolean;
   timerStartSeconds?: number;

@@ -25,6 +25,7 @@ type Internals = {
   engine: GameEngine;
   handleIntent(client: Client, intent: Intent): void;
   syncMatchClock(): void;
+  tickMatchClock(): void;
   syncCombatWindowTimeout(): void;
   matchClock: { update(now: number, seat: Seat | undefined): { seat: Seat; clock: "match" | "mulligan" } | undefined };
 };
@@ -358,6 +359,37 @@ describe("AegisRoom replay recording", () => {
     expect(replay.state.gameOver).toBe(true);
     expect(replay.state.winnerSeat).toBe(room.state.winnerSeat);
     expect(replay.state.stateVersion).toBe(room.state.stateVersion);
+  });
+
+  it("replays turns ended by the match clock and the loss on the third timeout", async () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const room = makeRoom({ private: true, matchTimer: true, timerStartSeconds: 60, timerRefillSeconds: 0 });
+    const clients: [Client, Client] = [join(room, "a", RED_DECK), join(room, "b", BLUE_DECK)];
+    for (const client of clients) {
+      internals(room).handleIntent(client, { type: "ready" });
+    }
+    let time = 0;
+    for (let round = 0; round < 2000 && !room.state.gameOver; round++) {
+      time += 10_000;
+      now.mockReturnValue(time);
+      internals(room).tickMatchClock();
+      await macrotask();
+    }
+
+    expect(room.state.gameOver).toBe(true);
+    expect(room.state.turnCount).toBeGreaterThanOrEqual(5);
+    expect(Math.max(room.state.timerTimeouts0, room.state.timerTimeouts1)).toBe(3);
+    const kinds = replayLines(room, "replay.input").map((line) => line.kind);
+    expect(kinds).toContain("expireTurnClock");
+    expect(kinds.filter((kind) => kind === "expireMatchTimer")).toHaveLength(1);
+
+    const replay = await runReplay(JSON.parse(JSON.stringify(extractReplay(lines, room.state.matchLogId))));
+    expect(replay.divergences).toEqual([]);
+    expect(replay.state.winnerSeat).toBe(room.state.winnerSeat);
+    expect(replay.state.turnCount).toBe(room.state.turnCount);
+    internals(room).engine.syncCounts();
+    replay.engine.syncCounts();
+    expect(comparableState(replay.state)).toEqual(comparableState(room.state));
   });
 
   it("records a mulligan window running out, and the replay keeps the same hand", async () => {

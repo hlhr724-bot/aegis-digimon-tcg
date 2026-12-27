@@ -531,11 +531,15 @@ export const ptBR: Record<keyof typeof en, string> = {
   "lobby.timer.offHint": "Vale para os dois jogadores. Jogue no seu ritmo.",
   "lobby.timer.rules":
     "Cada carta jogada, digievolução, ataque e escolha de efeito soma {bonus}s, até {max}s por turno.",
+  "lobby.timer.timeoutHint":
+    "Se o seu tempo acabar, o servidor encerra o seu turno. No estouro número {limit}, você perde a partida.",
   "game.timer.decisionLabel": "Decisão",
   "game.timer.matchLabel": "Partida",
   "game.timer.decisionAndMatch": "Decisão: {decision}s. Partida: {match}s.",
-  "game.timer.inactivity": "Jogue ou perca",
-  "game.timer.inactivityWarning": "Jogue em até {seconds}s ou perderá por inatividade.",
+  "game.timer.inactivity": "Jogue agora",
+  "game.timer.inactivityWarning": "Jogue em até {seconds}s ou o servidor jogará por você.",
+  "game.timer.timeouts": "Estouros",
+  "game.timer.timeoutInfo": "Estouros de tempo: {count} de {limit}",
   "game.timer.you": "Seu tempo",
   "game.timer.opponent": "Oponente",
   "game.timer.active": "Sua ação",

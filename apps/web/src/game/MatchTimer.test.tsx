@@ -24,7 +24,7 @@ describe("match timer readouts", () => {
     expect(budgets("viewer-match-timer")).toEqual(["90", "300"]);
     expect(screen.getByText("Decision")).toBeTruthy();
     expect(screen.getByText("Match")).toBeTruthy();
-    expect(screen.queryByText("Play or lose")).toBeNull();
+    expect(screen.queryByText("Act now")).toBeNull();
   });
   it("keeps both banks visible while ownership changes, pauses and the game ends", () => {
     const state = new GameState();
@@ -107,6 +107,23 @@ describe("match timer readouts", () => {
     expect(screen.getByTestId("viewer-match-timer").textContent).toContain("300");
     expect(budgets("viewer-match-timer")).toEqual(["90", "300"]);
   });
+  it("shows the timeouts of a seat only after its clock has run out", () => {
+    const state = new GameState();
+    state.matchTimer = true;
+    const view = () => (
+      <I18nProvider>
+        <MatchTimer state={state} seat={0} />
+        <MatchTimer state={state} seat={1} opponent />
+      </I18nProvider>
+    );
+    const { rerender } = render(view());
+    expect(screen.queryByText("Timeouts")).toBeNull();
+    state.timerTimeouts0 = 2;
+    rerender(view());
+    expect(budgets("viewer-match-timer")).toEqual(["300", "2/3"]);
+    expect(budgets("opponent-match-timer")).toEqual(["300"]);
+    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("Timeouts: 2 of 3");
+  });
   it("warns only for the active seat while keeping both decision and match time visible", () => {
     const state = new GameState();
     state.matchTimer = true;
@@ -120,19 +137,19 @@ describe("match timer readouts", () => {
       </I18nProvider>
     );
     const { rerender } = render(view());
-    expect(screen.getByTestId("viewer-match-timer").textContent).toContain("Play or lose");
+    expect(screen.getByTestId("viewer-match-timer").textContent).toContain("Act now");
     expect(budgets("viewer-match-timer")).toEqual(["30", "300"]);
-    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("lose for inactivity");
-    expect(screen.getByTestId("opponent-match-timer").textContent).not.toContain("Play or lose");
+    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("the server plays for you");
+    expect(screen.getByTestId("opponent-match-timer").textContent).not.toContain("Act now");
     state.inactivityRemainingSeconds = 90;
     rerender(view());
-    expect(screen.queryByText("Play or lose")).toBeNull();
+    expect(screen.queryByText("Act now")).toBeNull();
     expect(screen.getAllByText("300")).toHaveLength(2);
     expect(budgets("viewer-match-timer")).toEqual(["90", "300"]);
     state.timerActiveSeat = -1;
     state.inactivityRemainingSeconds = 20;
     rerender(view());
-    expect(screen.queryByText("Play or lose")).toBeNull();
+    expect(screen.queryByText("Act now")).toBeNull();
     expect(budgets("viewer-match-timer")).toEqual(["20", "300"]);
     expect(screen.getByTestId("viewer-match-timer").getAttribute("data-active")).toBeNull();
     state.gameOver = true;

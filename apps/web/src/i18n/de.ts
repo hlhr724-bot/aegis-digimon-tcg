@@ -834,11 +834,15 @@ const interfaceMessages = {
   "lobby.timer.offHint": "Gilt für beide Spieler. Spielen Sie in Ihrem eigenen Tempo.",
   "lobby.timer.rules":
     "Jedes Ausspielen, jede Digitation, jeder Angriff und jede Effektauswahl gibt Ihnen {bonus}s, höchstens {max}s pro Zug.",
+  "lobby.timer.timeoutHint":
+    "Läuft Ihre Zeit ab, beendet der Server Ihren Zug. Bei der {limit}. Zeitüberschreitung verlieren Sie das Match.",
   "game.timer.decisionLabel": "Entscheidung",
   "game.timer.matchLabel": "Partie",
   "game.timer.decisionAndMatch": "Entscheidung: {decision}s. Partie: {match}s.",
-  "game.timer.inactivity": "Jetzt spielen",
-  "game.timer.inactivityWarning": "Spielen Sie innerhalb von {seconds}s oder verlieren Sie wegen Inaktivität.",
+  "game.timer.inactivity": "Jetzt handeln",
+  "game.timer.inactivityWarning": "Handeln Sie innerhalb von {seconds}s, sonst spielt der Server für Sie.",
+  "game.timer.timeouts": "Timeouts",
+  "game.timer.timeoutInfo": "Zeitüberschreitungen: {count} von {limit}",
   "game.timer.you": "Ihre Zeit",
   "game.timer.opponent": "Gegner",
   "game.timer.active": "Ihre Aktion",

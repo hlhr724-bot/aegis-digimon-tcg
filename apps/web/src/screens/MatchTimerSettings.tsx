@@ -5,6 +5,7 @@ import {
   MATCH_TIMER_OPPONENT_REFILL_SECONDS,
   MATCH_TIMER_DECISION_BONUS_SECONDS,
   MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN,
+  MATCH_TIMER_TIMEOUT_LIMIT,
   type MatchTimerOptions,
 } from "@aegis/shared";
 import { useId } from "react";
@@ -78,7 +79,8 @@ export function MatchTimerSettings({
           {t("lobby.timer.rules", {
             bonus: MATCH_TIMER_DECISION_BONUS_SECONDS,
             max: MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN,
-          })}
+          })}{" "}
+          {t("lobby.timer.timeoutHint", { limit: MATCH_TIMER_TIMEOUT_LIMIT })}
         </p>
       ) : null}
       {options.matchTimer && privateRoom ? (

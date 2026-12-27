@@ -64,7 +64,7 @@ export const rankedKo = {
     "승률은 30게임과 서로 다른 플레이어 10명이 있어야 표시됩니다. 덱 리스트는 비공개로 유지됩니다.",
   "ranked.season.clock": "BO1 · 48분 + 최대 3턴 추가 / 6분",
   "ranked.season.seriesClock":
-    "BO3 · 게임당 48분 + 최대 3턴 추가 / 6분. 항복, 퇴장 또는 시간 초과 시 시리즈에서 패배합니다.",
+    "BO3 · 게임당 48분 + 최대 3턴 추가 / 6분. 항복, 퇴장 또는 시간 초과 3회 시 시리즈에서 패배합니다.",
   "ranked.season.round": "라운드",
   "ranked.season.overtime": "연장전 · {turn}/3턴",
   "ranked.tier.bronze": "브론즈",

@@ -108,6 +108,7 @@ const ROOM_INPUT_KINDS = new Set([
   "clearReady",
   "expireRankedRound",
   "expireMatchTimer",
+  "expireTurnClock",
   "expireMulliganWindow",
   "expireCombatWindow",
 ]);
@@ -335,6 +336,7 @@ function roomInputOf(
     case "reconnect":
     case "clearReady":
     case "expireMatchTimer":
+    case "expireTurnClock":
     case "expireMulliganWindow":
       return seat === undefined ? undefined : { kind, seat, ...placed };
     default:

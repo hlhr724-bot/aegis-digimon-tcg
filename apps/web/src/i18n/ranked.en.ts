@@ -62,7 +62,7 @@ export const rankedEn = {
   "ranked.season.sampleHelp": "Win rates require 30 games and 10 different players. Deck lists remain private.",
   "ranked.season.clock": "BO1 · 48 minutes + up to 3 extra turns / 6 minutes",
   "ranked.season.seriesClock":
-    "BO3 · 48 minutes per game + up to 3 extra turns / 6 minutes. Surrendering, leaving or running out of time loses the series.",
+    "BO3 · 48 minutes per game + up to 3 extra turns / 6 minutes. Surrendering, leaving or running out of time three times loses the series.",
   "ranked.season.round": "Round",
   "ranked.season.overtime": "Overtime · turn {turn}/3",
   "ranked.tier.bronze": "Bronze",

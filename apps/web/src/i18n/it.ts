@@ -712,11 +712,15 @@ const interfaceMessages = {
   "lobby.timer.offHint": "Si applica a entrambi i giocatori. Gioca al tuo ritmo.",
   "lobby.timer.rules":
     "Ogni carta giocata, digievoluzione, attacco e scelta di un effetto aggiunge {bonus}s, fino a {max}s per turno.",
+  "lobby.timer.timeoutHint":
+    "Se il tuo tempo scade, il server termina il tuo turno. Alla scadenza numero {limit} perdi la partita.",
   "game.timer.decisionLabel": "Decisione",
   "game.timer.matchLabel": "Partita",
   "game.timer.decisionAndMatch": "Decisione: {decision}s. Partita: {match}s.",
-  "game.timer.inactivity": "Gioca o perdi",
-  "game.timer.inactivityWarning": "Agisci entro {seconds}s o perderai per inattività.",
+  "game.timer.inactivity": "Agisci ora",
+  "game.timer.inactivityWarning": "Agisci entro {seconds}s o il server giocherà per te.",
+  "game.timer.timeouts": "Scaduto",
+  "game.timer.timeoutInfo": "Tempo scaduto: {count} su {limit}",
   "game.timer.you": "Il tuo tempo",
   "game.timer.opponent": "Avversario",
   "game.timer.active": "Tocca a te",

@@ -848,6 +848,23 @@ export class GameEngine {
     this.breeding.abort();
   }
 
+  expireTurnClock(seat: Seat): void {
+    if (this.inputSeat !== seat || this.state.pendingDecision?.kind === "mulligan") {
+      return;
+    }
+    this.snapshotContinuation.recordInput({
+      engine: this,
+      input: { kind: SnapshotContinuationInputKind.EXPIRE_TURN_CLOCK.value, seat },
+    });
+    if (this.state.pendingDecision !== undefined) {
+      this.decisions.expire();
+    } else if (this.state.combatWindow !== undefined) {
+      expireCombatWindow(this);
+    } else {
+      applyIntent(this, seat, { type: "endPhase" });
+    }
+  }
+
   applyIntent(seat: Seat, intent: Intent): IntentResult {
     this.snapshotContinuation.recordInput({
       engine: this,
