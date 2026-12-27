@@ -1576,6 +1576,42 @@ describe("queue button while a ranked season is open", () => {
     expect(screen.getByRole("button", { name: "Sign in to enable ranked" })).toBeTruthy();
   });
 
+  it("lets the player choose among the season's ranked formats and queues with the chosen one", async () => {
+    rankedConfig.current = { ...rankedConfig.current!, formats: ["standard", "pauper"] };
+    const commonDeck = {
+      ...DECKS[0]!,
+      id: "commons",
+      mainDeck: Array<string>(50).fill("BT6-085"),
+      eggDeck: ["BT1-002"],
+    };
+    const { onStart, deckBar } = renderRankedLobby({
+      decks: [commonDeck],
+      activeDeckId: commonDeck.id,
+      initialRanked: true,
+    });
+
+    const choice = screen.getByRole("radiogroup", { name: "Ranked · Format" });
+    expect(within(choice).getAllByRole("radio")).toHaveLength(2);
+    expect(within(choice).getByRole("radio", { name: "Standard" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(choice).getByRole("radio", { name: "Pauper · C / U" }));
+
+    expect(within(choice).getByRole("radio", { name: "Pauper · C / U" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(deckBar).getByRole("button", { name: "Enter ranked queue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
+    expect(onStart.mock.calls[0]![0]).toBe("ranked");
+    expect(onStart.mock.calls[0]![6]).toBe("pauper");
+  });
+
+  it("shows the format as fixed when the season has one ranked format or Casual is selected", () => {
+    renderRankedLobby({ initialRanked: true });
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Format" })).toBeNull();
+    cleanup();
+
+    rankedConfig.current = { ...rankedConfig.current!, formats: ["standard", "pauper"] };
+    renderRankedLobby();
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Format" })).toBeNull();
+  });
+
   it("switches Alysion back to the Digimon Card Game when Ranked is chosen and locks Alysion", async () => {
     const { onStart, deckBar } = renderRankedLobby();
     const setup = screen.getByRole("region", { name: "Match setup" });

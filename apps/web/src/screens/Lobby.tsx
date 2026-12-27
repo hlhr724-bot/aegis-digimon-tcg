@@ -61,6 +61,7 @@ import { RankedConfirmDialog } from "../account/RankedConfirmDialog";
 import { useRankedQueueStart } from "../account/useRankedQueueStart";
 import { useSignedIn } from "../account/useSignedIn";
 import { RankedBestOfChoice } from "@/ranked/RankedBestOfChoice";
+import { RankedFormatChoice } from "@/ranked/RankedFormatChoice";
 import { RankedQueueSwitch } from "@/ranked/RankedQueueSwitch";
 import { useRankedConfig } from "@/ranked/useRankedConfig";
 import { PlayHeader } from "@/play/PlayHeader";
@@ -492,6 +493,7 @@ export function Lobby({
   const liveMatchCount = useLiveMatches({ pageSize: 1 }).page?.total;
   const rankedConfig = useRankedConfig();
   const rankedEnabled = rankedConfig?.enabled === true;
+  const rankedFormats = rankedConfig?.formats ?? [];
   const alysionFormat = deckFormatSettings(format).set === "alysion";
   const rankedFallbackFormat = rankedConfig?.formats.includes("standard") ? "standard" : rankedConfig?.formats[0];
   const rankedFormatEnabled =
@@ -816,7 +818,11 @@ export function Lobby({
 
   const matchSummary = (
     <div className="lobby-setup__summary" aria-label={t("redesign.play.setupTitle")}>
-      <span>{deckFormatLabel(format, t)}</span>
+      {selectedRankedQueue && rankedFormats.length > 1 ? (
+        <RankedFormatChoice options={rankedFormats} value={format} onChange={changeFormat} />
+      ) : (
+        <span>{deckFormatLabel(format, t)}</span>
+      )}
       {gameMode === GameMode.MANUAL.value || guestRules?.gameMode === GameMode.MANUAL.value ? (
         <span>{t("manual.title")}</span>
       ) : null}
