@@ -1166,7 +1166,7 @@ function GameScreenSession({
             exitTo: "lobby" as const,
             roomCode: undefined,
           }
-        : seriesGame && status === "connected"
+        : seriesGame && (status === "connected" || status === "connecting")
           ? { title: t("overlay.series.joining"), detail: "", spinner: true, roomCode: undefined }
           : pendingMatchNotice({
               status,

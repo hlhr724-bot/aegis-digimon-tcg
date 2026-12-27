@@ -65,6 +65,8 @@ export const rankedIt = {
   "ranked.season.sampleHelp":
     "Le percentuali di vittoria richiedono 30 partite e 10 giocatori diversi. Le liste dei mazzi restano private.",
   "ranked.season.clock": "BO1 · 48 minuti + fino a 3 turni extra / 6 minuti",
+  "ranked.season.seriesClock":
+    "BO3 · 48 minuti per partita + fino a 3 turni extra / 6 minuti. Arrendersi, uscire o finire il tempo fa perdere la serie.",
   "ranked.season.round": "Turno",
   "ranked.season.overtime": "Tempo supplementare · turno {turn}/3",
   "ranked.tier.bronze": "Bronzo",

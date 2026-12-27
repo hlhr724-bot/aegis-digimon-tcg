@@ -36,7 +36,16 @@ export interface SeriesRoomPort {
   sendToSeat(seat: Seat, message: SeriesSeatMessage): void;
   createNextRoom(options: SeriesContinuationOptions): Promise<string>;
   logError(...data: unknown[]): void;
+  seriesFinished?(outcome: SeriesOutcome): void;
 }
+
+export interface SeriesOutcome {
+  winnerSeat: Seat | -1;
+  reason: SeriesEndReason;
+  seats: [SeriesOutcomeSeat | undefined, SeriesOutcomeSeat | undefined];
+}
+
+export type SeriesOutcomeSeat = Omit<SeriesSeat, "token">;
 
 export interface SeriesSettings {
   bestOf: MatchBestOf;
@@ -48,6 +57,7 @@ export interface SeriesSettings {
   format?: import("@aegis/shared").DeckFormat;
   roomCode?: string;
   spectatorCode?: string;
+  rankedPairId?: string;
 }
 
 export type SeriesSeatDeck = Pick<SeriesSeat, "deck" | "deckId" | "deckName" | "community">;
@@ -344,6 +354,7 @@ export class CasualSeries {
       format: this.settings.format,
       ...(this.settings.roomCode ? { roomCode: this.settings.roomCode } : {}),
       ...(this.settings.spectatorCode ? { spectatorCode: this.settings.spectatorCode } : {}),
+      ...(this.settings.rankedPairId ? { rankedPairId: this.settings.rankedPairId } : {}),
       results: [...this.results],
       seats: [
         { ...seats[0], token: token() },
@@ -361,12 +372,18 @@ export class CasualSeries {
     series.phase = "over";
     series.chooserSeat = -1;
     series.choiceSecondsLeft = 0;
-    series.winnerSeat = verdict.kind === "won" ? verdict.winnerSeat : -1;
+    const winnerSeat = verdict.kind === "won" ? verdict.winnerSeat : -1;
+    series.winnerSeat = winnerSeat;
     series.endReason = reason;
+    this.port.seriesFinished?.({ winnerSeat, reason, seats: [this.outcomeSeat(0), this.outcomeSeat(1)] });
     if (this.record)
       void seriesDirectory()
         .remove(this.id)
         .catch((error: unknown) => this.port.logError("[CasualSeries] could not forget a finished series", error));
+  }
+
+  private outcomeSeat(seat: Seat): SeriesOutcomeSeat | undefined {
+    return this.record?.seats[seat] ?? this.port.seatSnapshot(seat);
   }
 
   private clearChoice(): void {

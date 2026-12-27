@@ -5,6 +5,7 @@ import type { RankedLeaderboard, RankedStanding } from "@aegis/shared/ranked/Ran
 import { useTranslation } from "@/i18n/useTranslation";
 import { RankedPodium } from "@/ranked/RankedPodium";
 import { formatRankedWinrate } from "@/ranked/formatRankedWinrate";
+import { RankedRecordValue } from "@/ranked/RankedRecordValue";
 
 type Props = { data: RankedLeaderboard; format: string };
 type RowProps = { entry: RankedStanding; mine: boolean; onSelect: (entry: RankedStanding) => void };
@@ -119,7 +120,7 @@ function RankedLeaderboardRow({ entry, mine, onSelect }: RowProps) {
       </td>
       <td className="ranked-board__numeric ranked-board__rating">{entry.rating.toLocaleString(locale)}</td>
       <td className="ranked-board__numeric ranked-board__record">
-        {entry.wins} / {entry.losses} / {entry.draws}
+        <RankedRecordValue standing={entry} />
       </td>
       <td className="ranked-board__winrate">
         <span className="ranked-winrate">

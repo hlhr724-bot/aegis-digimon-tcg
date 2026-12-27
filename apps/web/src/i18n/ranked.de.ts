@@ -65,6 +65,8 @@ export const rankedDe = {
   "ranked.season.unknown": "Nicht erkannt",
   "ranked.season.sampleHelp": "Siegquoten erfordern 30 Spiele und 10 verschiedene Spieler. Decklisten bleiben privat.",
   "ranked.season.clock": "BO1 · 48 Minuten + bis zu 3 Zusatzzüge / 6 Minuten",
+  "ranked.season.seriesClock":
+    "BO3 · 48 Minuten pro Spiel + bis zu 3 Zusatzzüge / 6 Minuten. Wer aufgibt, das Spiel verlässt oder keine Zeit mehr hat, verliert die Serie.",
   "ranked.season.round": "Runde",
   "ranked.season.overtime": "Nachspielzeit · Zug {turn}/3",
   "ranked.tier.bronze": "Bronze",

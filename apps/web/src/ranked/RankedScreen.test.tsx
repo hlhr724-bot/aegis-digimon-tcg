@@ -24,6 +24,7 @@ const season = {
   endsAt: Date.UTC(2026, 11, 7),
   finalized: false,
   formats: ["standard"],
+  bestOf: [1],
 };
 
 afterEach(() => {
@@ -190,9 +191,9 @@ describe("ranked season screen", () => {
       season,
     ]);
     showScreen();
-    expect(await screen.findByText("BT5")).toBeTruthy();
+    expect(await screen.findByText("BT5 · Standard")).toBeTruthy();
     const preview = screen.getByText("Next season").closest("section")!;
-    expect(within(preview).queryByText("BT10")).toBeNull();
+    expect(within(preview).queryByText("BT10 · Standard")).toBeNull();
   });
 
   it("keeps future formats unannounced instead of inventing next season rules", async () => {
@@ -252,6 +253,23 @@ describe("ranked season screen", () => {
     const format = screen.getByLabelText("Format") as HTMLSelectElement;
     expect(Array.from(format.options, (option) => option.value)).toEqual(["standard"]);
     expect(fetcher).toHaveBeenCalledWith(expect.stringContaining("format=standard"), expect.anything());
+  });
+  it("names each ranked format of the season and loads the chosen format's leaderboard", async () => {
+    const fetcher = mockApi([{ ...season, id: 2, formats: ["standard", "pauper"] }]);
+    showScreen();
+    await screen.findAllByText("Player One");
+    const format = screen.getByLabelText("Format") as HTMLSelectElement;
+    expect(Array.from(format.options, (option) => option.textContent)).toEqual(["Standard", "Pauper · C / U"]);
+
+    fireEvent.change(format, { target: { value: "pauper" } });
+
+    await waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith(
+        expect.stringMatching(/\/ranked\/leaderboard\?format=pauper/),
+        expect.anything(),
+      ),
+    );
+    expect(await screen.findByText("Ranked season · Pauper · C / U")).toBeTruthy();
   });
   it("hides winrate for insufficient samples and filters local match sources", async () => {
     mockApi();

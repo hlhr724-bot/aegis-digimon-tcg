@@ -1515,7 +1515,7 @@ describe("quick match launch", () => {
 
 describe("queue button while a ranked season is open", () => {
   beforeEach(() => {
-    rankedConfig.current = { enabled: true, formats: ["standard"] };
+    rankedConfig.current = { enabled: true, formats: ["standard"], bestOf: [1] };
     vi.spyOn(accountApi, "me").mockResolvedValue({
       id: "signed-in-player",
       displayName: "Ranked Player",
@@ -1582,6 +1582,42 @@ describe("queue button while a ranked season is open", () => {
     expect(screen.getByRole("button", { name: "Sign in to enable ranked" })).toBeTruthy();
   });
 
+  it("lets the player choose among the season's ranked formats and queues with the chosen one", async () => {
+    rankedConfig.current = { ...rankedConfig.current!, formats: ["standard", "pauper"] };
+    const commonDeck = {
+      ...DECKS[0]!,
+      id: "commons",
+      mainDeck: Array<string>(50).fill("BT6-085"),
+      eggDeck: ["BT1-002"],
+    };
+    const { onStart, deckBar } = renderRankedLobby({
+      decks: [commonDeck],
+      activeDeckId: commonDeck.id,
+      initialRanked: true,
+    });
+
+    const choice = screen.getByRole("radiogroup", { name: "Ranked · Format" });
+    expect(within(choice).getAllByRole("radio")).toHaveLength(2);
+    expect(within(choice).getByRole("radio", { name: "Standard" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(choice).getByRole("radio", { name: "Pauper · C / U" }));
+
+    expect(within(choice).getByRole("radio", { name: "Pauper · C / U" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(deckBar).getByRole("button", { name: "Enter ranked queue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
+    expect(onStart.mock.calls[0]![0]).toBe("ranked");
+    expect(onStart.mock.calls[0]![6]).toBe("pauper");
+  });
+
+  it("shows the format as fixed when the season has one ranked format or Casual is selected", () => {
+    renderRankedLobby({ initialRanked: true });
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Format" })).toBeNull();
+    cleanup();
+
+    rankedConfig.current = { ...rankedConfig.current!, formats: ["standard", "pauper"] };
+    renderRankedLobby();
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Format" })).toBeNull();
+  });
+
   it("switches Alysion back to the Digimon Card Game when Ranked is chosen and locks Alysion", async () => {
     const { onStart, deckBar } = renderRankedLobby();
     const setup = screen.getByRole("region", { name: "Match setup" });
@@ -1605,6 +1641,35 @@ describe("queue button while a ranked season is open", () => {
     const { deckBar } = renderRankedLobby({ initialRanked: true });
 
     expect(within(deckBar).getByRole("button", { name: "Enter ranked queue" })).toBeTruthy();
+  });
+
+  it("lets the player choose best of 1 or best of 3 for Ranked when the season offers both", () => {
+    rankedConfig.current = { enabled: true, formats: ["standard"], bestOf: [1, 3] };
+    const onRankedBestOfChange = vi.fn<NonNullable<ComponentProps<typeof Lobby>["onRankedBestOfChange"]>>();
+    renderRankedLobby({ initialRanked: true, onRankedBestOfChange });
+
+    const choice = screen.getByRole("radiogroup", { name: "Ranked · Games per match" });
+    expect(within(choice).getByRole("radio", { name: "Best of 1" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText(/^BO1 · 48 minutes/)).toBeTruthy();
+    fireEvent.click(within(choice).getByRole("radio", { name: "Best of 3" }));
+
+    expect(onRankedBestOfChange).toHaveBeenCalledWith(3);
+    expect(within(choice).getByRole("radio", { name: "Best of 3" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText(/^BO3 · 48 minutes per game/)).toBeTruthy();
+  });
+
+  it("keeps Ranked on best of 1 without a choice when the season does not offer best of three", () => {
+    renderRankedLobby({ initialRanked: true, rankedBestOf: 3 });
+
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Games per match" })).toBeNull();
+    expect(screen.getByText(/^BO1 · 48 minutes/)).toBeTruthy();
+  });
+
+  it("offers the best-of choice only while Ranked is selected", () => {
+    rankedConfig.current = { enabled: true, formats: ["standard"], bestOf: [1, 3] };
+    renderRankedLobby();
+
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Games per match" })).toBeNull();
   });
 });
 

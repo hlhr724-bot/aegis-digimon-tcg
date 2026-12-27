@@ -28,12 +28,14 @@ const sealedIds = ["074-private-sealed", "075-private-sealed-results", "076-seal
 const laterIds = [
   "077-public-profile-customization",
   "078-feedback-replay-playback",
+  "079-ranked-best-of",
+  "080-ranked-best-of-three-record",
   "081-replay-note-segments",
   "082-replay-comments",
 ];
 
 it("appends canonical sealed migrations after the complete upstream registry", () => {
-  expect(migrations.slice(-24).map((migration) => migration.id)).toEqual([
+  expect(migrations.slice(-26).map((migration) => migration.id)).toEqual([
     "057-deck-matchup-results",
     "058-optional-ranked-region",
     "059-competitive-archetypes",

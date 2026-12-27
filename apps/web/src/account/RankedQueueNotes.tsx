@@ -1,15 +1,18 @@
+import type { MatchBestOf } from "@aegis/shared/matchFormat";
 import { Icons } from "../design/icons";
 import { useTranslation } from "../i18n";
 import "./RankedQueueNotes.css";
 
 export function RankedQueueNotes({
   ranked,
+  bestOf,
   signedIn,
   rankedDisabled,
   signInRequired,
   onOpenSettings,
 }: {
   ranked: boolean;
+  bestOf: MatchBestOf;
   signedIn: boolean | undefined;
   rankedDisabled: boolean;
   signInRequired: boolean;
@@ -24,7 +27,7 @@ export function RankedQueueNotes({
       {ranked ? (
         <span className="ranked-notes__rule">
           <Icons.Clock size={14} />
-          {t("ranked.season.clock")}
+          {t(bestOf === 3 ? "ranked.season.seriesClock" : "ranked.season.clock")}
         </span>
       ) : null}
       {signInPrompt ? (
