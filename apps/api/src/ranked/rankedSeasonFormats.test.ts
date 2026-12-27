@@ -49,18 +49,18 @@ afterEach(async () => {
   await accounts.close();
 });
 
-function joinQueue(seat: number, format: DeckFormat) {
+function joinQueue(seat: number, format: DeckFormat, now = SEASON_TWO) {
   return queue.joinQueue({
     accountId: players[seat]!,
     deckId: decks[seat]!,
     format,
     slot: "blue",
-    now: SEASON_TWO,
+    now,
   });
 }
 
 async function playGame({ format, winner }: GameParams): Promise<void> {
-  await joinQueue(0, format);
+  await joinQueue(0, format, SEASON_TWO - 15_000);
   const second = await joinQueue(1, format);
   const first = await queue.pollQueue(players[0]!, SEASON_TWO);
   const pairId = second.pairId!;

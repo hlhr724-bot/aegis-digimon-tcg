@@ -323,6 +323,9 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
       case "expireMatchTimer":
         withBatch(() => engine.expireMatchTimer(input.seat));
         return undefined;
+      case "expireTurnClock":
+        withBatch(() => engine.expireTurnClock(input.seat));
+        return undefined;
       case "expireMulliganWindow":
         // The room ignores the outcome, so a refusal here is not compared either.
         withBatch(() => engine.applyIntent(input.seat, { type: "mulligan", keep: true }));

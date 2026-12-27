@@ -12,6 +12,7 @@ import {
   MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN,
   MATCH_TIMER_DECISION_BONUS_SECONDS,
   MATCH_TIMER_START_SECONDS,
+  MATCH_TIMER_TIMEOUT_LIMIT,
   MULLIGAN_TIMER_SECONDS,
   PendingDecision,
   Phase,
@@ -57,6 +58,13 @@ function engine(room: AegisRoom): GameEngine {
 function sync(room: AegisRoom) {
   (room as unknown as { syncMatchClock(): void }).syncMatchClock();
 }
+function tick(room: AegisRoom) {
+  (room as unknown as { tickMatchClock(): void }).tickMatchClock();
+}
+function spendTimeouts(room: AegisRoom, seat: Seat) {
+  (room as unknown as { matchClock: { timeouts: [number, number] } }).matchClock.timeouts[seat] =
+    MATCH_TIMER_TIMEOUT_LIMIT - 1;
+}
 function begin(room: AegisRoom, seat: Seat) {
   (room as unknown as { matchStartRequested: boolean }).matchStartRequested = true;
   room.state.turnCount = 1;
@@ -71,6 +79,7 @@ describe("room clock enforcement", () => {
     const game = room();
     begin(game, 0);
     sync(game);
+    spendTimeouts(game, 0);
     now.mockReturnValue(60_000);
     sync(game);
     expect(game.state.gameOver).toBe(true);
@@ -189,7 +198,7 @@ describe("room clock enforcement", () => {
     expect(game.state.timerRemaining0).toBe(230);
   });
 
-  it("#39 adds combo time only for confirmed card plays and digivolutions", () => {
+  it("adds combo time for confirmed card plays, digivolutions and attack declarations", () => {
     const now = vi.spyOn(performance, "now").mockReturnValue(0);
     const game = room();
     begin(game, 0);
@@ -206,8 +215,18 @@ describe("room clock enforcement", () => {
       mechanic: "normal",
     });
     expect(game.state.timerRemaining0).toBe(10 + 2 * MATCH_TIMER_DECISION_BONUS_SECONDS);
+    const attack = {
+      kind: "attackDeclared",
+      seat: 0,
+      attackerPermanentId: "test",
+      attackerCardId: "BT1-015",
+      target: { kind: "player" },
+    } as const;
+    engine(game).hooks.emit(attack);
+    expect(game.state.timerRemaining0).toBe(10 + 3 * MATCH_TIMER_DECISION_BONUS_SECONDS);
+    engine(game).hooks.emit({ ...attack, redirected: true });
     engine(game).hooks.emit({ kind: "memoryChanged", from: 1, to: 0, reason: "play" });
-    expect(game.state.timerRemaining0).toBe(10 + 2 * MATCH_TIMER_DECISION_BONUS_SECONDS);
+    expect(game.state.timerRemaining0).toBe(10 + 3 * MATCH_TIMER_DECISION_BONUS_SECONDS);
   });
 
   function presentingRoom() {
@@ -607,21 +626,65 @@ describe("timer improvements from the Discord suggestion", () => {
     expect(game.state.inactivityRemainingSeconds).toBe(0);
   });
 
-  it("D: adds 3 s per effect decision, up to 30 s per player per turn, and none for the mulligan", async () => {
-    const { game, internals, advance, turnSeat } = await inMainPhase();
+  it("D: adds 3 s per effect decision, up to 60 s per player per turn, and none for the mulligan", async () => {
+    const { game, internals, advance, turnSeat } = await inMainPhase({
+      private: true,
+      matchTimer: true,
+      timerStartSeconds: 180,
+    });
     const request = (kind: string, id: string) =>
       internals.requestDecision(turnSeat, { decisionId: id, seat: turnSeat, kind, promptText: "" });
-    advance(50_000);
+    advance(170_000);
     expect(remaining(game, turnSeat)).toBe(10);
     request("mulligan", "m");
     expect(remaining(game, turnSeat)).toBe(10);
     request("orderTriggers", "a");
     expect(remaining(game, turnSeat)).toBe(10 + MATCH_TIMER_DECISION_BONUS_SECONDS);
-    for (let index = 0; index < 20; index += 1) request("chooseTargets", `t${index}`);
+    for (let index = 0; index < 30; index += 1) request("chooseTargets", `t${index}`);
     expect(remaining(game, turnSeat)).toBe(10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN);
     game.state.turnCount += 1;
     request("optional", "next-turn");
     expect(remaining(game, turnSeat)).toBe(10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN + 3);
+  });
+});
+
+describe("turns that end when a player's clock runs out", () => {
+  it("answers the open decision, ends the turn and refuses late actions", async () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const game = room();
+    begin(game, 0);
+    const waiting = engine(game).decisions.request({ seat: 0, kind: "optional", promptText: "Activate?" });
+    tick(game);
+    now.mockReturnValue(60_000);
+    const answer = (
+      game as unknown as { applyLoggedIntent(seat: Seat, intent: object): { ok: boolean } }
+    ).applyLoggedIntent.bind(game);
+    const { decisionId } = game.state.pendingDecision!;
+    const response = { kind: "optional", accept: true };
+    expect(answer(0, { type: "respondDecision", decisionId, response }).ok).toBe(false);
+    expect(game.state.timerTimeouts0).toBe(1);
+    tick(game);
+    await expect(waiting).resolves.toEqual({ kind: "optional", accept: false });
+    expect(engine(game).mainPhase.isOpen).toBe(true);
+    expect(answer(0, { type: "endPhase" }).ok).toBe(false);
+    tick(game);
+    expect(engine(game).mainPhase.isOpen).toBe(false);
+    expect(game.state.gameOver).toBe(false);
+    expect(game.state.timerTimeouts0).toBe(1);
+  });
+
+  it("still lets a timed-out player surrender", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const game = room();
+    begin(game, 0);
+    sync(game);
+    now.mockReturnValue(60_000);
+    sync(game);
+    const apply = (
+      game as unknown as { applyLoggedIntent(seat: Seat, intent: object): { ok: boolean } }
+    ).applyLoggedIntent.bind(game);
+    expect(apply(0, { type: "surrender" }).ok).toBe(true);
+    expect(game.state.gameOver).toBe(true);
   });
 });
 

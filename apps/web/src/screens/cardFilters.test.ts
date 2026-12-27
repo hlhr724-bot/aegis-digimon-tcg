@@ -174,7 +174,7 @@ describe("card search box", () => {
     const { result } = renderHook(() => useCardFilter(pool));
     act(() => result.current.setAlysionOnly(true));
     expect(result.current.filtered.map((card) => card.cardId).sort()).toEqual(
-      ["BD04-06", "BT4-115", "P-001", "P-009", "SD01-02"].sort(),
+      ["BD04-06", "BT4-115", "BT5-001", "P-001", "P-009", "SD01-02"].sort(),
     );
   });
 });

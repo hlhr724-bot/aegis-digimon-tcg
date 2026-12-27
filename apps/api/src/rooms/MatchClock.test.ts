@@ -173,7 +173,8 @@ describe("optional match clock", () => {
     state.turnCount = 1;
     timer.update(0, 0);
     state.turnCount = 2;
-    expect(timer.update(60_000, 1)).toEqual({ seat: 0, clock: "match" });
+    expect(timer.update(60_000, 1)).toBeUndefined();
+    expect(state.timerTimeouts0).toBe(1);
     expect(state.timerRemaining0).toBe(0);
     expect(state.timerActiveSeat).toBe(-1);
   });
@@ -230,11 +231,11 @@ describe("mulligan window, disconnect freeze and combo time", () => {
   });
 
   it("adds combo time per decision up to the per-turn ceiling, never past the starting reserve", () => {
-    const { state, timer } = clock();
+    const { state, timer } = clock({ matchTimer: true, timerStartSeconds: 180, timerRefillSeconds: 15 });
     state.turnCount = 1;
     timer.update(0, 0);
-    timer.update(50_000, 0);
-    for (let index = 0; index < 20; index += 1) timer.grantDecisionBonus(0);
+    timer.update(170_000, 0);
+    for (let index = 0; index < 30; index += 1) timer.grantDecisionBonus(0);
     expect(state.timerRemaining0).toBe(10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN);
     state.turnCount = 2;
     timer.grantDecisionBonus(0);
@@ -242,22 +243,69 @@ describe("mulligan window, disconnect freeze and combo time", () => {
       10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN + MATCH_TIMER_DECISION_BONUS_SECONDS,
     );
     timer.grantDecisionBonus(1);
-    expect(state.timerRemaining1).toBe(60);
+    expect(state.timerRemaining1).toBe(180);
   });
 });
 
-it("#39 shares a bounded combo allowance between confirmed cards and effect decisions", () => {
-  const { state, timer } = clock();
+it("#39 shares a bounded combo allowance between confirmed actions and effect decisions", () => {
+  const { state, timer } = clock({ matchTimer: true, timerStartSeconds: 180, timerRefillSeconds: 15 });
   state.turnCount = 1;
   timer.update(0, 0);
-  timer.update(50_000, 0);
-  timer.grantCardBonus(0);
+  timer.update(170_000, 0);
+  timer.grantActionBonus(0);
   expect(state.timerRemaining0).toBe(10 + MATCH_TIMER_DECISION_BONUS_SECONDS);
-  for (let index = 0; index < 20; index++) {
-    timer.grantCardBonus(0);
+  for (let index = 0; index < 30; index++) {
+    timer.grantActionBonus(0);
     timer.grantDecisionBonus(0);
   }
   expect(state.timerRemaining0).toBe(10 + MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN);
+});
+
+describe("timeouts", () => {
+  it("counts one timeout per turn, refills on the next turn and loses on the third", () => {
+    const { state, timer } = clock();
+    let now = 0;
+    for (const turn of [1, 2, 3]) {
+      state.turnCount = turn;
+      timer.update(now, 0);
+      now += 60_000;
+      const expiry = timer.update(now, 0);
+      expect(expiry).toEqual(turn === 3 ? { seat: 0, clock: "match" } : undefined);
+      expect(state.timerTimeouts0).toBe(turn);
+      timer.grantActionBonus(0);
+      expect(timer.update(now + 1000, 0)).toBeUndefined();
+      expect(state.timerTimeouts0).toBe(turn);
+      expect(state.timerRemaining0).toBe(0);
+      expect(timer.isTimedOut(0)).toBe(true);
+    }
+    expect(state.timerTimeouts1).toBe(0);
+  });
+
+  it("gives a timed-out seat its turn bonus after a rollback instead of another timeout", () => {
+    const { state, timer } = clock();
+    state.turnCount = 1;
+    timer.update(0, 0);
+    timer.update(60_000, 0);
+    const restored = new GameState();
+    restored.turnCount = 1;
+    timer.rebindAfterRollback(restored, state, 60_000);
+    expect(restored.timerRemaining0).toBe(60);
+    expect(restored.timerTimeouts0).toBe(1);
+    expect(timer.isTimedOut(0)).toBe(false);
+  });
+
+  it("counts another timeout when forced answers never end the turn", () => {
+    const { state, timer } = clock();
+    state.turnCount = 1;
+    timer.update(0, 0);
+    timer.update(60_000, 0);
+    let answers = 0;
+    while (state.timerTimeouts0 < 3 && answers < 1000) {
+      timer.countForcedAnswer(0);
+      answers += 1;
+    }
+    expect(state.timerTimeouts0).toBe(3);
+  });
 });
 
 function createPublicInactivityClock() {
@@ -274,6 +322,7 @@ describe("public unanswered-input budget", () => {
     expect(state.inactivitySeat).toBe(0);
     expect(state.inactivityRemainingSeconds).toBe(30);
     expect(timer.update(90_000, 0, "match", "main:0")).toEqual({ seat: 0, clock: "match" });
+    expect(state.timerTimeouts0).toBe(0);
     expect(state.timerRemaining0).toBe(210);
   });
 

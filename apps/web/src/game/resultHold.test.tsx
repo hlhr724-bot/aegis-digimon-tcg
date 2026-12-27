@@ -20,6 +20,7 @@ import { DEFAULT_PACING, activePacing, setBasePacing } from "./pacing";
 
 vi.mock("../design/sound", () => ({
   playSound: vi.fn<(kind: string) => void>(),
+  setMusicClimax: vi.fn<(active: boolean) => void>(),
   startMusic: vi.fn<() => void>(),
   stopMusic: vi.fn<() => void>(),
 }));

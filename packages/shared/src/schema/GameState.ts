@@ -199,4 +199,6 @@ export class GameState extends Schema {
   @type("boolean") practiceContinuation = false;
   @type("string") rulesPolicy: GameRulesPolicy = GameRulesPolicy.CONSTRUCTED.value;
   @type("boolean") spectatorsCanChat = false;
+  @type("uint8") timerTimeouts0 = 0;
+  @type("uint8") timerTimeouts1 = 0;
 }

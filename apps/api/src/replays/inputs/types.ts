@@ -102,6 +102,7 @@ export type ReplayRoomInput =
   | { kind: "clearReady"; seat: Seat }
   | { kind: "expireRankedRound" }
   | { kind: "expireMatchTimer"; seat: Seat }
+  | { kind: "expireTurnClock"; seat: Seat }
   /** The mulligan window ran out: the room keeps the seat's hand (`mulligan` with `keep: true`). */
   | { kind: "expireMulliganWindow"; seat: Seat }
   | { kind: "expireCombatWindow" };

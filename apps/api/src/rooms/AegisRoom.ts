@@ -1426,7 +1426,13 @@ export class AegisRoom extends Room<{
         this.bots[seat]?.onActionSettled(intentType);
       },
       emit: (event) => {
-        if (event.kind === "cardPlayed" || event.kind === "digivolved") this.matchClock?.grantCardBonus(event.seat);
+        if (
+          event.kind === "cardPlayed" ||
+          event.kind === "digivolved" ||
+          (event.kind === "attackDeclared" && event.redirected !== true)
+        ) {
+          this.matchClock?.grantActionBonus(event.seat);
+        }
         this.engineEvents += 1;
         this.refreshRollbackAvailability();
         if (event.kind === "matchStarted") {
@@ -1478,7 +1484,7 @@ export class AegisRoom extends Room<{
           this.finishedGameReason = event.reason;
           this.casualSeries?.recordGame(
             event.result.outcome === "draw" ? -1 : event.result.winnerSeat,
-            this.getSeriesForfeitSeat(event),
+            this.departingSeat,
           );
           if (!this.casualSeries || this.casualSeries.over) {
             this.rematchOffer?.open({
@@ -1712,7 +1718,7 @@ export class AegisRoom extends Room<{
       !this.isPrivate && !this.isBotRoom && !this.isTournamentRoom && this.state.gameMode !== GameMode.MANUAL.value,
     );
     if (this.state.matchTimer) {
-      this.matchClockInterval = this.clock.setInterval(() => this.syncMatchClock(), 100);
+      this.matchClockInterval = this.clock.setInterval(() => this.tickMatchClock(), 100);
     }
     this.matchLimitInterval = this.clock.setInterval(() => {
       this.enforceMatchLimits();
@@ -1728,14 +1734,6 @@ export class AegisRoom extends Room<{
       }
     }, MATCH_LIMIT_CHECK_MS);
     roomRegistry.set(this.roomId, this);
-  }
-
-  private getSeriesForfeitSeat(event: Extract<ServerEvent, { kind: "gameOver" }>): Seat | undefined {
-    if (this.departingSeat !== undefined || !this.rankedPairId || event.result.outcome === "draw") {
-      return this.departingSeat;
-    }
-    const lostByLeavingTheGame = event.reason === "surrender" || event.reason === "timeout";
-    return lostByLeavingTheGame ? ((1 - event.result.winnerSeat) as Seat) : undefined;
   }
 
   private recordRankedSeriesResult({ winnerSeat, reason, seats }: SeriesOutcome): void {
@@ -4674,6 +4672,28 @@ export class AegisRoom extends Room<{
     return `${seat}:${this.state.turnCount}:${this.state.phase}`;
   }
 
+  private tickMatchClock(): void {
+    this.syncMatchClock();
+    const seat = this.matchStartRequested ? this.engine.inputSeat : undefined;
+    if (this.state.rollbackBusy || this.rollbackPending || seat === undefined) {
+      return;
+    }
+    if (this.clockMode(seat) !== "match" || !this.matchClock?.isTimedOut(seat)) {
+      return;
+    }
+    if (this.matchClock.countForcedAnswer(seat) !== undefined) {
+      this.loseOnTime(seat);
+      return;
+    }
+    this.recordReplayInput({ kind: "expireTurnClock", seat });
+    this.withBatch(() => this.engine.expireTurnClock(seat));
+  }
+
+  private loseOnTime(seat: Seat): void {
+    this.recordReplayInput({ kind: "expireMatchTimer", seat });
+    this.withBatch(() => this.engine.expireMatchTimer(seat));
+  }
+
   private syncMatchClock(): void {
     if (this.rankedRoundClock && !this.state.gameOver) {
       const now = Date.now();
@@ -4698,8 +4718,7 @@ export class AegisRoom extends Room<{
         this.recordReplayInput({ kind: "expireMulliganWindow", seat: expired.seat });
         this.withBatch(() => this.engine.applyIntent(expired.seat, { type: "mulligan", keep: true }));
       } else {
-        this.recordReplayInput({ kind: "expireMatchTimer", seat: expired.seat });
-        this.withBatch(() => this.engine.expireMatchTimer(expired.seat));
+        this.loseOnTime(expired.seat);
       }
     }
     if (this.state.gameOver) {
@@ -4730,6 +4749,14 @@ export class AegisRoom extends Room<{
       this.syncMatchClock();
       if (this.state.rollbackBusy || this.rollbackPending)
         return { ok: false as const, reason: "wrong-phase" as const };
+      if (
+        this.matchClock?.isTimedOut(seat) &&
+        this.engine.inputSeat === seat &&
+        intent.type !== "surrender" &&
+        intent.type !== "showNothingToDoPrompts"
+      ) {
+        return { ok: false as const, reason: "wrong-phase" as const };
+      }
       const actionIndex = this.rollbackHistory?.inputs.length;
       const recorded: ReplayInput = { kind: "intent", seat, intent, ...this.rollbackPlacement() };
       const continuationIndex = intent.type === "surrender" ? this.markBotContinuationCheckpoint() : undefined;

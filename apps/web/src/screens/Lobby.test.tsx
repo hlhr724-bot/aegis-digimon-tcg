@@ -728,6 +728,11 @@ describe("optional match timer configuration", () => {
     expect(screen.getByText("+60s")).toBeTruthy();
     expect(screen.getByText("+30s")).toBeTruthy();
     expect(screen.getByText("Maximum 300s · Counts while you decide")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Each play, digivolution, attack and effect choice adds 3s, up to 60s per turn. If your time runs out, the server ends your turn. Timeout number 3 loses the match.",
+      ),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Private Match/ }));
     fireEvent.change(screen.getByRole("combobox", { name: "Starting time" }), { target: { value: "60" } });
     expect(screen.queryByRole("combobox", { name: "Per-turn refill" })).toBeNull();

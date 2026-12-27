@@ -273,7 +273,7 @@ describe("ranked integrity against Postgres", () => {
       format: "BT10",
       region: RankedRegion.EUROPE.value,
       slot: "blue",
-      now: later,
+      now: later - 15_000,
     });
     const other = await queue.joinQueue({
       accountId: second,
