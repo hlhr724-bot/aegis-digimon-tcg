@@ -760,7 +760,7 @@ const interfaceMessages = {
   "settings.handAutoSort": "Garder la main triée",
   "settings.handAutoSortDesc": "Rétablit l’ordre choisi dès qu’une carte rejoint ou quitte votre main.",
   "settings.customMusic": "Fichier de musique local",
-  "settings.customMusicDesc": "Fichier audio local de 50 Mo maximum. À resélectionner après rechargement.",
+  "settings.customMusicDesc": "Fichier audio local de 50 Mo maximum. Conservé sur cet appareil jusqu'à son retrait.",
   "settings.customMusicClear": "Utiliser la musique intégrée",
   "settings.customMusicChoose": "Choisir un fichier audio",
   "settings.customMusicError": "Choisissez un fichier audio non vide jusqu'à 50 Mo.",

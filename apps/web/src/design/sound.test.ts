@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { customMusicStore } from "./customMusicStore";
 import * as sound from "./sound";
 import { AUDIO_CUES } from "./audioBank";
 import { MUSIC_TRACK_URLS } from "./musicTracks";
@@ -296,6 +297,34 @@ describe("prepared original AudioBuffer mixer", () => {
     expect(sound.getCustomMusicName()).toBeUndefined();
     expect(ctx.sources).toHaveLength(4);
     expect(sound.getMusicTrack()).toBe("digitalBattle");
+  });
+  it("remembers the local file for the next visit and forgets it when built-in music returns", async () => {
+    const save = vi.spyOn(customMusicStore, "save").mockReturnValue();
+    const remove = vi.spyOn(customMusicStore, "remove").mockReturnValue();
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:kept", revokeObjectURL: () => undefined });
+    const file = new File(["music"], "score.mp3", { type: "audio/mpeg" });
+    sound.setCustomMusicFile(file);
+    expect(save).toHaveBeenCalledExactlyOnceWith("match", file);
+    sound.clearCustomMusic();
+    expect(remove).toHaveBeenCalledExactlyOnceWith("match");
+  });
+  it.each([
+    { name: "plays the remembered file after a reload", chooses: undefined, expected: "kept.mp3" },
+    { name: "keeps a built-in track chosen while the file loads", chooses: "cipher" as const, expected: undefined },
+  ])("$name", async ({ chooses, expected }) => {
+    vi.resetModules();
+    const { customMusicStore: store } = await import("./customMusicStore");
+    const reloaded = await import("./sound");
+    vi.spyOn(store, "load").mockResolvedValue(new File(["music"], "kept.mp3", { type: "audio/mpeg" }));
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:kept", revokeObjectURL: () => undefined });
+    const cleanup = reloaded.installAudioLifecycle();
+    if (chooses) {
+      reloaded.setMusicChoice(chooses);
+    }
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith(expected ? "blob:kept" : MUSIC_TRACK_URLS.cipher));
+    expect(reloaded.getCustomMusicName()).toBe(expected);
+    reloaded.clearCustomMusic();
+    cleanup();
   });
   it("keeps one steady score at the persisted volume and resumes phase using actual decoded duration", async () => {
     sound.startMusic();

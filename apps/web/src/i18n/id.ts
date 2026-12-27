@@ -742,7 +742,7 @@ const interfaceMessages = {
   "settings.handAutoSort": "Jaga tangan tetap terurut",
   "settings.handAutoSortDesc": "Terapkan urutan yang dipilih saat kartu masuk atau keluar dari tangan.",
   "settings.customMusic": "File musik lokal",
-  "settings.customMusicDesc": "Audio lokal hingga 50 MB. Pilih kembali setelah memuat ulang.",
+  "settings.customMusicDesc": "Audio lokal hingga 50 MB. Disimpan di perangkat ini sampai Anda menghapusnya.",
   "settings.customMusicClear": "Gunakan musik bawaan",
   "settings.customMusicChoose": "Pilih file audio",
   "settings.customMusicError": "Pilih file audio yang tidak kosong, maksimal 50 MB.",

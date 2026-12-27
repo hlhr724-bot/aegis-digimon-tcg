@@ -453,7 +453,7 @@ export const en = {
   "settings.handAutoSort": "Keep hand sorted",
   "settings.handAutoSortDesc": "Re-sorts your hand in the chosen order whenever cards change.",
   "settings.customMusic": "Local music file",
-  "settings.customMusicDesc": "Local audio up to 50 MB. Select it again after reloading.",
+  "settings.customMusicDesc": "Local audio up to 50 MB. Kept on this device until you remove it.",
   "settings.customMusicClear": "Use built-in music",
   "settings.customMusicChoose": "Choose audio file",
   "settings.customMusicError": "Choose a non-empty audio file up to 50 MB.",

@@ -640,7 +640,7 @@ const interfaceMessages = {
   "settings.handAutoSort": "Mantieni la mano ordinata",
   "settings.handAutoSortDesc": "Ripristina l’ordine scelto quando una carta entra o esce dalla mano.",
   "settings.customMusic": "File musicale locale",
-  "settings.customMusicDesc": "Audio locale fino a 50 MB. Selezionalo di nuovo dopo aver ricaricato.",
+  "settings.customMusicDesc": "Audio locale fino a 50 MB. Resta su questo dispositivo finché non lo rimuovi.",
   "settings.customMusicClear": "Usa la musica del gioco",
   "settings.customMusicChoose": "Scegli file audio",
   "settings.customMusicError": "Scegli un file audio non vuoto fino a 50 MB.",

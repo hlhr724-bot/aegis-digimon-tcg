@@ -458,7 +458,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.handAutoSort": "Manter mão ordenada",
   "settings.handAutoSortDesc": "Aplica a ordem escolhida quando uma carta entra ou sai da mão.",
   "settings.customMusic": "Arquivo de música local",
-  "settings.customMusicDesc": "Áudio local de até 50 MB. Selecione de novo ao recarregar.",
+  "settings.customMusicDesc": "Áudio local de até 50 MB. Fica neste dispositivo até você remover.",
   "settings.customMusicClear": "Usar música do jogo",
   "settings.customMusicChoose": "Escolher arquivo de áudio",
   "settings.customMusicError": "Escolha um arquivo de áudio não vazio de até 50 MB.",

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { cueKey, type SoundKind, type SoundDetails } from "./audioRecipes";
 import { AUDIO_BANK_URL, AUDIO_CUES, PCM_AUDIO_BANK_URL } from "./audioBank";
+import { customMusicStore } from "./customMusicStore";
 import { encodePcmWav } from "./encodePcmWav";
 import { isMusicChoice } from "./isMusicChoice";
 import {
@@ -58,7 +59,9 @@ let musicEnabled = readFlag("aegis.music.enabled");
 let musicVolume = readVolume("aegis.music.volume", 0.25);
 let musicChoice = readMusicChoice();
 let musicTrack = resolveMusicTrack(musicChoice);
+const CUSTOM_MUSIC_SLOT = "match";
 let customMusic: { url: string; name: string } | undefined;
+let customMusicChanged = false;
 const musicListeners = new Set<() => void>();
 const musicUrl = () => customMusic?.url ?? MUSIC_TRACK_URLS[musicTrack];
 export function getCustomMusicName(): string | undefined {
@@ -100,7 +103,6 @@ function reloadMusic(): void {
   void prepareAudio();
   notifyMusicListeners();
 }
-/** Local files remain on this device and are selected again after a reload. */
 export function setCustomMusicFile(file: File): boolean {
   if (
     !file.size ||
@@ -108,15 +110,35 @@ export function setCustomMusicFile(file: File): boolean {
     !(file.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name))
   )
     return false;
+  customMusicChanged = true;
+  customMusicStore.save(CUSTOM_MUSIC_SLOT, file);
+  playCustomMusic(file);
+  return true;
+}
+function playCustomMusic(file: File): void {
   const next = { url: URL.createObjectURL(file), name: file.name };
   releaseCustomMusic();
   customMusic = next;
   reloadMusic();
-  return true;
+}
+function forgetCustomMusic(): void {
+  customMusicChanged = true;
+  customMusicStore.remove(CUSTOM_MUSIC_SLOT);
+  releaseCustomMusic();
+}
+async function restoreCustomMusic(): Promise<void> {
+  try {
+    const file = await customMusicStore.load(CUSTOM_MUSIC_SLOT);
+    if (file && !customMusic && !customMusicChanged) {
+      playCustomMusic(file);
+    }
+  } catch {
+    return;
+  }
 }
 export function clearCustomMusic(): void {
   if (!customMusic) return;
-  releaseCustomMusic();
+  forgetCustomMusic();
   reloadMusic();
 }
 let context: AudioContext | null = null;
@@ -243,7 +265,7 @@ export const getMusicTrack = () => musicTrack;
 export const getMusicChoice = () => musicChoice;
 export function setMusicChoice(next: MusicChoice): void {
   if (next === musicChoice && !customMusic) return;
-  releaseCustomMusic();
+  forgetCustomMusic();
   musicChoice = next;
   musicTrack = resolveMusicTrack(next, musicTrack);
   persist("aegis.music.track", next);
@@ -492,7 +514,7 @@ export function disposeAudio(): void {
 }
 /** App-scoped listeners, with no context allocation until real input. */
 export function installAudioLifecycle(): () => void {
-  void prepareAudio();
+  void restoreCustomMusic().then(prepareAudio);
   const gesture = (event: Event) => {
     if (event.isTrusted) unlockAudio();
   };

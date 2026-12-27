@@ -738,7 +738,7 @@ const interfaceMessages = {
   "settings.handAutoSort": "패 자동 정렬",
   "settings.handAutoSortDesc": "패에 카드가 추가되거나 빠지면 선택한 순서로 정렬합니다.",
   "settings.customMusic": "로컬 음악 파일",
-  "settings.customMusicDesc": "기기의 오디오 파일(최대 50MB). 새로고침 후 다시 선택하세요.",
+  "settings.customMusicDesc": "기기의 오디오 파일(최대 50MB). 해제할 때까지 이 기기에 저장됩니다.",
   "settings.customMusicClear": "내장 음악 사용",
   "settings.customMusicChoose": "오디오 파일 선택",
   "settings.customMusicError": "50MB 이하이며 비어 있지 않은 오디오 파일을 선택하세요.",

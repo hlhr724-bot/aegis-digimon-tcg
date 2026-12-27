@@ -746,7 +746,7 @@ const interfaceMessages = {
   "settings.handAutoSort": "手札を自動で並べ替え",
   "settings.handAutoSortDesc": "手札が増減すると選んだ順に並べ直します。",
   "settings.customMusic": "ローカル音楽ファイル",
-  "settings.customMusicDesc": "端末内の音声（50 MBまで）。再読み込み後は選び直してください。",
+  "settings.customMusicDesc": "端末内の音声（50 MBまで）。解除するまでこの端末に保存されます。",
   "settings.customMusicClear": "内蔵の音楽を使用",
   "settings.customMusicChoose": "音声ファイルを選択",
   "settings.customMusicError": "50 MBまでの空でない音声ファイルを選択してください。",

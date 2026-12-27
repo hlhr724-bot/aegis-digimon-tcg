@@ -761,7 +761,7 @@ const interfaceMessages = {
   "settings.handAutoSort": "Hand sortiert halten",
   "settings.handAutoSortDesc": "Sortiert die Hand bei jeder Änderung in der gewählten Reihenfolge.",
   "settings.customMusic": "Lokale Musikdatei",
-  "settings.customMusicDesc": "Lokale Audiodatei bis 50 MB. Nach dem Neuladen erneut auswählen.",
+  "settings.customMusicDesc": "Lokale Audiodatei bis 50 MB. Bleibt auf diesem Gerät, bis Sie sie entfernen.",
   "settings.customMusicClear": "Integrierte Musik verwenden",
   "settings.customMusicChoose": "Audiodatei auswählen",
   "settings.customMusicError": "Wählen Sie eine nicht leere Audiodatei mit bis zu 50 MB.",

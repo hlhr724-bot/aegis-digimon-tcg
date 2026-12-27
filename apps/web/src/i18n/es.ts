@@ -456,7 +456,7 @@ export const es: Record<keyof typeof en, string> = {
   "settings.handAutoSort": "Mantener la mano ordenada",
   "settings.handAutoSortDesc": "Aplica el orden elegido al entrar o salir cartas de tu mano.",
   "settings.customMusic": "Archivo de música local",
-  "settings.customMusicDesc": "Audio local de hasta 50 MB. Vuelve a elegirlo al recargar.",
+  "settings.customMusicDesc": "Audio local de hasta 50 MB. Se guarda en este dispositivo hasta que lo quites.",
   "settings.customMusicClear": "Usar música del juego",
   "settings.customMusicChoose": "Elegir archivo de audio",
   "settings.customMusicError": "Elige un archivo de audio no vacío de hasta 50 MB.",
