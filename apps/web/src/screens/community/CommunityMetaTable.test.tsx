@@ -27,7 +27,7 @@ it("opens card usage only for archetypes with enough players", async () => {
   render(
     <I18nProvider>
       <CommunityMetaTable
-        season={{ id: 3, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"] }}
+        season={{ id: 3, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"], bestOf: [1, 3] }}
         format="standard"
       />
     </I18nProvider>,
