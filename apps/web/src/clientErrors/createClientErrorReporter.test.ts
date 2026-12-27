@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 import type { ClientErrorReport } from "@aegis/shared/clientErrors/ClientErrorReport";
 import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
@@ -112,6 +113,33 @@ describe("client error reporter", () => {
     const { sent, reporter } = createHarness();
     reporter.capture({ kind: ClientErrorKind.UNHANDLED_REJECTION.value, error: { code: 4212 } });
     expect(sent[0]).toMatchObject({ message: '{"code":4212}', stack: "" });
+  });
+
+  it("keeps the message and stack of an error created in another realm", () => {
+    const { sent, reporter } = createHarness();
+    const error = runInNewContext('new TypeError("reply failed")') as Error;
+    error.stack = "global code@https://aegis-digi.online/play/game:1:25";
+    expect(error).not.toBeInstanceOf(Error);
+    reporter.capture({ kind: ClientErrorKind.UNHANDLED_REJECTION.value, error });
+    expect(sent[0]).toMatchObject({
+      message: "TypeError: reply failed",
+      stack: "global code@https://aegis-digi.online/play/game:1:25",
+    });
+  });
+
+  it("keeps the name and message of a DOM exception created in another realm", () => {
+    const { sent, reporter } = createHarness();
+    const error = { name: "AbortError", message: "gone", [Symbol.toStringTag]: "DOMException" };
+    reporter.capture({ kind: ClientErrorKind.UNHANDLED_REJECTION.value, error });
+    expect(sent[0]).toMatchObject({ message: "AbortError: gone", stack: "" });
+  });
+
+  it("reports a cause created in another realm as the original failure", () => {
+    const { sent, reporter } = createHarness();
+    const cause: unknown = runInNewContext('new RangeError("inner")');
+    reporter.capture({ kind: ClientErrorKind.ERROR.value, error: new Error("outer", { cause }) });
+    expect(sent[0]?.message).toBe("RangeError: inner");
+    expect(sent[0]?.stack).toContain("Wrapped by: Error: outer");
   });
 
   it("never throws when sending or reading context fails", () => {
