@@ -2605,6 +2605,9 @@ export const es: Record<keyof typeof en, string> = {
   "community.meta.description": "Partidas clasificatorias de esta temporada · {count} apariciones de decks",
   "community.meta.presence": "Presencia",
   "community.meta.usage": "Uso",
+  "community.meta.cards": "Cartas más usadas",
+  "community.meta.cardsNote":
+    "Porcentaje de jugadores cuyo deck más reciente incluye la carta. Se muestra a partir de {players} jugadores, y solo las cartas que usan al menos {cardPlayers} de ellos.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "Abrir estadísticas clasificatorias",
   "community.trending.title": "Tendencia esta semana",

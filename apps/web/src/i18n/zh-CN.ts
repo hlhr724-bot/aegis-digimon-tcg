@@ -2924,6 +2924,9 @@ const interfaceMessages = {
   "community.meta.description": "本赛季排位对局 · 卡组出场 {count} 次",
   "community.meta.presence": "出场",
   "community.meta.usage": "使用率",
+  "community.meta.cards": "常用卡牌",
+  "community.meta.cardsNote":
+    "最近一次使用的卡组中包含该卡牌的玩家比例。至少有{players}名玩家时才显示，且只列出至少{cardPlayers}名玩家使用的卡牌。",
   "community.meta.versus": "{deck} 对 {opponent}",
   "community.meta.openRanked": "打开排位统计",
   "community.trending.title": "本周热门",

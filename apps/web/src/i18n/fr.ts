@@ -3097,6 +3097,9 @@ const interfaceMessages = {
   "community.meta.description": "Parties classées de cette saison · {count} apparitions de decks",
   "community.meta.presence": "Présence",
   "community.meta.usage": "Usage",
+  "community.meta.cards": "Cartes les plus jouées",
+  "community.meta.cardsNote":
+    "Part des joueurs dont le deck le plus récent contient la carte. Affiché à partir de {players} joueurs, et seulement pour les cartes utilisées par au moins {cardPlayers} d’entre eux.",
   "community.meta.versus": "{deck} contre {opponent}",
   "community.meta.openRanked": "Ouvrir les statistiques classées",
   "community.trending.title": "Tendances de la semaine",

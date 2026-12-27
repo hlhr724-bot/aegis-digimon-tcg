@@ -3107,6 +3107,9 @@ const interfaceMessages = {
   "community.meta.description": "Gewertete Partien dieser Saison · {count} Deck-Einsätze",
   "community.meta.presence": "Präsenz",
   "community.meta.usage": "Anteil",
+  "community.meta.cards": "Meistgespielte Karten",
+  "community.meta.cardsNote":
+    "Anteil der Spieler, deren neuestes Deck die Karte enthält. Sichtbar ab {players} Spielern und nur für Karten, die mindestens {cardPlayers} von ihnen spielen.",
   "community.meta.versus": "{deck} gegen {opponent}",
   "community.meta.openRanked": "Gewertete Statistiken öffnen",
   "community.trending.title": "Diese Woche angesagt",

@@ -2999,6 +2999,9 @@ const interfaceMessages = {
   "community.meta.description": "이번 시즌 랭크 게임 · 덱 등장 {count}회",
   "community.meta.presence": "등장",
   "community.meta.usage": "사용률",
+  "community.meta.cards": "많이 쓰는 카드",
+  "community.meta.cardsNote":
+    "최신 덱에 해당 카드를 넣은 플레이어의 비율입니다. 플레이어가 {players}명 이상일 때, {cardPlayers}명 이상이 쓰는 카드만 표시합니다.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "랭크 통계 열기",
   "community.trending.title": "이번 주 인기",

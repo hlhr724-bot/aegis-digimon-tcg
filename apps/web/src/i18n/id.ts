@@ -3048,6 +3048,9 @@ const interfaceMessages = {
   "community.meta.description": "Permainan ranked musim ini · {count} kemunculan deck",
   "community.meta.presence": "Kehadiran",
   "community.meta.usage": "Penggunaan",
+  "community.meta.cards": "Kartu yang paling sering dipakai",
+  "community.meta.cardsNote":
+    "Persentase pemain yang deck terbarunya memuat kartu ini. Ditampilkan mulai dari {players} pemain, dan hanya untuk kartu yang dipakai oleh setidaknya {cardPlayers} pemain.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "Buka statistik ranked",
   "community.trending.title": "Tren minggu ini",

@@ -606,6 +606,9 @@ const interfaceMessages = {
   "community.meta.description": "Partite classificate di questa stagione · {count} presenze di mazzi",
   "community.meta.presence": "Presenza",
   "community.meta.usage": "Utilizzo",
+  "community.meta.cards": "Carte più usate",
+  "community.meta.cardsNote":
+    "Quota di giocatori il cui mazzo più recente include la carta. Visibile da {players} giocatori in su, e solo per le carte usate da almeno {cardPlayers} di loro.",
   "community.meta.versus": "{deck} contro {opponent}",
   "community.meta.openRanked": "Apri le statistiche classificate",
   "community.trending.title": "Di tendenza questa settimana",

@@ -3024,6 +3024,9 @@ const interfaceMessages = {
   "community.meta.description": "今シーズンのランクマッチ · デッキ登場 {count} 回",
   "community.meta.presence": "登場率",
   "community.meta.usage": "使用率",
+  "community.meta.cards": "よく使われるカード",
+  "community.meta.cardsNote":
+    "最新のデッキにそのカードを入れているプレイヤーの割合です。{players}人以上のデータがある場合に、{cardPlayers}人以上が使っているカードだけを表示します。",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "ランクマッチの統計を開く",
   "community.trending.title": "今週の注目",

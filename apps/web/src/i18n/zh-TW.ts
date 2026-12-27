@@ -2928,6 +2928,9 @@ const interfaceMessages = {
   "community.meta.description": "本賽季排位對局 · 卡組出場 {count} 次",
   "community.meta.presence": "出場",
   "community.meta.usage": "使用率",
+  "community.meta.cards": "常用卡牌",
+  "community.meta.cardsNote":
+    "最近一次使用的卡組中包含該卡牌的玩家比例。至少有{players}名玩家時才顯示，且只列出至少{cardPlayers}名玩家使用的卡牌。",
   "community.meta.versus": "{deck} 對 {opponent}",
   "community.meta.openRanked": "開啟排位統計",
   "community.trending.title": "本週熱門",
