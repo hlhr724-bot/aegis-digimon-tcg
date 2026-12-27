@@ -22,7 +22,7 @@ describe("Burst Digivolve end-of-turn ordering", () => {
     expect(s.perm("burst").topCard.cardId).toBe("BT1-009");
     expect(s.perm("opponent").topCard.cardId).toBe("BT12-043");
     expect(s.perm("ordinary").topCard.cardId).toBe("BT25-104");
-    expect(s.decisions.find(({ req }) => req.options?.triggerKeys?.length === 2)?.seat).toBe(0);
+    expect(s.decisions.some(({ req }) => req.kind === "orderTriggers")).toBe(false);
     await advance(s.engine).fireGlobal(EffectTiming.OnEndTurn);
     expect(s.perm("burst").topCard.cardId).toBe("BT1-009");
     expect(s.perm("burst").stack).toHaveLength(1);

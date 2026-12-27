@@ -15,7 +15,6 @@ export interface TriggerDetail {
   subjectLabel?: string;
   subjectFieldReference?: string;
   summary?: string;
-  controlledByOpponent?: boolean;
 }
 
 export interface StackCard {

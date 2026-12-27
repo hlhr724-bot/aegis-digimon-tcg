@@ -204,7 +204,11 @@ export function ReplayPlayer({
           t("replay.decision.logLine", {
             name: playerName,
             question,
-            answer: choices.items.map(({ cardId, text }) => (cardId ? `${text} (${cardId})` : text)).join(", "),
+            answer: choices.items
+              .map(({ cardId, text, effect }) =>
+                [cardId ? `${text} (${cardId})` : text, effect].filter(Boolean).join(" — "),
+              )
+              .join(", "),
           }),
         ),
       ),

@@ -84,13 +84,6 @@ export interface SubTriggerInstall {
   printedClause?: string;
   /** The watcher body reports an accepted processing choice before its first result. */
   activationDeferred?: boolean;
-  /**
-   * Pending processing left over from an effect that already resolved (a delayed deletion, a
-   * delayed memory change, a delayed body) rather than an effect activating now. The turn
-   * player orders the whole simultaneous set it lands in, whoever controls its source
-   * (KB Q5564/Q5566/Q5568). See `SubTriggerSubscription.orderedByTurnPlayer`.
-   */
-  orderedByTurnPlayer?: boolean;
   appliesOnEntry?: boolean;
   /** Stable action identity used to avoid duplicate installs while preserving distinct clauses. */
   dedupeKey?: string;

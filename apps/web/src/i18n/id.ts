@@ -1823,9 +1823,6 @@ const interfaceMessages = {
   "overlay.presetMandatory": "Wajib",
   "overlay.triggerReason": "Dipicu oleh: {reason}",
   "overlay.triggerSubject": "Kartu pemicu: {name}",
-  "overlay.triggerOpponentEffect": "Efek lawan",
-  "overlay.orderOpponentEffectsNote":
-    "Anda adalah pemain giliran, jadi Anda memilih urutan efek ini, termasuk efek lawan.",
   "overlay.presetLabel": "Jawaban untuk pilihan opsional {name}",
   "overlay.triggerSourceField": "Field",
   "overlay.triggerSourceGranted": "Efek yang diberikan",

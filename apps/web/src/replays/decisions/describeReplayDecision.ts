@@ -3,6 +3,7 @@ import { getCardDefinition } from "@aegis/shared/cards/registry";
 import type { ReplayActionDecision, ReplayDecision, ReplayPromptDecision } from "@aegis/shared/replays/ReplayDecision";
 import type { Translate, TranslationKey } from "@/i18n/translationTypes";
 import type { LogList } from "@/game/log/LogEntry";
+import { cardEffectClauseForTiming, playerFacingEffectClause } from "@/game/overlay/effectText";
 import { knownReplayCards, type KnownReplayCard } from "@/replays/decisions/knownReplayCards";
 
 type Params = {
@@ -108,6 +109,20 @@ function describedCards(question: string, found: readonly KnownReplayCard[], emp
     : described(question, empty);
 }
 
+function describeTrigger(
+  options: ReplayPromptDecision["request"]["options"],
+  index: number,
+  cardId: string,
+): string | undefined {
+  const timing = options?.triggerTimings?.[index] || options?.timing;
+  const isInherited = options?.triggerIsInherited?.[index];
+  const description = options?.triggerDescriptions?.[index];
+  const clause =
+    playerFacingEffectClause({ cardId, timing, description, isInherited }) ??
+    cardEffectClauseForTiming(cardId, timing, isInherited);
+  return clause?.replace(/\s+/gu, " ").trim();
+}
+
 function describePrompt({ request, response }: ReplayPromptDecision, helpers: Helpers): ReplayDecisionDescription {
   const { named, listOf, yesNo, getCardName, t } = helpers;
   const source = request.sourceCardId ? [{ cardId: request.sourceCardId }] : [];
@@ -149,10 +164,14 @@ function describePrompt({ request, response }: ReplayPromptDecision, helpers: He
         const cardId = options?.triggerCardIds?.[index];
         const preset = response.optionalAnswersByIndex?.[index] ?? response.optionalAnswers?.[keys[index] ?? ""];
         const name = cardId ? getCardName(cardId) : options?.triggerDescriptions?.[index] || `#${index + 1}`;
-        return { cardId, text: `${name}${typeof preset === "boolean" ? ` (${yesNo(preset)})` : ""}` };
+        const clause = cardId ? describeTrigger(options, index, cardId) : undefined;
+        const text = `${name}${typeof preset === "boolean" ? ` (${yesNo(preset)})` : ""}`;
+        return { cardId, text, ...(clause ? { effect: clause } : {}) };
       });
       const found = items.flatMap(({ cardId }) => (cardId ? [{ cardId }] : []));
-      return described(question, items.length > 1 ? "" : (items[0]?.text ?? ""), found, { ordered: true, items });
+      const [first] = items;
+      const answer = [first?.text, first?.effect].filter(Boolean).join(" — ");
+      return described(question, items.length > 1 ? "" : answer, found, { ordered: true, items });
     }
   }
 }

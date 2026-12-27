@@ -47,18 +47,10 @@ export function orderTurnPlayerFirst(collected: readonly CollectedEffect[], turn
   const mine: CollectedEffect[] = [];
   const theirs: CollectedEffect[] = [];
   for (const item of collected) {
-    if (orderingSeatOf(item) === turnSeat) mine.push(item);
+    if (item.source.ownerSeat === turnSeat) mine.push(item);
     else theirs.push(item);
   }
   return [...mine, ...theirs];
-}
-
-/**
- * The seat that gets to order this entry among the simultaneous ones: its controller, unless
- * the entry is pending processing that carries an explicit {@link CollectedEffect.orderingSeat}.
- */
-export function orderingSeatOf(collected: CollectedEffect): Seat {
-  return collected.orderingSeat ?? collected.source.ownerSeat;
 }
 
 /**
@@ -561,12 +553,12 @@ export async function resolveTiming(
         // player orders all their own simultaneous triggers first, then the opponent
         // theirs). Cross-player ordering is fixed by orderTurnPlayerFirst, so we only ever
         // prompt within one controller's group.
-        const frontSeat = orderingSeatOf(ordered[0]!);
+        const frontSeat = ordered[0]!.source.ownerSeat;
 
         const tierStillProcessing = [...inProgress].some((key) => activationTiers.get(key) === activeTier);
         if (frontSeat !== env.turnSeat && !tierStillProcessing) {
           const lapsed = pending.filter(
-            (c) => inActiveTier(c) && orderingSeatOf(c) === env.turnSeat && !active.includes(c),
+            (c) => inActiveTier(c) && c.source.ownerSeat === env.turnSeat && !active.includes(c),
           );
           if (inProgress.size === 0) reportWithoutLegalOutcome(lapsed);
           for (const c of lapsed) {
@@ -578,7 +570,7 @@ export async function resolveTiming(
           const overtaken = pending.filter(
             (c) =>
               activationTiers.get(declineKey(c))! > activeTier &&
-              orderingSeatOf(c) === env.turnSeat &&
+              c.source.ownerSeat === env.turnSeat &&
               !active.includes(c) &&
               c.effect.lacksLegalOutcome?.() === true,
           );
@@ -593,8 +585,8 @@ export async function resolveTiming(
             env.onLapsed?.(timing, c);
           }
         }
-        const group = ordered.filter((c) => orderingSeatOf(c) === frontSeat);
-        const waiting = active.filter((c) => !group.includes(c) && orderingSeatOf(c) === frontSeat);
+        const group = ordered.filter((c) => c.source.ownerSeat === frontSeat);
+        const waiting = active.filter((c) => !group.includes(c) && c.source.ownerSeat === frontSeat);
 
         const choice = await pickNext(frontSeat, group, timing, env, plan, waiting);
         if (choice === null) {

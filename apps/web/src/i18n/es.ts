@@ -1548,9 +1548,6 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.presetMandatory": "Obligatorio",
   "overlay.triggerReason": "Activado por: {reason}",
   "overlay.triggerSubject": "Carta que lo activó: {name}",
-  "overlay.triggerOpponentEffect": "Efecto del oponente",
-  "overlay.orderOpponentEffectsNote":
-    "Eres el jugador del turno, así que eliges el orden de estos efectos, incluidos los de tu oponente.",
   "overlay.presetLabel": "Respuesta para las elecciones opcionales de {name}",
   "overlay.triggerSourceField": "Campo",
   "overlay.triggerSourceGranted": "Efecto otorgado",

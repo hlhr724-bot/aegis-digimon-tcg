@@ -1732,6 +1732,7 @@ export class CombatController {
         postCardPreventionDeletedIds.includes(holder.permanentId) &&
         !postCardPreventionDeletedIds.includes(opponent.permanentId) &&
         holder.topCard !== undefined &&
+        holder.controllerSeat !== opponent.controllerSeat &&
         this.hasKeyword(holder.permanentId, "Retaliation")
       ) {
         retaliationTargetsByInstanceId[holder.topCard.instanceId] = opponent.permanentId;

@@ -1814,8 +1814,6 @@ const interfaceMessages = {
   "overlay.presetMandatory": "強制",
   "overlay.triggerReason": "誘発: {reason}",
   "overlay.triggerSubject": "誘発元: {name}",
-  "overlay.triggerOpponentEffect": "相手の効果",
-  "overlay.orderOpponentEffectsNote": "あなたがターンプレイヤーのため、相手の効果を含むこれらの効果の順番を選びます。",
   "overlay.presetLabel": "{name}の任意効果への回答",
   "overlay.triggerSourceField": "場",
   "overlay.triggerSourceGranted": "付与された効果",

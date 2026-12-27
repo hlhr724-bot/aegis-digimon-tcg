@@ -10,6 +10,7 @@ export interface LogMemory {
 export interface LogListItem {
   text: string;
   cardId?: string;
+  effect?: string;
 }
 export interface LogList {
   ordered: boolean;

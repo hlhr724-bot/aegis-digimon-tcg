@@ -617,10 +617,7 @@ describe("BT23-017 Betamon — KB Q&A rulings", () => {
     await close();
   });
 
-  it.each([
-    { first: "the delayed deletion", pattern: /Delete this Digimon/i },
-    { first: "Kaguyamon's end-of-turn play", pattern: /End of Your Turn/i },
-  ])("lets the opponent, as turn player, resolve $first first at their turn end (Q5562)", async ({ pattern }) => {
+  it("resolves the turn player's end-of-turn effect before the delayed deletion (Q5562)", async () => {
     const s = setupEngine(
       {
         0: {
@@ -635,7 +632,7 @@ describe("BT23-017 Betamon — KB Q&A rulings", () => {
           deck: NEUTRAL_DECK,
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, autoOrderTriggers: false },
+      { autoAcceptOptional: true, autoSelectCards: true, preferTriggerKeys: ["Delete this Digimon"] },
     );
     const loop = s.engine.startTurnLoop();
     await advance(s.engine).waitForMainPhase(0);
@@ -643,27 +640,20 @@ describe("BT23-017 Betamon — KB Q&A rulings", () => {
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
     await advance(s.engine).waitForMainPhase(1);
     await s.ready();
-    expect(s.engine.applyIntent(1, { type: "endPhase" })).toEqual({ ok: true });
-
-    await settleAcrossTimers(() => s.state.pendingDecision?.kind === "orderTriggers");
-    const pending = s.state.pendingDecision!;
-    expect(pending.seat).toBe(1);
-    const payload = JSON.parse(pending.payloadJson) as { triggerKeys: string[]; triggerDescriptions: string[] };
-    expect(payload.triggerKeys).toHaveLength(2);
-    const chosenKey = payload.triggerKeys[payload.triggerDescriptions.findIndex((text) => pattern.test(text))]!;
-    expect(chosenKey).toBeDefined();
     const eventsBefore = s.events.length;
-    expect(
-      s.engine.applyIntent(1, {
-        type: "respondDecision",
-        decisionId: pending.decisionId,
-        response: { kind: "orderTriggers", order: [chosenKey] },
-      }),
-    ).toEqual({ ok: true });
+    expect(s.engine.applyIntent(1, { type: "endPhase" })).toEqual({ ok: true });
     await advance(s.engine).waitForMainPhase(0);
 
-    const firstTriggered = s.events.slice(eventsBefore).find((event) => event.kind === "effectTriggered");
-    expect(firstTriggered?.kind === "effectTriggered" && pattern.test(firstTriggered.description ?? "")).toBe(true);
+    const turnEndEvents = s.events.slice(eventsBefore);
+    const kaguyamonAt = turnEndEvents.findIndex(
+      (event) => event.kind === "effectTriggered" && event.sourceCardId === "EX9-033",
+    );
+    const deletionAt = turnEndEvents.findIndex(
+      (event) => event.kind === "cardsMoved" && event.turnEndDeletion?.deletedCardId === "BT23-050",
+    );
+    expect(s.decisions.some(({ req }) => req.kind === "orderTriggers")).toBe(false);
+    expect(kaguyamonAt).toBeGreaterThan(-1);
+    expect(deletionAt).toBeGreaterThan(kaguyamonAt);
     expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(playedId);
     expect(s.state.players[1]!.battleArea.some((p) => p.topCard?.instanceId === s.inst("puppet").instanceId)).toBe(
       true,
