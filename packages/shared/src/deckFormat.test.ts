@@ -123,7 +123,7 @@ describe("deck formats", () => {
       "BD06-06",
     ])
       expect(formatCardViolation(id, "alysion")).toBeUndefined();
-    for (const id of ["BT5-001", "ST7-01", "P-028", "P-029", "EX1-001", "BT27-006"])
+    for (const id of ["BT6-001", "ST7-01", "P-028", "P-029", "EX1-001", "BT27-006"])
       expect(formatCardViolation(id, "alysion")).toContain("Alysion card pool");
     expect(formatCopyLimit("BT2-047", "alysion")).toBe(1);
     expect(formatCopyLimit("BT3-103", "alysion")).toBe(1);
