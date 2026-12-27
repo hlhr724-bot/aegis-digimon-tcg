@@ -15852,5 +15852,9 @@
   "EX14-049": {
     "[WhenDigivolving][OnDeletion]Bytrashing1cardinyourhand,youropponentmaytrash1Digimoncardintheirhand.Ifthiseffectdidn'thavethemtrash,theyaddtheirtopsecuritycardtothehand.[AllTurns][OncePerTurn]Whenyouropponent'shandistrashedfrom,youmayplay1level4orlower[Evil],[Wizard]or[Greed]traitDigimoncardfromyourtrashwithoutpayingthecost.": "【進化時】【消滅時】自分の手札1枚を破棄することで、相手は自身の手札から、デジモンカード1枚を破棄できる。この効果で相手が破棄しなかったなら、相手は自身のセキュリティを上から1枚手札に加える。\n【お互いのターン】［ターン1回］相手の手札が破棄されたとき、自分のトラッシュから、特徴「小悪魔型」/「魔人型」/「強欲」を持つLv.4以下のデジモンカード1枚をコストを支払わず登場できる。",
     "[WhenAttacking][OncePerTurn]Youropponentmaytrash1cardintheirhand.Ifthiseffectdidn'ttrash,theyaddtheirtopsecuritycardtothehand.": "【アタック時】［ターン1回］相手は自身の手札1枚を破棄できる。この効果で破棄しなかったなら、相手は自身のセキュリティを上から1枚手札に加える。"
+  },
+  "EX14-021": {
+    "[Digivolve][Viximon]/Lv.2w/[Lust]trait:Cost0[OnPlay]Bytrashing1cardwith[Renamon]or[Lilithmon]initstextorthe[Lust],[Onmyōjutsu]or[Plug-In]traitfromyourhand,<Draw2>.": "【進化】「ポコモン」/特徴「色欲」を持つLv.2：コスト0\n【登場時】自分の手札から、「レナモン」/「リリスモン」の記述があるか特徴「色欲」/「陰陽術」/「プラグイン」を持つカード1枚を破棄することで、≪2ドロー≫。",
+    "<Barrier>(WhenthisDigimonwouldbedeletedinbattle,bytrashingyourtopsecuritycard,itisn'tdeleted.)": "≪防壁≫（このデジモンがバトルで消滅するとき、自分のセキュリティを上から1枚破棄することで、消滅しない）"
   }
 }

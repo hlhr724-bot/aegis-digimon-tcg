@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.106.0-beta",
+    "releasedAt": "2026-12-26",
+    "summaryKey": "releases.1.106.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.106.0-beta.feature.renamon"
+      }
+    ],
+    "fixes": []
+  },
+  {
     "version": "1.105.0-beta",
     "releasedAt": "2026-12-26",
     "summaryKey": "releases.1.105.0-beta.summary",

@@ -10,11 +10,13 @@ const bases = {
   [Blue]: ["BT1-003", "BT1-027", "BT1-037", "BT1-038"],
   [Red]: ["BT1-001", "BT1-009", "BT1-014", "BT1-020"],
   [CardColor.Green]: ["BT1-007", "BT1-064", "BT1-071", "BT11-053"],
+  [CardColor.Yellow]: ["BT1-005"],
 };
 const printed = [
   { card: "EX14-014", colors: [Blue, Purple], level: 2, cost: 1 },
   { card: "EX14-016", colors: [Blue, Purple], level: 3, cost: 3 },
   { card: "EX14-018", colors: [Blue, Purple], level: 4, cost: 4 },
+  { card: "EX14-021", colors: [CardColor.Yellow, Purple], level: 2, cost: 1 },
   { card: "EX14-026", colors: [CardColor.Green], level: 2, cost: 0 },
   { card: "EX14-027", colors: [CardColor.Green, Purple], level: 2, cost: 1 },
   { card: "EX14-028", colors: [CardColor.Green], level: 3, cost: 2 },
@@ -72,6 +74,9 @@ const alternateRoutes = [
   ["EX14-016", "BT14-021", 2],
   ["EX14-018", "EX14-016", 3],
   ["EX14-018", "BT11-063", 3],
+  ["EX14-021", "EX2-003", 0],
+  ["EX14-021", "ST26-01", 0],
+  ["EX14-021", "EX14-004", 0],
   ["EX14-026", "EX14-002", 0],
   ["EX14-027", "EX14-003", 0],
   ["EX14-028", "EX14-026", 2],
