@@ -24,6 +24,7 @@ const season = {
   endsAt: Date.UTC(2026, 11, 7),
   finalized: false,
   formats: ["standard"],
+  bestOf: [1],
 };
 
 afterEach(() => {
