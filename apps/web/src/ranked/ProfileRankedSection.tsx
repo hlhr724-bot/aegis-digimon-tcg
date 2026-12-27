@@ -6,6 +6,7 @@ import { getRankedSeasonLabel } from "@/ranked/getRankedSeasonLabel";
 import { useRankedRequest } from "@/ranked/useRankedRequest";
 import { pathForRoute } from "@/routes";
 import "@/ranked/ranked.css";
+import { RankedRecordValue } from "@/ranked/RankedRecordValue";
 
 export function ProfileRankedSection() {
   const { t, locale } = useTranslation();
@@ -43,7 +44,7 @@ export function ProfileRankedSection() {
           <div>
             <dt>{t("ranked.season.record")}</dt>
             <dd>
-              {mine.wins} / {mine.losses} / {mine.draws}
+              <RankedRecordValue standing={mine} />
             </dd>
           </div>
           <div>

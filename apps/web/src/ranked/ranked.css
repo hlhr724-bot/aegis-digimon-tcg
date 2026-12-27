@@ -1936,3 +1936,11 @@
 .ranked-matchup-grid td[data-empty="true"] {
   background: var(--ds-fill);
 }
+
+.ranked-record-split {
+  display: block;
+  color: var(--aegis-panel-muted);
+  font-size: 0.75em;
+  font-weight: 400;
+  white-space: nowrap;
+}

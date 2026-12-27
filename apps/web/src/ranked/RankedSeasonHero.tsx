@@ -12,6 +12,7 @@ import { formatRankedWinrate } from "@/ranked/formatRankedWinrate";
 import { RankedTier } from "@aegis/shared/ranked/RankedTier";
 import { getRankedSeasonLabel } from "@/ranked/getRankedSeasonLabel";
 import { isRankedBetaSeason } from "@/ranked/isRankedBetaSeason";
+import { RankedRecordValue } from "@/ranked/RankedRecordValue";
 
 type Props = {
   player?: PlayerIdentity;
@@ -157,7 +158,7 @@ function RankedMineSummary({ mine, player }: MineProps) {
         <div className="ranked-mine__record">
           <dt>{t("ranked.season.record")}</dt>
           <dd>
-            {mine.wins} / {mine.losses} / {mine.draws}
+            <RankedRecordValue standing={mine} />
           </dd>
         </div>
         <div>

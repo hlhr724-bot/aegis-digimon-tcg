@@ -2,13 +2,8 @@ import { getRankedSeasonBestOf } from "#api/ranked/getRankedSeasonBestOf";
 import { getRankedSeasonFormats } from "#api/ranked/getRankedSeasonFormats";
 import { RankedDiscordStatus } from "@aegis/shared/ranked/RankedDiscordStatus";
 import type { AccountStore } from "#api/accounts/AccountStore";
-import type {
-  RankedLeaderboard,
-  RankedSeason,
-  RankedStanding,
-  RankedMatchup,
-} from "@aegis/shared/ranked/RankedContracts";
-import type { RankedRegion } from "@aegis/shared/ranked/RankedRegion";
+import type { RankedLeaderboard, RankedSeason, RankedMatchup } from "@aegis/shared/ranked/RankedContracts";
+import { buildRankedStanding, type RankedStandingRow } from "#api/ranked/buildRankedStanding";
 import { getRankedTier } from "@aegis/shared/ranked/getRankedTier";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
@@ -19,17 +14,6 @@ import { PERSONAL_MATCHUP_LIMIT, type PersonalMatchup } from "@aegis/shared/rank
 type LeaderboardParams = { seasonId?: number; format: string; region?: string; page: number; accountId?: string };
 type MatchupParams = { origin: string; format: string; region?: string; from: number; until: number; page: number };
 type PersonalMatchupParams = { accountId: string; origin: string; format: string; from: number; until: number };
-type StandingRow = {
-  account_id: string;
-  display_name: string;
-  rating: number;
-  peak_rating: number | null;
-  region: RankedRegion | null;
-  wins: number;
-  losses: number;
-  draws: number;
-  position: string | null;
-};
 
 export class RankedSeasonStore {
   constructor(private readonly accounts: AccountStore) {}
@@ -66,14 +50,14 @@ export class RankedSeasonStore {
     const query = `WITH ranked AS (SELECT s.*,a.display_name,CASE WHEN wins+losses+draws>=10 THEN RANK() OVER (PARTITION BY (wins+losses+draws>=10) ORDER BY rating DESC) ELSE NULL END AS position FROM ranked_standings s JOIN accounts a ON a.id=s.account_id WHERE season_id=$1 AND format=$2 AND ($3::text IS NULL OR region=$3))`;
     const params = [season.id, format, region ?? null];
     const entries = (
-      await this.accounts.pool.query<StandingRow>(
+      await this.accounts.pool.query<RankedStandingRow>(
         `${query} SELECT * FROM ranked ORDER BY (position IS NULL),rating DESC,account_id LIMIT 50 OFFSET $4`,
         [...params, (page - 1) * 50],
       )
     ).rows;
     const mine = accountId
       ? (
-          await this.accounts.pool.query<StandingRow>(`${query} SELECT * FROM ranked WHERE account_id=$4`, [
+          await this.accounts.pool.query<RankedStandingRow>(`${query} SELECT * FROM ranked WHERE account_id=$4`, [
             ...params,
             accountId,
           ])
@@ -87,7 +71,14 @@ export class RankedSeasonStore {
         )
       ).rows[0]!.total,
     );
-    return { season, entries: entries.map(buildStanding), mine: mine ? buildStanding(mine) : null, page, total };
+    const { bestOf } = season;
+    return {
+      season,
+      entries: entries.map((row) => buildRankedStanding({ row, bestOf })),
+      mine: mine ? buildRankedStanding({ row: mine, bestOf }) : null,
+      page,
+      total,
+    };
   }
 
   async finalizeSeasons(now = Date.now()): Promise<void> {
@@ -224,23 +215,4 @@ export class RankedSeasonStore {
       };
     });
   }
-}
-
-function buildStanding(row: StandingRow): RankedStanding {
-  const games = row.wins + row.losses + row.draws;
-  return {
-    accountId: row.account_id,
-    displayName: row.display_name,
-    position: row.position === null ? null : Number(row.position),
-    rating: row.rating,
-    peakRating: row.peak_rating,
-    tier: getRankedTier(row.rating),
-    region: row.region,
-    wins: row.wins,
-    losses: row.losses,
-    draws: row.draws,
-    games,
-    winrate: games ? row.wins / games : null,
-    provisional: games < 10,
-  };
 }

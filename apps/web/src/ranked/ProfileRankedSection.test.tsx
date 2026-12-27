@@ -23,7 +23,7 @@ const STANDING: RankedStanding = {
 
 function stubLeaderboard(mine: RankedStanding | null, status = 200) {
   const board: RankedLeaderboard = {
-    season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"] },
+    season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"], bestOf: [1, 3] },
     entries: [],
     mine,
     page: 1,
@@ -66,6 +66,31 @@ it("shows the player's current season figures with a link to the ranked page", a
   expect(section.textContent).toContain("70%");
   expect(section.textContent).toContain("1,602");
   expect(screen.getByRole("link", { name: "View ranked details" }).getAttribute("href")).toBe("/ranked");
+});
+
+it("shows the season record in total and split into best of 1 and best of 3", async () => {
+  stubLeaderboard({
+    ...STANDING,
+    bestOfRecords: [
+      { bestOf: 1, wins: 15, losses: 6, draws: 1 },
+      { bestOf: 3, wins: 6, losses: 3, draws: 0 },
+    ],
+  });
+  renderSection();
+
+  const section = await screen.findByRole("region", { name: "Ranked season" });
+  expect(section.textContent).toContain("21 / 9 / 1");
+  expect(section.textContent).toContain("Best of 1: 15 / 6 / 1");
+  expect(section.textContent).toContain("Best of 3: 6 / 3 / 0");
+});
+
+it("shows only the total record when the season has no best-of split", async () => {
+  stubLeaderboard(STANDING);
+  renderSection();
+
+  const section = await screen.findByRole("region", { name: "Ranked season" });
+  expect(section.textContent).toContain("21 / 9 / 1");
+  expect(section.textContent).not.toContain("Best of");
 });
 
 it("shows an empty state with the ranked link instead of zeros before the first ranked game", async () => {

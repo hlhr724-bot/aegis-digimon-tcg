@@ -50,7 +50,14 @@ type SeatRow = {
   rating_after: number | null;
   peak_before: number | null;
 };
-type RevertParams = { db: PoolClient; seat: SeatRow; seasonId: number; format: DeckFormat; result: GameResult };
+type RevertParams = {
+  db: PoolClient;
+  seat: SeatRow;
+  seasonId: number;
+  format: DeckFormat;
+  bestOf: number;
+  result: GameResult;
+};
 type GameResult = { wins: number; losses: number; draws: number };
 type GameResultParams = { accountId: string; winnerAccountId: string | null };
 
@@ -284,8 +291,8 @@ export class RankedReportStore {
           throw new Error("ranked_report_already_resolved");
         }
         const game = (
-          await db.query<{ format: DeckFormat; result_id: string; winner_account_id: string | null }>(
-            "SELECT p.format,p.result_id,m.winner_account_id FROM ranked_pairs p JOIN match_records m ON m.id=p.result_id WHERE p.id=$1",
+          await db.query<{ format: DeckFormat; best_of: number; result_id: string; winner_account_id: string | null }>(
+            "SELECT p.format,p.best_of,p.result_id,m.winner_account_id FROM ranked_pairs p JOIN match_records m ON m.id=p.result_id WHERE p.id=$1",
             [report.pair_id],
           )
         ).rows[0]!;
@@ -308,6 +315,7 @@ export class RankedReportStore {
                 seat,
                 seasonId: report.season_id,
                 format: game.format,
+                bestOf: game.best_of,
                 result: getGameResult({ accountId: seat.account_id, winnerAccountId: game.winner_account_id }),
               });
             }
@@ -361,8 +369,9 @@ function getGameResult({ accountId, winnerAccountId }: GameResultParams): GameRe
   return { wins: 0, losses: 1, draws: 0 };
 }
 
-async function revertRankedSeat({ db, seat, seasonId, format, result }: RevertParams): Promise<void> {
+async function revertRankedSeat({ db, seat, seasonId, format, bestOf, result }: RevertParams): Promise<void> {
   const delta = getRatingDelta(seat);
+  const seriesResult = bestOf === 3 ? result : { wins: 0, losses: 0, draws: 0 };
   await db.query("UPDATE ranked_ratings SET rating=GREATEST(0,rating-$3) WHERE account_id=$1 AND format=$2", [
     seat.account_id,
     format,
@@ -370,10 +379,22 @@ async function revertRankedSeat({ db, seat, seasonId, format, result }: RevertPa
   ]);
   const standing = (
     await db.query<{ rating: number; peak_rating: number | null; games: number }>(
-      `UPDATE ranked_standings SET rating=GREATEST(0,rating-$4),wins=GREATEST(0,wins-$5),losses=GREATEST(0,losses-$6),draws=GREATEST(0,draws-$7)
+      `UPDATE ranked_standings SET rating=GREATEST(0,rating-$4),wins=GREATEST(0,wins-$5),losses=GREATEST(0,losses-$6),draws=GREATEST(0,draws-$7),
+       bo3_wins=GREATEST(0,bo3_wins-$8),bo3_losses=GREATEST(0,bo3_losses-$9),bo3_draws=GREATEST(0,bo3_draws-$10)
        WHERE season_id=$1 AND account_id=$2 AND format=$3
        RETURNING rating,peak_rating,wins+losses+draws AS games`,
-      [seasonId, seat.account_id, format, delta, result.wins, result.losses, result.draws],
+      [
+        seasonId,
+        seat.account_id,
+        format,
+        delta,
+        result.wins,
+        result.losses,
+        result.draws,
+        seriesResult.wins,
+        seriesResult.losses,
+        seriesResult.draws,
+      ],
     )
   ).rows[0];
   if (standing && standing.peak_rating !== null && standing.peak_rating === seat.rating_after) {

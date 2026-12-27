@@ -42,7 +42,9 @@ export type RankedStanding = {
   games: number;
   winrate: number | null;
   provisional: boolean;
+  bestOfRecords?: RankedBestOfRecord[];
 };
+export type RankedBestOfRecord = { bestOf: MatchBestOf; wins: number; losses: number; draws: number };
 export type RankedLeaderboard = {
   season: RankedSeason;
   entries: RankedStanding[];
