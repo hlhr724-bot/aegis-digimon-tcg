@@ -5,7 +5,7 @@ export const rankedPt = {
   "ranked.queue.casualDescription": "Jogue sem alterar sua pontuação da temporada.",
   "ranked.queue.rankedDescription": "Dispute pontos e recompensas da temporada.",
   "ranked.queue.enterRanked": "Entrar na fila ranqueada",
-  "ranked.season.cosmetics": "Badges e molduras de perfil",
+  "ranked.season.cosmetics": "Distintivos e molduras de perfil",
   "ranked.season.title": "Temporada ranked",
   "ranked.season.subtitle":
     "Encontre partidas equilibradas. Acompanhe sua evolução. Prepare-se para seu próximo torneio.",
