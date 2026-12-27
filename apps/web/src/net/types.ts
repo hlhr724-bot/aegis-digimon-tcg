@@ -20,6 +20,7 @@ export interface AegisJoinOptions {
   allowRollback?: boolean;
   requireApproval?: boolean;
   spectatorsSeeHands?: boolean;
+  spectatorsCanChat?: boolean;
   turnOrder?: import("@aegis/shared/protocol/PrivateTurnOrder").PrivateTurnOrder;
   spectator?: boolean;
   displayName: string;

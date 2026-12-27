@@ -1094,6 +1094,9 @@ export const en = {
   "lobby.spectatorHands.label": "Spectators can see hands",
   "lobby.spectatorHands.hint": "Let spectators view both players' hands live in this private room.",
   "lobby.spectatorHands.guest": "Spectators can see both hands in this room.",
+  "lobby.spectatorChat.label": "Spectators can chat with players",
+  "lobby.spectatorChat.hint": "Players and spectators in this private room read and write in the same chat.",
+  "lobby.spectatorChat.guest": "Spectators can chat with both players in this room.",
   "lobby.cooldown.title": "Matchmaking cooldown: {time}",
   "lobby.cooldown.body":
     "Leaving an active match without surrendering applies an escalating matchmaking cooldown. Solo and private rooms stay available.",

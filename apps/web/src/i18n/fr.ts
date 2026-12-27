@@ -1387,6 +1387,10 @@ const interfaceMessages = {
   "lobby.spectatorHands.hint":
     "Autorise les spectateurs à voir les mains des deux joueurs en direct dans cette salle privée.",
   "lobby.spectatorHands.guest": "Les spectateurs peuvent voir les deux mains dans cette salle.",
+  "lobby.spectatorChat.label": "Les spectateurs peuvent discuter avec les joueurs",
+  "lobby.spectatorChat.hint":
+    "Les joueurs et les spectateurs de cette salle privée lisent et écrivent dans le même chat.",
+  "lobby.spectatorChat.guest": "Les spectateurs peuvent discuter avec les deux joueurs dans cette salle.",
   "lobby.cooldown.title": "Délai de matchmaking : {time}",
   "lobby.cooldown.body":
     "Quitter une partie active sans capituler applique un délai de matchmaking croissant. Les salles privées et les parties contre bot restent disponibles.",
@@ -3179,12 +3183,15 @@ const interfaceMessages = {
   "chat.openUnread": "Chat, {count} non lu(s)",
   "chat.title": "Chat des joueurs",
   "chat.titleSpectators": "Chat des spectateurs",
+  "chat.titleShared": "Chat du match",
+  "chat.sharedNotice": "Les joueurs et les spectateurs partagent ce chat.",
   "chat.close": "Fermer le chat",
   "chat.expand": "Développer le chat",
   "chat.emotes": "Ordres du Tamer",
   "chat.empty": "Aucun message pour l'instant. Lancez un ordre ou dites bonjour.",
   "chat.placeholder": "Envoyez un message à votre adversaire",
   "chat.placeholderSpectator": "Écrire aux autres spectateurs",
+  "chat.placeholderShared": "Écrire à tous dans le match",
   "chat.send": "Envoyer",
   "chat.mute": "Couper le son de l'adversaire",
   "chat.muteSpectators": "Couper le son des spectateurs",

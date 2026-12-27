@@ -422,7 +422,12 @@ function GameScreenSession({
   // first sync (the first player to reach a later series game, Discord 1557352131416035499) would
   // stay cached as the fallback seat 0.
   const viewerSeat = viewerSeatOf(state, sessionId);
-  const chat = useMatchChat({ room: connectedRoom, viewerSeat, spectating });
+  const chat = useMatchChat({
+    room: connectedRoom,
+    viewerSeat,
+    spectating,
+    sharedWithSpectators: state?.spectatorsCanChat === true,
+  });
   const matchChatEnabled = useMatchChatEnabled();
   const guestApproval = spectating ? undefined : getGuestApprovalView({ state, sessionId });
 

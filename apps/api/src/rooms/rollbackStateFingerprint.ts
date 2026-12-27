@@ -10,6 +10,7 @@ export function rollbackStateFingerprint(engine: Pick<GameEngine, "state" | "ref
     "roomCode",
     "spectatorCode",
     "spectatorsSeeHands",
+    "spectatorsCanChat",
     "series",
     "stateVersion",
     "matchTimer",

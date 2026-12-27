@@ -110,7 +110,7 @@ export function ChatSettingsMenu({
       {spectating ? null : (
         <Switch checked={chat.mutedOpponent} label={t("chat.mute")} onChange={chat.setMutedOpponent} />
       )}
-      {spectating ? (
+      {spectating || chat.sharedWithSpectators ? (
         <Switch checked={chat.mutedSpectators} label={t("chat.muteSpectators")} onChange={chat.setMutedSpectators} />
       ) : null}
       {!spectating && chat.roomId ? (
@@ -121,7 +121,7 @@ export function ChatSettingsMenu({
       {blockNotice ? <span role="status">{t(blockNotice)}</span> : null}
       {!spectating && chat.reportOpponent ? (
         <button disabled={chat.reportStatus === ChatReportStatus.REPORTED.value} onClick={chat.reportOpponent}>
-          {t("chat.report")}
+          {t(chat.sharedWithSpectators ? "chat.reportShared" : "chat.report")}
         </button>
       ) : null}
       {!spectating && reportNotice ? <span role="status">{t(reportNotice)}</span> : null}

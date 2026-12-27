@@ -1094,6 +1094,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   "lobby.spectatorHands.hint":
     "Permite que espectadores vejam as mãos de ambos os jogadores ao vivo nesta sala privada.",
   "lobby.spectatorHands.guest": "Espectadores podem ver as duas mãos nesta sala.",
+  "lobby.spectatorChat.label": "Espectadores podem conversar com os jogadores",
+  "lobby.spectatorChat.hint": "Jogadores e espectadores desta sala privada leem e escrevem no mesmo chat.",
+  "lobby.spectatorChat.guest": "Espectadores podem conversar com os dois jogadores nesta sala.",
   "lobby.cooldown.title": "Espera de pareamento: {time}",
   "lobby.cooldown.body":
     "Abandonar uma partida ativa sem se render aplica um tempo de espera crescente no pareamento. Salas privadas e contra bots continuam disponíveis.",

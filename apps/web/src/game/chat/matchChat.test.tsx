@@ -91,6 +91,18 @@ describe("useMatchChat", () => {
     expect(result.current.entries.map((entry) => entry.own)).toEqual([true]);
   });
 
+  it.each([false, true])("shows both sides when the room shares the chat (spectating: %s)", (spectating) => {
+    const fake = fakeRoom();
+    const { result } = renderHook(() =>
+      useMatchChat({ room: fake.room, viewerSeat: 0, spectating, sharedWithSpectators: true }),
+    );
+    fake.receive({ sender: player(1), message: { kind: "text", text: "hi" } });
+    fake.receive({ sender: spectator("someone", 1), message: { kind: "text", text: "go" } });
+    expect(result.current.entries.map((entry) => entry.sender.kind)).toEqual(["player", "spectator"]);
+    act(() => result.current.setMutedSpectators(true));
+    expect(result.current.entries.map((entry) => entry.sender.kind)).toEqual(["player"]);
+  });
+
   it("sends on the chat channel and waits out the cooldown before sending again", () => {
     vi.useFakeTimers();
     const fake = fakeRoom();
@@ -341,6 +353,15 @@ describe("MatchChatWindow", () => {
     expect(screen.queryByRole("switch", { name: "Mute spectators" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close chat" }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([false, true])("tells everyone that the chat is shared (spectating: %s)", (spectating) => {
+    renderWindow({ sharedWithSpectators: true }, spectating);
+    expect(screen.getByRole("region", { name: "Match chat" })).toBeTruthy();
+    expect(screen.getByText("Players and spectators share this chat.")).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Message everyone in the match" })).toBeTruthy();
+    openSettings();
+    expect(screen.getByRole("switch", { name: "Mute spectators" })).toBeTruthy();
   });
 
   it("turns the chat sound on from the settings menu", () => {

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { CHAT_TEXT_MAX_LENGTH, normalizeChatText, type MatchEmote, type Seat } from "@aegis/shared";
 import { Icons } from "../../design/icons";
 import { useTranslation } from "../../i18n";
+import type { TranslationKey } from "@/i18n/translationTypes";
 import { useChatMessageText } from "./ChatBubble";
 import { ChatSettingsMenu } from "./ChatSettingsMenu";
 import { EmoteIcon } from "./EmoteIcon";
@@ -29,6 +30,8 @@ export function MatchChatWindow({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const title = t(getTitleKey({ chat, spectating }));
+  const placeholder = t(getPlaceholderKey({ chat, spectating }));
   const messageText = useChatMessageText();
   const senderName = ({ own, sender }: ChatEntry) => {
     if (own) return t("chat.you");
@@ -78,7 +81,7 @@ export function MatchChatWindow({
       data-moved={position ? true : undefined}
       data-expanded={expanded || undefined}
       style={position ? { left: position.left, top: position.top } : undefined}
-      aria-label={t(spectating ? "chat.titleSpectators" : "chat.title")}
+      aria-label={title}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -89,7 +92,7 @@ export function MatchChatWindow({
     >
       <header className="match-chat-window__title" {...handleProps}>
         <Icons.MessageSquare size={14} aria-hidden="true" />
-        <h2>{t(spectating ? "chat.titleSpectators" : "chat.title")}</h2>
+        <h2>{title}</h2>
         <button
           ref={settingsButtonRef}
           type="button"
@@ -130,6 +133,7 @@ export function MatchChatWindow({
         />
       ) : null}
       <div className="match-chat-window__body">
+        {chat.sharedWithSpectators ? <p className="match-chat-window__empty">{t("chat.sharedNotice")}</p> : null}
         <ol className="match-chat-window__history" ref={historyRef}>
           {chat.entries.length === 0 ? <li className="match-chat-window__empty">{t("chat.empty")}</li> : null}
           {chat.entries.map((entry) => (
@@ -179,8 +183,8 @@ export function MatchChatWindow({
                 value={draft}
                 maxLength={CHAT_TEXT_MAX_LENGTH}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder={t(spectating ? "chat.placeholderSpectator" : "chat.placeholder")}
-                aria-label={t(spectating ? "chat.placeholderSpectator" : "chat.placeholder")}
+                placeholder={placeholder}
+                aria-label={placeholder}
                 autoComplete="off"
                 enterKeyHint="send"
               />
@@ -200,6 +204,22 @@ export function MatchChatWindow({
     </section>,
     document.body,
   );
+}
+
+type ChatAudience = { chat: MatchChat; spectating: boolean };
+
+function getTitleKey({ chat, spectating }: ChatAudience): TranslationKey {
+  if (chat.sharedWithSpectators) {
+    return "chat.titleShared";
+  }
+  return spectating ? "chat.titleSpectators" : "chat.title";
+}
+
+function getPlaceholderKey({ chat, spectating }: ChatAudience): TranslationKey {
+  if (chat.sharedWithSpectators) {
+    return "chat.placeholderShared";
+  }
+  return spectating ? "chat.placeholderSpectator" : "chat.placeholder";
 }
 
 type ChatHistoryTextParams = { entry: ChatEntry; text: string };

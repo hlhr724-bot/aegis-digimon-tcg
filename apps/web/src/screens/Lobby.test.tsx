@@ -28,6 +28,7 @@ const lookupPrivateRoom = vi.hoisted(() =>
       unlimited: boolean;
       format?: import("@aegis/shared").DeckFormat;
       turnOrder?: import("@aegis/shared/protocol/PrivateTurnOrder").PrivateTurnOrder;
+      spectatorsCanChat?: boolean;
     }>
   >(async () => ({
     roomId: "private-room",
@@ -1123,6 +1124,11 @@ describe("independent historical card pool and match rules", () => {
     expect(
       randomDeckPool([pauperDeck, rareDeck, laterDeck], "mine", false, true, "BT13:unlimited").map((deck) => deck.id),
     ).toEqual([pauperDeck.id, rareDeck.id]);
+  });
+  it("tells a private guest that spectators can chat with players", async () => {
+    lookupPrivateRoom.mockResolvedValue({ roomId: "private-room", unlimited: false, spectatorsCanChat: true });
+    setup(undefined, "ABC234");
+    expect(await screen.findByText("Spectators can chat with both players in this room.")).toBeTruthy();
   });
   it("shows fixed pool and rules to a returning private guest", () => {
     const onStart = setup({ code: "ABC234", host: false, format: "BT13:unlimited", unlimited: true });
