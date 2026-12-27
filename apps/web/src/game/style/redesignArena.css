@@ -249,7 +249,6 @@
   border: 0;
   background: none;
   box-shadow: none;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--key) 45%, transparent));
   font-family: var(--ds-font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -270,7 +269,7 @@
 
 .aegis-arena .game-end-turn-orb:hover:not(:disabled) {
   box-shadow: none;
-  filter: brightness(1.08) drop-shadow(0 0 11px color-mix(in srgb, var(--key) 65%, transparent));
+  filter: brightness(1.08);
 }
 
 .aegis-arena .game-board .game-end-turn-orb:active:not(:disabled) {
@@ -285,7 +284,6 @@
   color: var(--ds-on-ink);
   background: none;
   box-shadow: none;
-  filter: none;
 }
 
 /* ---- Phase and turn ribbons take each side's color ---- */

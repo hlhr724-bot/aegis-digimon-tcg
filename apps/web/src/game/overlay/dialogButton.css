@@ -3,8 +3,7 @@
 .aegis-arena .game-end-turn-orb::before {
   background:
     linear-gradient(45deg, var(--key-light) calc(var(--key-cut) * 0.7071 + 1px), transparent 0),
-    linear-gradient(225deg, var(--key-light) calc(var(--key-cut) * 0.7071 + 1px), transparent 0),
-    radial-gradient(70% 85% at 50% 118%, var(--key-light), transparent), var(--key);
+    linear-gradient(225deg, var(--key-light) calc(var(--key-cut) * 0.7071 + 1px), transparent 0), var(--key);
   box-shadow: inset 0 0 0 1px var(--key-light);
   clip-path: polygon(
     0 0,
@@ -28,12 +27,12 @@
   transition: filter 120ms ease-out;
 
   &:is(.aegis-button--secondary, .aegis-button--ghost) {
-    --key: #1d2f5c;
-    --key-light: #6488d8;
+    --key: #101b33;
+    --key-light: #7f9fe6;
+    --key-text: #dbe6ff;
   }
   &.aegis-button--ghost {
-    --key: #14213f;
-    --key-light: #45619c;
+    --key-light: #4d679f;
   }
   &.aegis-button--danger {
     --key: var(--ds-danger);
@@ -53,7 +52,6 @@
     transform: none;
   }
   &:disabled {
-    --key: #162340;
     --key-light: #33466f;
     --key-text: #8fa0c4;
     opacity: 1;
