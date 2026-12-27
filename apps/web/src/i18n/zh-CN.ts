@@ -714,7 +714,7 @@ const interfaceMessages = {
   "settings.handAutoSort": "保持手牌有序",
   "settings.handAutoSortDesc": "手牌增减时按所选顺序重新排列。",
   "settings.customMusic": "本地音乐文件",
-  "settings.customMusicDesc": "本地音频最大 50 MB，保存在此设备上，直到您移除。",
+  "settings.customMusicDesc": "本地音频最大 50 MB，保存在此设备上，直到你移除。",
   "settings.customMusicClear": "使用内置音乐",
   "settings.customMusicChoose": "选择音频文件",
   "settings.customMusicError": "请选择一个不超过 50 MB 的非空音频文件。",

@@ -827,7 +827,8 @@ const interfaceMessages = {
   "lobby.timer.offHint": "Berlaku untuk kedua pemain. Mainkan dengan kecepatan Anda sendiri.",
   "lobby.timer.rules":
     "Setiap kartu yang dimainkan, Digivolution, serangan, dan pilihan efek menambah {bonus} dtk, maksimal {max} dtk per giliran.",
-  "lobby.timer.timeoutHint": "Jika waktu Anda habis, server mengakhiri giliran Anda. Pada kali ke-{limit}, Anda kalah.",
+  "lobby.timer.timeoutHint":
+    "Jika waktu Anda habis, server mengakhiri giliran Anda. Kehabisan waktu ke-{limit} membuat Anda kalah pertandingan.",
   "game.timer.decisionLabel": "Keputusan",
   "game.timer.matchLabel": "Pertandingan",
   "game.timer.decisionAndMatch": "Keputusan: {decision}d. Pertandingan: {match}d.",

@@ -756,7 +756,7 @@ const interfaceMessages = {
   "settings.customMusicChoose": "音声ファイルを選択",
   "settings.customMusicError": "50 MBまでの空でない音声ファイルを選択してください。",
   "settings.climaxMusic": "クライマックスの音楽ファイル",
-  "settings.climaxMusicDesc": "任意。どちらかのセキュリティが0枚になると、この曲に切り替わります。",
+  "settings.climaxMusicDesc": "任意。どちらかのセキュリティが0枚になるとフェードインします。",
   "settings.climaxMusicClear": "クライマックスの音楽を解除",
   "settings.install": "アプリ",
   "settings.installApp": "アプリをインストール",

@@ -846,7 +846,7 @@ const interfaceMessages = {
   "lobby.timer.rules":
     "Chaque carte jouée, digivolution, attaque et choix d'effet ajoute {bonus} s, jusqu'à {max} s par tour.",
   "lobby.timer.timeoutHint":
-    "Si votre temps est écoulé, le serveur termine votre tour. Au dépassement numéro {limit}, vous perdez la partie.",
+    "Si votre temps est écoulé, le serveur termine votre tour. Au {limit}e dépassement de temps, vous perdez le match.",
   "game.timer.decisionLabel": "Décision",
   "game.timer.matchLabel": "Partie",
   "game.timer.decisionAndMatch": "Décision : {decision}s. Partie : {match}s.",
