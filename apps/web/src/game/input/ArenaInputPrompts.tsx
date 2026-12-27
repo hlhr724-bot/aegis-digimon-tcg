@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import type { ArenaInputCommand } from "@/game/input/ArenaInputCommand";
+import { ArenaInputCommand } from "@/game/input/ArenaInputCommand";
+import { ArenaInputRegion } from "@/game/input/ArenaInputRegion";
 
 type Prompt = { element: HTMLElement; command: ArenaInputCommand };
 
 type PlacedPrompt = { id: number; command: ArenaInputCommand; left: number; top: number };
+
+type Ring = { left: number; top: number; width: number; height: number };
 
 type Props = {
   getPrompts: () => Prompt[];
@@ -12,6 +15,32 @@ type Props = {
   face: boolean;
   layout: string | undefined;
 };
+
+const ringSelector = `[data-arena-region]:not([data-arena-region="${ArenaInputRegion.HAND.value}"])`;
+
+function measureRing(prompts: readonly Prompt[]): Ring | undefined {
+  const focused = prompts.find((prompt) => prompt.command === ArenaInputCommand.CONFIRM.value)?.element;
+  if (!focused?.closest(ringSelector)) {
+    return undefined;
+  }
+  const turnedCard = focused.querySelector('[data-state="suspended"]');
+  const rect = (turnedCard ?? focused).getBoundingClientRect();
+  return {
+    left: Math.round(rect.left),
+    top: Math.round(rect.top),
+    width: Math.round(rect.width),
+    height: Math.round(rect.height),
+  };
+}
+
+function isSameRing(current: Ring | undefined, next: Ring | undefined) {
+  return (
+    current?.left === next?.left &&
+    current?.top === next?.top &&
+    current?.width === next?.width &&
+    current?.height === next?.height
+  );
+}
 
 function isSamePlacement(current: PlacedPrompt[], next: PlacedPrompt[]) {
   return (
@@ -28,13 +57,17 @@ function isSamePlacement(current: PlacedPrompt[], next: PlacedPrompt[]) {
 
 export function ArenaInputPrompts({ getPrompts, glyphs, face, layout }: Props) {
   const [placed, setPlaced] = useState<PlacedPrompt[]>([]);
+  const [ring, setRing] = useState<Ring>();
   useEffect(() => {
     const ids = new WeakMap<HTMLElement, number>();
     let nextId = 0;
     let frame = 0;
     function place() {
       const stacked = new Map<HTMLElement, number>();
-      const next = getPrompts()
+      const prompts = getPrompts();
+      const nextRing = measureRing(prompts);
+      setRing((current) => (isSameRing(current, nextRing) ? current : nextRing));
+      const next = prompts
         .filter(({ element }) => element.getClientRects().length > 0)
         .map(({ element, command }) => {
           const slot = stacked.get(element) ?? 0;
@@ -62,6 +95,7 @@ export function ArenaInputPrompts({ getPrompts, glyphs, face, layout }: Props) {
   }, [getPrompts]);
   return createPortal(
     <div className="arena-input-prompts" data-arena-input-layout={layout} aria-hidden="true">
+      {ring ? <span className="arena-input-ring" style={ring} /> : null}
       {placed.map((prompt) => (
         <kbd
           key={`${prompt.id}:${prompt.command}`}

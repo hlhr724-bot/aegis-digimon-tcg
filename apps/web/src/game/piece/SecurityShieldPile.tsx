@@ -82,6 +82,7 @@ export function SecurityShieldPile({
         .join(" ")}
       ref={refEl}
       onClick={onClick}
+      data-arena-suggested={(glow && !!onClick) || undefined}
       data-inspectable={!!onInspect || undefined}
       onContextMenu={
         onInspect

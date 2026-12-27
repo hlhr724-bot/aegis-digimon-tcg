@@ -8,7 +8,27 @@
   scroll-margin: 12px;
 }
 
+[data-arena-region]:not([data-arena-region="hand"]) [data-arena-focused="true"] {
+  outline: none !important;
+  box-shadow: none;
+}
+
+.arena-input-ring {
+  position: fixed;
+  border-radius: 10px;
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px #05080f,
+    0 0 0 11px #05080f,
+    0 0 26px 14px rgb(255 255 255 / 55%);
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .arena-input-ring {
+    animation: arena-input-cursor 1.4s ease-in-out infinite;
+  }
+
   [data-arena-focused="true"],
   .game-hand-card--cursor {
     animation: arena-input-cursor 1.4s ease-in-out infinite;

@@ -298,6 +298,7 @@ function PermanentViewBody({
       data-permanent-id={perm.permanentId}
       data-new-option={newOption || undefined}
       data-inspectable={!!onInspect || undefined}
+      data-arena-suggested={(candidate && interactive) || undefined}
       data-inspect-shown={(!!onInspect && showInspect) || undefined}
       style={{
         // The badges size themselves from the card, so a phone's smaller card gets smaller badges.
