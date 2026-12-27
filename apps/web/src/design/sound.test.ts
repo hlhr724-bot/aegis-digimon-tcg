@@ -82,7 +82,7 @@ beforeEach(async () => {
   sound.setSoundVolume(0.7);
   sound.setMusicEnabled(true);
   sound.setMusicVolume(0.25);
-  sound.setMusicTrack("digitalBattle");
+  sound.setMusicChoice("digitalBattle");
   await sound.prepareAudio();
 });
 afterEach(() => {
@@ -246,7 +246,7 @@ describe("prepared original AudioBuffer mixer", () => {
     sound.startMusic();
     const ctx = await ready();
     expect(ctx.sources).toHaveLength(1);
-    sound.setMusicTrack("warmDrive");
+    sound.setMusicChoice("warmDrive");
     expect(ctx.sources[0]!.stop).toHaveBeenCalledWith(1.12);
     await sound.prepareAudio();
     expect(ctx.sources).toHaveLength(2);
@@ -255,8 +255,24 @@ describe("prepared original AudioBuffer mixer", () => {
     expect(fetch).toHaveBeenCalledWith(MUSIC_TRACK_URLS.warmDrive);
     expect(sound.getMusicTrack()).toBe("warmDrive");
     expect(localStorage.getItem("aegis.music.track")).toBe("warmDrive");
-    sound.setMusicTrack("warmDrive");
+    sound.setMusicChoice("warmDrive");
     expect(ctx.sources).toHaveLength(2);
+  });
+  it("plays a different built-in track each match when the player picks random", async () => {
+    sound.setMusicChoice("random");
+    const played: string[] = [];
+    for (let match = 0; match < 12; match++) {
+      sound.startMusic();
+      played.push(sound.getMusicTrack());
+      sound.stopMusic();
+    }
+    expect(played.every((track, match) => track !== played[match - 1])).toBe(true);
+    expect(sound.getMusicChoice()).toBe("random");
+    expect(localStorage.getItem("aegis.music.track")).toBe("random");
+    const next = sound.getMusicTrack();
+    sound.startMusic();
+    await sound.prepareAudio();
+    expect(fetch).toHaveBeenCalledWith(MUSIC_TRACK_URLS[next]);
   });
   it("GitHub #5208: plays a local file, releases replaced URLs and restores the built-in track", async () => {
     const create = vi.fn<(file: Blob) => string>().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second");
@@ -274,7 +290,7 @@ describe("prepared original AudioBuffer mixer", () => {
     expect(revoke).toHaveBeenCalledWith("blob:first");
     expect(sound.setCustomMusicFile(new File(["bad"], "document.txt", { type: "text/plain" }))).toBe(false);
     expect(sound.getCustomMusicName()).toBe("second.mp3");
-    sound.setMusicTrack(sound.getMusicTrack());
+    sound.setMusicChoice(sound.getMusicTrack());
     await sound.prepareAudio();
     expect(revoke).toHaveBeenCalledWith("blob:second");
     expect(sound.getCustomMusicName()).toBeUndefined();

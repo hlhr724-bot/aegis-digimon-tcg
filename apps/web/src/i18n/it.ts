@@ -1172,6 +1172,7 @@ const interfaceMessages = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackRandom": "Casuale",
   "settings.musicTrackEdits": "Volume regolato; transizioni sfumate.",
   "settings.volume": "Volume",
   "settings.community": "Community",

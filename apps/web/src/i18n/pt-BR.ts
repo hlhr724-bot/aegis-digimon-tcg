@@ -1014,6 +1014,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackRandom": "Aleatória",
   "settings.musicTrackEdits": "Volume ajustado; transições suavizadas.",
   "settings.volume": "Volume",
   "settings.community": "Comunidade",

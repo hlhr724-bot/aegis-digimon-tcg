@@ -1223,6 +1223,7 @@ const interfaceMessages = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackRandom": "隨機",
   "settings.musicTrackEdits": "已調整音量；過渡更柔和。",
   "settings.volume": "音量",
   "settings.community": "社群",

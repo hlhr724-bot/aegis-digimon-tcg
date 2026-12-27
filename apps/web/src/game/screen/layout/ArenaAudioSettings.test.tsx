@@ -3,31 +3,36 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../../../i18n";
+import type { MusicChoice } from "../../../design/musicTracks";
 
 const sound = vi.hoisted(() => ({
   useCustomMusicName: vi.fn<() => string | undefined>(() => undefined),
   setCustomMusicFile: vi.fn<(file: File) => boolean>(() => true),
   clearCustomMusic: vi.fn<() => void>(),
-  getMusicTrack: vi.fn<() => string>(() => "digitalBattle"),
   getMusicVolume: vi.fn<() => number>(() => 0.25),
   getSoundVolume: vi.fn<() => number>(() => 0.7),
   isMusicEnabled: vi.fn<() => boolean>(() => true),
   isSoundEnabled: vi.fn<() => boolean>(() => true),
   playSound: vi.fn<(kind: string) => void>(),
   setMusicEnabled: vi.fn<(enabled: boolean) => void>(),
-  setMusicTrack: vi.fn<(track: string) => void>(),
+  setMusicChoice: vi.fn<(choice: MusicChoice) => void>(),
   setMusicVolume: vi.fn<(volume: number) => void>(),
   setSoundEnabled: vi.fn<(enabled: boolean) => void>(),
   setSoundVolume: vi.fn<(volume: number) => void>(),
   unlockAudio: vi.fn<() => void>(),
 }));
-vi.mock("../../../design/sound", () => sound);
+vi.mock("../../../design/sound", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../../design/sound")>();
+  sound.setMusicChoice.mockImplementation(original.setMusicChoice);
+  return { ...sound, useMusicChoice: original.useMusicChoice, useMusicTrack: original.useMusicTrack };
+});
 
 const { ArenaAudioSettings } = await import("./ArenaAudioSettings");
 
 describe("ArenaAudioSettings", () => {
   beforeEach(() => {
     localStorage.setItem("aegis.locale", "en");
+    sound.setMusicChoice("digitalBattle");
     render(
       <I18nProvider>
         <ArenaAudioSettings />
@@ -83,7 +88,7 @@ describe("ArenaAudioSettings", () => {
 
     fireEvent.change(picker, { target: { value: "warmDrive" } });
 
-    expect(sound.setMusicTrack).toHaveBeenCalledWith("warmDrive");
+    expect(sound.setMusicChoice).toHaveBeenCalledWith("warmDrive");
     expect(picker).toHaveProperty("value", "warmDrive");
   });
 
@@ -103,9 +108,9 @@ describe("ArenaAudioSettings", () => {
       within(picker)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Shortcuts", "Electric", "Out There", "Cipher"]);
+    ).toEqual(["Shortcuts", "Electric", "Out There", "Cipher", "Random"]);
     fireEvent.change(picker, { target: { value: "cipher" } });
-    expect(sound.setMusicTrack).toHaveBeenCalledWith("cipher");
+    expect(sound.setMusicChoice).toHaveBeenCalledWith("cipher");
     expect(screen.getByRole("link", { name: "Cipher — Kevin MacLeod" }).getAttribute("href")).toContain("USUAN1100844");
     expect(screen.getByRole("link", { name: "CC BY 4.0" }).getAttribute("href")).toBe(
       "https://creativecommons.org/licenses/by/4.0/",

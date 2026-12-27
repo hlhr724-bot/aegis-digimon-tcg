@@ -1270,6 +1270,7 @@ const interfaceMessages = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackRandom": "ランダム",
   "settings.musicTrackEdits": "音量を調整し、曲の切り替わりをなめらかにしました。",
   "settings.volume": "音量",
   "settings.community": "コミュニティ",

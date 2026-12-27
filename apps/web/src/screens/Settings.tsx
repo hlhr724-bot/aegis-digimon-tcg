@@ -27,7 +27,7 @@ import { Icons, type IconComponent } from "../design/icons";
 import { getInterfaceColors, useInterfaceTheme } from "../design/interfaceTheme";
 import {
   getMusicVolume,
-  setMusicTrack,
+  setMusicChoice,
   setMusicEnabled,
   setMusicVolume,
   getSoundVolume,
@@ -37,9 +37,9 @@ import {
   setSoundVolume,
   unlockAudio,
   useMusicEnabled,
-  useMusicTrack,
+  useMusicChoice,
 } from "../design/sound";
-import { MUSIC_TRACK_LABEL_KEYS, MUSIC_TRACKS } from "../design/musicTracks";
+import { MUSIC_CHOICE_LABEL_KEYS, MUSIC_CHOICES } from "../design/musicTracks";
 import { setEffectConfirmationHoldEnabled, useEffectConfirmationHold } from "../game/effectConfirmationHold";
 import { finaleZoomPreference } from "../game/overlay/match/finaleZoomPreference";
 import { isKeepAwakeEnabled, setKeepAwakeEnabled } from "../design/keepAwake";
@@ -299,7 +299,7 @@ export function Settings({
   const [themeOpen, setThemeOpen] = useState(false);
   const musicOn = useMusicEnabled();
   const [musicVolume, setMusicVolumeChoice] = useState(Math.round(getMusicVolume() * 100));
-  const musicTrack = useMusicTrack();
+  const musicChoice = useMusicChoice();
   const [soundOn, setSoundOn] = useState(isSoundEnabled());
   const [volume, setVolume] = useState(Math.round(getSoundVolume() * 100));
   const cardConfirmationMode = cardConfirmationPreference.useMode();
@@ -576,15 +576,15 @@ export function Settings({
                 description={t("settings.musicTrackDesc")}
               >
                 <OptionList
-                  options={MUSIC_TRACKS}
-                  selected={musicTrack}
+                  options={MUSIC_CHOICES}
+                  selected={musicChoice}
                   labelledBy="settings-music-track-label"
-                  label={(track) => t(MUSIC_TRACK_LABEL_KEYS[track])}
+                  label={(track) => t(MUSIC_CHOICE_LABEL_KEYS[track])}
                   onSelect={(track) => {
-                    setMusicTrack(track);
+                    setMusicChoice(track);
                   }}
                 />
-                <MusicCredits track={musicTrack} />
+                <MusicCredits />
               </SettingRow>
               <div className="settings-row">
                 <CustomMusicPicker />

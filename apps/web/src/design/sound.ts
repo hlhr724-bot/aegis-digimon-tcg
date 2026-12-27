@@ -2,7 +2,15 @@ import { useSyncExternalStore } from "react";
 import { cueKey, type SoundKind, type SoundDetails } from "./audioRecipes";
 import { AUDIO_BANK_URL, AUDIO_CUES, PCM_AUDIO_BANK_URL } from "./audioBank";
 import { encodePcmWav } from "./encodePcmWav";
-import { DEFAULT_MUSIC_TRACK, isMusicTrack, MUSIC_TRACK_URLS, type MusicTrack } from "./musicTracks";
+import { isMusicChoice } from "./isMusicChoice";
+import {
+  DEFAULT_MUSIC_TRACK,
+  MUSIC_TRACKS,
+  MUSIC_TRACK_URLS,
+  RANDOM_MUSIC_CHOICE,
+  type MusicChoice,
+  type MusicTrack,
+} from "./musicTracks";
 import { MediaAudio, needsMediaAudio, splitCueWav } from "./mediaAudio";
 export type { SoundKind, SoundDetails } from "./audioRecipes";
 const clamp = (value: number, fallback = 0) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
@@ -22,13 +30,20 @@ function readVolume(key: string, fallback: number): number {
     return fallback;
   }
 }
-function readTrack(): MusicTrack {
+function readMusicChoice(): MusicChoice {
   try {
     const raw = localStorage.getItem("aegis.music.track");
-    return isMusicTrack(raw) ? raw : DEFAULT_MUSIC_TRACK;
+    return isMusicChoice(raw) ? raw : DEFAULT_MUSIC_TRACK;
   } catch {
     return DEFAULT_MUSIC_TRACK;
   }
+}
+function resolveMusicTrack(choice: MusicChoice, previous?: MusicTrack): MusicTrack {
+  if (choice !== RANDOM_MUSIC_CHOICE) {
+    return choice;
+  }
+  const others = MUSIC_TRACKS.filter((track) => track !== previous);
+  return others[Math.floor(Math.random() * others.length)] ?? DEFAULT_MUSIC_TRACK;
 }
 function persist(key: string, value: number | boolean | string): void {
   try {
@@ -41,7 +56,8 @@ let enabled = readFlag("aegis.sound.enabled");
 let volume = readVolume("aegis.sound.volume", 0.7);
 let musicEnabled = readFlag("aegis.music.enabled");
 let musicVolume = readVolume("aegis.music.volume", 0.25);
-let musicTrack = readTrack();
+let musicChoice = readMusicChoice();
+let musicTrack = resolveMusicTrack(musicChoice);
 let customMusic: { url: string; name: string } | undefined;
 const musicListeners = new Set<() => void>();
 const musicUrl = () => customMusic?.url ?? MUSIC_TRACK_URLS[musicTrack];
@@ -62,6 +78,9 @@ export function useCustomMusicName(): string | undefined {
 }
 export function useMusicEnabled(): boolean {
   return useSyncExternalStore(subscribeMusic, isMusicEnabled, isMusicEnabled);
+}
+export function useMusicChoice(): MusicChoice {
+  return useSyncExternalStore(subscribeMusic, getMusicChoice, getMusicChoice);
 }
 export function useMusicTrack(): MusicTrack {
   return useSyncExternalStore(subscribeMusic, getMusicTrack, getMusicTrack);
@@ -221,10 +240,12 @@ export function setMusicVolume(next: number): void {
   syncMusic();
 }
 export const getMusicTrack = () => musicTrack;
-export function setMusicTrack(next: MusicTrack): void {
-  if (next === musicTrack && !customMusic) return;
+export const getMusicChoice = () => musicChoice;
+export function setMusicChoice(next: MusicChoice): void {
+  if (next === musicChoice && !customMusic) return;
   releaseCustomMusic();
-  musicTrack = next;
+  musicChoice = next;
+  musicTrack = resolveMusicTrack(next, musicTrack);
   persist("aegis.music.track", next);
   reloadMusic();
 }
@@ -346,6 +367,10 @@ export function stopMusic(): void {
   mediaAudio?.sync();
   ramp(musicBus, 0);
   stopMusicVoices();
+  if (musicChoice === RANDOM_MUSIC_CHOICE) {
+    musicTrack = resolveMusicTrack(musicChoice, musicTrack);
+    reloadMusic();
+  }
 }
 
 /** Disconnect immediately: a suspended audio clock cannot finish scheduled fades. */

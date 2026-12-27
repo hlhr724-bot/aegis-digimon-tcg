@@ -7,20 +7,21 @@ import { MusicCredits } from "../../../design/MusicCredits";
 
 import { useId, useState } from "react";
 import {
-  getMusicTrack,
   getMusicVolume,
   getSoundVolume,
   isMusicEnabled,
   isSoundEnabled,
   playSound,
   setMusicEnabled,
-  setMusicTrack,
+  setMusicChoice,
   setMusicVolume,
   setSoundEnabled,
   setSoundVolume,
   unlockAudio,
+  useMusicChoice,
 } from "../../../design/sound";
-import { isMusicTrack, MUSIC_TRACK_LABEL_KEYS, MUSIC_TRACKS } from "../../../design/musicTracks";
+import { isMusicChoice } from "../../../design/isMusicChoice";
+import { MUSIC_CHOICE_LABEL_KEYS, MUSIC_CHOICES } from "../../../design/musicTracks";
 import { Switch } from "../../../design/primitives";
 import { useTranslation } from "../../../i18n";
 
@@ -81,7 +82,7 @@ export function ArenaAudioSettings() {
   const titleId = useId();
   const [musicOn, setMusicOn] = useState(isMusicEnabled);
   const [musicVolume, setMusicVolumeChoice] = useState(() => toPercent(getMusicVolume()));
-  const [musicTrack, setMusicTrackChoice] = useState(getMusicTrack);
+  const musicChoice = useMusicChoice();
   const trackId = useId();
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const [soundVolume, setSoundVolumeChoice] = useState(() => toPercent(getSoundVolume()));
@@ -115,22 +116,21 @@ export function ArenaAudioSettings() {
             id={trackId}
             name="musicTrack"
             className="game-arena-audio__track"
-            value={musicTrack}
+            value={musicChoice}
             onChange={(event) => {
               const next = event.target.value;
-              if (!isMusicTrack(next)) return;
-              setMusicTrack(next);
-              setMusicTrackChoice(next);
+              if (!isMusicChoice(next)) return;
+              setMusicChoice(next);
             }}
           >
-            {MUSIC_TRACKS.map((track) => (
+            {MUSIC_CHOICES.map((track) => (
               <option key={track} value={track}>
-                {t(MUSIC_TRACK_LABEL_KEYS[track])}
+                {t(MUSIC_CHOICE_LABEL_KEYS[track])}
               </option>
             ))}
           </select>
         </div>
-        <MusicCredits track={musicTrack} />
+        <MusicCredits />
         <CustomMusicPicker />
         <AudioChannel
           name="sound"
