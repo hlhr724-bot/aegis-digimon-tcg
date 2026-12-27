@@ -15856,5 +15856,16 @@
   "EX14-021": {
     "[Digivolve][Viximon]/Lv.2w/[Lust]trait:Cost0[OnPlay]Bytrashing1cardwith[Renamon]or[Lilithmon]initstextorthe[Lust],[Onmyōjutsu]or[Plug-In]traitfromyourhand,<Draw2>.": "【進化】「ポコモン」/特徴「色欲」を持つLv.2：コスト0\n【登場時】自分の手札から、「レナモン」/「リリスモン」の記述があるか特徴「色欲」/「陰陽術」/「プラグイン」を持つカード1枚を破棄することで、≪2ドロー≫。",
     "<Barrier>(WhenthisDigimonwouldbedeletedinbattle,bytrashingyourtopsecuritycard,itisn'tdeleted.)": "≪防壁≫（このデジモンがバトルで消滅するとき、自分のセキュリティを上から1枚破棄することで、消滅しない）"
+  },
+  "EX14-022": {
+    "[Digivolve]Lv.3w/[Renamon]inname:Cost2<Blocker>[OnPlay][OnDeletion]Give1ofyouropponent'sDigimon<SecurityA.-1>and-3000DPuntiltheirturnends.[Rule]Name:Alsotreatedas[Kyubimon].": "【進化】名称に「レナモン」を含むLv.3：コスト2\n≪ブロッカー≫\n【登場時】【消滅時】相手のターン終了まで、相手のデジモン1体に≪Sアタック-1≫を与え、DP-3000。\n〈ルール〉名称：「キュウビモン」としても扱う。",
+    "[AllTurns][OncePerTurn]Whenyoursecuritystackisremovedfrom,1ofyouropponent'sDigimongets-2000DPfortheturn.": "【お互いのターン】［ターン1回］自分のセキュリティが減ったとき、ターン終了まで、相手のデジモン1体をDP-2000。"
+  },
+  "EX14-023": {
+    "[Digivolve]Lv.4w/[MysteriousBeast]trait:Cost3[WhenDigivolving]Bytrashingyourtoporbottomsecuritycard,youmayuse1[Onmyōjutsu]or[Plug-In]traitOptioncardfromyourhandorunderyourTamerswithoutpayingthecost.[AllTurns][OncePerTurn]Whenyoursecuritystackisremovedfrom,1ofyouropponent'sDigimongets-5000DPfortheturn.[Rule]Name:Alsotreatedas[Taomon].": "【進化】特徴「妖獣型」を持つLv.4：コスト3\n【進化時】自分のセキュリティを上か下から1枚破棄することで、自分の手札かテイマーの下から、特徴「陰陽術」/「プラグイン」を持つオプションカード1枚をコストを支払わず使用できる。\n【お互いのターン】［ターン1回］自分のセキュリティが減ったとき、ターン終了まで、相手のデジモン1体をDP-5000。\n〈ルール〉名称：「タオモン」としても扱う。",
+    "[EndofAttack][OncePerTurn]Bytrashingyourtopsecuritycard,1ofyourDigimonwith[Sakuyamon]initsnameunsuspends.": "【アタック終了時】［ターン1回］自分のセキュリティを上から1枚破棄することで、名称に「サクヤモン」を含む自分のデジモン1体をアクティブにする。"
+  },
+  "EX14-024": {
+    "[Digivolve][Kuzuhamon]/[Sakuyamon]:Cost1[OnPlay][WhenDigivolving][Counter][OncePerTurn]Bytrashingyourtoporbottomsecuritycard,youmayplay1playcost5orlower[Renamon]or[Kyubimon]textcardfromyourhandortrashwithoutpayingthecost.[AllTurns][OncePerTurn]Whenyoursecuritystackisremovedfrom,youmayuse1[Onmyōjutsu]or[Plug-In]traitOptioncardfromyourtrashorunderyourTamerswithoutpayingthecost.[Rule]Name:Alsotreatedas[Sakuyamon:MaidMode].<Assembly-5>Lv.5×Lv.4×Lv.3,allw/[Renamon]/[Kyubimon]/[Taomon]inname": "【進化】「クズハモン」/「サクヤモン」：コスト1\n【登場時】【進化時】【カウンター】［ターン1回］自分のセキュリティを上か下から1枚破棄することで、自分の手札/トラッシュから、「レナモン」/「キュウビモン」の記述がある登場コスト5以下のカード1枚をコストを支払わず登場できる。\n【お互いのターン】［ターン1回］自分のセキュリティが減ったとき、自分のトラッシュかテイマーの下から、特徴「陰陽術」/「プラグイン」を持つオプションカード1枚をコストを支払わず使用できる。\n〈ルール〉名称：「サクヤモン：巫女モード」としても扱う。\nアセンブリ-5：名称に「レナモン」/「キュウビモン」/「タオモン」を含む、Lv.5×Lv.4×Lv.3"
   }
 }

@@ -115166,6 +115166,74 @@
     "imageId": "EX14-021"
   },
   {
+    "cardId": "EX14-022",
+    "set": "EX14",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "nameEn": "Youkomon",
+    "nameJp": "ヨウコモン",
+    "colors": ["Yellow", "Purple"],
+    "kinds": ["Digimon"],
+    "level": 4,
+    "playCost": 4,
+    "dp": 4000,
+    "evoCosts": [
+      { "color": "Yellow", "level": 3, "memoryCost": 3 },
+      { "color": "Purple", "level": 3, "memoryCost": 3 }
+    ],
+    "forms": ["Champion"],
+    "attributes": ["Data"],
+    "types": ["Mysterious Beast"],
+    "effectText": "[Digivolve] Lv.3 w/[Renamon] in name: Cost 2\n＜Blocker＞\n[On Play] [On Deletion] Give 1 of your opponent's Digimon ＜Security A. -1＞ and -3000 DP until their turn ends.\n[Rule] Name: Also treated as [Kyubimon].",
+    "inheritedEffectText": "[All Turns] [Once Per Turn] When your security stack is removed from, 1 of your opponent's Digimon gets -2000 DP for the turn.",
+    "imageId": "EX14-022"
+  },
+  {
+    "cardId": "EX14-023",
+    "set": "EX14",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "nameEn": "Doumon",
+    "nameJp": "ドウモン",
+    "colors": ["Yellow", "Purple"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 6,
+    "dp": 7000,
+    "evoCosts": [
+      { "color": "Yellow", "level": 4, "memoryCost": 4 },
+      { "color": "Purple", "level": 4, "memoryCost": 4 }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Data"],
+    "types": ["Wizard"],
+    "effectText": "[Digivolve] Lv.4 w/[Mysterious Beast] trait: Cost 3\n[When Digivolving] By trashing your top or bottom security card, you may use 1 [Onmyōjutsu] or [Plug-In] trait Option card from your hand or under your Tamers without paying the cost.\n[All Turns] [Once Per Turn] When your security stack is removed from, 1 of your opponent's Digimon gets -5000 DP for the turn.\n[Rule] Name: Also treated as [Taomon].",
+    "inheritedEffectText": "[End of Attack] [Once Per Turn] By trashing your top security card, 1 of your Digimon with [Sakuyamon] in its name unsuspends.",
+    "imageId": "EX14-023"
+  },
+  {
+    "cardId": "EX14-024",
+    "set": "EX14",
+    "rarity": "SR",
+    "maxCountInDeck": 4,
+    "nameEn": "Kuzuhamon: Maid Mode",
+    "nameJp": "クズハモン：巫女モード",
+    "colors": ["Yellow", "Purple"],
+    "kinds": ["Digimon"],
+    "level": 6,
+    "playCost": 12,
+    "dp": 12000,
+    "evoCosts": [
+      { "color": "Yellow", "level": 5, "memoryCost": 4 },
+      { "color": "Purple", "level": 5, "memoryCost": 4 }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Data"],
+    "types": ["Shaman"],
+    "effectText": "[Digivolve] [Kuzuhamon]/[Sakuyamon]: Cost 1\n[On Play] [When Digivolving] [Counter] [Once Per Turn] By trashing your top or bottom security card, you may play 1 play cost 5 or lower [Renamon] or [Kyubimon] text card from your hand or trash without paying the cost.\n[All Turns] [Once Per Turn] When your security stack is removed from, you may use 1 [Onmyōjutsu] or [Plug-In] trait Option card from your trash or under your Tamers without paying the cost.\n[Rule] Name: Also treated as [Sakuyamon: Maid Mode].\n＜Assembly -5＞ Lv.5 × Lv.4 × Lv.3, all w/[Renamon]/[Kyubimon]/[Taomon] in name",
+    "imageId": "EX14-024"
+  },
+  {
     "cardId": "EX14-026",
     "set": "EX14",
     "rarity": "C",
