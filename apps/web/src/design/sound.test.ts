@@ -259,13 +259,18 @@ describe("prepared original AudioBuffer mixer", () => {
     sound.setMusicChoice("warmDrive");
     expect(ctx.sources).toHaveLength(2);
   });
-  it("plays a different built-in track each match when the player picks random", () => {
+  it("plays a different built-in track each match and keeps it when the same match opens again", () => {
     sound.setMusicChoice("random");
     const played: string[] = [];
     for (let match = 0; match < 12; match++) {
-      sound.startMusic();
-      played.push(sound.getMusicTrack());
+      sound.startMusic(`match-${match}`);
+      const track = sound.getMusicTrack();
       sound.stopMusic();
+      sound.startMusic();
+      sound.startMusic(`match-${match}`);
+      expect(sound.getMusicTrack()).toBe(track);
+      sound.stopMusic();
+      played.push(track);
     }
     expect(played.every((track, match) => track !== played[match - 1])).toBe(true);
     expect(sound.getMusicChoice()).toBe("random");

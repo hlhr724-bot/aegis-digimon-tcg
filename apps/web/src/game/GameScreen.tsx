@@ -793,6 +793,7 @@ function GameScreenSession({
         })
       : undefined;
   usePresentationAudio({
+    matchId: state?.matchId,
     cues,
     board: seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined,
     securityDepleted: !!shownState && !!seats && isSecurityDepleted({ shownState, seats, viewerSeat, cues }),

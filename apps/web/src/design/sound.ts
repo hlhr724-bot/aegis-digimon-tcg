@@ -67,6 +67,7 @@ const CLIMAX_SLOT = CustomMusicSlot.CLIMAX.value;
 const customMusic = new Map<CustomMusicSlot, CustomMusic>();
 const changedMusicSlots = new Set<CustomMusicSlot>();
 let climaxActive = false;
+let musicMatchId: string | undefined;
 const musicListeners = new Set<() => void>();
 const musicUrl = () =>
   (climaxActive ? customMusic.get(CLIMAX_SLOT)?.url : undefined) ??
@@ -394,8 +395,17 @@ function syncMusic(): void {
   node.start(when, offset);
   musicVoices = [{ node, gate }];
 }
-export function startMusic(): void {
+export function startMusic(matchId?: string): void {
   musicWanted = true;
+  if (matchId && matchId !== musicMatchId) {
+    const isFirstMatch = musicMatchId === undefined;
+    musicMatchId = matchId;
+    if (!isFirstMatch) {
+      changeMusic(() => {
+        musicTrack = resolveMusicTrack(musicChoice, musicTrack);
+      });
+    }
+  }
   syncMusic();
 }
 function stopMusicVoices(fadeSeconds = MUSIC_FADE_SECONDS): void {
@@ -428,11 +438,6 @@ export function stopMusic(): void {
   mediaAudio?.sync();
   ramp(musicBus, 0);
   stopMusicVoices();
-  if (musicChoice === RANDOM_MUSIC_CHOICE) {
-    changeMusic(() => {
-      musicTrack = resolveMusicTrack(musicChoice, musicTrack);
-    });
-  }
 }
 
 /** Disconnect immediately: a suspended audio clock cannot finish scheduled fades. */

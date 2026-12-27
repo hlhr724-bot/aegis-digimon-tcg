@@ -11,12 +11,13 @@ import {
 import { soundsForReadouts, type AudioReadouts } from "./match/present/readoutAudio";
 
 type PresentationAudioParams = {
+  matchId: string | undefined;
   cues: MatchCues;
   board: PresentationAudioBoard | undefined;
   securityDepleted: boolean;
 };
 
-export function usePresentationAudio({ cues, board, securityDepleted }: PresentationAudioParams): void {
+export function usePresentationAudio({ matchId, cues, board, securityDepleted }: PresentationAudioParams): void {
   const seen = useRef(new Set<string>());
   const outcome = securityOutcomeSound(cues.securityClash);
   const outcomeId = outcome?.id;
@@ -31,10 +32,8 @@ export function usePresentationAudio({ cues, board, securityDepleted }: Presenta
     }, outcomeDelay * EFFECT_SPEED_SCALE[getEffectSpeed()]);
     return () => clearTimeout(timer);
   }, [outcomeId, outcomeKind, outcomeDelay]);
-  useEffect(() => {
-    startMusic();
-    return stopMusic;
-  }, []);
+  useEffect(() => startMusic(matchId), [matchId]);
+  useEffect(() => stopMusic, []);
   useEffect(() => {
     if (!securityDepleted) return;
     setMusicClimax(true);
