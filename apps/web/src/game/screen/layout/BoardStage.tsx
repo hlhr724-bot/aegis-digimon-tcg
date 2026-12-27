@@ -672,6 +672,7 @@ export function BoardStage({
           className="game-board aegis-arena-surface"
           ref={anchors.board}
           data-arena-enlarged={scaleFactor > 1 || undefined}
+          data-arena-reduced={scaleFactor < 1 || undefined}
           data-art={look.hasArt || undefined}
           data-board-style={boardStyle}
           data-organized-field={organizedField || undefined}

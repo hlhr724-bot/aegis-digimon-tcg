@@ -144,6 +144,15 @@
   --arena-header-height: auto !important;
   --arena-utility-height: calc(80px * var(--arena-ui-scale)) !important;
 }
+@media (max-width: 1023px) and (orientation: portrait) {
+  .game-board[data-arena-reduced] {
+    --arena-hand-width: var(--arena-scaled-hand-width) !important;
+    --arena-hand-height: calc(
+      var(--arena-scaled-hand-width) * 1.4 + var(--arena-hand-reserved) + var(--arena-hand-lift) +
+        var(--arena-hand-row-chrome)
+    ) !important;
+  }
+}
 .game-board[data-arena-enlarged] .game-opponent-bar {
   height: auto !important;
   min-height: calc(52px * var(--arena-ui-scale));

@@ -570,7 +570,9 @@ function GameScreenSession({
   const { scale: arenaScale } = arenaAppearancePreference.useAppearance();
   const fittedWidths = useFittedCardWidths({
     fieldRef,
-    enabled: arenaLayout.landscapePhone && arenaScale === ArenaUiScale.DEFAULT.value,
+    enabled:
+      arenaLayout.landscapePhone &&
+      (arenaScale === ArenaUiScale.DEFAULT.value || arenaScale === ArenaUiScale.SMALL.value),
     permanentWidth: arenaLayout.arenaPermanentWidth,
     pileWidth: arenaLayout.arenaPileWidth,
   });
