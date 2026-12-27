@@ -14,6 +14,7 @@ import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateT
 import { RankedScreen } from "@/ranked/RankedScreen";
 import { HomeMatchQueue } from "@/home/HomeMatchQueue";
 import { LobbyMode } from "@/screens/LobbyMode";
+import type { MatchBestOf } from "@aegis/shared/matchFormat";
 import type { MatchQueueSelection } from "@aegis/shared/matchmaking/MatchQueueSelection";
 import { useRankedConfig } from "@/ranked/useRankedConfig";
 import type { TournamentGameTicket } from "@aegis/shared/tournaments/TournamentGameTicket";
@@ -661,6 +662,7 @@ function LoadedAegisClient({
   const [spectatorsSeeHands, setSpectatorsSeeHands] = useState(false);
   const [turnOrder, setTurnOrder] = useState<PrivateTurnOrder>(PrivateTurnOrder.RANDOM.value);
   const [bestOf, setBestOf] = useState(loadMatchFormatPreference);
+  const [rankedBestOf, setRankedBestOf] = useState<MatchBestOf>(1);
   /** Set between the games of a best-of-three: the next GameScreen takes this seat. */
   const [seriesGame, setSeriesGame] = useState<SeriesGameTicket>();
   const [awaitNextSeriesGame, setAwaitNextSeriesGame] = useState(false);
@@ -878,6 +880,7 @@ function LoadedAegisClient({
     startMode === "bot" || startMode === "ranked" || tournamentGame || privateSealedGame
       ? GameMode.AUTOMATIC.value
       : gameMode;
+  const joinBestOf = startMode === "ranked" ? rankedBestOf : bestOf;
   const joinOptions = useMemo<AegisJoinOptions>(
     () => ({
       ...timerOptions,
@@ -894,7 +897,7 @@ function LoadedAegisClient({
       ...(startMode === "private_host" && requireGuestApproval ? { requireApproval: true } : {}),
       ...(startMode === "private_host" && spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
       ...(startMode === "private_host" && effectiveGameMode !== GameMode.MANUAL.value ? { turnOrder } : {}),
-      bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : bestOf,
+      bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : joinBestOf,
       format: deckFormat,
       displayName: effectivePlayer.name,
       avatarId: effectivePlayer.avatarId ?? undefined,
@@ -928,7 +931,7 @@ function LoadedAegisClient({
       effectivePlayer.avatarId,
       matchDeck,
       timerOptions,
-      bestOf,
+      joinBestOf,
       customBotDeck,
       botSettings,
       deckFormat,
@@ -1220,6 +1223,8 @@ function LoadedAegisClient({
                   onTurnOrderChange={setTurnOrder}
                   bestOf={bestOf}
                   onBestOfChange={setBestOf}
+                  rankedBestOf={rankedBestOf}
+                  onRankedBestOfChange={setRankedBestOf}
                   invitedRoomCode={invitedRoomCode}
                   key={challengeTarget?.accountId ?? invitedRoomCode ?? "lobby"}
                   challengeFriendName={challengeTarget?.displayName}

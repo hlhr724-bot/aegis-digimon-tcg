@@ -60,6 +60,7 @@ import { RankedQueueNotes } from "../account/RankedQueueNotes";
 import { RankedConfirmDialog } from "../account/RankedConfirmDialog";
 import { useRankedQueueStart } from "../account/useRankedQueueStart";
 import { useSignedIn } from "../account/useSignedIn";
+import { RankedBestOfChoice } from "@/ranked/RankedBestOfChoice";
 import { RankedQueueSwitch } from "@/ranked/RankedQueueSwitch";
 import { useRankedConfig } from "@/ranked/useRankedConfig";
 import { PlayHeader } from "@/play/PlayHeader";
@@ -253,6 +254,8 @@ export function Lobby({
   onTimerOptionsChange,
   bestOf: initialBestOf,
   onBestOfChange,
+  rankedBestOf: initialRankedBestOf,
+  onRankedBestOfChange,
   allowRollback = false,
   onAllowRollbackChange,
   requireGuestApproval = false,
@@ -295,6 +298,8 @@ export function Lobby({
   onTimerOptionsChange?: (options: Required<MatchTimerOptions>) => void;
   bestOf?: MatchBestOf;
   onBestOfChange?: (bestOf: MatchBestOf) => void;
+  rankedBestOf?: MatchBestOf;
+  onRankedBestOfChange?: (bestOf: MatchBestOf) => void;
   player: PlayerIdentity;
   decks: DeckListing[];
   /** A community deck picked to play with; selectable like a preset but never saved. */
@@ -492,6 +497,13 @@ export function Lobby({
   const rankedFormatEnabled =
     rankedConfig?.formats.includes(format) === true || (alysionFormat && rankedFallbackFormat !== undefined);
   const [rankedQueue, setRankedQueue] = useState(initialRanked);
+  const [requestedRankedBestOf, setRequestedRankedBestOf] = useState<MatchBestOf>(initialRankedBestOf ?? 1);
+  const rankedBestOfOptions = rankedConfig?.bestOf ?? [1];
+  const rankedBestOf = rankedBestOfOptions.includes(requestedRankedBestOf) ? requestedRankedBestOf : 1;
+  function changeRankedBestOf(next: MatchBestOf) {
+    setRequestedRankedBestOf(next);
+    onRankedBestOfChange?.(next);
+  }
   const signedIn = useSignedIn();
   const [pendingChallengeKey, setPendingChallengeKey] = useState<string>();
   const [randomDrawing, setRandomDrawing] = useState(false);
@@ -810,14 +822,18 @@ export function Lobby({
       ) : null}
       {!privateGuest && !privateRoom ? (
         <>
-          <span>
-            <Icons.Trophy size={14} />{" "}
-            {t(
-              selectedRankedQueue || manualMatch || vsBot || bestOf === 1
-                ? "lobby.format.bestOf1"
-                : "lobby.format.bestOf3",
-            )}
-          </span>
+          {selectedRankedQueue && rankedBestOfOptions.length > 1 ? (
+            <RankedBestOfChoice options={rankedBestOfOptions} value={rankedBestOf} onChange={changeRankedBestOf} />
+          ) : (
+            <span>
+              <Icons.Trophy size={14} />{" "}
+              {t(
+                selectedRankedQueue || manualMatch || vsBot || bestOf === 1
+                  ? "lobby.format.bestOf1"
+                  : "lobby.format.bestOf3",
+              )}
+            </span>
+          )}
           <span>
             <Icons.Clock size={14} />{" "}
             {t(
@@ -839,7 +855,7 @@ export function Lobby({
       format,
       unlimited,
       matchTimer: timer.matchTimer,
-      bestOf,
+      bestOf: selectedRankedQueue ? rankedBestOf : bestOf,
       allowRollback,
     },
   });
@@ -1283,6 +1299,7 @@ export function Lobby({
                   ) : rankedChoiceShown ? (
                     <RankedQueueNotes
                       ranked={selectedRankedQueue}
+                      bestOf={rankedBestOf}
                       signedIn={signedIn}
                       rankedDisabled={rankedDeckBlocked}
                       signInRequired={rankedStart.signInRequired}
