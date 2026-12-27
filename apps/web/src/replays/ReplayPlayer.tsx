@@ -66,6 +66,7 @@ export function ReplayPlayer({
     return { index: start, from: start, epoch: 0, animate: false };
   });
   const [playing, setPlaying] = useState(false);
+  const [segment, setSegment] = useState<{ start: number; end: number }>();
   const [jumping, setJumping] = useState(false);
   const pendingJump = useRef<number | undefined>(undefined);
   const [settled, setSettled] = useState(true);
@@ -122,6 +123,7 @@ export function ReplayPlayer({
   speedRef.current = speed;
   const turns = useMemo(() => turnPositions(replay), [replay]);
   const atEnd = cursor.index === replay.frames.length - 1;
+  const atSegmentEnd = segment !== undefined && cursor.index >= segment.end;
   const resultVisible = atEnd && settled && !playing;
   const endingFinished = useReplayEnding({ visible: resultVisible });
   const result = useMemo(() => getReplayResult({ replay, viewerSeat }), [replay, viewerSeat]);
@@ -253,7 +255,7 @@ export function ReplayPlayer({
     if (!playing && !jumping) return;
     const interval = setInterval(() => {
       if (!controls.current?.queue.isIdle()) return;
-      if (!playing || atEnd) {
+      if (!playing || atEnd || atSegmentEnd) {
         setSettled(true);
         setPlaying(false);
         setJumping(false);
@@ -270,7 +272,7 @@ export function ReplayPlayer({
       }));
     }, 50);
     return () => clearInterval(interval);
-  }, [clock, playing, jumping, atEnd, replay, cursor.index, skipThinking]);
+  }, [clock, playing, jumping, atEnd, atSegmentEnd, replay, cursor.index, skipThinking]);
   useEffect(() => {
     const element = surface.current;
     if (!element) return;
@@ -352,6 +354,7 @@ export function ReplayPlayer({
     setPlaying(false);
     setJumping(false);
     setSettled(true);
+    setSegment((current) => (current && target >= current.start && target < current.end ? current : undefined));
     clock.reset();
     controls.current = undefined;
     setCursor((current) => ({ index: target, from: target, epoch: current.epoch + 1, animate: false }));
@@ -372,12 +375,19 @@ export function ReplayPlayer({
     seek(target - 1);
     pendingJump.current = target;
   }
+  function openMoment(index: number, endIndex?: number) {
+    jump(index);
+    setSegment(endIndex === undefined ? undefined : { start: index, end: endIndex });
+  }
   function togglePlay() {
     if (playing) {
       controls.current?.queue.pause();
       setPlaying(false);
       setJumping(false);
       return;
+    }
+    if (atSegmentEnd) {
+      setSegment(undefined);
     }
     if (atEnd && settled) seek(0);
     controls.current?.queue.resume();
@@ -391,6 +401,7 @@ export function ReplayPlayer({
     setHistoryOpen(false);
     setAnnotationsOpen(false);
     seek(0);
+    setSegment(undefined);
     setPlaying(true);
   }
   const currentTurn = turns.filter((turn) => turn.index <= cursor.index).at(-1)!;
@@ -483,7 +494,7 @@ export function ReplayPlayer({
             index={cursor.index}
             skipThinking={skipThinking}
             shareId={shareId}
-            onJump={jump}
+            onJump={openMoment}
             onClose={() => setAnnotationsOpen(false)}
           />
         ) : null}
@@ -591,7 +602,7 @@ export function ReplayPlayer({
           index={cursor.index}
           annotations={annotationEntries}
           onSeek={seek}
-          onJump={jump}
+          onJump={openMoment}
         />
         <div className="replay-controls__row">
           <div className="replay-controls__transport">

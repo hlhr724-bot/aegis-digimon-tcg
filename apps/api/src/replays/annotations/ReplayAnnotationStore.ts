@@ -4,6 +4,8 @@ import { runFriendTransaction } from "#api/friends/runFriendTransaction";
 import type { ReplayAnnotations } from "@aegis/shared/replays/annotations/ReplayAnnotations";
 import type { ReplayMarker } from "@aegis/shared/replays/annotations/ReplayMarker";
 import type { ReplayNote } from "@aegis/shared/replays/annotations/ReplayNote";
+import type { ReplayNoteCategory } from "@aegis/shared/replays/annotations/ReplayNoteCategory";
+import type { ReplayNoteDetails } from "@aegis/shared/replays/annotations/ReplayNoteDetails";
 import {
   MAX_REPLAY_MARKERS_PER_MATCH,
   MAX_REPLAY_NOTES_PER_MATCH,
@@ -21,7 +23,13 @@ type MomentRow = {
   created_at: string;
 };
 type MarkerRow = MomentRow & { emoji: string };
-type NoteRow = MomentRow & { body: string; updated_at: string };
+type NoteRow = MomentRow & {
+  body: string;
+  updated_at: string;
+  title: string | null;
+  category: ReplayNoteCategory | null;
+  end_frame_index: number | null;
+};
 
 type ReplayAccess = {
   accessible: (accountId: string | undefined, id: string) => Promise<SharedReplay | undefined>;
@@ -31,8 +39,9 @@ type MatchParams = { accountId: string; matchId: string };
 type ListParams = { viewerId: string | undefined; matchId: string };
 type MomentParams = { authorId: string; matchId: string; frameIndex: number; turn: number; now?: number };
 type AddMarkerParams = MomentParams & { emoji: string };
-type AddNoteParams = MomentParams & { text: string };
-type UpdateNoteParams = { authorId: string; matchId: string; noteId: string; text: string; now?: number };
+type AddNoteParams = MomentParams & { text: string } & Partial<ReplayNoteDetails>;
+type NoteParams = { authorId: string; matchId: string; noteId: string };
+type UpdateNoteParams = NoteParams & ReplayNoteDetails & { text: string; now?: number };
 type RemoveParams = { authorId: string; matchId: string; id: string };
 type AuthorParams = { authorId: string; matchId: string };
 
@@ -59,6 +68,9 @@ function toNote(row: NoteRow): ReplayNote {
     frameIndex: row.frame_index,
     turn: row.turn,
     text: row.body,
+    title: row.title,
+    category: row.category,
+    endFrameIndex: row.end_frame_index,
     createdAt: Number(row.created_at),
     updatedAt: Number(row.updated_at),
   };
@@ -144,7 +156,17 @@ export class ReplayAnnotationStore {
     });
   }
 
-  async addNote({ authorId, matchId, frameIndex, turn, text, now = Date.now() }: AddNoteParams) {
+  async addNote({
+    authorId,
+    matchId,
+    frameIndex,
+    turn,
+    text,
+    title = null,
+    category = null,
+    endFrameIndex = null,
+    now = Date.now(),
+  }: AddNoteParams) {
     return runFriendTransaction<AddNoteResult>({
       accounts: this.accounts,
       accountIds: [authorId],
@@ -157,20 +179,39 @@ export class ReplayAnnotationStore {
           return { kind: "limit_reached" };
         }
         const row = await db.query<NoteRow>(
-          `INSERT INTO replay_notes (id,author_id,match_id,frame_index,turn,body,created_at,updated_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$7) RETURNING *`,
-          [randomUUID(), authorId, matchId, frameIndex, turn, text, now],
+          `INSERT INTO replay_notes (id,author_id,match_id,frame_index,turn,body,created_at,updated_at,title,category,end_frame_index)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8,$9,$10) RETURNING *`,
+          [randomUUID(), authorId, matchId, frameIndex, turn, text, now, title, category, endFrameIndex],
         );
         return { kind: "added", note: toNote(row.rows[0]!) };
       },
     });
   }
 
-  async updateNote({ authorId, matchId, noteId, text, now = Date.now() }: UpdateNoteParams) {
+  async findNote({ authorId, matchId, noteId }: NoteParams): Promise<ReplayNote | undefined> {
     await this.accounts.ensureReady();
     const row = await this.accounts.pool.query<NoteRow>(
-      "UPDATE replay_notes SET body=$4, updated_at=$5 WHERE id=$1 AND author_id=$2 AND match_id=$3 RETURNING *",
-      [noteId, authorId, matchId, text, now],
+      "SELECT * FROM replay_notes WHERE id=$1 AND author_id=$2 AND match_id=$3",
+      [noteId, authorId, matchId],
+    );
+    return row.rows[0] ? toNote(row.rows[0]) : undefined;
+  }
+
+  async updateNote({
+    authorId,
+    matchId,
+    noteId,
+    text,
+    title,
+    category,
+    endFrameIndex,
+    now = Date.now(),
+  }: UpdateNoteParams) {
+    await this.accounts.ensureReady();
+    const row = await this.accounts.pool.query<NoteRow>(
+      `UPDATE replay_notes SET body=$4, updated_at=$5, title=$6, category=$7, end_frame_index=$8
+       WHERE id=$1 AND author_id=$2 AND match_id=$3 RETURNING *`,
+      [noteId, authorId, matchId, text, now, title, category, endFrameIndex],
     );
     return row.rows[0] ? toNote(row.rows[0]) : undefined;
   }

@@ -462,3 +462,50 @@ it("offers fullscreen in the playback options only where the browser supports it
     Reflect.deleteProperty(document.documentElement, "requestFullscreen");
   }
 });
+
+async function advanceRenderedPlayback() {
+  for (let step = 0; step < 200; step++) {
+    await act(() => vi.advanceTimersByTimeAsync(50));
+  }
+}
+
+it("stops playback at the end of an opened segment and continues past it on the next play", async () => {
+  vi.useFakeTimers();
+  playback.idle = true;
+  const segment = {
+    id: "n1",
+    matchId: "ending",
+    frameIndex: 1,
+    turn: 0,
+    text: "Three attacks",
+    title: "Finisher",
+    category: "combo",
+    endFrameIndex: 3,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () =>
+      Response.json({ markers: [], notes: [segment], canAnnotate: true, ownReplayIds: [] }),
+    ),
+  );
+  const replay = buildReplay();
+  const first = replay.frames[0]!;
+  const frames = Array.from({ length: 6 }, (_, index) => ({ ...first, atMs: index * 1000 }));
+  renderPlayer({ ...replay, frames, frameCount: frames.length });
+  await act(() => vi.advanceTimersByTimeAsync(0));
+
+  fireEvent.click(screen.getByRole("button", { name: /Finisher/ }));
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(screen.getByText("Action 2 of 6")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  await advanceRenderedPlayback();
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Play" }).getAttribute("aria-pressed")).toBe("false");
+
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  await advanceRenderedPlayback();
+  expect(screen.getByText("Action 6 of 6")).toBeTruthy();
+});
