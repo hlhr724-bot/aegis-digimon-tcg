@@ -84,7 +84,7 @@ describe("ranked route boundaries", () => {
   });
 
   it("does not admit queue entries before the next season's formats are selected", async () => {
-    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2027, 0, 2));
+    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2027, 2, 1));
     signIn([]);
     expect(await (await send("/ranked/config", "GET")).json()).toEqual({ enabled: true, formats: [] });
     const response = await send("/ranked/queue", "POST", {

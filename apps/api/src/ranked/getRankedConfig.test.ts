@@ -16,13 +16,23 @@ describe("curated season formats", () => {
     expect(getRankedSeason(FIRST_SEASON_DATE).formats).toEqual(["standard"]);
   });
 
-  it("keeps unconfigured seasons closed instead of inheriting the previous season's formats", () => {
+  it("keeps Standard open in season two", () => {
     const first = getRankedSeason(FIRST_SEASON_DATE);
+    expect(getRankedSeason(first.endsAt).id).toBe(2);
     expect(getRankedConfig({ env: { AEGIS_RANKED_ENABLED: "true" }, now: first.endsAt })).toEqual({
+      enabled: true,
+      formats: ["standard"],
+    });
+    expect(getRankedSeasonFormats({ seasonId: 2 })).toEqual(["standard"]);
+  });
+
+  it("keeps unconfigured seasons closed instead of inheriting the previous season's formats", () => {
+    const second = getRankedSeason(getRankedSeason(FIRST_SEASON_DATE).endsAt);
+    expect(getRankedConfig({ env: { AEGIS_RANKED_ENABLED: "true" }, now: second.endsAt })).toEqual({
       enabled: true,
       formats: [],
     });
-    expect(getRankedSeasonFormats({ seasonId: 2 })).toEqual([]);
+    expect(getRankedSeasonFormats({ seasonId: 3 })).toEqual([]);
   });
 
   it("keeps the queue closed before the first season starts", () => {
