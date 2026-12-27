@@ -313,14 +313,17 @@
     scrollbar-width: thin;
     scrollbar-color: var(--ds-accent) var(--ds-fill);
   }
-  .trash-sheet__row > button {
+  .trash-sheet__slot {
     width: 96px;
     flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+  .trash-sheet__card {
+    width: 100%;
     padding: 0;
     border: 0;
     background: none;
     cursor: zoom-in;
-    scroll-snap-align: center;
   }
   .trash-sheet__row figcaption {
     margin-top: var(--ds-space-1);

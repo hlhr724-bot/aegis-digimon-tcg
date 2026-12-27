@@ -5,6 +5,7 @@ import { Arena3dLayer } from "@/game/arena3d/field/Arena3dLayer";
 import { Arena3dUnavailableNotice } from "@/game/arena3d/fallback/Arena3dUnavailableNotice";
 import { createArenaFieldStore } from "@/game/arena3d/field/createArenaFieldStore";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
+import { useSidewaysSecurity } from "@/game/sidewaysSecurity/useSidewaysSecurity";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { useBattleLanePreference } from "@/design/battleLanes";
 import { FieldLayout, useFieldLayout } from "@/design/fieldLayout";
@@ -319,6 +320,7 @@ export function BoardStage({
       : undefined;
   const arenaInputEnabled = useArenaInputEnabled();
   const battleLanes = useBattleLanePreference();
+  const sidewaysSecurity = useSidewaysSecurity();
   const arena3d = boardStyle === BoardStyle.ARENA_3D.value;
   const organizedField = useFieldLayout() === FieldLayout.Organized && !arena3d;
   const dockViewerPiles = layout.dockViewerPiles && !arena3d;
@@ -672,12 +674,14 @@ export function BoardStage({
           className="game-board aegis-arena-surface"
           ref={anchors.board}
           data-arena-enlarged={scaleFactor > 1 || undefined}
+          data-arena-reduced={scaleFactor < 1 || undefined}
           data-art={look.hasArt || undefined}
           data-board-style={boardStyle}
           data-organized-field={organizedField || undefined}
           data-breeding-mode={guards.breedingActionsOpen || undefined}
           data-source-pick={chrome.pickingSource || undefined}
           data-battle-lanes={battleLanes}
+          data-sideways-security={(sidewaysSecurity && !arena3d) || undefined}
           data-timer-decision={viewerDecisionTimed(state, viewerSeat) || undefined}
           style={{
             ...({
