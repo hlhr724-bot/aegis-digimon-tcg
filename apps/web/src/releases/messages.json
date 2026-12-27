@@ -1,4 +1,16 @@
 {
+  "releases.1.106.0-beta.summary": {
+    "en": "This update adds Renamon from EX14.",
+    "pt-BR": "Esta atualização adiciona Renamon do EX14.",
+    "es": "Esta actualización añade a Renamon de EX14.",
+    "it": "Questo aggiornamento aggiunge Renamon di EX14."
+  },
+  "releases.1.106.0-beta.feature.renamon": {
+    "en": "Renamon (EX14-021) is now playable, with English and Japanese artwork.",
+    "pt-BR": "Renamon (EX14-021) já está disponível para jogar, com artes em inglês e japonês.",
+    "es": "Ya puedes jugar a Renamon (EX14-021), con ilustraciones en inglés y japonés.",
+    "it": "Renamon (EX14-021) è ora disponibile, con illustrazioni in inglese e giapponese."
+  },
   "releases.1.105.0-beta.summary": {
     "en": "Fewer unplayable opening hands in every match mode, also after a mulligan.",
     "pt-BR": "Menos mãos iniciais injogáveis em todos os modos de partida, inclusive após o mulligan.",
