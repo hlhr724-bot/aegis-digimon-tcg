@@ -2,6 +2,7 @@ import { ideaForumZhTW } from "@/i18n/ideaForum.zh-TW";
 import { bugForumZhTW } from "@/i18n/bugForum.zh-TW";
 import { deckMatchupZhTW } from "@/i18n/deckMatchup.zh-TW";
 import { deckOddsZhTW } from "@/i18n/deckOdds.zh-TW";
+import { storyTipsZhTW } from "@/i18n/storyTips.zh-TW";
 import { chatActionsZhTW } from "@/i18n/chatActions.zh-TW";
 import { tournamentCircuitsZhTW } from "@/i18n/tournamentCircuits.zh-TW";
 import { tournamentOfficialRequestZhTW } from "@/i18n/tournamentOfficialRequest.zh-TW";
@@ -3157,6 +3158,7 @@ const interfaceMessages = {
   ...matchQueueZhTW,
   ...deckMatchupZhTW,
   ...deckOddsZhTW,
+  ...storyTipsZhTW,
   ...chatActionsZhTW,
   ...matchIntroZhTW,
   ...connectionSignalZhTW,
