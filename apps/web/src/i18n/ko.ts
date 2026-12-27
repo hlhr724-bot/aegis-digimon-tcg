@@ -448,6 +448,9 @@ const interfaceMessages = {
   "replay.playFromHere": "여기서부터 플레이",
   "replay.playFromHereHint":
     "보고 있는 쪽으로 이 보드에서 봇과 대전합니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
+  "replay.playBothSides": "양쪽 모두 플레이",
+  "replay.playBothSidesHint":
+    "이 보드를 혼자 플레이하며 두 플레이어를 모두 조작합니다. 화면은 행동해야 하는 쪽을 따라가고 양쪽 패가 모두 보입니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
   "replay.log": "행동 기록",
   "replay.copyLog": "행동 기록 복사",
   "replay.copyLogFailed": "복사하지 못했습니다. 다시 시도하세요.",
@@ -1416,6 +1419,7 @@ const interfaceMessages = {
   "game.acting.you": "내 차례",
   "game.acting.opponent": "상대 차례",
   "game.acting.player": "행동할 차례",
+  "game.acting.bothSeats": "이 쪽을 조작 중",
   "game.noDigimon": "필드에 디지몬 없음",
   "game.dropToPlay": "놓아서 등장",
   "game.pile.deck": "덱",

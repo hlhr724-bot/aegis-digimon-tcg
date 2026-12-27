@@ -1341,6 +1341,7 @@ const interfaceMessages = {
   "game.acting.you": "Tocca a te",
   "game.acting.opponent": "Tocca a loro",
   "game.acting.player": "Di turno",
+  "game.acting.bothSeats": "Controlli questo lato",
   "game.noDigimon": "nessun Digimon in gioco",
   "game.dropToPlay": "rilascia per giocare",
   "game.pile.deck": "mazzo",

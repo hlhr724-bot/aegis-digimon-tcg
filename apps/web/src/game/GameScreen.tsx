@@ -1,3 +1,4 @@
+import { actingSeatOf } from "@/game/actingSeatOf";
 import { MatchConnectionNotice } from "@/game/screen/layout/MatchConnectionNotice";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { SealedBreedingActions } from "@/game/SealedBreedingActions";
@@ -487,7 +488,7 @@ function GameScreenSession({
   // Not memoized on `state`: Colyseus mutates that one object in place, so a seat filled after the
   // first sync (the first player to reach a later series game, Discord 1557352131416035499) would
   // stay cached as the fallback seat 0.
-  const viewerSeat = viewerSeatOf(state, sessionId);
+  const viewerSeat = state?.controlsBothSeats ? actingSeatOf(state) : viewerSeatOf(state, sessionId);
   const chat = useMatchChat({
     room: connectedRoom,
     viewerSeat,

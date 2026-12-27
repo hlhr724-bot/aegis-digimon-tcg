@@ -1166,6 +1166,7 @@ export const es: Record<keyof typeof en, string> = {
   "game.acting.you": "Te toca",
   "game.acting.opponent": "Turno rival",
   "game.acting.player": "Le toca",
+  "game.acting.bothSeats": "Controlas este lado",
   "game.noDigimon": "ningún Digimon en juego",
   "game.dropToPlay": "suelta para jugar",
   "game.pile.deck": "deck",

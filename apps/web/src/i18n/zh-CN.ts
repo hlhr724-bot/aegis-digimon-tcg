@@ -435,6 +435,9 @@ const interfaceMessages = {
   "replay.playFromHere": "从这里开始对战",
   "replay.playFromHereHint":
     "以你正在查看的一方，从这个局面与机器人对战。回合会从头开始，隐藏的卡牌会按卡组列表重新洗牌，持续效果会被清除。这局不计入你的战绩。",
+  "replay.playBothSides": "操控双方",
+  "replay.playBothSidesHint":
+    "独自从这个局面开始对战，并操控双方玩家。视角会跟随需要行动的一方，双方手牌都可见。回合会从头开始，隐藏的卡牌会按卡组列表重新洗牌，持续效果会被清除。这局不计入你的战绩。",
   "replay.log": "操作历史",
   "replay.copyLog": "复制操作历史",
   "replay.copyLogFailed": "复制失败，请重试。",
@@ -1369,6 +1372,7 @@ const interfaceMessages = {
   "game.acting.you": "轮到你",
   "game.acting.opponent": "轮到对手",
   "game.acting.player": "行动中",
+  "game.acting.bothSeats": "你正在操控这一方",
   "game.pile.deck": "卡组",
   "game.pile.trash": "废弃区",
   "game.pile.security": "安防",

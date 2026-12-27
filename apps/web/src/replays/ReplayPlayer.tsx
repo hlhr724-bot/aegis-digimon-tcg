@@ -56,7 +56,7 @@ export function ReplayPlayer({
   initialIndex?: number;
   shareId?: string;
   onCopyDeck?: (deck: DeckListing) => void;
-  onPlayFromHere?: (position: ReplayPosition) => void;
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
 }) {
   const observer = useRef(devProbe);
   observer.current = devProbe;
@@ -799,10 +799,24 @@ export function ReplayPlayer({
                       title={t("replay.playFromHereHint")}
                       disabled={practicePosition === undefined}
                       onClick={() => {
-                        if (practicePosition) onPlayFromHere(practicePosition);
+                        if (practicePosition) onPlayFromHere(practicePosition, false);
                       }}
                     >
                       {t("replay.playFromHere")}
+                    </Button>
+                  ) : null}
+                  {onPlayFromHere && replay.decks?.every(Boolean) ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={Icons.Users}
+                      title={t("replay.playBothSidesHint")}
+                      disabled={practicePosition === undefined}
+                      onClick={() => {
+                        if (practicePosition) onPlayFromHere(practicePosition, true);
+                      }}
+                    >
+                      {t("replay.playBothSides")}
                     </Button>
                   ) : null}
                 </div>
