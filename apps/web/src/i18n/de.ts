@@ -1128,6 +1128,8 @@ const interfaceMessages = {
   "deck.folderName": "Ordnername",
   "deck.folderPlaceholder": "Oben wählen oder neuen Namen eingeben",
   "deck.folderRemove": "Aus Ordner entfernen",
+  "deck.duplicate": "Deck duplizieren",
+  "deck.copyName": "{name} (Kopie)",
   "deck.changeCover": "Cover ändern",
   "deck.coverAuto": "Automatisch beim Speichern",
   "deck.randomCover": "Zufällige Titelkarte wählen",

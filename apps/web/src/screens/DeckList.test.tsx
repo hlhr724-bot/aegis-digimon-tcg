@@ -48,6 +48,7 @@ function renderList(
         onEdit={() => undefined}
         onNew={() => undefined}
         onSelectDeck={() => undefined}
+        onDuplicate={() => undefined}
         onDelete={() => undefined}
         onPlay={() => undefined}
         onTest={() => undefined}
@@ -107,6 +108,7 @@ describe("DeckList views", () => {
           onEdit={onEdit}
           onNew={() => undefined}
           onSelectDeck={() => undefined}
+          onDuplicate={() => undefined}
           onDelete={() => undefined}
           onPlay={() => undefined}
           onTest={() => undefined}
@@ -166,6 +168,7 @@ describe("DeckList views", () => {
           onEdit={onEdit}
           onNew={() => undefined}
           onSelectDeck={onSelectDeck}
+          onDuplicate={() => undefined}
           onDelete={() => undefined}
           onPlay={onPlay}
           onTest={() => undefined}
@@ -303,6 +306,7 @@ describe("DeckList read-only view", () => {
           onEdit={onEdit}
           onNew={() => undefined}
           onSelectDeck={() => undefined}
+          onDuplicate={() => undefined}
           onDelete={() => undefined}
           onPlay={() => undefined}
           onTest={() => undefined}

@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { type Screen } from "../design/primitives";
-import { createBlankDeck, type DeckListing } from "../game/decks";
+import { copyDeckPreset, createBlankDeck, type DeckListing } from "../game/decks";
 import { useTranslation } from "../i18n";
 import { DeckEditor } from "./DeckEditor";
 import { DeckList } from "./DeckList";
@@ -58,6 +58,16 @@ export function DeckBuilder({
       onEdit={setEditing}
       onNew={() => setEditing(createBlankDeck(decks, undefined, t("deck.newDeckName")))}
       onSelectDeck={onSelectDeck}
+      onDuplicate={(deck) =>
+        onSaveDeck(
+          {
+            ...copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })),
+            id: createBlankDeck(decks).id,
+            community: undefined,
+          },
+          false,
+        )
+      }
       onDelete={onDeleteDeck}
       onPlay={() => onNav("lobby")}
       onTest={setTesting}

@@ -1097,6 +1097,8 @@ const interfaceMessages = {
   "deck.folderName": "폴더 이름",
   "deck.folderPlaceholder": "위에서 고르거나 새 이름을 입력하세요",
   "deck.folderRemove": "폴더에서 빼기",
+  "deck.duplicate": "덱 복제",
+  "deck.copyName": "{name} (복사본)",
   "deck.changeCover": "커버 변경",
   "deck.coverAuto": "저장 시 자동",
   "deck.randomCover": "커버 카드 랜덤 선택",

@@ -1063,6 +1063,8 @@ const interfaceMessages = {
   "deck.folderName": "資料夾名稱",
   "deck.folderPlaceholder": "從上方選擇或輸入新名稱",
   "deck.folderRemove": "移出資料夾",
+  "deck.duplicate": "複製卡組",
+  "deck.copyName": "{name}（副本）",
   "deck.changeCover": "更換封面",
   "deck.coverAuto": "儲存時自動選擇",
   "deck.randomCover": "隨機選擇一張封面卡",

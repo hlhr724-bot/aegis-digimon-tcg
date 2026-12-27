@@ -1002,6 +1002,8 @@ const interfaceMessages = {
   "deck.folderName": "Nome della cartella",
   "deck.folderPlaceholder": "Scegline una sopra o scrivi un nuovo nome",
   "deck.folderRemove": "Rimuovi dalla cartella",
+  "deck.duplicate": "Duplica mazzo",
+  "deck.copyName": "{name} (copia)",
   "deck.changeCover": "Cambia copertina",
   "deck.coverAuto": "Automatica al salvataggio",
   "deck.randomCover": "Scegli una carta di copertina casuale",

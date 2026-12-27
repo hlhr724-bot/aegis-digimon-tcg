@@ -63,6 +63,7 @@ type DeckListParams = {
   onEdit: (deck: DeckListing) => void;
   onNew: () => void;
   onSelectDeck: (id: string) => void;
+  onDuplicate: (deck: DeckListing) => void;
   onDelete: (id: string) => void;
   onPlay: () => void;
   onTest: (deck: DeckListing) => void;
@@ -88,6 +89,7 @@ export function DeckList({
   onEdit,
   onNew,
   onSelectDeck,
+  onDuplicate,
   onDelete,
   onPlay,
   onTest,
@@ -333,6 +335,7 @@ export function DeckList({
               onView={setViewing}
               onSelectDeck={onSelectDeck}
               onPlay={onPlay}
+              onDuplicate={onDuplicate}
               onDelete={setDeleting}
               onPublishAction={(deck, mode) => setPublishing({ deck, mode })}
               onTest={onTest}
@@ -360,6 +363,7 @@ type DeckListContentParams = {
   onView: (deck: DeckListing) => void;
   onSelectDeck: (id: string) => void;
   onPlay: () => void;
+  onDuplicate: (deck: DeckListing) => void;
   onDelete: (deck: DeckListing) => void;
   onPublishAction: (deck: DeckListing, mode: PublishMode) => void;
   onTest: (deck: DeckListing) => void;
@@ -381,6 +385,7 @@ function DeckListContent({
   onView,
   onSelectDeck,
   onPlay,
+  onDuplicate,
   onDelete,
   onPublishAction,
   onTest,
@@ -446,6 +451,7 @@ function DeckListContent({
                 onSelectDeck(deck.id);
                 onPlay();
               }}
+              onDuplicate={() => onDuplicate(deck)}
               onDelete={() => onDelete(deck)}
               signedIn={signedIn}
               publication={publications.get(deck.id)}
@@ -470,6 +476,7 @@ type DeckListRowParams = {
   onView: () => void;
   onSelect: () => void;
   onPlay: () => void;
+  onDuplicate: () => void;
   onDelete: () => void;
   signedIn: boolean;
   publication: CommunityPublication | undefined;
@@ -488,6 +495,7 @@ function DeckListRow({
   onView,
   onSelect,
   onPlay,
+  onDuplicate,
   onDelete,
   signedIn,
   publication,
@@ -679,6 +687,7 @@ function DeckListRow({
             onSelect={onSelect}
             onPlay={onPlay}
             onTest={onTest}
+            onDuplicate={onDuplicate}
             onDelete={onDelete}
             onMoveToFolder={onMoveToFolder}
           >
@@ -746,6 +755,14 @@ function DeckListRow({
             {signedIn ? (
               <DeckPublishActions deck={deck} publication={publication} compact={compact} onAction={onPublishAction} />
             ) : null}
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Icons.Copy}
+              aria-label={t("deck.duplicate")}
+              title={t("deck.duplicate")}
+              onClick={onDuplicate}
+            />
             <DeckImageButton deck={deck} size="sm" variant="ghost" iconOnly label={t("common.export")} />
             <Button
               size="sm"

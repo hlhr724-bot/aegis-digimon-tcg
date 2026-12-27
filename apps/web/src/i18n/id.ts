@@ -1105,6 +1105,8 @@ const interfaceMessages = {
   "deck.folderName": "Nama folder",
   "deck.folderPlaceholder": "Pilih di atas atau ketik nama baru",
   "deck.folderRemove": "Keluarkan dari folder",
+  "deck.duplicate": "Duplikat deck",
+  "deck.copyName": "{name} (salinan)",
   "deck.changeCover": "Ubah cover",
   "deck.coverAuto": "Otomatis saat disimpan",
   "deck.randomCover": "Pilih kartu cover acak",

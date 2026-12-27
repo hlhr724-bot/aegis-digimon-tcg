@@ -1108,6 +1108,8 @@ const interfaceMessages = {
   "deck.folderName": "フォルダー名",
   "deck.folderPlaceholder": "上から選ぶか、新しい名前を入力",
   "deck.folderRemove": "フォルダーから外す",
+  "deck.duplicate": "デッキを複製",
+  "deck.copyName": "{name}（コピー）",
   "deck.changeCover": "カバーを変更",
   "deck.coverAuto": "保存時に自動設定",
   "deck.randomCover": "カバーカードをランダムに選ぶ",

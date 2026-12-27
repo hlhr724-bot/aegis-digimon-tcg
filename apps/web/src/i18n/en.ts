@@ -840,6 +840,8 @@ export const en = {
   "deck.folderName": "Folder name",
   "deck.folderPlaceholder": "Pick one above or type a new name",
   "deck.folderRemove": "Remove from folder",
+  "deck.duplicate": "Duplicate deck",
+  "deck.copyName": "{name} (copy)",
   "deck.changeCover": "Change cover",
   "deck.coverAuto": "Auto on save",
   "deck.randomCover": "Pick a random cover card",

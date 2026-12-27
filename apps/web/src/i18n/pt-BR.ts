@@ -846,6 +846,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "deck.folderName": "Nome da pasta",
   "deck.folderPlaceholder": "Escolha uma acima ou digite um nome novo",
   "deck.folderRemove": "Tirar da pasta",
+  "deck.duplicate": "Duplicar deck",
+  "deck.copyName": "{name} (cópia)",
   "deck.changeCover": "Alterar capa",
   "deck.coverAuto": "Automática ao salvar",
   "deck.randomCover": "Escolher uma carta de capa aleatória",

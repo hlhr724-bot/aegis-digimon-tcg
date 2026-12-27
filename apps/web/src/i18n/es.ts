@@ -834,6 +834,8 @@ export const es: Record<keyof typeof en, string> = {
   "deck.folderName": "Nombre de la carpeta",
   "deck.folderPlaceholder": "Elige una arriba o escribe un nombre nuevo",
   "deck.folderRemove": "Quitar de la carpeta",
+  "deck.duplicate": "Duplicar mazo",
+  "deck.copyName": "{name} (copia)",
   "deck.changeCover": "Cambiar portada",
   "deck.coverAuto": "Automática al guardar",
   "deck.randomCover": "Elegir una carta de portada al azar",
