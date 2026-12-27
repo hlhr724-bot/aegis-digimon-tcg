@@ -58,7 +58,7 @@ describe("ranked rematch avoidance", () => {
     await playMatch();
     const now = START + MINUTE;
     await joinQueue(0, now);
-    await joinQueue(1, now);
+    await joinQueue(1, now + 500);
     const third = await joinQueue(2, now + 1_000);
     expect(third.status).toBe(RankedQueueStatus.RESERVED.value);
     expect((await queue.pollQueue(players[0]!.accountId, now + 1_000)).pairId).toBe(third.pairId);
