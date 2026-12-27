@@ -224,17 +224,22 @@ describe("one player controlling both seats", () => {
     expect(accounts.recordMatch).not.toHaveBeenCalled();
   });
 
-  it("runs without a match timer, an inactivity loss or a response timeout", () => {
+  it("runs without a match timer or a response timeout", () => {
     const { room } = startBothSeats();
-    Reflect.set(room, "lastPlayerActionAt", Date.now() - MATCH_INACTIVITY_LIMIT_MS - 1);
-    Reflect.get(room, "enforceMatchLimits").call(room);
     room.state.combatWindow = Object.assign(new CombatWindow(), { kind: "block", seat: 1 });
     Reflect.get(room, "syncCombatWindowTimeout").call(room);
 
     expect(room.state.matchTimer).toBe(false);
-    expect(room.state.inactivitySeat).toBe(-1);
     expect(room.state.gameOver).toBe(false);
     expect(Reflect.get(room, "combatWindowTimeout")).toBeUndefined();
+  });
+
+  it("ends an idle practice at the inactivity limit", () => {
+    const { room } = startBothSeats();
+    Reflect.set(room, "lastPlayerActionAt", Date.now() - MATCH_INACTIVITY_LIMIT_MS - 1);
+    Reflect.get(room, "enforceMatchLimits").call(room);
+
+    expect(room.state.gameOver).toBe(true);
   });
 
   const otherRoomKinds: [string, Record<string, unknown>][] = [

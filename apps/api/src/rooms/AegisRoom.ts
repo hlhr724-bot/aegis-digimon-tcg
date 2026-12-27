@@ -4444,7 +4444,7 @@ export class AegisRoom extends Room<{
       if (now - this.gameOverAt >= FINISHED_MATCH_LIMIT_MS) this.expireMatch("finished");
       return;
     }
-    if (this.incidentPausedAt !== undefined || this.state.controlsBothSeats) {
+    if (this.incidentPausedAt !== undefined) {
       return;
     }
     this.lastPlayerActionAt ??= now;
