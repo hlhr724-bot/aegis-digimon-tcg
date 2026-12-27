@@ -1711,6 +1711,8 @@ const interfaceMessages = {
   "overlay.practiceResult": "봇과의 연습입니다. 이 결과는 저장되지 않았습니다.",
   "overlay.selectOnBoard": "보드에서 선택",
   "overlay.selectThisCard": "이 카드 선택",
+  "overlay.moveLeft": "왼쪽으로 이동",
+  "overlay.moveRight": "오른쪽으로 이동",
   "overlay.deselectThisCard": "이 카드 선택 해제",
   "overlay.chooseSourceHost": "디지몬을 선택하세요",
   "overlay.chooseSourceHostPrompt": "사용할 진화원을 가진 디지몬을 탭하세요.",

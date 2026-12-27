@@ -1632,6 +1632,8 @@ const interfaceMessages = {
   "overlay.practiceResult": "Allenamento contro un bot. Questo risultato non è stato salvato.",
   "overlay.selectOnBoard": "Seleziona sul campo",
   "overlay.selectThisCard": "Seleziona questa carta",
+  "overlay.moveLeft": "Sposta a sinistra",
+  "overlay.moveRight": "Sposta a destra",
   "overlay.deselectThisCard": "Deseleziona questa carta",
   "overlay.chooseSourceHost": "Scegli un Digimon",
   "overlay.chooseSourceHostPrompt": "Tocca il Digimon di cui vuoi usare le carte di digievoluzione.",

@@ -8,9 +8,10 @@
 
    Pure: the rows decide what "singled out" means from their own chrome. */
 
-import { CardKind, getCardDefinition, type Permanent } from "@aegis/shared";
+import { getCardDefinition, type Permanent } from "@aegis/shared";
 import { restrictionBadges } from "../../fieldBadges";
 import { parseActivatable } from "../../boardModel";
+import { getSupportKindRank } from "@/game/screen/model/getSupportKindRank";
 
 /** Copies shown as one card. The first member is the one drawn and the one a tap acts on. */
 export interface FieldGroup {
@@ -33,15 +34,6 @@ export interface FieldArrangementOptions {
    * be seen and tapped on its own.
    */
   isSingledOut: (permanent: Permanent) => boolean;
-}
-
-const SUPPORT_KIND_ORDER = [CardKind.Tamer, CardKind.Option] as const;
-
-function supportKindRank(permanent: Permanent): number | undefined {
-  const kinds = getCardDefinition(permanent.topCard?.cardId ?? "")?.kinds ?? [];
-  if (kinds.includes(CardKind.Digimon) || kinds.includes(CardKind.DigiEgg)) return undefined;
-  const rank = SUPPORT_KIND_ORDER.findIndex((kind) => kinds.includes(kind));
-  return rank < 0 ? undefined : rank;
 }
 
 /** Everything a copy wears on the board. Copies group only when all of it matches. */
@@ -92,12 +84,12 @@ export function arrangeField(
   const digimon: Permanent[] = [];
   const support: Permanent[] = [];
   for (const permanent of permanents) {
-    (supportKindRank(permanent) === undefined ? digimon : support).push(permanent);
+    (getSupportKindRank(permanent) === undefined ? digimon : support).push(permanent);
   }
 
   support.sort(
     compareBy(
-      (permanent) => supportKindRank(permanent) ?? 0,
+      (permanent) => getSupportKindRank(permanent) ?? 0,
       (permanent) => definitionOf(permanent)?.playCost ?? 0,
       (permanent) => permanent.topCard?.cardId ?? "",
       // Play order, not readiness: suspending a copy to use its effect must not move it.
@@ -108,7 +100,7 @@ export function arrangeField(
   const groups: { key: string; members: Permanent[] }[] = [];
   const openGroups = new Map<string, { key: string; members: Permanent[] }>();
   for (const permanent of support) {
-    const kindRank = supportKindRank(permanent);
+    const kindRank = getSupportKindRank(permanent);
     const isUngroupedKind = (!groupIdenticalTamers && kindRank === 0) || (!groupIdenticalOptions && kindRank === 1);
     const appearance =
       isSingledOut(permanent) || isUngroupedKind ? undefined : appearanceKey(permanent, isSuspended(permanent));

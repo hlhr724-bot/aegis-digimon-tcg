@@ -7,6 +7,8 @@ import { ArenaPermanentInspector, type ArenaInspectionOptions } from "../../Aren
 import { type PendingFateBadge } from "../../pendingFate";
 import { type PermanentDetail } from "../../permanentDetail";
 import { type StackCard } from "../types";
+import type { FieldMove } from "@/game/fieldOrder/FieldMove";
+import { FieldMoveButtons } from "@/game/fieldOrder/FieldMoveButtons";
 import { CardZoomOverlay } from "./CardZoomOverlay";
 import { StackViewerDialog } from "./StackViewerDialog";
 import { StackViewerSheet } from "./StackViewerSheet";
@@ -23,6 +25,7 @@ export function StackViewerOverlay({
   title,
   detail,
   fate,
+  move,
   sheet,
   canAttack,
   canVortex,
@@ -37,6 +40,7 @@ export function StackViewerOverlay({
   detail?: PermanentDetail;
   /** The badge an open effect has already pinned to this permanent, if any. */
   fate?: PendingFateBadge;
+  move?: FieldMove;
   /**
    * Render as a bottom sheet (touch layouts) instead of the two-column dialog.
    * Defaults to the same phone breakpoint the stylesheet's phone block carries.
@@ -78,7 +82,7 @@ export function StackViewerOverlay({
           onZoom={openZoom}
           onClose={onClose}
           actions={
-            canAttack || (canVortex && onVortex) ? (
+            canAttack || (canVortex && onVortex) || move ? (
               <>
                 {canAttack ? (
                   <Button size="sm" variant="danger" icon={Icons.Swords} onClick={onAttack}>
@@ -90,6 +94,7 @@ export function StackViewerOverlay({
                     {t("overlay.vortexAttack")}
                   </Button>
                 ) : null}
+                {move ? <FieldMoveButtons move={move} /> : null}
               </>
             ) : undefined
           }

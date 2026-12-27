@@ -30,6 +30,8 @@ import { FieldCardMenu } from "./FieldCardMenu";
 import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { PermanentStackView } from "./PermanentStackView";
 import { PileViewers } from "./PileViewers";
+import { getFieldMove } from "@/game/fieldOrder/getFieldMove";
+import { useFieldOrder } from "@/game/fieldOrder/useFieldOrder";
 import { Side } from "../../side";
 import type { GameOverOutcome } from "../../gameOverSplash";
 import type { PostGameChat, SeriesResultProps } from "../../overlay/match/GameOverOverlay";
@@ -240,6 +242,14 @@ export function MatchOverlays({
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
   const { cardMenu } = overlays;
+  const fieldOrder = useFieldOrder(state.matchLogId);
+  const getMove = (permanentId: string) =>
+    getFieldMove({
+      matchId: state.matchLogId,
+      permanents: viewer.battleArea,
+      chosenIds: fieldOrder,
+      permanentId,
+    });
   const presentedCardMenuPermanent = cardMenuPermanent
     ? (actions.findPresentedPermanent(cardMenuPermanent.permanentId) ?? cardMenuPermanent)
     : undefined;
@@ -485,6 +495,7 @@ export function MatchOverlays({
               canMove: canMoveFromBreeding(cardMenuPermanent),
             })
           }
+          move={getMove(cardMenuPermanent.permanentId)}
           linkTargets={mainActionBlocked ? [] : linkTargetsOfPermanent(cardMenuPermanent)}
           pick={
             cardMenuPick && {
@@ -526,6 +537,7 @@ export function MatchOverlays({
           viewerSeat={viewerSeat}
           cards={actions.stackCardsOf(stackViewPermanent)}
           fate={fateBadges.get(stackViewPermanent.permanentId)}
+          move={getMove(stackViewPermanent.permanentId)}
           onAttack={() => actions.beginAttack(stackViewPermanent.permanentId)}
           onVortex={() => actions.beginAttack(stackViewPermanent.permanentId, true)}
           onClose={() => overlays.setStackView(null)}
