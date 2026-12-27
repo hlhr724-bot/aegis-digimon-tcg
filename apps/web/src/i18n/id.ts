@@ -3139,7 +3139,7 @@ const interfaceMessages = {
   "chat.empty": "Belum ada pesan. Serukan perintah atau sapa lawan.",
   "chat.placeholder": "Kirim pesan kepada lawan Anda",
   "chat.placeholderSpectator": "Kirim pesan ke penonton lain",
-  "chat.placeholderShared": "Kirim pesan ke semua orang di pertandingan",
+  "chat.placeholderShared": "Kirim pesan ke semua",
   "chat.send": "Kirim",
   "chat.mute": "Bisukan lawan",
   "chat.muteSpectators": "Bisukan penonton",

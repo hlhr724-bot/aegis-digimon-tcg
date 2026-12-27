@@ -2927,7 +2927,7 @@ const interfaceMessages = {
   "chat.empty": "Ancora nessun messaggio. Usa un comando o saluta.",
   "chat.placeholder": "Scrivi all'avversario",
   "chat.placeholderSpectator": "Scrivi agli altri spettatori",
-  "chat.placeholderShared": "Scrivi a tutti nella partita",
+  "chat.placeholderShared": "Scrivi a tutti",
   "chat.send": "Invia",
   "chat.mute": "Silenzia l'avversario",
   "chat.muteSpectators": "Silenzia gli spettatori",

@@ -3111,7 +3111,7 @@ const interfaceMessages = {
   "chat.empty": "まだメッセージはありません。コマンドを叫ぶか、あいさつしましょう。",
   "chat.placeholder": "相手にメッセージを送る",
   "chat.placeholderSpectator": "他の観戦者にメッセージを送る",
-  "chat.placeholderShared": "対戦の全員にメッセージを送る",
+  "chat.placeholderShared": "全員にメッセージを送る",
   "chat.send": "送信",
   "chat.mute": "相手をミュート",
   "chat.muteSpectators": "観戦者をミュート",

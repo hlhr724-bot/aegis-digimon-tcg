@@ -3009,7 +3009,7 @@ const interfaceMessages = {
   "chat.empty": "還沒有訊息。喊一句指令或打個招呼吧。",
   "chat.placeholder": "給你的對手留言",
   "chat.placeholderSpectator": "向其他觀眾傳送訊息",
-  "chat.placeholderShared": "傳送訊息給對局中的所有人",
+  "chat.placeholderShared": "傳送訊息給所有人",
   "chat.send": "傳送",
   "chat.mute": "將對手靜音",
   "chat.muteSpectators": "將觀戰者靜音",

@@ -3006,7 +3006,7 @@ const interfaceMessages = {
   "chat.empty": "还没有消息。发条指令或打个招呼吧。",
   "chat.placeholder": "对对手说点什么",
   "chat.placeholderSpectator": "向其他观众发送消息",
-  "chat.placeholderShared": "向对局中的所有人发送消息",
+  "chat.placeholderShared": "向所有人发送消息",
   "chat.send": "发送",
   "chat.mute": "禁言对手",
   "chat.muteSpectators": "禁言观众",

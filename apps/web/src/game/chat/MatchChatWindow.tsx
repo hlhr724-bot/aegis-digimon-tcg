@@ -133,7 +133,7 @@ export function MatchChatWindow({
         />
       ) : null}
       <div className="match-chat-window__body">
-        {chat.sharedWithSpectators ? <p className="match-chat-window__empty">{t("chat.sharedNotice")}</p> : null}
+        {chat.sharedWithSpectators ? <p className="match-chat-window__notice">{t("chat.sharedNotice")}</p> : null}
         <ol className="match-chat-window__history" ref={historyRef}>
           {chat.entries.length === 0 ? <li className="match-chat-window__empty">{t("chat.empty")}</li> : null}
           {chat.entries.map((entry) => (

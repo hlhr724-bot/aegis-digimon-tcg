@@ -2601,7 +2601,7 @@ export const es: Record<keyof typeof en, string> = {
   "chat.empty": "Aún no hay mensajes. Grita una orden o saluda.",
   "chat.placeholder": "Escribe a tu oponente",
   "chat.placeholderSpectator": "Mensaje a otros espectadores",
-  "chat.placeholderShared": "Mensaje para todos en la partida",
+  "chat.placeholderShared": "Mensaje para todos",
   "chat.send": "Enviar",
   "chat.mute": "Silenciar al oponente",
   "chat.muteSpectators": "Silenciar a los espectadores",

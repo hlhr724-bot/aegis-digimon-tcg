@@ -13,7 +13,7 @@ export const chatPtBR: Record<keyof typeof chatEn, string> = {
   "chat.empty": "Nenhuma mensagem ainda. Grite um comando ou diga olá.",
   "chat.placeholder": "Mensagem para o oponente",
   "chat.placeholderSpectator": "Mensagem para os espectadores",
-  "chat.placeholderShared": "Mensagem para todos na partida",
+  "chat.placeholderShared": "Mensagem para todos",
   "chat.send": "Enviar",
   "chat.mute": "Silenciar oponente",
   "chat.muteSpectators": "Silenciar espectadores",

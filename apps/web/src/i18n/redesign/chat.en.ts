@@ -11,7 +11,7 @@ export const chatEn = {
   "chat.empty": "No messages yet. Shout a command or say hello.",
   "chat.placeholder": "Message your opponent",
   "chat.placeholderSpectator": "Message other spectators",
-  "chat.placeholderShared": "Message everyone in the match",
+  "chat.placeholderShared": "Message everyone",
   "chat.send": "Send",
   "chat.mute": "Mute opponent",
   "chat.muteSpectators": "Mute spectators",

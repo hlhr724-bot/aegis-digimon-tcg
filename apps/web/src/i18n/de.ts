@@ -3200,7 +3200,7 @@ const interfaceMessages = {
   "chat.empty": "Noch keine Nachrichten. Rufen Sie einen Befehl oder sagen Sie Hallo.",
   "chat.placeholder": "Schreiben Sie Ihrem Gegner eine Nachricht",
   "chat.placeholderSpectator": "Nachricht an andere Zuschauer",
-  "chat.placeholderShared": "Nachricht an alle im Match",
+  "chat.placeholderShared": "Nachricht an alle",
   "chat.send": "Senden",
   "chat.mute": "Gegner stumm schalten",
   "chat.muteSpectators": "Zuschauer stumm schalten",

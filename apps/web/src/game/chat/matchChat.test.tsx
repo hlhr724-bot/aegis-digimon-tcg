@@ -359,7 +359,7 @@ describe("MatchChatWindow", () => {
     renderWindow({ sharedWithSpectators: true }, spectating);
     expect(screen.getByRole("region", { name: "Match chat" })).toBeTruthy();
     expect(screen.getByText("Players and spectators share this chat.")).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "Message everyone in the match" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Message everyone" })).toBeTruthy();
     openSettings();
     expect(screen.getByRole("switch", { name: "Mute spectators" })).toBeTruthy();
   });

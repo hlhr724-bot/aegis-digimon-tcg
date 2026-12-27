@@ -3085,7 +3085,7 @@ const interfaceMessages = {
   "chat.empty": "아직 메시지가 없습니다. 커맨드를 외치거나 인사해 보세요.",
   "chat.placeholder": "상대에게 메시지 보내기",
   "chat.placeholderSpectator": "다른 관전자에게 메시지 보내기",
-  "chat.placeholderShared": "매치의 모두에게 메시지 보내기",
+  "chat.placeholderShared": "모두에게 메시지 보내기",
   "chat.send": "보내기",
   "chat.mute": "상대 음소거",
   "chat.muteSpectators": "관전자 음소거",

@@ -3191,7 +3191,7 @@ const interfaceMessages = {
   "chat.empty": "Aucun message pour l'instant. Lancez un ordre ou dites bonjour.",
   "chat.placeholder": "Envoyez un message à votre adversaire",
   "chat.placeholderSpectator": "Écrire aux autres spectateurs",
-  "chat.placeholderShared": "Écrire à tous dans le match",
+  "chat.placeholderShared": "Écrire à tous",
   "chat.send": "Envoyer",
   "chat.mute": "Couper le son de l'adversaire",
   "chat.muteSpectators": "Couper le son des spectateurs",
