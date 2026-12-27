@@ -108,6 +108,34 @@ describe("BT10-039 Taomon", () => {
     assertNoLoudGap(s);
   });
 
+  it("does not offer an eligible Option in the opponent's hand", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "BT10-036", as: "base" }],
+          hand: [
+            { card: "BT10-039", as: "evolving" },
+            { card: "BT10-109", as: "plugin" },
+          ],
+          deck: ["BT1-045"],
+        },
+        1: { hand: [{ card: "BT10-109", as: "opponentPlugin" }] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: false },
+    );
+    s.state.memory = 10;
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("evolving").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(s.decisions.at(-1)!.req.options?.candidateInstanceIds).toEqual([s.inst("plugin").instanceId]);
+  });
+
   it("offers only Option cards with Plug-In in their name", async () => {
     const s = setupEngine(
       {

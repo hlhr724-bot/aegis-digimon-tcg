@@ -548,7 +548,12 @@ function optionUseCandidates(
     const zoneCandidates =
       action.target === undefined
         ? looseCardsInZone(ctx, seat, zone)
-        : candidateLooseInstances(ctx, action.target, [zone], optionUseDefinition);
+        : candidateLooseInstances(
+            ctx,
+            { ...action.target, filter: { controllerDefault: "mine", ...action.target.filter } },
+            [zone],
+            optionUseDefinition,
+          );
     for (const candidate of zoneCandidates) {
       addIfEligible(candidate);
     }

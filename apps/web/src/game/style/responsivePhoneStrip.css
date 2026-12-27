@@ -503,6 +503,13 @@
   .card-zoom[data-printed-text="hidden"] > div:first-child {
     width: min(92vw, 30rem) !important;
   }
+  .card-zoom[data-printed-text="shown"] > .card-zoom__details {
+    min-height: 9rem;
+    align-content: start;
+  }
+  .card-zoom__details > strong {
+    color: var(--ds-on-ink);
+  }
   .card-zoom__actions > button {
     min-height: 44px;
     padding: var(--ds-space-2) var(--ds-space-6);

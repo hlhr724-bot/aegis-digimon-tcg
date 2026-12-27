@@ -164,3 +164,70 @@ it("names the options that were not picked", () => {
     { text: "Decline" },
   ]);
 });
+
+function orderedTriggers(response: object): ReplayDecision {
+  return {
+    request: {
+      decisionId: "d",
+      seat: 0,
+      kind: "orderTriggers",
+      promptText: "Choose the next pending effect to resolve.",
+      options: {
+        triggerKeys: ["barbamon", "boogiemon"],
+        triggerCardIds: ["EX14-054", "EX14-045"],
+        triggerTimings: ["AllTurns", "AllTurns"],
+        triggerDescriptions: [
+          "[All Turns] [Once Per Turn] When your opponent's hand is trashed from, you may delete all of their lowest level Digimon.\n＜Assembly -5＞ 3 [Greed] trait cards w/different levels.",
+          "[All Turns] [Once Per Turn] When your opponent's hand is trashed from, ＜Draw 1＞.",
+        ],
+        triggerIsInherited: [false, false],
+      },
+    },
+    response: { kind: "orderTriggers", order: [], ...response },
+  } as unknown as ReplayDecision;
+}
+
+const barbamonEffect =
+  "[All Turns] [Once Per Turn] When your opponent's hand is trashed from, you may delete all of their lowest level Digimon.";
+const boogiemonEffect = "[All Turns] [Once Per Turn] When your opponent's hand is trashed from, ＜Draw 1＞.";
+
+it("shows which effect was accepted when a card has several", () => {
+  const decision = orderedTriggers({ orderIndexes: [0], optionalAnswersByIndex: [true] });
+  const description = describeReplayDecision({ decision, states: [], getCardName, t });
+
+  expect(description.choices.items).toEqual([
+    { cardId: "EX14-054", text: "name:EX14-054 (replay.decision.yes)", effect: barbamonEffect },
+  ]);
+  expect(description.answer).toBe(`name:EX14-054 (replay.decision.yes) — ${barbamonEffect}`);
+});
+
+it("shows the effect of every trigger in the chosen order", () => {
+  const decision = orderedTriggers({ orderIndexes: [1, 0], optionalAnswersByIndex: [false] });
+
+  expect(describeReplayDecision({ decision, states: [], getCardName, t }).list?.items).toEqual([
+    { cardId: "EX14-045", text: "name:EX14-045", effect: boogiemonEffect },
+    { cardId: "EX14-054", text: "name:EX14-054 (replay.decision.no)", effect: barbamonEffect },
+  ]);
+});
+
+it("shows the inherited text when the accepted effect is inherited", () => {
+  const decision = {
+    request: {
+      decisionId: "d",
+      seat: 0,
+      kind: "orderTriggers",
+      promptText: "Choose the next pending effect to resolve.",
+      options: {
+        triggerKeys: ["boogiemon"],
+        triggerCardIds: ["EX14-045"],
+        triggerTimings: ["AllTurns"],
+        triggerIsInherited: [true],
+      },
+    },
+    response: { kind: "orderTriggers", order: ["boogiemon"], optionalAnswers: { boogiemon: true } },
+  } as unknown as ReplayDecision;
+
+  expect(describeReplayDecision({ decision, states: [], getCardName, t }).choices.items[0]?.effect).toContain(
+    "by deleting 1 of your other Digimon, it doesn't leave",
+  );
+});

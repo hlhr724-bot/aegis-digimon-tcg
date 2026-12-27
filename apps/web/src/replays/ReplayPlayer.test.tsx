@@ -339,6 +339,39 @@ it("shows and copies what each player chose in the action history", async () => 
   );
 });
 
+it("shows and copies the text of the accepted effect in the action history", async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+  const effect =
+    "[All Turns] [Once Per Turn] When your opponent's hand is trashed from, you may delete all of their lowest level Digimon.";
+  const replay = buildReplay();
+  replay.frames[1]!.decisions = [
+    {
+      request: {
+        decisionId: "order",
+        seat: 0,
+        kind: "orderTriggers",
+        promptText: "Choose the next pending effect to resolve.",
+        options: {
+          triggerKeys: ["barbamon"],
+          triggerCardIds: ["EX14-054"],
+          triggerTimings: ["AllTurns"],
+          triggerDescriptions: [effect],
+        },
+      },
+      response: { kind: "orderTriggers", order: ["barbamon"], optionalAnswers: { barbamon: true } },
+    },
+  ];
+  renderPlayer(replay);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show action history" }));
+  expect(screen.getByText("Barbamon (Yes)").parentElement?.textContent).toContain(effect);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Copy action history" }));
+  });
+  expect(writeText.mock.calls[0]![0]).toContain(`Chose: Barbamon (Yes) (EX14-054) — ${effect}`);
+});
+
 it("reports a failed action history copy", async () => {
   vi.stubGlobal("navigator", {
     ...navigator,

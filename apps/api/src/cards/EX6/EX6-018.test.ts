@@ -62,6 +62,28 @@ describe("EX6-018 Lucemon", () => {
     expect(s.perm("lucemon").topCard.cardId).toBe("EX6-054");
   });
 
+  it("does not evolve into a Chaos Mode in the opponent's trash", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "EX6-018", as: "lucemon" },
+            { card: "EX6-029", as: "levelSix" },
+          ],
+        },
+        1: { trash: [{ card: "EX6-054", as: "opponentChaosMode" }] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    await s.ready();
+    const turn = s.engine.runOneTurn();
+    await advance(s.engine).waitForMainPhase(0);
+    await advance(s.engine).endMainPhaseIfOpen(0);
+    await turn;
+    expect(s.perm("lucemon").topCard.cardId).toBe("EX6-018");
+    expect(s.state.players[1]!.trash.map((card) => card.instanceId)).toEqual([s.inst("opponentChaosMode").instanceId]);
+  });
+
   it("publicly reveals three cards and adds Angel and Seven Great Demon Lords matches", async () => {
     const s = setupEngine(
       { 0: { hand: [{ card: "EX6-018", as: "lucemon" }], deck: ["EX6-019", "EX6-054", "BT1-009"] } },

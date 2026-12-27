@@ -447,7 +447,7 @@ describe("BT23-048 Gotsumon", () => {
     expect(keys.some((key) => /Alliance/i.test(key) === false && /printed\/BT23-020/.test(key) === false)).toBe(true);
   });
 
-  it("offers the turn player the order of the end-of-turn trigger and this deletion (Q5568)", async () => {
+  it("resolves the turn player's end-of-turn trigger before this deletion (Q5568)", async () => {
     const s = setupEngine(
       {
         0: {
@@ -462,7 +462,7 @@ describe("BT23-048 Gotsumon", () => {
           deck: Array(12).fill("BT1-011"),
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, autoOrderTriggers: false },
+      { autoAcceptOptional: true, autoSelectCards: true, preferTriggerKeys: ["Delete this Digimon"] },
     );
     const loop = s.engine.startTurnLoop();
     await advance(s.engine).waitForMainPhase(0);
@@ -490,22 +490,20 @@ describe("BT23-048 Gotsumon", () => {
     await s.ready();
     await advance(s.engine).finishAttack();
     endMainPhase(s, 1);
-    await settleAcrossTimers(() => s.state.pendingDecision?.kind === "orderTriggers");
-    const pending = s.state.pendingDecision;
-    expect(pending?.kind).toBe("orderTriggers");
-    expect(pending?.seat).toBe(1);
-    const keys = (JSON.parse(pending!.payloadJson) as { triggerKeys?: string[] }).triggerKeys ?? [];
-    expect(keys).toHaveLength(2);
-    const deletionKey = keys.find((key) => /Delete this Digimon/i.test(key))!;
-    expect(deletionKey).toBeDefined();
-    expect(
-      s.engine.applyIntent(1, {
-        type: "respondDecision",
-        decisionId: pending!.decisionId,
-        response: { kind: "orderTriggers", order: [deletionKey] },
-      }),
-    ).toEqual({ ok: true });
     await advance(s.engine).waitForMainPhase(0);
+
+    const sharedOrder = s.decisions.find(
+      ({ req }) => req.kind === "orderTriggers" && req.options?.triggerCardIds?.includes("EX9-033"),
+    );
+    const kaguyamonAt = s.events.findIndex(
+      (event) => event.kind === "effectTriggered" && event.sourceCardId === "EX9-033",
+    );
+    const deletionAt = s.events.findIndex(
+      (event) => event.kind === "cardsMoved" && event.turnEndDeletion?.deletedCardId === HAND_HUDIE,
+    );
+    expect(sharedOrder).toBeUndefined();
+    expect(kaguyamonAt).toBeGreaterThan(-1);
+    expect(deletionAt).toBeGreaterThan(kaguyamonAt);
     await s.ready();
     expect(s.engine.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
     await loop;

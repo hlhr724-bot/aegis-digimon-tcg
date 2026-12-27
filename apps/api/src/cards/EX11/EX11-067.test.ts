@@ -110,6 +110,32 @@ describe("EX11-067 Dokuson Aruba", () => {
     assertNoLoudGap(s);
   });
 
+  it("does not digivolve a Digimon that only has [Lucemon] in the inherited text underneath it", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          hand: [
+            { card: "EX11-067", as: "dokuson" },
+            { card: "BT18-101", as: "satanMode" },
+          ],
+          battleArea: [{ card: "EX5-063", as: "leviamon", under: ["EX10-004"] }],
+          deck: ["AD1-001"],
+        },
+        1: { deck: ["BT1-010"] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 5;
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("dokuson").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.pendingDecision === undefined);
+    await settle();
+    expect(s.perm("leviamon").topCard?.cardId).toBe("EX5-063");
+    expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).toEqual([s.inst("satanMode").instanceId]);
+    assertNoLoudGap(s);
+  });
+
   it("rejects a non-Lucemon source and permits declining a valid free digivolution", async () => {
     const invalid = setupEngine({
       0: {

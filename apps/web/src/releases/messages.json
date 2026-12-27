@@ -1,4 +1,190 @@
 {
+  "releases.1.107.1-beta.summary": {
+    "en": "This update fixes the order of end-of-turn effects, ＜Retaliation＞ and the effect details in replays.",
+    "pt-BR": "Esta atualização corrige a ordem dos efeitos de fim de turno, o ＜Retaliation＞ e a identificação dos efeitos nos replays.",
+    "es": "Esta actualización corrige el orden de los efectos de fin de turno, ＜Retaliation＞ y la identificación de los efectos en las repeticiones.",
+    "it": "Questo aggiornamento corregge l'ordine degli effetti di fine turno, ＜Retaliation＞ e l'identificazione degli effetti nei replay."
+  },
+  "releases.1.107.1-beta.fix.turnEndOrder": {
+    "en": "At the end of the turn, the turn player now resolves all of their own effects first, and then the opponent resolves theirs. You no longer choose the order of your opponent's end-of-turn deletions.",
+    "pt-BR": "No fim do turno, o jogador do turno agora resolve primeiro todos os seus efeitos, e depois o oponente resolve os dele. Você não escolhe mais a ordem das deleções de fim de turno do oponente.",
+    "es": "Al final del turno, el jugador del turno ahora resuelve primero todos sus efectos y después el oponente resuelve los suyos. Ya no eliges el orden de las eliminaciones de fin de turno del oponente.",
+    "it": "Alla fine del turno, il giocatore di turno ora risolve prima tutti i propri effetti, poi l'avversario risolve i suoi. Non scegli più l'ordine delle eliminazioni di fine turno dell'avversario."
+  },
+  "releases.1.107.1-beta.fix.retaliationOwnDigimon": {
+    "en": "＜Retaliation＞ now deletes only an opponent's Digimon. If an effect makes two of your own Digimon battle, the winner stays in play.",
+    "pt-BR": "＜Retaliation＞ agora deleta apenas um Digimon do oponente. Se um efeito fizer dois Digimon seus batalharem, o vencedor continua em jogo.",
+    "es": "＜Retaliation＞ ahora solo elimina a un Digimon del oponente. Si un efecto hace que dos de tus Digimon combatan, el ganador sigue en juego.",
+    "it": "＜Retaliation＞ ora elimina solo un Digimon dell'avversario. Se un effetto fa combattere due tuoi Digimon, il vincitore resta in gioco."
+  },
+  "releases.1.107.1-beta.fix.replayEffectText": {
+    "en": "Replays now show the text of the effect that a player accepted or put in order, not only the card name.",
+    "pt-BR": "Os replays agora mostram o texto do efeito que o jogador aceitou ou ordenou, e não só o nome da carta.",
+    "es": "Las repeticiones ahora muestran el texto del efecto que el jugador aceptó u ordenó, y no solo el nombre de la carta.",
+    "it": "I replay ora mostrano il testo dell'effetto che il giocatore ha accettato o ordinato, non solo il nome della carta."
+  },
+  "releases.1.107.0-beta.summary": {
+    "en": "This update adds Youkomon, Doumon and Kuzuhamon: Maid Mode from EX14.",
+    "pt-BR": "Esta atualização adiciona Youkomon, Doumon e Kuzuhamon: Maid Mode do EX14.",
+    "es": "Esta actualización añade a Youkomon, Doumon y Kuzuhamon: Maid Mode de EX14.",
+    "it": "Questo aggiornamento aggiunge Youkomon, Doumon e Kuzuhamon: Maid Mode di EX14."
+  },
+  "releases.1.107.0-beta.feature.kuzuhamon": {
+    "en": "Youkomon (EX14-022), Doumon (EX14-023) and Kuzuhamon: Maid Mode (EX14-024) are now playable, with English and Japanese artwork.",
+    "pt-BR": "Youkomon (EX14-022), Doumon (EX14-023) e Kuzuhamon: Maid Mode (EX14-024) já estão disponíveis para jogar, com artes em inglês e japonês.",
+    "es": "Ya puedes jugar a Youkomon (EX14-022), Doumon (EX14-023) y Kuzuhamon: Maid Mode (EX14-024), con ilustraciones en inglés y japonés.",
+    "it": "Youkomon (EX14-022), Doumon (EX14-023) e Kuzuhamon: Maid Mode (EX14-024) sono ora disponibili, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.106.0-beta.summary": {
+    "en": "This update adds Renamon from EX14.",
+    "pt-BR": "Esta atualização adiciona Renamon do EX14.",
+    "es": "Esta actualización añade a Renamon de EX14.",
+    "it": "Questo aggiornamento aggiunge Renamon di EX14."
+  },
+  "releases.1.106.0-beta.feature.renamon": {
+    "en": "Renamon (EX14-021) is now playable, with English and Japanese artwork.",
+    "pt-BR": "Renamon (EX14-021) já está disponível para jogar, com artes em inglês e japonês.",
+    "es": "Ya puedes jugar a Renamon (EX14-021), con ilustraciones en inglés y japonés.",
+    "it": "Renamon (EX14-021) è ora disponibile, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.105.0-beta.summary": {
+    "en": "Fewer unplayable opening hands in every match mode, also after a mulligan.",
+    "pt-BR": "Menos mãos iniciais injogáveis em todos os modos de partida, inclusive após o mulligan.",
+    "es": "Menos manos iniciales injugables en todos los modos de partida, también tras un mulligan.",
+    "it": "Meno mani iniziali ingiocabili in tutte le modalità di partita, anche dopo un mulligan."
+  },
+  "releases.1.105.0-beta.feature.openingHandCurve": {
+    "en": "For each player, Aegis now draws three opening hands and deals the one closest to the deck's level curve. You start without a Lv.3 Digimon or with too many high levels less often, but it can still happen. The rule covers the mulligan and every mode, including ranked matches and tournaments. Scripted hands are unchanged.",
+    "pt-BR": "Para cada jogador, o Aegis agora compra três mãos iniciais e entrega a mais próxima da curva de níveis do deck. Você começa com menos frequência sem um Digimon de Nv.3 ou com níveis altos demais, mas ainda pode acontecer. A regra vale para o mulligan e para todos os modos, inclusive ranqueadas e torneios. As mãos predefinidas continuam iguais.",
+    "es": "Para cada jugador, Aegis ahora roba tres manos iniciales y reparte la más cercana a la curva de niveles del mazo. Empiezas con menos frecuencia sin un Digimon de Nv.3 o con demasiados niveles altos, pero aún puede ocurrir. La regla se aplica al mulligan y a todos los modos, incluidas las clasificatorias y los torneos. Las manos predefinidas siguen igual.",
+    "it": "Per ogni giocatore, Aegis ora pesca tre mani iniziali e dà quella più vicina alla curva dei livelli del mazzo. Inizi meno spesso senza un Digimon di Lv.3 o con troppi livelli alti, ma può ancora succedere. La regola vale per il mulligan e per tutte le modalità, comprese le partite classificate e i tornei. Le mani predefinite restano invariate."
+  },
+  "releases.1.105.0-beta.feature.drawOddsCurve": {
+    "en": "Draw odds in the deck editor now follow this rule, so the numbers match the hands dealt in Aegis.",
+    "pt-BR": "A Chance de compra no editor de decks agora segue essa regra, então os números batem com as mãos entregues no Aegis.",
+    "es": "La Probabilidad de robo del editor de mazos ahora sigue esta regla, así que los números coinciden con las manos que reparte Aegis.",
+    "it": "La Probabilità di pesca nell'editor dei mazzi ora segue questa regola, quindi i numeri corrispondono alle mani date da Aegis."
+  },
+  "releases.1.104.1-beta.summary": {
+    "en": "This update fixes the effects of Sunflowmon, Awakening of the Sun, Mother Eater and other cards.",
+    "pt-BR": "Esta atualização corrige os efeitos de Sunflowmon, Awakening of the Sun, Mother Eater e outras cartas.",
+    "es": "Esta actualización corrige los efectos de Sunflowmon, Awakening of the Sun, Mother Eater y otras cartas.",
+    "it": "Questo aggiornamento corregge gli effetti di Sunflowmon, Awakening of the Sun, Mother Eater e altre carte."
+  },
+  "releases.1.104.1-beta.fix.partialPlantTraits": {
+    "en": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) and Bloomlordmon (BT10-057) now accept traits that contain [Vegetation], [Plant] or [Fairy]. For example, Sunflowmon can play Ukkomon, which has the [Ancient Fairy] trait.",
+    "pt-BR": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) e Bloomlordmon (BT10-057) agora aceitam traits que contêm [Vegetation], [Plant] ou [Fairy]. Por exemplo, Sunflowmon pode jogar Ukkomon, que tem o trait [Ancient Fairy].",
+    "es": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) y Bloomlordmon (BT10-057) ahora aceptan rasgos que contienen [Vegetation], [Plant] o [Fairy]. Por ejemplo, Sunflowmon puede jugar a Ukkomon, que tiene el rasgo [Ancient Fairy].",
+    "it": "Sunflowmon (BT10-048), Ajatarmon (BT10-053), Lotosmon (BT10-056) e Bloomlordmon (BT10-057) ora accettano i tratti che contengono [Vegetation], [Plant] o [Fairy]. Per esempio, Sunflowmon può giocare Ukkomon, che ha il tratto [Ancient Fairy]."
+  },
+  "releases.1.104.1-beta.fix.awakeningOfTheSunDraw": {
+    "en": "Awakening of the Sun (BT17-099) no longer opens ＜Delay＞ when an effect makes you draw a Tamer card.",
+    "pt-BR": "Awakening of the Sun (BT17-099) não abre mais o ＜Delay＞ quando um efeito faz você comprar uma carta de Tamer.",
+    "es": "Awakening of the Sun (BT17-099) ya no abre ＜Delay＞ cuando un efecto te hace robar una carta de Tamer.",
+    "it": "Awakening of the Sun (BT17-099) non apre più ＜Delay＞ quando un effetto ti fa pescare una carta Tamer."
+  },
+  "releases.1.104.1-beta.fix.secondPrevention": {
+    "en": "If you answer Yes in advance to two effects that stop a Digimon from leaving, the game asks again before it uses the second one. You no longer pay for it when the first one already saved the Digimon.",
+    "pt-BR": "Se você responder Sim antecipadamente a dois efeitos que impedem um Digimon de sair, o jogo pergunta de novo antes de usar o segundo. Você não paga mais por ele quando o primeiro já salvou o Digimon.",
+    "es": "Si respondes Sí por adelantado a dos efectos que impiden que un Digimon salga, el juego vuelve a preguntar antes de usar el segundo. Ya no pagas por él cuando el primero ya salvó al Digimon.",
+    "it": "Se rispondi Sì in anticipo a due effetti che impediscono a un Digimon di uscire, il gioco chiede di nuovo prima di usare il secondo. Non lo paghi più quando il primo ha già salvato il Digimon."
+  },
+  "releases.1.104.1-beta.fix.motherEaterPrompt": {
+    "en": "When one of your [Eater] Digimon would leave the battle area, Mother Eater (BT22-007) now asks once and shows the correct effect text.",
+    "pt-BR": "Quando um dos seus Digimon [Eater] sairia da área de batalha, Mother Eater (BT22-007) agora pergunta uma vez e mostra o texto correto do efeito.",
+    "es": "Cuando uno de tus Digimon [Eater] fuera a salir del área de batalla, Mother Eater (BT22-007) ahora pregunta una sola vez y muestra el texto correcto del efecto.",
+    "it": "Quando uno dei tuoi Digimon [Eater] lascerebbe l'area di battaglia, Mother Eater (BT22-007) ora chiede una sola volta e mostra il testo corretto dell'effetto."
+  },
+  "releases.1.104.0-beta.summary": {
+    "en": "This update adds four [Greed] cards from EX14 and an Ogudomon alternate art.",
+    "pt-BR": "Esta atualização adiciona quatro cartas [Greed] do EX14 e uma arte alternativa do Ogudomon.",
+    "es": "Esta actualización añade cuatro cartas [Greed] de EX14 y una ilustración alternativa de Ogudomon.",
+    "it": "Questo aggiornamento aggiunge quattro carte [Greed] di EX14 e un'illustrazione alternativa di Ogudomon."
+  },
+  "releases.1.104.0-beta.feature.greedLine": {
+    "en": "Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) and Feresmon (EX14-049) are now playable.",
+    "pt-BR": "Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) e Feresmon (EX14-049) já estão disponíveis para jogar.",
+    "es": "Ya puedes jugar a Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) y Feresmon (EX14-049).",
+    "it": "Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) e Feresmon (EX14-049) sono ora disponibili."
+  },
+  "releases.1.104.0-beta.feature.ogudomonArt": {
+    "en": "A new alternate art is available for Ogudomon (EX14-077).",
+    "pt-BR": "Há uma nova arte alternativa para Ogudomon (EX14-077).",
+    "es": "Hay una nueva ilustración alternativa para Ogudomon (EX14-077).",
+    "it": "È disponibile una nuova illustrazione alternativa per Ogudomon (EX14-077)."
+  },
+  "releases.1.103.3-beta.summary": {
+    "en": "This update fixes the order of effects when a Digimon blocks an attack that an effect started.",
+    "pt-BR": "Esta atualização corrige a ordem dos efeitos quando um Digimon bloqueia um ataque iniciado por um efeito.",
+    "es": "Esta actualización corrige el orden de los efectos cuando un Digimon bloquea un ataque iniciado por un efecto.",
+    "it": "Questo aggiornamento corregge l'ordine degli effetti quando un Digimon blocca un attacco avviato da un effetto."
+  },
+  "releases.1.103.3-beta.fix.effectAttackBlockOrder": {
+    "en": "When an effect makes a Digimon attack and another Digimon blocks, the effects that trigger from the block now wait together. The turn player's effects go first, and you choose the order of yours. Before, effects for the change of target, such as Tai Kamiya (ST15-14), always came before effects for suspending.",
+    "pt-BR": "Quando um efeito faz um Digimon atacar e outro Digimon bloqueia, os efeitos ativados pelo bloqueio agora ficam pendentes juntos. Os efeitos do jogador do turno vêm primeiro, e você escolhe a ordem dos seus. Antes, os efeitos de troca de alvo, como o de Tai Kamiya (ST15-14), sempre vinham antes dos efeitos de suspender.",
+    "es": "Cuando un efecto hace atacar a un Digimon y otro Digimon bloquea, los efectos que se activan por el bloqueo ahora quedan pendientes juntos. Los efectos del jugador del turno van primero, y tú eliges el orden de los tuyos. Antes, los efectos por cambio de objetivo, como el de Tai Kamiya (ST15-14), siempre iban antes que los efectos por suspenderse.",
+    "it": "Quando un effetto fa attaccare un Digimon e un altro Digimon blocca, gli effetti che si attivano con il blocco ora restano in attesa insieme. Gli effetti del giocatore di turno vengono per primi e tu scegli l'ordine dei tuoi. Prima, gli effetti per il cambio di bersaglio, come quello di Tai Kamiya (ST15-14), venivano sempre prima degli effetti per la sospensione."
+  },
+  "releases.1.103.2-beta.summary": {
+    "en": "This update fixes the text shown when Ogudomon from EX6 deletes a card.",
+    "pt-BR": "Esta atualização corrige o texto exibido quando o Ogudomon do EX6 deleta uma carta.",
+    "es": "Esta actualización corrige el texto que aparece cuando el Ogudomon de EX6 elimina una carta.",
+    "it": "Questo aggiornamento corregge il testo mostrato quando l'Ogudomon di EX6 elimina una carta."
+  },
+  "releases.1.103.2-beta.fix.ogudomonPrompt": {
+    "en": "When Ogudomon (EX6-073) deletes a card after placing 4 or more, the prompt now shows that effect. It used to show the text of its other [When Attacking] effect, which deletes 7.",
+    "pt-BR": "Quando o Ogudomon (EX6-073) deleta uma carta depois de colocar 4 ou mais, o painel agora mostra esse efeito. Antes, mostrava o texto do outro efeito [When Attacking], que deleta 7.",
+    "es": "Cuando Ogudomon (EX6-073) elimina una carta después de colocar 4 o más, el aviso ahora muestra ese efecto. Antes mostraba el texto de su otro efecto [When Attacking], que elimina 7.",
+    "it": "Quando Ogudomon (EX6-073) elimina una carta dopo averne piazzate 4 o più, il riquadro ora mostra quell'effetto. Prima mostrava il testo del suo altro effetto [When Attacking], che ne elimina 7."
+  },
+  "releases.1.103.1-beta.summary": {
+    "en": "This update fixes the enlarged card view on phones.",
+    "pt-BR": "Esta atualização corrige a visualização ampliada das cartas no celular.",
+    "es": "Esta actualización corrige la vista ampliada de las cartas en el móvil.",
+    "it": "Questo aggiornamento corregge la vista ingrandita delle carte sui telefoni."
+  },
+  "releases.1.103.1-beta.fix.cardZoomButtons": {
+    "en": "On phones, long card text no longer covers the “Hide card text” and “Close” buttons. On iPhone, those buttons could stop responding.",
+    "pt-BR": "No celular, textos longos não cobrem mais os botões “Ocultar texto da carta” e “Fechar”. No iPhone, esses botões podiam parar de responder.",
+    "es": "En el móvil, los textos largos ya no tapan los botones “Ocultar texto de la carta” y “Cerrar”. En iPhone, esos botones podían dejar de responder.",
+    "it": "Sui telefoni, i testi lunghi non coprono più i pulsanti “Nascondi il testo della carta” e “Chiudi”. Su iPhone, quei pulsanti potevano smettere di rispondere."
+  },
+  "releases.1.103.1-beta.fix.cardZoomName": {
+    "en": "On phones, the card name below the enlarged card is now readable in the light theme.",
+    "pt-BR": "No celular, o nome abaixo da carta ampliada agora fica legível no tema claro.",
+    "es": "En el móvil, el nombre debajo de la carta ampliada ahora se lee bien con el tema claro.",
+    "it": "Sui telefoni, il nome sotto la carta ingrandita ora è leggibile con il tema chiaro."
+  },
+  "releases.1.103.0-beta.summary": {
+    "en": "This update adds Lucemon: Larva from EX14 and fixes effects that used the wrong cards.",
+    "pt-BR": "Esta atualização adiciona Lucemon: Larva do EX14 e corrige efeitos que usavam as cartas erradas.",
+    "es": "Esta actualización añade a Lucemon: Larva de EX14 y corrige efectos que usaban las cartas equivocadas.",
+    "it": "Questo aggiornamento aggiunge Lucemon: Larva di EX14 e corregge gli effetti che usavano le carte sbagliate."
+  },
+  "releases.1.103.0-beta.feature.larva": {
+    "en": "Lucemon: Larva (EX14-065) is now playable.",
+    "pt-BR": "Lucemon: Larva (EX14-065) já está disponível para jogar.",
+    "es": "Ya puedes jugar a Lucemon: Larva (EX14-065).",
+    "it": "Lucemon: Larva (EX14-065) è ora disponibile."
+  },
+  "releases.1.103.0-beta.feature.alternateArts": {
+    "en": "New alternate arts are available for Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) and Lucemon: Satan Mode (EX14-062).",
+    "pt-BR": "Há novas artes alternativas para Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) e Lucemon: Satan Mode (EX14-062).",
+    "es": "Hay nuevas ilustraciones alternativas para Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) y Lucemon: Satan Mode (EX14-062).",
+    "it": "Sono disponibili nuove illustrazioni alternative per Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) e Lucemon: Satan Mode (EX14-062)."
+  },
+  "releases.1.103.0-beta.fix.opponentCards": {
+    "en": "Effects such as Lucemon (EX14-020) no longer digivolve your Digimon into a card from your opponent’s hand or trash. When that happened, the new card’s effects worked in reverse.",
+    "pt-BR": "Efeitos como o de Lucemon (EX14-020) não digievoluem mais o seu Digimon para uma carta da mão ou do lixo do oponente. Quando isso acontecia, os efeitos da nova carta funcionavam ao contrário.",
+    "es": "Efectos como el de Lucemon (EX14-020) ya no hacen digievolucionar a tu Digimon a una carta de la mano o del descarte del oponente. Cuando ocurría, los efectos de la nueva carta funcionaban al revés.",
+    "it": "Effetti come quello di Lucemon (EX14-020) non fanno più digievolvere il tuo Digimon in una carta della mano o degli scarti dell’avversario. Quando succedeva, gli effetti della nuova carta funzionavano al contrario."
+  },
+  "releases.1.103.0-beta.fix.inheritedText": {
+    "en": "Inherited effects no longer count as a Digimon’s own text. For example, Lucemon (EX14-020) no longer protects Mastemon (BT23-102), and Dokuson Aruba (EX11-067) no longer digivolves Leviamon into Lucemon: Satan Mode.",
+    "pt-BR": "Efeitos herdados não contam mais como texto do próprio Digimon. Por exemplo, Lucemon (EX14-020) não protege mais Mastemon (BT23-102), e Dokuson Aruba (EX11-067) não digievolui mais Leviamon para Lucemon: Satan Mode.",
+    "es": "Los efectos heredados ya no cuentan como texto propio de un Digimon. Por ejemplo, Lucemon (EX14-020) ya no protege a Mastemon (BT23-102), y Dokuson Aruba (EX11-067) ya no hace digievolucionar a Leviamon a Lucemon: Satan Mode.",
+    "it": "Gli effetti ereditati non contano più come testo del Digimon stesso. Per esempio, Lucemon (EX14-020) non protegge più Mastemon (BT23-102) e Dokuson Aruba (EX11-067) non fa più digievolvere Leviamon in Lucemon: Satan Mode."
+  },
   "releases.1.102.0-beta.summary": {
     "en": "This update shows every choice the players made in the replay history.",
     "pt-BR": "Esta atualização mostra no histórico do replay cada escolha feita pelos jogadores.",

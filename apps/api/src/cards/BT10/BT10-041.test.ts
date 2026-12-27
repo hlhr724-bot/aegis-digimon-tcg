@@ -80,6 +80,34 @@ describe("BT10-041 Sakuyamon: Maid Mode", () => {
     ]);
   });
 
+  it("does not offer an eligible Option in the opponent's hand", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "BT10-039", as: "base" }],
+          hand: [
+            { card: "BT10-041", as: "evolving" },
+            { card: "BT10-109", as: "plugin" },
+          ],
+          deck: ["BT1-045"],
+        },
+        1: { hand: [{ card: "BT10-109", as: "opponentPlugin" }] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: false },
+    );
+    s.state.memory = 10;
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("evolving").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(s.decisions.at(-1)!.req.options?.candidateInstanceIds).toEqual([s.inst("plugin").instanceId]);
+  });
+
   it("offers Plug-Ins and yellow cost-5 Options, including multicolor, but rejects near-matches", async () => {
     const s = setupEngine(
       {

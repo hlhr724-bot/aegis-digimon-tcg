@@ -165,6 +165,7 @@ describe("BT25-005 Pagumon", () => {
       {
         0: {
           battleArea: [{ card: "BT10-013", as: "host", under: ["BT25-005", "BT10-058", "BT10-062"] }],
+          breeding: "BT25-078",
           hand: [
             { card: "BT25-085", as: "optionSource" },
             { card: "EX7-066", as: "placedSource" },

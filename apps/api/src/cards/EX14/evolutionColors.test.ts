@@ -10,11 +10,16 @@ const bases = {
   [Blue]: ["BT1-003", "BT1-027", "BT1-037", "BT1-038"],
   [Red]: ["BT1-001", "BT1-009", "BT1-014", "BT1-020"],
   [CardColor.Green]: ["BT1-007", "BT1-064", "BT1-071", "BT11-053"],
+  [CardColor.Yellow]: ["BT1-005", "BT1-045", "BT1-051", "BT1-057"],
 };
 const printed = [
   { card: "EX14-014", colors: [Blue, Purple], level: 2, cost: 1 },
   { card: "EX14-016", colors: [Blue, Purple], level: 3, cost: 3 },
   { card: "EX14-018", colors: [Blue, Purple], level: 4, cost: 4 },
+  { card: "EX14-021", colors: [CardColor.Yellow, Purple], level: 2, cost: 1 },
+  { card: "EX14-022", colors: [CardColor.Yellow, Purple], level: 3, cost: 3 },
+  { card: "EX14-023", colors: [CardColor.Yellow, Purple], level: 4, cost: 4 },
+  { card: "EX14-024", colors: [CardColor.Yellow, Purple], level: 5, cost: 4 },
   { card: "EX14-026", colors: [CardColor.Green], level: 2, cost: 0 },
   { card: "EX14-027", colors: [CardColor.Green, Purple], level: 2, cost: 1 },
   { card: "EX14-028", colors: [CardColor.Green], level: 3, cost: 2 },
@@ -23,13 +28,16 @@ const printed = [
   { card: "EX14-032", colors: [CardColor.Green], level: 4, cost: 3 },
   { card: "EX14-033", colors: [CardColor.Green], level: 5, cost: 4 },
   { card: "EX14-037", colors: [Purple], level: 2, cost: 0 },
+  { card: "EX14-038", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-039", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-040", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-042", colors: [Purple], level: 3, cost: 2 },
   { card: "EX14-043", colors: [Purple], level: 3, cost: 2 },
   { card: "EX14-044", colors: [Purple, CardColor.Green], level: 3, cost: 3 },
+  { card: "EX14-045", colors: [Purple], level: 3, cost: 2 },
   { card: "EX14-047", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-048", colors: [Purple], level: 4, cost: 3 },
+  { card: "EX14-049", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-052", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-053", colors: [Purple, Red], level: 5, cost: 4 },
   { card: "EX14-056", colors: [Purple, CardColor.Green], level: 5, cost: 3 },
@@ -41,7 +49,7 @@ const printed = [
 it("EX14-002 is green with no evolution circle", () => {
   expect(getCardDefinition("EX14-002")).toMatchObject({ colors: [CardColor.Green], evoCosts: [] });
 });
-it.each(["EX14-003", "EX14-004", "EX14-005", "EX14-007", "EX14-008", "EX14-070"])(
+it.each(["EX14-003", "EX14-004", "EX14-005", "EX14-006", "EX14-007", "EX14-008", "EX14-070"])(
   "%s is purple with no evolution circle",
   (card) => {
     expect(getCardDefinition(card)).toMatchObject({ colors: [Purple], evoCosts: [] });
@@ -69,6 +77,24 @@ const alternateRoutes = [
   ["EX14-016", "BT14-021", 2],
   ["EX14-018", "EX14-016", 3],
   ["EX14-018", "BT11-063", 3],
+  ["EX14-021", "EX2-003", 0],
+  ["EX14-021", "ST26-01", 0],
+  ["EX14-021", "EX14-004", 0],
+  ["EX14-022", "EX14-021", 2],
+  ["EX14-022", "EX8-031", 2],
+  ["EX14-022", "P-252", 2],
+  ["EX14-022", "BT1-027", undefined],
+  ["EX14-023", "EX14-022", 3],
+  ["EX14-023", "BT10-036", 3],
+  ["EX14-023", "BT27-027", 3],
+  ["EX14-023", "BT1-036", undefined],
+  ["EX14-024", "P-223", 1],
+  ["EX14-024", "EX4-030", 1],
+  ["EX14-024", "BT5-044", 1],
+  ["EX14-024", "BT10-041", undefined],
+  ["EX14-024", "EX8-037", undefined],
+  ["EX4-028", "EX14-022", 3],
+  ["ST22-05", "EX14-024", 1],
   ["EX14-026", "EX14-002", 0],
   ["EX14-027", "EX14-003", 0],
   ["EX14-028", "EX14-026", 2],

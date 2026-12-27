@@ -5,7 +5,7 @@ import { buildSubTriggerEffectKey } from "#api/engine/gameEngine/buildSubTrigger
 import { currentCausingEffectBody } from "#api/engine/gameEngine/currentCausingEffectBody";
 import { withCausingEffectBody } from "#api/engine/gameEngine/withCausingEffectBody";
 import { observeEffectActivation } from "../effects/activationPresentation.js";
-import { EffectTiming, getCardDefinition, KEYWORDS, type Seat } from "@aegis/shared";
+import { EffectTiming, getCardDefinition, KEYWORDS } from "@aegis/shared";
 import { rootZoneOfLooseInstance } from "../effects/primitives.js";
 import { type SubTriggerSubscription, type SubTriggerTurnLedger } from "../effects/subtriggers.js";
 import { permanentIdentityOf } from "../effects/index.js";
@@ -643,12 +643,10 @@ export async function runSubTriggersInChosenOrder(
         for (const item of remaining) announceWithoutLegalOutcome(engine, item);
         break;
       }
-      const orderingSeatOfArmed = (item: ArmedSubTrigger): Seat =>
-        item.sub.orderedByTurnPlayer === true ? engine.state.turnSeat : item.ctx.source.ownerSeat;
-      const prioritySeat = activatable.some((item) => orderingSeatOfArmed(item) === engine.state.turnSeat)
+      const prioritySeat = activatable.some((item) => item.ctx.source.ownerSeat === engine.state.turnSeat)
         ? engine.state.turnSeat
-        : orderingSeatOfArmed(activatable[0]!);
-      const sameController = activatable.filter((item) => orderingSeatOfArmed(item) === prioritySeat);
+        : activatable[0]!.ctx.source.ownerSeat;
+      const sameController = activatable.filter((item) => item.ctx.source.ownerSeat === prioritySeat);
       const offered = sameController.map((item) => subTriggerAsCollected(engine, item));
       let chosenIndex = 0;
       if (sameController.length > 1) {
@@ -1151,7 +1149,6 @@ export function subTriggerAsCollected(engine: GameEngine, { sub, ctx, occurrence
       ? { triggerOccurrence: subTriggerIdentity(sub, ctx.trigger) }
       : {}),
     watcherEventIdentity: subTriggerIdentity(sub, ctx.trigger),
-    ...(sub.orderedByTurnPlayer === true ? { orderingSeat: engine.state.turnSeat } : {}),
     // The stack resolver re-creates a context for every collected effect. Carry the event
     // snapshot along with engine watcher so placement guards and action filters see the same
     // exact payload that armed it (especially a stack source already moved to trash).

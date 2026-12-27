@@ -34,7 +34,9 @@ export async function fireBlockTiming(
     ...collectAt(EffectTiming.OnAttackTargetChanged, blockPayload),
   ];
   const armed = { onlyInitiallyArmed: true };
-  const runWindow = () => runTimingWindow(engine, EffectTiming.OnBlockAnyone, blockPayload, [], simultaneousPrinted);
+  const olderWatchers = new Set(engine.pendingWindowSubTriggers);
+  const runWindow = () =>
+    runTimingWindow(engine, EffectTiming.OnBlockAnyone, blockPayload, [], simultaneousPrinted, olderWatchers);
   const runBlockWatchers = () =>
     withPendingSubTriggers(
       engine,

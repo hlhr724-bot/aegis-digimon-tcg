@@ -150,9 +150,14 @@ function digivolveIntoTarget(action: Extract<Action, { kind: "Digivolve" }>): Ta
   if (action.into === undefined) return undefined;
   const encoded = action.into as Filter | Target;
   return "filter" in encoded
-    ? ({ ...encoded, count: encoded.count ?? 1, ...(encoded.upTo === true ? { upTo: true } : {}) } as Target)
+    ? ({
+        ...encoded,
+        filter: { controllerDefault: "mine", ...encoded.filter },
+        count: encoded.count ?? 1,
+        ...(encoded.upTo === true ? { upTo: true } : {}),
+      } as Target)
     : {
-        filter: encoded as Filter,
+        filter: { controllerDefault: "mine", ...(encoded as Filter) },
         count: 1,
         ...((encoded as Filter & { upTo?: boolean }).upTo === true ? { upTo: true } : {}),
       };

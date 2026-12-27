@@ -443,6 +443,10 @@
   font-family: var(--ds-font-mono);
   font-size: 11px;
 }
+.replay-history__choice-effect {
+  margin-top: 2px;
+  color: var(--ds-text-2);
+}
 .replay-history__order {
   flex: none;
   min-width: 1.25rem;

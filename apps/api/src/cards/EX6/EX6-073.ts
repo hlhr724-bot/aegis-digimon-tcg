@@ -27,6 +27,8 @@ export const compiled: CompiledCard = {
         ) {
           return {
             ...action,
+            effectTextPart:
+              "If you placed 4 or more cards with this effect, delete 1 of your opponent's Digimon or Tamers.",
             condition: { kind: "namedCountAtLeast", countSource: placedCountSource, count: 4 },
           };
         }

@@ -32,6 +32,7 @@ import {
 } from "../windows.js";
 import { effectEnvironment } from "../effectContext.js";
 import { collectPendingBurstDigivolveTrash } from "#api/engine/gameEngine/collectPendingBurstDigivolveTrash";
+import type { ArmedSubTrigger } from "#api/engine/gameEngine/subTriggerIdentity";
 
 export async function fireTiming(
   engine: GameEngine,
@@ -94,6 +95,7 @@ export async function runTimingWindow(
   trigger: TriggerInfo,
   transientCandidates: readonly CardInstance[] = [],
   extraPending: readonly CollectedEffect[] = [],
+  excludedWindowWatchers?: ReadonlySet<ArmedSubTrigger>,
 ): Promise<void> {
   // A play-cost deletion belongs to the play's own trigger batch (KB Q5131): collect its
   // [On Deletion] effects at trigger time and hand them to the play's entry window, where
@@ -181,6 +183,7 @@ export async function runTimingWindow(
               outermost: wasOutermostWindow,
               extraPending: [...windowExtraPending, ...ruleCheckPending, ...burstPending],
               excludeNestedPending: excludedNestedPending,
+              excludedWindowWatchers,
             }),
           ),
         );

@@ -144,6 +144,7 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
     deferHandAffordances: true,
     ...(record.rules.keepTurnOpenWithoutActions === true ? { keepTurnOpenWithoutActions: true } : {}),
     smoothLevel3Opening: record.rules.smoothLevel3Opening === true,
+    smoothOpeningHands: record.rules.smoothOpeningHands === true,
     ...(record.rules.securityStackSizes ? { securityStackSizes: record.rules.securityStackSizes } : {}),
     seed: record.seed,
     randomKey: record.randomKey,

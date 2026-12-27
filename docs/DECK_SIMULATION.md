@@ -17,34 +17,71 @@ one copy in the opening hand and by the start of each of the player's turns 1 to
 
 The numbers are exact, not sampled, so they update instantly while the player edits
 counts. Below the table, each key card shows its chance at the selected turn now and
-with one more copy in place of another card. Selecting a turn header moves that
-comparison. A copy limit hides the comparison.
+with one more copy in place of another card. The replaced card comes from the most common
+level among the cards that are not key cards, because its level changes the deck's curve.
+Selecting a turn header moves that comparison. A copy limit hides the comparison.
 
 ### Rules the calculation follows
 
 - The opening hand has 5 cards (`OPENING_HAND_SIZE`).
+- The game draws three hands (`OPENING_HAND_CANDIDATES`) and deals the one closest to the
+  deck's level curve. See [Opening hand choice](#opening-hand-choice).
 - The next 5 cards become security (`SECURITY_STACK_SIZE`) and are never seen.
 - The player going first skips the draw on turn 1. The player going second draws on
   every turn, including turn 1.
 - With **Mulligan a hand that misses** on, an opening hand that has none of the row's
-  cards is shuffled back and redrawn once. The second hand is always kept.
+  cards is shuffled back and redrawn once. The redraw also picks from three hands. The
+  second hand is always kept.
 - The deck size is the current main deck count. A deck under 10 cards shows no table.
 
-Security is placed after the opening hand, so the cards seen by a turn are a uniformly
-random subset of the deck. The chance to miss a card with `c` copies after seeing `n`
-of `N` cards is `C(N − c, n) / C(N, n)`. Combos use inclusion and exclusion over the
-key cards. The mulligan case enumerates every opening hand composition and adds the
-draws after it. A shuffled-deck simulation in the shared tests agrees within one
-percentage point.
+### Opening hand choice
 
-The two hand constants live in `packages/shared/src/rules/`, and the engine setup imports
-them, so the panel and the engine cannot drift apart. The calculation is in
-`packages/shared/src/decks/goldfish/`. The panel only presents its results, and
-`apps/web/src/screens/deckSimulation/computeDeckDrawOdds.ts` turns editor counts into
-rows.
+Every match mode uses this rule, for the first hand and for the mulligan redraw. Story
+battles with a scripted hand keep that hand.
+
+1. The engine shuffles the deck three times and looks at the top 5 cards of each shuffle.
+2. It counts each hand by group: each Digimon level up to 5, level 6 or higher, and all
+   other cards.
+3. It adds up how far each count is from the deck's own average for 5 cards.
+4. A hand with no Level 3 Digimon gets a penalty of 10, the largest possible distance, if
+   the deck has any.
+5. It deals the hand with the lowest total. The first hand wins a tie.
+
+A hand with no Level 3 Digimon is still possible when all three hands miss. The rest of the
+deck stays in random order, so later draws and security are not smoothed.
+
+The rule favors groups that make up a large part of the deck. Compared with a single
+shuffle, a group of 1 to 4 cards other than Level 3 Digimon shows up less often in the
+opening hand. Level 3 Digimon show up more often, and the gain is largest in decks that run
+few of them.
+
+Matches recorded before this rule keep their own rule in the replay (`smoothLevel3Opening`,
+or no rule), so they still replay exactly.
+
+### How the odds are computed
+
+The three hands are independent, and the choice depends only on the level counts. The panel
+lists every possible set of level counts and its chance in a single shuffle. For a distance
+`d`, the chance that the closest of three hands is at `d` is
+`P(distance ≥ d)³ − P(distance > d)³`. Hands at the same distance share that chance in
+proportion to their chance in a single shuffle.
+
+Within one set of level counts, every hand is equally likely. The chance that a level with
+`N` cards and `h` cards in hand shows none of the `c` copies of a card is
+`C(N − c, h) / C(N, h)`. The cards after the opening hand are in random order, so draws use
+the same formula on the remaining deck. Combos use inclusion and exclusion over the key
+cards. Tests compare the results with simulated shuffles and with hands dealt by the engine.
+
+The panel and the engine share the constants in `packages/shared/src/rules/` and the level
+counts and distance in `packages/shared/src/decks/openingHand/`, so they cannot drift
+apart. The odds are in `packages/shared/src/decks/goldfish/`. The panel only presents its
+results, and `apps/web/src/screens/deckSimulation/computeDeckDrawOdds.ts` turns editor
+counts into rows.
 
 ### Limits
 
+- The odds describe matches in Aegis. A paper deck is shuffled once, so it opens without a
+  Level 3 Digimon more often.
 - Card effects that draw, search or reveal are not counted.
 - The panel measures cards seen, not cards that can be played. It does not check memory,
   digivolution lines or colors.

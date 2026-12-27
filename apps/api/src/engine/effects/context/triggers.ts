@@ -238,6 +238,7 @@ export interface TriggerInfo {
   previousDigivolutionLevel?: number;
   addedToHand?: {
     instanceIds: string[];
+    returnedFromFieldInstanceIds?: string[];
     byEffect?: { ownerSeat: Seat; isDigimonEffect: boolean };
   };
   addedToSecuritySeat?: Seat;

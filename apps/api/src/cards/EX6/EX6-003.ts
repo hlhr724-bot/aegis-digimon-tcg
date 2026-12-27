@@ -14,6 +14,7 @@ export const compiled: CompiledCard = {
           controller: "mine",
           source: {
             filter: {
+              controller: "mine",
               kind: ["Digimon"],
               nameOrTrait: [
                 {

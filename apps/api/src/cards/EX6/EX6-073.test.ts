@@ -294,6 +294,94 @@ describe("EX6-073 [When Digivolving] places SGDL from trash; 4+ placed deletes 1
   });
 });
 
+describe("EX6-073 prompt text follows the resolving effect", () => {
+  const placementDeletion =
+    "If you placed 4 or more cards with this effect, delete 1 of your opponent's Digimon or Tamers.";
+  const paidDeletion =
+    "[When Attacking] By returning 7 cards with different names and the [Seven Great Demon Lords] trait " +
+    "from this Digimon's digivolution cards to the bottom of the deck, " +
+    "delete 7 of your opponent's Digimon or Tamers.";
+  const opponent = {
+    battleArea: [
+      { card: OPP_DIGIMON, as: "digimon" },
+      { card: "BT1-085", as: "tamer" },
+      { card: "BT1-086", as: "secondTamer" },
+    ],
+    security: Array.from({ length: 8 }, () => "BT1-009"),
+  };
+
+  function deletionPrompts(s: EngineSetup) {
+    return s.decisions
+      .filter(({ req }) => req.kind === "chooseTargets" && req.sourceCardId === OGUDOMON)
+      .map(({ req }) => ({
+        timing: req.options?.timing,
+        part: req.options?.effectTextPart,
+        emphasis: req.options?.effectTextEmphasis,
+      }));
+  }
+
+  it("shows the four-card clause, not the attack payment, while digivolving", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "EX6-058", as: "base" }],
+          hand: [{ card: OGUDOMON, as: "ogudomon" }],
+          trash: SGDL_IDS.slice(0, 4),
+        },
+        1: opponent,
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 7;
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("ogudomon").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.players[1]!.battleArea.length === 2 && s.state.pendingDecision === undefined);
+
+    expect(s.state.players[1]!.battleArea).toHaveLength(2);
+    expect(deletionPrompts(s)).toEqual([
+      { timing: "WhenDigivolving", part: placementDeletion, emphasis: placementDeletion },
+    ]);
+    expect(s.decisions.some(({ req }) => req.options?.effectTextPart === paidDeletion)).toBe(false);
+  });
+
+  it("keeps each deletion's own clause when both effects resolve on attack", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: OGUDOMON, as: "ogudomon" }], trash: SGDL_IDS, deck: ["BT1-009"] },
+        1: opponent,
+      },
+      { autoAcceptOptional: true, autoSelectCards: true, autoOrderTriggers: true },
+    );
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: s.perm("ogudomon").permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.players[1]!.battleArea.length === 0 && s.state.pendingDecision === undefined);
+
+    expect(s.state.players[1]!.battleArea).toHaveLength(0);
+    expect(deletionPrompts(s)[0]).toEqual({
+      timing: "WhenAttacking",
+      part: placementDeletion,
+      emphasis: placementDeletion,
+    });
+    expect(
+      s.decisions
+        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === OGUDOMON)
+        .map(({ req }) => req.options?.effectTextPart),
+    ).toContain(paidDeletion);
+  });
+});
+
 describe("EX6-073 activation-local distinct-name contracts", () => {
   it("requires distinct names for placement and an exact self-stack seven-card payment", () => {
     const placements =

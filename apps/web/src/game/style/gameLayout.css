@@ -507,6 +507,7 @@ ol.play-log__answers li::before {
 .card-zoom__details {
   display: grid;
   width: min(84vw, 22rem);
+  align-self: stretch;
   max-height: 40vh;
   overflow-y: auto;
   gap: var(--ds-space-2);

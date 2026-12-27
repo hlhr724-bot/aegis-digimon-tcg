@@ -15831,5 +15831,41 @@
   },
   "EX14-062": {
     "[Digivolve][Lucemon:ChaosMode]/[Lucemon:Larva]:Cost6[OnPlay][WhenDigivolving]Byplaying1playcost10orlowerDigimoncardwith[Lucemon]initsnamefromyourtrashorthisDigimon'sdigivolutioncardsontothefieldwithoutpayingthecost,youmaydelete1ofyouropponent'sDigimon.[EndofAllTurns][OncePerTurn]Youropponenttrashes2cardsintheirhandorsecuritystack.Then,delete2oftheirDigimon.Foreachsecuritycardthiseffecttrashed,reducethenumberofDigimondeletedby1.": "【進化】「ルーチェモン：フォールダウンモード」/「ルーチェモン：ラルバ」：コスト6\n【登場時】【進化時】自分のトラッシュかこのデジモンの進化元から、名称に「ルーチェモン」を含む登場コスト10以下のデジモンカード1枚をエリアにコストを支払わず登場させることで、相手のデジモン1体を消滅できる。\n【お互いのターン終了時】［ターン1回］相手は自身の手札/セキュリティを選んで2枚破棄する。その後、相手のデジモン2体を消滅させる。この効果で破棄したセキュリティ1枚ごとに、この効果で消滅させる体数-1。"
+  },
+  "EX14-065": {
+    "[Security][WhenMoving][OnPlay]Delete1ofyouropponent'sDigimonwiththelowestlevel.[Breeding][AllTurns]WhenanyofyourDigimonwith[Lucemon]intheirnameswouldleavethebattlearea,bymovingthisDigimontothebattlearea,theydon'tleave.[AllTurns]Whileyouhaveanon-whiteDigimonwith[Lucemon]initsname,noneofyourDigimonwith0DPcanbedeleted.": "【セキュリティ】【移動時】【登場時】最もLv.の低い相手のデジモン1体を消滅させる。\n[育成]【お互いのターン】名称に「ルーチェモン」を含む自分のデジモンがバトルエリアを離れるとき、このデジモンをバトルエリアに移動させることで、離れない。\n【お互いのターン】白以外の名称に「ルーチェモン」を含む自分のデジモンがいる間、DP0の自分のデジモン全ては消滅しない。"
+  },
+  "EX14-077": {
+    "[Digivolve]Lv.5orhigherw/[SevenGreatDemonLords]trait:Cost5[OnPlay][WhenDigivolving][WhenAttacking][OncePerTurn]Ifthere'sblackinyouropponent'strashorthisDigimon'sdigivolutioncards,<De-Digivolve4>1oftheirDigimon.Ifblue,trashallcardsunder1oftheirDigimonorTamers.Ifyellow,1oftheirDigimongets-12000DPuntiltheirturnends.Ifred,trashtheirtopsecuritycard.Ifgreen,thisDigimonmaybattle1oftheirDigimon.Then,youmaydelete1Digimon.[OnDeletion]Youmayplayoruse1[SevenGreatDemonLords]traitcardfromyourtrashwithoutpayingthecost.<Assembly-7>7[Pride]/[Envy]/[Wrath]/[Sloth]/[Greed]/[Gluttony]/[Lust]/[SevenGreatDemonLords]traitcardsw/differentnames": "【進化】特徴「七大魔王」を持つLv.5以上：コスト5\n【登場時】【進化時】【アタック時】［ターン1回］相手のトラッシュかこのデジモンの進化元のカードが、黒なら、相手のデジモン1体を≪退化4≫。青なら、相手のデジモン/テイマー1体の下のカード全てを破棄する。黄なら、相手のターン終了まで、相手のデジモン1体をDP-12000。赤なら、相手のセキュリティを上から1枚破棄する。緑なら、このデジモンと相手のデジモン1体でバトルできる。その後、デジモン1体を消滅できる。\n【消滅時】自分のトラッシュから、特徴「七大魔王」を持つカード1枚をコストを支払わず登場/使用できる。\nアセンブリ-7:名称の異なる特徴「傲慢」/「嫉妬」/「憤怒」/「怠惰」/「強欲」/「暴食」/「色欲」/「七大魔王」を持つカード7枚"
+  },
+  "EX14-006": {
+    "[YourTurn][OncePerTurn]Whenyouropponent'shandistrashedfrom,<Draw1>andtrash1cardinyourhand.": "【自分のターン】［ターン1回］相手の手札が破棄されたとき、≪1ドロー≫し、自分の手札1枚を破棄する。"
+  },
+  "EX14-038": {
+    "[OnPlay]Revealthetop3cardsofyourdeck.Add1cardwith[Barbamon]initstextand1cardwiththe[Evil],[Wizard],[FallenAngel]or[Greed]traitamongthemtothehand.Returntheresttothebottomofthedeck.Then,trash1cardinyourhand.": "【登場時】自分のデッキの上から3枚オープンする。その中の「バルバモン」の記述があるカード1枚と特徴「小悪魔型」/「魔人型」/「堕天使型」/「強欲」を持つカード1枚を手札に加える。残りはデッキの下に戻す。その後、自分の手札1枚を破棄する。",
+    "[AllTurns][OncePerTurn]WhenthisDigimonwith[Barbamon]initsnameorthe[FallenAngel]or[Greed]traitwouldleavethebattleareaotherthanbyyoureffects,bydeleting1ofyourotherDigimon,itdoesn'tleave.": "【お互いのターン】［ターン1回］名称に「バルバモン」を含むか特徴「堕天使型」/「強欲」を持つこのデジモンが自分の効果以外でバトルエリアを離れるとき、他の自分のデジモン1体を消滅させることで、離れない。"
+  },
+  "EX14-045": {
+    "[OnPlay][WhenDigivolving]Bytrashing1cardinyourhand,youropponentmaytrash1TamercardorOptioncardintheirhand.Ifthiseffectdidn'thavethemtrash,gain1memory.[AllTurns][OncePerTurn]Whenyouropponent'shandistrashedfrom,<Draw1>.": "【登場時】【進化時】自分の手札1枚を破棄することで、相手は自身の手札から、テイマーカード/オプションカード1枚を破棄できる。この効果で相手が破棄しなかったなら、メモリー+1。\n【お互いのターン】［ターン1回］相手の手札が破棄されたとき、≪1ドロー≫。",
+    "[AllTurns][OncePerTurn]WhenthisDigimonwith[Barbamon]initsnameorthe[FallenAngel]or[Greed]traitwouldleavethebattleareaotherthanbyyoureffects,bydeleting1ofyourotherDigimon,itdoesn'tleave.": "【お互いのターン】［ターン1回］名称に「バルバモン」を含むか特徴「堕天使型」/「強欲」を持つこのデジモンが自分の効果以外でバトルエリアを離れるとき、他の自分のデジモン1体を消滅させることで、離れない。"
+  },
+  "EX14-049": {
+    "[WhenDigivolving][OnDeletion]Bytrashing1cardinyourhand,youropponentmaytrash1Digimoncardintheirhand.Ifthiseffectdidn'thavethemtrash,theyaddtheirtopsecuritycardtothehand.[AllTurns][OncePerTurn]Whenyouropponent'shandistrashedfrom,youmayplay1level4orlower[Evil],[Wizard]or[Greed]traitDigimoncardfromyourtrashwithoutpayingthecost.": "【進化時】【消滅時】自分の手札1枚を破棄することで、相手は自身の手札から、デジモンカード1枚を破棄できる。この効果で相手が破棄しなかったなら、相手は自身のセキュリティを上から1枚手札に加える。\n【お互いのターン】［ターン1回］相手の手札が破棄されたとき、自分のトラッシュから、特徴「小悪魔型」/「魔人型」/「強欲」を持つLv.4以下のデジモンカード1枚をコストを支払わず登場できる。",
+    "[WhenAttacking][OncePerTurn]Youropponentmaytrash1cardintheirhand.Ifthiseffectdidn'ttrash,theyaddtheirtopsecuritycardtothehand.": "【アタック時】［ターン1回］相手は自身の手札1枚を破棄できる。この効果で破棄しなかったなら、相手は自身のセキュリティを上から1枚手札に加える。"
+  },
+  "EX14-021": {
+    "[Digivolve][Viximon]/Lv.2w/[Lust]trait:Cost0[OnPlay]Bytrashing1cardwith[Renamon]or[Lilithmon]initstextorthe[Lust],[Onmyōjutsu]or[Plug-In]traitfromyourhand,<Draw2>.": "【進化】「ポコモン」/特徴「色欲」を持つLv.2：コスト0\n【登場時】自分の手札から、「レナモン」/「リリスモン」の記述があるか特徴「色欲」/「陰陽術」/「プラグイン」を持つカード1枚を破棄することで、≪2ドロー≫。",
+    "<Barrier>(WhenthisDigimonwouldbedeletedinbattle,bytrashingyourtopsecuritycard,itisn'tdeleted.)": "≪防壁≫（このデジモンがバトルで消滅するとき、自分のセキュリティを上から1枚破棄することで、消滅しない）"
+  },
+  "EX14-022": {
+    "[Digivolve]Lv.3w/[Renamon]inname:Cost2<Blocker>[OnPlay][OnDeletion]Give1ofyouropponent'sDigimon<SecurityA.-1>and-3000DPuntiltheirturnends.[Rule]Name:Alsotreatedas[Kyubimon].": "【進化】名称に「レナモン」を含むLv.3：コスト2\n≪ブロッカー≫\n【登場時】【消滅時】相手のターン終了まで、相手のデジモン1体に≪Sアタック-1≫を与え、DP-3000。\n〈ルール〉名称：「キュウビモン」としても扱う。",
+    "[AllTurns][OncePerTurn]Whenyoursecuritystackisremovedfrom,1ofyouropponent'sDigimongets-2000DPfortheturn.": "【お互いのターン】［ターン1回］自分のセキュリティが減ったとき、ターン終了まで、相手のデジモン1体をDP-2000。"
+  },
+  "EX14-023": {
+    "[Digivolve]Lv.4w/[MysteriousBeast]trait:Cost3[WhenDigivolving]Bytrashingyourtoporbottomsecuritycard,youmayuse1[Onmyōjutsu]or[Plug-In]traitOptioncardfromyourhandorunderyourTamerswithoutpayingthecost.[AllTurns][OncePerTurn]Whenyoursecuritystackisremovedfrom,1ofyouropponent'sDigimongets-5000DPfortheturn.[Rule]Name:Alsotreatedas[Taomon].": "【進化】特徴「妖獣型」を持つLv.4：コスト3\n【進化時】自分のセキュリティを上か下から1枚破棄することで、自分の手札かテイマーの下から、特徴「陰陽術」/「プラグイン」を持つオプションカード1枚をコストを支払わず使用できる。\n【お互いのターン】［ターン1回］自分のセキュリティが減ったとき、ターン終了まで、相手のデジモン1体をDP-5000。\n〈ルール〉名称：「タオモン」としても扱う。",
+    "[EndofAttack][OncePerTurn]Bytrashingyourtopsecuritycard,1ofyourDigimonwith[Sakuyamon]initsnameunsuspends.": "【アタック終了時】［ターン1回］自分のセキュリティを上から1枚破棄することで、名称に「サクヤモン」を含む自分のデジモン1体をアクティブにする。"
+  },
+  "EX14-024": {
+    "[Digivolve][Kuzuhamon]/[Sakuyamon]:Cost1[OnPlay][WhenDigivolving][Counter][OncePerTurn]Bytrashingyourtoporbottomsecuritycard,youmayplay1playcost5orlower[Renamon]or[Kyubimon]textcardfromyourhandortrashwithoutpayingthecost.[AllTurns][OncePerTurn]Whenyoursecuritystackisremovedfrom,youmayuse1[Onmyōjutsu]or[Plug-In]traitOptioncardfromyourtrashorunderyourTamerswithoutpayingthecost.[Rule]Name:Alsotreatedas[Sakuyamon:MaidMode].<Assembly-5>Lv.5×Lv.4×Lv.3,allw/[Renamon]/[Kyubimon]/[Taomon]inname": "【進化】「クズハモン」/「サクヤモン」：コスト1\n【登場時】【進化時】【カウンター】［ターン1回］自分のセキュリティを上か下から1枚破棄することで、自分の手札/トラッシュから、「レナモン」/「キュウビモン」の記述がある登場コスト5以下のカード1枚をコストを支払わず登場できる。\n【お互いのターン】［ターン1回］自分のセキュリティが減ったとき、自分のトラッシュかテイマーの下から、特徴「陰陽術」/「プラグイン」を持つオプションカード1枚をコストを支払わず使用できる。\n〈ルール〉名称：「サクヤモン：巫女モード」としても扱う。\nアセンブリ-5：名称に「レナモン」/「キュウビモン」/「タオモン」を含む、Lv.5×Lv.4×Lv.3"
   }
 }

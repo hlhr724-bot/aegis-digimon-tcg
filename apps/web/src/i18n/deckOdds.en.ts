@@ -15,5 +15,5 @@ export const deckOddsEn = {
   "deckOdds.rookies": "Level 3 Digimon ×{count}",
   "deckOdds.withOneMore": "{card} by {turn}: {before} now, {after} with one more copy",
   "deckOdds.note":
-    "Exact odds of seeing at least one copy by the start of each of your turns. Security cards are never seen. The mulligan redraws an opening hand without the row's cards once.",
+    "Exact odds of seeing at least one copy by the start of each of your turns. Aegis draws three hands and deals the one closest to your deck's level curve, also after a mulligan. Security cards are never seen. The mulligan redraws an opening hand without the row's cards once.",
 };

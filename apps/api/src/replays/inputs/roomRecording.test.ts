@@ -88,14 +88,14 @@ async function macrotask(): Promise<void> {
   await new Promise<void>((resolve) => setImmediate(resolve));
 }
 
-/** Two people seated and ready, both mulligans kept: the match is under way. */
-async function startedMatch(room: AegisRoom): Promise<[Client, Client]> {
+/** Two people seated and ready, both mulligans answered: the match is under way. */
+async function startedMatch(room: AegisRoom, keep = true): Promise<[Client, Client]> {
   const clients: [Client, Client] = [join(room, "a", RED_DECK), join(room, "b", BLUE_DECK)];
   for (const client of clients) internals(room).handleIntent(client, { type: "ready" });
-  for (let keep = 0; keep < 2; keep++) {
+  for (let answered = 0; answered < 2; answered++) {
     await macrotask();
     const seat = room.state.pendingDecision!.seat as Seat;
-    internals(room).handleIntent(clients[seat], { type: "mulligan", keep: true });
+    internals(room).handleIntent(clients[seat], { type: "mulligan", keep });
   }
   await macrotask();
   return clients;
@@ -117,7 +117,7 @@ describe("AegisRoom replay recording", () => {
         unlimited: false,
         betaBattle: false,
         keepTurnOpenWithoutActions: true,
-        smoothLevel3Opening: true,
+        smoothOpeningHands: true,
       },
     ]);
     vi.unstubAllEnvs();
@@ -130,10 +130,10 @@ describe("AegisRoom replay recording", () => {
     { unlimitedRoom: true },
     { betaBattleRoom: true },
     { botRoom: true, storyBattleId: "dw1-001" },
-  ])("enables and records level 3 opening smoothing for %o", (options) => {
+  ])("enables and records opening hand smoothing for %o", (options) => {
     const room = makeRoom(options);
-    expect(replayLines(room, "replay.header")[0]?.smoothLevel3Opening).toBe(true);
-    expect(internals(room).engine.hooks.smoothLevel3Opening).toBe(true);
+    expect(replayLines(room, "replay.header")[0]?.smoothOpeningHands).toBe(true);
+    expect(internals(room).engine.hooks.smoothOpeningHands).toBe(true);
   });
 
   it("records a bot handicap as each seat's security stack size", () => {
@@ -170,7 +170,7 @@ describe("AegisRoom replay recording", () => {
     internals(room).handleIntent(client, { type: "surrender" });
     await macrotask();
     const record = extractReplay(lines, room.state.matchLogId);
-    expect(record.rules.smoothLevel3Opening).toBe(true);
+    expect(record.rules.smoothOpeningHands).toBe(true);
     const replay = await runReplay(record);
     expect(replay.divergences).toEqual([]);
     for (const player of room.state.players) {
@@ -180,6 +180,18 @@ describe("AegisRoom replay recording", () => {
       }
     }
     expect(replay.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
+      "BT1-021",
+      "BT1-011",
+      "BT1-013",
+      "BT1-020",
+      "BT1-014",
+    ]);
+
+    delete record.rules.smoothOpeningHands;
+    record.rules.smoothLevel3Opening = true;
+    const level3 = await runReplay(record);
+    expect(level3.divergences).toEqual([]);
+    expect(level3.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
       "BT1-021",
       "BT1-011",
       "BT1-013",
@@ -199,6 +211,22 @@ describe("AegisRoom replay recording", () => {
     ]);
   });
 
+  it("replays hands that both players redrew under the smoothing rule", async () => {
+    const room = makeRoom({ seed: 6 });
+    const [client] = await startedMatch(room, false);
+    internals(room).handleIntent(client, { type: "surrender" });
+    await macrotask();
+    const replay = await runReplay(extractReplay(lines, room.state.matchLogId));
+    expect(replay.divergences).toEqual([]);
+    for (const player of room.state.players) {
+      expect(player.hasMulliganed).toBe(true);
+      const restored = replay.state.players[player.seat]!;
+      for (const zone of ["hand", "security", "deck"] as const) {
+        expect(restored[zone].map((card) => card.instanceId)).toEqual(player[zone].map((card) => card.instanceId));
+      }
+    }
+  });
+
   it("records the first seat a casual series imposes on its next game", () => {
     vi.spyOn(CasualSeries, "begin").mockReturnValue({
       fixedFirstSeat: 1,
@@ -206,7 +234,7 @@ describe("AegisRoom replay recording", () => {
     } as unknown as CasualSeries);
     const room = makeRoom({ bestOf: 3 });
 
-    expect(replayLines(room, "replay.header")[0]).toMatchObject({ seed: 5, firstSeat: 1, smoothLevel3Opening: true });
+    expect(replayLines(room, "replay.header")[0]).toMatchObject({ seed: 5, firstSeat: 1, smoothOpeningHands: true });
     expect(internals(room).engine.hooks.firstSeat).toBe(1);
   });
 

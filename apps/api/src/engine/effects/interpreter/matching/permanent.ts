@@ -8,8 +8,10 @@ import { COLOR_MAP, KIND_MAP } from "../maps.js";
 import { scaleFactor } from "../scaling.js";
 import { definitionMatches, matchNameOrTrait, textHasKeyword } from "./definition.js";
 import { selfTargetPermanent } from "./selfTarget.js";
-import { CardKind, effectiveExactNames, traitKey } from "@aegis/shared";
+import { CardKind, effectiveExactNames, PRINTED_TIMING_LABELS, traitKey } from "@aegis/shared";
 import type { CardColor, CardDefinition, Condition, Filter, Permanent, Seat } from "@aegis/shared";
+
+const TIMING_LABELS = new Set(Object.values(PRINTED_TIMING_LABELS).map((label) => label.toLowerCase()));
 
 /**
  * Whether a card matching the trait `filter` is in the SOURCE permanent's digivolution stack
@@ -843,37 +845,30 @@ export function permanentMatchesFilter(
   // inherited text and named effects granted by another card (EX1-021 Q3208), not
   // merely the printed text of the permanent's top card.  Keep name/trait matching
   // definition-based; a live text hit satisfies the whole OR-list.
-  if (filter.printedTextOnly !== true && filter.nameOrTrait?.some((reference) => reference.match === "text")) {
-    const textRefs = filter.nameOrTrait.filter((reference) => reference.match === "text");
+  const timingLabelTokens = (filter.nameOrTrait ?? [])
+    .filter((reference) => reference.match === "text")
+    .flatMap((reference) => reference.tokens)
+    .filter((token) => TIMING_LABELS.has(token.toLowerCase()));
+  if (filter.printedTextOnly !== true && timingLabelTokens.length > 0) {
     const inheritedText = permanent.stack
       .filter((card) => card.faceUp === true)
       .map((card) => ctx.game.definitionOf(card).inheritedEffectText ?? "")
       .join("\n")
-      .toLowerCase()
-      // A condition such as "this Digimon with [Pulsemon] in its text" references the token
-      // rather than carrying it, so it must not satisfy its own text test (comprehensive rule 4-23-2; BT20-089).
-      .replace(/\[[^\]]+\](?:\s*(?:,|\/|or)\s*\[[^\]]+\])*\s+in\s+(?:its|their)\s+texts?/g, "");
+      .toLowerCase();
     const normalizedInheritedText = inheritedText.replace(/[\s-]+/g, "");
     const grantedTokens = ctx.fx.customEffectGrants?.(permanent.permanentId) ?? [];
-    const liveMatches = textRefs.some((reference) =>
-      reference.tokens.some((token) => {
-        const normalizedToken = token.toLowerCase().replace(/[\s-]+/g, "");
-        const inheritedHeader = new RegExp(
-          `(?:^|\\n)\\s*\\[${token.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}\\]`,
-          "i",
-        );
-        return (
-          inheritedHeader.test(inheritedText) ||
-          normalizedInheritedText.includes(`[${normalizedToken}]`) ||
-          grantedTokens.some((grant) => {
-            const granted = grant.token.toLowerCase();
-            return (
-              granted.includes(`[${token.toLowerCase()}]`) || granted.replace(/[\s-]+/g, "").includes(normalizedToken)
-            );
-          })
-        );
-      }),
-    );
+    const liveMatches = timingLabelTokens.some((token) => {
+      const normalizedToken = token.toLowerCase().replace(/[\s-]+/g, "");
+      return (
+        normalizedInheritedText.includes(`[${normalizedToken}]`) ||
+        grantedTokens.some((grant) =>
+          grant.token
+            .toLowerCase()
+            .replace(/[\s-]+/g, "")
+            .includes(normalizedToken),
+        )
+      );
+    });
     if (liveMatches) {
       // nameOrTrait is a union (OR), so a live text hit satisfies the whole field;
       // retaining non-text alternatives here would accidentally turn it into AND.

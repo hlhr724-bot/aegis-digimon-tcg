@@ -1562,9 +1562,6 @@ export const en = {
   "overlay.presetMandatory": "Mandatory",
   "overlay.triggerReason": "Triggered by: {reason}",
   "overlay.triggerSubject": "Triggering card: {name}",
-  "overlay.triggerOpponentEffect": "Opponent's effect",
-  "overlay.orderOpponentEffectsNote":
-    "You are the turn player, so you choose the order of these effects, including your opponent's.",
   "overlay.presetLabel": "Answer for {name}'s optional choices",
   "overlay.triggerSourceField": "Field",
   "overlay.triggerSourceGranted": "Granted effect",

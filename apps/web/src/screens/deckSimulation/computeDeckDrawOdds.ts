@@ -1,5 +1,6 @@
-import { CardKind, getCardDefinition } from "@aegis/shared";
+import { getCardDefinition } from "@aegis/shared";
 import { goldfishTurnCurve } from "@aegis/shared/decks/goldfish/goldfishTurnCurve";
+import { countCurveLevels } from "@aegis/shared/decks/openingHand/countCurveLevels";
 import { OPENING_HAND_SIZE } from "@aegis/shared/rules/OPENING_HAND_SIZE";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { total, type CountMap } from "@/screens/deckCounts";
@@ -20,6 +21,14 @@ export interface DeckDrawOddsRow {
   curveWithOneMore?: number[];
 }
 
+function repeatCard(cardId: string, copies: number): string[] {
+  return Array.from({ length: copies }, () => cardId);
+}
+
+function sumLevels(groups: readonly (readonly number[])[]): number[] {
+  return groups[0]!.map((_, level) => groups.reduce((sum, group) => sum + group[level]!, 0));
+}
+
 interface ComputeDeckDrawOddsParams {
   main: CountMap;
   keyCardIds: readonly string[];
@@ -35,13 +44,22 @@ export function computeDeckDrawOdds({ main, keyCardIds, goingFirst, mulligan }: 
   if (deckSize < OPENING_HAND_SIZE + SECURITY_STACK_SIZE) {
     return { deckSize, rows: [] };
   }
-  const curveFor = (groups: number[]) =>
-    goldfishTurnCurve({ deckSize, groups, goingFirst, mulligan, lastTurn: DRAW_ODDS_LAST_TURN });
+  const deckLevels = countCurveLevels(Object.entries(main).flatMap(([cardId, copies]) => repeatCard(cardId, copies)));
+  const curveFor = (groups: number[][], levels = deckLevels) =>
+    goldfishTurnCurve({ deckLevels: levels, groups, goingFirst, mulligan, lastTurn: DRAW_ODDS_LAST_TURN });
   const keyCards = keyCardIds
     .filter((cardId) => (main[cardId] ?? 0) > 0)
     .slice(0, MAX_KEY_CARDS)
-    .map((cardId) => ({ cardId, copies: main[cardId]! }));
-  const rows: DeckDrawOddsRow[] = keyCards.map(({ cardId, copies }) => {
+    .map((cardId) => ({ cardId, copies: main[cardId]!, levels: countCurveLevels(repeatCard(cardId, main[cardId]!)) }));
+  const curveWithOneMore = (cardId: string, copies: number) => {
+    const otherLevels = sumLevels([deckLevels, ...keyCards.map((card) => card.levels.map((count) => -count))]);
+    const replacedLevel = otherLevels.indexOf(Math.max(...otherLevels));
+    const levels = sumLevels([deckLevels, countCurveLevels([cardId])]).map((count, level) =>
+      level === replacedLevel ? count - 1 : count,
+    );
+    return curveFor([countCurveLevels(repeatCard(cardId, copies + 1))], levels);
+  };
+  const rows: DeckDrawOddsRow[] = keyCards.map(({ cardId, copies, levels }) => {
     const maxCopies = getCardDefinition(cardId)?.maxCountInDeck ?? DEFAULT_MAX_COPIES;
     const canAddCopy = copies < maxCopies && keyCards.reduce((sum, card) => sum + card.copies, 0) < deckSize;
     return {
@@ -49,23 +67,22 @@ export function computeDeckDrawOdds({ main, keyCardIds, goingFirst, mulligan }: 
       kind: "card",
       cardId,
       copies,
-      curve: curveFor([copies]),
-      ...(canAddCopy ? { curveWithOneMore: curveFor([copies + 1]) } : {}),
+      curve: curveFor([levels]),
+      ...(canAddCopy ? { curveWithOneMore: curveWithOneMore(cardId, copies) } : {}),
     };
   });
   if (keyCards.length > 1) {
+    const keyLevels = keyCards.map((card) => card.levels);
     const keyCopies = keyCards.reduce((sum, card) => sum + card.copies, 0);
     rows.push(
-      { key: "any", kind: "any", copies: keyCopies, curve: curveFor([keyCopies]) },
-      { key: "combo", kind: "combo", copies: keyCopies, curve: curveFor(keyCards.map((card) => card.copies)) },
+      { key: "any", kind: "any", copies: keyCopies, curve: curveFor([sumLevels(keyLevels)]) },
+      { key: "combo", kind: "combo", copies: keyCopies, curve: curveFor(keyLevels) },
     );
   }
-  const rookies = Object.entries(main).reduce((sum, [cardId, count]) => {
-    const definition = getCardDefinition(cardId);
-    return definition?.level === ROOKIE_LEVEL && definition.kinds.includes(CardKind.Digimon) ? sum + count : sum;
-  }, 0);
+  const rookies = deckLevels[ROOKIE_LEVEL]!;
   if (rookies > 0) {
-    rows.push({ key: "rookies", kind: "rookies", copies: rookies, curve: curveFor([rookies]) });
+    const rookieLevels = deckLevels.map((count, level) => (level === ROOKIE_LEVEL ? count : 0));
+    rows.push({ key: "rookies", kind: "rookies", copies: rookies, curve: curveFor([rookieLevels]) });
   }
   return { deckSize, rows };
 }

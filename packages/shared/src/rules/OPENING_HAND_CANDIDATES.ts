@@ -1,0 +1,1 @@
+export const OPENING_HAND_CANDIDATES = 3;

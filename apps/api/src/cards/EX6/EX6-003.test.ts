@@ -112,6 +112,35 @@ describe("EX6-003 Cupimon", () => {
     await nextOwnerTurn;
   });
 
+  it("does not place an Angel from the opponent's hand", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "BT6-038", as: "host", under: ["EX6-003", "BT1-045"] }],
+          security: [{ card: "BT1-010", as: "securityTop" }],
+        },
+        1: {
+          hand: [{ card: "BT1-053", as: "opponentAngel" }],
+          deck: Array(10).fill("BT1-009"),
+          security: Array(3).fill("BT1-009"),
+        },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: s.perm("host").permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.players[1]!.security.length === 2);
+
+    expect(s.state.players[1]!.hand.map(({ instanceId }) => instanceId)).toEqual([s.inst("opponentAngel").instanceId]);
+    expect(s.state.players[0]!.security).toHaveLength(0);
+  });
+
   it("does not place a non-Angel card when the optional exchange has no legal hand target", async () => {
     const s = setupEngine(
       {

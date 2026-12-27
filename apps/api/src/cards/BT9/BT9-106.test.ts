@@ -49,6 +49,25 @@ describe("BT9-106 DeathXDigivolution!", () => {
     });
   });
 
+  it("does not digivolve into a Dex card in the opponent's trash", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: "BT9-070", as: "base" }], hand: [{ card: "BT9-106", as: "option" }] },
+        1: { trash: [{ card: "BT9-075", as: "opponentDex" }] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 5;
+
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.players[0]!.trash.some((card) => card.instanceId === s.inst("option").instanceId));
+
+    expect(s.perm("base").topCard.cardId).toBe("BT9-070");
+    expect(s.state.players[1]!.trash.map((card) => card.instanceId)).toEqual([s.inst("opponentDex").instanceId]);
+  });
+
   it("offers only legal bases and pays the chosen Dex card's digivolution cost", async () => {
     const s = setupEngine({
       0: {

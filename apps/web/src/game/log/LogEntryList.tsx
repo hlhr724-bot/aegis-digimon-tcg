@@ -18,6 +18,7 @@ export function LogEntryList({ list, highlight, onOpenCard }: Props) {
               highlight={highlight}
               onOpenCard={onOpenCard}
             />
+            {item.effect ? ` — ${item.effect}` : null}
           </span>
         </li>
       ))}

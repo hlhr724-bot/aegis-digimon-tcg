@@ -3,6 +3,7 @@ import { resumeMainPhaseInput } from "#api/engine/gameEngine/resumeMainPhaseInpu
 import { createResolutionCandidateReader } from "#api/engine/effects/resolution/createResolutionCandidateReader";
 import { trackResolutionDependencies } from "#api/engine/effects/resolution/trackResolutionDependencies";
 import type { ResolutionDependencySnapshot } from "#api/engine/effects/resolution/ResolutionDependencySnapshot";
+import type { ArmedSubTrigger } from "#api/engine/gameEngine/subTriggerIdentity";
 import {
   conditionalDigiXrosTrashAllowed,
   hasOtherDigiXrosPlayCosts,
@@ -101,6 +102,7 @@ export function resolutionDeps(
     outermost?: boolean;
     extraPending?: readonly CollectedEffect[];
     excludeNestedPending?: ReadonlySet<CollectedEffect>;
+    excludedWindowWatchers?: ReadonlySet<ArmedSubTrigger>;
     /** Shared with specialized checkpoints that replace the ordinary collector. */
     reactionPending?: CollectedEffect[];
     runtimeState?: ResolutionDependencySnapshot;
@@ -112,7 +114,7 @@ export function resolutionDeps(
     outermost: opts.outermost,
     extraPending: opts.extraPending,
     excludeNestedPending: opts.excludeNestedPending,
-    excludedWindowWatchers: new Set(engine.pendingWindowSubTriggers),
+    excludedWindowWatchers: opts.excludedWindowWatchers ?? new Set(engine.pendingWindowSubTriggers),
     derivedPending: opts.reactionPending ?? [],
     announced: new Set(),
   };

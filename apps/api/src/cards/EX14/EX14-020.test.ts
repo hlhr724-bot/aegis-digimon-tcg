@@ -151,6 +151,37 @@ describe("EX14-020 Lucemon", () => {
   );
 });
 
+describe("EX14-020 Lucemon end of turn digivolution ownership", () => {
+  it.each([
+    { reason: "only the opponent has one", ownTrash: [], top: cardId },
+    { reason: "both players have one", ownTrash: [{ card: chaosMode, as: "ownChaosMode" }], top: chaosMode },
+  ])("never takes [Lucemon: Chaos Mode] from the opponent's trash when $reason", async ({ ownTrash, top }) => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: cardId, as: "lucemon" },
+            { card: levelSix, as: "sacrifice" },
+          ],
+          trash: ownTrash,
+          security: [filler],
+        },
+        1: { trash: [{ card: chaosMode, as: "opponentChaosMode" }] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    await s.ready();
+    const turn = s.engine.runOneTurn();
+    await advance(s.engine).waitForMainPhase(0);
+    await advance(s.engine).endMainPhaseIfOpen(0);
+    await turn;
+    expect(s.perm("lucemon").topCard.cardId).toBe(top);
+    expect(s.state.players[1]!.trash.map((card) => card.instanceId)).toEqual([s.inst("opponentChaosMode").instanceId]);
+    const offered = s.decisions.flatMap(({ req }) => req.options?.candidateInstanceIds ?? []);
+    expect(offered).not.toContain(s.inst("opponentChaosMode").instanceId);
+  });
+});
+
 describe("EX14-020 Lucemon inherited effect", () => {
   async function removeHost(options: {
     host: string;
@@ -158,10 +189,11 @@ describe("EX14-020 Lucemon inherited effect", () => {
     effectSeat: 0 | 1;
     accept: boolean;
     times?: number;
+    under?: string[];
   }) {
     const security = Array.from({ length: options.security }, (_, index) => ({ card: filler, as: `security${index}` }));
     const s = setupEngine(
-      { 0: { battleArea: [{ card: options.host, as: "host", under: [cardId] }], security } },
+      { 0: { battleArea: [{ card: options.host, as: "host", under: [...(options.under ?? []), cardId] }], security } },
       options.accept
         ? { autoAcceptOptional: true, autoSelectCards: true, autoChooseOption: true }
         : { autoDeclineOptional: true },
@@ -197,6 +229,15 @@ describe("EX14-020 Lucemon inherited effect", () => {
       left: 3,
     },
     {
+      reason: "[Lucemon] appears only in the inherited text of its digivolution cards",
+      host: "BT23-102",
+      under: ["EX10-004", chaosMode],
+      security: 3,
+      effectSeat: 1 as const,
+      accept: true,
+      left: 3,
+    },
+    {
       reason: "your own effect removes it",
       host: chaosMode,
       security: 3,
@@ -218,6 +259,8 @@ describe("EX14-020 Lucemon inherited effect", () => {
   ])("does not keep the host when $reason", async ({ left, ...options }) => {
     const s = await removeHost(options);
     expect(s.state.players[0]!.battleArea).toHaveLength(0);
-    expect(s.state.players[0]!.security).toHaveLength(left);
+    expect(s.state.players[0]!.security.map((card) => card.instanceId)).toEqual(
+      Array.from({ length: left }, (_, index) => s.inst(`security${index}`).instanceId),
+    );
   });
 });

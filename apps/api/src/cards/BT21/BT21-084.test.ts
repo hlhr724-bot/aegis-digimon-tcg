@@ -99,6 +99,38 @@ describe("BT21-084 Haru Shinkai", () => {
     await turn;
   });
 
+  it("does not app fuse into a Digimon card in the opponent's hand", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "BT21-084", as: "haru" },
+            { card: "BT21-043", as: "sociamon" },
+          ],
+          hand: [{ card: "BT21-070", as: "gossipmon" }],
+          deck: [{ card: "BT1-009", as: "drawn" }],
+        },
+        1: { hand: [{ card: "BT21-073", as: "opponentCharismon" }] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 3;
+    await s.ready();
+
+    expect(
+      s.engine.applyIntent(0, {
+        type: "linkCard",
+        instanceId: s.inst("gossipmon").instanceId,
+        targetPermanentId: s.perm("sociamon").permanentId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("drawn").instanceId));
+    await settle();
+
+    expect(s.perm("sociamon").topCard.instanceId).toBe(s.inst("sociamon").instanceId);
+    expect(s.state.players[1]!.hand.map((card) => card.instanceId)).toEqual([s.inst("opponentCharismon").instanceId]);
+  });
+
   it("public linking suspends Haru, draws, and app fuses the linked Digimon", async () => {
     const s = setupEngine(
       {

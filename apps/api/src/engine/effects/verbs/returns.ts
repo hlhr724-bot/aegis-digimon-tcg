@@ -219,6 +219,9 @@ export function createReturnsVerbs(pc: PrimitivesContext) {
         for (const seat of recipientSeats) {
           const addedToHand = {
             instanceIds: movedToHand.filter((c) => c.ownerSeat === seat).map((c) => c.instanceId),
+            returnedFromFieldInstanceIds: returnedPermanents
+              .filter((returned) => returned.seat === seat)
+              .map((returned) => returned.instanceId),
             byEffect: currentHandAddProvenance(),
           };
           await engine.fireSubTrigger?.("whenEffectAddsToOpponentHand", { effectAddedToHandSeat: seat, addedToHand });

@@ -1,5 +1,149 @@
 [
   {
+    "version": "1.107.1-beta",
+    "releasedAt": "2026-12-27",
+    "summaryKey": "releases.1.107.1-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.107.1-beta.fix.turnEndOrder"
+      },
+      {
+        "textKey": "releases.1.107.1-beta.fix.retaliationOwnDigimon"
+      },
+      {
+        "textKey": "releases.1.107.1-beta.fix.replayEffectText"
+      }
+    ]
+  },
+  {
+    "version": "1.107.0-beta",
+    "releasedAt": "2026-12-27",
+    "summaryKey": "releases.1.107.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.107.0-beta.feature.kuzuhamon"
+      }
+    ],
+    "fixes": []
+  },
+  {
+    "version": "1.106.0-beta",
+    "releasedAt": "2026-12-26",
+    "summaryKey": "releases.1.106.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.106.0-beta.feature.renamon"
+      }
+    ],
+    "fixes": []
+  },
+  {
+    "version": "1.105.0-beta",
+    "releasedAt": "2026-12-26",
+    "summaryKey": "releases.1.105.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.105.0-beta.feature.openingHandCurve"
+      },
+      {
+        "textKey": "releases.1.105.0-beta.feature.drawOddsCurve"
+      }
+    ],
+    "fixes": []
+  },
+  {
+    "version": "1.104.1-beta",
+    "releasedAt": "2026-12-26",
+    "summaryKey": "releases.1.104.1-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.104.1-beta.fix.partialPlantTraits"
+      },
+      {
+        "textKey": "releases.1.104.1-beta.fix.awakeningOfTheSunDraw"
+      },
+      {
+        "textKey": "releases.1.104.1-beta.fix.secondPrevention"
+      },
+      {
+        "textKey": "releases.1.104.1-beta.fix.motherEaterPrompt"
+      }
+    ]
+  },
+  {
+    "version": "1.104.0-beta",
+    "releasedAt": "2026-12-25",
+    "summaryKey": "releases.1.104.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.104.0-beta.feature.greedLine"
+      },
+      {
+        "textKey": "releases.1.104.0-beta.feature.ogudomonArt"
+      }
+    ],
+    "fixes": []
+  },
+  {
+    "version": "1.103.3-beta",
+    "releasedAt": "2026-12-24",
+    "summaryKey": "releases.1.103.3-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.103.3-beta.fix.effectAttackBlockOrder"
+      }
+    ]
+  },
+  {
+    "version": "1.103.2-beta",
+    "releasedAt": "2026-12-24",
+    "summaryKey": "releases.1.103.2-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.103.2-beta.fix.ogudomonPrompt"
+      }
+    ]
+  },
+  {
+    "version": "1.103.1-beta",
+    "releasedAt": "2026-12-24",
+    "summaryKey": "releases.1.103.1-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.103.1-beta.fix.cardZoomButtons"
+      },
+      {
+        "textKey": "releases.1.103.1-beta.fix.cardZoomName"
+      }
+    ]
+  },
+  {
+    "version": "1.103.0-beta",
+    "releasedAt": "2026-12-24",
+    "summaryKey": "releases.1.103.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.103.0-beta.feature.larva"
+      },
+      {
+        "textKey": "releases.1.103.0-beta.feature.alternateArts"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.103.0-beta.fix.opponentCards"
+      },
+      {
+        "textKey": "releases.1.103.0-beta.fix.inheritedText"
+      }
+    ]
+  },
+  {
     "version": "1.102.0-beta",
     "releasedAt": "2026-12-23",
     "summaryKey": "releases.1.102.0-beta.summary",

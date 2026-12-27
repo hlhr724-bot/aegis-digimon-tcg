@@ -630,7 +630,7 @@ export async function runPlayPerLevel(
 export async function runAppFuse(ctx: EffectContext, action: Extract<Action, { kind: "AppFuse" }>): Promise<void> {
   const sourceIds = await resolvePermanentTargets(ctx, action.source);
   if (sourceIds.length === 0) return;
-  const intoTarget: Target = { filter: action.into, count: 1 };
+  const intoTarget: Target = { filter: { controllerDefault: "mine", ...action.into }, count: 1 };
   for (const sourceId of sourceIds) {
     const permanent = ctx.game.permanentById(sourceId);
     if (permanent === undefined || permanent.topCard === undefined) continue;

@@ -222,6 +222,46 @@ it("translates Davis and Ken's delayed play effect in the activation dialog", as
   expect(screen.getByRole("heading", { name: "使用这个效果？" })).toBeTruthy();
 });
 
+it("shows Ogudomon's placement clause in Chinese while its first deletion resolves", async () => {
+  const effectTextPart =
+    "If you placed 4 or more cards with this effect, delete 1 of your opponent's Digimon or Tamers.";
+  const effectText = getCardDefinition("EX6-073")!
+    .effectText!.split("\n")
+    .find((line) => line.includes(effectTextPart))!;
+  render(
+    <I18nContext.Provider value={{ locale: "zh-CN", t: translator("zh-CN"), setLocale: () => undefined }}>
+      <DecisionOverlay
+        request={{
+          decisionId: "ogudomon-placement-deletion",
+          seat: 0,
+          kind: "chooseTargets",
+          promptText: "Ogudomon",
+          sourceCardId: "EX6-073",
+          options: {
+            timing: "WhenDigivolving",
+            effectText,
+            effectTextPart,
+            effectTextEmphasis: effectTextPart,
+            candidateInstanceIds: ["tamer"],
+            min: 1,
+            max: 1,
+          },
+        }}
+        sourceCardId="EX6-073"
+        candidates={[]}
+        picks={[]}
+        onTogglePick={vi.fn<() => void>()}
+        onRespond={vi.fn<() => void>()}
+      />
+    </I18nContext.Provider>,
+  );
+  const getText = () => document.querySelector(".decision-overlay__effect-text")?.textContent;
+  await waitFor(() => expect(getText()).toContain("若放置了4张或更多，则消灭对方的1只数码宝贝/驯兽师。"));
+  expect(getText()).toContain("进化时");
+  expect(getText()).not.toContain("消灭对方的7只");
+  expect(getText()).not.toContain("If you placed");
+});
+
 it("feedback #51: copied donor text is shown while Jesmon GX remains the effect source", () => {
   const clause = "Then, until your opponent's turn ends, their Digimon effects don't affect 1 of your white Digimon.";
   renderDecision({
@@ -1115,7 +1155,7 @@ describe("order-trigger chooser identity", () => {
     expect(screen.getByText("Field")).toBeTruthy();
   });
 
-  it("labels the opponent's pending turn-end deletions and shows their pending clause", () => {
+  it("shows the pending clause of each turn-end deletion", () => {
     const request: DecisionRequest = {
       decisionId: "turn-end-deletions",
       seat: 1,
@@ -1127,7 +1167,7 @@ describe("order-trigger chooser identity", () => {
           buildTriggerKey("metalseadramon", "subtrigger/endOfTurn~perm-45"),
         ],
         triggerCardIds: ["EX10-020", "EX10-012"],
-        triggerControllerSeats: [0, 0],
+        triggerControllerSeats: [1, 1],
         triggerDescriptions: [
           "[Pending] At turn end, delete this Digimon.",
           "[Pending] At turn end, delete this Digimon.",
@@ -1137,29 +1177,7 @@ describe("order-trigger chooser identity", () => {
         acceptsResolutionPlan: true,
       },
     };
-    const { container, rerender } = render(
-      <I18nProvider>
-        <DecisionOverlay
-          request={request}
-          candidates={[]}
-          picks={[]}
-          triggerDetails={[{ controlledByOpponent: true }, { controlledByOpponent: true }]}
-          onTogglePick={vi.fn()}
-          onRespond={vi.fn()}
-        />
-      </I18nProvider>,
-    );
-
-    expect(screen.getAllByText("Opponent's effect")).toHaveLength(2);
-    expect(screen.getByText(/You are the turn player/)).toBeTruthy();
-    const texts = [...container.querySelectorAll(".trigger-chooser__effect-text")].map((node) => node.textContent);
-    expect(texts).toHaveLength(2);
-    for (const text of texts) {
-      expect(text).toContain("At turn end, delete this Digimon.");
-      expect(text).not.toContain("[On Deletion]");
-    }
-
-    rerender(
+    const { container } = render(
       <I18nProvider>
         <DecisionOverlay
           request={request}
@@ -1171,8 +1189,13 @@ describe("order-trigger chooser identity", () => {
         />
       </I18nProvider>,
     );
-    expect(screen.queryByText("Opponent's effect")).toBeNull();
-    expect(screen.queryByText(/You are the turn player/)).toBeNull();
+
+    const texts = [...container.querySelectorAll(".trigger-chooser__effect-text")].map((node) => node.textContent);
+    expect(texts).toHaveLength(2);
+    for (const text of texts) {
+      expect(text).toContain("At turn end, delete this Digimon.");
+      expect(text).not.toContain("[On Deletion]");
+    }
   });
 
   it("uses full catalog text instead of shortened summaries", () => {
