@@ -94,13 +94,13 @@ describe("BT25-097 Guardian Palace", () => {
     await s.ready();
 
     const resolving = advance(s.engine).fireForInstance(EffectTiming.SecuritySkill, s.inst("checkedPalace"));
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const pending = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: pending.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await resolving;
@@ -160,13 +160,13 @@ describe("BT25-097 Guardian Palace", () => {
     expect(
       s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("palace").instanceId, useAs: "option" } as never),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

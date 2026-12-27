@@ -49,7 +49,7 @@ describe("KnightChessmon free Chessmon play on deletion", () => {
     const s = await deleteKnight(["BT27-039"], false);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT27-061")
+        .filter(({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT27-061")
         .map(({ req }) => req.options?.effectText),
     ).toEqual([
       "[On Deletion] You may play 1 play cost 4 or lower Digimon card with [Chessmon] in its name from your hand without paying the cost.",

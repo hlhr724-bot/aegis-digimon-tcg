@@ -234,7 +234,7 @@ describe("P-191 Apollomon", () => {
         },
         1: { deck: Array.from({ length: 20 }, () => "BT3-059"), security: Array.from({ length: 5 }, () => "BT3-059") },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     const sourceId = s.inst("apollomon").instanceId;
     const partnerId = s.perm("bluePartner").permanentId;
@@ -243,13 +243,13 @@ describe("P-191 Apollomon", () => {
     const loop = s.engine.startTurnLoop();
     await advance(s.engine).waitForMainPhase(0);
     advance(s.engine).endMainPhaseIfOpen(0);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const dnaDecision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: dnaDecision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "optional");
@@ -396,7 +396,7 @@ describe("P-191 Apollomon — KB Q&A rulings", () => {
         },
         1: { deck: filler(20), security: filler(5) },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();
@@ -405,19 +405,21 @@ describe("P-191 Apollomon — KB Q&A rulings", () => {
     advance(s.engine).endMainPhaseIfOpen(0);
     const endOfTurnDone = () => s.state.turnSeat === 1;
     while (!endOfTurnDone()) {
-      await settle(() => endOfTurnDone() || s.state.pendingDecision?.kind === "optional");
+      await settle(() => endOfTurnDone() || s.state.pendingDecision !== undefined);
       if (endOfTurnDone()) break;
       const decision = s.decisions.find(({ req }) => req.decisionId === s.state.pendingDecision!.decisionId)!.req;
-      const isDnaPrompt =
-        decision.sourceCardId === "P-191" &&
-        !s.events.some((event) => event.kind === "attackDeclared") &&
-        s.decisions.filter(({ req }) => req.kind === "optional" && req.sourceCardId === "P-191").length === 1;
-      const accept = decision.sourceCardId === "BT25-103" ? false : isDnaPrompt ? acceptDna : true;
+      const accept = decision.sourceCardId !== "BT25-103" && (decision.kind === "optional" || acceptDna);
       expect(
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: decision.decisionId,
-          response: { kind: "optional", accept },
+          response:
+            decision.kind === "optional"
+              ? { kind: "optional", accept }
+              : {
+                  kind: "selectCards",
+                  instanceIds: accept ? decision.options!.candidateInstanceIds!.slice(0, 1) : [],
+                },
         }),
       ).toEqual({ ok: true });
     }

@@ -103,13 +103,13 @@ describe("BT8-020 Patamon", () => {
       EffectTiming.OnEndTurn,
       s.perm("red").stack.find((card) => card.cardId === "BT8-020")!,
     );
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const decision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await firing;

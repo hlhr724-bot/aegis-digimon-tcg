@@ -348,8 +348,11 @@ describe("EX3-064 Megidramon", () => {
         target: { kind: "permanent", permanentId: s.perm("battleWinner").permanentId },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    respond(s, { kind: "optional", accept: true });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    respond(s, {
+      kind: "selectCards",
+      instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+    });
     await settle(
       () =>
         s.state.players[0]!.battleArea.some(({ topCard }) => topCard.cardId === "EX3-069") &&
@@ -361,7 +364,9 @@ describe("EX3-064 Megidramon", () => {
     expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).not.toContain(
       s.inst("wouldBeDrawn").instanceId,
     );
-    expect(s.decisions.filter(({ req }) => req.sourceCardId === "EX3-064" && req.kind === "optional")).toHaveLength(1);
+    expect(
+      s.decisions.filter(({ req }) => req.sourceCardId === "EX3-064" && req.options?.purpose === "optionalTarget"),
+    ).toHaveLength(1);
     assertNoLoudGap(s);
   });
 
@@ -385,7 +390,9 @@ describe("EX3-064 Megidramon", () => {
         target: { kind: "permanent", permanentId: s.perm("battleWinner").permanentId },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.some(({ req }) => req.sourceCardId === "EX3-064" && req.kind === "optional"));
+    await settle(() =>
+      s.decisions.some(({ req }) => req.sourceCardId === "EX3-064" && req.options?.purpose === "optionalTarget"),
+    );
     await settle(() => !s.state.players[0]!.battleArea.some(({ topCard }) => topCard.cardId === "EX3-064"));
 
     expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).toContain(s.inst("trial").instanceId);

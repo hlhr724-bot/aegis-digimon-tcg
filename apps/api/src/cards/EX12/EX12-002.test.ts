@@ -312,20 +312,20 @@ describe("EX12-002 Mococomon", () => {
           hand: [{ card: "EX12-012", as: "target" }],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
 
     const first = advance(s.engine).fireSubTrigger("whenPlayed", {
       subjectPermanentId: s.perm("played").permanentId,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const declined = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: declined.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await first;
@@ -336,13 +336,13 @@ describe("EX12-002 Mococomon", () => {
     const second = advance(s.engine).fireSubTrigger("whenPlayed", {
       subjectPermanentId: s.perm("played").permanentId,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const declinedAgain = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: declinedAgain.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await second;

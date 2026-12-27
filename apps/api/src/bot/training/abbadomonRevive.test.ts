@@ -133,8 +133,8 @@ describe("EX9-054 deletion play through the asynchronous policy", () => {
       const policy = createAsyncTrainingPolicy(setup.engine, seat, async (window) => {
         await Promise.resolve();
         windows.push(window);
-        if (window.kind === "optional") return choice < 0 ? 1 : 0;
-        if (window.selected.length) return window.actions.findIndex((action) => action.label === "Finish selection");
+        if (window.selected.length || choice < 0)
+          return window.actions.findIndex((action) => action.label === "Finish selection");
         return window.actions.findIndex((action) => action.sourceId === candidates[choice]);
       });
       expect(
@@ -155,12 +155,12 @@ describe("EX9-054 deletion play through the asynchronous policy", () => {
       expect(setup.engine.combat.isAttacking).toBe(false);
       expect(setup.state.pendingDecision).toBeUndefined();
       expect(setup.events.filter((event) => event.kind === "actionRejected")).toEqual([]);
-      expect(windows.filter((window) => window.kind === "optional")).toHaveLength(1);
+      expect(windows.filter((window) => window.kind === "optional")).toHaveLength(0);
       expect(
         windows
           .filter((window) => window.kind === "selectCards" && window.selected.length === 0)
           .map((window) => window.actions.map((action) => action.sourceId ?? action.label)),
-      ).toEqual(choice < 0 ? [] : [[...candidates, "Finish selection"]]);
+      ).toEqual([[...candidates, "Finish selection"]]);
       expect(setup.state.players[seat]!.battleArea.map((unit) => unit.topCard.instanceId)).toEqual(
         choice < 0 ? [] : [candidates[choice]],
       );
@@ -206,8 +206,8 @@ describe("EX9-054 deletion play through the asynchronous policy", () => {
     const policy = createAsyncTrainingPolicy(setup.engine, seat, async (window) => {
       await Promise.resolve();
       windows.push(window);
-      if (window.kind === "optional") return accept ? 0 : 1;
-      if (window.selected.length) return window.actions.findIndex((action) => action.label === "Finish selection");
+      if (window.selected.length || !accept)
+        return window.actions.findIndex((action) => action.label === "Finish selection");
       return window.actions.findIndex((action) => action.sourceId === setup.inst("level-five").instanceId);
     });
     expect(
@@ -227,7 +227,8 @@ describe("EX9-054 deletion play through the asynchronous policy", () => {
     expect(setup.state.pendingDecision).toBeUndefined();
     expect(setup.events.filter((event) => event.kind === "actionRejected")).toEqual([]);
     const played = negamonCount === 2 && accept;
-    expect(windows.filter((window) => window.kind === "optional")).toHaveLength(negamonCount === 2 ? 1 : 0);
+    expect(windows.filter((window) => window.kind === "optional")).toHaveLength(0);
+    expect(windows.filter((window) => window.selected.length === 0)).toHaveLength(negamonCount === 2 ? 1 : 0);
     expect(setup.state.players[seat]!.battleArea.map((unit) => unit.topCard.instanceId)).toEqual(
       played ? [setup.inst("level-five").instanceId] : [],
     );

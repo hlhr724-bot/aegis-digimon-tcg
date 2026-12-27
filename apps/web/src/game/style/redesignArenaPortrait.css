@@ -15,23 +15,41 @@
   /* Header, utility rows and hand tray take their share of the height; the memory
      panel sits halfway between the header and the tray. */
   .aegis-arena .game-board {
+    --arena-hand-reserved: 0px;
     --arena-horizon: calc(
       (100% + var(--arena-header-height) - var(--arena-hand-height) - env(safe-area-inset-bottom, 0px)) / 2
     );
   }
 
+  .aegis-arena
+    .game-board:where([data-compact-hand]):has(
+      > .game-player-dock > :is(.game-arena-counters[data-side="you"], .game-player-line[data-timed])
+    ) {
+    --arena-hand-reserved: 32px;
+  }
+
   /* The top bar is ink in both looks, as the app's header is. */
   .aegis-arena .game-board .game-opponent-bar {
+    margin: 5px 8px 3px;
+    padding: 0 6px 0 9px !important;
+    border-radius: 12px;
     color: var(--ds-on-ink);
     background: var(--arena-plate) !important;
     box-shadow:
-      inset 0 -1px 0 color-mix(in srgb, var(--arena-opponent) 45%, transparent),
-      0 3px 10px color-mix(in srgb, var(--ds-ink) 25%, transparent);
+      inset 0 0 0 1px color-mix(in srgb, var(--arena-opponent) 28%, transparent),
+      0 3px 10px color-mix(in srgb, var(--ds-ink) 22%, transparent);
+  }
+
+  .aegis-arena .game-board .game-opponent-bar:has(> .game-player-line[data-acting]) {
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--arena-opponent) 34%, transparent), transparent 55%),
+      var(--arena-plate) !important;
   }
 
   /* One row: the opponent's portrait and name, their counters, their card backs
      and the match menu. */
   .aegis-arena .game-board .game-opponent-bar {
+    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: auto auto minmax(0, 1fr) 36px;
     column-gap: 10px;
   }
@@ -40,7 +58,7 @@
     display: flex;
     grid-column: 1;
     grid-row: 1;
-    max-width: 30vw;
+    max-width: 40vw;
     color: var(--ds-on-ink);
     font-size: 10px;
     line-height: 12px;
@@ -99,18 +117,219 @@
     grid-row: 1;
   }
 
-  /* The viewer's name line and counters share one line at the top of the hand
-     tray, inset like the top bar's. */
-  .aegis-arena .game-board .game-player-dock > .game-player-line {
+  .aegis-arena .game-board :is(.game-opponent-bar, .game-player-dock) > .game-player-line[data-side] {
+    --strip-tint: color-mix(in srgb, var(--arena-side) 60%, var(--ds-on-ink));
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: auto minmax(0, auto) auto auto;
+    align-content: center;
+    align-items: center;
+    justify-content: start;
+    gap: 1px 6px;
+    padding: 0 !important;
+    border: 0 !important;
+    color: var(--ds-on-ink);
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]) footer.game-player-dock > .game-player-line[data-side] {
     position: absolute;
     z-index: 4;
-    top: 6px;
-    left: 16px;
-    right: 150px;
+    top: calc(var(--arena-hand-reserved) + var(--arena-hand-lift));
+    left: 0;
     display: flex;
-    height: 24px;
-    color: var(--ds-on-ink);
-    font-size: 11px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    width: 72px;
+    height: var(--arena-hand-card-height);
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > .game-player-line__avatar {
+    display: grid;
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    margin-right: 2px;
+    border-radius: 28%;
+    background: color-mix(in srgb, var(--ds-on-ink) 18%, var(--ds-ink));
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--strip-tint) 45%, transparent);
+    zoom: 1.4;
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > .game-player-line__avatar > * {
+    border-radius: inherit !important;
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side][data-acting] > .game-player-line__avatar {
+    box-shadow: 0 0 0 1.5px var(--strip-tint);
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .game-player-line__avatar {
+    display: block;
+    margin: 0;
+    zoom: 1;
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .game-player-line__avatar
+    > :is(span, div, img) {
+    zoom: 2.4;
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock:has(> .game-player-line) .game-hand-dock {
+    padding-left: 72px !important;
+  }
+
+  .aegis-arena .game-board .game-player-dock:has(.game-hand-size) .game-hand-dock {
+    padding-right: 40px !important;
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]):not([data-hand-enlarged]) .game-player-dock [data-testid="hand"] {
+    padding-inline: 4px !important;
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand]):not([data-hand-enlarged])
+    .game-player-dock:has(> .game-player-line)
+    .game-hand-scroll-cue--start {
+    left: 72px;
+  }
+
+  .aegis-arena .game-board:not([data-hand-enlarged]) .game-player-dock:has(.game-hand-size) .game-hand-scroll-cue--end {
+    right: 40px;
+  }
+
+  .aegis-arena
+    .game-board[data-hand-enlarged]
+    .game-player-dock
+    > .game-player-line
+    > :not(.match-timer, .match-clock-group) {
+    visibility: hidden;
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > .game-player-line__name {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    font: 600 12px / 14px var(--ds-font-body);
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > .connection-signal {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: center;
+    height: 14px;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .game-player-line__name {
+    position: relative;
+    align-self: center;
+    max-width: 68px;
+    margin-top: -7px;
+    padding: 1px 6px;
+    border-radius: var(--ds-radius-pill);
+    background: var(--ds-ink);
+    font-size: 10px;
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side][data-acting]
+    > .game-player-line__name {
+    color: var(--ds-on-accent);
+    background: var(--arena-player);
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .connection-signal {
+    position: absolute;
+    top: calc(50% - 32px);
+    right: 6px;
+    height: 16px;
+    padding: 3px 4px;
+    border-radius: var(--ds-radius-pill);
+    background: var(--ds-ink);
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > .connection-signal > i[data-lit] {
+    background: color-mix(in srgb, var(--connection-signal-color) 60%, var(--ds-on-ink));
+  }
+
+  .aegis-arena
+    .game-board
+    .game-player-line[data-side][data-acting]
+    > :is(.game-player-line__name, .connection-signal) {
+    grid-row: 1 / 2;
+    min-height: 0;
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > .game-player-line__acting {
+    grid-area: 2 / 2 / 3 / 4;
+    align-self: center;
+    justify-self: start;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    color: var(--strip-tint);
+    background: none;
+    font: 600 10px / 12px var(--ds-font-body);
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > .game-player-line__acting > i {
+    background: currentcolor;
+  }
+
+  .aegis-arena .game-board .game-player-line[data-side] > :is(.match-timer, .match-clock-group) {
+    grid-area: 1 / 4 / 3 / 5;
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > .game-player-line__acting {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    > .game-player-line[data-side]
+    > :is(.match-timer, .match-clock-group) {
+    position: absolute;
+    bottom: calc(100% + var(--arena-hand-lift));
+    left: 4px;
+  }
+
+  .aegis-arena .game-board .game-player-line .bot-identity-badge {
+    padding: 2px 4px;
+    border: 0;
+    color: var(--ds-on-ink-2);
+    background: color-mix(in srgb, var(--ds-on-ink) 14%, transparent);
+    font-size: 9px;
   }
 
   .aegis-arena .game-board .game-player-dock > .game-arena-counters[data-side="you"] {
@@ -138,10 +357,15 @@
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    color: var(--ds-on-ink);
-    border: 1px solid color-mix(in srgb, var(--ds-ink-accent) 35%, transparent);
-    background: color-mix(in srgb, var(--ds-on-ink) 8%, transparent);
+    color: var(--ds-on-ink-2);
+    border: 0;
+    background: none;
     box-shadow: none;
+  }
+
+  .aegis-arena .game-mobile-menu[open] > summary {
+    color: var(--ds-on-ink);
+    background: color-mix(in srgb, var(--ds-on-ink) 12%, transparent);
   }
 
   .aegis-arena .game-mobile-menu > summary::after {
@@ -152,6 +376,18 @@
     height: 44px;
     transform: translate(-50%, -50%);
     content: "";
+  }
+
+  .aegis-arena .game-mobile-menu .game-unread-badge {
+    --ds-sheet: var(--ds-ink);
+    top: 2px;
+    right: -4px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    animation: none;
+    font-size: 9px;
+    line-height: 14px;
   }
 
   .aegis-arena .game-mobile-menu__actions {
@@ -171,7 +407,7 @@
   /* Each side's eggs, raising area, security, deck and trash share one framed row. */
   .aegis-arena .game-board .game-field::before,
   .aegis-arena .game-board .game-field::after {
-    border: 1px dashed color-mix(in srgb, var(--arena-side, var(--ds-ink-accent)) 45%, transparent);
+    border: 1px solid color-mix(in srgb, var(--arena-side, var(--ds-ink-accent)) 30%, transparent);
     background: var(--arena-overlay-fill);
     box-shadow: none;
   }
@@ -190,9 +426,103 @@
       0 4px 8px rgb(0 0 0 / 35%) !important;
   }
 
+  .aegis-arena .game-board .game-pile:not(:has(.game-pile__top)) {
+    border: 1px solid color-mix(in srgb, var(--arena-side, var(--ds-ink-accent)) 30%, transparent);
+    border-radius: 4px;
+    background: var(--arena-zone-fill);
+  }
+
+  .aegis-arena .game-board .game-field-card-slot__label {
+    inset: 0 -4px;
+    padding: 0;
+  }
+
+  .aegis-arena .game-board .game-field-card-slot__label > span {
+    font-size: 9px !important;
+    line-height: 1.2;
+  }
+
   /* The fields scroll sideways; the › arrow, not a scrollbar, says there is more. */
   .aegis-arena .game-board .game-battle-zones > .game-battle-row {
     scrollbar-width: none;
+  }
+
+  .aegis-arena .game-board .game-breeding-dock::before,
+  .aegis-arena .game-board .game-opponent-breeding::before {
+    z-index: 1;
+    grid-area: -2 / 1 / -1 / 3;
+    margin: 3px;
+    border: 1px solid color-mix(in srgb, var(--battle-amber) 50%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--battle-amber) 9%, transparent);
+    pointer-events: none;
+    content: "";
+  }
+
+  .aegis-arena .game-board .game-opponent-breeding::before {
+    grid-area: 1 / 4 / 2 / 6;
+    border-color: color-mix(in srgb, var(--arena-opponent) 32%, transparent);
+    background: color-mix(in srgb, var(--arena-opponent) 7%, transparent);
+  }
+
+  .aegis-arena
+    .game-board
+    .game-breeding-dock:has([data-drop="breeding-you"]:is([data-drag-intent], [data-candidate]))::before {
+    border-color: var(--battle-amber);
+    background: color-mix(in srgb, var(--battle-amber) 24%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--battle-amber) 40%, transparent);
+  }
+
+  .aegis-arena .game-board [data-drop="breeding-you"][data-drag-intent] {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .aegis-arena
+    .game-board[data-aiming]
+    :is(
+      .game-battle-row--opp,
+      .game-security-shield,
+      [class*="game-utility-slot--opp-"],
+      .game-utility-slot--you-eggs,
+      .game-utility-slot--you-deck,
+      .game-utility-slot--you-trash,
+      [data-drop="perm-you"]:not([data-drag-intent], .game-permanent--candidate),
+      .game-utility-slot--you-raising:not(:has([data-drag-intent], [data-candidate]))
+    ) {
+    opacity: 0.38 !important;
+  }
+
+  .aegis-arena .game-board .game-breeding-slot__box {
+    border-style: solid !important;
+    animation: none !important;
+  }
+
+  .aegis-arena .game-board .game-action-bar--contextual {
+    right: auto;
+    bottom: calc(
+      var(--arena-utility-height) + var(--arena-hand-reserved) + var(--arena-hand-card-height) + 30px +
+        env(safe-area-inset-bottom, 0px)
+    );
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    min-height: 32px;
+    padding: 6px 14px !important;
+    border-color: color-mix(in srgb, var(--battle-amber) 50%, transparent);
+    border-radius: 999px;
+    background: var(--ds-ink);
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  .aegis-arena .game-board .game-action-bar--contextual :is(span, strong) {
+    color: var(--ds-on-ink) !important;
+  }
+
+  .aegis-arena .game-board .game-action-bar--contextual button {
+    color: var(--ds-on-ink);
+    pointer-events: auto;
   }
 
   /* ---- The memory panel ---- */
@@ -227,8 +557,8 @@
     background: color-mix(in srgb, var(--ds-on-ink) 55%, var(--arena-track-cell)) !important;
   }
 
-  .aegis-arena .game-board .game-memory-coin--five .game-memory-coin__n {
-    color: var(--ds-on-ink-2);
+  .aegis-arena .game-board .game-memory-coin--five:not(.game-memory-coin--marker) .game-memory-coin__n {
+    color: var(--arena-fg);
   }
 
   /* The current value, in a large circle of the side it sits on. */
@@ -275,41 +605,318 @@
     text-transform: uppercase;
   }
 
+  .aegis-arena
+    .game-board
+    .game-memory-gauge:has(.game-memory-coin--marker[data-memory-side="you"])
+    .game-memory-gauge__phase {
+    right: 0;
+    left: auto;
+  }
+
   /* The round end control sits at the panel's right end. */
   .aegis-arena .game-board .game-end-turn-orb {
+    color: var(--ds-on-ink);
     border: 0;
-    box-shadow:
-      0 0 0 2px var(--ds-ink),
-      0 0 16px color-mix(in srgb, var(--arena-player) 55%, transparent);
+    box-shadow: none;
     font-family: var(--ds-font-display);
     text-transform: uppercase;
   }
 
-  .aegis-arena .game-board .game-end-turn-orb--breeding {
-    box-shadow:
-      0 0 0 2px var(--ds-ink),
-      0 0 16px color-mix(in srgb, var(--ds-warning) 55%, transparent);
+  .aegis-arena .game-board .game-end-turn-orb::before {
+    inset: -3px;
+    border-radius: 50%;
+    background: var(--ds-ink);
+    box-shadow: none;
+    clip-path: none;
   }
 
-  .aegis-arena .game-board :is(.game-end-turn-orb--waiting, .game-end-turn-orb:disabled) {
-    color: var(--ds-on-ink-2);
-    background: color-mix(in srgb, var(--ds-on-ink) 10%, var(--ds-ink));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-ink-accent) 30%, transparent);
+  .aegis-arena .game-board .game-end-turn-orb__ring {
+    display: block;
+    inset: -1px;
+    border: 0;
+    background: var(--key);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+
+  .aegis-arena .game-board :is(.game-end-turn-orb--waiting, .game-end-turn-orb:disabled)::before {
+    box-shadow: inset 0 0 0 1px var(--key-light);
   }
 
   /* ---- The hand tray ---- */
-  .aegis-arena .game-board .game-player-dock {
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock {
+    border: 0 !important;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none;
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) {
+    --arena-hand-reserved: 40px;
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) .game-player-dock {
     border: 0 !important;
     background: var(--arena-plate) !important;
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--arena-player) 45%, transparent),
-      0 -4px 16px color-mix(in srgb, var(--ds-ink) 25%, transparent);
+      inset 0 0 0 1px color-mix(in srgb, var(--arena-player) 28%, transparent),
+      0 -4px 16px color-mix(in srgb, var(--ds-ink) 22%, transparent);
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) .game-player-dock > .game-player-line[data-side] {
+    position: absolute;
+    z-index: 4;
+    top: 5px;
+    right: 100px;
+    left: 14px;
+    height: 32px;
+  }
+
+  .aegis-arena
+    .game-board:not([data-compact-hand])
+    .game-player-dock:has(> .game-arena-counters[data-side="you"])
+    > .game-player-line[data-side]:not([data-timed]) {
+    right: 232px;
+  }
+
+  .aegis-arena .game-board:not([data-compact-hand]) .game-player-dock > .game-arena-counters[data-side="you"] {
+    top: 8px;
+    right: 100px;
+  }
+
+  .aegis-arena
+    .game-board:not([data-compact-hand]):has(> .game-player-dock > .game-arena-counters[data-side="you"]):has(
+      > .game-player-dock > .game-player-line[data-timed]
+    ) {
+    --arena-hand-reserved: 76px;
+  }
+
+  .aegis-arena
+    .game-board:not([data-compact-hand])
+    .game-player-dock:has(> .game-player-line[data-timed])
+    > .game-arena-counters[data-side="you"] {
+    top: 44px;
+    right: 16px;
+  }
+
+  .aegis-arena .game-board:not([data-hand-enlarged]) .game-player-dock:has(.game-hand-size)::before {
+    position: absolute;
+    top: calc(var(--arena-hand-reserved) + var(--arena-hand-lift));
+    right: 2px;
+    width: 34px;
+    height: var(--arena-hand-card-height);
+    border-radius: 12px;
+    background: var(--arena-plate);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--arena-player) 28%, transparent);
+    pointer-events: none;
+    content: "";
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand]):not([data-hand-enlarged])
+    .game-player-dock
+    :is(.game-hand-sort, .game-hand-size) {
+    top: calc(var(--arena-hand-reserved) + var(--arena-hand-lift));
+    right: 0;
+    width: 38px;
+    height: var(--arena-hand-card-height);
+    min-height: 0;
+    color: var(--ds-on-ink-2);
+  }
+
+  .aegis-arena .game-board:not([data-hand-enlarged]) .game-player-dock:has(.game-hand-sort) .game-hand-size {
+    height: calc(var(--arena-hand-card-height) / 2);
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]):not([data-hand-enlarged]) .game-player-dock .game-hand-sort {
+    top: calc(var(--arena-hand-reserved) + var(--arena-hand-lift) + var(--arena-hand-card-height) / 2);
+    height: calc(var(--arena-hand-card-height) / 2);
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock .game-hand-sort__apply {
+    display: none;
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock .game-hand-sort__mode {
+    width: 100%;
+    min-height: 0;
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]) .game-player-dock .game-hand-sort__mode > .game-hand-sort__list {
+    display: block;
+  }
+
+  .aegis-arena
+    .game-board:where([data-compact-hand])
+    .game-player-dock
+    .game-hand-sort__mode
+    > .game-hand-sort__list
+    + svg {
+    display: none;
+  }
+
+  .game-player-dock:has(.game-hand-size) :is(.game-hand-dock, .game-hand-tray) {
+    position: static;
+  }
+
+  .game-hand-size {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: var(--ds-touch-target);
+    height: var(--ds-touch-target);
+    border: 0;
+    color: var(--ds-on-ink);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .game-hand-size:focus-visible,
+  .game-hand-hint:focus-visible {
+    outline: 2px solid var(--ds-ink-accent);
+    outline-offset: -4px;
+  }
+
+  .aegis-arena .game-board .game-player-dock:has(.game-hand-hint) {
+    overflow: visible;
+  }
+
+  .game-hand-hint {
+    position: absolute;
+    z-index: 8;
+    right: 40px;
+    bottom: calc(100% - var(--arena-hand-reserved) - var(--arena-hand-lift) + 7px);
+    left: 72px;
+    width: fit-content;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--ds-on-accent);
+    background: var(--arena-player);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
+    font: 600 12px / 16px var(--ds-font-body);
+    cursor: pointer;
+  }
+
+  body:has(.board-prompt) .game-hand-hint,
+  .game-board[data-breeding-mode] .game-hand-hint {
+    visibility: hidden;
+  }
+
+  .game-hand-hint::after {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 50%;
+    width: 12px;
+    height: 6px;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    translate: -50% 0;
+    content: "";
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] {
+    --arena-hand-card-height: calc(var(--arena-hand-shown-width) * 1.4);
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] .game-player-dock {
+    z-index: 9;
+    overflow: visible;
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] :is(.game-hand-dock, .game-hand-tray) {
+    position: static;
+    overflow: visible;
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] .game-player-dock [data-testid="hand"] {
+    position: absolute !important;
+    z-index: 6;
+    inset: auto 0 env(safe-area-inset-bottom, 0px);
+    padding-inline: 2px !important;
+    height: calc(var(--arena-hand-card-height) + var(--arena-hand-lift) + var(--arena-hand-row-chrome)) !important;
+  }
+
+  .aegis-arena .game-board .game-field::after,
+  .aegis-arena .game-board .game-breeding-dock::before,
+  .aegis-arena .game-board [class*="game-utility-slot--you-"],
+  .aegis-arena .game-board .game-security-shield--you {
+    transition: opacity 160ms ease-out;
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] .game-field::after,
+  .aegis-arena .game-board[data-hand-enlarged] .game-breeding-dock::before,
+  .aegis-arena .game-board[data-hand-enlarged] [class*="game-utility-slot--you-"],
+  .aegis-arena .game-board[data-hand-enlarged] .game-security-shield--you {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] .game-player-dock::before {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    height: calc(var(--arena-hand-card-height) + 110px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ds-ink) 80%, transparent),
+      color-mix(in srgb, var(--ds-ink) 66%, transparent) 40%,
+      color-mix(in srgb, var(--ds-ink) 28%, transparent) 72%,
+      transparent
+    );
+    translate: -50% 0;
+    pointer-events: none;
+    content: "";
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] .game-hand-sort {
+    visibility: hidden;
+  }
+
+  .aegis-arena .game-board[data-hand-enlarged] .game-hand-size {
+    z-index: 7;
+    top: auto;
+    right: calc(50% - 30px);
+    bottom: calc(
+      var(--arena-hand-card-height) + var(--arena-hand-lift) + var(--arena-hand-row-chrome) - 6px +
+        env(safe-area-inset-bottom, 0px)
+    );
+    width: 60px;
+    height: 32px;
+    border: 8px solid transparent;
+    border-radius: 999px;
+    background: var(--ds-ink) padding-box;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .game-hand-hint {
+      animation: game-hand-hint 1.2s ease-in-out 3;
+    }
+
+    .aegis-arena .game-board .game-player-dock [data-testid="hand"] > .game-hand-card > div {
+      transition:
+        width 160ms ease-out,
+        height 160ms ease-out;
+    }
+  }
+
+  .aegis-arena .game-board .game-player-dock .game-hand-scroll-cue {
+    width: 38px;
+    border: 9px solid transparent;
+    color: var(--ds-on-ink);
+    background: var(--ds-ink) padding-box;
+    box-shadow: none;
   }
 
   .aegis-arena .game-board .game-player-dock .game-arena-counter {
     color: var(--ds-on-ink);
     border-color: color-mix(in srgb, var(--arena-player) 55%, transparent);
-    background: color-mix(in srgb, var(--ds-on-ink) 10%, transparent);
+    background: var(--ds-ink);
   }
 
   .aegis-arena .game-board .game-player-dock [data-testid="hand"] {
@@ -335,6 +942,16 @@
     border-color: color-mix(in srgb, var(--arena-player) 60%, transparent);
     background: var(--arena-plate);
   }
+
+  .aegis-arena .game-field > .game-breeding-dock > .game-breeding-hint {
+    bottom: calc(var(--arena-utility-height) + 14px);
+  }
+}
+
+@keyframes game-hand-hint {
+  50% {
+    translate: 0 -4px;
+  }
 }
 
 /* Phones: small zone labels, as the prototype's one-row zones have. */
@@ -353,6 +970,15 @@
   }
 }
 
+@media (width < 360px) and (orientation: portrait) {
+  .aegis-arena .game-board .game-security-shield__count {
+    grid-area: 1 / 2;
+    justify-self: end;
+    z-index: 1;
+    margin-right: -4px;
+  }
+}
+
 /* Short phones give the top bar 44px, so the opponent's card backs shrink to fit it. */
 @media (max-width: 599px) and (orientation: portrait) and (max-height: 759px) {
   .aegis-arena .game-board .game-opponent-hand {
@@ -362,5 +988,13 @@
 
   .aegis-arena .game-board .game-opponent-hand > div > div {
     height: 26px !important;
+  }
+}
+
+@media (max-width: 1023px) and (orientation: portrait) and (height < 650px),
+  (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 800px) {
+  .aegis-arena .game-board .game-memory-coin--five:not(.game-memory-coin--marker) .game-memory-coin__n {
+    top: 8px;
+    color: var(--ds-on-ink);
   }
 }

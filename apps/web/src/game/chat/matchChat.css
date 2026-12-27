@@ -26,6 +26,15 @@
   border-color: var(--ds-accent);
 }
 
+@media (width < 768px), (height < 520px) and (orientation: landscape) {
+  body:has(> .match-chat-bubble[data-side="opponent"]) .board-opponent-pill {
+    opacity: 0 !important;
+  }
+  body:has(.aegis-dialog-layer) > .match-chat-bubble {
+    visibility: hidden;
+  }
+}
+
 @keyframes match-chat-bubble-in {
   from {
     opacity: 0;

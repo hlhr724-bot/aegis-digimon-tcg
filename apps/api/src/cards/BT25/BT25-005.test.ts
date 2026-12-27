@@ -33,14 +33,15 @@ async function answerUntilPagumonDecision(s: ReturnType<typeof setupEngine>, acc
 
 async function declinePendingOptionals(s: ReturnType<typeof setupEngine>): Promise<void> {
   for (let i = 0; i < 20; i += 1) {
-    await settle(() => s.state.pendingDecision?.kind === "optional" || s.state.pendingDecision == null);
+    await settle(() => s.state.pendingDecision?.kind !== "orderTriggers");
     const decision = s.state.pendingDecision;
-    if (decision?.kind !== "optional") return;
+    if (decision === undefined) return;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response:
+          decision.kind === "optional" ? { kind: "optional", accept: false } : { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
   }

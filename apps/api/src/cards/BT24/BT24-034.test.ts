@@ -63,13 +63,13 @@ describe("BT24-034 Aegiomon", () => {
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length >= 2);
-    const playPrompt = s.decisions.filter(({ req }) => req.kind === "optional")[1]!.req;
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards"));
+    const playPrompt = s.decisions.find(({ req }) => req.kind === "selectCards")!.req;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: playPrompt.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     expect(s.state.players[0]!.security).toHaveLength(0);

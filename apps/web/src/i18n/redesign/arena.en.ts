@@ -19,6 +19,8 @@ export const arenaEn = {
   "redesign.arena.audio.effects": "Sound effects and cues",
   "redesign.arena.audio.effectsVolume": "Effects volume",
   "redesign.arena.board.title": "Board",
+  "redesign.arena.settings.notices": "Notices",
+  "redesign.arena.settings.effects": "Effects",
 
   "redesign.arena.badge.stackTitle": "Digivolution stack",
   "redesign.arena.badge.stack": "{count} digivolution cards under this Digimon.",

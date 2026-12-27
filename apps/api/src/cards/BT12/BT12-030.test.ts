@@ -58,16 +58,16 @@ describe("BT12-030 Imperialdramon: Dragon Mode", () => {
           deck: ["BT1-009"],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 0;
     const resolution = advance(s.engine).fire(EffectTiming.EndOfAttack, s.perm("dragon"));
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.decisions.at(-1)!.req.options!.candidateInstanceIds![0]!] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("dragon").topCard.cardId === "BT12-031" && s.state.pendingDecision?.kind === "optional");

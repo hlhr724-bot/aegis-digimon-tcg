@@ -698,6 +698,7 @@ export function presentServerBatch({
    * same idea one step earlier in the chain, and the two stack.
    */
   let playLeadInMs = 0;
+  let lateSecurityNotices: AnimationStep | undefined;
   /** Permanents kept off the board until their arrival cue has actually run. */
   const arrivalHoldIds: string[] = [];
   const arrivalGates: ArrivalPresentation[] = [];
@@ -1028,33 +1029,41 @@ export function presentServerBatch({
       },
       narrate: (panels) => narrate([], panels, batchId),
     });
-    ({ heldNotices, heldPanels, afterArrivalNotices, afterArrivalPanels, deferredZoneChanges, playLeadInMs } =
-      routeBatchNotices({
-        fresh,
-        batchId,
-        raised,
-        opened: opened.filter((panel) => !deferredPilePanels.has(panel)),
-        noticeAt,
-        panelAt: panelAt.filter((_, index) => !deferredPilePanels.has(opened[index]!)),
-        presenting,
-        arriving,
-        showcased,
-        showcasePlays,
-        afterShowcaseNotices,
-        firstArrivalIndex,
-        zoneChanges,
-        combatLeadInMs,
-        combatCompletionGate: battleGate,
-        securityReveal: securityPresentation,
-        revealOnStageRef,
-        noticeSequenceRef,
-        showcaseKeyRef,
-        heldNoticesRef,
-        heldPanelsRef,
-        narrate,
-        openHeld,
-        enqueue,
-      }));
+    ({
+      heldNotices,
+      heldPanels,
+      afterArrivalNotices,
+      afterArrivalPanels,
+      deferredZoneChanges,
+      playLeadInMs,
+      lateSecurityNotices,
+    } = routeBatchNotices({
+      fresh,
+      batchId,
+      raised,
+      opened: opened.filter((panel) => !deferredPilePanels.has(panel)),
+      noticeAt,
+      panelAt: panelAt.filter((_, index) => !deferredPilePanels.has(opened[index]!)),
+      presenting,
+      arriving,
+      showcased,
+      showcasePlays,
+      afterShowcaseNotices,
+      firstArrivalIndex,
+      zoneChanges,
+      combatLeadInMs,
+      combatCompletionGate: battleGate,
+      securityReveal: securityPresentation,
+      closesSecurityBattle: securityCheck?.kind === "securityChecked" && securityCheck.resolution === "battle",
+      revealOnStageRef,
+      noticeSequenceRef,
+      showcaseKeyRef,
+      heldNoticesRef,
+      heldPanelsRef,
+      narrate,
+      openHeld,
+      enqueue,
+    }));
     for (const step of deferredPileSteps) {
       enqueue(step);
     }
@@ -1099,6 +1108,7 @@ export function presentServerBatch({
           : step,
       ),
     viewerSeat,
+    attackArrowClock: anchors.attackArrowClock,
     replayingHistory,
     stateVersion,
     revealOnStageRef,
@@ -1179,6 +1189,7 @@ export function presentServerBatch({
       enqueueDeferredSecurityArrivals,
       enqueue,
     });
+  if (lateSecurityNotices) enqueue(lateSecurityNotices);
   enqueueSecurityDestructions({
     fresh,
     viewerSeat,

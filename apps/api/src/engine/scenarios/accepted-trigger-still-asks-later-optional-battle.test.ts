@@ -8,7 +8,7 @@ const record = JSON.parse(
   readFileSync(new URL("./accepted-trigger-still-asks-later-optional-battle.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
 
-const dpBoostTargetInput = 43;
+const dpBoostTargetInput = 41;
 const marsmonPermanentId = "perm-3";
 const grizzlymonPermanentId = "perm-4";
 

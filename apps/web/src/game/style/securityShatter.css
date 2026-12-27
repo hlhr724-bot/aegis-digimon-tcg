@@ -5,29 +5,6 @@
     battle-clash-spent var(--t-card-shatter, 250ms) steps(1, end) var(--t-clash-outcome-at, 853ms) forwards;
 }
 
-/* An attacker the compare deleted goes the same way, keeping its own entrance. */
-.battle-clash[data-resolution="battle"]
-  .battle-clash__card[data-role="attacker"][data-side="you"][data-spent="true"]
-  .battle-clash__art {
-  animation:
-    battle-clash-enter-you var(--t-clash-enter, 150ms) cubic-bezier(0.33, 1, 0.68, 1) both,
-    battle-clash-spent var(--t-card-shatter, 250ms) steps(1, end)
-      calc(var(--t-clash-outcome-at, 853ms) + var(--t-clash-outcome, 350ms)) forwards,
-    battle-card-impact var(--t-card-shake, 250ms) cubic-bezier(0.333333, 0.666667, 0.666667, 1)
-      var(--t-clash-outcome-at, 853ms) forwards;
-}
-
-.battle-clash[data-resolution="battle"]
-  .battle-clash__card[data-role="attacker"][data-side="opp"][data-spent="true"]
-  .battle-clash__art {
-  animation:
-    battle-clash-enter-opp var(--t-clash-enter, 150ms) cubic-bezier(0.33, 1, 0.68, 1) both,
-    battle-clash-spent var(--t-card-shatter, 250ms) steps(1, end)
-      calc(var(--t-clash-outcome-at, 853ms) + var(--t-clash-outcome, 350ms)) forwards,
-    battle-card-impact var(--t-card-shake, 250ms) cubic-bezier(0.333333, 0.666667, 0.666667, 1)
-      var(--t-clash-outcome-at, 853ms) forwards;
-}
-
 @keyframes battle-clash-spent {
   0%,
   100% {
@@ -101,9 +78,6 @@
     display: none;
   }
 
-  .battle-clash[data-resolution="battle"] .battle-clash__card[data-spent="true"] .battle-clash__art,
-  .battle-clash[data-resolution="trashed"] .battle-clash__card[data-spent="true"] .battle-clash__art,
-  .battle-clash[data-resolution] .battle-clash__card[data-role][data-side][data-spent] .battle-clash__art,
   .battle-clash[data-cause="destruction"] .battle-clash__card[data-role="revealed"] .battle-clash__art,
   .battle-clash__card[data-fate="beaten"],
   .battle-clash__card[data-fate="beaten"] .battle-clash__frame,
@@ -211,32 +185,6 @@
 @media (width < 600px) and (orientation: landscape), (height < 520px) and (orientation: landscape) {
   .narration-slot[data-slot="narration-cards"][data-security-dock] {
     right: calc(max(var(--ds-space-2), env(safe-area-inset-right, 0px)) + 7.5rem);
-  }
-}
-
-@media (width <= 767px), (height < 520px) and (orientation: landscape) {
-  /* Same one-row fan on a narrow board, on the smaller card the phone panel draws. */
-  .narration-item .side-panel__cards {
-    --panel-card-w: calc(min(6.5rem, calc((100vw - 4rem) / 3)) * var(--notice-scale, 1));
-    --panel-row-w: calc(min(17rem, calc(100vw - 5rem)) * var(--notice-scale, 1));
-
-    flex-wrap: nowrap;
-    overflow: visible;
-  }
-
-  .narration-item .side-panel__card {
-    flex-shrink: 0;
-    width: var(--panel-card-w);
-  }
-
-  .narration-item .side-panel__art {
-    width: 100%;
-  }
-
-  .narration-item .side-panel__art > div {
-    max-width: 100%;
-    height: auto !important;
-    aspect-ratio: 5 / 7;
   }
 }
 

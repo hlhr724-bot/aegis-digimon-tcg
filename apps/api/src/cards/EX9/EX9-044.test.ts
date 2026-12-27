@@ -105,7 +105,7 @@ describe("EX9-044", () => {
     expect(s.state.players[0]!.hand.map(({ cardId }) => cardId)).toEqual(["EX9-045"]);
     expect(s.state.players[0]!.deck.map(({ cardId }) => cardId)).toEqual(["BT1-009"]);
     expect(s.state.memory).toBe(-6);
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    expect(s.decisions.filter(({ req }) => req.options?.purpose === "optionalTarget")).toHaveLength(1);
     expect(s.state.pendingDecision).toBeUndefined();
   });
 

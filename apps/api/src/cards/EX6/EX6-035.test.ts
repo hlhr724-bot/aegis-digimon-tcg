@@ -83,13 +83,13 @@ describe("EX6-035 Cherubimon", () => {
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("cherub").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional"));
-    const decision = s.decisions.find(({ req }) => req.kind === "optional")!.req;
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards"));
+    const decision = s.decisions.find(({ req }) => req.kind === "selectCards")!.req;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

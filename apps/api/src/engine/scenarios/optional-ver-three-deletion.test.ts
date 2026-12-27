@@ -14,17 +14,6 @@ describe("optional Ver.3 deletion", () => {
       ok: true,
     });
     await settle(() => s.state.pendingDecision?.kind === "optional");
-    const placementId = s.state.pendingDecision!.decisionId;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: placementId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== placementId,
-    );
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
@@ -42,6 +31,6 @@ describe("optional Ver.3 deletion", () => {
     ]);
     expect(s.state.players[0]!.battleArea).toHaveLength(2);
     expect(s.state.players[1]!.battleArea).toHaveLength(1);
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(2);
+    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
   });
 });

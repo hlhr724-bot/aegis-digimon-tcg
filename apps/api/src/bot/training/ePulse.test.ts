@@ -128,8 +128,8 @@ describe("e-Pulse Main and security free plays through the asynchronous policy",
       if (declineBlock >= 0) return declineBlock;
       if (window.request?.sourceCardId !== "ST23-15") return window.kind === "optional" ? 1 : 0;
       windows.push(window);
-      if (window.kind === "optional") return choice < 0 ? 1 : 0;
-      if (window.selected.length) return window.actions.findIndex((action) => action.label === "Finish selection");
+      if (window.selected.length || choice < 0)
+        return window.actions.findIndex((action) => action.label === "Finish selection");
       return window.actions.findIndex((action) => action.sourceId === targets[choice]);
     });
     const attackerPolicy = createAsyncTrainingPolicy(setup.engine, opponent, async (window) => {
@@ -176,12 +176,12 @@ describe("e-Pulse Main and security free plays through the asynchronous policy",
     expect(setup.engine.combat.isAttacking).toBe(false);
     expect(setup.events.filter((event) => event.kind === "actionRejected")).toEqual([]);
     expect(setup.events.filter((event) => event.kind === "securityRevealed")).toHaveLength(security ? 1 : 0);
-    expect(windows.filter((window) => window.kind === "optional")).toHaveLength(1);
+    expect(windows.filter((window) => window.kind === "optional")).toHaveLength(0);
     expect(
       windows
-        .filter((window) => window.kind !== "optional" && window.selected.length === 0)
-        .map((window) => window.actions.map((action) => action.sourceId)),
-    ).toEqual(choice < 0 ? [] : [targets]);
+        .filter((window) => window.selected.length === 0)
+        .map((window) => window.actions.map((action) => action.sourceId ?? action.label)),
+    ).toEqual([[...targets, "Finish selection"]]);
     expect(setup.state.players[seat]!.battleArea.map((unit) => unit.topCard.instanceId).sort()).toEqual(
       [setup.inst("waiver").instanceId, optionId, ...(choice < 0 ? [] : [targets[choice]])].sort(),
     );

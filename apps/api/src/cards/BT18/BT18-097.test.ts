@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Phase } from "@aegis/shared";
 import { setupScenario } from "#api/engine/testkit/scenario";
 import boundaryFixture from "#api/engine/scenarios/magna-requires-five-tamer-sources.fixture";
+import { answerPick } from "#api/engine/testkit/answerPick";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { compiled } from "./BT18-097.js";
 
@@ -110,13 +111,25 @@ describe("BT18-097 Dark to Light, Thunder to Gunfire", () => {
           },
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, declinePrompts: ["Place"] },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     s.state.phase = Phase.Main;
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId })).toEqual({
       ok: true,
     });
+    await answerPick(s, []);
+    if (sourceCount === 5) {
+      await answerPick(s, [s.inst("magna").instanceId]);
+      await settle(() => s.state.pendingDecision?.kind === "optional");
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: s.state.pendingDecision!.decisionId,
+          response: { kind: "optional", accept: true },
+        }),
+      ).toEqual({ ok: true });
+    }
     await settle(() => s.state.players[0]!.trash.some((card) => card.instanceId === s.inst("option").instanceId));
 
     expect(s.perm("tamer").topCard?.cardId).toBe(sourceCount === 5 ? "BT18-042" : "AD1-023");

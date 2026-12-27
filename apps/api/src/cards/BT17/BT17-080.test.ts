@@ -245,7 +245,7 @@ describe("BT17-080 Takato Matsuki", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, declinePrompts: ["Digivolve"] },
+      { autoAcceptOptional: true, autoSelectCards: true, declinePrompts: ["Takato Matsuki"] },
     );
     s.state.turnSeat = 0;
     await s.ready();

@@ -575,28 +575,13 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-11"]
         },
         "decisionId": "dec-4"
       },
       "engineEvents": 74,
       "stateVersion": 46
-    },
-    {
-      "ok": true,
-      "kind": "intent",
-      "seat": 0,
-      "intent": {
-        "type": "respondDecision",
-        "response": {
-          "kind": "selectCards",
-          "instanceIds": ["s0-11"]
-        },
-        "decisionId": "dec-5"
-      },
-      "engineEvents": 75,
-      "stateVersion": 47
     }
   ],
   "matchId": "9a6769e6-2236-4b84-9dea-33b955bf925d",

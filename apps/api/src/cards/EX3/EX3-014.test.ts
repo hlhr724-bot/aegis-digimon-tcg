@@ -318,7 +318,7 @@ describe("EX3-014 Dorbickmon — KB Q&A rulings", () => {
       materialId,
       memory: s.state.memory,
       offeredAllTurnsPlay: s.decisions.some(
-        ({ req }) => req.sourceCardId === materialCardId && req.kind === "optional",
+        ({ req }) => req.sourceCardId === materialCardId && req.options?.selectionGoal === "play",
       ),
     };
   }

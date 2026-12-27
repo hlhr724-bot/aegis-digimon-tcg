@@ -74,10 +74,10 @@ describe("Alliance grant with an independently optional attack", () => {
   );
 
   it("offers attack refusal after granting Alliance in the recorded resolution plan", async () => {
-    const replay = await runReplay(record, { untilInput: 43 });
+    const replay = await runReplay(record, { untilInput: 42 });
     try {
       expect(replay.divergences).toEqual([]);
-      expect(replay.applied).toBe(43);
+      expect(replay.applied).toBe(42);
       expect(replay.pendingRequest).toMatchObject({
         kind: "optional",
         sourceCardId: "BT21-078",
@@ -90,7 +90,7 @@ describe("Alliance grant with an independently optional attack", () => {
           response: { kind: "optional", accept: true },
         }),
       ).toEqual({ ok: true });
-      for (const input of record.inputs.slice(43)) {
+      for (const input of record.inputs.slice(42)) {
         if (input.kind !== "intent") throw new Error("Expected the recorded match intents");
         let intent = input.intent;
         const expectedDecisionKind = intent.type === "respondDecision" ? intent.response.kind : undefined;

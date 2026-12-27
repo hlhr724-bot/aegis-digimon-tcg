@@ -531,13 +531,13 @@ describe("ST10-04 Gatomon", () => {
       EffectTiming.OnEndTurn,
       s.perm("yellow").stack.find((card) => card.cardId === "ST10-04")!,
     );
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const pending = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: pending.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await firing;
@@ -677,7 +677,7 @@ describe("ST10-04 Gatomon — KB Q&A rulings", () => {
         },
         1: { deck: ["ST10-01"] },
       },
-      { autoOrderTriggers: true, autoSelectCards: true, preferInstanceIds: preferred },
+      { autoOrderTriggers: true, autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     preferred.push(s.perm("host").permanentId, s.perm("partner").permanentId, s.inst("mastemon").instanceId);
     s.state.memory = 3;
@@ -686,7 +686,7 @@ describe("ST10-04 Gatomon — KB Q&A rulings", () => {
     await advance(s.engine).waitForMainPhase(0);
     const turnCount = s.state.turnCount;
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
 
     const offer = s.decisions.at(-1)!.req;
     expect(offer.sourceCardId).toBe("ST10-04");
@@ -697,7 +697,10 @@ describe("ST10-04 Gatomon — KB Q&A rulings", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: offer.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "chooseTargets",
+          instanceIds: [s.perm("host").permanentId, s.perm("partner").permanentId],
+        },
       }),
     ).toEqual({ ok: true });
     await settle(() =>

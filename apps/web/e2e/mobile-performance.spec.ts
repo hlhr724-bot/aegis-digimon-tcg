@@ -216,6 +216,8 @@ test("live match stays responsive from mulligan through the first turn", async (
       3000,
     );
     const board = await pageReport(page);
+    const enlargeHand = page.getByRole("button", { name: "Enlarge hand", exact: true });
+    if (await enlargeHand.isVisible()) await enlargeHand.tap();
     const hand = page.getByTestId("hand").getByRole("img").first();
     const inspect = await measure(
       page,

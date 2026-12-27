@@ -135,6 +135,8 @@ export const ARROW_SWEEP_COUNT = 2;
 /** Each extension and its readable hold share one CSS animation cycle. */
 export const ARROW_SWEEP_CYCLE_MS = TIMINGS.arrowExtend + TIMINGS.arrowHold;
 
+export const ARROW_REACH_MS = TIMINGS.suspendRotate + ARROW_SWEEP_CYCLE_MS;
+
 /** Both sweeps and the final settle before the next attack beat. */
 export const ARROW_SWEEP_TOTAL_MS = ARROW_SWEEP_CYCLE_MS * ARROW_SWEEP_COUNT + TIMINGS.arrowHold;
 
@@ -161,7 +163,6 @@ export const BATTLE_TIMING_VARIABLES: Readonly<Record<string, number>> = {
   "--t-memory-arc": TIMINGS.memoryArc,
   "--t-memory-glow": TIMINGS.memoryGlow,
   "--t-attack-arrow-chevron": TIMINGS.attackArrowChevron,
-  "--t-attack-announce-in": TIMINGS.attackAnnounceIn,
   "--t-security-hit": TIMINGS.securityHit,
   "--t-security-arm": TIMINGS.securityArm,
   "--t-shield-break": TIMINGS.shieldBreak,

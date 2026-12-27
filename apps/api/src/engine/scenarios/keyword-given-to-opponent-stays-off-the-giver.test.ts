@@ -7,7 +7,7 @@ import type { ReplayRecord } from "#api/replays/inputs/types";
 const record = JSON.parse(
   readFileSync(new URL("./keyword-given-to-opponent-stays-off-the-giver.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
-const afterCollisionWasGiven = 37;
+const afterCollisionWasGiven = 36;
 
 describe("Keyword given to an opponent stays off the giver", () => {
   it("gives Collision to the chosen opposing Digimon and leaves MetalGreymon without it", async () => {

@@ -201,7 +201,7 @@ describe("BT26-097 compiled fidelity", () => {
           trash: [{ card: "BT26-029", as: "aegiochusmon" }],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 2;
     await s.ready();
@@ -220,13 +220,14 @@ describe("BT26-097 compiled fidelity", () => {
       }),
     ).toEqual({ ok: true });
     await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== activateDecisionId,
+      () =>
+        s.state.pendingDecision?.kind === "selectCards" && s.state.pendingDecision.decisionId !== activateDecisionId,
     );
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.trash.some(({ instanceId }) => instanceId === optionId));

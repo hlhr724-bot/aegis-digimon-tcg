@@ -206,14 +206,16 @@ describe("BT24-041 Minervamon", () => {
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("minervamon").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "BT24-041"));
-    const playPrompt = s.decisions.find(({ req }) => req.kind === "optional" && req.sourceCardId === "BT24-041")!.req;
-    expect(playPrompt).toMatchObject({ kind: "optional", sourceCardId: "BT24-041" });
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT24-041"));
+    const playPrompt = s.decisions.find(
+      ({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT24-041",
+    )!.req;
+    expect(playPrompt).toMatchObject({ kind: "selectCards", sourceCardId: "BT24-041" });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: playPrompt.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("target").stack.length === 1);

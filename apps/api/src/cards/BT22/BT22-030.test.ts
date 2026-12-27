@@ -100,12 +100,12 @@ describe("BT22-030 Musimon", () => {
         subjectPermanentId: s.perm("musimon").permanentId,
       });
       if (scenario === "refused") {
-        await settle(() => s.state.pendingDecision?.kind === "optional");
+        await settle(() => s.state.pendingDecision?.kind === "selectCards");
         expect(
           s.engine.applyIntent(0, {
             type: "respondDecision",
             decisionId: s.state.pendingDecision!.decisionId,
-            response: { kind: "optional", accept: false },
+            response: { kind: "selectCards", instanceIds: [] },
           }),
         ).toEqual({ ok: true });
       }

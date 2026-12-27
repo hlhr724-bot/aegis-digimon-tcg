@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { Button } from "@/design/primitives";
 import { Icons } from "@/design/icons";
 import { PHONE_PROMPT_QUERY, useMediaQuery } from "@/design/useMediaQuery";
@@ -22,13 +22,13 @@ export function DecisionActionBar({ onOpenBoard, boardLabel, options, secondary,
   }
   const label = boardLabel ?? t("overlay.viewBoard");
   return (
-    <div className="decision-action-bar">
+    <div className="decision-action-bar" data-options={Children.toArray(options).length > 1 || undefined}>
       {primary}
       {options}
       <Button
         className="decision-action-bar__board"
         size="lg"
-        variant="secondary"
+        variant="ghost"
         icon={Icons.Map}
         aria-label={label}
         title={label}
@@ -36,7 +36,9 @@ export function DecisionActionBar({ onOpenBoard, boardLabel, options, secondary,
           recordViewBoardOrigin({ element: event.currentTarget });
           onOpenBoard();
         }}
-      />
+      >
+        {primary || secondary || options ? undefined : label}
+      </Button>
       {secondary}
     </div>
   );

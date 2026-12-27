@@ -40,7 +40,7 @@ it.each([true, false])("GX's copied token/protection decisions preserve donor te
     );
     const copied = s.decisions.filter(({ req }) => req.options?.effectText?.includes("Hinukamuy"));
     expect(copied).toHaveLength(2);
-    const ownPlacement = s.decisions.find(({ req }) => req.promptText === "Place 1 card(s) under")!.req;
+    const ownPlacement = s.decisions.find(({ req }) => req.options?.purpose === "optionalTarget")!.req;
     expect(ownPlacement.sourceCardId).toBe("BT10-112");
     expect(ownPlacement.options?.effectTextCardId).toBeUndefined();
     expect(ownPlacement.options?.effectText).toContain("Activate 1 of that Digimon");

@@ -158,13 +158,14 @@ describe("BT7-087 Koji Minamoto", () => {
     expect([true, "decision-pending"]).toContain(orderingResult.ok ? true : orderingResult.reason);
     await settle(
       () =>
-        s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== placeHybrids.decisionId,
+        s.state.pendingDecision?.kind === "selectCards" &&
+        s.state.pendingDecision.decisionId !== placeHybrids.decisionId,
     );
     const evolve = s.decisions.at(-1)!.req;
     const declineResult = s.engine.applyIntent(0, {
       type: "respondDecision",
       decisionId: evolve.decisionId,
-      response: { kind: "optional", accept: false },
+      response: { kind: "selectCards", instanceIds: [] },
     });
     expect([true, "decision-pending"]).toContain(declineResult.ok ? true : declineResult.reason);
     await settle(() => s.state.pendingDecision === undefined && s.perm("koji").stack.length === 5);
@@ -323,7 +324,7 @@ describe("BT7-087 Koji Minamoto — KB Q&A rulings", () => {
           hand: ["BT7-021", "BT7-021", "BT7-021", "BT7-021", "BT7-021", { card: "BT7-029", as: "magna" }],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 4;
     await s.ready();
@@ -331,11 +332,16 @@ describe("BT7-087 Koji Minamoto — KB Q&A rulings", () => {
     expect(activateKojiMain(s)).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "optional");
     const placeDecisionId = respondOptional(s, true);
-    await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== placeDecisionId,
-    );
+    await settle(() => s.decisions.at(-1)?.req.options?.purpose === "optionalTarget");
+    expect(s.state.pendingDecision?.decisionId).not.toBe(placeDecisionId);
     expect(s.perm("koji").stack).toHaveLength(5);
-    respondOptional(s, false);
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.state.pendingDecision!.decisionId,
+        response: { kind: "selectCards", instanceIds: [] },
+      }),
+    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);
 
     expect(s.perm("koji").topCard.cardId).toBe("BT7-087");

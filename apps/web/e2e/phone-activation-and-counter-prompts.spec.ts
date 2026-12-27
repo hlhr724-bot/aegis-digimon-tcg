@@ -42,6 +42,7 @@ for (const viewport of [PHONE, DESKTOP]) {
 
     test("the notice can be opened by tapping while the board stays locked", async ({ scenario }) => {
       const { page } = scenario;
+      await page.addInitScript(() => localStorage.setItem("aegis.notice.grouping", "true"));
       await scenario.openFixture(fixtureDrasilOptionalEffectPresets);
       await scenario.play("Dracmon", "Digimon");
       await page.getByRole("button", { name: "Select all, top to bottom", exact: true }).click();

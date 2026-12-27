@@ -143,7 +143,7 @@ describe("mobile portrait match layout", () => {
   });
 
   it("keeps a sheet action's icon at full width beside a wrapping label", () => {
-    // The labels may give up width to wrap; the leading ⚡ or icon may not.
+    // The labels may give up width to wrap; the leading icon may not.
     expect(portraitRules).toMatch(
       /\.card-action-sheet__actions > button > :is\(svg, \[aria-hidden="true"\]\) \{[^}]*flex-shrink:\s*0/,
     );
@@ -453,11 +453,10 @@ describe("floating chrome keeps clear of the hand and the memory band", () => {
     expect(gameCss).toMatch(/\.narration-slot\[data-slot="narration-text"\] \{[^}]*bottom:\s*calc\(11rem/);
   });
 
-  it("drops the opponent's moment and the attack call-out below the phone feed", () => {
+  it("drops the opponent's moment below the phone feed", () => {
     // The feed starts at 6.75rem and is 3.25rem tall in portrait, so the base
     // 9.5rem put both of them underneath it: the player never read who attacked.
     expect(phonePortraitRules).toMatch(/\.narration-slot\[data-slot="narration-cards"\] \{[^}]*top:\s*calc\(10\.5rem/);
-    expect(phonePortraitRules).toMatch(/\.attack-announcement \{[^}]*top:\s*calc\(10\.5rem/);
   });
 
   it("gives the phone's single narration band a place of its own", () => {
@@ -466,16 +465,17 @@ describe("floating chrome keeps clear of the hand and the memory band", () => {
     expect(gameScreenSource).toMatch(/const collapseNotices = narrowGameLayout && !landscapePhone;/);
     expect(gameScreenSource).toMatch(/compact=\{collapseNotices\}/);
     expect(narrowWidthRules).toMatch(/\.narration-slot\[data-slot="narration"\] \{[^}]*top:\s*calc\(3\.5rem/);
-    // The clause is shown whole here too: no clamp may cut it on any layout.
     expect(narrowWidthRules).not.toMatch(/\.match-notice__text \{/);
-    expect(gameCss).not.toMatch(/\.match-notice__text \{[^}]*line-clamp/);
+    expect(gameCss.match(/[^\n]*\.match-notice__text \{[^}]*line-clamp/g)).toEqual([
+      expect.stringContaining(".match-notice__clause:not([data-expanded]) > .match-notice__text {"),
+    ]);
   });
 
-  it("gives both dismiss buttons a finger-sized target", () => {
-    // Each is the only early way out of a notice or a reveal panel, and the chip
+  it("gives every dismiss button a finger-sized target", () => {
+    // Each is the only early way out of a notice or a card strip, and the chip
     // itself has to stay small — the target rides behind it instead.
     expect(phonePortraitRules).toMatch(/\.match-notice__close::after \{[^}]*width:\s*44px[^}]*height:\s*44px/);
-    expect(phonePortraitRules).toMatch(/\.side-panel__close::after \{[^}]*width:\s*44px[^}]*height:\s*44px/);
+    expect(gameCss).toMatch(/\.card-move-strip__close::after \{[^}]*width:\s*44px[^}]*height:\s*44px/);
     // The notice's chip sits at the top edge of a stack that clips to its band, so
     // its target grows inward from that corner rather than around the chip.
     expect(phonePortraitRules).not.toMatch(/\.match-notice__close::after \{[^}]*translate:/);
@@ -488,11 +488,10 @@ describe("floating chrome keeps clear of the hand and the memory band", () => {
     expect(pointerWidthRules).toMatch(/\.narration-slot\[data-slot="narration-text"\] \{[^}]*bottom:\s*calc\(13rem/);
   });
 
-  it("moves the opponent's moment and the attack call-out off the landscape band", () => {
+  it("moves the opponent's moment off the landscape band", () => {
     // The memory band crosses the middle of a 390px-tall screen, which is where
     // 9.5rem put both of them.
     expect(landscapeRules).toMatch(/\.narration-slot\[data-slot="narration-cards"\] \{[^}]*top:\s*calc\(3\.25rem/);
-    expect(landscapeRules).toMatch(/\.attack-announcement \{[^}]*top:\s*calc\(3\.25rem[^}]*translate:\s*none/);
   });
 });
 
@@ -622,7 +621,7 @@ describe("one narration band on a phone in portrait", () => {
     // Every active item grows to fit its full text and cards.
     expect(narrowWidthRules).toMatch(/\.narration-slot\[data-slot="narration"\] \{[^}]*overflow:\s*visible/);
     expect(narrowWidthRules).not.toMatch(/\.narration-slot\[data-slot="narration"\] \{[^}]*overflow:\s*hidden/);
-    expect(gameCss).toMatch(/\.side-panel \{[^}]*flex-shrink:\s*0/);
+    expect(gameCss).toMatch(/\.card-move-strip \{[^}]*flex-shrink:\s*0/);
     // One slot is a hook input, not a second layout: the queue itself puts both
     // sides in the same slot on a phone.
     expect(gameScreenSource).toMatch(/collapseNarration: collapseNotices/);

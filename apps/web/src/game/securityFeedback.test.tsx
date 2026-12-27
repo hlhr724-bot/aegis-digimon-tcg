@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { CardInstance, Permanent } from "@aegis/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NoticeStack } from "./NoticeStack";
@@ -87,8 +87,7 @@ describe("security feedback", () => {
     );
 
     const scene = screen.getByRole("status");
-    expect(scene.textContent).toContain("Security check");
-    expect(scene.textContent).toContain("Agumon");
+    expect(within(scene).getByRole("img", { name: /Agumon/ })).toBeTruthy();
     expect(scene.textContent).toContain("Security effect triggers");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -114,7 +113,6 @@ describe("security feedback", () => {
     expect(scene.querySelector('[data-role="attacker"][data-side="you"]')).toBeTruthy();
     expect(scene.querySelector('[data-role="revealed"][data-side="opp"]')).toBeTruthy();
     expect(screen.getAllByText(/DP$/).length).toBe(2);
-    expect(screen.getByText("VS")).toBeTruthy();
   });
 
   it("Discord 1556410279602946198: shows a pending check without promising a battle or a security effect", () => {
@@ -134,7 +132,6 @@ describe("security feedback", () => {
       </I18nProvider>,
     );
     expect(screen.getByText("Resolving security check")).toBeTruthy();
-    expect(screen.queryByText("VS")).toBeNull();
   });
 
   it("Discord 1556410279602946198: an attacker removed by a field effect does not receive a battle verdict", () => {
@@ -154,8 +151,7 @@ describe("security feedback", () => {
     );
     expect(screen.getByText("Security card trashed")).toBeTruthy();
     expect(screen.queryByText("No effect, trashed")).toBeNull();
-    expect(screen.queryByText("VS")).toBeNull();
-    expect(screen.getByTestId("security-clash").querySelector(".battle-clash__flash")).toBeNull();
+    expect(screen.getByTestId("security-clash").querySelector(".game-claw")).toBeNull();
   });
 
   it("stages a destroyed security card alone with nothing printed around it", async () => {
@@ -169,9 +165,7 @@ describe("security feedback", () => {
 
     const scene = screen.getByTestId("security-clash");
     expect(scene.getAttribute("data-cause")).toBe("destruction");
-    expect(scene.querySelector(".battle-clash__badge")).toBeNull();
-    expect(scene.querySelector(".battle-clash__caption")).toBeNull();
-    expect(scene.querySelector(".battle-clash__outcome")).toBeNull();
+    expect(scene.querySelector(".battle-clash__dp")).toBeNull();
     expect(scene.textContent).toBe("");
     expect(scene.querySelectorAll(".game-card-shatter__shard")).toHaveLength(41);
     await waitFor(() => {

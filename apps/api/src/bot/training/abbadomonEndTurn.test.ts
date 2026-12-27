@@ -77,8 +77,9 @@ describe("Abbadomon end-of-turn placement and deletion through the asynchronous 
         await Promise.resolve();
         if (window.kind === "main" || window.kind === "breeding")
           return window.actions.findIndex(({ intent }) => intent.type === "endPhase");
-        expect(window.kind).toBe("optional");
-        return 1;
+        if (window.kind === "optional") return 1;
+        expect(window.kind).toBe("selectCards");
+        return window.actions.findIndex((action) => action.label === "Finish selection");
       });
       let finished = false;
       const turn = setup.engine.runOneTurn().then(() => {

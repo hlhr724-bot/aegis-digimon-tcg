@@ -47,15 +47,7 @@ it("arena: e-Pulse offers and plays a [BEATBREAK] Liollmon from the trash", asyn
   const trashMurasamemon = instance("trash", 1);
   expect(s.engine.applyIntent(0, { type: "playCard", instanceId: epulse })).toEqual({ ok: true });
 
-  const optional = await nextDecision("optional");
-  expect(optional.sourceCardId).toBe("ST23-15");
-  respond(optional, {
-    type: "respondDecision",
-    decisionId: optional.decisionId,
-    response: { kind: "optional", accept: true },
-  });
-
-  const choice = await nextDecision("selectCards", optional.decisionId);
+  const choice = await nextDecision("selectCards");
   expect(choice.sourceCardId).toBe("ST23-15");
   expect(choice.options?.min).toBe(0);
   expect(choice.options?.max).toBe(1);
@@ -125,10 +117,14 @@ it("arena: BlitzGreymon's End of Turn DNA can be declined and the attack still h
   const cres = fixturePermanentId("decline-dna-0-field-1");
   expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
 
-  const dna = await nextDecision("optional");
+  const dna = await nextDecision("selectCards");
   expect(dna.sourceCardId).toBe("AD1-009");
-  expect(dna.promptText).toMatch(/DNA/i);
-  respond(dna, { type: "respondDecision", decisionId: dna.decisionId, response: { kind: "optional", accept: false } });
+  expect(dna.options?.effectText).toMatch(/DNA/i);
+  respond(dna, {
+    type: "respondDecision",
+    decisionId: dna.decisionId,
+    response: { kind: "selectCards", instanceIds: [] },
+  });
 
   const attack = await nextDecision("optional", dna.decisionId);
   expect(attack.sourceCardId).toBe("AD1-009");
@@ -180,14 +176,7 @@ it("arena: Mervamon plays Iliad cards from hand and trash within 8 total cost", 
     s.engine.applyIntent(0, { type: "digivolve", instanceId: instance("hand", 0), permanentId: aegiochusmon }),
   ).toEqual({ ok: true });
 
-  const optional = await nextDecision("optional");
-  expect(optional.sourceCardId).toBe("BT26-081");
-  respond(optional, {
-    type: "respondDecision",
-    decisionId: optional.decisionId,
-    response: { kind: "optional", accept: true },
-  });
-  const choice = await nextDecision("selectCards", optional.decisionId);
+  const choice = await nextDecision("selectCards");
   expect(choice.sourceCardId).toBe("BT26-081");
   expect(choice.options?.min).toBe(0);
   expect([...(choice.options?.candidateInstanceIds ?? [])].sort()).toEqual(

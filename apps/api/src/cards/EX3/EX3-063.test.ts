@@ -7,6 +7,7 @@ import "../BT20/BT20-016.js";
 import "./EX3-063.js";
 import "../AD1/AD1-024.js";
 import "./EX3-073.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 
 interface DecisionPayload {
   candidateInstanceIds?: string[];
@@ -249,6 +250,7 @@ describe("EX3-063 Imperialdramon: Dragon Mode", () => {
         target: { kind: "permanent", permanentId: s.perm("paildramon").permanentId },
       }),
     ).toEqual({ ok: true });
+    await answerPick(s, [s.inst("dragonMode").instanceId]);
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     expect(s.state.pendingDecision?.seat).toBe(1);
     expect(s.decisions.at(-1)!.req).toMatchObject({
@@ -305,19 +307,10 @@ describe("EX3-063 Imperialdramon: Dragon Mode", () => {
         target: { kind: "player" },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(s.state.pendingDecision?.kind).toBe("optional");
-    expect(s.perm("dragonMode").currentDP).toBe(14000);
-    expect(s.decisions.at(-1)!.req).toMatchObject({
-      kind: "optional",
-      sourceCardId: "EX3-063",
-      options: { timing: "WhenAttacking" },
-    });
-    expect(payload(s).effectText).toContain("may digivolve into [Imperialdramon: Fighter Mode]");
-    respond(s, { kind: "optional", accept: true });
-
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(s.state.pendingDecision?.kind).toBe("selectCards");
+    expect(s.perm("dragonMode").currentDP).toBe(14000);
+    expect(payload(s).effectText).toContain("may digivolve into [Imperialdramon: Fighter Mode]");
     expect(s.decisions.at(-1)!.req).toMatchObject({
       sourceCardId: "EX3-063",
       options: {
@@ -371,8 +364,11 @@ describe("EX3-063 Imperialdramon: Dragon Mode", () => {
       attackerPermanentId: s.perm("dragonMode").permanentId,
       target: { kind: "player" },
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    respond(s, { kind: "optional", accept: true });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    respond(s, {
+      kind: "selectCards",
+      instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+    });
     await settle(() => s.perm("dragonMode").topCard.cardId === "AD1-024");
 
     expect(s.state.memory).toBe(4);
@@ -397,9 +393,9 @@ describe("EX3-063 Imperialdramon: Dragon Mode", () => {
         target: { kind: "player" },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(s.state.pendingDecision?.kind).toBe("optional");
-    respond(s, { kind: "optional", accept: false });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(s.state.pendingDecision?.kind).toBe("selectCards");
+    respond(s, { kind: "selectCards", instanceIds: [] });
     await settle(
       () =>
         s.state.pendingDecision === undefined &&

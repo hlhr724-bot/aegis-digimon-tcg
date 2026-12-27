@@ -10,14 +10,14 @@ const record = JSON.parse(
 
 describe("Execute deletion survives digivolution", () => {
   it("deletes Millenniummon after Reapermon evolves through inherited Pagumon during Execute", async () => {
-    const replay = await runReplay(record, { untilInput: 75 });
+    const replay = await runReplay(record, { untilInput: 72 });
     try {
       expect(replay.divergences).toEqual([]);
       const player = replay.state.players[0]!;
       expect(player.battleArea.find((permanent) => permanent.permanentId === "perm-2")?.topCard.cardId).toBe(
         "BT26-077",
       );
-      for (const input of record.inputs.slice(75)) {
+      for (const input of record.inputs.slice(72)) {
         if (input.kind !== "intent" || input.intent.type !== "respondDecision") {
           throw new Error("Expected an attack resolution decision");
         }

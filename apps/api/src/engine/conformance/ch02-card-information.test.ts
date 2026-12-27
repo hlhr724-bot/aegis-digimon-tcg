@@ -435,7 +435,7 @@ describe("§2-3-8 Burst Digivolve (comprehensive-0040)", () => {
    * the Burst (Cost 0) path could legally succeed.
    */
   function layBurstScenario() {
-    const s = setup({ autoSelectCards: true });
+    const s = setup({ autoSelectCards: true, declinePrompts: ["ShineGreymon: Burst Mode"] });
     const p0 = s.state.players[0]!;
     const base = digimon(0, 9000, "BT4-020"); // a real "ShineGreymon", Red Lv.6
     p0.battleArea.push(base);

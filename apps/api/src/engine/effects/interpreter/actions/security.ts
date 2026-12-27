@@ -560,15 +560,15 @@ async function runSecurityAdd(
     typeof source === "object" && source.fromSelectionRef !== undefined
       ? candidatePermanents(ctx, source).map((permanent) => permanent.permanentId)
       : [];
-  const toTop =
-    action.op === "addTop"
-      ? true
-      : action.op === "addBottom"
-        ? false
-        : (await ctx.ask.chooseOption(
-            placedPermanentIds.length === 0 ? ctx : { ...ctx, affectedPermanentIds: placedPermanentIds },
-            ["Top of security", "Bottom of security"],
-          )) === 0;
+  const placesOnTop = async (): Promise<boolean> =>
+    action.op === "addTop" ||
+    (action.op !== "addBottom" &&
+      (await ctx.ask.chooseOption(
+        placedPermanentIds.length === 0 ? ctx : { ...ctx, affectedPermanentIds: placedPermanentIds },
+        ["Top of security", "Bottom of security"],
+      )) === 0);
+  const pickAsksFirst = ctx.selectingOptionalTarget === true;
+  const toTop = pickAsksFirst || (await placesOnTop());
   const opts = {
     toTop,
     faceUp: action.faceDown === true ? false : action.faceUp,
@@ -651,7 +651,8 @@ async function runSecurityAdd(
     const asker = ownController === "opponent" ? requireOpponentAsk(ctx) : ctx.ask;
     const chosen = await pickLoose(ctx, target, candidates, undefined, asker);
     revealSecurityPlacement(ctx, { ...action, faceUp: opts.faceUp }, target, candidates, chosen);
-    if (chosen.length > 0) await ctx.fx.addSecurity(seat, chosen, opts);
+    if (chosen.length > 0)
+      await ctx.fx.addSecurity(seat, chosen, pickAsksFirst ? { ...opts, toTop: await placesOnTop() } : opts);
     return;
   }
   if (typeof source === "object" && source !== null) {
@@ -664,7 +665,8 @@ async function runSecurityAdd(
       const candidates = candidateLooseInstances(ctx, source, zones);
       const chosen = await pickLoose(ctx, source, candidates);
       revealSecurityPlacement(ctx, { ...action, faceUp: opts.faceUp }, source, candidates, chosen);
-      if (chosen.length > 0) await ctx.fx.addSecurity(seat, chosen, opts);
+      if (chosen.length > 0)
+        await ctx.fx.addSecurity(seat, chosen, pickAsksFirst ? { ...opts, toTop: await placesOnTop() } : opts);
       // A follow-up action may depend on the number of cards actually placed (BT18-102).
       // The source can be a digivolution stack, so derive the receipt from the destination
       // after the move rather than treating selection as proof that the primitive accepted it.

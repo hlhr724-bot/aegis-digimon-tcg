@@ -135,7 +135,7 @@ describe("BT14-090", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();
@@ -152,13 +152,13 @@ describe("BT14-090", () => {
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length >= 2);
-    const evolutionDecision = s.decisions.filter(({ req }) => req.kind === "optional")[1]!.req;
+    await settle(() => s.decisions.at(-1)?.req.options?.purpose === "optionalTarget");
+    const evolutionDecision = s.decisions.at(-1)!.req;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: evolutionDecision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.trash.some(({ cardId }) => cardId === "BT14-090"));
@@ -241,7 +241,7 @@ describe("BT14-090", () => {
       }),
     ).toEqual({ ok: true });
 
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(s.perm("agumonA").stack.map(({ cardId }) => cardId)).toEqual(
       expect.arrayContaining(["BT14-012", "BT14-014"]),
     );
@@ -251,7 +251,10 @@ describe("BT14-090", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: evolutionDecision.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "selectCards",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1),
+        },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("agumonA").topCard?.cardId === "BT14-101");

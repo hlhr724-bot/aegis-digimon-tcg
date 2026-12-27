@@ -159,7 +159,8 @@ function setup({ autoAcceptOptional = true }: SetupParams = {}): Setup {
         );
       }
       // Take every offered candidate (the engine only offers eligible ones).
-      if (req.kind === "selectCards" || req.kind === "chooseTargets") {
+      const leftToTest = !autoAcceptOptional && req.options?.purpose === "optionalTarget";
+      if (!leftToTest && (req.kind === "selectCards" || req.kind === "chooseTargets")) {
         const candidates = req.options?.candidateInstanceIds ?? [];
         const ids = candidates.slice(0, req.options?.max ?? candidates.length);
         const response =
@@ -300,13 +301,13 @@ describe("A3 LinkedMax — a link beyond linkMax(recipient) lands, then the rule
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: source.instanceId })).toEqual({ ok: true });
     // AD1-005 itself prints <Link +1>. Cancel that printed grant in this fixture so the case
     // isolates the base-limit-1 trim; the companion test below proves positive LinkMax grants.
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     grantLinkMax(s.engine, findPermanent(s, 0, "AD1-005")!.permanentId, -1);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [firstLink.instanceId, secondLink.instanceId] },
       }),
     ).toEqual({ ok: true });
     // Settle on the STABLE post-rule-check count (1), not the first tick where 2 land — the

@@ -13,7 +13,10 @@ function findBancho(s: Session) {
 }
 
 function optionalPrompts(s: Session) {
-  return s.decisions.filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT27-053").length;
+  return s.decisions.filter(
+    ({ req }) =>
+      req.sourceCardId === "BT27-053" && (req.kind === "optional" || req.options?.purpose === "optionalTarget"),
+  ).length;
 }
 
 async function digivolveInto(s: Session, useAlternateCost: boolean) {

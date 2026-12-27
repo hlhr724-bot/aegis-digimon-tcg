@@ -52,8 +52,11 @@ it.each(["accept", "decline activation", "decline evolution"])(
       });
       respond({ kind: "optional", accept: answer !== "decline activation" });
       if (answer !== "decline activation") {
-        await settle(() => s.state.pendingDecision?.kind === "optional");
-        respond({ kind: "optional", accept: answer !== "decline evolution" });
+        await settle(() => s.state.pendingDecision?.kind === "selectCards");
+        respond({
+          kind: "selectCards",
+          instanceIds: answer === "accept" ? s.decisions.at(-1)!.req.options!.candidateInstanceIds! : [],
+        });
       }
       await settle(() => s.state.pendingDecision === undefined && s.engine.mainVerbContinuationsInFlight === 0);
       expect(rina.isSuspended).toBe(answer !== "decline activation");

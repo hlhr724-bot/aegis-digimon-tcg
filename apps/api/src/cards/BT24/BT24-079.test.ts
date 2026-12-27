@@ -329,14 +329,14 @@ describe("BT24-079 Hadesmon", () => {
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const hadesLinkDecision = s.state.pendingDecision!;
     expect(s.decisions.at(-1)!.req.sourceCardId).toBe("BT24-079");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: hadesLinkDecision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("revivemon").topCard.instanceId === s.inst("fusion").instanceId);
@@ -528,17 +528,8 @@ describe("BT24-079 Hadesmon", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("base").topCard.instanceId === s.inst("hadesmon").instanceId);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const linkOptional = s.state.pendingDecision!;
-    expect(s.decisions.at(-1)!.req.sourceCardId).toBe("BT24-079");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: linkOptional.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(s.decisions.at(-1)!.req.sourceCardId).toBe("BT24-079");
     const sourceDecision = s.state.pendingDecision!;
     expect(sourceDecision.payloadJson).toContain(ownSourceId);
     expect(sourceDecision.payloadJson).not.toContain(otherSourceId);

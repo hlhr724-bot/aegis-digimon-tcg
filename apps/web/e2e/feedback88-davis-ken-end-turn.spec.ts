@@ -25,8 +25,7 @@ for (const ending of ["cost crossing", "explicit pass"] as const) {
           return { accept: stage !== "refuse" };
         }
         if (decision.kind === "chooseOption") return { choice: stage === "declineDNA" ? 1 : 0 };
-        if (decision.kind === "optional" && decision.promptText === "DNA digivolve")
-          return { accept: stage !== "declineDNA" };
+        if (decision.kind === "selectCards" && stage === "declineDNA") return { accept: false };
         if (decision.kind === "selectCards") {
           expect(decision.options.candidateInstanceIds).toEqual([fixtureInstanceId("feedback88-fighter")]);
           return { instanceId: fixtureInstanceId("feedback88-fighter") };

@@ -49,7 +49,9 @@ export function SecurityScenes({
         <SecurityEdgeFlash key={`security-break-${securityBreak.key}`} scene={securityBreak} />
       ) : null}
 
-      {securityClash ? <SecurityClash key={`security-clash-${securityClash.key}`} scene={securityClash} /> : null}
+      {securityClash ? (
+        <SecurityClash key={`security-clash-${securityClash.key}`} scene={securityClash} board={boardElement} />
+      ) : null}
 
       {securityBranch ? (
         <SecurityBranch

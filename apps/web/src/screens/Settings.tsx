@@ -72,6 +72,8 @@ import { NoticeSize } from "@/game/noticeSize/NoticeSize";
 import { getNoticeSizeEntry } from "@/game/noticeSize/getNoticeSizeEntry";
 import { noticeSizePreference } from "@/game/noticeSize/noticeSizePreference";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
+import { noticeGroupingPreference } from "@/game/noticeGrouping/noticeGroupingPreference";
+import { useNoticeGrouping } from "@/game/noticeGrouping/useNoticeGrouping";
 import { SOUND_SETTINGS_SECTION_ID } from "@/screens/soundSettingsSectionId";
 import { LOCALES, LOCALE_LABELS, useTranslation, type TranslationKey } from "../i18n";
 import type { RemoteAccount } from "../account/client";
@@ -327,6 +329,7 @@ export function Settings({
   const effectPromptPosition = useEffectPromptPosition();
   const noticeDuration = useNoticeDuration();
   const noticeSize = useNoticeSize();
+  const noticeGrouping = useNoticeGrouping();
   const matchLogDisplay = useMatchLogDisplay();
   const profileStatsShown = useProfileStatsShown();
   const hasCloudReplays = useCloudReplays().provider !== undefined;
@@ -696,6 +699,14 @@ export function Settings({
                   onSelect={noticeSizePreference.set}
                 />
               </SettingRow>
+              <div className="settings-row">
+                <Switch
+                  checked={noticeGrouping}
+                  label={t("settings.noticeGrouping")}
+                  description={t("settings.noticeGroupingDesc")}
+                  onChange={noticeGroupingPreference.setEnabled}
+                />
+              </div>
               <SettingRow
                 label={t("settings.matchLogDisplay")}
                 labelId="settings-match-log-display-label"

@@ -204,7 +204,7 @@ describe("BT17-019 Gabumon — KB Q&A rulings", () => {
           hand: [{ card: "BT12-028", as: "paildramon" }],
         },
       },
-      { autoSelectCards: true, autoOrderCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderCards: true },
     );
     s.state.memory = 3;
     await s.ready();
@@ -214,7 +214,7 @@ describe("BT17-019 Gabumon — KB Q&A rulings", () => {
     const turn = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     advance(s.engine).endMainPhaseIfOpen(0);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
 
     expect(JSON.parse(s.state.pendingDecision!.payloadJson)).toMatchObject({
       timing: "EndOfYourTurn",
@@ -226,7 +226,14 @@ describe("BT17-019 Gabumon — KB Q&A rulings", () => {
 
     const { decisionId } = s.state.pendingDecision!;
     expect(
-      s.engine.applyIntent(0, { type: "respondDecision", decisionId, response: { kind: "optional", accept: true } }),
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId,
+        response: {
+          kind: "chooseTargets",
+          instanceIds: s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 2),
+        },
+      }),
     ).toEqual({ ok: true });
     await turn;
 

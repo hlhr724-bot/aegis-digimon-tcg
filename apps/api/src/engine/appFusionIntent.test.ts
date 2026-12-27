@@ -364,7 +364,7 @@ describe("public App Fusion digivolve intent", () => {
     s.state.memory = 10;
     await s.ready();
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("boot").instanceId })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const pendingId = s.state.pendingDecision?.decisionId;
     expect(pendingId).toBeDefined();
     const response = s.engine.applyIntent(

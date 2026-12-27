@@ -366,6 +366,9 @@ describe("EX13-022 AeroVeedramon", () => {
     expect(s.state.memory).toBe(4);
     expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).toEqual([s.inst("rina").instanceId]);
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
+    expect(s.decisions.filter(({ req }) => req.sourceCardId === CARD_ID).map(({ req }) => req.kind)).toEqual([
+      "selectCards",
+    ]);
   });
 
   it("does not grant the [When Attacking] window to an unrelated Digimon", async () => {

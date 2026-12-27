@@ -104,14 +104,6 @@ it("Lilithmon asks for its play in one hand and trash dialog even with a single 
   });
   await s.ready();
   void advance(s.engine).fire(EffectTiming.OnPlay, s.perm("host"));
-  await settle(() => s.state.pendingDecision?.kind === "optional");
-  const optional = s.decisions.at(-1)!.req;
-  expect(optional.options?.visibleCards).toBeUndefined();
-  s.engine.applyIntent(0, {
-    type: "respondDecision",
-    decisionId: optional.decisionId,
-    response: { kind: "optional", accept: true },
-  });
   await settle(() => s.state.pendingDecision?.kind === "selectCards");
   const selection = s.decisions.at(-1)!.req;
   expect(selection.options).toMatchObject({
@@ -143,7 +135,6 @@ it.each([true, false])(
         response: { kind, ...response },
       } as never);
     };
-    await answer("optional", { accept: true });
     await answer("selectCards", { instanceIds: [s.inst("tsukaimon").instanceId] });
     for (;;) {
       await settle(() => s.state.pendingDecision !== undefined);

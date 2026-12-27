@@ -19,7 +19,7 @@ describe("playable Tamer optionality arenas", () => {
       { 0: {}, 1: {} },
       {
         autoSelectCards: true,
-        declinePrompts: ["Place 1 card(s) from hand", "top card of your deck"],
+        declinePrompts: ["Place 1 card(s) from hand", "top card of your deck", "Yoshino Fujieda"],
       },
     );
     layScenarioFixture(s.state, fixtureYoshinoCostPayload, [BLUE_DECK, RED_DECK], true);
@@ -54,14 +54,11 @@ describe("playable Tamer optionality arenas", () => {
         }),
       ).toEqual({ ok: true });
       await settle(() => s.state.players[0]!.battleArea.find((p) => p.permanentId === TAMER)?.isSuspended);
-      await settle(() => s.state.pendingDecision?.kind === "optional");
-      expect(
-        s.engine.applyIntent(0, {
-          type: "respondDecision",
-          decisionId: s.state.pendingDecision!.decisionId,
-          response: { kind: "optional", accept: false },
-        }),
-      ).toEqual({ ok: true });
+      await settle(() => s.decisions.at(-1)?.req.options?.purpose === "optionalTarget");
+      expect(s.decisions.at(-1)?.req).toMatchObject({
+        sourceCardId: "BT26-091",
+        options: { purpose: "optionalTarget" },
+      });
       await drainMicrotasks();
       expect(s.state.players[0]!.battleArea.find((p) => p.permanentId === BASE)?.topCard.cardId).toBe("BT26-039");
       expect(s.state.players[0]!.hand.some((c) => c.instanceId === fixtureInstanceId("evolution-card"))).toBe(true);

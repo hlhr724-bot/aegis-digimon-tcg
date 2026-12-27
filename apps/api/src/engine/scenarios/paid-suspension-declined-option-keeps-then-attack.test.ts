@@ -18,7 +18,7 @@ describe("paid suspension keeps the Then attack when the Option use is declined"
         },
         1: { security: [{ card: "BT1-012", as: "enemySecurity" }], deck: ["BT1-013", "BT1-014"] },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 2;
     await s.ready();
@@ -37,7 +37,14 @@ describe("paid suspension keeps the Then attack when the Option use is declined"
 
     await answer(true);
     expect(s.perm("tamer").isSuspended).toBe(true);
-    await answer(false);
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.state.pendingDecision!.decisionId,
+        response: { kind: "selectCards", instanceIds: [] },
+      }),
+    ).toEqual({ ok: true });
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toContain(s.inst("option").instanceId);
     await answer(true);
     await settle(

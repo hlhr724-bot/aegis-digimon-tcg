@@ -333,33 +333,6 @@
   }
 }
 
-/* Compact activation questions can be centered without moving board target selections. */
-@media (width < 768px), (height < 520px) and (orientation: landscape) {
-  .game-modal__panel.effect-prompt-family[data-prompt-surface="center"][data-effect-activation="true"] {
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    width: calc(100vw - var(--ds-space-8)) !important;
-    max-width: calc(100vw - var(--ds-space-8)) !important;
-    border-radius: var(--ds-radius-lg) !important;
-    border-bottom: 1px solid var(--ds-line) !important;
-    translate: -50% -50% !important;
-  }
-}
-
-@media (width < 768px), (height < 520px) and (orientation: landscape) {
-  .game-modal__panel.effect-prompt-family[data-prompt-surface="left"][data-effect-activation="true"] {
-    left: var(--ds-space-4) !important;
-    right: auto !important;
-    bottom: max(var(--ds-space-4), env(safe-area-inset-bottom, 0px)) !important;
-    width: calc(100vw - var(--ds-space-8)) !important;
-    max-width: calc(100vw - var(--ds-space-8)) !important;
-    border-radius: var(--ds-radius-lg) !important;
-    border-bottom: 1px solid var(--ds-line) !important;
-  }
-}
-
 /* A phone activation prompt stays clear of the permanent whose effect asks
    (useSourceClearPlacement). It keeps its bottom dock and its height is capped to the
    room under that card; the question and clause scroll, and the answers stay in view. */
@@ -367,16 +340,7 @@
   .game-modal__panel.effect-prompt-family[data-effect-activation="true"][data-source-clear][data-prompt-surface]:not(
       [data-prompt-dragged]
     ) {
-    left: var(--ds-space-4) !important;
-    right: auto !important;
     max-height: var(--effect-prompt-source-space) !important;
-    translate: none !important;
-  }
-  .game-modal__panel.effect-prompt-family[data-effect-activation="true"][data-source-clear="below"][data-prompt-surface]:not(
-      [data-prompt-dragged]
-    ) {
-    top: auto !important;
-    bottom: max(var(--ds-space-4), env(safe-area-inset-bottom, 0px)) !important;
   }
   .game-modal__panel.effect-prompt-family[data-effect-activation="true"][data-source-clear][data-prompt-surface]
     .decision-overlay__header {
@@ -397,6 +361,18 @@
   bottom: auto !important;
   max-width: calc(100vw - var(--ds-space-8)) !important;
   translate: none !important;
+}
+@media (width < 768px), (height < 520px) and (orientation: landscape) {
+  .game-modal__panel.effect-prompt-family[data-effect-activation="true"][data-prompt-dragged="true"][data-prompt-surface] {
+    left: 0 !important;
+    max-width: 100vw !important;
+  }
+}
+@media (width < 768px) {
+  .board-prompt[data-prompt-surface][data-variant][data-prompt-dragged="true"] {
+    left: 0 !important;
+    max-width: 100vw !important;
+  }
 }
 
 .decision-overlay__move-handle,

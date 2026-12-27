@@ -363,7 +363,7 @@ describe("BT19-077 Calumon — KB Q&A rulings", () => {
     ).toEqual({ ok: true });
     await settle(() => s.decisions.length > 0);
     const trainingPrompt = s.decisions.at(-1)!.req;
-    expect(trainingPrompt).toMatchObject({ kind: "optional", sourceCardId: "P-103" });
+    expect(trainingPrompt).toMatchObject({ kind: "selectCards", sourceCardId: "P-103" });
 
     const duringResolution = s.engine.applyIntent(0, {
       type: "activateEffect",
@@ -377,7 +377,7 @@ describe("BT19-077 Calumon — KB Q&A rulings", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: trainingPrompt.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.decisions.at(-1)!.req.options!.candidateInstanceIds![0]!] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("host").topCard?.cardId === "BT1-016");

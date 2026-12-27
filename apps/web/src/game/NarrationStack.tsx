@@ -28,6 +28,7 @@ import {
 import { noticeRemaining, type MatchNotice } from "./notices";
 import type { LowTimeWarning } from "@/game/useLowTimeWarning";
 import { motionPreference } from "@/design/motion/motionPreference";
+import { useNoticeGrouping } from "@/game/noticeGrouping/useNoticeGrouping";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
 import { getNoticeSizeStyle } from "@/game/noticeSize/getNoticeSizeStyle";
 import { activePacing } from "@/game/pacing";
@@ -35,6 +36,7 @@ import { activePacing } from "@/game/pacing";
 /** The art on the folded band: enough to recognise the card, not enough to read it. */
 const PEEK_ART_WIDTH = 34;
 const MAX_VISIBLE_TOASTS = 2;
+const MAX_VISIBLE_PHONE_MOMENTS = 3;
 
 /**
  * How much a column may have left to scroll before it counts as scrolled to the end. Below
@@ -63,11 +65,13 @@ function NarrationItemView({
   half,
   nowMs,
   onAdvance,
+  onExpandHold,
 }: {
   item: NarrationItem;
   half: "text" | "cards";
   nowMs: number;
   onAdvance: () => void;
+  onExpandHold?: (held: boolean) => void;
 }) {
   // Keep the running CSS duration stable when neighboring records change.
   const [readingElapsedMs] = useState(() => Math.max(0, Math.min(nowMs, item.pausedAt ?? nowMs) - item.createdAt));
@@ -82,7 +86,9 @@ function NarrationItemView({
         <SidePanelStack panel={item.panel} remainingMs={remainingMs} onDismiss={onAdvance} />
       ) : null}
       {deletion ? <SidePanelStack panel={deletion} remainingMs={remainingMs} onDismiss={onAdvance} /> : null}
-      {notice && !deletion ? <NoticeStack notice={notice} remainingMs={remainingMs} onDismiss={onAdvance} /> : null}
+      {notice && !deletion ? (
+        <NoticeStack notice={notice} remainingMs={remainingMs} onDismiss={onAdvance} onExpandHold={onExpandHold} />
+      ) : null}
     </>
   );
 }
@@ -371,7 +377,7 @@ function peekSummary(
   const panel = item.panel;
   if (panel)
     return {
-      label: t(panel.titleKey as "panel.revealedCards"),
+      label: t(panel.titleKey),
       name: cardDisplayName(panel.cards[0]?.cardId, t),
       tone: "effect",
       ...(panel.cards[0]?.cardId ? { cardId: panel.cards[0].cardId } : {}),
@@ -537,6 +543,7 @@ export function NarrationStack({
   confirmation?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const grouped = useNoticeGrouping() && compact;
   const now = nowMs ?? Date.now();
   // A refusal is a sentence about the viewer's own tap, so it reads with the clauses —
   // which on a phone is the only column there is.
@@ -572,7 +579,8 @@ export function NarrationStack({
   }, [heldCard?.id, heldRemainingMs]);
   const timeWarningNotice = timeWarning?.notice ?? null;
   const immediateCount = (rejection ? 1 : 0) + (timeWarningNotice ? 1 : 0);
-  const shownTextItems = compact ? textItems : textItems.slice(-(MAX_VISIBLE_TOASTS - immediateCount));
+  const visibleLimit = (compact ? MAX_VISIBLE_PHONE_MOMENTS : MAX_VISIBLE_TOASTS) - immediateCount;
+  const shownTextItems = grouped ? textItems : textItems.slice(-visibleLimit);
   const isPromptEffect = (item: NarrationItem) => isEffectOf(narration.get(item.id) ?? item, promptSourceCardId);
   const body = (half: "text" | "cards") => (shown: NarrationItem) => (
     <div
@@ -603,7 +611,13 @@ export function NarrationStack({
       data-superseded={shown.superseded || undefined}
       data-prompt-effect={isPromptEffect(shown) || undefined}
     >
-      <NarrationItemView item={shown} half="text" nowMs={now} onAdvance={() => onAdvance(shown.id)} />
+      <NarrationItemView
+        item={shown}
+        half="text"
+        nowMs={now}
+        onAdvance={() => onAdvance(shown.id)}
+        onExpandHold={onHold}
+      />
       <NarrationItemView item={shown} half="cards" nowMs={now} onAdvance={() => onAdvance(shown.id)} />
     </div>
   );
@@ -616,7 +630,7 @@ export function NarrationStack({
       ) : null}
       {/* A refusal answers the viewer's own tap, so it never folds: while one is on screen
           the phone's column opens whatever the band was doing. */}
-      {compact && !expanded && immediateCount === 0 && textItems.length > 0 ? (
+      {grouped && !expanded && immediateCount === 0 && textItems.length > 0 ? (
         <Slot slot="narration" count={1} securityDockActive={securityDockActive}>
           {/* Keyed on the moment it names: the band is one row reused for every moment, and
               without a remount a new moment would slide into it with no entrance to see. */}
@@ -635,7 +649,7 @@ export function NarrationStack({
           slot={textSlot}
           count={shownTextItems.length + immediateCount}
           securityDockActive={securityDockActive}
-          {...(compact ? { onTogglePeek: () => setExpanded(false), anchor: "top" as const } : {})}
+          {...(grouped ? { onTogglePeek: () => setExpanded(false), anchor: "top" as const } : {})}
           peekLabel={t("notice.collapse")}
           closeLabel={t("notice.close")}
           onHold={onHold}

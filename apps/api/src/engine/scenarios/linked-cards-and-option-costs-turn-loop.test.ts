@@ -75,12 +75,14 @@ it.each(["image", "breathing"] as const)(
 );
 it("Asuna arena offers BeelStarmon's alternate cost", async () => {
   const preferred: string[] = [];
+  const declined = ["BeelStarmon", "Asuna Shiroki"];
   const run = await start(fixtureAsunaEvolution, {
     preferOptionIndex: 1,
     preferInstanceIds: preferred,
-    declinePrompts: ["your hand", "Use an Option"],
+    declinePrompts: declined,
   });
   const { s } = run;
+  declined.pop();
   preferred.push(hand(s, "BT26-056").instanceId);
   expect(
     s.engine.applyIntent(0, {

@@ -27,16 +27,16 @@ describe("P-029 Agunimon", () => {
         target: { kind: "player" },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.decisions.at(-1)!.req;
     expect(decision.sourceCardId).toBe("P-029");
-    expect(decision.kind).toBe("optional");
+    expect(decision.kind).toBe("selectCards");
 
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => !(s.engine as unknown as { combat: { isAttacking: boolean } }).combat.isAttacking);

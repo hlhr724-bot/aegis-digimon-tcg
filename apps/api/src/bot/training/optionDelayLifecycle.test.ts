@@ -73,7 +73,6 @@ describe("placed Options become usable through the policy on a later turn", () =
         if (window.kind === "main") return window.actions.findIndex(({ intent }) => intent.type === mainChoice);
         if (window.kind === "block") return window.actions.findIndex(({ intent }) => intent.type === "declineBlock");
         if (window.kind === "orderCards") return 0;
-        if (window.kind === "optional") return host < 0 ? 1 : 0;
         if (window.selected.length) return window.actions.findIndex((action) => action.label === "Finish selection");
         return window.actions.findIndex(
           (action) => action.sourceId === hosts[host]?.permanentId || action.sourceId === evolutions[evolution],
@@ -188,12 +187,16 @@ describe("placed Options become usable through the policy on a later turn", () =
         );
         expect(setup.events.filter((event) => event.kind === "securityRevealed")).toHaveLength(security ? 1 : 0);
         expect(setup.engine.combat.isAttacking).toBe(false);
-        expect(windows.filter((window) => window.kind === "optional")).toHaveLength(card === "LM-054" ? 1 : 0);
+        expect(windows.filter((window) => window.kind === "optional")).toEqual([]);
         expect(
           windows
-            .filter((window) => window.request && window.kind !== "optional" && window.selected.length === 0)
+            .filter((window) => window.request && window.selected.length === 0)
             .map((window) => window.actions.map((action) => action.sourceId)),
-        ).toEqual(evolved ? [hosts.map((unit) => unit.permanentId), evolutions] : []);
+        ).toEqual(
+          card === "LM-054"
+            ? [[...hosts.map((unit) => unit.permanentId), undefined], ...(evolved ? [evolutions] : [])]
+            : [],
+        );
         expect(setup.events.filter((event) => event.kind === "actionRejected")).toEqual([]);
       } finally {
         if (!setup.state.gameOver) setup.engine.applyIntent(setup.state.turnSeat, { type: "surrender" });

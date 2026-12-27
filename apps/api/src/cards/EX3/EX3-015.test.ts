@@ -214,7 +214,7 @@ describe("EX3-015 Crabmon", () => {
         },
         1: { security: ["BT1-009"] },
       },
-      { autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     preferred.push(s.perm("recipient").permanentId);
     await s.ready();
@@ -237,13 +237,13 @@ describe("EX3-015 Crabmon", () => {
       }),
     ).toEqual({ ok: true });
     await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.decisions.at(-1)?.req.sourceCardId === "EX3-015",
+      () => s.state.pendingDecision?.kind === "selectCards" && s.decisions.at(-1)?.req.sourceCardId === "EX3-015",
     );
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     expect(s.perm("recipient").stack).toHaveLength(0);

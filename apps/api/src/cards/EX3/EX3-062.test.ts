@@ -26,16 +26,14 @@ function respond(s: EngineSetup, response: DecisionResponse): void {
   ).toEqual({ ok: true });
 }
 
-async function acceptOptionalPlay(s: EngineSetup): Promise<void> {
-  await settle(() => s.state.pendingDecision?.kind === "optional");
-  expect(s.state.pendingDecision?.kind).toBe("optional");
+async function settleOptionalPlay(s: EngineSetup): Promise<void> {
+  await settle(() => s.state.pendingDecision?.kind === "selectCards");
   expect(s.decisions.at(-1)!.req).toMatchObject({
-    kind: "optional",
+    kind: "selectCards",
     sourceCardId: "EX3-062",
-    options: { timing: "WhenDigivolving" },
+    options: { timing: "WhenDigivolving", purpose: "optionalTarget" },
   });
   expect(payload(s).effectText).toContain("if either player has 5 or more cards in their trash");
-  respond(s, { kind: "optional", accept: true });
 }
 
 describe("EX3-062 WarGrowlmon", () => {
@@ -195,9 +193,7 @@ describe("EX3-062 WarGrowlmon", () => {
         useAlternateCost: true,
       }),
     ).toEqual({ ok: true });
-    await acceptOptionalPlay(s);
-    await settle(() => s.state.pendingDecision?.kind === "selectCards");
-    expect(s.state.pendingDecision?.kind).toBe("selectCards");
+    await settleOptionalPlay(s);
 
     expect(s.state.memory).toBe(3);
     expect(s.state.players[0]!.trash).toHaveLength(5);
@@ -257,9 +253,7 @@ describe("EX3-062 WarGrowlmon", () => {
         useAlternateCost: true,
       }),
     ).toEqual({ ok: true });
-    await acceptOptionalPlay(s);
-    await settle(() => s.state.pendingDecision?.kind === "selectCards");
-    expect(s.state.pendingDecision?.kind).toBe("selectCards");
+    await settleOptionalPlay(s);
     respond(s, { kind: "selectCards", instanceIds: [s.inst("takato").instanceId] });
     await settle(() =>
       s.state.players[0]!.battleArea.some(({ topCard }) => topCard.instanceId === s.inst("takato").instanceId),
@@ -298,9 +292,9 @@ describe("EX3-062 WarGrowlmon", () => {
         useAlternateCost: true,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(s.state.pendingDecision?.kind).toBe("optional");
-    respond(s, { kind: "optional", accept: false });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(s.state.pendingDecision?.kind).toBe("selectCards");
+    respond(s, { kind: "selectCards", instanceIds: [] });
     await settle(() => s.state.pendingDecision === undefined);
 
     expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).toContain(s.inst("takato").instanceId);
@@ -409,9 +403,9 @@ describe("EX3-062 WarGrowlmon", () => {
         useAlternateCost: true,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(s.state.pendingDecision?.kind).toBe("optional");
-    respond(s, { kind: "optional", accept: false });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(s.state.pendingDecision?.kind).toBe("selectCards");
+    respond(s, { kind: "selectCards", instanceIds: [] });
     await settle(() => s.state.pendingDecision === undefined);
 
     expect(s.state.players[0]!.deck).toHaveLength(0);

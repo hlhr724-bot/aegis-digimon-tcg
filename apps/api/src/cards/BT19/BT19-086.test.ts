@@ -340,7 +340,7 @@ describe("BT19-086 Ryo Akiyama — [Main] suspend + trash 4 Devices, play [Cyber
     const deviceInstances = [0, 1, 2, 3].map((n) => s.inst(`device${n}`).instanceId);
 
     expect(activateRyo(s)).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(s.perm("ryo").isSuspended).toBe(true);
     expect(s.state.players[0]!.trash.map(({ instanceId }) => instanceId)).toEqual(
       expect.arrayContaining(deviceInstances),
@@ -350,7 +350,7 @@ describe("BT19-086 Ryo Akiyama — [Main] suspend + trash 4 Devices, play [Cyber
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: playChoice.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

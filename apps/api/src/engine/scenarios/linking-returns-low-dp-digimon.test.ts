@@ -14,7 +14,7 @@ const record = JSON.parse(
 
 describe("Linking returns low-DP Digimon", () => {
   it("offers Mikemon as the mandatory bottom-deck target when DoGatchmon links to Timemon", async () => {
-    const replay = await runReplay(record, { untilInput: 22 });
+    const replay = await runReplay(record, { untilInput: 21 });
     try {
       expect(replay.divergences).toEqual([]);
       expect(

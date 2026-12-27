@@ -3,6 +3,7 @@ import { advance } from "../../engine/testkit/advance.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { runtimeCompiledCard } from "../../engine/effects/interpreter.js";
 import { observe } from "../../engine/testkit/observe.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 import "../index.js";
 import "./P-241.js";
 
@@ -150,29 +151,14 @@ describe("P-241 engine behavior", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("host").linked.some((card) => card.instanceId === s.inst("link").instanceId));
-    const responses = [true, false];
-    let previousDecisionId: string | undefined;
-    for (const accept of responses) {
-      if (previousDecisionId !== undefined) {
-        await settle(
-          () =>
-            s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== previousDecisionId,
-        );
-      }
-      const decision = s.state.pendingDecision;
-      expect(decision?.kind).toBe("optional");
-      if (decision === undefined || decision.kind !== "optional") {
-        throw new Error("P-241 link flow did not expose the expected optional decision");
-      }
-      previousDecisionId = decision.decisionId;
-      expect(
-        s.engine.applyIntent(0, {
-          type: "respondDecision",
-          decisionId: decision.decisionId,
-          response: { kind: "optional", accept },
-        }),
-      ).toEqual({ ok: true });
-    }
+    await settle(() => s.state.pendingDecision?.kind === "optional");
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.state.pendingDecision!.decisionId,
+        response: { kind: "optional", accept: true },
+      }),
+    ).toEqual({ ok: true });
     await settle(
       () =>
         s.perm("host").linked.some((card) => card.instanceId === s.inst("link").instanceId) &&
@@ -215,31 +201,29 @@ describe("P-241 engine behavior", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "optional");
-    const responses = [true, true, false];
-    const expectedSources = ["P-241", "P-241", "BT21-073"];
-    let previousDecisionId: string | undefined;
-    for (const [index, accept] of responses.entries()) {
-      if (previousDecisionId !== undefined) {
-        await settle(
-          () =>
-            s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== previousDecisionId,
-        );
-      }
-      const decision = s.state.pendingDecision;
-      expect(decision?.kind).toBe("optional");
-      if (decision === undefined || decision.kind !== "optional") {
-        throw new Error("P-241 App Fuse flow did not expose the expected optional decision");
-      }
-      expect(s.decisions[s.decisions.length - 1]?.req.sourceCardId).toBe(expectedSources[index]);
-      previousDecisionId = decision.decisionId;
-      expect(
-        s.engine.applyIntent(0, {
-          type: "respondDecision",
-          decisionId: decision.decisionId,
-          response: { kind: "optional", accept },
-        }),
-      ).toEqual({ ok: true });
-    }
+    expect(s.decisions.at(-1)!.req.sourceCardId).toBe("P-241");
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.state.pendingDecision!.decisionId,
+        response: { kind: "optional", accept: true },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.decisions.at(-1)?.req.options?.purpose === "optionalTarget");
+    expect(s.decisions.at(-1)!.req).toMatchObject({
+      sourceCardId: "P-241",
+      options: { candidateInstanceIds: [fusionId] },
+    });
+    await answerPick(s, [fusionId]);
+    await settle(() => s.state.pendingDecision !== undefined);
+    expect(s.decisions.at(-1)!.req.sourceCardId).toBe("BT21-073");
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.state.pendingDecision!.decisionId,
+        response: { kind: "optional", accept: false },
+      }),
+    ).toEqual({ ok: true });
     await settle(
       () => s.perm("host").topCard.instanceId === s.inst("fusion").instanceId && s.state.pendingDecision === undefined,
     );

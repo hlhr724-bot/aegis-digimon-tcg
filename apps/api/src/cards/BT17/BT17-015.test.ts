@@ -77,7 +77,7 @@ describe("BT17-015", () => {
           battleArea: [{ card: "BT1-029", as: "gabumon" }],
         },
       },
-      { autoAcceptOptional: true, autoChooseOption: true, preferOptionIndex: 1 },
+      { autoAcceptOptional: true, autoSelectCards: true, autoChooseOption: true, preferOptionIndex: 1 },
     );
     s.state.memory = 11;
     await s.ready();

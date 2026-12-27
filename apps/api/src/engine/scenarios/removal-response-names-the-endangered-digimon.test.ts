@@ -63,7 +63,7 @@ describe("a response to an opponent's deletion", () => {
   it("names the endangered Digimon on an optional would-leave replacement", async () => {
     await withTargetedDeletion("replacement", async (s) => {
       const request = getDefenderRequest(s);
-      expect(request).toMatchObject({ seat: 1, kind: "optional", sourceCardId: "BT20-091" });
+      expect(request).toMatchObject({ seat: 1, kind: "selectCards", sourceCardId: "BT20-091" });
       expect(request.options?.affectedPermanentIds).toEqual([s.perm("endangered").permanentId]);
       expect(request.options?.visibleCards).toEqual([
         { instanceId: s.inst("replacement-play").instanceId, cardId: "BT20-083" },
@@ -72,7 +72,7 @@ describe("a response to an opponent's deletion", () => {
         s.engine.applyIntent(1, {
           type: "respondDecision",
           decisionId: request.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
       await settle(() => s.state.pendingDecision === undefined && s.state.players[1]!.battleArea.length === 2);

@@ -26,7 +26,11 @@ describe("Galacticmon end-of-opponent-turn digivolution uses Ragnarok Cannon", (
       await settle(() => s.state.turnSeat === 0 && s.state.phase === Phase.Breeding && !s.state.pendingDecision);
 
       expect(
-        s.decisions.filter(({ seat, req }) => seat === 0 && req.kind === "optional").map(({ req }) => req.sourceCardId),
+        s.decisions
+          .filter(
+            ({ seat, req }) => seat === 0 && (req.kind === "optional" || req.options?.purpose === "optionalTarget"),
+          )
+          .map(({ req }) => req.sourceCardId),
       ).toEqual(["EX11-046", "BT21-062"]);
 
       const galacticmon = s.perm("assembledGalacticmon");

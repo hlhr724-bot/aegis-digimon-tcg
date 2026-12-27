@@ -23,7 +23,7 @@ describe("EX9-045", () => {
       expect(s.state.players[0]!.battleArea.map(({ topCard }) => topCard.cardId)).toEqual(["EX9-045"]);
       expect(s.state.players[0]!.hand.map(({ cardId }) => cardId)).toEqual(["EX9-040"]);
       expect(s.state.players[0]!.trash.map(({ cardId }) => cardId)).toEqual([leaving]);
-      expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(decline ? 1 : 0);
+      expect(s.decisions.filter(({ req }) => req.kind === "selectCards")).toHaveLength(decline ? 1 : 0);
       expect(s.state.pendingDecision).toBeUndefined();
     },
   );

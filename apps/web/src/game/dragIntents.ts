@@ -93,7 +93,7 @@ export const DRAG_INTENT_LABEL_OFFSET_PX = 108;
  * the contact point and the hand holding it covers everything below, so the mouse
  * offset — which only has to clear the ghost — leaves the label under the knuckle.
  */
-export const DRAG_INTENT_LABEL_OFFSET_TOUCH_PX = 156;
+export const DRAG_INTENT_LABEL_OFFSET_TOUCH_PX = 112;
 
 /** How far above the pointer the intent label sits for the pointer in use. */
 export function dragIntentLabelOffsetPx(coarsePointer: boolean): number {

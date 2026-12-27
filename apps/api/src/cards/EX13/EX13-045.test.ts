@@ -935,7 +935,7 @@ describe("EX13-045 Examon", () => {
     expect(s.state.memory).toBe(3);
   });
 
-  it("offers playable cards and Options together after the optional effect prompt", async () => {
+  it("offers playable cards and Options together in a single prompt", async () => {
     const s = setupEngine(
       {
         0: {
@@ -953,7 +953,7 @@ describe("EX13-045 Examon", () => {
     await advance(s.engine).fireSubTrigger("whenBattleWon", { attackerPermanentId: s.perm("examon").permanentId });
     await settle(() => s.state.players[0]!.hand.length === 1);
 
-    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(true);
+    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(false);
     expect(s.decisions.some(({ req }) => req.kind === "chooseOption")).toBe(false);
     expect(s.decisions.find(({ req }) => req.kind === "selectCards")?.req.options?.candidateInstanceIds).toEqual(
       expect.arrayContaining([s.inst("dracomon").instanceId, s.inst("option").instanceId]),

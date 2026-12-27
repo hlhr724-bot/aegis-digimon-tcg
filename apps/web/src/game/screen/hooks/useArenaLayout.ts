@@ -17,7 +17,7 @@ import {
   SHORT_BOARD_QUERY,
 } from "../queries";
 
-const TALL_PHONE_RAISING_WIDTH = 52;
+const ONE_LANE_RAISING_WIDTH = 60;
 const MIN_PILE_WIDTH = 44;
 
 /** Everything about the board that the viewport alone decides. */
@@ -156,13 +156,11 @@ export function useArenaLayout(): ArenaLayout {
       organized && portraitArena
         ? tabletPortraitArena
           ? 62
-          : twoLanePhone
-            ? arenaPileWidth
-            : shortPortraitArena
-              ? 40
-              : mediumPortraitArena
-                ? 48
-                : TALL_PHONE_RAISING_WIDTH
+          : shortPortraitArena
+            ? 40
+            : twoLanePhone
+              ? 48
+              : ONE_LANE_RAISING_WIDTH
         : sidelineArena
           ? sidelineWidth
           : organized

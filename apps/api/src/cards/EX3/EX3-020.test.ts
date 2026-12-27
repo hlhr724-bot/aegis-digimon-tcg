@@ -7,6 +7,7 @@ import { observe } from "../../engine/testkit/observe.js";
 import "./EX3-012.js";
 import "./EX3-020.js";
 import "./EX3-074.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 
 describe("EX3-020 Wingdramon", () => {
   it("has its printed identity, both normal evolution colors, and alternate Coredramon requirement", () => {
@@ -258,7 +259,9 @@ describe("EX3-020 Wingdramon", () => {
 
     expect(s.state.players[0]!.battleArea.filter(({ topCard }) => topCard.cardId === "EX3-074")).toHaveLength(1);
     expect(s.state.players[0]!.battleArea.filter(({ topCard }) => topCard.cardId === "EX3-020")).toHaveLength(1);
-    expect(s.decisions.filter(({ req }) => req.sourceCardId === "EX3-020" && req.kind === "optional")).toHaveLength(1);
+    expect(
+      s.decisions.filter(({ req }) => req.sourceCardId === "EX3-020" && req.options?.purpose === "optionalTarget"),
+    ).toHaveLength(1);
     expect(s.state.pendingDecision).toBeUndefined();
   });
 
@@ -280,13 +283,13 @@ describe("EX3-020 Wingdramon", () => {
     const turn = s.engine.runOneTurn();
     await advance(s.engine).waitForMainPhase(0);
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const memoryAtPrompt = s.state.memory;
     const optional = s.decisions.at(-1)!.req;
     expect(optional).toMatchObject({
       seat: 0,
       sourceCardId: "EX3-020",
-      kind: "optional",
+      kind: "chooseTargets",
       options: {
         timing: "EndOfYourTurn",
         effectText: expect.stringContaining("may DNA digivolve"),
@@ -296,7 +299,7 @@ describe("EX3-020 Wingdramon", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await turn;
@@ -344,7 +347,7 @@ describe("EX3-020 Wingdramon", () => {
           s.perm("firstBreakdramon").permanentId,
           s.perm("secondBreakdramon").permanentId,
         ]),
-        min: 1,
+        min: 0,
         max: 1,
         timing: "EndOfYourTurn",
         effectText: expect.stringContaining("may DNA digivolve"),
@@ -400,6 +403,8 @@ describe("EX3-020 Wingdramon", () => {
         response: { kind: "selectCards", instanceIds: [s.inst("firstExamon").instanceId] },
       }),
     ).toEqual({ ok: true });
+    await answerPick(s, []);
+    await answerPick(s, []);
     await resolution;
 
     const evolved = s.state.players[0]!.battleArea.find(({ topCard }) => topCard.cardId === "EX3-074")!;

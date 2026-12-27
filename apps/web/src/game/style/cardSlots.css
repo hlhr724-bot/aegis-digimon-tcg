@@ -1,7 +1,7 @@
 /* The guides use the same dimensions as the artwork. Empty places participate in
    the lane's layout, so a played card takes the place of a guide without overlap. */
 .game-battle-row[data-card-slots] {
-  --field-slot-border: color-mix(in srgb, var(--arena-side, var(--ds-accent)) 48%, transparent);
+  --field-slot-border: color-mix(in srgb, var(--arena-side, var(--ds-accent)) 26%, transparent);
   --field-slot-fill: color-mix(in srgb, var(--arena-side, var(--ds-accent)) 5%, transparent);
 }
 
@@ -29,10 +29,6 @@
   background: var(--field-slot-fill);
   pointer-events: none;
   content: "";
-}
-
-.game-field-card-slot__shape {
-  border-style: dashed;
 }
 
 .game-battle-row[data-card-slots] > .game-permanent::before {

@@ -41,7 +41,7 @@ function isOptionalFreeOptionSelection({ view, request }: CardSelectionCheck): b
   const candidates = options?.candidateInstanceIds ?? [];
   return (
     request.kind === "selectCards" &&
-    options?.purpose === undefined &&
+    (options?.purpose === undefined || options.purpose === "optionalTarget") &&
     (options?.min ?? 0) === 0 &&
     options?.max === 1 &&
     FREE_OPTION_PATTERN.test(text) &&
@@ -72,6 +72,17 @@ function isOptionalFreePlaySelection({ view, request }: CardSelectionCheck): boo
     candidates.length > 0 &&
     FREE_PLAY_PATTERN.test(text) &&
     candidates.every((id) => !isOnBoard(view, id))
+  );
+}
+
+function asksToUseEffect({ view, request }: { view: BotView | undefined; request: DecisionRequest }): boolean {
+  const options = request.options;
+  const candidates = options?.candidateInstanceIds ?? [];
+  return (
+    options?.purpose === "optionalTarget" &&
+    options.selectionGoal === undefined &&
+    candidates.length > 0 &&
+    (options.targetFate === undefined || (view !== undefined && candidates.every((id) => !isOnBoard(view, id))))
   );
 }
 
@@ -116,6 +127,27 @@ export function explainDecisionAnswer(params: Params): DecisionAnswer {
     return explainFreeOptionSelection(request);
   }
   if (preferBeneficialSelections && view !== undefined && isOptionalFreePlaySelection({ view, request })) {
+    return explainDecisionAnswer({
+      ...params,
+      request: { ...request, options: { ...request.options, purpose: "acceptedOptional" } },
+    });
+  }
+  if (asksToUseEffect({ view, request })) {
+    const activation = explainOptionalDecision({ view, request, profile });
+    const accepted =
+      activation.intent.type === "respondDecision" &&
+      activation.intent.response.kind === "optional" &&
+      activation.intent.response.accept;
+    if (!accepted) {
+      return {
+        intent: {
+          type: "respondDecision",
+          decisionId: request.decisionId,
+          response: { kind: request.kind === "selectCards" ? "selectCards" : "chooseTargets", instanceIds: [] },
+        },
+        basis: activation.basis,
+      };
+    }
     return explainDecisionAnswer({
       ...params,
       request: { ...request, options: { ...request.options, purpose: "acceptedOptional" } },

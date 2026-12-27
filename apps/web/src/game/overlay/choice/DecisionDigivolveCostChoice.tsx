@@ -3,7 +3,7 @@ import { CardFull } from "../../../design/cards";
 import { Icons } from "../../../design/icons";
 import { useTranslation } from "../../../i18n";
 import { DecisionActionBar } from "@/game/overlay/choice/DecisionActionBar";
-import { recordViewBoardOrigin } from "@/game/overlay/choice/recordViewBoardOrigin";
+import { DecisionViewBoardButton } from "@/game/overlay/choice/DecisionViewBoardButton";
 import "./decisionDigivolveCostChoice.css";
 
 type DigivolveCostChoice = NonNullable<NonNullable<DecisionRequest["options"]>["digivolveCostChoice"]>;
@@ -63,22 +63,7 @@ export function DecisionDigivolveCostChoice({
           );
         })}
       </div>
-      <DecisionActionBar
-        onOpenBoard={onViewBoard}
-        desktop={
-          <button
-            type="button"
-            className="digivolve-cost-choice__view-board"
-            onClick={(event) => {
-              recordViewBoardOrigin({ element: event.currentTarget });
-              onViewBoard();
-            }}
-          >
-            <Icons.Map size={18} />
-            {t("overlay.viewBoard")}
-          </button>
-        }
-      />
+      <DecisionActionBar onOpenBoard={onViewBoard} desktop={<DecisionViewBoardButton onOpenBoard={onViewBoard} />} />
     </div>
   );
 }

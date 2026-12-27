@@ -25,6 +25,7 @@ import { getTurnedCardInlineMargin } from "@/game/getTurnedCardInlineMargin";
 const CARD_ASPECT = 1.4;
 /** The design's --ds-touch-target minimum also applies to each permanent's button wrapper. */
 const MIN_PERMANENT_HEIGHT = 44;
+const MIN_PORTRAIT_STACKED_WIDTH = 38;
 const LANE_GAP = 0;
 /** The smallest Digimon stacked lanes shrink to, as a share of the layout's width. */
 const MIN_STACKED_SHRINK = 0.6;
@@ -679,7 +680,7 @@ function stackedWidths(rowHeight: number, layoutWidth: number, content: LaneCont
 /** Stacked widths, or undefined when stacking would shrink the Digimon past the floor. */
 function stackedLanes(rowHeight: number, layoutWidth: number, content: LaneContent): LaneLayout | undefined {
   const stacked = stackedWidths(rowHeight, layoutWidth, content);
-  const floor = content.preferStacked ? MIN_PERMANENT_HEIGHT : layoutWidth * MIN_STACKED_SHRINK;
+  const floor = content.preferStacked ? MIN_PORTRAIT_STACKED_WIDTH : layoutWidth * MIN_STACKED_SHRINK;
   return stacked.digimon < floor ? undefined : stacked;
 }
 

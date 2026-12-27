@@ -86,6 +86,6 @@ describe("dragIntentLabelOffsetPx", () => {
     // disc around the contact point and the hand covers everything below it.
     expect(dragIntentLabelOffsetPx(false)).toBe(DRAG_INTENT_LABEL_OFFSET_PX);
     expect(dragIntentLabelOffsetPx(true)).toBe(DRAG_INTENT_LABEL_OFFSET_TOUCH_PX);
-    expect(DRAG_INTENT_LABEL_OFFSET_TOUCH_PX).toBeGreaterThan(DRAG_INTENT_LABEL_OFFSET_PX + 40);
+    expect(DRAG_INTENT_LABEL_OFFSET_TOUCH_PX).toBeGreaterThan(DRAG_INTENT_LABEL_OFFSET_PX);
   });
 });

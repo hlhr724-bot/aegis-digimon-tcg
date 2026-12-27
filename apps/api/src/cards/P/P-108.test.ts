@@ -408,7 +408,7 @@ describe("P-108 (Wisdom Training)", () => {
       },
       ask: {
         optional: async () => false,
-        selectCards: async (_c, o) => o.candidates.slice(0, 1),
+        selectCards: async () => [],
         chooseTargets: async (_c, o) => o.candidates.slice(0, 1),
       },
     });

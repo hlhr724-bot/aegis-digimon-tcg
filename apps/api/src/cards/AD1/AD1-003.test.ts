@@ -32,7 +32,7 @@ describe("AD1-003 WarGrowlmon", () => {
     await settle(() => s.state.players[1]!.battleArea.length === 0 && s.state.players[0]!.battleArea.length === 2);
 
     const confirmations = s.decisions.filter(
-      ({ req }) => req.sourceCardId === "AD1-003" && (req.kind === "optional" || req.kind === "chooseTargets"),
+      ({ req }) => req.sourceCardId === "AD1-003" && (req.kind === "selectCards" || req.kind === "chooseTargets"),
     );
     expect(confirmations.map(({ req }) => req.options?.effectTextPart)).toEqual([
       "[On Play] [When Digivolving] You may play 1 [Takato Matsuki] from your hand or trash without paying the cost.",

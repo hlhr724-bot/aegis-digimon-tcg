@@ -43,16 +43,16 @@ describe("P-030 Lobomon", () => {
         instanceId: s.inst("lobomon").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const decision = s.decisions.at(-1)!.req;
     expect(decision.sourceCardId).toBe("P-030");
-    expect(decision.kind).toBe("optional");
+    expect(decision.kind).toBe("selectCards");
 
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);

@@ -1,5 +1,6 @@
 import { Side } from "../../side";
 import { afterEach, describe, expect, it } from "vitest";
+import { noticeGroupingPreference } from "@/game/noticeGrouping/noticeGroupingPreference";
 import { NOTICE_LIFETIME_MS, type MatchNotice } from "../../notices";
 import type { NarrationItem } from "../../narration";
 import { TOUCH_NARRATION_LIFETIME_SCALE } from "../../narration";
@@ -16,7 +17,14 @@ const item = {
 } as unknown as NarrationItem;
 
 describe("presentable narration", () => {
-  afterEach(() => setNoticeDuration("normal"));
+  afterEach(() => {
+    setNoticeDuration("normal");
+    noticeGroupingPreference.setEnabled(false);
+  });
+
+  it("keeps the usual reading time on a phone that shows each notice on its own", () => {
+    expect(presentableNarration(item, { collapseNarration: true }).lifetimeMs).toBeUndefined();
+  });
 
   it("keeps the default reading time at normal duration on a wide layout", () => {
     expect(presentableNarration(item, { collapseNarration: false }).lifetimeMs).toBeUndefined();
@@ -42,6 +50,7 @@ describe("presentable narration", () => {
   });
 
   it("combines the notice duration with the touch layout's longer clock", () => {
+    noticeGroupingPreference.setEnabled(true);
     setNoticeDuration("long");
     expect(presentableNarration(item, { collapseNarration: true }).lifetimeMs).toBe(
       Math.round(NOTICE_LIFETIME_MS * TOUCH_NARRATION_LIFETIME_SCALE * 1.5),

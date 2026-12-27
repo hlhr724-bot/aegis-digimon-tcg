@@ -1,0 +1,310 @@
+@media (width < 768px), (height < 520px) and (orientation: landscape) {
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] {
+    --decision-card-width: 3.25rem;
+    gap: var(--ds-space-3);
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] .decision-overlay__header {
+    min-height: 0;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    .decision-overlay__header:not(:has(.decision-overlay__effect-text)) {
+    --decision-card-width: 2.5rem;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    :is(.decision-overlay__header, .action-confirmation__header, .material-prompt__header):is(
+      .decision-overlay__header,
+      .action-confirmation__header,
+      .material-prompt__header
+    ) {
+    margin-bottom: 0 !important;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface][data-effect-activation="true"]
+    .decision-overlay__header.decision-overlay__header {
+    padding-right: var(--ds-space-4) !important;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface][data-effect-activation="true"]
+    .decision-overlay__heading.decision-overlay__heading {
+    padding-right: 2.25rem;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    :is(.decision-overlay__effect-text, .counter-overlay__header p, .action-confirmation__detail),
+  .board-prompt[data-prompt-surface][data-variant] .board-prompt__clause {
+    line-height: 1.42 !important;
+  }
+
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    :is(.decision-overlay__zone, .decision-overlay__choice-cards, .material-prompt__grid) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    :is(
+      .decision-overlay__selection,
+      .decision-overlay__choice-cards,
+      .decision-overlay__order-list,
+      .effect-choice,
+      .trigger-chooser,
+      .material-prompt__body,
+      .counter-overlay__gallery
+    ) {
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    :is(
+      .decision-overlay__selection,
+      .decision-overlay__choice-cards,
+      .decision-overlay__order-list,
+      .effect-choice,
+      .material-prompt__body,
+      .counter-overlay__gallery
+    ) {
+    padding-bottom: var(--ds-space-3);
+    mask-image: linear-gradient(#000 calc(100% - var(--ds-space-4)), transparent);
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    :is(.decision-overlay__choice-cards, .decision-overlay__zone)
+    .decision-overlay__grid.decision-overlay__grid {
+    gap: var(--ds-space-3) var(--ds-space-2);
+    padding: var(--ds-space-2) 0 0;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] .decision-overlay__choice-cards > :first-child {
+    margin-bottom: 0 !important;
+    padding-inline: 0;
+  }
+
+  .game-modal__panel.effect-prompt-family[data-prompt-surface]
+    .decision-overlay__choice-cards
+    .decision-candidate-tile:only-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: var(--ds-space-3);
+    width: 100% !important;
+
+    > :first-child {
+      grid-row: 1 / 3;
+    }
+    > :is(.decision-overlay__candidate-name, .decision-overlay__candidate-id) {
+      margin: 0;
+      text-align: left;
+    }
+    > .decision-overlay__candidate-name {
+      align-self: end;
+      font: 700 var(--ds-text-base) / 1.3 var(--ds-font-display);
+    }
+  }
+
+  .board-prompt[data-prompt-surface][data-variant] .board-prompt__heading {
+    min-height: 0;
+  }
+  .board-prompt[data-prompt-surface][data-variant="prompt"]:has(> .board-prompt__body > .board-prompt__art) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: var(--ds-space-1) var(--ds-space-3);
+
+    > .board-prompt__body {
+      display: contents;
+    }
+    .board-prompt__art {
+      grid-area: 1 / 1 / 3 / 2;
+    }
+    > .board-prompt__heading {
+      grid-area: 1 / 2 / 2 / 3;
+      align-self: center;
+    }
+    .board-prompt__clause {
+      grid-area: 2 / 2 / 3 / 3;
+    }
+    > .board-prompt__actions {
+      grid-area: 3 / 1 / 4 / 3;
+      margin-top: var(--ds-space-2);
+    }
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] h2:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] .counter-overlay__eyebrow {
+    color: var(--decision-edge);
+    font: 700 var(--ds-text-xs) / 1.3 var(--ds-font-body);
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] .counter-overlay__header h2 {
+    margin-block: 2px var(--ds-space-1);
+  }
+  .board-prompt[data-prompt-surface] .board-prompt__move-handle {
+    top: calc(-1 * var(--ds-space-2));
+    right: calc(-1 * var(--ds-space-2));
+  }
+  .board-prompt[data-prompt-surface][data-variant="prompt"] > .board-prompt__actions {
+    margin-top: var(--ds-space-2);
+  }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] .decision-overlay__zones--mixed .decision-overlay__zone {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .trigger-chooser__scroll-cue {
+    margin-block: calc(-1 * var(--ds-space-1));
+    color: var(--ds-text);
+    background: #30477a;
+  }
+  .decision-overlay__content-cue {
+    position: sticky;
+    bottom: var(--ds-space-2);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: -40px 0 0 auto;
+    padding: 0;
+    color: #fff;
+    border: 1px solid var(--ds-line-strong);
+    border-radius: 50%;
+    background: #30477a;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  }
+  .decision-overlay__order-list > .decision-overlay__content-cue {
+    margin-right: 104px;
+  }
+  .mulligan-sheet .mulligan-actions > button {
+    flex: 1 1 auto;
+    padding-inline: var(--ds-space-2);
+    gap: var(--ds-space-1);
+  }
+  .digivolve-cost-choice__title {
+    font-size: 1.125rem;
+    letter-spacing: var(--ds-tracking-display);
+    text-transform: none;
+  }
+  .attack-target__source:disabled {
+    opacity: 1;
+  }
+}
+@media (width < 768px) and (height >= 520px) {
+  .game-modal__panel.effect-prompt-family.decision-overlay:is(
+      .decision-overlay--selection,
+      .decision-overlay--resolution-plan
+    )[data-prompt-surface] {
+    max-height: min(
+      88dvh,
+      calc(100dvh - var(--mobile-prompt-hand-clearance, 0px) - 3rem - env(safe-area-inset-top, 0px))
+    ) !important;
+  }
+}
+@media (height < 520px) and (orientation: landscape) {
+  .game-modal__panel.effect-prompt-family[data-prompt-surface] {
+    gap: var(--ds-space-2);
+  }
+  .game-modal__panel.effect-prompt-family.decision-overlay--resolution-plan[data-prompt-surface]
+    .decision-overlay__source-art {
+    display: none;
+  }
+  .game-modal__panel.effect-prompt-family.decision-overlay--resolution-plan[data-prompt-surface] {
+    max-height: calc(
+      100dvh - var(--mobile-prompt-hand-clearance, 0px) - var(--ds-space-4) - env(safe-area-inset-top, 0px)
+    ) !important;
+  }
+  .game-modal__panel.effect-prompt-family.decision-overlay--resolution-plan[data-prompt-surface]
+    :is(.trigger-chooser__status > .trigger-chooser__shortcut, .trigger-chooser__bulk > .aegis-button).aegis-button {
+    min-height: 40px;
+  }
+  .decision-overlay--resolution-plan .decision-action-bar.decision-action-bar > .trigger-chooser__status {
+    flex: 1 1 auto;
+    order: -1;
+    max-width: calc(100% - var(--decision-action-height) - 8rem - 2 * var(--ds-space-2));
+  }
+  .decision-overlay--resolution-plan
+    .decision-action-bar.decision-action-bar
+    > .aegis-button:not(.decision-action-bar__board) {
+    flex-basis: 8rem;
+  }
+  .trigger-chooser__scroll-cue.trigger-chooser__scroll-cue {
+    min-height: 24px;
+    margin-block: calc(-1 * var(--ds-space-2));
+    padding-block: 0;
+  }
+}
+@media (width < 768px), (height < 520px) and (orientation: landscape) {
+  .aegis-dialog-layer:has(
+    > :is(
+      .waiting-dialog,
+      .game-arena-look-dialog,
+      .game-confirm-dialog,
+      .spectator-invite,
+      .series-deck-dialog,
+      .rollback-consent,
+      .tutorial-result,
+      .play-log
+    )
+  ) {
+    position: fixed;
+    place-items: end stretch;
+    padding: 0;
+  }
+  .aegis-dialog.aegis-dialog:is(
+      .waiting-dialog,
+      .game-arena-look-dialog,
+      .game-confirm-dialog,
+      .spectator-invite,
+      .series-deck-dialog,
+      .rollback-consent,
+      .tutorial-result,
+      .play-log
+    ) {
+    width: 100%;
+    max-height: calc(100dvh - var(--ds-space-6) - env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--aegis-dialog-pad) + env(safe-area-inset-bottom, 0px));
+    outline: none;
+    border-bottom: 0;
+    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+  }
+  .play-log.game-modal__panel {
+    top: auto;
+    left: 0;
+    height: 86dvh;
+    animation-name: battle-decision-sheet-up;
+  }
+  .aegis-dialog.aegis-dialog.game-arena-look-dialog {
+    height: min(46rem, calc(100dvh - var(--ds-space-6) - env(safe-area-inset-top, 0px)));
+  }
+  .mulligan-scrim.mulligan-scrim {
+    align-items: flex-end !important;
+    padding: 0;
+  }
+  .mulligan-scrim.mulligan-scrim .mulligan-sheet {
+    width: 100%;
+    max-height: calc(100dvh - var(--ds-space-6) - env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--ds-space-4) + env(safe-area-inset-bottom, 0px));
+    border-bottom: 0 !important;
+    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+  }
+  .trash-viewer__confirm {
+    place-items: end stretch;
+  }
+  .trash-viewer__confirm-panel {
+    max-width: none;
+    max-height: calc(100dvh - var(--ds-space-6) - env(safe-area-inset-top, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    border-bottom: 0;
+    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+  }
+}
+@media (height < 520px) and (orientation: landscape) {
+  .game-modal__panel.decision-overlay.effect-prompt-family.decision-overlay--multiple-targets[data-prompt-surface]:has(
+      > .decision-overlay__selection
+    ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-modal__panel.effect-prompt-family.decision-overlay--multiple-targets[data-prompt-surface]
+    .decision-overlay__zones--mixed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ds-space-3);
+  }
+}

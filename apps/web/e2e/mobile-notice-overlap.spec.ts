@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { expectBoardNoticesClear, opponentUtilityBoxes } from "./board-notice-geometry";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aegis.notice.grouping", "true"));
+});
+
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 1024, height: 768 },

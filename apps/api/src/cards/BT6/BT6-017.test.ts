@@ -109,7 +109,7 @@ describe("BT6-017 MagnaKidmon — KB Q&A rulings", () => {
     expect(s.decisions).toContainEqual(
       expect.objectContaining({
         seat: 0,
-        req: expect.objectContaining({ kind: "optional", sourceCardId: "BT6-017" }),
+        req: expect.objectContaining({ kind: "selectCards", sourceCardId: "BT6-017" }),
       }),
     );
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("option").instanceId)).toBe(true);

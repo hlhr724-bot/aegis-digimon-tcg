@@ -205,14 +205,14 @@ describe("BT22-004 Wanyamon", () => {
       addedDigivolutionCardInstanceIds: [added.instanceId],
       byEffectSeat: 0,
     });
-    await settle(() => s.decisions.some((decision) => decision.req.kind === "optional"), 60);
-    const prompt = s.decisions.find((decision) => decision.req.kind === "optional");
+    await settle(() => s.decisions.some((decision) => decision.req.kind === "selectCards"), 60);
+    const prompt = s.decisions.find((decision) => decision.req.kind === "selectCards");
     expect(prompt).toBeDefined();
     if (prompt !== undefined) {
       s.engine.applyIntent(prompt.seat, {
         type: "respondDecision",
         decisionId: prompt.req.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       });
     }
     await pending;

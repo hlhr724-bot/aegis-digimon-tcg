@@ -1,11 +1,16 @@
 .arena-appearance-controls {
   display: grid;
   container-type: inline-size;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  padding-block: var(--ds-space-3);
+}
+.arena-appearance-controls__row {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(6rem, auto);
   gap: var(--ds-space-2);
   align-items: center;
   min-width: 0;
-  padding-block: var(--ds-space-3);
 }
 .arena-appearance-controls label {
   font-weight: 700;
@@ -27,7 +32,6 @@
   font: inherit;
 }
 .arena-appearance-controls button {
-  grid-column: 1 / -1;
   cursor: pointer;
 }
 .arena-appearance-controls :is(button, select):focus-visible {

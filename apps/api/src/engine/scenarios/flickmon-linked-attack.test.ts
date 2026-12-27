@@ -19,7 +19,7 @@ describe("playable Flickmon linked-attack scenario", () => {
       {
         autoAcceptOptional: true,
         autoSelectCards: true,
-        declinePrompts: ["Play without paying the cost"],
+        declinePrompts: ["Maneuvermon"],
       },
     );
     layScenarioFixture(s.state, fixtureEx11006LinkedAttack, [BLUE_DECK, RED_DECK], true);

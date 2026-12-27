@@ -82,8 +82,8 @@ describe("ST19-09 Pandamon", () => {
         target: { kind: "permanent", permanentId: s.perm("panda").permanentId },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "ST19-09"));
-    expect(s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "ST19-09")).toBe(true);
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards" && req.sourceCardId === "ST19-09"));
+    expect(s.decisions.some(({ req }) => req.kind === "selectCards" && req.sourceCardId === "ST19-09")).toBe(true);
     await settle(() => s.state.players[1]!.battleArea.length === 0);
     expect(s.state.players[1]!.hand.some((card) => card.instanceId === s.inst("puppet").instanceId)).toBe(true);
   });

@@ -150,4 +150,7 @@
   .game-modal__panel.effect-prompt-family.decision-overlay--attack-target[data-prompt-surface="center"] {
     width: 100vw !important;
   }
+  .game-modal__panel.effect-prompt-family.decision-overlay--attack-target.decision-overlay--multiple-targets[data-prompt-surface="center"] {
+    width: 100vw !important;
+  }
 }

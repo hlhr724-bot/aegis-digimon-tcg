@@ -362,12 +362,12 @@ describe("EX9-042", () => {
     });
     const memoryBefore = s.state.memory;
     const suspension = advance(s.engine).verb.suspend([s.perm("watcher").permanentId]);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await suspension;

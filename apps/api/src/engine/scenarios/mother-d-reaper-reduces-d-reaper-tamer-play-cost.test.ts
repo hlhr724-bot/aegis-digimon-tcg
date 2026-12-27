@@ -8,7 +8,7 @@ it("lets Mother D-Reaper reduce the play cost of a D-Reaper Tamer played from ha
   const record: ReplayRecord = JSON.parse(
     readFileSync(new URL("./mother-d-reaper-reduces-d-reaper-tamer-play-cost.replay.json", import.meta.url), "utf8"),
   );
-  const run = await runReplay(record, { untilInput: 50 });
+  const run = await runReplay(record, { untilInput: 49 });
   try {
     expect(run.divergences).toEqual([]);
     const seat = run.state.players[1]!;

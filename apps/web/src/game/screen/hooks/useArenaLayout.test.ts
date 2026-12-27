@@ -52,7 +52,7 @@ it("lets portrait battlefield cards grow beyond auxiliary piles while raising fi
   expect(result.current.handCardWidth).toBe(52);
 });
 
-it("sizes a two-lane phone's raising slot like its egg pile so both fit the shorter strip", () => {
+it("gives a phone's raising slot more room than its egg pile with one or two lanes", () => {
   viewport.queries.add(PORTRAIT_ARENA_QUERY);
   viewport.queries.add("(max-width: 599px) and (orientation: portrait)");
   viewport.queries.add(
@@ -61,11 +61,12 @@ it("sizes a two-lane phone's raising slot like its egg pile so both fit the shor
   try {
     setBattleLanes(BattleLanes.Two);
     const twoLanes = renderHook(useArenaLayout);
-    expect(twoLanes.result.current.arenaRaisingWidth).toBe(twoLanes.result.current.arenaPileWidth);
+    expect(twoLanes.result.current.arenaRaisingWidth).toBe(48);
+    expect(twoLanes.result.current.arenaPileWidth).toBe(36);
     twoLanes.unmount();
     setBattleLanes(BattleLanes.One);
     const oneLane = renderHook(useArenaLayout);
-    expect(oneLane.result.current.arenaRaisingWidth).toBe(48);
+    expect(oneLane.result.current.arenaRaisingWidth).toBe(60);
   } finally {
     setBattleLanes(BattleLanes.Two);
   }

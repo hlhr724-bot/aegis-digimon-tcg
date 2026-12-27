@@ -1,4 +1,4 @@
-import { memo, useSyncExternalStore } from "react";
+import { memo, useRef, useState, useSyncExternalStore } from "react";
 import { Tooltip } from "radix-ui";
 import { ConnectionQuality } from "@aegis/shared/protocol/ConnectionQuality";
 import { getConnectionQualityForLatency } from "@aegis/shared/protocol/getConnectionQualityForLatency";
@@ -24,6 +24,8 @@ type Props = {
 export const ConnectionSignal = memo(function ConnectionSignal({ connected, latency }: Props) {
   const { t } = useTranslation();
   const latencyMs = useSyncExternalStore(latency.subscribe, latency.get);
+  const [open, setOpen] = useState(false);
+  const wasOpenOnPress = useRef(false);
   if (latencyMs === undefined) return null;
   const shown = connected ? getConnectionQualityForLatency(latencyMs) : undefined;
   const status = shown ? t(STATUS_KEYS[shown.value]) : t("connectionSignal.disconnected");
@@ -32,7 +34,7 @@ export const ConnectionSignal = memo(function ConnectionSignal({ connected, late
   const shownQuality = shown?.value ?? "disconnected";
   return (
     <Tooltip.Provider delayDuration={150}>
-      <Tooltip.Root>
+      <Tooltip.Root open={open} onOpenChange={setOpen}>
         <Tooltip.Trigger asChild>
           <span
             className="connection-signal"
@@ -41,6 +43,13 @@ export const ConnectionSignal = memo(function ConnectionSignal({ connected, late
             aria-label={hint ? `${label}. ${hint}` : label}
             data-quality={shownQuality}
             data-testid="connection-signal"
+            onPointerDown={() => {
+              wasOpenOnPress.current = open;
+            }}
+            onClick={(event) => {
+              event.preventDefault();
+              setOpen(!wasOpenOnPress.current);
+            }}
           >
             {SIGNAL_LEVELS.map((level) => (
               <i key={level} data-lit={shown && level <= shown.bars ? "" : undefined} />

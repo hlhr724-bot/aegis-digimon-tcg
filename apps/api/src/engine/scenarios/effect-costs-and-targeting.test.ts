@@ -850,7 +850,7 @@ describe("Effect costs and targeting through public intents", () => {
 
   it("allows declining Takato's cost after Kurata and Decode", async () => {
     const run = await start(fixtureTakatoEndTurn, {
-      declinePrompts: ["Pay cost:", "By trashing 1 card in your hand"],
+      declinePrompts: ["Pay cost:", "Guilmon"],
     });
     const { s } = run;
     expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: true });

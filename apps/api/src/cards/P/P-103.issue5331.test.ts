@@ -112,10 +112,13 @@ describe.each([0, 1] as const)("#5331 P-103 hand ownership, seat %s", (seat) => 
     opponentUnchanged(s, other);
   });
 
-  it("automatically resolves a unique legal own destination without taking opposing BetelGammamon", async () => {
+  it("offers only the unique legal own destination without taking opposing BetelGammamon", async () => {
     const { s, other } = await fixture(seat, 1);
     const chosen = s.inst("own-0").instanceId;
     await activate(s, seat);
+    expect(s.decisions.at(-1)!.req.options?.candidateInstanceIds).toEqual([chosen]);
+    answer(s, seat, { kind: "selectCards", instanceIds: [chosen] });
+    await settle();
     expect(s.perm("host").topCard.instanceId).toBe(chosen);
     expect(s.perm("host").topCard.ownerSeat).toBe(seat);
     expect(s.state.pendingDecision).toBeUndefined();

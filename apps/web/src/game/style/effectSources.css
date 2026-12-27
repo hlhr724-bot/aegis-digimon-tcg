@@ -897,8 +897,8 @@ body:has([aria-modal="true"]) .game-hand-hover {
      while the two of them are still being read. `forwards` rather than `both`: the
      backwards fill would light them up through the whole delay. */
   opacity: 0;
-  animation: battle-clash-shatter-in var(--t-clash-outcome, 350ms) steps(1, end)
-    var(--t-clash-shatter-at, var(--t-clash-outcome-at, 853ms)) forwards;
+  animation: battle-clash-shatter-in var(--t-clash-outcome, 350ms) steps(1, end) var(--t-clash-outcome-at, 853ms)
+    forwards;
 }
 
 @keyframes battle-clash-shatter-in {
@@ -913,28 +913,23 @@ body:has([aria-modal="true"]) .game-hand-hover {
 /* All fragments and their light share the departure clock, after the readable
    hold for a destroyed stack card or after battle impact for a losing attacker. */
 .battle-clash__shatter .game-card-shatter__shard {
-  animation-delay: var(--t-clash-shatter-at, var(--t-clash-outcome-at, 853ms));
+  animation-delay: var(--t-clash-outcome-at, 853ms);
 }
 
 .battle-clash__shatter .battle-burst__core,
 .battle-clash__shatter .battle-burst__rays i,
 .battle-clash__shatter .battle-burst__ring {
   animation-duration: var(--t-clash-outcome, 350ms);
-  animation-delay: var(--t-clash-shatter-at, var(--t-clash-outcome-at, 853ms));
+  animation-delay: var(--t-clash-outcome-at, 853ms);
 }
 
 .battle-clash__shatter .battle-burst__clock {
-  animation-delay: var(--t-clash-shatter-at, var(--t-clash-outcome-at, 853ms));
+  animation-delay: var(--t-clash-outcome-at, 853ms);
 }
 
 .battle-clash__shatter .battle-burst__ring--late {
-  animation-delay: calc(var(--t-clash-shatter-at, var(--t-clash-outcome-at, 853ms)) + 140ms);
+  animation-delay: calc(var(--t-clash-outcome-at, 853ms) + 140ms);
   animation-duration: calc(var(--t-clash-outcome, 350ms) - 140ms);
-}
-
-/* Battle impact and its settle finish before the losing attacker fragments. */
-.battle-clash__card[data-role="attacker"] .battle-clash__shatter {
-  --t-clash-shatter-at: calc(var(--t-clash-outcome-at, 853ms) + var(--t-clash-outcome, 350ms));
 }
 
 .game-hand-card__effect-mark,

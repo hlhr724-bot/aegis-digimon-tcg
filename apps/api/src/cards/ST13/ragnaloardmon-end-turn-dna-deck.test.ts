@@ -165,7 +165,8 @@ describe("ST13 Legend-Arms end-of-turn DNA deck", () => {
     );
     expect(removalDecision?.options?.candidateInstanceIds).not.toContain(decoyPermanentId);
     const dnaPrompts = s.decisions.filter(
-      ({ req }) => req.kind === "optional" && (req.sourceCardId === "ST13-04" || req.sourceCardId === "ST13-13"),
+      ({ req }) =>
+        req.options?.purpose === "optionalTarget" && (req.sourceCardId === "ST13-04" || req.sourceCardId === "ST13-13"),
     );
     expect(dnaPrompts).toHaveLength(1);
     expect(dnaPrompts[0]!.req.sourceCardId).toBe("ST13-04");
