@@ -1,4 +1,12 @@
-:is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+:is(
+    .game-modal__panel,
+    .board-prompt,
+    .mulligan-sheet,
+    .game-confirm-dialog,
+    .card-action-sheet__panel,
+    .arena-permanent-inspector__actions,
+    .decision-board-return
+  )
   .aegis-button.aegis-button.aegis-button:not(.evo-cost-prompt__option),
 .aegis-arena .game-end-turn-orb::before {
   background:
@@ -14,7 +22,15 @@
     0 calc(100% - var(--key-cut))
   );
 }
-:is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+:is(
+    .game-modal__panel,
+    .board-prompt,
+    .mulligan-sheet,
+    .game-confirm-dialog,
+    .card-action-sheet__panel,
+    .arena-permanent-inspector__actions,
+    .decision-board-return
+  )
   .aegis-button.aegis-button.aegis-button:not(.evo-cost-prompt__option) {
   --key: #c92b7e;
   --key-light: #ff9acb;
@@ -85,13 +101,29 @@
   border-color: var(--ds-accent);
 }
 @media (hover: hover) {
-  :is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+  :is(
+      .game-modal__panel,
+      .board-prompt,
+      .mulligan-sheet,
+      .game-confirm-dialog,
+      .card-action-sheet__panel,
+      .arena-permanent-inspector__actions,
+      .decision-board-return
+    )
     .aegis-button.aegis-button.aegis-button:enabled:hover {
     filter: brightness(1.1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+  :is(
+      .game-modal__panel,
+      .board-prompt,
+      .mulligan-sheet,
+      .game-confirm-dialog,
+      .card-action-sheet__panel,
+      .arena-permanent-inspector__actions,
+      .decision-board-return
+    )
     .aegis-button.aegis-button.aegis-button {
     transition: none;
   }
