@@ -12,6 +12,9 @@ import "@/game/grandEntrance/grandEntrance.css";
 
 const CARD_WIDTH = 300;
 const LAND_ANIMATION = "grand-entrance-land";
+const WIRE_FILTER = "grand-entrance-wire";
+const TUNNEL_STEP = 1.25;
+const TUNNEL_HALVES = Array.from({ length: 16 }, (_, depth) => 100 / TUNNEL_STEP ** depth);
 
 type GrandEntranceProps = {
   showcase: ZoneShowcase;
@@ -26,6 +29,7 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
   const { cardId, artId, permanentId, stage } = showcase;
   const light = burstPalette("evolve", showcase.color).edge;
   const pixels = grandEntrancePixelsPreference.useEnabled();
+  const card = <CardFull cardId={cardId} artId={artId} width={CARD_WIDTH} zoomOnHover={false} />;
 
   function aim() {
     const landing = anchor.current && measureGrandEntranceLanding({ anchor: anchor.current, permanentId });
@@ -65,6 +69,7 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
       style={
         {
           "--grand-light": light,
+          "--grand-tunnel-step": TUNNEL_STEP,
           "--t-grand-rise": `${timings.rise}ms`,
           "--t-grand-reveal": `${timings.reveal}ms`,
           "--t-grand-land-at": `${timings.landAt}ms`,
@@ -84,7 +89,13 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
           </>
         ) : (
           <>
-            <span className="grand-entrance__grid" />
+            <span className="grand-entrance__grid">
+              <svg viewBox="-100 -100 200 200">
+                {TUNNEL_HALVES.map((half) => (
+                  <rect key={half} x={-half} y={-half} width={half * 2} height={half * 2} />
+                ))}
+              </svg>
+            </span>
             <span className="grand-entrance__bits" />
             <span className="grand-entrance__ring" />
             <span className="grand-entrance__streak" />
@@ -92,9 +103,25 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
               <div className="grand-entrance__rise">
                 <span className="grand-entrance__glow" />
                 <div className="grand-entrance__art">
-                  <CardFull cardId={cardId} artId={artId} width={CARD_WIDTH} zoomOnHover={false} />
+                  {card}
                   {pixels && stage === GrandEntranceStage.ARRIVING.value ? (
-                    <GrandEntrancePixels build={timings.rise} resolve={timings.reveal} light={light} />
+                    <>
+                      <svg className="grand-entrance__defs">
+                        <filter id={WIRE_FILTER} colorInterpolationFilters="sRGB">
+                          <feGaussianBlur in="SourceGraphic" stdDeviation="0.4" result="fine" />
+                          <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="soft" />
+                          <feBlend in="fine" in2="soft" mode="difference" />
+                          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  7 7 7 0 -0.7" />
+                        </filter>
+                      </svg>
+                      <div
+                        className="grand-entrance__wire"
+                        style={{ filter: `url(#${WIRE_FILTER}) drop-shadow(0 0 3px ${light})` }}
+                      >
+                        {card}
+                      </div>
+                      <GrandEntrancePixels build={timings.rise} resolve={timings.reveal} light={light} />
+                    </>
                   ) : null}
                 </div>
               </div>

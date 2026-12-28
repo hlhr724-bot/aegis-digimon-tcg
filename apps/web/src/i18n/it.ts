@@ -1193,7 +1193,8 @@ const interfaceMessages = {
   "settings.grandEntrance": "Entrate spettacolari",
   "settings.grandEntranceDesc": "I Digimon di livello 6 o superiore entrano con un'animazione speciale.",
   "settings.grandEntrancePixels": "Rendering a pixel",
-  "settings.grandEntrancePixelsDesc": "In un'entrata spettacolare, la carta si forma da blocchi di pixel.",
+  "settings.grandEntrancePixelsDesc":
+    "In un'entrata spettacolare, la carta viene disegnata a linee e poi renderizzata in pixel.",
   "settings.motion": "Animazioni",
   "settings.motionDesc": "Segui il dispositivo o ignora la sua impostazione di movimento ridotto solo in Aegis",
   "settings.motionSystem": "Segui il dispositivo",

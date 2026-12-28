@@ -12,7 +12,9 @@
 .grand-entrance__shade {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 44%, rgb(4 8 18 / 45%), rgb(4 8 18 / 86%) 70%);
+  background:
+    repeating-linear-gradient(color-mix(in srgb, var(--grand-light) 12%, transparent) 0 1px, transparent 1px 6px),
+    radial-gradient(circle at 50% 44%, rgb(4 8 18 / 62%), rgb(4 8 18 / 90%) 70%);
   animation:
     grand-entrance-appear var(--t-grand-rise) ease-out both,
     grand-entrance-vanish var(--t-grand-land) ease-in var(--t-grand-land-at) forwards;
@@ -38,15 +40,25 @@
   width: min(150vmax, 1300px);
   aspect-ratio: 1;
   margin: calc(min(150vmax, 1300px) / -2);
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--grand-light) 60%, transparent) 2px, transparent 2px),
-    linear-gradient(90deg, color-mix(in srgb, var(--grand-light) 60%, transparent) 2px, transparent 2px);
-  background-position: center;
-  background-size: 44px 44px;
-  mask-image: radial-gradient(circle, #000 10%, transparent 60%);
+  mask-image: radial-gradient(circle, transparent 2%, #000 9%, #000 40%, transparent 70%);
   animation:
-    grand-entrance-grid calc(var(--t-grand-land-at) + var(--t-grand-land)) steps(14, end) both,
+    grand-entrance-appear var(--t-grand-rise) ease-out both,
     grand-entrance-vanish var(--t-grand-land) ease-out var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance__grid svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--grand-light);
+  stroke-width: 2;
+  opacity: 0.75;
+  animation: grand-entrance-tunnel 320ms linear infinite;
+}
+
+.grand-entrance__grid rect {
+  vector-effect: non-scaling-stroke;
 }
 
 .grand-entrance__bits {
@@ -147,16 +159,32 @@
   animation: grand-entrance-resolve calc(var(--t-grand-reveal) * 0.6) steps(5, end) var(--grand-done) forwards;
 }
 
+.grand-entrance[data-pixels="on"][data-stage="arriving"] .grand-entrance__art > div:first-child {
+  clip-path: inset(0 0 calc(100% - var(--grand-rendered, 0%)) 0);
+}
+
+.grand-entrance__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.grand-entrance__wire {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(var(--grand-line, 100%) 0 0 0);
+}
+
+.grand-entrance__wire > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
 .grand-entrance__pixels {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background-color: #060b18;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--grand-light) 34%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--grand-light) 34%, transparent) 1px, transparent 1px);
-  background-size: 10% calc(100% / 14);
   image-rendering: pixelated;
   animation: grand-entrance-vanish 1ms linear var(--grand-done) forwards;
 }
@@ -244,7 +272,7 @@
 
 @keyframes grand-entrance-resolve {
   from {
-    opacity: 0.9;
+    opacity: 0.45;
   }
   to {
     opacity: 0;
@@ -269,17 +297,9 @@
   }
 }
 
-@keyframes grand-entrance-grid {
-  from {
-    opacity: 0;
-    transform: perspective(700px) rotateX(58deg) scale(0.6);
-  }
-  20% {
-    opacity: 0.9;
-  }
+@keyframes grand-entrance-tunnel {
   to {
-    opacity: 0.9;
-    transform: perspective(700px) rotateX(58deg) scale(1.2);
+    scale: var(--grand-tunnel-step);
   }
 }
 

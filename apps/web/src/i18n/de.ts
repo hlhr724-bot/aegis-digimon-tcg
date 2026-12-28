@@ -1325,7 +1325,8 @@ const interfaceMessages = {
   "settings.grandEntrance": "Große Auftritte",
   "settings.grandEntranceDesc": "Digimon ab Level 6 erscheinen mit einer besonderen Animation.",
   "settings.grandEntrancePixels": "Pixel-Aufbau",
-  "settings.grandEntrancePixelsDesc": "Bei einem großen Auftritt baut sich die Karte aus Pixelblöcken auf.",
+  "settings.grandEntrancePixelsDesc":
+    "Bei einem großen Auftritt wird die Karte erst in Linien gezeichnet und dann in Pixeln gerendert.",
   "settings.motion": "Animationen",
   "settings.motionDesc": "Dem Gerät folgen oder dessen Einstellung für reduzierte Bewegung nur in Aegis überschreiben",
   "settings.motionSystem": "Gerät folgen",

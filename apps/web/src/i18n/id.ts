@@ -1297,7 +1297,7 @@ const interfaceMessages = {
   "settings.grandEntrance": "Kemunculan megah",
   "settings.grandEntranceDesc": "Digimon level 6 ke atas mendapat animasi khusus saat masuk ke arena.",
   "settings.grandEntrancePixels": "Render piksel",
-  "settings.grandEntrancePixelsDesc": "Saat kemunculan megah, kartu terbentuk dari blok piksel.",
+  "settings.grandEntrancePixelsDesc": "Saat kemunculan megah, kartu digambar dengan garis lalu dirender dalam piksel.",
   "settings.motion": "Animasi",
   "settings.motionDesc": "Ikuti perangkat, atau timpa pengaturan kurangi gerakan khusus untuk Aegis",
   "settings.motionSystem": "Ikuti perangkat",

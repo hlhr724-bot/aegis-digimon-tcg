@@ -1,7 +1,11 @@
 import type { GrandEntrancePixelFrame } from "@/game/grandEntrance/getGrandEntrancePixelFrame";
 
-const FRESH_SHARE = 0.2;
-const SEAM = "rgb(4 8 18 / 45%)";
+const LAYERS = [
+  { columns: 30, reach: 0.3 },
+  { columns: 60, reach: 0.12 },
+] as const;
+const LINE = 3;
+const HALO = 14;
 
 type DrawGrandEntrancePixelsParams = {
   context: CanvasRenderingContext2D;
@@ -19,45 +23,47 @@ function noise(column: number, row: number): number {
 
 export function drawGrandEntrancePixels({ context, mosaic, art, frame, light }: DrawGrandEntrancePixelsParams): void {
   const { width, height } = context.canvas;
-  const { columns, filled, scan } = frame;
-  const cell = width / columns;
-  const rows = Math.round(height / cell);
+  const line = frame.line * height;
   const loaded = !!art && art.complete && art.naturalWidth > 0;
   context.clearRect(0, 0, width, height);
-  if (loaded) {
-    mosaic.width = columns;
-    mosaic.height = rows;
-    mosaic.getContext("2d")?.drawImage(art, 0, 0, columns, rows);
+  if (frame.rendered > 0) {
+    context.save();
+    context.beginPath();
+    context.rect(0, line, width, height - line);
+    context.clip();
     context.imageSmoothingEnabled = false;
-    context.drawImage(mosaic, 0, 0, width, height);
-  }
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      const order = 0.6 * (1 - (row + 0.5) / rows) + 0.4 * noise(column, row);
-      const x = column * cell;
-      const y = row * cell;
-      if (order >= filled) {
-        context.clearRect(x, y, cell, cell);
-      } else if (filled < 1 && order >= filled - FRESH_SHARE) {
-        context.fillStyle = "#fff";
-        context.fillRect(x, y, cell, cell);
-      } else if (!loaded) {
-        context.globalAlpha = 0.35 + 0.65 * noise(row, column);
-        context.fillStyle = light;
-        context.fillRect(x, y, cell, cell);
-        context.globalAlpha = 1;
+    for (const { columns, reach } of LAYERS) {
+      const cell = width / columns;
+      const rows = Math.round(height / cell);
+      const last = Math.min(rows, Math.ceil((line + reach * height) / cell));
+      if (loaded) {
+        mosaic.width = columns;
+        mosaic.height = rows;
+        mosaic.getContext("2d")?.drawImage(art, 0, 0, columns, rows);
+      }
+      for (let row = Math.floor(line / cell); row < last; row += 1) {
+        const distance = ((row + 0.5) * cell - line) / (reach * height);
+        for (let column = 0; column < columns; column += 1) {
+          if (noise(column + columns, row) < distance) {
+            continue;
+          }
+          if (loaded) {
+            context.drawImage(mosaic, column, row, 1, 1, column * cell, row * cell, cell, cell);
+          } else {
+            context.globalAlpha = 0.35 + 0.65 * noise(row, column);
+            context.fillStyle = light;
+            context.fillRect(column * cell, row * cell, cell, cell);
+            context.globalAlpha = 1;
+          }
+        }
       }
     }
+    context.restore();
   }
-  context.fillStyle = SEAM;
-  for (let column = 1; column < columns; column += 1) {
-    context.fillRect(column * cell, 0, 1, height);
-  }
-  for (let row = 1; row < rows; row += 1) {
-    context.fillRect(0, row * cell, width, 1);
-  }
-  if (scan > 0 && scan < 1) {
-    context.fillStyle = "rgb(255 255 255 / 70%)";
-    context.fillRect(0, Math.floor(scan * rows) * cell, width, cell);
-  }
+  context.fillStyle = light;
+  context.globalAlpha = 0.5;
+  context.fillRect(0, line - HALO / 2, width, HALO);
+  context.globalAlpha = 1;
+  context.fillStyle = "#fff";
+  context.fillRect(0, line - LINE / 2, width, LINE);
 }

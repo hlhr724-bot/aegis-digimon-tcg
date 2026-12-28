@@ -4,7 +4,6 @@ import { getGrandEntrancePixelFrame } from "@/game/grandEntrance/getGrandEntranc
 
 const WIDTH = 300;
 const HEIGHT = 420;
-const STEP_MS = 40;
 
 type GrandEntrancePixelsProps = { build: number; resolve: number; light: string };
 
@@ -13,25 +12,28 @@ export function GrandEntrancePixels({ build, resolve, light }: GrandEntrancePixe
 
   useEffect(() => {
     const context = canvas.current?.getContext("2d");
-    if (!canvas.current || !context) {
+    const card = canvas.current?.parentElement;
+    if (!context || !card) {
       return;
     }
-    const art = canvas.current.parentElement?.querySelector("img") ?? null;
+    const art = card.querySelector("img");
     const mosaic = document.createElement("canvas");
     const startedAt = performance.now();
-    let shownStep = -1;
     let request = requestAnimationFrame(function draw(now) {
-      const step = Math.floor((now - startedAt) / STEP_MS);
-      if (step !== shownStep) {
-        shownStep = step;
-        const frame = getGrandEntrancePixelFrame({ elapsed: step * STEP_MS, build, resolve });
-        drawGrandEntrancePixels({ context, mosaic, art, frame, light });
-      }
-      if (now - startedAt < build + resolve) {
+      const elapsed = now - startedAt;
+      const frame = getGrandEntrancePixelFrame({ elapsed, build, resolve });
+      drawGrandEntrancePixels({ context, mosaic, art, frame, light });
+      card.style.setProperty("--grand-line", `${frame.line * 100}%`);
+      card.style.setProperty("--grand-rendered", `${frame.rendered * 100}%`);
+      if (elapsed < build + resolve) {
         request = requestAnimationFrame(draw);
       }
     });
-    return () => cancelAnimationFrame(request);
+    return () => {
+      cancelAnimationFrame(request);
+      card.style.removeProperty("--grand-line");
+      card.style.removeProperty("--grand-rendered");
+    };
   }, [build, resolve, light]);
 
   return <canvas ref={canvas} className="grand-entrance__pixels" width={WIDTH} height={HEIGHT} />;

@@ -1243,7 +1243,7 @@ const interfaceMessages = {
   "settings.grandEntrance": "華麗登場",
   "settings.grandEntranceDesc": "等級6以上的數碼寶貝登場時播放特別動畫。",
   "settings.grandEntrancePixels": "像素渲染",
-  "settings.grandEntrancePixelsDesc": "華麗登場時，卡牌由像素方塊逐步呈現。",
+  "settings.grandEntrancePixelsDesc": "華麗登場時，卡牌先以線條勾勒，再以像素渲染。",
   "settings.motion": "動畫",
   "settings.motionDesc": "跟隨裝置設定，或僅在 Aegis 中覆寫減少動態效果設定",
   "settings.motionSystem": "跟隨裝置",

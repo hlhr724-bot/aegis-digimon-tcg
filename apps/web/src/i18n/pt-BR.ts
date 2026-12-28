@@ -1033,7 +1033,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.grandEntrance": "Entradas grandiosas",
   "settings.grandEntranceDesc": "Digimon de nível 6 ou mais ganham uma animação especial ao entrar em campo.",
   "settings.grandEntrancePixels": "Renderização em pixels",
-  "settings.grandEntrancePixelsDesc": "Na entrada grandiosa, a carta se forma a partir de blocos de pixels.",
+  "settings.grandEntrancePixelsDesc":
+    "Na entrada grandiosa, a carta é desenhada em linhas e depois renderizada em pixels.",
   "settings.motion": "Animações",
   "settings.motionDesc": "Siga o dispositivo ou substitua a configuração de movimento reduzido só no Aegis",
   "settings.motionSystem": "Seguir dispositivo",

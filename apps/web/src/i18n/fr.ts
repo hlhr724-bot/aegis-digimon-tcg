@@ -1321,7 +1321,8 @@ const interfaceMessages = {
   "settings.grandEntrance": "Entrées spectaculaires",
   "settings.grandEntranceDesc": "Les Digimon de niveau 6 et plus ont une animation spéciale en entrant.",
   "settings.grandEntrancePixels": "Rendu en pixels",
-  "settings.grandEntrancePixelsDesc": "Lors d'une entrée spectaculaire, la carte se forme à partir de blocs de pixels.",
+  "settings.grandEntrancePixelsDesc":
+    "Lors d'une entrée spectaculaire, la carte est tracée en lignes, puis rendue en pixels.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Suivre l'appareil ou remplacer son réglage de réduction des animations pour Aegis uniquement",
   "settings.motionSystem": "Suivre l'appareil",

@@ -1280,7 +1280,7 @@ const interfaceMessages = {
   "settings.grandEntrance": "화려한 등장 연출",
   "settings.grandEntranceDesc": "레벨 6 이상 디지몬이 등장할 때 특별한 애니메이션을 보여 줍니다.",
   "settings.grandEntrancePixels": "픽셀 렌더링",
-  "settings.grandEntrancePixelsDesc": "화려한 등장 연출에서 카드가 픽셀 블록으로 그려집니다.",
+  "settings.grandEntrancePixelsDesc": "화려한 등장 연출에서 카드가 선으로 그려진 뒤 픽셀로 렌더링됩니다.",
   "settings.motion": "애니메이션",
   "settings.motionDesc": "기기 설정을 따르거나 Aegis에서만 동작 줄이기 설정을 무시합니다",
   "settings.motionSystem": "기기 설정 따르기",

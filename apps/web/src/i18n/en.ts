@@ -1025,7 +1025,7 @@ export const en = {
   "settings.grandEntrance": "Grand entrances",
   "settings.grandEntranceDesc": "Level 6 and higher Digimon get a special animation when they enter.",
   "settings.grandEntrancePixels": "Pixel render",
-  "settings.grandEntrancePixelsDesc": "In a grand entrance, the card builds up from pixel blocks.",
+  "settings.grandEntrancePixelsDesc": "In a grand entrance, the card is drawn in lines and then rendered in pixels.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Follow your device, or override its reduced-motion setting for Aegis only",
   "settings.motionSystem": "Follow device",
