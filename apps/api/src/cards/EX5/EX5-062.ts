@@ -17,6 +17,7 @@ for (const effect of compiled.effects ?? []) {
     play.effectTextPart =
       "Then, play 1 purple Digimon card from your trash with the play cost reduced by 3. " +
       "For each card trashed by this effect, further reduce it by 1.";
+    delete play.optional;
     play.reduceCostBy = 3;
     play.reduceCostByScaling = { per: 1, unit: "namedCount", countSource: "anubismonTrashed" };
   }
