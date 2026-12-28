@@ -109,4 +109,7 @@ export const decisionChoicesEn = {
   "decision.choice.digivolveRoyalKnightUnderTamer": "Digivolve into a [Royal Knight] card under this Tamer",
   "decision.choice.useRoyalKnightOption": "Use a [Royal Knight] Option",
   "decision.choice.deleteOpponentLowestDp": "Delete 1 of your opponent's lowest DP Digimon",
+  "decision.choice.digivolveDigimonFromTrash":
+    "Digivolve 1 of your Digimon into a card in the trash with the cost reduced by 1",
+  "decision.choice.digivolveTamerIntoCreepymon": "Digivolve this Tamer into [Creepymon] in the trash for a cost of 4",
 } as const;

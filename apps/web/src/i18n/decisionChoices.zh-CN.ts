@@ -107,4 +107,6 @@ export const decisionChoicesZhCN = {
   "decision.choice.digivolveRoyalKnightUnderTamer": "进化成这名驯兽师下方拥有“皇家骑士”特征的卡牌",
   "decision.choice.useRoyalKnightOption": "使用1张拥有“皇家骑士”特征的选项卡牌",
   "decision.choice.deleteOpponentLowestDp": "消灭对方1只DP最低的数码宝贝",
+  "decision.choice.digivolveDigimonFromTrash": "我方1只数码宝贝进化为废弃区中的卡牌，支付的进化费用-1",
+  "decision.choice.digivolveTamerIntoCreepymon": "此驯兽师支付4费用进化为废弃区中的“究极魔兽”",
 } satisfies Record<keyof typeof decisionChoicesEn, string>;
