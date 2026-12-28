@@ -846,19 +846,6 @@ button.community-report-link:hover {
   align-items: center;
 }
 
-@media (width >= 960px) {
-  .community-page > .card-detail-drawer {
-    position: fixed;
-    z-index: var(--ds-z-sheet);
-    top: var(--ds-nav-height-wide);
-    right: 0;
-    bottom: 0;
-    border-width: 0 0 0 1px;
-    border-radius: 0;
-    box-shadow: var(--ds-shadow-overlay);
-  }
-}
-
 .community-deck-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -1248,6 +1235,32 @@ button.community-report-link:hover {
   display: grid;
   min-width: 0;
   gap: var(--ds-space-6);
+}
+
+@media (width >= 960px) {
+  .community-deck-page[data-detail] {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+
+  .community-deck-page > .card-detail-drawer {
+    position: sticky;
+    top: var(--ds-space-4);
+    width: auto;
+    max-height: calc(100dvh - var(--ds-nav-height-wide) - 2 * var(--ds-space-4));
+    box-sizing: border-box;
+    box-shadow: var(--ds-shadow-card);
+  }
+}
+
+@media (960px <= width < 1200px) {
+  .community-deck-page[data-detail] .community-deck-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .community-deck-page[data-detail] .community-deck-hero__actions {
+    grid-column: 1 / -1;
+  }
 }
 
 @container page (max-width: 860px) {
