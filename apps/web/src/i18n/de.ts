@@ -1354,6 +1354,7 @@ const interfaceMessages = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Zufällig",
   "settings.musicTrackEdits": "Lautstärke angepasst; Übergänge geglättet.",
   "settings.volume": "Lautstärke",

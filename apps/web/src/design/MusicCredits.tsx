@@ -18,8 +18,7 @@ export function MusicCredits() {
       <a href={credit.licenseUrl} target="_blank" rel="noreferrer">
         {credit.license}
       </a>
-      {" · "}
-      {t("settings.musicTrackEdits")}
+      {"gainDb" in credit && ` · ${t("settings.musicTrackEdits")}`}
     </p>
   );
 }

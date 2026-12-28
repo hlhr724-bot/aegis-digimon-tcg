@@ -1307,6 +1307,7 @@ const interfaceMessages = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "무작위",
   "settings.musicTrackEdits": "볼륨을 조정하고 전환을 부드럽게 했습니다.",
   "settings.volume": "볼륨",

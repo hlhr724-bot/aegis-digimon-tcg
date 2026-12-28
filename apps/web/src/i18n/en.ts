@@ -1051,6 +1051,7 @@ export const en = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Random",
   "settings.musicTrackEdits": "Volume adjusted; transitions softened.",
   "settings.volume": "Volume",

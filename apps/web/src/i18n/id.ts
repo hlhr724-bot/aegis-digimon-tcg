@@ -1323,6 +1323,7 @@ const interfaceMessages = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Acak",
   "settings.musicTrackEdits": "Volume disesuaikan; transisi diperhalus.",
   "settings.volume": "Volume",

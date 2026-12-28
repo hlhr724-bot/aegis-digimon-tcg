@@ -2481,6 +2481,7 @@ export const es: Record<keyof typeof en, string> = {
   "settings.musicTrackElectric": "Electric",
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
+  "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Aleatoria",
   "settings.musicTrackEdits": "Volumen ajustado; transiciones suavizadas.",
   "overlay.showResult": "Ver resultado",
