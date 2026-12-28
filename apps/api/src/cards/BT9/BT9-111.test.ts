@@ -15,7 +15,7 @@ describe("BT9-111 Alphamon: Ouryuken", () => {
       playCost: 15,
       dp: 16000,
       evoCosts: [{ color: "Black", level: 6, memoryCost: 7 }],
-      types: ["NODATA", "Royal Knight", "X Antibody"],
+      types: ["NO DATA", "Royal Knight", "X Antibody"],
     });
     expect(compiled).toMatchObject({
       coverage: "full",

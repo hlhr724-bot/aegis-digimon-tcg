@@ -43,10 +43,12 @@ async function orderDeckReturn(
   ctx: EffectContext,
   action: Extract<Action, { kind: "Return" }>,
   instanceIds: string[],
+  visibleCards?: { instanceId: string; cardId: string }[],
 ): Promise<string[]> {
   if (action.to === "hand" || instanceIds.length < 2 || ctx.ask.orderCards === undefined) return instanceIds;
   const order = await ctx.ask.orderCards(ctx, {
     candidates: instanceIds,
+    visibleCards,
     destination: action.to === "deckTop" ? "deckTop" : "deckBottom",
   });
   return isCompleteCardOrder(instanceIds, order) ? order : instanceIds;
@@ -948,20 +950,14 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
         }
         if (action.to === "hand" || action.to === "deckTop" || action.to === "deckBottom")
           revealPrivateRequirementPicks(ctx, returnTarget, candidates, chosen);
-        let ordered = chosen;
-        if (action.order === "any" && chosen.length > 1) {
-          ordered =
-            (await ctx.ask.orderCards?.(ctx, {
-              candidates: chosen,
-              visibleCards: candidates
-                .filter((candidate) => chosen.includes(candidate.instanceId))
-                .map((candidate) => ({
-                  instanceId: candidate.instanceId,
-                  cardId: candidate.cardId,
-                })),
-              destination: action.to === "deckTop" ? "deckTop" : "deckBottom",
-            })) ?? chosen;
-        }
+        const ordered = await orderDeckReturn(
+          ctx,
+          action,
+          chosen,
+          candidates
+            .filter((candidate) => chosen.includes(candidate.instanceId))
+            .map(({ instanceId, cardId }) => ({ instanceId, cardId })),
+        );
         const moved =
           action.to === "hand"
             ? await ctx.fx.returnToHand(ordered)

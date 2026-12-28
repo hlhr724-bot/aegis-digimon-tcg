@@ -8570,6 +8570,36 @@
       "reason": "unavailable-source-field"
     },
     {
+      "cardId": "EX14-068",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-068",
+      "field": "securityEffectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-071",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-071",
+      "field": "securityEffectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-073",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-073",
+      "field": "securityEffectText",
+      "reason": "unavailable-source-field"
+    },
+    {
       "cardId": "EX14-009",
       "field": "effectText",
       "reason": "unavailable-source-field"

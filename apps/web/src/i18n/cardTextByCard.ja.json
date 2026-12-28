@@ -15867,5 +15867,13 @@
   },
   "EX14-024": {
     "[Digivolve][Kuzuhamon]/[Sakuyamon]:Cost1[OnPlay][WhenDigivolving][Counter][OncePerTurn]Bytrashingyourtoporbottomsecuritycard,youmayplay1playcost5orlower[Renamon]or[Kyubimon]textcardfromyourhandortrashwithoutpayingthecost.[AllTurns][OncePerTurn]Whenyoursecuritystackisremovedfrom,youmayuse1[Onmyōjutsu]or[Plug-In]traitOptioncardfromyourtrashorunderyourTamerswithoutpayingthecost.[Rule]Name:Alsotreatedas[Sakuyamon:MaidMode].<Assembly-5>Lv.5×Lv.4×Lv.3,allw/[Renamon]/[Kyubimon]/[Taomon]inname": "【進化】「クズハモン」/「サクヤモン」：コスト1\n【登場時】【進化時】【カウンター】［ターン1回］自分のセキュリティを上か下から1枚破棄することで、自分の手札/トラッシュから、「レナモン」/「キュウビモン」の記述がある登場コスト5以下のカード1枚をコストを支払わず登場できる。\n【お互いのターン】［ターン1回］自分のセキュリティが減ったとき、自分のトラッシュかテイマーの下から、特徴「陰陽術」/「プラグイン」を持つオプションカード1枚をコストを支払わず使用できる。\n〈ルール〉名称：「サクヤモン：巫女モード」としても扱う。\nアセンブリ-5：名称に「レナモン」/「キュウビモン」/「タオモン」を含む、Lv.5×Lv.4×Lv.3"
+  },
+  "EX14-068": {
+    "[StartofYourMainPhase]IfyouropponenthasaDigimon,gain1memory.[OnPlay]Youmayplay1level3[Lust]traitDigimoncardfromyourhandwithoutpayingthecost.[Main]ByreturningthisTamertothebottomofthedeck,youmayplay1[Lilithmon]or[Lust]traitDigimoncardfromyourtrashwiththecostreducedby2.": "【自分のメインフェイズ開始時】相手のデジモンがいるなら、メモリー+1。\n【登場時】自分の手札から、特徴「色欲」を持つLv.3のデジモンカード1枚をコストを支払わず登場できる。\n【メイン】このテイマーをデッキの下に戻すことで、自分のトラッシュから、「リリスモン」か特徴「色欲」を持つデジモンカード1枚を支払うコスト-2で登場できる。",
+    "[Security]Playthiscardwithoutpayingthecost.": "【セキュリティ】このカードをコストを支払わず登場させる。"
+  },
+  "EX14-071": {
+    "Whenthiscardwouldbeplayed,ifyouhaveaDigimonwith[Lucemon]initstextonthefield,reducethecostby2.[YourTurn]WhenoneofyourDigimonwith[Lucemon]initsnameattacks,bysuspendingthisTamer,1ofyoursuchDigimonmaydigivolveintosuchaDigimoncardinthehandortrashwiththecostreducedby2.": "このカードが登場するとき、エリアに「ルーチェモン」の記述がある自分のデジモンがいるなら、支払うコスト-2。\n【自分のターン】名称に「ルーチェモン」を含む自分のデジモンがアタックしたとき、このテイマーをレストさせることで、名称に「ルーチェモン」を含む自分のデジモン1体を手札/トラッシュの名称に「ルーチェモン」を含むデジモンカードに支払うコスト-2で進化できる。",
+    "[Security]Playthiscardwithoutpayingthecost.": "【セキュリティ】このカードをコストを支払わず登場させる。"
   }
 }

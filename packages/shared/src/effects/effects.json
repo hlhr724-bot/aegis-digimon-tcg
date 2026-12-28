@@ -261705,6 +261705,272 @@
       }
     ]
   },
+  "EX14-068": {
+    "effects": [
+      {
+        "trigger": "StartOfYourMainPhase",
+        "actions": [
+          {
+            "kind": "GainMemory",
+            "amount": 1,
+            "condition": { "kind": "opponentHas", "filter": { "controller": "opponent", "kind": ["Digimon"] } }
+          }
+        ]
+      },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "kind": ["Digimon"],
+                "levels": [3],
+                "nameOrTrait": [{ "tokens": ["Lust"], "match": "trait" }]
+              },
+              "count": 1
+            },
+            "from": ["hand"],
+            "payCost": false,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "Main",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "kind": ["Digimon"],
+                "nameOrTrait": [
+                  { "tokens": ["Lilithmon"], "match": "nameExact" },
+                  { "tokens": ["Lust"], "match": "trait" }
+                ]
+              },
+              "count": 1
+            },
+            "from": ["trash"],
+            "payCost": true,
+            "reduceCostBy": 2,
+            "cost": {
+              "kind": "return",
+              "to": "deckBottom",
+              "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+              "raw": "By returning this Tamer to the bottom of the deck"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "Security",
+        "isSecurity": true,
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "payCost": false
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "EX14-071": {
+    "effects": [
+      {
+        "trigger": "Static",
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldBePlayed",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [
+              {
+                "kind": "Replacement",
+                "event": "wouldBePlayed",
+                "mode": "reduceCost",
+                "amount": 2,
+                "raw": "reduce the cost by 2",
+                "condition": {
+                  "kind": "youHave",
+                  "filter": {
+                    "controllerDefault": "mine",
+                    "kind": ["Digimon"],
+                    "zone": ["battleArea", "breeding"],
+                    "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "text" }]
+                  },
+                  "raw": "you have a Digimon with [Lucemon] in its text on the field"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "YourTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenAttacking",
+            "sourceFilter": {
+              "controller": "mine",
+              "kind": ["Digimon"],
+              "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "name" }]
+            },
+            "actions": [
+              {
+                "kind": "CostGatedBlock",
+                "optional": true,
+                "abortOnDecline": true,
+                "cost": {
+                  "kind": "suspend",
+                  "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true }
+                },
+                "actions": [
+                  {
+                    "kind": "Digivolve",
+                    "target": {
+                      "filter": {
+                        "controller": "mine",
+                        "kind": ["Digimon"],
+                        "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "name" }]
+                      },
+                      "count": 1
+                    },
+                    "into": {
+                      "filter": {
+                        "controller": "mine",
+                        "kind": ["Digimon"],
+                        "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "name" }]
+                      },
+                      "count": 1
+                    },
+                    "from": ["hand", "trash"],
+                    "payCost": true,
+                    "costDelta": -2,
+                    "optional": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "Security",
+        "isSecurity": true,
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "payCost": false
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "EX14-073": {
+    "effects": [
+      {
+        "trigger": "StartOfYourMainPhase",
+        "actions": [
+          {
+            "kind": "GainMemory",
+            "amount": 1,
+            "condition": { "kind": "opponentHas", "filter": { "controller": "opponent", "kind": ["Digimon"] } }
+          }
+        ]
+      },
+      {
+        "trigger": "YourTurn",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDiscardLibrary",
+            "sourceFilter": { "controller": "opponent" },
+            "actions": [
+              {
+                "kind": "Modal",
+                "choose": 1,
+                "optional": true,
+                "labels": [
+                  "Digivolve 1 of your Digimon into a card in the trash with the cost reduced by 1",
+                  "Digivolve this Tamer into [Creepymon] in the trash for a cost of 4"
+                ],
+                "options": [
+                  [
+                    {
+                      "kind": "Digivolve",
+                      "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+                      "into": {
+                        "filter": {
+                          "controller": "mine",
+                          "kind": ["Digimon"],
+                          "nameOrTrait": [
+                            { "tokens": ["Creepymon"], "match": "text" },
+                            { "tokens": ["Wrath"], "match": "trait" }
+                          ]
+                        },
+                        "count": 1
+                      },
+                      "from": ["trash"],
+                      "payCost": true,
+                      "costDelta": -1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "Digivolve",
+                      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                      "into": {
+                        "filter": {
+                          "controller": "mine",
+                          "kind": ["Digimon"],
+                          "nameOrTrait": [{ "tokens": ["Creepymon"], "match": "nameExact" }]
+                        },
+                        "count": 1
+                      },
+                      "from": ["trash"],
+                      "payCost": true,
+                      "costOverride": 4,
+                      "ignoreRequirements": true
+                    }
+                  ]
+                ],
+                "optionConditions": [
+                  null,
+                  { "kind": "zoneCount", "seat": "opponent", "zone": "trash", "op": "gte", "value": 20 }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "Security",
+        "isSecurity": true,
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "payCost": false
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
   "BD05-01": {
     "effects": [
       {
