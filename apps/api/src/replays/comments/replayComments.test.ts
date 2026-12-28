@@ -170,4 +170,27 @@ describe("comments shared by both players of a match", () => {
     expect((await call(alice, "DELETE", undefined, suffix)).status).toBe(200);
     expect((await readThread(bob)).comments).toEqual([]);
   });
+
+  it("stops one player at the comment limit without hiding the other player's comments", async () => {
+    const alice = await signIn("Alice");
+    const bob = await signIn("Bob");
+    await recordReplay({ owner: alice, seats: [alice.id, bob.id] });
+    expect((await call(bob, "POST", { ...comment, body: "First" })).status).toBe(201);
+    for (let index = 0; index < 100; index++) {
+      const added = await library.comments.add({ viewerId: alice.id, matchId, ...comment, body: `Comment ${index}` });
+      expect(added.kind).toBe("added");
+    }
+
+    const refused = await call(alice, "POST", comment);
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toEqual({ error: "limit_reached" });
+    const { comments } = await readThread(bob);
+    expect(comments).toHaveLength(101);
+    expect(comments[0]!.body).toBe("First");
+
+    const own = comments.find((entry) => entry.author.id === alice.id)!;
+    expect((await call(alice, "DELETE", undefined, `/${own.id}`)).status).toBe(200);
+    expect((await call(alice, "POST", comment)).status).toBe(201);
+    expect((await call(bob, "POST", comment)).status).toBe(201);
+  });
 });

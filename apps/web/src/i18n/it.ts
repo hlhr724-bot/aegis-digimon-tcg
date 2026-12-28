@@ -2850,6 +2850,7 @@ const interfaceMessages = {
   "community.comments.deletedPlayer": "Giocatore eliminato",
   "community.comments.notAllowed": "Questo commento contiene parole non consentite.",
   "community.comments.tooMany": "Stai commentando troppo in fretta. Attendi un momento e riprova.",
+  "community.comments.limitReached": "Hai raggiunto il limite di commenti per questa partita.",
   "community.comments.error": "Impossibile salvare il commento. Riprova.",
   "community.comments.notification": "{name} ha commentato il tuo mazzo {deck}.",
   "community.playerDecks": "Mazzi pubblici",

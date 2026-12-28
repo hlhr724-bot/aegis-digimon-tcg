@@ -63,6 +63,7 @@ export const communityEn = {
   "community.comments.deletedPlayer": "Deleted player",
   "community.comments.notAllowed": "This comment contains words that aren't allowed.",
   "community.comments.tooMany": "You're commenting too fast. Wait a moment and try again.",
+  "community.comments.limitReached": "You reached the comment limit for this match.",
   "community.comments.error": "The comment couldn't be saved. Try again.",
   "community.comments.notification": "{name} commented on your deck {deck}.",
   "community.playerDecks": "Public decks",

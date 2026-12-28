@@ -2954,6 +2954,7 @@ const interfaceMessages = {
   "community.comments.deletedPlayer": "삭제된 플레이어",
   "community.comments.notAllowed": "이 댓글에는 허용되지 않는 단어가 있습니다.",
   "community.comments.tooMany": "댓글을 너무 빠르게 작성하고 있습니다. 잠시 후 다시 시도하세요.",
+  "community.comments.limitReached": "이 대전의 댓글 한도에 도달했습니다.",
   "community.comments.error": "댓글을 저장하지 못했습니다. 다시 시도하세요.",
   "community.comments.notification": "{name}님이 내 덱 {deck}에 댓글을 남겼습니다.",
   "community.playerDecks": "공개 덱",

@@ -3052,6 +3052,7 @@ const interfaceMessages = {
   "community.comments.deletedPlayer": "Joueur supprimé",
   "community.comments.notAllowed": "Ce commentaire contient des mots interdits.",
   "community.comments.tooMany": "Vous commentez trop vite. Patientez un instant puis réessayez.",
+  "community.comments.limitReached": "Vous avez atteint la limite de commentaires pour cette partie.",
   "community.comments.error": "Impossible d'enregistrer le commentaire. Réessayez.",
   "community.comments.notification": "{name} a commenté votre deck {deck}.",
   "community.playerDecks": "Decks publics",

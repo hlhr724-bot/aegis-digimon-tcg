@@ -2880,6 +2880,7 @@ const interfaceMessages = {
   "community.comments.deletedPlayer": "已删除的玩家",
   "community.comments.notAllowed": "此评论包含不允许的词语。",
   "community.comments.tooMany": "评论太频繁了，请稍后再试。",
+  "community.comments.limitReached": "本场对局的评论已达上限。",
   "community.comments.error": "无法保存评论，请重试。",
   "community.comments.notification": "{name} 评论了你的卡组 {deck}。",
   "community.playerDecks": "公开卡组",

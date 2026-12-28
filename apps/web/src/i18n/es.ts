@@ -2560,6 +2560,7 @@ export const es: Record<keyof typeof en, string> = {
   "community.comments.deletedPlayer": "Jugador eliminado",
   "community.comments.notAllowed": "Este comentario contiene palabras no permitidas.",
   "community.comments.tooMany": "Estás comentando demasiado rápido. Espera un momento e inténtalo de nuevo.",
+  "community.comments.limitReached": "Has alcanzado el límite de comentarios de esta partida.",
   "community.comments.error": "No se pudo guardar el comentario. Inténtalo de nuevo.",
   "community.comments.notification": "{name} comentó en tu mazo {deck}.",
   "community.playerDecks": "Mazos públicos",

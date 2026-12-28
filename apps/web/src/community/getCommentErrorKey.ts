@@ -3,6 +3,7 @@ import type { TranslationKey } from "@/i18n/translationTypes";
 
 const ERROR_KEYS: Readonly<Record<string, TranslationKey>> = {
   comment_not_allowed: "community.comments.notAllowed",
+  limit_reached: "community.comments.limitReached",
   too_many_requests: "community.comments.tooMany",
 };
 

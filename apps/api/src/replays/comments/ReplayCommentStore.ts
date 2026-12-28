@@ -7,7 +7,8 @@ import { publishSocialChange } from "#api/social/publishSocialChange";
 import type { SharedReplay } from "@aegis/shared/replays";
 import type { ReplayCommentThread } from "@aegis/shared/replays/comments/ReplayCommentThread";
 
-const COMMENT_LIST_LIMIT = 200;
+const COMMENTS_PER_AUTHOR_LIMIT = 100;
+const COMMENT_LIST_LIMIT = 2 * COMMENTS_PER_AUTHOR_LIMIT;
 
 type ReplayAccess = {
   accessible: (accountId: string | undefined, id: string) => Promise<SharedReplay | undefined>;
@@ -16,6 +17,10 @@ type ReplayAccess = {
 type ThreadParams = { viewerId: string; matchId: string };
 type AddParams = ThreadParams & { frameIndex: number; turn: number; body: string; at?: number };
 type RemoveParams = ThreadParams & { commentId: number };
+type AddCommentResult =
+  | { kind: "added"; thread: ReplayCommentThread }
+  | { kind: "limit_reached" }
+  | { kind: "not_allowed" };
 type BlockParams = { db: Queryable; accountId: string; otherId: string };
 
 type CommentRow = {
@@ -70,24 +75,24 @@ export class ReplayCommentStore {
     };
   }
 
-  async add({
-    viewerId,
-    matchId,
-    frameIndex,
-    turn,
-    body,
-    at = Date.now(),
-  }: AddParams): Promise<ReplayCommentThread | undefined> {
+  async add({ viewerId, matchId, frameIndex, turn, body, at = Date.now() }: AddParams): Promise<AddCommentResult> {
     const opponentId = await this.findOpponent({ viewerId, matchId });
     if (!opponentId) {
-      return undefined;
+      return { kind: "not_allowed" };
     }
-    const added = await runFriendTransaction({
+    const outcome = await runFriendTransaction<AddCommentResult["kind"]>({
       accounts: this.accounts,
       accountIds: [viewerId, opponentId],
       run: async (db) => {
         if (await isEitherBlocked({ db, accountId: viewerId, otherId: opponentId })) {
-          return false;
+          return "not_allowed";
+        }
+        const count = await db.query<{ total: string }>(
+          "SELECT count(*) AS total FROM replay_comments WHERE author_id=$1 AND match_id=$2",
+          [viewerId, matchId],
+        );
+        if (Number(count.rows[0]?.total ?? 0) >= COMMENTS_PER_AUTHOR_LIMIT) {
+          return "limit_reached";
         }
         await db.query(
           "INSERT INTO replay_comments (match_id,author_id,frame_index,turn,body,created_at) VALUES ($1,$2,$3,$4,$5,$6)",
@@ -109,14 +114,14 @@ export class ReplayCommentStore {
           },
           at,
         });
-        return true;
+        return "added";
       },
     });
-    if (!added) {
-      return undefined;
+    if (outcome !== "added") {
+      return { kind: outcome };
     }
     await publishSocialChange([opponentId]);
-    return this.list({ viewerId, matchId });
+    return { kind: "added", thread: await this.list({ viewerId, matchId }) };
   }
 
   async remove({ viewerId, matchId, commentId }: RemoveParams): Promise<ReplayCommentThread | undefined> {

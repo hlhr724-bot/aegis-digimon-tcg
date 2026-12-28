@@ -3058,6 +3058,7 @@ const interfaceMessages = {
   "community.comments.deletedPlayer": "Gelöschter Spieler",
   "community.comments.notAllowed": "Dieser Kommentar enthält nicht erlaubte Wörter.",
   "community.comments.tooMany": "Sie kommentieren zu schnell. Warten Sie kurz und versuchen Sie es erneut.",
+  "community.comments.limitReached": "Sie haben das Kommentarlimit für diese Partie erreicht.",
   "community.comments.error": "Der Kommentar konnte nicht gespeichert werden. Versuchen Sie es erneut.",
   "community.comments.notification": "{name} hat Ihr Deck {deck} kommentiert.",
   "community.playerDecks": "Öffentliche Decks",

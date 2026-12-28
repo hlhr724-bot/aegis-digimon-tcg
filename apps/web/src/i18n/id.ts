@@ -3002,6 +3002,7 @@ const interfaceMessages = {
   "community.comments.deletedPlayer": "Pemain dihapus",
   "community.comments.notAllowed": "Komentar ini berisi kata yang tidak diizinkan.",
   "community.comments.tooMany": "Anda berkomentar terlalu cepat. Tunggu sebentar lalu coba lagi.",
+  "community.comments.limitReached": "Anda telah mencapai batas komentar untuk pertandingan ini.",
   "community.comments.error": "Komentar tidak dapat disimpan. Coba lagi.",
   "community.comments.notification": "{name} mengomentari deck Anda {deck}.",
   "community.playerDecks": "Deck publik",

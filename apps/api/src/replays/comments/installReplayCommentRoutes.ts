@@ -65,12 +65,16 @@ export function installReplayCommentRoutes({ app, store, session }: Params): voi
         res.status(429).json({ error: "too_many_requests" });
         return;
       }
-      const thread = await store.add({ viewerId, matchId, ...moment, body: review.body });
-      if (!thread) {
+      const result = await store.add({ viewerId, matchId, ...moment, body: review.body });
+      if (result.kind === "limit_reached") {
+        res.status(409).json({ error: "limit_reached" });
+        return;
+      }
+      if (result.kind === "not_allowed") {
         res.status(403).json({ error: "not_allowed" });
         return;
       }
-      res.status(201).json(thread);
+      res.status(201).json(result.thread);
     }),
   );
 
