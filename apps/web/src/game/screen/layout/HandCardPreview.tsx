@@ -91,7 +91,9 @@ export function HandCardPreview({
           onZoom={() => setZoomed(true)}
           onClose={onCancel}
         />
-        {zoomed ? <CardZoomOverlay cardId={cardId} artId={artId} onClose={() => setZoomed(false)} /> : null}
+        {zoomed ? (
+          <CardZoomOverlay cardId={cardId} artId={artId} useSelectedSleeve onClose={() => setZoomed(false)} />
+        ) : null}
       </>
     );
   }
@@ -177,7 +179,9 @@ export function HandCardPreview({
             {t("common.cancel")}
           </Button>
         </div>
-        {zoomed ? <CardZoomOverlay cardId={cardId} artId={artId} onClose={() => setZoomed(false)} /> : null}
+        {zoomed ? (
+          <CardZoomOverlay cardId={cardId} artId={artId} useSelectedSleeve onClose={() => setZoomed(false)} />
+        ) : null}
       </div>
     </div>,
     document.body,

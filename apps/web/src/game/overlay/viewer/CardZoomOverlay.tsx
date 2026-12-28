@@ -14,12 +14,14 @@ import { useCardZoomPrintedText } from "./useCardZoomPrintedText";
 export function CardZoomOverlay({
   cardId,
   artId,
+  useSelectedSleeve = false,
   onClose,
   inline,
   details,
 }: {
   cardId: string;
   artId?: string;
+  useSelectedSleeve?: boolean;
   onClose: () => void;
   /** Render in place rather than portalling, so a fixture stage can hold the overlay. */
   inline?: boolean;
@@ -52,7 +54,7 @@ export function CardZoomOverlay({
       aria-label={getCardName(cardId)}
       onClick={onClose}
     >
-      <CardZoomArt cardId={cardId} artId={artId} width={width} />
+      <CardZoomArt cardId={cardId} artId={artId} width={width} useSelectedSleeve={useSelectedSleeve} />
       <div className="card-zoom__details card-action-sheet__info" onClick={(e) => e.stopPropagation()}>
         {details ?? <PrintedCardInfo cardId={cardId} />}
         {showPrintedText && card?.effectText ? (
