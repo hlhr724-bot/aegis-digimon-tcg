@@ -138,7 +138,7 @@ for sort direction and predicates.
 | `feedback_status_events`         | `feedback_status_events_feedback_idx`: `(feedback_id, id)`                                                                                                                   |
 | `feedback_comments`              | `feedback_comments_feedback_idx`: `(feedback_id, id)`                                                                                                                        |
 | `notifications`                  | `notifications_account_idx`: `(account_id, id)`                                                                                                                              |
-| `account_replays`                | `account_replays_library`: `(account_id, saved_at DESC, id DESC)`; `account_replays_unsaved`: `(created_at)`                                                                 |
+| `account_replays`                | `account_replays_library`: `(account_id, saved_at DESC, id DESC)`; `account_replays_unsaved`: `(created_at)`; `account_replays_match`: `(match_id, account_id)`              |
 | `replay_markers`                 | `replay_markers_author_match`: `(author_id, match_id, frame_index)`; `replay_markers_match`: `(match_id)`                                                                    |
 | `replay_notes`                   | `replay_notes_author_match`: `(author_id, match_id, frame_index)`; `replay_notes_match`: `(match_id)`                                                                        |
 | `replay_comments`                | `replay_comments_match_idx`: `(match_id, id)`                                                                                                                                |
@@ -370,6 +370,8 @@ Migration [080-ranked-best-of-three-record](apps/api/src/db/migrations/080-ranke
 Migration [083-ranked-pairs-heartbeat-index](apps/api/src/db/migrations/083-ranked-pairs-heartbeat-index.ts) adds the index `ranked_pairs_heartbeat_idx` on `ranked_pairs(heartbeat_at)`. The ranked pairing reads the pairs of the last 30 minutes by `heartbeat_at` to avoid repeat opponents.
 
 Migration [084-ranked-report-game](apps/api/src/db/migrations/084-ranked-report-game.ts) adds `match_log_ids` (jsonb, nullable) to `ranked_pairs` and `game` (smallint, nullable) to `ranked_game_reports`. A report copies the replay of its game. When either value is null, the report uses `match_log_id`. There is no backfill: best-of-one games and older series keep a null list.
+
+Migration [085-account-replays-match-index](apps/api/src/db/migrations/085-account-replays-match-index.ts) adds the index `account_replays_match` on `account_replays(match_id, account_id)`. Replay comments, notes and markers find the replay of a match by `match_id` alone. The index has two columns because the in-memory test database returns no rows for `match_id = ANY(...)` when a one-column index on `match_id` exists.
 
 ### Sealed tournaments
 
