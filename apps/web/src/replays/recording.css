@@ -2,10 +2,10 @@
   position: absolute;
   z-index: 4;
   top: max(var(--replay-tools-top), env(safe-area-inset-top));
-  right: calc(max(168px, calc(env(safe-area-inset-right) + 156px)) + var(--replay-match-menu-inset));
+  right: max(168px, calc(env(safe-area-inset-right) + 156px));
 }
 .replay-player .replay-player__heading {
-  max-width: min(520px, calc(100% - 240px - var(--replay-match-menu-inset)));
+  max-width: min(520px, calc(100% - 240px));
 }
 .replay-player--recording > .replay-player__heading,
 .replay-player--recording > .replay-player__tools,
