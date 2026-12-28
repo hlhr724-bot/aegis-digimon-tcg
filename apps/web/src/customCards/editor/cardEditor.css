@@ -1,0 +1,128 @@
+.cc-editor-page .aegis-page__wrap {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding-block: var(--ds-space-2) 0;
+}
+
+.cc-editor {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+
+.cc-editor-header {
+  display: grid;
+  align-items: center;
+  grid-template-areas: "back back back" "title state actions";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 var(--ds-space-4);
+}
+
+.cc-editor-header .cc-back-link {
+  justify-self: start;
+  grid-area: back;
+}
+
+.cc-editor-title {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--ds-space-3);
+  grid-area: title;
+}
+
+.cc-editor-title h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--ds-text-2xl);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-editor-title code {
+  flex: none;
+  color: var(--ds-text-3);
+  font: 500 var(--ds-text-sm) / 1 var(--ds-font-mono);
+}
+
+.cc-save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+  white-space: nowrap;
+  grid-area: state;
+}
+
+.cc-save-state[data-state="saved"] {
+  color: var(--ds-success);
+}
+
+.cc-save-state[data-state="failed"] {
+  color: var(--ds-danger);
+}
+
+.cc-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  grid-area: actions;
+}
+
+.cc-editor-columns {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-8);
+  padding-block: var(--ds-space-3) var(--ds-space-8);
+}
+
+.cc-editor-step {
+  min-width: 0;
+}
+
+.cc-step-title {
+  margin: 0;
+  font-size: var(--ds-text-xl);
+}
+
+.cc-editor-steps {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-8);
+}
+
+@media (width >= 960px) {
+  .cc-editor-columns {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .cc-editor-preview {
+    position: sticky;
+    top: var(--ds-space-3);
+    align-self: start;
+  }
+}
+
+@media (width < 600px) {
+  .cc-editor-header {
+    grid-template-areas: "back state" "title title" "actions actions";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-3);
+  }
+
+  .cc-editor-title h1 {
+    font-size: var(--ds-text-xl);
+  }
+
+  .cc-editor-actions > :last-child {
+    margin-left: auto;
+  }
+}

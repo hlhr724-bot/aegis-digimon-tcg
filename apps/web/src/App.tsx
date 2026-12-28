@@ -90,6 +90,7 @@ import { formatCustomBuildReference } from "@aegis/shared/customCards/formatCust
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { useCustomCardsConfiguration } from "@/customCards/configuration/useCustomCardsConfiguration";
 import { CustomCardsScreens } from "@/customCards/CustomCardsScreens";
+import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { getLockedCustomCardsFallback } from "@/customCards/navigation/getLockedCustomCardsFallback";
 import type { CustomMatchRequest } from "@/customCards/play/CustomMatchRequest";
@@ -806,11 +807,13 @@ function LoadedAegisClient({
 
   const navigate = (nextRoute: AppRoute) => {
     setPlayerMenuAnchor(null);
-    if (!initialScreen) {
-      const path = pathForRoute(nextRoute);
-      if (window.location.pathname !== path) window.history.pushState(null, "", path);
-    }
-    setRoute(nextRoute);
+    leaveGuard.run(() => {
+      if (!initialScreen) {
+        const path = pathForRoute(nextRoute);
+        if (window.location.pathname !== path) window.history.pushState(null, "", path);
+      }
+      setRoute(nextRoute);
+    });
   };
   const navigateScreen = (nextScreen: Screen) => navigate({ screen: nextScreen });
   const openPublicReplay = (replayId: string) => {

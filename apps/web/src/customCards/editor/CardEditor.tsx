@@ -1,0 +1,415 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { CustomCardFactsProblemCode } from "@aegis/shared/customCards/CustomCardFactsProblemCode";
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
+import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
+import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardFacts";
+import { customCardsApi } from "@/customCards/api/customCardsApi";
+import { SheetDialog } from "@/customCards/components/SheetDialog";
+import { WizardSteps } from "@/customCards/components/WizardSteps";
+import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
+import { ArtStep } from "@/customCards/editor/art/ArtStep";
+import { useCardArt } from "@/customCards/editor/art/useCardArt";
+import { CheckStep } from "@/customCards/editor/check/CheckStep";
+import { listCardChecks } from "@/customCards/editor/check/listCardChecks";
+import { DetailsStep } from "@/customCards/editor/details/DetailsStep";
+import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
+import { createCardFacts } from "@/customCards/editor/draft/createCardFacts";
+import { createScriptDraft } from "@/customCards/editor/draft/createScriptDraft";
+import { EditorStep } from "@/customCards/editor/draft/EditorStep";
+import { getDraftKey } from "@/customCards/editor/draft/getDraftKey";
+import { getNextCardNumber } from "@/customCards/editor/draft/getNextCardNumber";
+import { getPrintedFacts } from "@/customCards/editor/draft/getPrintedFacts";
+import { getScriptStatus } from "@/customCards/editor/draft/getScriptStatus";
+import { getScriptToSave } from "@/customCards/editor/draft/getScriptToSave";
+import { replaceSetCard } from "@/customCards/editor/draft/replaceSetCard";
+import { saveCard } from "@/customCards/editor/draft/saveCard";
+import { SaveState } from "@/customCards/editor/draft/SaveState";
+import { scriptDraftStorage } from "@/customCards/editor/draft/scriptDraftStorage";
+import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
+import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
+import { EditorHeader } from "@/customCards/editor/EditorHeader";
+import { EffectsStep } from "@/customCards/editor/effects/EffectsStep";
+import { useScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
+import { getCardEditorErrorKey } from "@/customCards/editor/getCardEditorErrorKey";
+import { LeaveDialog } from "@/customCards/editor/leave/LeaveDialog";
+import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
+import { useLeaveGuard } from "@/customCards/editor/leave/useLeaveGuard";
+import { CardPreview } from "@/customCards/editor/preview/CardPreview";
+import { PreviewDock } from "@/customCards/editor/preview/PreviewDock";
+import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
+import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
+import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
+import { Icons } from "@/design/icons";
+import { Alert, Button } from "@/design/primitives";
+import { useMediaQuery } from "@/design/useMediaQuery";
+import { useTranslation } from "@/i18n/useTranslation";
+import { pathForRoute, type AppRoute } from "@/routes";
+import "@/customCards/editor/cardEditor.css";
+
+type Props = {
+  set: OwnCustomSet;
+  cardNumber?: number;
+  navigate: (route: AppRoute) => void;
+  onNewCard: () => void;
+  onSetChanged: (set: OwnCustomSet) => void;
+};
+
+const STEPS = Object.values(EditorStep);
+
+export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged }: Props) {
+  const { t } = useTranslation();
+  const { setId, setCode } = set;
+  const isWide = useMediaQuery("(width >= 960px)");
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [savedCard] = useState(() => set.cards.find((card) => card.cardNumber === cardNumber));
+  const [assignedNumber, setAssignedNumber] = useState(cardNumber);
+  const [step, setStep] = useState<EditorStep>(EditorStep.DETAILS.value);
+  const [facts, setFacts] = useState<CustomCardFacts>(
+    () => savedCard?.facts ?? createCardFacts({ setColors: set.colors }),
+  );
+  const [artMode, setArtMode] = useState<CustomCardArtMode>(savedCard?.artMode ?? CustomCardArtMode.FRAMED.value);
+  const [script, setScript] = useState(() =>
+    createScriptDraft({
+      card: savedCard,
+      unconfirmedText: cardNumber === undefined ? null : scriptDraftStorage.read({ setId, cardNumber }),
+    }),
+  );
+  const [overflows, setOverflows] = useState<CustomCardTextBlock[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<unknown>();
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  const cardArt = useCardArt({ setId, savedHash: savedCard?.artImageHash ?? null });
+  const { art, crop } = cardArt;
+  const printedFacts = useMemo(() => getPrintedFacts(facts), [facts]);
+  const parsedFacts = useMemo(() => parseCustomCardFacts(printedFacts), [printedFacts]);
+  const allProblems = parsedFacts.ok ? [] : parsedFacts.problems;
+  const problems =
+    failedAttempts > 0
+      ? allProblems
+      : allProblems.filter(({ code }) => code !== CustomCardFactsProblemCode.REQUIRED.value);
+  const hasTextProblem = allProblems.some(({ path }) => String(path[0]).endsWith("Text"));
+  const status = getScriptStatus({ facts: printedFacts, script });
+  const shownNumber = assignedNumber ?? getNextCardNumber(set.cards);
+  const displayId = formatCustomCardDisplayId({ setCode, cardNumber: shownNumber });
+  const shownArtMode = art.blob === null && art.hash === null ? CustomCardArtMode.NONE.value : artMode;
+
+  const draftKey = getDraftKey({
+    facts: printedFacts,
+    artMode,
+    artHash: art.hash ?? (art.blob && "pending"),
+    artCrop: crop,
+    script,
+  });
+  const [savedKey, setSavedKey] = useState(draftKey);
+  const isDirty = draftKey !== savedKey;
+  const { isAsking, leave, stay } = useLeaveGuard({ isDirty, navigate });
+
+  const usedSuggestion = useScriptSuggestion({
+    setId,
+    facts: printedFacts,
+    isEnabled:
+      step === EditorStep.EFFECTS.value &&
+      hasCustomCardEffectText(printedFacts) &&
+      !hasTextProblem &&
+      status !== ScriptStatus.AUTOMATIC.value,
+    onSuggestion: (suggestion) => setScript((current) => adoptSuggestion({ script: current, suggestion })),
+  });
+
+  useEffect(() => {
+    if (failedAttempts > 0) {
+      editorRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+  }, [failedAttempts]);
+
+  function changeFacts(change: Partial<CustomCardFacts>) {
+    setFacts((current) => ({ ...current, ...change }));
+  }
+
+  function openStep(next: EditorStep) {
+    setStep(next);
+    editorRef.current?.closest(".aegis-page")?.scrollTo?.({ top: 0 });
+  }
+
+  function guardNavigate(route: AppRoute) {
+    leaveGuard.run(() => navigate(route));
+  }
+
+  async function save(): Promise<boolean> {
+    if (isSaving) {
+      return false;
+    }
+    if (!parsedFacts.ok) {
+      setStep(EditorStep.DETAILS.value);
+      setFailedAttempts((current) => current + 1);
+      return false;
+    }
+    setIsSaving(true);
+    setSaveError(undefined);
+    try {
+      const acceptedArt = artMode === CustomCardArtMode.NONE.value ? null : await cardArt.requireAccepted();
+      const latestSet = assignedNumber === undefined ? await customCardsApi.getMySet({ setId }) : set;
+      const targetNumber = assignedNumber ?? getNextCardNumber(latestSet.cards);
+      const scriptToSave = getScriptToSave({ facts: printedFacts, script });
+      const card = await saveCard({
+        setId,
+        facts: parsedFacts.facts,
+        face: {
+          setName: set.name,
+          setCode,
+          cardNumber: targetNumber,
+          artMode: acceptedArt ? artMode : CustomCardArtMode.NONE.value,
+        },
+        art: acceptedArt,
+        artCrop: crop,
+        script: scriptToSave,
+      });
+      const isOwnDraft = scriptToSave === null && script.origin !== ScriptOrigin.SUGGESTION.value;
+      scriptDraftStorage.write({
+        setId,
+        cardNumber: targetNumber,
+        text: isOwnDraft && script.text !== "" ? script.text : null,
+      });
+      if (acceptedArt) {
+        artCropStorage.write({ hash: acceptedArt.hash, crop });
+      }
+      if (assignedNumber === undefined) {
+        setAssignedNumber(targetNumber);
+        window.history.replaceState(
+          null,
+          "",
+          pathForRoute(customCardsRoutes.editCard({ setId, cardNumber: targetNumber })),
+        );
+      }
+      setSavedKey(
+        getDraftKey({
+          facts: printedFacts,
+          artMode,
+          artHash: acceptedArt?.hash ?? art.hash ?? (art.blob && "pending"),
+          artCrop: crop,
+          script,
+        }),
+      );
+      onSetChanged(replaceSetCard({ set: latestSet, card }));
+      return true;
+    } catch (error) {
+      setSaveError(error);
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function saveThen(next: () => void) {
+    if ((!isDirty && assignedNumber !== undefined) || (await save())) {
+      leaveGuard.set(undefined);
+      next();
+    }
+  }
+
+  function getSaveState(): SaveState {
+    if (isSaving) {
+      return SaveState.SAVING.value;
+    }
+    if (saveError !== undefined) {
+      return SaveState.FAILED.value;
+    }
+    if (isDirty) {
+      return SaveState.UNSAVED.value;
+    }
+    return (assignedNumber === undefined ? SaveState.NEW : SaveState.SAVED).value;
+  }
+
+  const cardNumbers = set.cards.map((card) => card.cardNumber).sort((first, second) => first - second);
+  const nextNumber = assignedNumber && cardNumbers.find((current) => current > assignedNumber);
+  const isAutomatic = Object.values(ScriptStatus).some(({ value, isAutomatic: runs }) => value === status && runs);
+  const previewedCard = {
+    facts: printedFacts,
+    setName: set.name,
+    setCode,
+    cardNumber: shownNumber,
+    artMode: shownArtMode,
+    art: art.blob,
+    artCrop: crop,
+  };
+  const checks = listCardChecks({
+    hasFactsProblem: !parsedFacts.ok,
+    art,
+    hasNoArtMode: artMode === CustomCardArtMode.NONE.value,
+    overflows: shownArtMode === CustomCardArtMode.FULL.value ? [] : overflows,
+    status,
+  });
+  const stepIndex = STEPS.findIndex(({ value }) => value === step);
+  const previousStep = STEPS[stepIndex - 1];
+  const nextStep = STEPS[stepIndex + 1];
+
+  return (
+    <div ref={editorRef} className="cc-editor">
+      <EditorHeader
+        setId={setId}
+        setName={set.name}
+        title={facts.name || t("customCards.name.unnamedCard")}
+        displayId={displayId}
+        saveState={getSaveState()}
+        previousNumber={cardNumbers.filter((current) => current < shownNumber).at(-1)}
+        nextNumber={nextNumber}
+        navigate={guardNavigate}
+        onDelete={assignedNumber === undefined ? undefined : () => setIsDeleting(true)}
+        onSave={() => void save()}
+      />
+      {saveError === undefined ? null : (
+        <Alert tone="danger" title={t("customCards.editor.save.failedTitle")}>
+          <p>
+            {t(getCardEditorErrorKey(saveError))} {t("customCards.editor.save.kept")}
+          </p>
+        </Alert>
+      )}
+      <WizardSteps
+        label={t("customCards.editor.steps")}
+        steps={STEPS.map(({ value, labelKey }) => ({
+          value,
+          label: t(labelKey),
+          hasProblem:
+            (value === EditorStep.DETAILS.value && problems.length > 0) ||
+            (value === EditorStep.ART.value && art.error !== undefined) ||
+            (value === EditorStep.EFFECTS.value && status === ScriptStatus.INVALID.value),
+        }))}
+        value={step}
+        onChange={openStep}
+      />
+      <div className="cc-editor-columns">
+        <div className="cc-editor-step">
+          {step === EditorStep.DETAILS.value ? (
+            <DetailsStep
+              facts={facts}
+              printedFacts={printedFacts}
+              displayId={displayId}
+              isNumberAssigned={assignedNumber !== undefined}
+              problems={problems}
+              onChange={changeFacts}
+            />
+          ) : null}
+          {step === EditorStep.ART.value ? (
+            <ArtStep artMode={artMode} cardArt={cardArt} onArtModeChange={setArtMode} />
+          ) : null}
+          {step === EditorStep.EFFECTS.value ? (
+            <EffectsStep
+              facts={facts}
+              problems={problems}
+              script={script}
+              status={status}
+              usedSuggestion={usedSuggestion}
+              onFactsChange={changeFacts}
+              onScriptChange={setScript}
+              onAddText={() => openStep(EditorStep.DETAILS.value)}
+            />
+          ) : null}
+          {step === EditorStep.CHECK.value ? (
+            <CheckStep checks={checks} onOpenStep={openStep}>
+              <Button
+                variant="secondary"
+                icon={Icons.Bot}
+                disabled={isSaving || !isAutomatic}
+                onClick={() =>
+                  void saveThen(() => navigate(customCardsRoutes.play({ setId, mode: CustomPlayMode.BOT.value })))
+                }
+              >
+                {t("customCards.editor.check.testBot")}
+              </Button>
+              {isAutomatic ? null : <p>{t("customCards.editor.check.testBotManual")}</p>}
+              <Button
+                variant="secondary"
+                disabled={isSaving}
+                onClick={() =>
+                  void saveThen(() =>
+                    nextNumber ? navigate(customCardsRoutes.editCard({ setId, cardNumber: nextNumber })) : onNewCard(),
+                  )
+                }
+              >
+                {t(nextNumber ? "customCards.editor.check.nextCard" : "customCards.editor.check.newCard")}
+              </Button>
+              <Button variant="ghost" onClick={() => guardNavigate(customCardsRoutes.setWorkspace({ setId }))}>
+                {t("customCards.editor.check.backToSet")}
+              </Button>
+            </CheckStep>
+          ) : null}
+          {isWide ? (
+            <div className="cc-editor-steps">
+              {previousStep ? (
+                <Button variant="ghost" onClick={() => openStep(previousStep.value)}>
+                  {t("customCards.action.back")}
+                </Button>
+              ) : null}
+              {nextStep ? (
+                <Button variant="secondary" onClick={() => openStep(nextStep.value)}>
+                  {t("customCards.action.next")}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {isWide ? (
+          <aside className="cc-editor-preview" aria-label={t("customCards.editor.preview.title")}>
+            <CardPreview card={previewedCard} isAutomatic={isAutomatic} onOverflowsChange={setOverflows} />
+          </aside>
+        ) : null}
+      </div>
+      {isWide ? null : (
+        <PreviewDock
+          card={previewedCard}
+          isAutomatic={isAutomatic}
+          onOverflowsChange={setOverflows}
+          onOpen={() => setIsPreviewOpen(true)}
+        >
+          {nextStep ? (
+            <Button variant="secondary" onClick={() => openStep(nextStep.value)}>
+              {t("customCards.action.next")}
+            </Button>
+          ) : null}
+        </PreviewDock>
+      )}
+      {isPreviewOpen && !isWide ? (
+        <SheetDialog title={t("customCards.editor.preview.title")} onClose={() => setIsPreviewOpen(false)}>
+          <CardPreview card={previewedCard} isAutomatic={isAutomatic} />
+        </SheetDialog>
+      ) : null}
+      {isDeleting && assignedNumber !== undefined ? (
+        <ConfirmDialog
+          title={t("customCards.editor.delete.title", { card: displayId })}
+          body={t("customCards.editor.delete.body")}
+          confirmLabel={t("customCards.editor.delete.action")}
+          cancelLabel={t("customCards.action.cancel")}
+          onClose={() => setIsDeleting(false)}
+          onConfirm={async () => {
+            await customCardsApi.deleteCard({ setId, cardNumber: assignedNumber });
+            scriptDraftStorage.write({ setId, cardNumber: assignedNumber, text: null });
+            leaveGuard.set(undefined);
+            navigate(customCardsRoutes.setWorkspace({ setId }));
+          }}
+        />
+      ) : null}
+      {isAsking ? (
+        <LeaveDialog
+          isSaving={isSaving}
+          onStay={stay}
+          onLeave={leave}
+          onSave={() =>
+            void save().then((isSaved) => {
+              if (isSaved) {
+                leave();
+              } else {
+                stay();
+              }
+            })
+          }
+        />
+      ) : null}
+    </div>
+  );
+}

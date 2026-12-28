@@ -1,0 +1,26 @@
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import type { CustomSetCard } from "@aegis/shared/customCards/CustomSetContracts";
+import { customCardsApi } from "@/customCards/api/customCardsApi";
+import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
+import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput";
+import { exportCustomCardFace } from "@/customCards/face/exportCustomCardFace";
+import { uploadCustomImage } from "@/customCards/editor/art/uploadCustomImage";
+
+type Params = {
+  setId: string;
+  facts: CustomCardFacts;
+  face: Omit<CustomCardFaceInput, "facts">;
+  art: { blob: Blob; hash: string } | null;
+  artCrop: CustomCardArtCrop;
+  script: string | null;
+};
+
+export async function saveCard({ setId, facts, face, art, artCrop, script }: Params): Promise<CustomSetCard> {
+  const image = await exportCustomCardFace({ ...face, facts, art: art?.blob ?? null, artCrop });
+  const faceImageHash = await uploadCustomImage({ setId, image });
+  return customCardsApi.putCard({
+    setId,
+    cardNumber: face.cardNumber,
+    request: { facts, artMode: face.artMode, artImageHash: art?.hash ?? null, faceImageHash, script },
+  });
+}

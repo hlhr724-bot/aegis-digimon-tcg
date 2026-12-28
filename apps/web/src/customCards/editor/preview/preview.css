@@ -1,0 +1,73 @@
+.cc-card-preview {
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-3);
+}
+
+.cc-card-preview > canvas {
+  width: min(100%, 300px);
+}
+
+.cc-board-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-5);
+  margin: 0;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-xs);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-fill);
+}
+
+.cc-board-preview > div {
+  width: 72px;
+}
+
+.cc-board-preview > div[data-suspended] {
+  margin-inline: 14px;
+  transform: rotate(90deg);
+}
+
+.cc-preview-dock {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: auto calc(var(--ds-gutter-phone) * -1) 0;
+  padding: var(--ds-space-2) var(--ds-gutter-phone);
+  border-top: 1px solid var(--ds-line);
+  background: var(--ds-sheet);
+}
+
+.cc-preview-dock > button:first-child {
+  width: 60px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.cc-preview-dock > button:first-child:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.cc-preview-dock > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  justify-items: start;
+  gap: 4px;
+}
+
+.cc-preview-dock b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

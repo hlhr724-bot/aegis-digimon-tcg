@@ -1,0 +1,57 @@
+.cc-check {
+  display: grid;
+  gap: var(--ds-space-5);
+}
+
+.cc-check > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-check li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3) 0;
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.cc-check li > svg {
+  color: var(--ds-warning);
+}
+
+.cc-check li[data-state="done"] > svg {
+  color: var(--ds-success);
+}
+
+.cc-check li[data-state="problem"] > svg {
+  color: var(--ds-danger);
+}
+
+.cc-check h3,
+.cc-check p {
+  margin: 0;
+}
+
+.cc-check h3 {
+  font-size: var(--ds-text-base);
+}
+
+.cc-check small {
+  color: var(--ds-text-3);
+  font-weight: 500;
+}
+
+.cc-check p {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}

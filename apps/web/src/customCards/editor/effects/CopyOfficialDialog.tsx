@@ -1,0 +1,129 @@
+import { useMemo, useState } from "react";
+import { allCards } from "@aegis/shared/cards/registry";
+import type { CardDefinition } from "@aegis/shared/cards/types";
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
+import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import { SheetDialog } from "@/customCards/components/SheetDialog";
+import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
+import { SectionEffects } from "@/customCards/editor/effects/SectionEffects";
+import { useReadbackMessages } from "@/customCards/editor/effects/useReadbackMessages";
+import { SearchField } from "@/customCards/lab/shared/SearchField";
+import { Icons } from "@/design/icons";
+import { Alert, Button } from "@/design/primitives";
+import { EffectText } from "@/game/EffectText";
+import { useTranslation } from "@/i18n/useTranslation";
+import "@/customCards/editor/effects/effects.css";
+
+type PrintedTexts = Pick<CustomCardFacts, "effectText" | "inheritedEffectText" | "securityEffectText">;
+
+type Props = {
+  hasScript: boolean;
+  onCopy: (copy: { script: CompiledCard; texts?: PrintedTexts }) => void;
+  onClose: () => void;
+};
+
+const SEARCH_MIN_LENGTH = 2;
+const RESULTS_MAX = 30;
+
+export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
+  const { t } = useTranslation();
+  const messages = useReadbackMessages();
+  const [search, setSearch] = useState("");
+  const [cardId, setCardId] = useState<string>();
+  const [hasTexts, setHasTexts] = useState(false);
+  const words = search.trim().toLowerCase();
+  const results = useMemo(() => {
+    const isNamed = ({ cardId: id, nameEn }: CardDefinition) => `${id} ${nameEn}`.toLowerCase().includes(words);
+    return words.length < SEARCH_MIN_LENGTH
+      ? []
+      : allCards()
+          .filter(
+            ({ custom, cardId: id, nameEn, effectText, inheritedEffectText, securityEffectText }) =>
+              custom === undefined &&
+              [id, nameEn, effectText, inheritedEffectText, securityEffectText].some((text) =>
+                text?.toLowerCase().includes(words),
+              ),
+          )
+          .sort((first, second) => Number(isNamed(second)) - Number(isNamed(first)))
+          .slice(0, RESULTS_MAX);
+  }, [words]);
+  const card = results.find((result) => result.cardId === cardId);
+  const script = useMemo(() => {
+    const official = cardId === undefined ? undefined : getOfficialCustomScript(cardId);
+    const validation = official && validateCustomScript(official);
+    return validation?.isValid ? validation.script : undefined;
+  }, [cardId]);
+
+  function copy() {
+    if (!card || !script) {
+      return;
+    }
+    const { effectText, inheritedEffectText, securityEffectText } = card;
+    onCopy({ script, ...(hasTexts && { texts: { effectText, inheritedEffectText, securityEffectText } }) });
+  }
+
+  return (
+    <SheetDialog
+      size="large"
+      title={t("customCards.editor.copy.title")}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("customCards.action.cancel")}
+          </Button>
+          <Button icon={Icons.Copy} disabled={!card || !script} onClick={copy}>
+            {t(hasScript ? "customCards.editor.copy.replace" : "customCards.editor.copy.use")}
+          </Button>
+        </>
+      }
+    >
+      <div className="cc-copy-official">
+        <SearchField label={t("customCards.editor.copy.search")} value={search} onChange={setSearch} />
+        {results.length > 0 ? (
+          <ul aria-label={t("customCards.editor.copy.results")}>
+            {results.map((result) => (
+              <li key={result.cardId}>
+                <button type="button" aria-pressed={result.cardId === cardId} onClick={() => setCardId(result.cardId)}>
+                  <b>{result.nameEn}</b>
+                  <code>{result.cardId}</code>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p role="status">
+            {t(words.length < SEARCH_MIN_LENGTH ? "customCards.editor.copy.start" : "customCards.editor.copy.none")}
+          </p>
+        )}
+        {card ? (
+          <section aria-label={card.nameEn}>
+            {Object.values(CustomTextSection).map(({ value, textKey }) =>
+              card[textKey] ? (
+                <div key={value}>
+                  <h3>{t(getTextSectionKey(value))}</h3>
+                  <p>
+                    <EffectText text={card[textKey]} />
+                  </p>
+                  {script ? <SectionEffects script={script} section={value} messages={messages} /> : null}
+                </div>
+              ) : null,
+            )}
+            {script ? (
+              <label className="cc-copy-texts">
+                <input type="checkbox" checked={hasTexts} onChange={(event) => setHasTexts(event.target.checked)} />
+                <span>{t("customCards.editor.copy.texts")}</span>
+              </label>
+            ) : (
+              <Alert tone="warning">{t("customCards.editor.copy.unavailable")}</Alert>
+            )}
+            {script && hasScript ? <Alert tone="warning">{t("customCards.editor.copy.replaceNote")}</Alert> : null}
+          </section>
+        ) : null}
+      </div>
+    </SheetDialog>
+  );
+}
