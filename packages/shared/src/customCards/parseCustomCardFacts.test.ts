@@ -172,6 +172,13 @@ describe("special card types", () => {
     expect(definition).not.toHaveProperty("linkEffect");
   });
 
+  it.each(["[Link] [A]/[B] trait: Cost 1", "[Link] [A]/[B] trait or [C] in text: Cost 1"])(
+    "accepts the link requirement %s",
+    (linkRequirementText) => {
+      expect(parseCustomCardFacts({ ...digimon, ...linkSide, linkRequirementText })).toMatchObject({ ok: true });
+    },
+  );
+
   it("accepts the printed link requirement of every official Link card", () => {
     const requirements = allCards().flatMap(({ linkRequirement }) => linkRequirement ?? []);
     expect(requirements.length).toBeGreaterThanOrEqual(77);
@@ -252,7 +259,7 @@ describe("rejected facts", () => {
     [{ ...linkSide, linkRequirementText: " " }, ["linkRequirementText"], "required"],
     [{ ...linkSide, linkRequirementText: "[Link] [Appmon] trait" }, ["linkRequirementText"], "invalid_value"],
     [{ ...linkSide, linkRequirementText: "[Link] Appmon: Cost 1" }, ["linkRequirementText"], "invalid_value"],
-    [{ ...linkSide, linkRequirementText: "[Link] [A]/[B] trait: Cost 1" }, ["linkRequirementText"], "invalid_value"],
+    [{ ...linkSide, linkRequirementText: "[Link] [A] [B] trait: Cost 1" }, ["linkRequirementText"], "invalid_value"],
     [{ ...linkSide, linkRequirementText: "[Link] [Cost 0] trait: Cost 9" }, ["linkRequirementText"], "invalid_value"],
     [{ ...linkSide, linkRequirementText: `[Link] [${"x".repeat(90)}]: Cost 1` }, ["linkRequirementText"], "too_long"],
     [{ ...linkSide, linkEffectText: "x".repeat(1001) }, ["linkEffectText"], "too_long"],

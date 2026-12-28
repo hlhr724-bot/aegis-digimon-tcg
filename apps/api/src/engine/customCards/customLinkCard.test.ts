@@ -44,9 +44,17 @@ const payload = buildCustomPayload({
       ],
     },
     { facts: { name: "Plain Plug", linkDp: 3000, linkRequirementText: "[Link] [Appmon] trait: Cost 1" } },
+    {
+      facts: {
+        name: "Wide Plug",
+        linkDp: 2000,
+        linkRequirementText: "[Link] [Relay]/[Harbor] trait or [Appmon] in text: Cost 1",
+      },
+    },
+    { facts: { name: "Harbor Host", types: ["Harbor"] } },
   ],
 });
-const [linkId, hostId, optionId, plainId] = payload.cards.map(({ definition }) => definition.cardId);
+const [linkId, hostId, optionId, plainId, wideId, harborId] = payload.cards.map(({ definition }) => definition.cardId);
 let release: () => void;
 
 beforeEach(() => {
@@ -122,6 +130,24 @@ describe("custom Link Option", () => {
 
   it("is refused by a Digimon below the required level", () => {
     const { attempt } = setupLink({ host: LEVEL_THREE, link: optionId! });
+    expect(attempt()).toEqual({ ok: false, reason: "link-requirement-unmet" });
+  });
+});
+
+describe("custom Link card with several accepted hosts", () => {
+  it.each([
+    ["the first trait", () => hostId!],
+    ["the second trait", () => harborId!],
+    ["the word in its text", () => APPMON],
+  ])("links to a Digimon with %s", async (_, getHost) => {
+    const { attempt, host } = setupLink({ host: getHost(), link: wideId! });
+    expect(attempt()).toEqual({ ok: true });
+    await settle(() => host.linked.length === 1);
+    expect(host.linked.map(({ cardId }) => cardId)).toEqual([wideId]);
+  });
+
+  it("is refused by a Digimon that meets none of them", () => {
+    const { attempt } = setupLink({ host: LEVEL_THREE, link: wideId! });
     expect(attempt()).toEqual({ ok: false, reason: "link-requirement-unmet" });
   });
 });

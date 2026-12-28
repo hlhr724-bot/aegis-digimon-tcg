@@ -1,4 +1,4 @@
-import { parseLinkCategory } from "#shared/cards/parseLinkCategory";
+import { parseLinkCategories } from "#shared/cards/parseLinkCategories";
 import type { EvoCost } from "#shared/cards/types";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "#shared/customCards/CustomCardFactsProblem";
@@ -287,7 +287,9 @@ function readLinkSide({ record, problems }: LinkSideParams): Pick<CustomCardFact
 }
 
 function isLinkRequirement(text: string): boolean {
-  return parseLinkCategory(text) !== undefined && text.match(printedCosts)?.length === 1 && lastPrintedCost.test(text);
+  return (
+    parseLinkCategories(text) !== undefined && text.match(printedCosts)?.length === 1 && lastPrintedCost.test(text)
+  );
 }
 
 function readNumber({ value, path, problems, min, max, step = 1 }: NumberParams): number | undefined {

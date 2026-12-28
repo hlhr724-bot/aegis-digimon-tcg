@@ -1,4 +1,4 @@
-type LinkCategory = { tokens: string[]; match: "trait" | "name" | "text" } | { minLevel: number };
+export type LinkCategory = { tokens: string[]; match: "trait" | "name" | "text" } | { minLevel: number };
 
 const namedCategories = [
   { pattern: /^\[Link\]\s*\[([^[\]]+)\]\s*trait\s*:/i, match: "trait" },

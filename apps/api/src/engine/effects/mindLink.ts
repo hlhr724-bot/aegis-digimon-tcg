@@ -1,5 +1,6 @@
 import { CardKind, isTamer, type CardDefinition } from "@aegis/shared";
-import { parseLinkCategory } from "@aegis/shared/cards/parseLinkCategory";
+import { parseLinkCategories } from "@aegis/shared/cards/parseLinkCategories";
+import type { LinkCategory } from "@aegis/shared/cards/parseLinkCategory";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter.js";
 import type { CardInstance } from "@aegis/shared/schema/CardInstance.js";
 import type { Permanent } from "@aegis/shared/schema/Permanent.js";
@@ -36,8 +37,11 @@ export interface LinkHost {
 export function linkCategoryAllowsHost(host: LinkHost, linkDef: CardDefinition): boolean {
   const req = linkDef.linkRequirement;
   if (typeof req !== "string" || req.length === 0 || req === "-") return true;
-  const parsed = parseLinkCategory(req);
-  if (parsed === undefined) return true;
+  const categories = parseLinkCategories(req);
+  return categories === undefined || categories.some((category) => linkCategoryAdmitsHost(host, category));
+}
+
+function linkCategoryAdmitsHost(host: LinkHost, parsed: LinkCategory): boolean {
   const { definition } = host;
   if ("minLevel" in parsed) return definition.level !== undefined && definition.level >= parsed.minLevel;
 
