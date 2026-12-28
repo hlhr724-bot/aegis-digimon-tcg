@@ -1,22 +1,16 @@
 import { useEffect, useId, useState } from "react";
 import { COMMUNITY_DECK_COMMENT_MAX, type CommunityDeckComment } from "@aegis/shared/decks/CommunityDeckComment";
-import { AccountApiError } from "@/account/client";
+import { getCommentErrorKey } from "@/community/getCommentErrorKey";
 import { communityApi } from "@/community/client";
 import { Alert, Button } from "@/design/primitives";
 import { SectionHeading } from "@/design/surfaces";
 import { Icons } from "@/design/icons";
 import { useTranslation } from "@/i18n/useTranslation";
-import type { TranslationKey } from "@/i18n/translationTypes";
 
 type Params = {
   deckId: string;
   signedIn: boolean;
   onOpenPlayer?: (accountId: string) => void;
-};
-
-const ERROR_KEYS: Readonly<Record<string, TranslationKey>> = {
-  comment_not_allowed: "community.comments.notAllowed",
-  too_many_requests: "community.comments.tooMany",
 };
 
 export function DeckComments({ deckId, signedIn, onOpenPlayer }: Params) {
@@ -43,8 +37,7 @@ export function DeckComments({ deckId, signedIn, onOpenPlayer }: Params) {
   }, [deckId, signedIn]);
 
   const fail = (failure: unknown) => {
-    const code = failure instanceof AccountApiError ? failure.code : undefined;
-    setError(t(ERROR_KEYS[code ?? ""] ?? "community.comments.error"));
+    setError(t(getCommentErrorKey(failure)));
   };
 
   const submit = async () => {

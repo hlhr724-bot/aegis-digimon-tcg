@@ -497,7 +497,7 @@ it("opens an available opponent list from history and copies its exact cards and
   const load = vi.spyOn(accountApi, "matchOpponentDeck").mockResolvedValue(snapshot);
   let copied: DeckListing | undefined;
   const onCopyDeck = vi.fn<(deck: DeckListing) => void>((deck: DeckListing) => {
-    copied = copyDeckPreset(deck, []);
+    copied = copyDeckPreset(deck, [], `${deck.name} (copy)`);
   });
   renderProfile({ onCopyDeck });
   fireEvent.click(await screen.findByRole("button", { name: "View opponent’s deck" }));
@@ -697,7 +697,7 @@ it("shows the ranked season section on a signed-in profile and not to a guest", 
     String(input).includes("/ranked/leaderboard")
       ? new Response(
           JSON.stringify({
-            season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"] },
+            season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"], bestOf: [1, 3] },
             entries: [],
             mine: null,
             page: 1,

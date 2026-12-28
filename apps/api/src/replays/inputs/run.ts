@@ -143,9 +143,11 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
   const replayHooks: GameEngineHooks = {
     deferHandAffordances: true,
     ...(record.rules.keepTurnOpenWithoutActions === true ? { keepTurnOpenWithoutActions: true } : {}),
+    ...(record.rules.breedingHonorsMoveProhibition === true ? { breedingHonorsMoveProhibition: true } : {}),
     smoothLevel3Opening: record.rules.smoothLevel3Opening === true,
     smoothOpeningHands: record.rules.smoothOpeningHands === true,
     ...(record.rules.securityStackSizes ? { securityStackSizes: record.rules.securityStackSizes } : {}),
+    ...(record.rules.openingHands ? { openingHands: record.rules.openingHands } : {}),
     seed: record.seed,
     randomKey: record.randomKey,
     ...(record.firstSeat !== undefined ? { firstSeat: record.firstSeat } : {}),
@@ -320,6 +322,9 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
         return undefined;
       case "expireMatchTimer":
         withBatch(() => engine.expireMatchTimer(input.seat));
+        return undefined;
+      case "expireTurnClock":
+        withBatch(() => engine.expireTurnClock(input.seat));
         return undefined;
       case "expireMulliganWindow":
         // The room ignores the outcome, so a refusal here is not compared either.

@@ -7,7 +7,7 @@ import { SpectatorInvite } from "./SpectatorInvite";
    sidebar footer is out of reach mid-match, and the desktop — which dropped the
    sidebar — carries them as the reference client's circular header buttons. */
 
-import type { CSSProperties, ReactNode, RefObject } from "react";
+import { useEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { FinalRevealCard, Phase, Seat } from "@aegis/shared";
 import { useTranslation } from "../../../i18n";
 import { Icons } from "../../../design/icons";
@@ -128,6 +128,11 @@ export function OpponentBar({
   const logLabel = t("game.matchLog");
   const skipShown = useHeldFlag(skippable, SKIP_BUTTON_HOLD_MS);
   const tooltip = useTopbarTooltip();
+  useEffect(() => {
+    if (gameOver) {
+      tooltip.close();
+    }
+  }, [gameOver]);
   const friendsDrawer = useFriendsDrawerLauncher();
   let leaveLabel = t("game.surrender");
   if (gameOver) {

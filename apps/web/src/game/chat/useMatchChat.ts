@@ -24,6 +24,7 @@ export interface MatchChat {
   entries: readonly ChatEntry[];
   /** The newest player message from each seat, for the speech bubbles. */
   latest: Partial<Record<Seat, ChatEntry>>;
+  sharedWithSpectators?: boolean;
   mutedOpponent: boolean;
   setMutedOpponent: (muted: boolean) => void;
   mutedSpectators: boolean;
@@ -45,10 +46,12 @@ export function useMatchChat({
   room,
   viewerSeat,
   spectating,
+  sharedWithSpectators = false,
 }: {
   room: AegisRoom | undefined;
   viewerSeat: Seat;
   spectating: boolean;
+  sharedWithSpectators?: boolean;
 }): MatchChat {
   const [entries, setEntries] = useState<readonly ChatEntry[]>([]);
   const [mutedOpponent, setMutedOpponent] = useState(false);
@@ -66,12 +69,12 @@ export function useMatchChat({
         sender.kind === "player" ? !spectating && sender.seat === viewerSeat : sender.sessionId === room.sessionId;
       const entry = { ...broadcast, id: nextIdRef.current++, own };
       setEntries((previous) => [...previous.slice(1 - HISTORY_LIMIT), entry]);
-      const viewer = { viewerSeat, spectating, mutedOpponent, mutedSpectators };
+      const viewer = { viewerSeat, spectating, sharedWithSpectators, mutedOpponent, mutedSpectators };
       if (!own && isMatchChatEnabled() && isChatSoundEnabled() && isEntryShown({ entry, viewer })) {
         playSound("prompt");
       }
     });
-  }, [room, viewerSeat, spectating, mutedOpponent, mutedSpectators]);
+  }, [room, viewerSeat, spectating, sharedWithSpectators, mutedOpponent, mutedSpectators]);
 
   useEffect(() => {
     setReportStatus(undefined);
@@ -103,7 +106,7 @@ export function useMatchChat({
   );
 
   const replayAnnotations = useLiveReplayAnnotations({ room });
-  const viewer = { viewerSeat, spectating, mutedOpponent, mutedSpectators };
+  const viewer = { viewerSeat, spectating, sharedWithSpectators, mutedOpponent, mutedSpectators };
   const shown = entries.filter((entry) => isEntryShown({ entry, viewer }));
   const latest: Partial<Record<Seat, ChatEntry>> = {};
   for (const entry of shown) if (entry.sender.kind === "player") latest[entry.sender.seat] = entry;
@@ -112,6 +115,7 @@ export function useMatchChat({
     roomId: room?.roomId,
     entries: shown,
     latest,
+    sharedWithSpectators,
     mutedOpponent,
     setMutedOpponent,
     mutedSpectators,
@@ -127,6 +131,7 @@ export function useMatchChat({
 type ChatViewer = {
   viewerSeat: Seat;
   spectating: boolean;
+  sharedWithSpectators: boolean;
   mutedOpponent: boolean;
   mutedSpectators: boolean;
 };
@@ -137,7 +142,7 @@ type IsEntryShownParams = {
 };
 
 function isEntryShown({ entry, viewer }: IsEntryShownParams): boolean {
-  if ((entry.sender.kind === "spectator") !== viewer.spectating) {
+  if (!viewer.sharedWithSpectators && (entry.sender.kind === "spectator") !== viewer.spectating) {
     return false;
   }
   if (entry.own) {

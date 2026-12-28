@@ -6,13 +6,16 @@ import type { Seat } from "@aegis/shared/schema/enums";
 const HISTORY_LIMIT = 20;
 const allowReport = tokenBucketLimiter({ capacity: 5, refillMs: 60_000 });
 
-type RelayedMessage = { senderId: string | null; text: string; sentAt: number };
+type ReportedSpectator = { number: number; name?: string };
+type RelayedMessage = { senderId: string | null; text: string; sentAt: number; spectator?: ReportedSpectator };
 type RecordParams = { seat: Seat; accountId: string | undefined; text: string };
+type RecordSpectatorParams = Omit<RecordParams, "seat"> & { spectator: ReportedSpectator };
 type Reporter = { seat: Seat; accountId: string };
 type ReportParams = Reporter & { roomId: string; matchId: string };
 
 export class MatchChatReports {
   private readonly messagesBySeat = new Map<Seat, RelayedMessage[]>();
+  private spectatorMessages: RelayedMessage[] = [];
   private readonly reportByAccount = new Map<string, Promise<number>>();
 
   constructor(
@@ -26,6 +29,13 @@ export class MatchChatReports {
       ...messages.slice(1 - HISTORY_LIMIT),
       { senderId: accountId ?? null, text, sentAt: this.now() },
     ]);
+  }
+
+  recordSpectator({ accountId, text, spectator }: RecordSpectatorParams): void {
+    this.spectatorMessages = [
+      ...this.spectatorMessages.slice(1 - HISTORY_LIMIT),
+      { senderId: accountId ?? null, text, sentAt: this.now(), spectator },
+    ];
   }
 
   canReport(reporter: Reporter): boolean {
@@ -47,7 +57,7 @@ export class MatchChatReports {
             roomId,
             matchId,
             reporterId: accountId,
-            reportedId: messages.at(-1)?.senderId ?? null,
+            reportedId: messages.some(({ spectator }) => spectator) ? null : (messages.at(-1)?.senderId ?? null),
             reportedAt: this.now(),
             messages,
           }),
@@ -70,11 +80,14 @@ export class MatchChatReports {
 
   clear(): void {
     this.messagesBySeat.clear();
+    this.spectatorMessages = [];
     this.reportByAccount.clear();
   }
 
   private findEvidence({ seat, accountId }: Reporter): RelayedMessage[] {
     const opponentSeat: Seat = seat === 0 ? 1 : 0;
-    return (this.messagesBySeat.get(opponentSeat) ?? []).filter((message) => message.senderId !== accountId);
+    return [...(this.messagesBySeat.get(opponentSeat) ?? []), ...this.spectatorMessages]
+      .filter((message) => message.senderId !== accountId)
+      .sort((first, second) => first.sentAt - second.sentAt);
   }
 }

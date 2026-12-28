@@ -22,12 +22,20 @@ describe("match queue identity", () => {
     expect(keys.size).toBe(5);
   });
 
-  it("groups ranked and manual queues by format only", () => {
-    for (const queue of [MatchQueue.RANKED.value, MatchQueue.MANUAL.value]) {
-      expect(getMatchQueueKey({ ...casual, queue })).toBe(
-        getMatchQueueKey({ ...casual, queue, matchTimer: false, bestOf: 3, allowRollback: true }),
-      );
-      expect(getMatchQueueKey({ ...casual, queue })).not.toBe(getMatchQueueKey({ ...casual, queue, format: "pauper" }));
-    }
+  it("groups manual queues by format only", () => {
+    const queue = MatchQueue.MANUAL.value;
+    expect(getMatchQueueKey({ ...casual, queue })).toBe(
+      getMatchQueueKey({ ...casual, queue, matchTimer: false, bestOf: 3, allowRollback: true }),
+    );
+    expect(getMatchQueueKey({ ...casual, queue })).not.toBe(getMatchQueueKey({ ...casual, queue, format: "pauper" }));
+  });
+
+  it("separates ranked queues by format and best-of, ignoring the settings ranked fixes", () => {
+    const queue = MatchQueue.RANKED.value;
+    expect(getMatchQueueKey({ ...casual, queue })).toBe(
+      getMatchQueueKey({ ...casual, queue, matchTimer: false, allowRollback: true }),
+    );
+    expect(getMatchQueueKey({ ...casual, queue })).not.toBe(getMatchQueueKey({ ...casual, queue, bestOf: 3 }));
+    expect(getMatchQueueKey({ ...casual, queue })).not.toBe(getMatchQueueKey({ ...casual, queue, format: "pauper" }));
   });
 });

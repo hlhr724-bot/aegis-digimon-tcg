@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { DeckTextFormat } from "@/game/deckExport/DeckTextFormat";
+import { serializeLigaDigimonDeckList } from "@/game/deckExport/serializeLigaDigimonDeckList";
 import { serializeTcgplayerDeckList } from "@/game/deckExport/serializeTcgplayerDeckList";
 import { Button } from "@/design/primitives";
 import { Icons } from "@/design/icons";
@@ -26,7 +27,12 @@ export function DeckExportModal({
   const copyRequest = useRef(0);
   const tcgplayer = deck ? serializeTcgplayerDeckList(deck) : undefined;
   const isTcgplayer = Boolean(deck) && format === DeckTextFormat.TCGPLAYER.value;
-  const displayedText = isTcgplayer ? (tcgplayer?.text ?? "") : deckText;
+  const isLigaDigimon = Boolean(deck) && format === DeckTextFormat.LIGA_DIGIMON.value;
+  const displayedText = isTcgplayer
+    ? (tcgplayer?.text ?? "")
+    : isLigaDigimon && deck
+      ? serializeLigaDigimonDeckList(deck)
+      : deckText;
   const unsupportedCards = isTcgplayer ? (tcgplayer?.unsupportedCards ?? []) : [];
   const copied = copiedText === displayedText;
   const canCopy = Boolean(displayedText.trim()) && unsupportedCards.length === 0;

@@ -38,6 +38,12 @@ const chronologicalLog = (events: readonly ServerEvent[]) =>
     .map((line) => line.text)
     .reverse();
 
+it("names the player whose clock ran out", () => {
+  expect(chronologicalLog([{ kind: "turnClockExpired", seat: 1 }])).toEqual([
+    "You ran out of time. The server is finishing the turn.",
+  ]);
+});
+
 describe("match log effect lifecycle", () => {
   it("names the activating effect before its results (Discord 1557481090870939840)", () => {
     expect(chronologicalLog(endOfTurnEvents).slice(0, 4)).toEqual([

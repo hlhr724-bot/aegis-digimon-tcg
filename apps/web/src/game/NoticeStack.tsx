@@ -19,6 +19,8 @@ import { Icons } from "../design/icons";
 import { useTranslation } from "../i18n";
 import { CardLink, CardLinkedText, cardDisplayName, useCardOpener } from "./cardLinks";
 import { ReadingBar } from "@/game/ReadingBar";
+import { Side } from "@/game/side";
+import { MATCH_TIMER_TIMEOUT_LIMIT } from "@aegis/shared/matchTimer";
 import { TIMING_LABELS, noticeEffectClause } from "./overlay";
 import { type MatchNotice, type NoticeKeyword, type StackStripReason } from "./notices";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
@@ -308,6 +310,31 @@ function TimeWarningNoticeBody({ seconds }: TimeWarningNoticeBodyParams) {
   );
 }
 
+type TimeoutNoticeBodyParams = { count: number; playerName: string; mine: boolean };
+
+function TimeoutNoticeBody({ count, playerName, mine }: TimeoutNoticeBodyParams) {
+  const { t } = useTranslation();
+  const isLastBeforeLoss = count === MATCH_TIMER_TIMEOUT_LIMIT - 1;
+  return (
+    <>
+      <span className="match-notice__icon">
+        <Icons.Clock size={20} />
+      </span>
+      <div className="match-notice__copy">
+        <span className="match-notice__label">
+          {t("game.timer.timeoutInfo", { count, limit: MATCH_TIMER_TIMEOUT_LIMIT })}
+        </span>
+        <strong className="match-notice__title">
+          {mine
+            ? t("game.timer.timeoutNotice")
+            : t("log.turnClockExpired", { player: playerName || t("game.opponent") })}
+        </strong>
+        {mine && isLastBeforeLoss ? <p className="match-notice__text">{t("game.timer.timeoutLast")}</p> : null}
+      </div>
+    </>
+  );
+}
+
 export function NoticeStack({
   notice,
   remainingMs,
@@ -378,6 +405,8 @@ export function NoticeStack({
           <RejectionNoticeBody reason={body.reason} />
         ) : body.variant === "timeWarning" ? (
           <TimeWarningNoticeBody seconds={body.seconds} />
+        ) : body.variant === "timeout" ? (
+          <TimeoutNoticeBody count={body.count} playerName={body.playerName} mine={notice.side === Side.Viewer} />
         ) : /* A deletion is a titled list of cards, so the board draws it with the panel
                component the trashed-cards list already uses (`narration.ts`,
                `deletionPanel`) rather than in this frame. */

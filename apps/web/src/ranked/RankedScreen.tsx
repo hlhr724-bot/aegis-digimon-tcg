@@ -2,6 +2,7 @@ import type { DeckFormat } from "@aegis/shared/deckFormat";
 import { RewardGiftIcon } from "@/design/RewardGiftIcon";
 import { RankedFormatCards } from "@/ranked/RankedFormatCards";
 import { RankedMetaPanel } from "@/ranked/RankedMetaPanel";
+import { deckFormatLabel } from "@/screens/deckFormatLabel";
 import { useState } from "react";
 import type { RankedLeaderboard, RankedSeason } from "@aegis/shared/ranked/RankedContracts";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -123,7 +124,7 @@ export function RankedScreen({ player, signedIn, canJudge = false, onPlay, onNav
                   >
                     {(selectedSeason?.formats ?? ["standard"]).map((value) => (
                       <option key={value} value={value}>
-                        {value === "standard" ? "Standard" : value}
+                        {deckFormatLabel(value, t)}
                       </option>
                     ))}
                   </select>

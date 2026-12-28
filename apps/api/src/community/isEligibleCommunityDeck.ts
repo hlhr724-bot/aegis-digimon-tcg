@@ -1,6 +1,6 @@
 import { deckLegality, getCardDefinition } from "@aegis/shared";
-import { isBetaOnlyCard } from "@aegis/shared/cards/cardPool";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
+import { isUnreleasedInFormat } from "@aegis/shared/decks/isUnreleasedInFormat";
 
 type Params = {
   deck: { mainDeck: readonly string[]; eggDeck: readonly string[] };
@@ -14,7 +14,7 @@ export function isEligibleCommunityDeck({ deck, format, betaAllowed }: Params): 
     betaAllowed ||
     ![...deck.mainDeck, ...deck.eggDeck].some((id) => {
       const card = getCardDefinition(id);
-      return card !== undefined && isBetaOnlyCard(card);
+      return card !== undefined && isUnreleasedInFormat(card, format ?? "standard");
     })
   );
 }

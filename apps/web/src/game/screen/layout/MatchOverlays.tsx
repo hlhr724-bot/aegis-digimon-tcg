@@ -27,8 +27,11 @@ import { MatchStatusOverlays } from "./MatchStatusOverlays";
 import { PlayChoicePrompts } from "./PlayChoicePrompts";
 import { dnaMaterialPicks } from "../model/dnaMaterialSelection";
 import { FieldCardMenu } from "./FieldCardMenu";
+import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { PermanentStackView } from "./PermanentStackView";
 import { PileViewers } from "./PileViewers";
+import { getFieldMove } from "@/game/fieldOrder/getFieldMove";
+import { useFieldOrder } from "@/game/fieldOrder/useFieldOrder";
 import { Side } from "../../side";
 import type { GameOverOutcome } from "../../gameOverSplash";
 import type { PostGameChat, SeriesResultProps } from "../../overlay/match/GameOverOverlay";
@@ -100,6 +103,7 @@ export function MatchOverlays({
   handPreviewActions,
   appFusionHostIdsOf,
   cardMenuPermanent,
+  cardMenuPick,
   stackViewPermanent,
   keywordLabels,
   narrowGameLayout,
@@ -115,6 +119,7 @@ export function MatchOverlays({
   handDockRef,
   onExit,
   onRematch,
+  onRematchSameBotDeck,
   returnsToRoom,
   arenaDeckColors,
   mulliganHeld,
@@ -210,6 +215,7 @@ export function MatchOverlays({
   handPreviewActions: HandEntry | undefined;
   appFusionHostIdsOf: (instanceId: string | undefined) => readonly string[];
   cardMenuPermanent: Permanent | undefined;
+  cardMenuPick: PermanentPick | undefined;
   stackViewPermanent: Permanent | undefined;
   keywordLabels: Readonly<Record<string, Readonly<Record<string, string>>>> | undefined;
   narrowGameLayout: boolean;
@@ -226,6 +232,7 @@ export function MatchOverlays({
   handDockRef: RefObject<HTMLDivElement | null>;
   onExit: (screen: "home" | "lobby") => void;
   onRematch: () => void;
+  onRematchSameBotDeck?: () => void;
   /** A private match offers its room again instead of a public rematch. */
   returnsToRoom?: boolean;
   /** Each side's main card color, for the board look settings' deck-color palette. */
@@ -235,6 +242,14 @@ export function MatchOverlays({
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
   const { cardMenu } = overlays;
+  const fieldOrder = useFieldOrder(state.matchLogId);
+  const getMove = (permanentId: string) =>
+    getFieldMove({
+      matchId: state.matchLogId,
+      permanents: viewer.battleArea,
+      chosenIds: fieldOrder,
+      permanentId,
+    });
   const presentedCardMenuPermanent = cardMenuPermanent
     ? (actions.findPresentedPermanent(cardMenuPermanent.permanentId) ?? cardMenuPermanent)
     : undefined;
@@ -421,6 +436,7 @@ export function MatchOverlays({
         onCloseBugReport={() => overlays.setBugReportOpen(false)}
         onMenu={() => onExit("home")}
         onRematch={onRematch}
+        onRematchSameBotDeck={onRematchSameBotDeck}
         onLeaveDropped={() => overlays.setSurrenderConfirmOpen(true)}
         returnsToRoom={returnsToRoom}
       />
@@ -479,7 +495,17 @@ export function MatchOverlays({
               canMove: canMoveFromBreeding(cardMenuPermanent),
             })
           }
+          move={getMove(cardMenuPermanent.permanentId)}
           linkTargets={mainActionBlocked ? [] : linkTargetsOfPermanent(cardMenuPermanent)}
+          pick={
+            cardMenuPick && {
+              picked: cardMenuPick.picked,
+              onToggle: () => {
+                overlays.setCardMenu(null);
+                cardMenuPick.onToggle();
+              },
+            }
+          }
           onPromote={() => {
             overlays.setCardMenu(null);
             actions.onBreeding();
@@ -511,6 +537,7 @@ export function MatchOverlays({
           viewerSeat={viewerSeat}
           cards={actions.stackCardsOf(stackViewPermanent)}
           fate={fateBadges.get(stackViewPermanent.permanentId)}
+          move={getMove(stackViewPermanent.permanentId)}
           onAttack={() => actions.beginAttack(stackViewPermanent.permanentId)}
           onVortex={() => actions.beginAttack(stackViewPermanent.permanentId, true)}
           onClose={() => overlays.setStackView(null)}
@@ -518,6 +545,7 @@ export function MatchOverlays({
       ) : null}
 
       <PileViewers
+        matchId={state.matchLogId}
         trashView={overlays.trashView}
         securityView={overlays.securityView}
         viewer={viewer}

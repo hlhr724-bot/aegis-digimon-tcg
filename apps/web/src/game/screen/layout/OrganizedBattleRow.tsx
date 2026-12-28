@@ -1,5 +1,6 @@
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
 import type { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
+import { getScaledCardWidth } from "@/game/screen/hooks/getScaledCardWidth";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 /* One side's battle area as two lanes: Digimon, and a lane of grouped Tamers and
    Options. A player who chooses one lane, and every phone, gets a single lane with
@@ -1011,28 +1012,33 @@ export function OrganizedBattleRow({
     support: arrangement.support.map((group) => laneCard(group.members)),
   };
   const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
+  const unreducedWidth = scaleFactor < 1 ? layoutWidth / scaleFactor : layoutWidth;
   const fixedSize = size.fixedWidth > 0;
   const fixedWidth =
     fixedSize && size.preferStacked && size.width > 0
       ? Math.max(MIN_PERMANENT_HEIGHT, Math.min(size.fixedWidth, portraitCardCap(size.width, size.sourceStep)))
       : size.fixedWidth;
   const viewportPlaced = !fixedSize && !size.preferStacked && size.reserveSupport && size.height > 0;
-  const twoRows = viewportPlaced ? viewportTwoRows(size, layoutWidth, content, coarsePointer) : undefined;
+  const twoRows = viewportPlaced ? viewportTwoRows(size, unreducedWidth, content, coarsePointer) : undefined;
   const fittedContent = fixedSize ? fixedSizeContent(content) : { ...content, twoRows };
   const fit = (fitted: LaneContent) => {
-    const lanes = fitLanes(size, layoutWidth, fitted);
+    const lanes = fitLanes(size, unreducedWidth, fitted);
     return fixedSize && lanes.digimon > fixedWidth ? capLanes(lanes, fixedWidth) : lanes;
   };
   const heightFitted = fit(fittedContent);
+  const reduce = (lanes: LaneLayout) =>
+    scaleFactor < 1 ? capLanes(lanes, getScaledCardWidth({ width: lanes.digimon, factor: scaleFactor })) : lanes;
   const scaledMinimum = fixedSize ? fixedWidth * scaleFactor : layoutWidth;
   const ownLanes =
     scaleFactor > 1
       ? capLanes(heightFitted, Math.max(scaledMinimum, heightFitted.digimon))
-      : fitLanesToWidth(heightFitted, size.width, laneCards, fittedContent);
+      : fitLanesToWidth(reduce(heightFitted), size.width, laneCards, fittedContent);
   // Raising and security keep the size two lanes would give them; only a single lane's own cards grow.
   const twoLaneContent = { ...fittedContent, singleLane: false };
   const twoLaneHeightFitted = singleLane ? fit(twoLaneContent) : heightFitted;
-  const twoLanes = singleLane ? fitLanesToWidth(twoLaneHeightFitted, size.width, laneCards, twoLaneContent) : ownLanes;
+  const twoLanes = singleLane
+    ? fitLanesToWidth(reduce(twoLaneHeightFitted), size.width, laneCards, twoLaneContent)
+    : ownLanes;
   const rowKey = useId();
   const reports = size.reserveSupport && size.height > 0;
   const stackedReferenceLanes = viewportPlaced
@@ -1048,7 +1054,7 @@ export function OrganizedBattleRow({
         reportedHeightFitted === undefined || reportedWidth === undefined || reportedBeside === undefined
           ? undefined
           : {
-              heightFitted: reportedHeightFitted / scaleFactor,
+              heightFitted: reportedHeightFitted / Math.max(1, scaleFactor),
               drawn: reportedWidth / scaleFactor,
               beside: reportedBeside / scaleFactor,
             },

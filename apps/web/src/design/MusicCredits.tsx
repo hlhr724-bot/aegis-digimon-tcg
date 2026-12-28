@@ -1,10 +1,11 @@
 import { useTranslation } from "../i18n";
-import { MUSIC_TRACK_CREDITS, type MusicTrack } from "./musicTracks";
-import { useCustomMusicName } from "./sound";
+import { MUSIC_TRACK_CREDITS } from "./musicTracks";
+import { useCustomMusicName, useMusicTrack } from "./sound";
 import "./MusicCredits.css";
 
-export function MusicCredits({ track }: { track: MusicTrack }) {
+export function MusicCredits() {
   const { t } = useTranslation();
+  const track = useMusicTrack();
   const customName = useCustomMusicName();
   if (customName) return null;
   const credit = MUSIC_TRACK_CREDITS[track];

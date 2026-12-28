@@ -1,4 +1,5 @@
 import { SPECTATOR_REPLAY_SEAT } from "@aegis/shared/replays/spectatorReplaySeat";
+import { OPPONENT_DECK_CHANNEL } from "@aegis/shared/decks/OPPONENT_DECK_CHANNEL";
 import { SpectatorAccess } from "@aegis/shared/account/SpectatorAccess";
 import { buildDeckCompositionKey } from "#api/accounts/buildDeckCompositionKey";
 import { gunzipSync } from "node:zlib";
@@ -222,6 +223,35 @@ describe("room replay delivery", () => {
       expect.objectContaining({ kind: "ready" }),
       expect.objectContaining({ format: room.state.format }),
     );
+  });
+  it("keeps the opponent's deck and hand out of a series game's exports while the series runs", async () => {
+    const { room, players, send } = await start(3);
+    const [viewer, opponent] = players as [Client, Client];
+    signIn(room, viewer, "owner-zero");
+    signIn(room, opponent, "owner-one");
+    const record = vi.fn<AccountStore["recordRecentMatch"]>(async () => {});
+    Reflect.set(room, "accounts", () => ({
+      recordRecentMatch: record,
+      preferences: async () => ({}),
+      pool: { query: async () => ({ rows: [] }) },
+    }));
+    const spectator = addSpectator({ room });
+    expect(room.state.players[1]!.hand.length).toBeGreaterThan(0);
+    send(opponent, "surrender");
+    await vi.waitFor(() => expect(replayOf(viewer)).toBeDefined());
+    await vi.waitFor(() => expect(replayOf(spectator)).toBeDefined());
+    expect(replayOf(spectator)!.visibleHandSeats).toEqual([]);
+    expect(replayOf(spectator)!.decks).toEqual([null, null]);
+    const replay = replayOf(viewer)!;
+    expect(room.state.series.phase).toBe("choosing");
+    expect(replay.visibleHandSeats).toEqual([0]);
+    expect(replay.decks).toEqual([expect.objectContaining({ mainDeck: RED_DECK.mainDeck }), null]);
+    expect(replay.frames.every((frame) => frame.state.players[1]!.hand.length === 0)).toBe(true);
+    expect(replay.frames.some((frame) => frame.state.players[0]!.hand.length > 0)).toBe(true);
+    expect(record).toHaveBeenCalledTimes(2);
+    expect(record.mock.calls.map(([, , entry]) => entry.opponentDeck)).toEqual([undefined, undefined]);
+    await Reflect.get(room, "sendOpponentDeck").call(room, viewer);
+    expect(vi.mocked(viewer.send).mock.calls.filter(([channel]) => channel === OPPONENT_DECK_CHANNEL)).toEqual([]);
   });
   it("starts at the ready-gated match and sends the recorded hands to participants and spectators", async () => {
     const { room, players, send } = await start();

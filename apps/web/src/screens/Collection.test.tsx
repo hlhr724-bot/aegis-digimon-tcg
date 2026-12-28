@@ -111,7 +111,7 @@ it("starts a fresh box when another set is opened", () => {
   expect(readBoosterProgress().activeBox?.setId).toBe("BT12");
 
   fireEvent.click(screen.getByRole("button", { name: "Open packs" }));
-  expect(readBoosterProgress().activeBox).toEqual({ setId: "BT11", packs: [] });
+  expect(readBoosterProgress().activeBox).toEqual({ setId: "BT11", region: "English/world", packs: [] });
   expect(onOpenBooster).toHaveBeenCalledTimes(1);
 });
 

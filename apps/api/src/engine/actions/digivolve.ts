@@ -181,7 +181,7 @@ export interface DigivolveDeps {
     target: Permanent,
     base: number,
     into?: CardDefinition,
-    opts?: { consumeOnce?: boolean; costDelta?: number; requirementIndex?: number },
+    opts?: { consumeOnce?: boolean; costDelta?: number; requirementIndex?: number; originZone?: ZoneRef },
   ): number;
   /** A matching would-digivolve interruption resolves before final affordability is checked. */
   deferAffordabilityForWouldDigivolve?(state: GameState, seat: Seat, target: Permanent, into: CardDefinition): boolean;
@@ -760,7 +760,10 @@ export function validateDigivolve(
   const cost = blastWaived
     ? 0
     : deps.adjustedDigivolveCost
-      ? Math.max(0, deps.adjustedDigivolveCost(state, permanent, printed, definition, { requirementIndex }))
+      ? Math.max(
+          0,
+          deps.adjustedDigivolveCost(state, permanent, printed, definition, { requirementIndex, originZone: "hand" }),
+        )
       : printed;
   // ＜Digisorption -N＞ (Comprehensive Rules §16-10): the controller MAY suspend a Digimon to
   // reduce this digivolution's cost by N. The reduction is only realized in apply (interactive),
@@ -855,6 +858,7 @@ async function digivolveDeclared(
           deps.adjustedDigivolveCost(state, permanent, check.printedCost, definition, {
             consumeOnce: true,
             requirementIndex: check.requirementIndex,
+            originZone: "hand",
           }),
         )
       : check.cost;

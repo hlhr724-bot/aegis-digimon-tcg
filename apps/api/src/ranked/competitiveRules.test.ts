@@ -5,7 +5,7 @@ import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
 import { getRankedTier } from "@aegis/shared/ranked/getRankedTier";
 
-const entry = { rating: 1000, queuedAt: 0, region: "south_america", format: "standard", slot: "blue" };
+const entry = { rating: 1000, queuedAt: 0, region: "south_america", format: "standard", slot: "blue", bestOf: 1 };
 
 describe("competitive matchmaking rules", () => {
   it("uses expected results, draws and a nonnegative rating", () => {
@@ -29,15 +29,24 @@ describe("competitive matchmaking rules", () => {
     ).toBe(false);
     expect(canPairRankedPlayers({ first: entry, second: { ...entry, rating: 1401 }, now: 900_000 })).toBe(false);
   });
+  it("delays a rematch for fifteen seconds and then allows it", () => {
+    expect(canPairRankedPlayers({ first: entry, second: entry, now: 14_999, isRematch: true })).toBe(false);
+    expect(canPairRankedPlayers({ first: entry, second: entry, now: 15_000, isRematch: true })).toBe(true);
+    expect(canPairRankedPlayers({ first: entry, second: entry, now: 0 })).toBe(true);
+  });
   it("pairs players without a region preference immediately", () => {
     const global = { ...entry, region: null };
     expect(canPairRankedPlayers({ first: global, second: { ...entry, region: "europe" }, now: 0 })).toBe(true);
     expect(canPairRankedPlayers({ first: entry, second: global, now: 0 })).toBe(true);
     expect(canPairRankedPlayers({ first: global, second: { ...global, rating: 1101 }, now: 0 })).toBe(false);
   });
-  it("never mixes formats or deployment slots", () => {
+  it("never mixes formats, deployment slots or best-of choices", () => {
     expect(canPairRankedPlayers({ first: entry, second: { ...entry, format: "BT10" }, now: 900_000 })).toBe(false);
     expect(canPairRankedPlayers({ first: entry, second: { ...entry, slot: "green" }, now: 900_000 })).toBe(false);
+    expect(canPairRankedPlayers({ first: entry, second: { ...entry, bestOf: 3 }, now: 900_000 })).toBe(false);
+    expect(canPairRankedPlayers({ first: { ...entry, bestOf: 3 }, second: { ...entry, bestOf: 3 }, now: 0 })).toBe(
+      true,
+    );
   });
   it("keeps contiguous eight-week UTC seasons and tier thresholds", () => {
     const first = getRankedSeason(Date.UTC(2026, 10, 13));

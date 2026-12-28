@@ -160,8 +160,8 @@ body:has(.decision-overlay--selection) .narration-slot {
 }
 .decision-overlay__pick-mark {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: 5px;
+  right: 5px;
   display: grid;
   place-items: center;
   width: 1.5rem;

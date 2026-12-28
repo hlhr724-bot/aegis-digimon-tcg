@@ -1,3 +1,4 @@
+import { OPENING_HAND_SIZE } from "@aegis/shared/rules/OPENING_HAND_SIZE";
 import type { Client } from "colyseus";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ALL_FAMOUS_DECKS } from "@aegis/shared/decks/index";
@@ -124,15 +125,19 @@ describe("bot A/B experiment in practice rooms", () => {
     expect(await surrender()).toMatchObject({ botArm: "certified" });
   });
 
-  it("records neither an arm nor a result for a match with a security handicap", async () => {
+  it.each([
+    ["a security handicap", { botHandicap: { playerSecurity: 8, botSecurity: 3 } }],
+    [
+      "a chosen starting hand",
+      { openingHand: trainingDeck(TRAINING_DECK_VERSIONS[0]).deck.mainDeck.slice(0, OPENING_HAND_SIZE) },
+    ],
+  ])("records neither an arm nor a result for a match with %s", async (_label, options) => {
     const {
       room: seated,
       human,
       bot,
       recordRecentMatch,
-    } = await seatBot(experimentEnvironment({ certified: 100 }), {
-      botHandicap: { playerSecurity: 8, botSecurity: 3 },
-    });
+    } = await seatBot(experimentEnvironment({ certified: 100 }), options);
     expect(bot.policyName).toMatch(/^level:standard:[a-z]+:evaluation:/);
     Reflect.get(seated, "handleIntent").call(seated, human, { type: "surrender" } satisfies Intent);
     await vi.waitFor(() => expect(seated.state.gameOver).toBe(true));

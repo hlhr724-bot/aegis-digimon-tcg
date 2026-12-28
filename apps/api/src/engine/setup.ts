@@ -5,6 +5,8 @@ import { CardInstance, PlayerState, Zone, type GameState, type Seat } from "@aeg
 import { resolveCardArt } from "@aegis/shared";
 import { chooseCurveOpening } from "#api/engine/random/chooseCurveOpening";
 import { chooseLevel3Opening } from "#api/engine/random/chooseLevel3Opening";
+import type { OpeningHands } from "#api/engine/random/OpeningHands";
+import { placeOpeningHand } from "#api/engine/random/placeOpeningHand";
 import { OPENING_HAND_SIZE } from "@aegis/shared/rules/OPENING_HAND_SIZE";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { clearBattleArea, clearZone, fillZone, insertCard, setBreeding, takeTop } from "./state/access.js";
@@ -290,6 +292,7 @@ export function setSecurityStack(player: PlayerState, size = SECURITY_STACK_SIZE
 export interface SetupInput {
   smoothLevel3Opening?: boolean;
   smoothOpeningHands?: boolean;
+  openingHands?: OpeningHands;
   /** Per-seat session id, display name, and decklist (index === seat). */
   seats: readonly { sessionId: string; displayName: string; deck: Decklist }[];
   /** The first player (Comprehensive Rules §5-2-1-3; here chosen by the engine). */
@@ -333,7 +336,14 @@ export function runSetup(state: GameState, input: SetupInput): SetupResult {
     const rng = makeRng(seatSeed(input.seed, seat), input.randomKey);
     rngs[seat] = rng;
     shuffleDecks(player, rng, (deck) => input.onShuffled?.(seat, deck));
-    if (input.smoothOpeningHands) {
+    const openingHand = input.openingHands?.[seat];
+    if (openingHand) {
+      smoothOpening({
+        deck: player.deck,
+        rng,
+        chooseOpening: ({ deck, getCardId }) => placeOpeningHand({ deck, getCardId, hand: openingHand }),
+      });
+    } else if (input.smoothOpeningHands) {
       smoothOpening({ deck: player.deck, rng, chooseOpening: chooseCurveOpening });
     } else if (input.smoothLevel3Opening) {
       smoothOpening({ deck: player.deck, rng, chooseOpening: chooseLevel3Opening });

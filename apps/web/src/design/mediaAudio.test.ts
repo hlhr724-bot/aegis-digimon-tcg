@@ -57,7 +57,7 @@ beforeEach(() => {
   sound.setSoundVolume(0.7);
   sound.setMusicEnabled(true);
   sound.setMusicVolume(0.25);
-  sound.setMusicTrack("digitalBattle");
+  sound.setMusicChoice("digitalBattle");
 });
 afterEach(() => {
   sound.disposeAudio();
@@ -127,7 +127,7 @@ describe("Opera tablet native audio compatibility", () => {
     sound.startMusic();
     const music = await ready();
     expect(music.play).toHaveBeenCalledOnce();
-    sound.setMusicTrack("digitalAscent");
+    sound.setMusicChoice("digitalAscent");
     expect(music.pause).toHaveBeenCalled();
     expect(music.src).toBe(MUSIC_TRACK_URLS.digitalAscent);
     expect(music.play).toHaveBeenCalledTimes(2);

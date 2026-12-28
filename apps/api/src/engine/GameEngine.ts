@@ -748,6 +748,8 @@ export class GameEngine {
    */
   private readonly declinedAttackArts = new Set<string>();
 
+  private announcedTimeoutTurns: [number, number] = [-1, -1];
+
   /** Set once by the room; re-applied to each PlayerState as seats are filled. */
   visibilityNotify?: VisibilityPort;
 
@@ -773,6 +775,7 @@ export class GameEngine {
       justLinked: [...this.justLinked],
       continuousDpSeedState: [...this.continuousDpSeedState],
       declinedAttackArts: [...this.declinedAttackArts],
+      announcedTimeoutTurns: [...this.announcedTimeoutTurns] as [number, number],
       announcedSubTriggerEffectKeys: [...this.announcedSubTriggerEffectKeys],
       pendingDpChanges: this.pendingDpChanges.map((change) => ({ ...change })),
       pendingTargetOutcomes: structuredClone(this.pendingTargetOutcomes),
@@ -789,6 +792,7 @@ export class GameEngine {
     this.optionUseEventSeq = snapshot.optionUseEventSeq ?? 0;
     this.matchSetupStarted = snapshot.matchSetupStarted;
     this.bothReadyFired = snapshot.bothReadyFired;
+    this.announcedTimeoutTurns = [...(snapshot.announcedTimeoutTurns ?? [-1, -1])];
     this.stagedDecks.length = 0;
     this.stagedDecks.push(...snapshot.stagedDecks);
     this.pendingDpChanges.length = 0;
@@ -846,6 +850,27 @@ export class GameEngine {
     this.combat.cancel();
     this.mainPhase.abort();
     this.breeding.abort();
+  }
+
+  expireTurnClock(seat: Seat): void {
+    if (this.inputSeat !== seat || this.state.pendingDecision?.kind === "mulligan") {
+      return;
+    }
+    this.snapshotContinuation.recordInput({
+      engine: this,
+      input: { kind: SnapshotContinuationInputKind.EXPIRE_TURN_CLOCK.value, seat },
+    });
+    if (this.announcedTimeoutTurns[seat] !== this.state.turnCount) {
+      this.announcedTimeoutTurns[seat] = this.state.turnCount;
+      this.hooks.emit({ kind: "turnClockExpired", seat });
+    }
+    if (this.state.pendingDecision !== undefined) {
+      this.decisions.expire();
+    } else if (this.state.combatWindow !== undefined) {
+      expireCombatWindow(this);
+    } else {
+      applyIntent(this, seat, { type: "endPhase" });
+    }
   }
 
   applyIntent(seat: Seat, intent: Intent): IntentResult {

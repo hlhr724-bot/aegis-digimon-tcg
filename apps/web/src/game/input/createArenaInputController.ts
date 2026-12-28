@@ -15,6 +15,12 @@ type Params = {
   onCancel: () => void;
 };
 
+type ArrowCandidateParams = {
+  current: HTMLElement;
+  scope: HTMLElement | undefined;
+  targets: HTMLElement[];
+};
+
 type RememberedTarget = {
   element: HTMLElement;
   identity: string | undefined;
@@ -71,6 +77,10 @@ function getTargets(scope: HTMLElement) {
   });
 }
 
+function isSuggested(element: HTMLElement) {
+  return element.matches(suggestedSelector);
+}
+
 export function createArenaInputController({ getRoot, onCancel }: Params) {
   const memories = new Map<string, RememberedTarget>();
   const surfaces: { element: HTMLElement; origin: HTMLElement | null }[] = [];
@@ -78,7 +88,7 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
   let lastRegion: string = ArenaInputRegion.HAND.value;
   let active = false;
   let activating = false;
-  let suggestions = new Set<HTMLElement>();
+  let suggestions = new Set<HTMLElement | string>();
   const forwardedEvents = new WeakSet<Event>();
 
   function getScope() {
@@ -147,6 +157,14 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       return;
     }
     const { scope, targets } = getAvailable();
+    const suggested = scope ? [] : targets.filter(isSuggested);
+    const current = document.activeElement;
+    const wasSuggested = (target: HTMLElement) => suggestions.has(getIdentity(target) ?? target);
+    const currentStaysSuggested = suggested.some((target) => target === current && wasSuggested(target));
+    const fresh = currentStaysSuggested ? undefined : suggested.find((target) => !wasSuggested(target));
+    if (!scope) {
+      suggestions = new Set(suggested.map((target) => getIdentity(target) ?? target));
+    }
     const previous = surfaces.at(-1);
     if (scope && previous?.element !== scope) {
       const existing = surfaces.findIndex((entry) => entry.element === scope);
@@ -163,16 +181,12 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     } else if (!scope && previous) {
       const origin = surfaces[0]?.origin;
       surfaces.length = 0;
-      if (origin && targets.includes(origin)) {
+      if (!fresh && origin && targets.includes(origin)) {
         focusTarget(origin, targets);
         return;
       }
     }
-    const current = document.activeElement;
     const currentIsTarget = current instanceof HTMLElement && targets.includes(current);
-    const suggested = scope ? [] : targets.filter((target) => target.matches(suggestedSelector));
-    const fresh = suggested.find((target) => !suggestions.has(target));
-    suggestions = new Set(suggested);
     if (fresh && fresh !== focused && !(activating && currentIsTarget)) {
       focusTarget(fresh, targets);
       return true;
@@ -189,6 +203,17 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     }
   }
 
+  function getArrowCandidates({ current, scope, targets }: ArrowCandidateParams) {
+    if (scope) {
+      return targets;
+    }
+    const suggested = targets.filter(isSuggested);
+    if (suggested.length > 1 && suggested.includes(current)) {
+      return suggested;
+    }
+    return targets.filter((target) => getRegion(target) === getRegion(current));
+  }
+
   function forwardKey(element: HTMLElement, key: string) {
     const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
     forwardedEvents.add(event);
@@ -198,6 +223,13 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
   function handle(command: ArenaInputCommand) {
     if (isArenaNativeInputTarget(document.activeElement)) {
       return;
+    }
+    if (command === ArenaInputCommand.CONFIRM.value || command === ArenaInputCommand.CANCEL.value) {
+      const press = new Event(InputSurfaceEvent.BOARD_PRESS.value, { bubbles: true, cancelable: true });
+      (document.activeElement ?? document.body).dispatchEvent(press);
+      if (press.defaultPrevented) {
+        return;
+      }
     }
     activating = !active;
     active = true;
@@ -298,7 +330,7 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     if (!current || !targets.includes(current)) {
       return;
     }
-    const candidates = scope ? targets : targets.filter((target) => getRegion(target) === getRegion(current));
+    const candidates = getArrowCandidates({ current, scope, targets });
     const bounds = current.getBoundingClientRect();
     const horizontal = command === ArenaInputCommand.LEFT.value || command === ArenaInputCommand.RIGHT.value;
     const sign = command === ArenaInputCommand.LEFT.value || command === ArenaInputCommand.UP.value ? -1 : 1;

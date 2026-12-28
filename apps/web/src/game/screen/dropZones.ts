@@ -1,5 +1,6 @@
 import type { DropTarget } from "../dragIntents";
 import type { DropZoneHit } from "./types";
+import { findFieldSlot } from "@/game/fieldOrder/findFieldSlot";
 
 /** Draw around the printed card; the permanent wrapper stays the interaction target. */
 export function permanentVisualElement(element: HTMLElement): HTMLElement {
@@ -52,5 +53,9 @@ export function dropZoneAt(cx: number, cy: number): DropZoneHit | null {
     });
     return { target, id: before?.dataset.handInstanceId };
   }
-  return { target: target as DropTarget, id: element.getAttribute("data-id") ?? undefined };
+  return {
+    target: target as DropTarget,
+    id: element.getAttribute("data-id") ?? undefined,
+    beforeDigimonId: findFieldSlot({ zone: element, x: cx, y: cy }),
+  };
 }

@@ -245,6 +245,12 @@ body:has(.aegis-dialog-layer) > .match-chat-bubble {
   left: calc(100% + var(--ds-space-2));
 }
 
+.match-chat-window__notice {
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
 .match-chat-window__empty {
   color: var(--ds-text-3);
 }

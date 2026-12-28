@@ -67,6 +67,7 @@ export type NoticeBody =
   | { variant: "securityGain"; amount: number }
   | { variant: "rejection"; reason: string }
   | { variant: "timeWarning"; seconds: number }
+  | { variant: "timeout"; count: number; playerName: string }
   | { variant: "keyword"; keyword: NoticeKeyword; cardId: string; materialCardIds?: readonly string[] };
 
 /** Why a permanent lost its top card without leaving the field. */
@@ -364,7 +365,7 @@ function getNoticeLifetime(notice: MatchNotice): number {
   if (notice.body.variant === "rejection") {
     return REJECTION_LIFETIME_MS;
   }
-  if (notice.body.variant === "timeWarning") {
+  if (notice.body.variant === "timeWarning" || notice.body.variant === "timeout") {
     return Math.round(REJECTION_LIFETIME_MS * noticeDurationScale());
   }
   return NOTICE_LIFETIME_MS;

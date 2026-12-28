@@ -45,6 +45,7 @@ export function RankedReportReviewPanel() {
               })}
             </h3>
             <p className="ranked-report__meta">
+              {report.game ? `${t("ranked.report.gameNumber", { game: report.game })} · ` : null}
               {t("ranked.report.turnLabel", { turn: report.turn })} · {time.format(report.createdAt)}
             </p>
             <p className="ranked-report__description">{report.description}</p>

@@ -1,3 +1,4 @@
+import type { BoosterRegion } from "@aegis/shared/packOpening/BoosterRegion";
 import type { BoxHit } from "@aegis/shared/packOpening/BoxHit";
 
 export interface StoredPackCard {
@@ -12,6 +13,7 @@ export interface OpenedPack {
 
 export interface BoosterBox {
   setId: string;
+  region?: BoosterRegion;
   packs: OpenedPack[];
   hits?: BoxHit[];
 }

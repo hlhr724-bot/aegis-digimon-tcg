@@ -690,15 +690,16 @@
   border-color: var(--ds-success);
 }
 .story-catalog-list__art {
+  position: relative;
   align-self: stretch;
   min-height: 130px;
   background: var(--ds-fill);
 }
 .story-catalog-list__art img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  max-height: 180px;
   object-fit: cover;
   object-position: center 20%;
 }
@@ -719,6 +720,17 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+.story-catalog-list__tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+.story-catalog-list__tip svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ds-accent);
 }
 .story-catalog-list__action {
   display: grid;

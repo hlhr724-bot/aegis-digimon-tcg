@@ -379,8 +379,12 @@ function unlockInto(view: StateView, state: GameState, seat: Seat | undefined, f
  */
 export function buildStateView(state: GameState, seat: Seat | undefined): StateView {
   const view = new StateView();
-  unlockInto(view, state, seat, true);
+  for (const held of seatsHeldBy(state, seat)) unlockInto(view, state, held, true);
   return view;
+}
+
+function seatsHeldBy(state: GameState, seat: Seat | undefined): readonly (Seat | undefined)[] {
+  return seat !== undefined && state.controlsBothSeats ? [0, 1] : [seat];
 }
 
 /**
@@ -405,7 +409,7 @@ export function buildStateView(state: GameState, seat: Seat | undefined): StateV
  * same instance is safe/idempotent and requires no matching `view.remove(...)`.
  */
 export function refreshStateView(view: StateView, state: GameState, seat: Seat | undefined): void {
-  unlockInto(view, state, seat, false);
+  for (const held of seatsHeldBy(state, seat)) unlockInto(view, state, held, false);
 }
 
 /**
@@ -529,7 +533,7 @@ function isWithheldFrom(state: GameState, viewerSeat: Seat | undefined, card: Ca
     if (player.deck.includes(card) || player.eggDeck.includes(card)) {
       return true;
     }
-    if (player.seat === viewerSeat) {
+    if (seatsHeldBy(state, viewerSeat).includes(player.seat)) {
       return false;
     }
     if (viewerSeat === undefined && state.spectatorsSeeHands && player.hand.includes(card)) {

@@ -260,6 +260,25 @@ describe("SubTriggerRegistry", () => {
     expect(registry.dnaMemoryGainFor(["P3"], paildramon)).toBe(0);
   });
 
+  it("passes the origin zone of the new card to digivolution cost reducers", () => {
+    const registry = new SubTriggerRegistry();
+    registry.subscribeReplacement({
+      event: "wouldDigivolve",
+      sourcePermanentId: "HOST",
+      mode: "reduceCost",
+      amount: 2,
+      description: "reduce the cost of a card in the hand",
+      appliesTo: (_target, originZone) => originZone === "hand",
+    });
+    const host = { permanentId: "HOST" } as never;
+    const into = {} as never;
+
+    expect(registry.costReductionFor("wouldDigivolve", host, into, undefined, "hand")).toBe(2);
+    expect(registry.costReductionFor("wouldDigivolve", host, into, undefined, "trash")).toBe(0);
+    expect(registry.dnaCostReductionFor([host], into, "hand")).toBe(2);
+    expect(registry.dnaCostReductionFor([host], into, "trash")).toBe(0);
+  });
+
   it("applies a global DNA cost increase once when any material matches", () => {
     const registry = new SubTriggerRegistry();
     registry.subscribeReplacement({

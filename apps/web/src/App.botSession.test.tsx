@@ -31,6 +31,8 @@ vi.mock("./screens/Lobby", () => ({
         Start Unlimited private
       </button>
       <button onClick={() => onStart("bot", undefined, "chosen-preset")}>Start preset bot</button>
+      <button onClick={() => onStart("bot", undefined, "random-set:BT20")}>Start random set bot</button>
+      <button onClick={() => onStart("bot", undefined, "mine:own-deck")}>Start own deck bot</button>
       <button onClick={() => onStart("bot")}>Start a new bot match</button>
       <button onClick={() => onStart("casual", undefined, undefined, undefined, "mystery-choice")}>
         Start mystery match
@@ -45,12 +47,14 @@ vi.mock("./game/GameScreen", () => ({
     joinOptions,
     unlimited,
     botDeckId,
+    offersSameBotDeckRematch,
     onRematch,
   }: {
     startMode: StartMode;
     joinOptions: { deckId?: string; format?: string };
     unlimited?: boolean;
     botDeckId?: string;
+    offersSameBotDeckRematch?: boolean;
     onRematch?: (
       privateRoomCode?: string,
       unlimited?: boolean,
@@ -58,6 +62,7 @@ vi.mock("./game/GameScreen", () => ({
       format?: string,
       gameMode?: string,
       roomStartMode?: StartMode,
+      sameBotDeckId?: string,
     ) => void;
   }) => (
     <div
@@ -66,11 +71,17 @@ vi.mock("./game/GameScreen", () => ({
       data-unlimited={String(unlimited)}
       data-format={joinOptions.format}
       data-bot-deck-id={botDeckId ?? "random"}
+      data-offers-same-bot-deck={String(offersSameBotDeckRematch === true)}
     >
       <span data-testid="match-status">
         {startMode}:{loadReconnectSession()?.roomId ?? "fresh"}
       </span>
       <button onClick={() => onRematch?.()}>Find rematch</button>
+      <button
+        onClick={() => onRematch?.(undefined, undefined, undefined, undefined, undefined, undefined, "seated-preset")}
+      >
+        Rematch the seated bot deck
+      </button>
       <button onClick={() => onRematch?.("ABC234", true, true)}>Return to private lobby</button>
       <button onClick={() => onRematch?.(undefined, false, undefined, "bt27", undefined, "beta")}>
         Find rematch in the beta queue
@@ -228,6 +239,75 @@ it("uses server host identity and Unlimited when a reloaded private match return
   const rules = await screen.findByTestId("private-rules");
   expect(rules.textContent).toBe("true");
   expect(rules.getAttribute("data-host")).toBe("true");
+});
+
+function renderClient() {
+  window.history.replaceState(null, "", "/play");
+  render(
+    <I18nProvider>
+      <AegisClient
+        player={{ name: "Tamer", color: "Blue", shards: 0 }}
+        setPlayer={() => undefined}
+        decks={[DECKS[0]!]}
+        activeDeckId={DECKS[0]!.id}
+        setActiveDeckId={() => undefined}
+        saveDeck={() => undefined}
+        deleteDeck={() => undefined}
+        dark={false}
+        setDark={() => undefined}
+      />
+    </I18nProvider>,
+  );
+}
+
+it.each([
+  ["Start a new bot match", "random"],
+  ["Start random set bot", "random-set:BT20"],
+])("replays the seated bot deck or draws a new one after %s", async (start, requested) => {
+  renderClient();
+  fireEvent.click(await screen.findByRole("button", { name: start }));
+  const firstMatch = await screen.findByTestId("match");
+  expect(firstMatch.getAttribute("data-bot-deck-id")).toBe(requested);
+  expect(firstMatch.getAttribute("data-offers-same-bot-deck")).toBe("true");
+
+  fireEvent.click(screen.getByRole("button", { name: "Rematch the seated bot deck" }));
+
+  const sameDeckRematch = await screen.findByTestId("match");
+  expect(sameDeckRematch).not.toBe(firstMatch);
+  expect(sameDeckRematch.getAttribute("data-bot-deck-id")).toBe("seated-preset");
+  expect(sameDeckRematch.getAttribute("data-offers-same-bot-deck")).toBe("true");
+
+  fireEvent.click(screen.getByRole("button", { name: "Find rematch" }));
+
+  const newDeckRematch = await screen.findByTestId("match");
+  expect(newDeckRematch).not.toBe(sameDeckRematch);
+  expect(newDeckRematch.getAttribute("data-bot-deck-id")).toBe(requested);
+  expect(newDeckRematch.getAttribute("data-offers-same-bot-deck")).toBe("true");
+});
+
+it.each([
+  ["Start preset bot", "chosen-preset"],
+  ["Start own deck bot", "mine:own-deck"],
+])("offers only the single rematch after %s", async (start, requested) => {
+  renderClient();
+  fireEvent.click(await screen.findByRole("button", { name: start }));
+  const firstMatch = await screen.findByTestId("match");
+  expect(firstMatch.getAttribute("data-bot-deck-id")).toBe(requested);
+  expect(firstMatch.getAttribute("data-offers-same-bot-deck")).toBe("false");
+});
+
+it("draws a new bot deck when a lobby start follows a same-deck rematch", async () => {
+  renderClient();
+  fireEvent.click(await screen.findByRole("button", { name: "Start a new bot match" }));
+  await screen.findByTestId("match");
+  fireEvent.click(screen.getByRole("button", { name: "Rematch the seated bot deck" }));
+  expect((await screen.findByTestId("match")).getAttribute("data-bot-deck-id")).toBe("seated-preset");
+
+  window.history.pushState(null, "", "/play");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  fireEvent.click(await screen.findByRole("button", { name: "Start a new bot match" }));
+
+  expect((await screen.findByTestId("match")).getAttribute("data-bot-deck-id")).toBe("random");
 });
 
 it.each([

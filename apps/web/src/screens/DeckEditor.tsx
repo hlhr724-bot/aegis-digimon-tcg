@@ -52,6 +52,7 @@ import { DeckSplitHandle, DeckSplitPresets, useDeckShare } from "./DeckSplitHand
 import { setDeckBuilderPreferences, useDeckBuilderPreferences } from "./deckBuilderPreferences";
 import { DeckCoverPicker } from "@/screens/DeckCoverPicker";
 import { DeckArtworkPicker } from "./DeckArtworkPicker";
+import { DeckArtworkActions } from "@/screens/cardLanguage/DeckArtworkActions";
 import { useTranslation } from "../i18n";
 import { ColorBalance } from "./ColorBalance";
 import { DeckDrawOdds } from "@/screens/deckSimulation/DeckDrawOdds";
@@ -127,6 +128,9 @@ export function DeckEditor({
   const [eggSleeveId, setEggSleeveId] = useState<string | undefined>(deck.eggSleeveId);
   const [sel, setSel] = useState<string | null>(null);
   const [choosingCover, setChoosingCover] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsId = useId();
+  const deckBody = useRef<HTMLDivElement>(null);
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [deckInfoOpen, setDeckInfoOpen] = useState(false);
@@ -601,12 +605,53 @@ export function DeckEditor({
               <DeckKindCounts main={main} />
               <DeckLevelCurve main={main} compact />
               <div className="deck-current__toolbar-controls">
+                {!boundedPool ? (
+                  <div className="deck-segmented">
+                    <button
+                      type="button"
+                      aria-expanded={optionsOpen}
+                      aria-controls={optionsId}
+                      aria-label={t("deck.options")}
+                      title={t("deck.options")}
+                      onClick={() => {
+                        if (!optionsOpen && deckBody.current) deckBody.current.scrollTop = 0;
+                        setOptionsOpen(!optionsOpen);
+                      }}
+                    >
+                      <Icons.Settings size={14} />
+                      <span className="deck-current__options-label">{t("deck.options")}</span>
+                    </button>
+                  </div>
+                ) : null}
                 <DeckViewToggle view={view} onView={setView} />
                 <DeckSplitPresets share={deckShare.share} onShare={deckShare.setShare} />
               </div>
             </div>
 
-            <div className="deck-current__body">
+            <div className="deck-current__body" ref={deckBody}>
+              {!boundedPool && optionsOpen ? (
+                <div id={optionsId} className="deck-options" role="group" aria-label={t("deck.options")}>
+                  <DeckArtworkActions
+                    buildDeck={buildEditedDeck}
+                    empty={deckCardIds.length === 0}
+                    onChange={(next) => setArts(artsByCard(next))}
+                  />
+                  <Field
+                    className="deck-current__folder"
+                    label={t("deck.folder")}
+                    hint={t("deck.folderHint")}
+                    list={folderListId}
+                    maxLength={40}
+                    value={folder}
+                    onChange={(event) => setFolder(event.target.value)}
+                  />
+                  <datalist id={folderListId}>
+                    {folders.map((option) => (
+                      <option key={option} value={option} />
+                    ))}
+                  </datalist>
+                </div>
+              ) : null}
               <DeckPreviewSections
                 view={view}
                 format={format}
@@ -628,24 +673,6 @@ export function DeckEditor({
                 <ColorBalance main={main} />
                 <DeckDrawOdds main={main} />
               </div>
-              {!boundedPool ? (
-                <>
-                  <Field
-                    className="deck-current__folder"
-                    label={t("deck.folder")}
-                    hint={t("deck.folderHint")}
-                    list={folderListId}
-                    maxLength={40}
-                    value={folder}
-                    onChange={(event) => setFolder(event.target.value)}
-                  />
-                  <datalist id={folderListId}>
-                    {folders.map((option) => (
-                      <option key={option} value={option} />
-                    ))}
-                  </datalist>
-                </>
-              ) : null}
             </div>
 
             <div className="deck-current__footer">

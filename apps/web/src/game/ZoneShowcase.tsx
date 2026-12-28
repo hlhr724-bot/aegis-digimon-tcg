@@ -6,6 +6,7 @@ import { useState, type CSSProperties } from "react";
 import { CardFull } from "../design/cards";
 import { useTranslation } from "../i18n";
 import { CardBurst } from "./CardBurst";
+import { GrandEntrance } from "@/game/grandEntrance/GrandEntrance";
 import type { ZoneShowcase as ZoneShowcaseModel } from "./showcases";
 import { showcaseExtraHoldMs } from "./pacing";
 import { SHOWCASE_OUT_AT_MS } from "./timings";
@@ -18,6 +19,17 @@ export function ZoneShowcase({ showcase }: { showcase: ZoneShowcaseModel }) {
   const showcaseName = getCardName(showcase.cardId);
   const digivolving = showcase.kind === "digivolve";
   const [extraHoldMs] = useState(() => showcaseExtraHoldMs(showcase));
+  const caption = t(
+    showcase.mine
+      ? digivolving
+        ? "showcase.youDigivolved"
+        : "showcase.youPlayed"
+      : digivolving
+        ? "showcase.opponentDigivolved"
+        : "showcase.opponentPlayed",
+    { card: showcaseName },
+  );
+  if (showcase.stage) return <GrandEntrance showcase={showcase} name={showcaseName} caption={caption} />;
   return (
     <div
       className="battle-showcase battle-showcase--arrival"
@@ -38,18 +50,7 @@ export function ZoneShowcase({ showcase }: { showcase: ZoneShowcaseModel }) {
         <div className="battle-showcase__art">
           <CardFull cardId={showcase.cardId} artId={showcase.artId} width={SHOWCASE_CARD_WIDTH} zoomOnHover={false} />
         </div>
-        <figcaption className="battle-showcase__caption">
-          {t(
-            showcase.mine
-              ? digivolving
-                ? "showcase.youDigivolved"
-                : "showcase.youPlayed"
-              : digivolving
-                ? "showcase.opponentDigivolved"
-                : "showcase.opponentPlayed",
-            { card: showcaseName },
-          )}
-        </figcaption>
+        <figcaption className="battle-showcase__caption">{caption}</figcaption>
       </figure>
     </div>
   );

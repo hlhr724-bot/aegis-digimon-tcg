@@ -73,6 +73,7 @@ export interface SetupEngineOptions {
   /** Use the same semantic identities as room fixtures. Set by setupScenario. */
   fixtureIds?: boolean;
   keepTurnOpenWithoutActions?: boolean;
+  breedingHonorsMoveProhibition?: boolean;
   autoAcceptOptional?: boolean;
   /**
    * Answer every "use this effect?" prompt with no — the declined branch. Also answers a
@@ -198,6 +199,7 @@ export function setupEngine(boardOrOpts?: BoardSpec | SetupEngineOptions, maybeO
   const hooks: GameEngineHooks = {
     seed: 1,
     ...(opts?.keepTurnOpenWithoutActions === true ? { keepTurnOpenWithoutActions: true } : {}),
+    ...(opts?.breedingHonorsMoveProhibition === true ? { breedingHonorsMoveProhibition: true } : {}),
     requestDecision: (seat, req) => {
       decisions.push({ seat, req });
       const promptRefused =

@@ -150,6 +150,30 @@ it.each([
   expect(result.current.handCardWidth).toBe(handWidth);
 });
 
+it("shrinks desktop cards at the small scale", () => {
+  const { result, rerender } = renderHook(useArenaLayout);
+  const standard = result.current;
+  arenaAppearancePreference.setAppearance({
+    ...arenaAppearancePreference.getAppearance(),
+    scale: ArenaUiScale.SMALL.value,
+  });
+  rerender();
+  expect(result.current.arenaPermanentWidth).toBe(Math.round(standard.arenaPermanentWidth * 0.85));
+  expect(result.current.handCardWidth).toBe(Math.round(standard.handCardWidth * 0.85));
+});
+
+it("keeps the exposed part of a covered hand card at the small scale", () => {
+  viewport.queries.add(PORTRAIT_ARENA_QUERY);
+  const { result, rerender } = renderHook(useArenaLayout);
+  const standard = result.current;
+  arenaAppearancePreference.setAppearance({
+    ...arenaAppearancePreference.getAppearance(),
+    scale: ArenaUiScale.SMALL.value,
+  });
+  rerender();
+  expect(result.current.handMinExposure).toBe(standard.handMinExposure);
+});
+
 it("enlarges actual field, piles, raising and hand dimensions while preserving viewport layout", () => {
   viewport.queries.add(PORTRAIT_ARENA_QUERY);
   const { result, rerender } = renderHook(useArenaLayout);

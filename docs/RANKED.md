@@ -1,45 +1,97 @@
 # Ranked seasons
 
-Ranked is practice-oriented BO1 matchmaking. Ratings describe Aegis play; tournament and physical-event results are separate sources and never change queue Elo.
+Ranked is practice-oriented matchmaking. A ranked result is one game (BO1) or a best-of-three series (BO3). Ratings describe Aegis play; tournament and physical-event results are separate sources and never change queue Elo.
 
 ## Configuration and rollout
 
-`AEGIS_RANKED_ENABLED=true` enables the new queue and reserved-room admission. The default is disabled. Formats are selected explicitly for each season in `apps/api/src/ranked/getRankedSeasonFormats.ts`. Season 1 allows only `standard`. A season with no configured formats keeps queue entry disabled until its formats are selected. `AEGIS_RANKED_FORMATS` no longer controls admission. Enable the flag consistently across all processes of a deployment. The client exposes season information at `/ranked`, linked from the play controls and profile.
+`AEGIS_RANKED_ENABLED=true` enables the new queue and reserved-room admission. The default is disabled. `AEGIS_RANKED_FORMATS` no longer controls admission. Enable the flag consistently across all processes of a deployment. The client exposes season information at `/ranked`, linked from the play controls and profile.
 
-The API selects authenticated accounts and saved decks, validates the frozen deck against its format and banlist, and reserves two seats in one room. Queue requests cannot provide arbitrary deck contents or account identities. Public ranked room joins cannot bypass reservations while the feature is enabled. Queue operations serialize through a PostgreSQL control row across processes. Queues are scoped to deployment slot and format.
+Each season names its formats and its match lengths in code:
 
-Search starts at a 100-point Elo difference, expands by 50 every 30 seconds, and stops at 400. Both players must have waited through each expansion. Regional preference expands after 60 seconds. South America is the initial selector default; players can change it before searching. The region recorded for season statistics is frozen on first participation across formats.
+| Season ID | Formats                 | Match lengths |
+| --------- | ----------------------- | ------------- |
+| 1         | `standard`              | BO1           |
+| 2         | `standard` and `pauper` | BO1 and BO3   |
 
-Waiting clients heartbeat every two seconds and expire after 30 seconds without a heartbeat. Seat reservations last 60 seconds; once both players have claimed seats, readiness has a separate 90-second allowance. Expired reservations requeue opponents still polling. Playing rooms heartbeat every 15 seconds; after two minutes without a heartbeat, maintenance voids the unresolved pair without inventing a result. A linked account cannot reserve another room while its room lease is active. The room lease expires after two minutes without renewal.
+- Formats live in `apps/api/src/ranked/getRankedSeasonFormats.ts`. A season with no configured formats keeps queue entry disabled until its formats are selected. No season after ID 2 has formats yet, so queue entry closes when season ID 3 starts on 2027-02-26 at 23:00 UTC unless formats are added.
+- Match lengths live in `apps/api/src/ranked/getRankedSeasonBestOf.ts`. Every season from ID 2 offers BO1 and BO3.
+- `/ranked/config` returns the formats and match lengths of the current season. The lobby loads it when it opens, when its tab becomes visible again and every five minutes, so an open lobby offers a new season's choices within five minutes.
+
+The API selects authenticated accounts and saved decks, validates the frozen deck against its format and banlist, and reserves two seats in one room. Queue requests cannot provide arbitrary deck contents or account identities. Public ranked room joins cannot bypass reservations while the feature is enabled. Queue operations serialize through a PostgreSQL control row across processes.
+
+Queues are scoped to deployment slot, format and match length, so a player who asked for a series never meets a player who asked for one game. A queue request names its match length in `bestOf`; without it the request is for one game. A value the current season does not offer returns 400 `ranked_invalid_queue`.
+
+Search starts at a 100-point Elo difference, expands by 50 every 10 seconds, and stops at 400. The wait that counts is the longer of the two players' waits, so a player who waited long can meet a player who just arrived. Players prefer their own region for the first 30 seconds; a player with no region pairs at once. South America is the initial selector default; players can change it before searching. The region recorded for season statistics is frozen on first participation across formats.
+
+The queue avoids repeat opponents. A player's last opponent is the opponent of the latest ranked match that player started, while that match had a heartbeat in the last 30 minutes. The queue pairs any other suitable player first, and pairs the two again only after one of them has waited 15 seconds. Migration 083 indexes `ranked_pairs(heartbeat_at)` for this check.
+
+Waiting clients heartbeat every two seconds and expire after 30 seconds without a heartbeat. Seat reservations last 60 seconds; once both players have claimed seats, readiness has a separate 90-second allowance. Expired reservations requeue opponents still polling. Playing rooms heartbeat every 15 seconds; after two minutes without a heartbeat, maintenance voids the unresolved pair without inventing a result. In a series the heartbeat continues between games, until the series ends. A linked account cannot reserve another room while its room lease is active. The room lease expires after two minutes without renewal.
 
 ## Seasons, rating and clocks
 
-Season 1 starts on 2026-11-06 at 23:00 UTC (20:00 in Brasília). Seasons last exactly 56 days. Before the first season starts, `/ranked/config` returns no formats, so the queue stays closed, and the season banner shows the start date and the days left until it opens.
+Season 1 starts on 2026-11-06 at 23:00 UTC (20:00 in Brasília). Seasons last exactly 56 days, so season ID 2 starts on 2027-01-01 at 23:00 UTC. Before the first season starts, `/ranked/config` returns no formats, so the queue stays closed, and the season banner shows the start date and the days left until it opens.
 
-The client labels season ID 1 as the Beta Season and numbers later seasons from one, so season ID 2 is shown as Season 1. Only the label changes: season IDs, Elo, counters and rewards work the same as in any other season. While the Beta Season is shown, the season banner explains that Elo and rewards are real, carry over, and that rules may change based on player feedback. `apps/web/src/ranked/isRankedBetaSeason.ts` owns the beta season ID. Each account starts at 1000 Elo per format, with K=32 and scores 1, 0.5 and 0. Elo persists between seasons. Season counters start empty; existing historical results are not backfilled into Elo. Leaderboards share placement for equal ratings. Win rate is wins divided by all completed games, including draws. Players with fewer than ten games are provisional and have no placement.
+The client labels season ID 1 as the Beta Season and numbers later seasons from one, so season ID 2 is shown as Season 1. Only the label changes: season IDs, Elo, counters and rewards work the same as in any other season. While the Beta Season is shown, the season banner explains that Elo and rewards are real, carry over, and that rules may change based on player feedback. `apps/web/src/ranked/isRankedBetaSeason.ts` owns the beta season ID.
 
-A match belongs to the season in effect when the server starts it. Closing a season waits for its running games. Result recording, match history, rating and seasonal counters commit together, once per room. A surrender after start is a loss. Unrecoverable server failures produce no rated result.
+Each account starts at 1000 Elo per format, with K=32 and scores 1, 0.5 and 0. A series changes Elo once, when it ends, with the weight of one game. BO1 and BO3 share one rating per format. Elo persists between seasons. Season counters start empty; existing historical results are not backfilled into Elo. Leaderboards share placement for equal ratings. Win rate is wins divided by all completed results, including draws. Players with fewer than ten results are provisional and have no placement.
 
-The round clock is 48 wall-clock minutes and continues through animations and reconnects. At expiry the current turn is turn zero, followed by three additional turns. Overtime ends when those turns finish or six more minutes elapse. The room draws the game at the next safe input boundary after outstanding effects and decisions resolve. The existing per-player inactivity clock also runs. The server publishes remaining round time and records timeout draws in replays. Tournament clocks are unchanged.
+A series counts as one win, loss or draw. The season standing also counts series results on their own (`bo3_wins`, `bo3_losses` and `bo3_draws` in `ranked_standings`, migration 080), and the lifetime record does the same in `player_stats`. In a season that offers both match lengths, the ranked page and the profile show the record split into BO1 and BO3 next to the total (`bestOfRecords`).
 
-Tiers are Bronze below 1000, Silver from 1000, Gold from 1200, Platinum from 1400 and Diamond from 1600. Eligible peak rating is tracked starting with the tenth game. Each completed season grants one badge and profile frame per account, taking the highest eligible tier across formats. Grants are idempotent and permanent; one season reward can be equipped at a time from the Rewards tab.
+A result belongs to the season in effect when the server starts it. Closing a season waits for its running games. Result recording, match history, rating and seasonal counters commit together, once per result: once per room in BO1, and once per series in BO3. A surrender after start is a loss of that game. Unrecoverable server failures produce no rated result.
+
+The round clock is 48 wall-clock minutes per game and continues through animations and reconnects. Each game of a series has its own round clock. At expiry the current turn is turn zero, followed by three additional turns. Overtime ends when those turns finish or six more minutes elapse. The room draws the game at the next safe input boundary after outstanding effects and decisions resolve. The server publishes remaining round time and records timeout draws in replays. Tournament clocks are unchanged.
+
+Each player also has a match clock, which ranked rooms always turn on:
+
+- It starts at 300 seconds. Each later turn adds 60 seconds to the turn owner and 30 seconds to the opponent, up to 300 seconds.
+- Each play, digivolution, attack and effect decision adds 3 seconds, up to 60 seconds per player per turn.
+- When a player's clock reaches zero, the server ends that player's turn with safe default answers. The third timeout of one player in a game loses that game.
+- A player who does not act for 90 seconds loses the game at once.
+
+[The API contract](API-CONTRACT.md) describes the match clock in full.
+
+Tiers are Bronze below 1000, Silver from 1000, Gold from 1200, Platinum from 1400 and Diamond from 1600. Eligible peak rating is tracked starting with the tenth result. Each completed season grants one badge and profile frame per account, taking the highest eligible tier across formats. Grants are idempotent and permanent; one season reward can be equipped at a time from the Rewards tab.
+
+## Best-of-three series
+
+A series is one ranked result. It keeps one `ranked_pairs` row (`best_of` is 3, migration 079) and plays each game in its own room. When a game ends and the series goes on, the room opens the next room and moves the pair to it.
+
+**Score**
+
+- The first player with two game wins takes the series.
+- A drawn game counts for nobody. A series ends after five games at most: the player with more wins takes it, and equal wins draw the series.
+
+**Between games**
+
+- Each player keeps the name and the deck of the first game. The next room ignores the join payload and seats each player by a token.
+- The loser of a game chooses who goes first in the next one. After a drawn game, the player who went second chooses. The choice has 20 seconds; without one, the chooser goes first.
+- Each player has 60 seconds to reach the next room. A player who misses that deadline loses the series, and the room then refuses every new player. When both miss it, the series is void.
+- A player who reached the next room and then lost the connection can return until that deadline. When the deadline passes first, that player loses the series.
+
+**Leaving**
+
+- A surrender, or a third timeout, loses only that game.
+- Leaving the room loses the series. So does a disconnect that outlasts the reconnection window.
+- A series is void, and changes no rating, when a player leaves the first game before acting, when neither player reaches the next game, or when the next room cannot be opened.
 
 ## Bug reports on ranked games
 
-Only the player who lost a ranked game can report it. A report must arrive within 24 hours after the game ends, and each game can be reported once. Draws cannot be reported. Each player can file five reports per season (`RANKED_REPORTS_PER_SEASON` in `packages/shared/src/ranked/rankedReportLimits.ts`); pending, confirmed and rejected reports all count. The season is the season of the reported game.
+Only the player who lost a ranked result can report it. A report must arrive within 24 hours after the result, and each result can be reported once. A series is one result, so it takes one report. Draws cannot be reported. Each player can file five reports per season (`RANKED_REPORTS_PER_SEASON` in `packages/shared/src/ranked/rankedReportLimits.ts`); pending, confirmed and rejected reports all count. The season is the season of the reported result.
 
-A report needs a description and the turn number shown in the replay when the bug happened. Players file reports from the Reports tab at `/ranked`, which lists their reportable losses and their past reports.
+A report needs a description and the turn number shown in the replay when the bug happened. A report on a series also names the game with the bug; without that, the report is about the last game. Players file reports from the Reports tab at `/ranked`, which lists their reportable losses and their past reports.
 
-Elo still changes as soon as the game ends. A report never holds points. When the report is filed, the API copies the match replay out of the match logs and keeps it with the report. Match logs are pruned after 12 hours, so a report filed later has no replay.
+Elo still changes as soon as the result is recorded. A report never holds points. When the report is filed, the API copies the match replay out of the match logs and keeps it with the report. Match logs are pruned after 12 hours, so a report filed later has no replay.
 
-Judges and admins review pending reports in the same tab (see [account roles](ROLES.md)). Each pending report shows both players, the turn, the description and a link that downloads the replay record. The judge either confirms or rejects the report:
+For a series, the API copies the replay of the game the report names. `ranked_pairs.match_log_ids` lists the match log of each game in order, and `ranked_game_reports.game` stores the game number (migration 084). When the list is missing, the report uses the last game's log. The list is saved in its own write just before the result, so a failed write leaves the series rated and without a list.
 
-- **Confirmed**: the game is voided for both players. The API subtracts exactly the Elo change that game applied to each player, as recorded when the result was saved. Later games are not recalculated. The game no longer counts toward season wins, losses, draws or matchup statistics. The season peak is lowered only when the voided game set it; it falls back to the higher of the peak before that game and the current rating.
+Judges and admins review pending reports in the same tab (see [account roles](ROLES.md)). Each pending report shows both players, the game number in a series, the turn, the description and a link that downloads the replay record. The judge either confirms or rejects the report:
+
+- **Confirmed**: the result is voided for both players. The API subtracts exactly the Elo change that result applied to each player, as recorded when the result was saved. Later results are not recalculated. The result no longer counts toward season wins, losses, draws or matchup statistics. A voided series also leaves the best-of-three counters. The season peak is lowered only when the voided result set it; it falls back to the higher of the peak before that result and the current rating.
 - **Rejected**: the result stands. There is no extra penalty.
 
-Both players receive an in-app notification with the ruling. When a game is voided, the notification includes each player's Elo change. A ruling is idempotent: repeating it changes nothing, and a different ruling on a resolved report is refused. Rulings serialize through the ranked control row together with result recording.
+Both players receive an in-app notification with the ruling. When a result is voided, the notification includes each player's Elo change. A ruling is idempotent: repeating it changes nothing, and a different ruling on a resolved report is refused. Rulings serialize through the ranked control row together with result recording.
 
-A season is not finalized while any report on its games is pending. Reports on games from a finalized season are refused.
+A season is not finalized while any report on its results is pending. Reports on results from a finalized season are refused.
 
 ## Discord
 
@@ -71,6 +123,17 @@ The first time maintenance names an archetype, it saves that archetype's cover c
 Facts stay at classifier version 0 while no reference list exists, so a server without a provider collection classifies them once a collection is published. Classified facts keep their archetype when later collections change. Raise `ARCHETYPE_CLASSIFIER_VERSION` to reclassify every fact after a rule change.
 
 Matchup statistics use only Aegis ranked and tournament results. DigiLab lists supply archetype names only.
+
+### Card usage per archetype
+
+`GET /ranked/meta/cards?season=<id>&format=<format>&archetype=<name>` returns the cards that players of one archetype use most. The community meta table shows them per archetype.
+
+- The API takes the latest deck of each player who has a ranked result with that archetype in the season and format. Voided results are excluded.
+- Usage is the share of those players whose deck holds the card, in the main deck or the egg deck. Copies are not counted.
+- An archetype needs at least 10 players, and a card needs at least 3 of them. The answer holds at most 20 cards, most used first.
+- Unidentified archetypes return no cards. An unknown season or a format the season does not offer returns 400 `ranked_invalid_filter`.
+
+The limits live in `packages/shared/src/ranked/rankedCardUsageLimits.ts`.
 
 ### Equipped frames in matches
 

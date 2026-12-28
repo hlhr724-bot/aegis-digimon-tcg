@@ -12,6 +12,7 @@ const SUMMARY = "Match chat abuse report";
 type RoomInternals = {
   accountByClient: Map<string, string>;
   spectatorClients: Set<string>;
+  spectatorIdentities: Map<string, { id: string; displayName: string }>;
   handleChat: (client: Client, payload: unknown) => void;
   handleChatReport: (client: Client) => void;
 };
@@ -39,6 +40,15 @@ class ReportRoom extends AegisRoom {
   protected override accounts(): AccountStore {
     return accounts;
   }
+}
+
+function createRoom(options: Parameters<AegisRoom["onCreate"]>[0]): AegisRoom {
+  const created = new ReportRoom();
+  created.lock = vi.fn<() => Promise<void>>(async () => {});
+  created.unlock = vi.fn<() => Promise<void>>(async () => {});
+  created.setMatchmaking = vi.fn<() => Promise<void>>(async () => {});
+  void created.onCreate(options);
+  return created;
 }
 
 function internals(): RoomInternals {
@@ -85,11 +95,7 @@ beforeEach(async () => {
   offender = await accounts.accountForIdentity("email", "offender@test.invalid", "Offender");
   clock = 1_000_000;
   vi.spyOn(Date, "now").mockImplementation(() => clock);
-  room = new ReportRoom();
-  room.lock = vi.fn<() => Promise<void>>(async () => {});
-  room.unlock = vi.fn<() => Promise<void>>(async () => {});
-  room.setMatchmaking = vi.fn<() => Promise<void>>(async () => {});
-  room.onCreate({ seed: 1 });
+  room = createRoom({ seed: 1 });
 });
 
 afterEach(async () => {
@@ -189,5 +195,38 @@ describe("match chat abuse report", () => {
     internals().handleChatReport(mine.client);
     await vi.waitFor(() => expect(mine.updates.at(-1)).toEqual({ status: "failed" }));
     expect(await listReports()).toHaveLength(1);
+  });
+
+  it.each([true, false])("covers spectator messages only when the chat is shared (shared: %s)", async (shared) => {
+    room.onDispose();
+    room = createRoom({ seed: 1, private: true, spectatorsCanChat: shared });
+    const mine = joinSeat("reporter", reporter.id);
+    const theirs = joinSeat("opponent");
+    const spectator = joinClient("spectator");
+    internals().spectatorClients.add("spectator");
+    internals().spectatorIdentities.set("spectator", { id: offender.id, displayName: "Offender" });
+    say(spectator.client, "you play badly");
+    expect(mine.updates).toEqual(shared ? [{ status: "available" }] : []);
+    say(theirs.client, "ignore them");
+    internals().handleChatReport(mine.client);
+    await vi.waitFor(() => expect(mine.updates.at(-1)).toEqual({ status: "reported" }));
+    const [row] = await listReports();
+    const evidence = JSON.parse(row!.report.description) as Evidence;
+    const opponentMessage = { senderId: null, text: "ignore them", sentAt: clock };
+    expect(evidence.reportedId).toBeNull();
+    expect(evidence.messages).toEqual(
+      shared
+        ? [
+            {
+              senderId: offender.id,
+              text: "you play badly",
+              sentAt: clock - CHAT_COOLDOWN_MS,
+              spectator: { number: 1 },
+            },
+            opponentMessage,
+          ]
+        : [opponentMessage],
+    );
+    expect(spectator.updates).toEqual([]);
   });
 });

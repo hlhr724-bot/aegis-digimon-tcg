@@ -107,6 +107,23 @@ describe("match timer readouts", () => {
     expect(screen.getByTestId("viewer-match-timer").textContent).toContain("300");
     expect(budgets("viewer-match-timer")).toEqual(["90", "300"]);
   });
+  it("shows the timeouts of a seat only after its clock has run out", () => {
+    const state = new GameState();
+    state.matchTimer = true;
+    const view = () => (
+      <I18nProvider>
+        <MatchTimer state={state} seat={0} />
+        <MatchTimer state={state} seat={1} opponent />
+      </I18nProvider>
+    );
+    const { rerender } = render(view());
+    expect(screen.queryByText("Timeouts")).toBeNull();
+    state.timerTimeouts0 = 2;
+    rerender(view());
+    expect(budgets("viewer-match-timer")).toEqual(["300", "2/3"]);
+    expect(budgets("opponent-match-timer")).toEqual(["300"]);
+    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("Timeouts: 2 of 3");
+  });
   it("warns only for the active seat while keeping both decision and match time visible", () => {
     const state = new GameState();
     state.matchTimer = true;

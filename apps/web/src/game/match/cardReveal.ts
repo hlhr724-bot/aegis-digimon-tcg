@@ -32,6 +32,7 @@ export async function runCardReveal({
   show,
   clear,
   waitForPaintedExit,
+  waitForPress,
 }: {
   queue: AnimationQueue;
   context: AnimationStepContext;
@@ -42,6 +43,7 @@ export async function runCardReveal({
   clear: () => void;
   /** A mounted arrival owns its native exit before the field handoff opens. */
   waitForPaintedExit?: (context: AnimationStepContext) => Promise<void>;
+  waitForPress?: (params: { signal: AbortSignal; isPaused: () => boolean }) => Promise<void>;
 }) {
   const finished = createPresentationGate();
   if (context.mode !== "live" || context.cancelled || context.skipping) return;
@@ -52,6 +54,8 @@ export async function runCardReveal({
     onDiscard: () => finished.release(),
     async run(revealContext) {
       let removeCancellation = () => {};
+      const revealed = new AbortController();
+      let pressed = false;
       try {
         if (revealContext.mode !== "live" || context.cancelled || context.skipping) return;
         const cancelled = new Promise<void>((resolve) => {
@@ -63,14 +67,22 @@ export async function runCardReveal({
             removeCancellation = () => signal.removeEventListener("abort", onAbort);
           }
         });
+        const press = waitForPress?.({
+          signal: revealed.signal,
+          isPaused: () => revealContext.paused === true,
+        }).then(() => {
+          pressed = true;
+        });
+        const interruptions = press ? [cancelled, press] : [cancelled];
         show();
         // One wait shares CSS's full clock. Repeated short waits accumulate browser
         // scheduling delay and can leave the field empty after the art has exited.
-        await Promise.race([revealContext.wait(duration), cancelled]);
-        if (waitForPaintedExit && !context.cancelled && !context.skipping)
-          await Promise.race([waitForPaintedExit(revealContext), cancelled]);
+        await Promise.race([revealContext.wait(duration), ...interruptions]);
+        if (waitForPaintedExit && !pressed && !context.cancelled && !context.skipping)
+          await Promise.race([waitForPaintedExit(revealContext), ...interruptions]);
       } finally {
         removeCancellation();
+        revealed.abort();
         clear();
         finished.release();
       }

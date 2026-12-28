@@ -17,6 +17,7 @@ import { ShareDeckAfterMatchSetting } from "@/account/ShareDeckAfterMatchSetting
 import { HideRankedDecksSetting } from "@/account/HideRankedDecksSetting";
 import { LiveMatchListingSetting } from "@/account/LiveMatchListingSetting";
 import { CustomMusicPicker } from "../design/CustomMusicPicker";
+import { CustomMusicSlot } from "../design/CustomMusicSlot";
 import { MusicCredits } from "../design/MusicCredits";
 import { InterfaceThemeDialog } from "../design/InterfaceThemePicker";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
@@ -27,7 +28,7 @@ import { Icons, type IconComponent } from "../design/icons";
 import { getInterfaceColors, useInterfaceTheme } from "../design/interfaceTheme";
 import {
   getMusicVolume,
-  setMusicTrack,
+  setMusicChoice,
   setMusicEnabled,
   setMusicVolume,
   getSoundVolume,
@@ -37,13 +38,16 @@ import {
   setSoundVolume,
   unlockAudio,
   useMusicEnabled,
-  useMusicTrack,
+  useMusicChoice,
 } from "../design/sound";
-import { MUSIC_TRACK_LABEL_KEYS, MUSIC_TRACKS } from "../design/musicTracks";
+import { InstallAvailability } from "@/install/InstallAvailability";
+import { installPrompt } from "@/install/installPrompt";
+import { MUSIC_CHOICE_LABEL_KEYS, MUSIC_CHOICES } from "../design/musicTracks";
 import { setEffectConfirmationHoldEnabled, useEffectConfirmationHold } from "../game/effectConfirmationHold";
 import { finaleZoomPreference } from "../game/overlay/match/finaleZoomPreference";
 import { isKeepAwakeEnabled, setKeepAwakeEnabled } from "../design/keepAwake";
 import { isDecisionPingEnabled, setDecisionPingEnabled } from "@/design/decisionPing";
+import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { FieldLayout, setFieldLayout, useFieldLayout } from "../design/fieldLayout";
 import { setPileCountsShown, usePileCountsShown } from "../design/pileCounts";
 import { hoverZoomPreference } from "@/design/hoverZoomPreference";
@@ -299,9 +303,10 @@ export function Settings({
   const textScale = useTextScale();
   const [page, setPage] = useState<HTMLElement | null>(null);
   const [themeOpen, setThemeOpen] = useState(false);
+  const installAvailability = installPrompt.useAvailability();
   const musicOn = useMusicEnabled();
   const [musicVolume, setMusicVolumeChoice] = useState(Math.round(getMusicVolume() * 100));
-  const musicTrack = useMusicTrack();
+  const musicChoice = useMusicChoice();
   const [soundOn, setSoundOn] = useState(isSoundEnabled());
   const [volume, setVolume] = useState(Math.round(getSoundVolume() * 100));
   const cardConfirmationMode = cardConfirmationPreference.useMode();
@@ -310,6 +315,7 @@ export function Settings({
   const finaleZoomEnabled = finaleZoomPreference.useEnabled();
   const [keepAwakeOn, setKeepAwakeOn] = useState(isKeepAwakeEnabled());
   const [decisionPingOn, setDecisionPingOn] = useState(isDecisionPingEnabled());
+  const [titleAlertOn, setTitleAlertOn] = useState(titleAlertPreference.isEnabled());
   const [effectSpeed, setEffectSpeedChoice] = useState<EffectSpeed>(getEffectSpeed);
   const effectSpeedLabels: Record<EffectSpeed, string> = {
     slow: t("settings.effectSpeedSlow"),
@@ -407,6 +413,22 @@ export function Settings({
                 />
               </SettingRow>
             </SettingsCard>
+
+            {installAvailability !== InstallAvailability.NONE.value ? (
+              <SettingsCard id="settings-install" title={t("settings.install")}>
+                {installAvailability === InstallAvailability.PROMPT.value ? (
+                  <SettingRow label={t("settings.installApp")} description={t("settings.installAppDesc")}>
+                    <Button icon={Icons.Download} onClick={() => void installPrompt.open()}>
+                      {t("settings.installApp")}
+                    </Button>
+                  </SettingRow>
+                ) : (
+                  <div className="settings-row">
+                    <p className="settings-row__lede">{t("settings.installIosSteps")}</p>
+                  </div>
+                )}
+              </SettingsCard>
+            ) : null}
 
             <SettingsCard id="settings-language" title={t("redesign.settings.languageText")}>
               <SettingRow
@@ -530,6 +552,17 @@ export function Settings({
               </div>
               <div className="settings-row">
                 <Switch
+                  checked={titleAlertOn}
+                  label={t("settings.titleAlert")}
+                  description={t("settings.titleAlertDesc")}
+                  onChange={(next) => {
+                    titleAlertPreference.setEnabled(next);
+                    setTitleAlertOn(next);
+                  }}
+                />
+              </div>
+              <div className="settings-row">
+                <Switch
                   checked={musicOn}
                   label={t("settings.music")}
                   description={t("settings.musicDesc")}
@@ -568,18 +601,21 @@ export function Settings({
                 description={t("settings.musicTrackDesc")}
               >
                 <OptionList
-                  options={MUSIC_TRACKS}
-                  selected={musicTrack}
+                  options={MUSIC_CHOICES}
+                  selected={musicChoice}
                   labelledBy="settings-music-track-label"
-                  label={(track) => t(MUSIC_TRACK_LABEL_KEYS[track])}
+                  label={(track) => t(MUSIC_CHOICE_LABEL_KEYS[track])}
                   onSelect={(track) => {
-                    setMusicTrack(track);
+                    setMusicChoice(track);
                   }}
                 />
-                <MusicCredits track={musicTrack} />
+                <MusicCredits />
               </SettingRow>
               <div className="settings-row">
                 <CustomMusicPicker />
+              </div>
+              <div className="settings-row">
+                <CustomMusicPicker slot={CustomMusicSlot.CLIMAX.value} />
               </div>
             </SettingsCard>
 

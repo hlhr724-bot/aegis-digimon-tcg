@@ -31,6 +31,7 @@ function SignedInDeckList() {
         onEdit={() => {}}
         onNew={() => {}}
         onSelectDeck={setActiveDeckId}
+        onDuplicate={() => {}}
         onDelete={() => {}}
         onPlay={() => {}}
         onTest={() => {}}

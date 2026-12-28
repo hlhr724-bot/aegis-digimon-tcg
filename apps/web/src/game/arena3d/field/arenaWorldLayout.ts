@@ -4,8 +4,12 @@ import type { Side } from "@/game/side";
 
 export const ARENA_ROW_LAYOUT = {
   cardWidth: 1.2,
+  readableCardWidth: 0.8,
   columns: 5,
   gap: 0.24,
+  rowGapRatio: 0.34,
+  maxRowGap: 0.45,
+  minimumWrapGain: 0.05,
   sourceStep: 0.035,
   linkStep: 0.22,
 } as const;
@@ -38,4 +42,6 @@ export type ArenaLaneLayout = {
   supportDepth: number;
   columnPitch: number;
   halfWidth: number;
+  backHalfWidth: number;
+  wrapHalfDepth: number;
 };

@@ -11,15 +11,33 @@ export function CommunityPlayerStatsPanel({ stats }: CommunityPlayerStatsPanelPa
   const winRate = stats.matches
     ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(stats.wins / stats.matches)
     : "—";
-  const entries: { key: TranslationKey; value: string }[] = [
-    { key: "profile.stats.matches", value: count(stats.matches) },
-    { key: "profile.stats.wins", value: count(stats.wins) },
-    { key: "profile.stats.winRate", value: winRate },
-    {
-      key: "publicProfile.ranked",
-      value: `${count(stats.rankedWins)}–${count(stats.rankedLosses)}–${count(stats.rankedDraws)}`,
-    },
-    { key: "publicProfile.tournamentsWon", value: count(stats.tournamentsWon) },
+  const record = (wins: number, losses: number, draws: number) => `${count(wins)}–${count(losses)}–${count(draws)}`;
+  const series = {
+    wins: stats.rankedBestOfThreeWins,
+    losses: stats.rankedBestOfThreeLosses,
+    draws: stats.rankedBestOfThreeDraws,
+  };
+  const playedSeries = series.wins + series.losses + series.draws > 0;
+  const bestOfLabel = (key: TranslationKey) => `${t("publicProfile.ranked")} · ${t(key)}`;
+  const entries: { label: string; value: string }[] = [
+    { label: t("profile.stats.matches"), value: count(stats.matches) },
+    { label: t("profile.stats.wins"), value: count(stats.wins) },
+    { label: t("profile.stats.winRate"), value: winRate },
+    { label: t("publicProfile.ranked"), value: record(stats.rankedWins, stats.rankedLosses, stats.rankedDraws) },
+    ...(playedSeries
+      ? [
+          {
+            label: bestOfLabel("lobby.format.bestOf1"),
+            value: record(
+              stats.rankedWins - series.wins,
+              stats.rankedLosses - series.losses,
+              stats.rankedDraws - series.draws,
+            ),
+          },
+          { label: bestOfLabel("lobby.format.bestOf3"), value: record(series.wins, series.losses, series.draws) },
+        ]
+      : []),
+    { label: t("publicProfile.tournamentsWon"), value: count(stats.tournamentsWon) },
   ];
   return (
     <section className="community-player-stats" aria-labelledby="community-player-stats-title">
@@ -28,8 +46,8 @@ export function CommunityPlayerStatsPanel({ stats }: CommunityPlayerStatsPanelPa
       </h3>
       <dl className="community-player-stats__list">
         {entries.map((entry) => (
-          <div key={entry.key}>
-            <dt>{t(entry.key)}</dt>
+          <div key={entry.label}>
+            <dt>{entry.label}</dt>
             <dd>{entry.value}</dd>
           </div>
         ))}

@@ -237,11 +237,16 @@ export function canHatch(state: GameState, seat: Seat): boolean {
   return validateHatchEgg(state, seat).ok;
 }
 
-export function canMove(state: GameState, seat: Seat): boolean {
+export function canMove(state: GameState, seat: Seat, deps?: Pick<BreedingDeps, "moveProhibited">): boolean {
   const player = state.players[seat];
   if (player === undefined || player.breeding === undefined) return false;
-  return validateMoveFromBreeding(state, seat, {
-    type: "moveFromBreeding",
-    permanentId: player.breeding.permanentId,
-  }).ok;
+  return validateMoveFromBreeding(
+    state,
+    seat,
+    {
+      type: "moveFromBreeding",
+      permanentId: player.breeding.permanentId,
+    },
+    deps,
+  ).ok;
 }

@@ -850,6 +850,7 @@ export class SubTriggerRegistry {
     source?: string | Permanent,
     into?: CardDefinition,
     turnBudget?: SubTriggerTurnLedger & { consume?: boolean },
+    originZone?: ZoneRef,
   ): number {
     let sum = 0;
     const consumedKeys = new Set<string>();
@@ -865,7 +866,7 @@ export class SubTriggerRegistry {
       if (r.appliesTo !== undefined) {
         if (typeof source === "string") {
           if (r.sourcePermanentId !== source) continue;
-        } else if (source === undefined || !r.appliesTo(source)) continue;
+        } else if (source === undefined || !r.appliesTo(source, originZone)) continue;
       } else if (sourcePermanentId !== undefined && r.sourcePermanentId !== sourcePermanentId) continue;
       if (r.intoMatches !== undefined && into !== undefined && !r.intoMatches(into)) continue;
       if (r.oncePerTurnKey !== undefined && turnBudget?.hasFired(r.oncePerTurnKey)) continue;
@@ -884,13 +885,15 @@ export class SubTriggerRegistry {
   }
 
   /** Apply each global DNA cost modifier once when at least one material matches it. */
-  dnaCostReductionFor(materials: readonly Permanent[], into: CardDefinition): number {
+  dnaCostReductionFor(materials: readonly Permanent[], into: CardDefinition, originZone?: ZoneRef): number {
     return this.replacements.reduce((sum, replacement) => {
       if (replacement.event !== "wouldDigivolve" || replacement.mode !== "reduceCost") return sum;
       if (replacement.activate !== undefined) return sum;
       if (replacement.intoMatches !== undefined && !replacement.intoMatches(into)) return sum;
       if (replacement.appliesTo !== undefined) {
-        return materials.some((material) => replacement.appliesTo!(material)) ? sum + (replacement.amount ?? 0) : sum;
+        return materials.some((material) => replacement.appliesTo!(material, originZone))
+          ? sum + (replacement.amount ?? 0)
+          : sum;
       }
       return materials.some((material) => material.permanentId === replacement.sourcePermanentId)
         ? sum + (replacement.amount ?? 0)

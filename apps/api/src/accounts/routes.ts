@@ -42,6 +42,7 @@ import { isDeckFormat, type DeckFormat } from "@aegis/shared";
 import { randomBytes } from "node:crypto";
 import { ReplayLibrary } from "../replays/ReplayLibrary.js";
 import { installReplayRoutes } from "../replays/routes.js";
+import { installReplayCommentRoutes } from "#api/replays/comments/installReplayCommentRoutes";
 import { installReplayAnnotationRoutes } from "#api/replays/annotations/installReplayAnnotationRoutes";
 import {
   isAvatarChoice,
@@ -183,6 +184,7 @@ export function installAccountRoutes(
     session: sessionFromRequest,
   });
   installReplayAnnotationRoutes({ app, store: replays.annotations, session: sessionFromRequest });
+  installReplayCommentRoutes({ app, store: replays.comments, session: sessionFromRequest });
   installStoryRoutes({ app, store: new StoryProgressStore(store), session: sessionFromRequest });
   // The organizer's override surface, in its own module. See src/tournaments/arbitration.
   installArbitrationRoutes({

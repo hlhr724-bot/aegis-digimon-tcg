@@ -3,7 +3,8 @@ import { useTranslatedCardText } from "@/i18n/useTranslatedCardText";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { getCardDefinition } from "@aegis/shared";
-import { Button } from "../../../design/primitives";
+import { Button, Switch } from "../../../design/primitives";
+import { Icons } from "@/design/icons";
 import { CardBack } from "../../../design/cards";
 import { useTranslation } from "../../../i18n";
 import { securityCardEffects } from "../../securityCardEffects";
@@ -35,6 +36,8 @@ export function TrashViewerOverlay({
   countLabel,
   emptyLabel,
   preserveOrder = false,
+  setAsideIds,
+  onToggleSetAside,
   onActivateEffect,
   onClose,
 }: {
@@ -52,6 +55,8 @@ export function TrashViewerOverlay({
   countLabel?: string;
   /** Text shown when `cardIds` is empty; defaults to the trash empty message. */
   emptyLabel?: string;
+  setAsideIds?: readonly string[];
+  onToggleSetAside?: (instanceId: string) => void;
   onActivateEffect?: (effect: ActivatableEntry) => void;
   onClose: () => void;
 }) {
@@ -59,10 +64,14 @@ export function TrashViewerOverlay({
   const { t } = useTranslation();
   const translateCardText = useTranslatedCardText();
   const [sort, setSort] = useState<"recent" | "name" | "level">("recent");
+  const [onlySetAside, setOnlySetAside] = useState(false);
   const countText = countLabel ?? t("overlay.trashCount", { count: cardIds.length });
-  const emptyText = emptyLabel ?? t("overlay.trashEmpty");
+  const emptyText =
+    onlySetAside && cardIds.length > 0 ? t("overlay.noCardsSetAside") : (emptyLabel ?? t("overlay.trashEmpty"));
   // Sort entries together: art and executable effects belong to a physical copy.
-  const entries = cardIds.map((cardId, index) => ({ cardId, index, key: instanceIds?.[index] ?? String(index) }));
+  const entries = cardIds
+    .map((cardId, index) => ({ cardId, index, key: instanceIds?.[index] ?? String(index) }))
+    .filter((entry) => !onlySetAside || setAsideIds?.includes(entry.key));
   if (!preserveOrder) {
     entries.reverse();
     if (sort === "name") entries.sort((a, b) => compareCardIdsByName(a.cardId, b.cardId) || b.index - a.index);
@@ -124,6 +133,43 @@ export function TrashViewerOverlay({
         </select>
       </label>
     ) : null;
+  const setAsideFilter =
+    onToggleSetAside && cardIds.length > 0 ? (
+      <Switch checked={onlySetAside} label={t("overlay.onlySetAside")} onChange={setOnlySetAside} />
+    ) : null;
+  const setAsideButtonFor = (index: number) => {
+    const entry = entries[index];
+    if (!onToggleSetAside || !entry) {
+      return null;
+    }
+    const setAside = setAsideIds?.includes(entry.key) ?? false;
+    const StarIcon = setAside ? Icons.Star : Icons.StarOutline;
+    const card = [getCardName(entry.cardId), copyLabels[index]].filter(Boolean).join(", ");
+    return (
+      <button
+        type="button"
+        className="trash-viewer__set-aside"
+        aria-pressed={setAside}
+        aria-label={t("overlay.setCardAside", { card })}
+        title={t("overlay.setCardAside", { card })}
+        onClick={() => onToggleSetAside(entry.key)}
+      >
+        <StarIcon size={16} />
+      </button>
+    );
+  };
+  const labelsFor = (index: number) =>
+    preserveOrder ? null : (
+      <span className="trash-viewer__labels">
+        {copyLabels[index] ? <span className="trash-viewer__label">{copyLabels[index]}</span> : null}
+        {isActivatable(index) ? <span className="trash-viewer__label">{t("overlay.trashEffect")}</span> : null}
+        {orderedMarkLabels[index] ? (
+          <span className="trash-viewer__label" data-effect-mark>
+            {orderedMarkLabels[index]}
+          </span>
+        ) : null}
+      </span>
+    );
 
   /** One button per effect of ONE card, so two copies never show two identical buttons side by side. */
   const activationButtonsFor = (index: number) => {
@@ -219,40 +265,36 @@ export function TrashViewerOverlay({
               <span>{countText}</span>
             </div>
             {sortControl}
+            {setAsideFilter}
             {ordered.length === 0 ? (
               <p className="trash-sheet__empty">{emptyText}</p>
             ) : (
               <div className="trash-sheet__row">
                 {ordered.map((cardId, i) => (
-                  <button
-                    type="button"
-                    key={entries[i]?.key}
-                    aria-haspopup={isActivatable(i) ? "dialog" : undefined}
-                    onClick={() => openCard(i)}
-                  >
-                    {cardId ? (
-                      <CardArt cardId={cardId} artId={orderedArts[i]} width={96} />
-                    ) : (
-                      <CardBack width={96} useSelectedSleeve={false} />
-                    )}
-                    <figcaption>{cardId ? getCardName(cardId) : t("game.hiddenCard")}</figcaption>
-                    {!preserveOrder && copyLabels[i] ? (
-                      <span className="trash-viewer__label">{copyLabels[i]}</span>
-                    ) : null}
-                    {isActivatable(i) ? <span className="trash-viewer__label">{t("overlay.trashEffect")}</span> : null}
-                    {orderedMarkLabels[i] ? (
-                      <span className="trash-viewer__label" data-effect-mark>
-                        {orderedMarkLabels[i]}
-                      </span>
-                    ) : null}
-                    {preserveOrder && cardId
-                      ? securityCardEffects(cardId).map((effect) => (
-                          <span className="security-viewer__effect" key={effect.text}>
-                            {effect.text}
-                          </span>
-                        ))
-                      : null}
-                  </button>
+                  <div key={entries[i]?.key} className="trash-sheet__slot">
+                    <button
+                      type="button"
+                      className="trash-sheet__card"
+                      aria-haspopup={isActivatable(i) ? "dialog" : undefined}
+                      onClick={() => openCard(i)}
+                    >
+                      {cardId ? (
+                        <CardArt cardId={cardId} artId={orderedArts[i]} width={96} />
+                      ) : (
+                        <CardBack width={96} useSelectedSleeve={false} />
+                      )}
+                      <figcaption>{cardId ? getCardName(cardId) : t("game.hiddenCard")}</figcaption>
+                      {labelsFor(i)}
+                      {preserveOrder && cardId
+                        ? securityCardEffects(cardId).map((effect) => (
+                            <span className="security-viewer__effect" key={effect.text}>
+                              {effect.text}
+                            </span>
+                          ))
+                        : null}
+                    </button>
+                    {setAsideButtonFor(i)}
+                  </div>
                 ))}
               </div>
             )}
@@ -330,6 +372,7 @@ export function TrashViewerOverlay({
               </div>
             </div>
             {sortControl}
+            {setAsideFilter}
             {ordered.length === 0 ? (
               <div
                 style={{
@@ -383,9 +426,7 @@ export function TrashViewerOverlay({
                             {def ? getCardName(def.cardId) : t("game.hiddenCard")}
                           </span>
                         ) : null}
-                        {!preserveOrder && copyLabels[i] ? (
-                          <span className="trash-viewer__label">{copyLabels[i]}</span>
-                        ) : null}
+                        {labelsFor(i)}
                         {preserveOrder && cardId
                           ? securityCardEffects(cardId).map((effect) => (
                               <span className="security-viewer__badge" title={effect.text} key={effect.text}>
@@ -393,15 +434,8 @@ export function TrashViewerOverlay({
                               </span>
                             ))
                           : null}
-                        {isActivatable(i) ? (
-                          <span className="trash-viewer__label">{t("overlay.trashEffect")}</span>
-                        ) : null}
-                        {orderedMarkLabels[i] ? (
-                          <span className="trash-viewer__label" data-effect-mark>
-                            {orderedMarkLabels[i]}
-                          </span>
-                        ) : null}
                       </button>
+                      {setAsideButtonFor(i)}
                     </div>
                   );
                 })}

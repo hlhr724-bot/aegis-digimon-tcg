@@ -10,6 +10,7 @@ import { RankedSeasonStore } from "#api/ranked/RankedSeasonStore";
 import { RankedStore } from "#api/ranked/RankedStore";
 import { RankedRegion } from "@aegis/shared/ranked/RankedRegion";
 import { RankedReportStatus } from "@aegis/shared/ranked/RankedReportStatus";
+import type { MatchBestOf } from "@aegis/shared/matchFormat";
 import { RANKED_REPORTS_PER_SEASON, RANKED_REPORT_WINDOW_MS } from "@aegis/shared/ranked/rankedReportLimits";
 
 const connection = process.env.POSTGRES_TEST_URL ?? process.env.DATABASE_URL;
@@ -60,14 +61,18 @@ describe("ranked game reports against Postgres", () => {
     await admin?.end();
   });
 
-  async function playGame(draw = false): Promise<{ pairId: string; matchId: string; finishedAt: number }> {
+  async function playGame(
+    draw = false,
+    bestOf: MatchBestOf = 1,
+  ): Promise<{ pairId: string; matchId: string; finishedAt: number }> {
     await queue.joinQueue({
       accountId: winner,
       deckId: winnerDeck,
       format: "BT10",
       region,
       slot: "blue",
-      now: startedAt,
+      bestOf,
+      now: startedAt - 15_000,
     });
     const second = await queue.joinQueue({
       accountId: loser,
@@ -75,6 +80,7 @@ describe("ranked game reports against Postgres", () => {
       format: "BT10",
       region,
       slot: "blue",
+      bestOf,
       now: startedAt,
     });
     const first = await queue.pollQueue(winner, startedAt);
@@ -113,8 +119,15 @@ describe("ranked game reports against Postgres", () => {
 
   async function getStanding(accountId: string) {
     return (
-      await accounts.pool.query<{ rating: number; wins: number; losses: number; draws: number }>(
-        "SELECT rating,wins,losses,draws FROM ranked_standings WHERE account_id=$1 AND format='BT10'",
+      await accounts.pool.query<{
+        rating: number;
+        wins: number;
+        losses: number;
+        draws: number;
+        bo3_wins: number;
+        bo3_losses: number;
+      }>(
+        "SELECT rating,wins,losses,draws,bo3_wins,bo3_losses FROM ranked_standings WHERE account_id=$1 AND format='BT10'",
         [accountId],
       )
     ).rows[0]!;
@@ -202,6 +215,17 @@ describe("ranked game reports against Postgres", () => {
     expect(board.mine).toMatchObject({ games: 1, losses: 1 });
   });
 
+  it("removes a confirmed best-of-three series from the record split and keeps the best-of-one game", async () => {
+    await playGame();
+    const series = await playGame(false, 3);
+    expect(await getStanding(winner)).toMatchObject({ wins: 2, bo3_wins: 1 });
+    expect(await getStanding(loser)).toMatchObject({ losses: 2, bo3_losses: 1 });
+    const reportId = await fileReport(series.pairId);
+    await reports.ruleReport({ reportId, adminAccountId: moderator, ruling: "confirmed" });
+    expect(await getStanding(winner)).toMatchObject({ rating: 1016, wins: 1, losses: 0, bo3_wins: 0 });
+    expect(await getStanding(loser)).toMatchObject({ rating: 984, wins: 0, losses: 1, bo3_losses: 0 });
+  });
+
   it("keeps ratings and standings when a report is rejected", async () => {
     const game = await playGame();
     const before = { winner: await getStanding(winner), loser: await getStanding(loser) };
@@ -278,6 +302,31 @@ describe("ranked game reports against Postgres", () => {
       },
     ]);
     expect(await reports.getReplay(reportId)).toEqual(record);
+  });
+
+  it("keeps the match logs of a series and captures the reported game", async () => {
+    const game = await playGame(false, 3);
+    const matchLogIds = [randomUUID(), randomUUID(), randomUUID()];
+    await accounts.pool.query("UPDATE ranked_pairs SET status='playing'");
+    const { room_id: roomId } = (
+      await accounts.pool.query<{ room_id: string }>("SELECT room_id FROM ranked_pairs WHERE id=$1", [game.pairId])
+    ).rows[0]!;
+    await queue.saveMatchLogs(game.pairId, roomId, matchLogIds);
+    await accounts.pool.query("UPDATE ranked_pairs SET status='finished'");
+    const report = { accountId: loser, pairId: game.pairId, description, turn: 7 };
+    await expect(reports.fileReport({ ...report, game: 4 })).rejects.toThrow("ranked_invalid_report");
+    const reportId = await reports.fileReport({ ...report, game: 1 });
+    const requested: string[] = [];
+    const capturer = new ReplayCapturer({
+      logDir: "unused",
+      extract: async (matchId) => {
+        requested.push(matchId);
+        return { format: "aegis-replay-inputs/1", matchId, seed: 1, inputs: [] } as unknown as ReplayRecord;
+      },
+    });
+    expect(await reports.attachReplay({ reportId, capturer })).toBe(true);
+    expect(requested).toEqual([matchLogIds[0]]);
+    expect(await reports.listPending()).toMatchObject([{ id: reportId, game: 1 }]);
   });
 
   it("waits for pending reports before finalizing the season", async () => {

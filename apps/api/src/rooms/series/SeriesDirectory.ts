@@ -30,6 +30,7 @@ export interface SeriesRecord {
   roomName: string;
   bestOf: MatchBestOf;
   allowRollback?: boolean;
+  spectatorsCanChat?: boolean;
   matchTimer: boolean;
   timerStartSeconds: number;
   unlimited?: boolean;
@@ -37,7 +38,9 @@ export interface SeriesRecord {
   /** A private series reopens every game under the same code. */
   roomCode?: string;
   spectatorCode?: string;
+  rankedPairId?: string;
   results: GameResult[];
+  matchLogIds?: string[];
   seats: [SeriesSeat, SeriesSeat];
   /** Who goes first in the game being opened. */
   firstSeat?: Seat;

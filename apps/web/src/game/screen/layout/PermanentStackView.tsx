@@ -10,6 +10,7 @@ import { canAttackWith, canVortexAttackWith } from "../../boardModel";
 import { buildPermanentDetail } from "../../permanentDetail";
 import type { PendingFateBadge } from "../../pendingFate";
 import { Side } from "../../side";
+import type { FieldMove } from "@/game/fieldOrder/FieldMove";
 
 export function PermanentStackView({
   permanent,
@@ -22,6 +23,7 @@ export function PermanentStackView({
   viewerSeat,
   cards,
   fate,
+  move,
   onAttack,
   onVortex,
   onClose,
@@ -37,6 +39,7 @@ export function PermanentStackView({
   viewerSeat: Seat;
   cards: Parameters<typeof StackViewerOverlay>[0]["cards"];
   fate: PendingFateBadge | undefined;
+  move?: FieldMove;
   onAttack: () => void;
   onVortex: () => void;
   onClose: () => void;
@@ -50,6 +53,7 @@ export function PermanentStackView({
       cards={cards}
       detail={buildPermanentDetail(presentedPermanent, { keywordLabels, viewerSeat })}
       fate={fate}
+      move={move}
       canAttack={mine && canAttackWith(permanent)}
       canVortex={mine && canVortexAttackWith(permanent)}
       onAttack={onAttack}

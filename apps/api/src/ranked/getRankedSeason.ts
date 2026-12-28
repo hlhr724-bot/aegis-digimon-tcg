@@ -1,3 +1,4 @@
+import { getRankedSeasonBestOf } from "#api/ranked/getRankedSeasonBestOf";
 import { getRankedSeasonFormats } from "#api/ranked/getRankedSeasonFormats";
 import type { RankedSeason } from "@aegis/shared/ranked/RankedContracts";
 
@@ -13,5 +14,6 @@ export function getRankedSeason(now: number): RankedSeason {
     endsAt: startsAt + DURATION,
     finalized: false,
     formats: getRankedSeasonFormats({ seasonId: index + 1 }),
+    bestOf: getRankedSeasonBestOf({ seasonId: index + 1 }),
   };
 }

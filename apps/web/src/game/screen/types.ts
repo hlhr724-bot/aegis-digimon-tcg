@@ -28,10 +28,10 @@ export interface TrackingArrowGeometry {
  * left to the browser until `move` decides between a sideways swipe (scroll the row)
  * and a drag (play / attack). `capture` is the element to capture onto once it does.
  */
-export type DragOrigin = { deferred?: boolean; capture?: Element };
+export type DragOrigin = { deferred?: boolean; capture?: Element; pointerId?: number };
 
 /** A drop area under the pointer: the `data-drop` name it carries, and the id it names. */
-export type DropZoneHit = { target: DropTarget; id?: string };
+export type DropZoneHit = { target: DropTarget; id?: string; beforeDigimonId?: string | null };
 
 export type DragState =
   | ({
