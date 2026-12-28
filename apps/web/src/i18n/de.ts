@@ -747,6 +747,8 @@ const interfaceMessages = {
   "privacy.title": "Datenschutzrichtlinie",
   "game.dragIntent.reorder": "HAND NEU ORDNEN",
   "game.dragIntent.reorderField": "HIERHER VERSCHIEBEN",
+  "game.fieldOrder.dragTip": "Ziehen Sie ein Digimon entlang der Reihe, um die Reihenfolge zu ändern",
+  "game.fieldOrder.touchTip": "Ziehen Sie ein Digimon etwas nach oben und dann zur Seite, um die Reihenfolge zu ändern",
   "game.handSort.type": "Nach Typ",
   "game.handSort.cost": "Nach Kosten",
   "game.handSort.color": "Nach Farbe",

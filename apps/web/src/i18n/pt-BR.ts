@@ -441,6 +441,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "privacy.title": "Política de privacidade",
   "game.dragIntent.reorder": "REORDENAR MÃO",
   "game.dragIntent.reorderField": "MOVER PARA CÁ",
+  "game.fieldOrder.dragTip": "Arraste um Digimon pela fileira para mudar a ordem",
+  "game.fieldOrder.touchTip": "Puxe um Digimon um pouco para cima e depois para o lado para mudar a ordem",
   "game.handSort.type": "Por tipo",
   "game.handSort.cost": "Por custo",
   "game.handSort.color": "Por cor",

@@ -698,6 +698,8 @@ const interfaceMessages = {
   "privacy.title": "隱私權政策",
   "game.dragIntent.reorder": "重新排列手牌",
   "game.dragIntent.reorderField": "移到此處",
+  "game.fieldOrder.dragTip": "沿著這一排拖曳數碼寶貝即可調整順序",
+  "game.fieldOrder.touchTip": "將數碼寶貝稍微往上拉，再橫向移動，即可調整順序",
   "game.handSort.type": "按類型",
   "game.handSort.cost": "按費用",
   "game.handSort.color": "按顏色",

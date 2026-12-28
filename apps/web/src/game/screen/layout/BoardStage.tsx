@@ -111,6 +111,7 @@ import { RightPileColumn } from "./RightPileColumn";
 import { Sidebar } from "./Sidebar";
 import { TurnBanner } from "./TurnBanner";
 import { ViewerBattleRow } from "./ViewerBattleRow";
+import { FieldOrderHint } from "@/game/fieldOrder/FieldOrderHint";
 import { orderFieldDigimon } from "@/game/fieldOrder/orderFieldDigimon";
 import { useFieldOrder } from "@/game/fieldOrder/useFieldOrder";
 import { ViewerPiles } from "./ViewerPiles";
@@ -300,6 +301,7 @@ export function BoardStage({
     hoveredIntent: DragIntent | undefined;
     canReorderField: (permanentId: string) => boolean;
     reorderBeforeDigimonId: string | null | undefined;
+    teachesFieldOrder: boolean;
   };
   /** The raising area, which a portrait screen and the 3D board put in the field instead of the dock. */
   breedingDock: ReactNode;
@@ -980,6 +982,7 @@ export function BoardStage({
             minExposure={handSize.minExposure}
             cardGap={compactHand && layout.portraitArena ? PORTRAIT_HAND_GAP : undefined}
             edgeRoom={handSize.enlarged ? OPEN_HAND_EDGE_ROOM : undefined}
+            fieldOrderHint={drag.teachesFieldOrder ? <FieldOrderHint matchId={state.matchLogId} /> : undefined}
             handSize={handSize.control}
             cards={seats.shownHandEntries}
             selectedInstanceId={selection.handSel ?? undefined}

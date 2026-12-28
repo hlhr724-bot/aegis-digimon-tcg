@@ -1,0 +1,45 @@
+.field-order-hint {
+  position: absolute;
+  z-index: 8;
+  bottom: calc(100% + 6px);
+  min-height: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ds-on-accent);
+  background: var(--arena-player, var(--ds-accent));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
+  font: 600 12px / 16px var(--ds-font-body);
+  cursor: pointer;
+}
+
+.game-hand-hint.field-order-hint {
+  right: 1rem;
+  left: 1rem;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.game-hand-hint.field-order-hint::after,
+.field-order-hint + .game-hand-hint {
+  display: none;
+}
+
+.game-board .game-player-dock:has(.field-order-hint),
+.game-board .game-player-dock > .game-hand-dock:has(.field-order-hint) {
+  overflow: visible;
+}
+
+body:has(.board-prompt) .field-order-hint,
+.game-board[data-breeding-mode] .field-order-hint {
+  visibility: hidden;
+}
+
+.field-move-tip {
+  flex-basis: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: var(--ds-text-xs);
+  line-height: 1.4;
+  text-align: end;
+}

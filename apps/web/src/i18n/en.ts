@@ -437,6 +437,8 @@ export const en = {
   "privacy.title": "Privacy policy",
   "game.dragIntent.reorder": "REORDER HAND",
   "game.dragIntent.reorderField": "MOVE HERE",
+  "game.fieldOrder.dragTip": "Drag a Digimon along the row to reorder it",
+  "game.fieldOrder.touchTip": "Pull a Digimon up a little, then sideways, to reorder it",
   "game.handSort.type": "By type",
   "game.handSort.cost": "By cost",
   "game.handSort.color": "By color",

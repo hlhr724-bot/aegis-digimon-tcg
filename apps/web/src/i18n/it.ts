@@ -626,6 +626,8 @@ const interfaceMessages = {
   "privacy.title": "Informativa sulla privacy",
   "game.dragIntent.reorder": "RIORDINA LA MANO",
   "game.dragIntent.reorderField": "SPOSTA QUI",
+  "game.fieldOrder.dragTip": "Trascina un Digimon lungo la fila per cambiare l'ordine",
+  "game.fieldOrder.touchTip": "Trascina un Digimon un po' verso l'alto, poi di lato, per cambiare l'ordine",
   "game.handSort.type": "Per tipo",
   "game.handSort.cost": "Per costo",
   "game.handSort.color": "Per colore",

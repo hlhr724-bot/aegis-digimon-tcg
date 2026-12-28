@@ -725,6 +725,8 @@ const interfaceMessages = {
   "privacy.title": "개인정보 처리방침",
   "game.dragIntent.reorder": "패 순서 변경",
   "game.dragIntent.reorderField": "여기로 이동",
+  "game.fieldOrder.dragTip": "디지몬을 줄을 따라 드래그하면 순서를 바꿀 수 있습니다",
+  "game.fieldOrder.touchTip": "디지몬을 살짝 위로 당긴 뒤 옆으로 움직이면 순서를 바꿀 수 있습니다",
   "game.handSort.type": "유형별",
   "game.handSort.cost": "코스트별",
   "game.handSort.color": "색상별",

@@ -439,6 +439,8 @@ export const es: Record<keyof typeof en, string> = {
   "privacy.title": "Política de privacidad",
   "game.dragIntent.reorder": "REORDENAR MANO",
   "game.dragIntent.reorderField": "MOVER AQUÍ",
+  "game.fieldOrder.dragTip": "Arrastra un Digimon por la fila para cambiar el orden",
+  "game.fieldOrder.touchTip": "Desliza un Digimon un poco hacia arriba y luego hacia un lado para cambiar el orden",
   "game.handSort.type": "Por tipo",
   "game.handSort.cost": "Por coste",
   "game.handSort.color": "Por color",

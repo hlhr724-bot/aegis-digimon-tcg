@@ -2,9 +2,12 @@ import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n";
 import type { FieldMove } from "@/game/fieldOrder/FieldMove";
+import { useFieldOrderTip } from "@/game/fieldOrder/useFieldOrderTip";
+import "@/game/fieldOrder/fieldOrderHint.css";
 
 export function FieldMoveButtons({ move }: { move: FieldMove }) {
   const { t } = useTranslation();
+  const tip = useFieldOrderTip();
   return (
     <>
       <Button
@@ -25,6 +28,7 @@ export function FieldMoveButtons({ move }: { move: FieldMove }) {
       >
         {t("overlay.moveRight")}
       </Button>
+      <p className="field-move-tip">{tip}</p>
     </>
   );
 }

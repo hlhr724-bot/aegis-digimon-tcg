@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CardInstance } from "@aegis/shared/schema/CardInstance";
 import { Permanent } from "@aegis/shared/schema/Permanent";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { FieldMoveButtons } from "@/game/fieldOrder/FieldMoveButtons";
+import { FieldOrderHint } from "@/game/fieldOrder/FieldOrderHint";
 import { fieldOrderStore } from "@/game/fieldOrder/fieldOrderStore";
 import { getFieldMove } from "@/game/fieldOrder/getFieldMove";
 import { orderFieldDigimon } from "@/game/fieldOrder/orderFieldDigimon";
@@ -83,4 +84,30 @@ it("keeps the play order in another match", () => {
 
   render(<MoveMenu matchId="second-match" permanentId="agumon" />);
   expect(screen.getByRole("status").textContent).toBe("agumon first-tai gabumon second-tai biyomon");
+});
+
+it("teaches the drag beside the move buttons", () => {
+  render(<MoveMenu matchId="match" permanentId="agumon" />);
+  expect(screen.getByText("Drag a Digimon along the row to reorder it")).toBeTruthy();
+});
+
+it.each([
+  { way: "taps it", learn: () => fireEvent.click(screen.getByRole("button", { name: /^Drag a Digimon/ })) },
+  {
+    way: "reorders the row",
+    learn: () => act(() => fieldOrderStore.setIds({ matchId: "match", ids: ["gabumon", "agumon"] })),
+  },
+])("shows the first-time hint until the player $way, then never again", ({ learn }) => {
+  const hint = (matchId: string) => (
+    <I18nProvider>
+      <FieldOrderHint matchId={matchId} />
+    </I18nProvider>
+  );
+  render(hint("match"));
+  learn();
+  expect(screen.queryByRole("button")).toBeNull();
+  cleanup();
+
+  render(hint("next-match"));
+  expect(screen.queryByRole("button")).toBeNull();
 });

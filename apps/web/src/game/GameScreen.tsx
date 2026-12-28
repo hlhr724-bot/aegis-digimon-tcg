@@ -2477,6 +2477,13 @@ function GameScreenSession({
         hoveredIntent: hoveredDragIntent ?? undefined,
         canReorderField,
         reorderBeforeDigimonId: hoveredDragIntent === "reorderField" ? dragHover?.beforeDigimonId : undefined,
+        teachesFieldOrder:
+          !spectating &&
+          !replayMode &&
+          !tutorialLesson &&
+          !state.gameOver &&
+          state.gameMode !== GameMode.MANUAL.value &&
+          fieldDigimonIds.length > 1,
       }}
       breedingDock={yourBreedingDock}
       overlayStack={overlays}

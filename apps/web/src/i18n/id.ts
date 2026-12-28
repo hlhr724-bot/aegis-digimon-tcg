@@ -728,6 +728,8 @@ const interfaceMessages = {
   "privacy.title": "Kebijakan privasi",
   "game.dragIntent.reorder": "URUTKAN ULANG TANGAN",
   "game.dragIntent.reorderField": "PINDAHKAN KE SINI",
+  "game.fieldOrder.dragTip": "Seret Digimon di sepanjang baris untuk mengubah urutannya",
+  "game.fieldOrder.touchTip": "Tarik Digimon sedikit ke atas, lalu ke samping, untuk mengubah urutannya",
   "game.handSort.type": "Berdasarkan jenis",
   "game.handSort.cost": "Berdasarkan cost",
   "game.handSort.color": "Berdasarkan warna",

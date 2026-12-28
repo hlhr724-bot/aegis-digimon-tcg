@@ -732,6 +732,8 @@ const interfaceMessages = {
   "privacy.title": "プライバシーポリシー",
   "game.dragIntent.reorder": "手札を並べ替え",
   "game.dragIntent.reorderField": "ここに移動",
+  "game.fieldOrder.dragTip": "デジモンを列に沿ってドラッグすると並べ替えできます",
+  "game.fieldOrder.touchTip": "デジモンを少し上に引いてから横に動かすと並べ替えできます",
   "game.handSort.type": "種類別",
   "game.handSort.cost": "コスト別",
   "game.handSort.color": "色別",
