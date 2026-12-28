@@ -19,7 +19,8 @@ import { EffectText } from "@/game/EffectText";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
-type PrintedTexts = SuggestCustomScriptRequest & Pick<CustomCardFacts, "optionName" | "optionColors" | "linkDp">;
+type PrintedTexts = SuggestCustomScriptRequest &
+  Pick<CustomCardFacts, "optionName" | "optionColors" | "linkDp" | "linkRequirementText">;
 
 type Props = {
   hasScript: boolean;
