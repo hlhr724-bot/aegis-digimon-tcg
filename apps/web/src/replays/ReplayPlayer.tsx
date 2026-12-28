@@ -8,7 +8,7 @@ import { buildMatchLog } from "../game/matchLog";
 import { LogEffectTags } from "@/game/log/LogEffectTags";
 import type { PresentationControls, PresentationProbe } from "../game/presentationProbe";
 import { EFFECT_UNIT_TRACK } from "@/game/match/effectSequence";
-import { useTranslation, type TranslationKey } from "../i18n";
+import { useTranslation } from "../i18n";
 import { Icons } from "../design/icons";
 import { Button, Switch } from "../design/primitives";
 import { createPlaybackClock, frameDelay, playbackState, presentationEnd, turnPositions } from "./playback";
@@ -34,7 +34,6 @@ import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPositi
 import { buildReplayPosition } from "@/replays/practice/buildReplayPosition";
 import { ReplayPracticeButtons } from "@/replays/practice/ReplayPracticeButtons";
 import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
-import { savedReplayPositions } from "@/replays/practice/savedReplayPositions";
 import { isArenaTypingTarget } from "@/game/input/isArenaTypingTarget";
 
 const emptyDeck = { mainDeck: [], eggDeck: [] };
@@ -132,15 +131,6 @@ export function ReplayPlayer({
     () => (onPlayFromHere ? buildReplayPosition({ replay, index: shownIndex, seat: viewerSeat }) : undefined),
     [onPlayFromHere, replay, shownIndex, viewerSeat],
   );
-  const [momentNotice, setMomentNotice] = useState<{ index: number; key: TranslationKey }>();
-  const saveMoment = (position: ReplayPosition) => {
-    const key = savedReplayPositions.save(position)
-      ? "replay.momentSaved"
-      : savedReplayPositions.list().length >= savedReplayPositions.limit
-        ? "replay.savedMoments.full"
-        : "replay.savedMoments.failed";
-    setMomentNotice({ index: shownIndex, key });
-  };
   const resultVisible = atEnd && settled && !playing;
   const endingFinished = useReplayEnding({ visible: resultVisible });
   const result = useMemo(() => getReplayResult({ replay, viewerSeat }), [replay, viewerSeat]);
@@ -806,24 +796,7 @@ export function ReplayPlayer({
                     </Button>
                   ) : null}
                   {onPlayFromHere && replay.decks?.every(Boolean) ? (
-                    <>
-                      <ReplayPracticeButtons position={practicePosition} onPlay={onPlayFromHere} />
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        icon={Icons.BookmarkPlus}
-                        title={t("replay.saveMomentHint")}
-                        disabled={practicePosition === undefined}
-                        onClick={() => {
-                          if (practicePosition) saveMoment(practicePosition);
-                        }}
-                      >
-                        {t("replay.saveMoment")}
-                      </Button>
-                      {momentNotice?.index === shownIndex ? (
-                        <span role="status">{t(momentNotice.key, { count: savedReplayPositions.limit })}</span>
-                      ) : null}
-                    </>
+                    <ReplayPracticeButtons position={practicePosition} onPlay={onPlayFromHere} />
                   ) : null}
                 </div>
                 {replay.decks?.some(Boolean) ? (

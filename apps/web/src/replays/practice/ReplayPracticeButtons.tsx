@@ -12,13 +12,9 @@ const icons = {
 
 export function ReplayPracticeButtons({
   position,
-  primary,
-  describedBy,
   onPlay,
 }: {
   position: ReplayPosition | undefined;
-  primary?: ReplayPracticeOpponent;
-  describedBy?: string;
   onPlay: (position: ReplayPosition, opponent: ReplayPracticeOpponent) => void;
 }) {
   const { t } = useTranslation();
@@ -26,10 +22,9 @@ export function ReplayPracticeButtons({
     <Button
       key={opponent.value}
       size="sm"
-      variant={opponent.value === primary ? "primary" : "secondary"}
+      variant="secondary"
       icon={icons[opponent.value]}
       title={t(opponent.hintKey)}
-      aria-describedby={describedBy}
       disabled={position === undefined}
       onClick={() => {
         if (position) onPlay(position, opponent.value);

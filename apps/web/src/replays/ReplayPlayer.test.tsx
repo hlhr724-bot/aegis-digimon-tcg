@@ -5,7 +5,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { GameState, PlayerState, type MatchReplay } from "@aegis/shared";
 import { I18nProvider } from "@/i18n";
 import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
-import { savedReplayPositions } from "@/replays/practice/savedReplayPositions";
 import { ReplayPlayer } from "@/replays/ReplayPlayer";
 import { validateReplay } from "@/replays/validation";
 import type { PresentationProbe } from "@/game/presentationProbe";
@@ -313,18 +312,6 @@ it("offers to play from the current position only when both decklists are known"
   expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), "both-seats");
   fireEvent.click(screen.getByRole("button", { name: "Play with a friend" }));
   expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), "friend");
-});
-
-it("saves the current position as a moment for later", () => {
-  for (const saved of savedReplayPositions.list()) savedReplayPositions.remove(saved.id);
-  const deck = { deckName: "Starter", mainDeck: ["BT1-010"], eggDeck: [] };
-  renderPlayer({ ...buildReplay(), decks: [deck, deck] }, undefined, vi.fn<() => void>());
-
-  fireEvent.click(screen.getByRole("button", { name: "Save moment" }));
-
-  expect(screen.getByText("Moment saved. Find it on your profile.").getAttribute("role")).toBe("status");
-  expect(savedReplayPositions.list()).toHaveLength(1);
-  for (const saved of savedReplayPositions.list()) savedReplayPositions.remove(saved.id);
 });
 
 it("copies the action history as plain text", async () => {

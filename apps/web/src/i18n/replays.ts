@@ -79,15 +79,6 @@ export const replayEn = {
   "replay.playWithFriend": "Play with a friend",
   "replay.playWithFriendHint":
     "Open a private room on this board and share its link or code. You play the side you are viewing and your friend plays the other. The turn restarts from its beginning, hidden cards are reshuffled from the decklists, and lasting effects are cleared. The game doesn't count toward your stats.",
-  "replay.saveMoment": "Save moment",
-  "replay.saveMomentHint":
-    "Save this board to play it again later from your profile. It is saved only in this browser.",
-  "replay.momentSaved": "Moment saved. Find it on your profile.",
-  "replay.savedMoments.title": "Saved moments",
-  "replay.savedMoments.hint": "Boards you saved from replays. They are saved only in this browser.",
-  "replay.savedMoments.name": "{player} vs {opponent}, turn {turn}",
-  "replay.savedMoments.full": "Not saved: this browser keeps up to {count} moments. Delete one on your profile first.",
-  "replay.savedMoments.failed": "Not saved: this browser did not allow it.",
   "replay.log": "Action history",
   "replay.copyLog": "Copy action history",
   "replay.copyLogFailed": "Copy failed. Try again.",
@@ -244,16 +235,6 @@ export const replayPtBR: Record<keyof typeof replayEn, string> = {
   "replay.playWithFriend": "Jogar com um amigo",
   "replay.playWithFriendHint":
     "Abra uma sala privada neste tabuleiro e compartilhe o link ou o código. Você joga o lado que está vendo e seu amigo joga o outro. O turno recomeça do início, as cartas ocultas são reembaralhadas a partir das listas e os efeitos duradouros são removidos. A partida não conta nas suas estatísticas.",
-  "replay.saveMoment": "Salvar momento",
-  "replay.saveMomentHint":
-    "Salve este tabuleiro para jogá-lo de novo depois, pelo seu perfil. Ele fica salvo só neste navegador.",
-  "replay.momentSaved": "Momento salvo. Ele está no seu perfil.",
-  "replay.savedMoments.title": "Momentos salvos",
-  "replay.savedMoments.hint": "Tabuleiros que você salvou de replays. Ficam salvos só neste navegador.",
-  "replay.savedMoments.name": "{player} vs {opponent}, turno {turn}",
-  "replay.savedMoments.full":
-    "Não foi salvo: este navegador guarda até {count} momentos. Apague um no seu perfil antes.",
-  "replay.savedMoments.failed": "Não foi salvo: este navegador não permitiu.",
   "replay.log": "Histórico de jogadas",
   "replay.copyLog": "Copiar histórico de jogadas",
   "replay.copyLogFailed": "Não foi possível copiar. Tente novamente.",
@@ -412,16 +393,6 @@ export const replayEs: Record<keyof typeof replayEn, string> = {
   "replay.playWithFriend": "Jugar con un amigo",
   "replay.playWithFriendHint":
     "Abre una sala privada en este tablero y comparte el enlace o el código. Tú juegas el lado que estás viendo y tu amigo juega el otro. El turno empieza de nuevo, las cartas ocultas se vuelven a barajar desde las listas y los efectos duraderos se eliminan. La partida no cuenta para tus estadísticas.",
-  "replay.saveMoment": "Guardar momento",
-  "replay.saveMomentHint":
-    "Guarda este tablero para jugarlo de nuevo más tarde desde tu perfil. Se guarda solo en este navegador.",
-  "replay.momentSaved": "Momento guardado. Está en tu perfil.",
-  "replay.savedMoments.title": "Momentos guardados",
-  "replay.savedMoments.hint": "Tableros que guardaste de replays. Se guardan solo en este navegador.",
-  "replay.savedMoments.name": "{player} vs {opponent}, turno {turn}",
-  "replay.savedMoments.full":
-    "No se guardó: este navegador guarda hasta {count} momentos. Borra uno en tu perfil primero.",
-  "replay.savedMoments.failed": "No se guardó: este navegador no lo permitió.",
   "replay.log": "Historial de jugadas",
   "replay.copyLog": "Copiar historial de jugadas",
   "replay.copyLogFailed": "No se pudo copiar. Inténtalo de nuevo.",
@@ -582,16 +553,6 @@ export const replayIt: Record<keyof typeof replayEn, string> = {
   "replay.playWithFriend": "Gioca con un amico",
   "replay.playWithFriendHint":
     "Apri una stanza privata su questa plancia e condividi il link o il codice. Tu giochi il lato che stai guardando e il tuo amico gioca l'altro. Il turno ricomincia dall'inizio, le carte nascoste vengono rimescolate dalle liste e gli effetti duraturi vengono rimossi. La partita non conta nelle tue statistiche.",
-  "replay.saveMoment": "Salva momento",
-  "replay.saveMomentHint":
-    "Salva questa plancia per rigiocarla più tardi dal tuo profilo. Viene salvata solo in questo browser.",
-  "replay.momentSaved": "Momento salvato. Lo trovi nel tuo profilo.",
-  "replay.savedMoments.title": "Momenti salvati",
-  "replay.savedMoments.hint": "Plance che hai salvato dai replay. Sono salvate solo in questo browser.",
-  "replay.savedMoments.name": "{player} vs {opponent}, turno {turn}",
-  "replay.savedMoments.full":
-    "Non salvato: questo browser conserva fino a {count} momenti. Eliminane prima uno dal tuo profilo.",
-  "replay.savedMoments.failed": "Non salvato: questo browser non lo ha permesso.",
   "replay.log": "Cronologia azioni",
   "replay.copyLog": "Copia cronologia azioni",
   "replay.copyLogFailed": "Copia non riuscita. Riprova.",

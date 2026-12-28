@@ -101,17 +101,6 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: "replay-practice-ui",
-          include: [
-            "src/replays/practice/SavedReplayMoments.test.tsx",
-            "src/replays/practice/savedReplayPositions.test.ts",
-          ],
-          environment: "jsdom",
-        },
-      },
-      {
-        extends: true,
-        test: {
           name: "replay-annotations",
           include: ["src/replays/annotations/**/*.test.tsx", "src/replays/comments/**/*.test.tsx"],
           environment: "jsdom",
@@ -211,8 +200,6 @@ export default defineConfig({
             "src/App.deckDeletion.test.tsx",
             "src/game/screen/hooks/useBoardMeasurements.test.tsx",
             "src/replays/ReplayPlayer.test.tsx",
-            "src/replays/practice/SavedReplayMoments.test.tsx",
-            "src/replays/practice/savedReplayPositions.test.ts",
             "src/replays/annotations/**/*.test.tsx",
             "src/replays/comments/**/*.test.tsx",
             "src/social/**/*.test.tsx",

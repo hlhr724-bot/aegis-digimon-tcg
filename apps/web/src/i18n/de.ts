@@ -461,17 +461,6 @@ const interfaceMessages = {
   "replay.playWithFriend": "Mit einem Freund spielen",
   "replay.playWithFriendHint":
     "Öffnen Sie einen privaten Raum mit diesem Brett und teilen Sie den Link oder den Code. Sie spielen die Seite, die Sie gerade ansehen, und Ihr Freund spielt die andere. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
-  "replay.saveMoment": "Moment speichern",
-  "replay.saveMomentHint":
-    "Speichern Sie dieses Brett, um es später über Ihr Profil erneut zu spielen. Es wird nur in diesem Browser gespeichert.",
-  "replay.momentSaved": "Moment gespeichert. Sie finden ihn in Ihrem Profil.",
-  "replay.savedMoments.title": "Gespeicherte Momente",
-  "replay.savedMoments.hint":
-    "Bretter, die Sie aus Replays gespeichert haben. Sie werden nur in diesem Browser gespeichert.",
-  "replay.savedMoments.name": "{player} vs. {opponent}, Zug {turn}",
-  "replay.savedMoments.full":
-    "Nicht gespeichert: Dieser Browser behält bis zu {count} Momente. Löschen Sie zuerst einen in Ihrem Profil.",
-  "replay.savedMoments.failed": "Nicht gespeichert: Dieser Browser hat es nicht erlaubt.",
   "replay.log": "Aktionsverlauf",
   "replay.copyLog": "Aktionsverlauf kopieren",
   "replay.copyLogFailed": "Kopieren fehlgeschlagen. Bitte erneut versuchen.",
