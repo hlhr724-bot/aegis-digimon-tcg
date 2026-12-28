@@ -58,6 +58,7 @@ const accounts = {
   pool: { query: vi.fn<() => Promise<void>>(async () => {}) },
   recordRecentMatch: vi.fn<() => Promise<void>>(async () => {}),
   recordMatch: vi.fn<() => Promise<void>>(async () => {}),
+  consumeRoomTicket: vi.fn<() => Promise<undefined>>(async () => undefined),
 };
 
 class PracticeTestRoom extends AegisRoom {
@@ -149,11 +150,16 @@ it.each([
   expect(() => createRoom(position)).toThrow("Invalid replay practice room");
 });
 
-it("opens as unlimited when the client sends its lobby format", () => {
-  const room = createRoom(practicePosition(), { format: "standard" });
+it("opens as unlimited and admits the client that sends its lobby format", async () => {
+  const lobbyFormat = { format: "standard", unlimited: false } as const;
+  const room = createRoom(practicePosition(), lobbyFormat);
+  const client = { sessionId: "human", send: vi.fn<Client["send"]>() } as unknown as Client;
 
   expect(room.state.format).toBe("unlimited");
   expect(room.state.unlimited).toBe(true);
+  expect(await room.onAuth(client, { displayName: "human", deck: { mainDeck: [], eggDeck: [] }, ...lobbyFormat })).toBe(
+    true,
+  );
 });
 
 describe("one player controlling both seats", () => {

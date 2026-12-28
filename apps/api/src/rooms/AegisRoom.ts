@@ -798,11 +798,15 @@ export class AegisRoom extends Room<{
     ) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
-    if ((options.unlimited === true) !== this.isUnlimitedRoom) {
+    if (!this.replayPractice && (options.unlimited === true) !== this.isUnlimitedRoom) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
     if (options.format !== undefined && !isDeckFormat(options.format)) return false;
-    if (!this.isPrivate && deckFormat(options.format, options.unlimited) !== this.state.format) {
+    if (
+      !this.isPrivate &&
+      !this.replayPractice &&
+      deckFormat(options.format, options.unlimited) !== this.state.format
+    ) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
     if (options.botDeck && (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck))) return false;
