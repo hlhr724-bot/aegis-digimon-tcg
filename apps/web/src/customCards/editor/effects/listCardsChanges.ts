@@ -1,6 +1,6 @@
 import { isScriptObject } from "@aegis/shared/customCards/script/isScriptObject";
 import type { ScriptPlace } from "@aegis/shared/customCards/script/listScriptPlaces";
-import { officialScriptGrammar } from "@aegis/shared/customCards/script/officialScriptGrammar";
+import { customScriptGrammar } from "@aegis/shared/customCards/script/customScriptGrammar";
 import type { ScriptValue } from "@aegis/shared/customCards/script/ScriptValue";
 import type { PartChange } from "@/customCards/editor/effects/PartChange";
 import { zonePlaces } from "@/customCards/editor/effects/zonePlaces";
@@ -52,7 +52,7 @@ const WORDS = [
   { match: "text", token: "Gammamon", labelKey: "customCards.editor.part.textContains" },
 ] as const;
 const COUNTED_CONDITIONS: ReadonlySet<unknown> = new Set(["youHave", "opponentHas"]);
-const OFFICIAL_COLORS = officialScriptGrammar.families.Filter?.variants[""]?.keys.colors?.array?.items.values ?? [];
+const OFFICIAL_COLORS = customScriptGrammar.families.Filter?.variants[""]?.keys.colors?.array?.items.values ?? [];
 
 function toList(value: ScriptValue | undefined): ScriptValue[] {
   return Array.isArray(value) ? value : [];

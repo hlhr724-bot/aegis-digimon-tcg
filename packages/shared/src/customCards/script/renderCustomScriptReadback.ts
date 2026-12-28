@@ -32,5 +32,14 @@ export function renderCustomScriptReadback({ readback, messages = customScriptRe
     ].join("\n");
   });
   const cardDetails = readback.cardDetails.map(({ segments }) => renderSentence(segments));
-  return [...cardDetails, ...effects].join("\n\n");
+  const printedOnly = readback.printedOnly.map((sentence, index) =>
+    renderSentence([
+      {
+        type: "text",
+        key: "customCards.readback.CompiledCard.printedOnly",
+        params: { value: [{ type: "value", path: ["printedOnly", index], value: sentence, allowed: {} }] },
+      },
+    ]),
+  );
+  return [...cardDetails, ...effects, ...printedOnly].join("\n\n");
 }

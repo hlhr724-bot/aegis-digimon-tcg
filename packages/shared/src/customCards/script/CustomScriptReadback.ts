@@ -48,5 +48,6 @@ export interface CustomScriptEffectReadback {
 
 export interface CustomScriptReadback {
   effects: CustomScriptEffectReadback[];
+  printedOnly: string[];
   cardDetails: { path: CustomScriptPath; segments: ReadbackSegment[] }[];
 }

@@ -489,4 +489,14 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "Mungkin seseorang sudah menghapusnya, atau tautannya salah.",
   "customCards.editor.missing.load": "Aegis tidak dapat memuat kartu ini",
   "customCards.editor.missing.signIn": "Masuk untuk mengedit kartu",
+  "customCards.editor.byHand.choose": "Selesaikan secara manual",
+  "customCards.editor.byHand.state": "Anda menyelesaikan ini secara manual",
+  "customCards.editor.byHand.whenTitle": "Kapan Anda menyelesaikan kalimat ini?",
+  "customCards.editor.byHand.note":
+    "Pada saat ini pertandingan berhenti dan menampilkan kalimat serta daftar alat. Anda menjalankannya sendiri.",
+  "customCards.editor.printedOnly.choose": "Hanya tercetak: tidak pernah berjalan",
+  "customCards.editor.printedOnly.state": "Hanya tercetak: tidak pernah berjalan",
+  "customCards.editor.printedOnly.meaning":
+    "Kalimat ini tetap ada di kartu, tetapi tidak akan pernah berjalan dalam pertandingan. Kedua pemain dapat melihatnya.",
+  "customCards.editor.printedOnly.undo": "Batalkan hanya tercetak",
 };

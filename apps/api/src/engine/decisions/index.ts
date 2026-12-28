@@ -206,6 +206,9 @@ export class DecisionManager {
     pending.kind = spec.kind;
     pending.promptText = spec.promptText;
     pending.payloadJson = options !== undefined ? JSON.stringify(options) : "";
+    if (options?.selectionContext === "resolveByHand") {
+      pending.byHandSentence = options.effectText ?? "";
+    }
     this.state.pendingDecision = pending;
 
     return new Promise<DecisionResponse>((resolve) => {

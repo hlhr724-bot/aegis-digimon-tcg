@@ -2,6 +2,7 @@ import { checkScriptGrammar } from "#shared/customCards/script/checkScriptGramma
 import { copyScriptInput } from "#shared/customCards/script/copyScriptInput";
 import { customScriptLimits } from "#shared/customCards/script/customScriptLimits";
 import type { CustomScriptValidation } from "#shared/customCards/script/CustomScriptValidation";
+import { findByHandProblems } from "#shared/customCards/script/findByHandProblems";
 import { findUnavailableShapes } from "#shared/customCards/script/findUnavailableShapes";
 import { findUnsupportedCombinations } from "#shared/customCards/script/findUnsupportedCombinations";
 import { getAuthorScript, type AuthorScript } from "#shared/customCards/script/getAuthorScript";
@@ -18,7 +19,11 @@ export function validateCustomScript(input: unknown): CustomScriptValidation {
   const { problems, nodes } = checkScriptGrammar(script);
   const allProblems = [...copy.problems, ...problems];
   if (allProblems.length === 0 && isScriptObject(script)) {
-    allProblems.push(...findUnavailableShapes({ script, nodes }), ...findUnsupportedCombinations(nodes));
+    allProblems.push(
+      ...findUnavailableShapes({ script, nodes }),
+      ...findUnsupportedCombinations(nodes),
+      ...findByHandProblems(nodes),
+    );
   }
   if (allProblems.length > 0) {
     return { isValid: false, problems: allProblems.slice(0, customScriptLimits.reportedProblemsMax) };

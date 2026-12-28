@@ -99,4 +99,8 @@ export const customCardsZhCN: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.scriptTooLarge": "脚本过大。请移除不需要的操作。",
   "customCards.error.notPublished": "请先发布此系列。",
   "customCards.error.ownSet": "这是你自己的系列。",
+  "customCards.mode.byHandCount": "手动结算：{count}",
+  "customCards.mode.printedOnlyCount": "仅印刷：{count}",
+  "customCards.halfScripted.byHand": "由玩家手动结算",
+  "customCards.halfScripted.printedOnly": "仅印刷：在对局中永远不会执行",
 };

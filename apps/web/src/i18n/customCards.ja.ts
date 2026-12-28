@@ -103,4 +103,8 @@ export const customCardsJa: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.scriptTooLarge": "スクリプトが大きすぎます。不要な処理を削除してください。",
   "customCards.error.notPublished": "先にこのセットを公開してください。",
   "customCards.error.ownSet": "これはあなた自身のセットです。",
+  "customCards.mode.byHandCount": "手動処理：{count}",
+  "customCards.mode.printedOnlyCount": "記載のみ：{count}",
+  "customCards.halfScripted.byHand": "プレイヤーが手動で処理します",
+  "customCards.halfScripted.printedOnly": "記載のみ：対戦中に処理されることはありません",
 };

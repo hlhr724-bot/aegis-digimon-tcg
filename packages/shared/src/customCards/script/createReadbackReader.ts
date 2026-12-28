@@ -10,7 +10,7 @@ import { getReadbackMessageKey } from "#shared/customCards/script/getReadbackMes
 import { getScriptTextMaxLength } from "#shared/customCards/script/getScriptTextMaxLength";
 import { getScriptVariantName } from "#shared/customCards/script/getScriptVariantName";
 import { isScriptObject } from "#shared/customCards/script/isScriptObject";
-import { officialScriptGrammar } from "#shared/customCards/script/officialScriptGrammar";
+import { customScriptGrammar } from "#shared/customCards/script/customScriptGrammar";
 import type { ScriptFamily, ScriptValueShape } from "#shared/customCards/script/ScriptGrammar";
 import type { ScriptObject, ScriptValue } from "#shared/customCards/script/ScriptValue";
 
@@ -131,7 +131,7 @@ function joinParts({ parts, joiner }: { parts: ReadbackSegment[][]; joiner: stri
 }
 
 function openNode({ familyName, value, path, phrase = {} }: NodeParams): ReadbackNode {
-  const family = getOwnEntry(officialScriptGrammar.families, familyName);
+  const family = getOwnEntry(customScriptGrammar.families, familyName);
   const variantName = family === undefined ? "" : getScriptVariantName({ family, value });
   const variant = family === undefined ? undefined : getOwnEntry(family.variants, variantName);
   if (family === undefined || variant === undefined) {

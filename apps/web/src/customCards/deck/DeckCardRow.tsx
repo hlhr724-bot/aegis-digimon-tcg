@@ -38,7 +38,7 @@ export function DeckCardRow({ cardId, count, set, blocksAutomaticPlay, addDisabl
         {custom ? (
           <span>
             <CustomMarkLabel set={set} />
-            <ScriptModeBadge isScripted={custom.isScripted} plain />
+            <ScriptModeBadge isScripted={custom.isScripted} sentences={custom} plain />
           </span>
         ) : (
           <small>{cardId}</small>

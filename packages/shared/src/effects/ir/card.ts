@@ -112,6 +112,7 @@ export interface CompiledCard {
   assemblyRequirement?: AssemblyRequirement[];
   /** Structural capture only; the pairing behavior is not yet executed. */
   mindLinkRequirement?: MindLinkRequirement[];
+  printedOnly?: string[];
 }
 
 /** The whole effects.json shape: cardId -> compiled record. */

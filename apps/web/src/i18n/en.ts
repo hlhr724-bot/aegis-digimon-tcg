@@ -12,6 +12,7 @@ import { deckMatchupEn } from "@/i18n/deckMatchup.en";
 import { deckOddsEn } from "@/i18n/deckOdds.en";
 import { openingHandEn } from "@/i18n/openingHand.en";
 import { storyTipsEn } from "@/i18n/storyTips.en";
+import { byHandWindowEn } from "@/i18n/byHandWindow.en";
 import { chatActionsEn } from "@/i18n/chatActions.en";
 import { tournamentCircuitsEn } from "@/i18n/tournamentCircuits.en";
 import { tournamentOfficialRequestEn } from "@/i18n/tournamentOfficialRequest.en";
@@ -2551,6 +2552,7 @@ export const en = {
   ...openingHandEn,
   ...storyTipsEn,
   ...chatActionsEn,
+  ...byHandWindowEn,
   ...matchIntroEn,
   ...connectionSignalEn,
   ...staffRolesEn,

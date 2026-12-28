@@ -49,3 +49,23 @@
   background: var(--ds-fill);
   box-shadow: inset 0 0 0 1px var(--ds-line);
 }
+
+.cc-mode-count {
+  font-size: var(--ds-text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-half-scripted {
+  width: 100%;
+  font-size: var(--ds-text-sm);
+  line-height: 1.45;
+  text-align: left;
+}
+
+.cc-half-scripted ul {
+  margin: var(--ds-space-1) 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}

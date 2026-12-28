@@ -4,6 +4,7 @@ import { EffectText } from "@/game/EffectText";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { useState, useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { HalfScriptedList } from "@/customCards/components/HalfScriptedList";
 import { CardZoomArt } from "@/game/overlay/viewer/cardViewer3d/CardZoomArt";
 import { cardZoomPresence } from "@/game/overlay/viewer/cardZoomPresence";
 import { useTranslation } from "../../../i18n";
@@ -57,6 +58,7 @@ export function CardZoomOverlay({
       <CardZoomArt cardId={cardId} artId={artId} width={width} useSelectedSleeve={useSelectedSleeve} />
       <div className="card-zoom__details card-action-sheet__info" onClick={(e) => e.stopPropagation()}>
         {details ?? <PrintedCardInfo cardId={cardId} />}
+        <HalfScriptedList sentences={card?.custom} />
         {showPrintedText && card?.effectText ? (
           <section className="card-zoom__printed">
             <strong>{t("overlay.printedEffect")}</strong>

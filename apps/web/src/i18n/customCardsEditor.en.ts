@@ -480,4 +480,14 @@ export const customCardsEditorEn = {
   "customCards.editor.missing.body": "Someone may have deleted it, or the link is wrong.",
   "customCards.editor.missing.load": "Aegis could not load this card",
   "customCards.editor.missing.signIn": "Sign in to edit cards",
+  "customCards.editor.byHand.choose": "Resolve by hand",
+  "customCards.editor.byHand.state": "You resolve this by hand",
+  "customCards.editor.byHand.whenTitle": "When do you resolve this sentence?",
+  "customCards.editor.byHand.note":
+    "At this moment the match stops and shows you the sentence and a list of tools. You carry it out yourself.",
+  "customCards.editor.printedOnly.choose": "Printed only: never runs",
+  "customCards.editor.printedOnly.state": "Printed only: never runs",
+  "customCards.editor.printedOnly.meaning":
+    "This sentence stays on the card, but it will never run in a match. Both players can see that.",
+  "customCards.editor.printedOnly.undo": "Undo printed only",
 } as const;

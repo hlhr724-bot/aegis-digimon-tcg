@@ -12,6 +12,7 @@ import { deckMatchupFr } from "@/i18n/deckMatchup.fr";
 import { deckOddsFr } from "@/i18n/deckOdds.fr";
 import { openingHandFr } from "@/i18n/openingHand.fr";
 import { storyTipsFr } from "@/i18n/storyTips.fr";
+import { byHandWindowFr } from "@/i18n/byHandWindow.fr";
 import { chatActionsFr } from "@/i18n/chatActions.fr";
 import { tournamentCircuitsFr } from "@/i18n/tournamentCircuits.fr";
 import { tournamentOfficialRequestFr } from "@/i18n/tournamentOfficialRequest.fr";
@@ -3448,6 +3449,7 @@ const interfaceMessages = {
   ...openingHandFr,
   ...storyTipsFr,
   ...chatActionsFr,
+  ...byHandWindowFr,
   ...matchIntroFr,
   ...connectionSignalFr,
   ...staffRolesFr,

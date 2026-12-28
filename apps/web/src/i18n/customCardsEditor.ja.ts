@@ -483,4 +483,14 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "誰かが削除したか、リンクが間違っている可能性があります。",
   "customCards.editor.missing.load": "Aegisはこのカードを読み込めませんでした",
   "customCards.editor.missing.signIn": "カードを編集するにはサインインしてください",
+  "customCards.editor.byHand.choose": "手動で処理する",
+  "customCards.editor.byHand.state": "自分で手動処理します",
+  "customCards.editor.byHand.whenTitle": "この文をいつ処理しますか？",
+  "customCards.editor.byHand.note":
+    "そのタイミングで対戦が止まり、文と操作の一覧が表示されます。内容は自分で実行します。",
+  "customCards.editor.printedOnly.choose": "記載のみ：処理されません",
+  "customCards.editor.printedOnly.state": "記載のみ：処理されません",
+  "customCards.editor.printedOnly.meaning":
+    "この文はカードに残りますが、対戦中に処理されることはありません。両方のプレイヤーに表示されます。",
+  "customCards.editor.printedOnly.undo": "「記載のみ」を取り消す",
 };

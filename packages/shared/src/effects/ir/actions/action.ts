@@ -51,6 +51,7 @@ import type {
   RawUnparsedAction,
   ReactivateEffectAction,
   UseOptionWithoutCostAction,
+  ResolveByHandAction,
   WinGameAction,
 } from "./meta.js";
 import type {
@@ -246,6 +247,7 @@ export type Action =
   | DisableSecurityEffectAction
   | DisableTimingEffectAction
   | WinGameAction
+  | ResolveByHandAction
   | ReactivateEffectAction
   | ActivateEffectAction
   | ActivateForeignEffectAction

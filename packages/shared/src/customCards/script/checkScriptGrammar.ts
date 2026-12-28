@@ -6,7 +6,7 @@ import { findNearestValue } from "#shared/customCards/script/findNearestValue";
 import { getOwnEntry } from "#shared/customCards/script/getOwnEntry";
 import { getScriptVariantName } from "#shared/customCards/script/getScriptVariantName";
 import { isScriptObject } from "#shared/customCards/script/isScriptObject";
-import { officialScriptGrammar } from "#shared/customCards/script/officialScriptGrammar";
+import { customScriptGrammar } from "#shared/customCards/script/customScriptGrammar";
 import type { ScriptFamily, ScriptValueShape, ScriptVariant } from "#shared/customCards/script/ScriptGrammar";
 import type { ScriptObject, ScriptValue } from "#shared/customCards/script/ScriptValue";
 
@@ -222,7 +222,7 @@ function createChecker() {
 
   function checkObject(params: ObjectParams): void {
     const { value, familyName, path } = params;
-    const family = getOwnEntry(officialScriptGrammar.families, familyName);
+    const family = getOwnEntry(customScriptGrammar.families, familyName);
     if (family === undefined) {
       throw new Error(`The script grammar has no family named ${familyName}`);
     }
@@ -250,7 +250,7 @@ function createChecker() {
   }
 
   function checkReferences(): void {
-    const known = new Set([...binds, ...officialScriptGrammar.builtInReferences]);
+    const known = new Set([...binds, ...customScriptGrammar.builtInReferences]);
     for (const { name, path } of reads.filter((reference) => !known.has(reference.name))) {
       problems.push({
         code: CustomScriptProblemCode.UNKNOWN_REFERENCE.value,

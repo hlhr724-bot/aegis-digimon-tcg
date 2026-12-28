@@ -353,6 +353,7 @@ export type ServerEvent =
       isInherited?: boolean;
       /** The chosen option's printed bullet, without the leading "・". */
       clause: string;
+      isByHand?: boolean;
     }
   | {
       kind: "effectClauseAdvanced";
@@ -753,7 +754,12 @@ export interface DecisionRequest {
     distinctNames?: boolean; // prevent selecting cards sharing a name, including exact-name aliases
     sourceZones?: ("hand" | "trash")[];
     /** Lets the client present a dedicated interaction without inferring semantics from prompt text. */
-    selectionContext?: "attackSource" | "attackTarget" | "partitionActivation" | "materialSaveActivation";
+    selectionContext?:
+      | "attackSource"
+      | "attackTarget"
+      | "partitionActivation"
+      | "materialSaveActivation"
+      | "resolveByHand";
     orderDestination?: "deckTop" | "deckBottom" | "stackTop" | "stackBottom"; // explains how ordered positions map to the destination
     choices?: string[]; // modal labels for chooseOption
     /** `chooseOption` only: the zone whose ends the "top" and "bottom" choices name. */

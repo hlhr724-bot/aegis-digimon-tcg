@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState } from "react";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { addCustomScriptAction } from "@aegis/shared/customCards/script/addCustomScriptAction";
+import { byHandTriggers } from "@aegis/shared/customCards/script/byHandTriggers";
+import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import type { CustomScriptPath } from "@aegis/shared/customCards/script/CustomScriptProblem";
 import type {
   CustomScriptEffectReadback,
   ReadbackValueSegment,
 } from "@aegis/shared/customCards/script/CustomScriptReadback";
 import type { CustomScriptValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
+import { isByHandEffect } from "@aegis/shared/customCards/script/isByHandEffect";
 import { moveCustomScriptAction } from "@aegis/shared/customCards/script/moveCustomScriptAction";
 import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
 import { removeCustomScriptAction } from "@aegis/shared/customCards/script/removeCustomScriptAction";
@@ -40,6 +43,7 @@ type Props = {
   suggestedEffects?: readonly CardEffect[];
   missingDetails?: CompiledCard;
   showsCardDetails?: boolean;
+  isPrintedOnly?: boolean;
   isStale?: boolean;
   messages: ReadbackMessages;
   onEdited?: (script: CompiledCard) => void;
@@ -50,8 +54,10 @@ type OpenDialog =
   | { kind: "value"; segment: ReadbackValueSegment; token: HTMLElement }
   | { kind: "action"; listPath: CustomScriptPath }
   | { kind: "parts"; effectIndex: number }
-  | { kind: "effect" };
+  | { kind: "effect" }
+  | { kind: "byHand" };
 
+const BY_HAND_ACTIONS: CardEffect["actions"] = [{ kind: "ResolveByHand" }];
 const KEYWORD_CHOICE = "keyword";
 const SECTION_TRIGGERS: Partial<Record<CustomTextSection, EffectTrigger>> = {
   [CustomTextSection.SECURITY.value]: "Security",
@@ -66,6 +72,7 @@ export function SentenceEffects({
   suggestedEffects = [],
   missingDetails,
   showsCardDetails = false,
+  isPrintedOnly = false,
   isStale = false,
   messages,
   onEdited,
@@ -87,6 +94,9 @@ export function SentenceEffects({
   });
   const cardDetails = showsCardDetails ? readback.cardDetails : [];
   const isEmpty = effects.length === 0 && cardDetails.length === 0;
+  const canBeHalfScripted = sentence !== undefined && sentence.length <= customScriptLimits.proseMaxLength;
+  const byHandChoices = triggerChoices.filter(({ value }) => byHandTriggers.includes(value));
+  const printedTrigger = getPrintedTrigger(sentence ?? "");
   const onEditValue =
     onEdited &&
     ((segment: ReadbackValueSegment, token: HTMLElement) => {
@@ -121,6 +131,25 @@ export function SentenceEffects({
     }
   }
 
+  function addByHandEffect(trigger: EffectTrigger) {
+    addEffects([{ ...createSectionEffect({ section, trigger, sentence }), actions: BY_HAND_ACTIONS }]);
+  }
+
+  function startByHand() {
+    const trigger = SECTION_TRIGGERS[section];
+    if (trigger === undefined) {
+      setDialog({ kind: "byHand" });
+    } else {
+      addByHandEffect(trigger);
+    }
+  }
+
+  function setPrintedOnly(isOnlyPrinted: boolean) {
+    const others = (script.printedOnly ?? []).filter((printed) => printed !== sentence);
+    const sentences = isOnlyPrinted && sentence !== undefined ? [...others, sentence] : others;
+    apply(setCustomScriptValue({ script, path: ["printedOnly"], value: sentences.length > 0 ? sentences : undefined }));
+  }
+
   function addKnownEffect() {
     if (missingDetails) {
       const { effects: ownEffects } = script;
@@ -130,6 +159,11 @@ export function SentenceEffects({
     } else {
       addEffects(suggestedEffects);
     }
+  }
+
+  function isByHand(index: number): boolean {
+    const effect = script.effects[index];
+    return effect !== undefined && isByHandEffect(effect);
   }
 
   function getEffectActions({ effect, index }: { effect: CustomScriptEffectReadback; index: number }) {
@@ -155,7 +189,7 @@ export function SentenceEffects({
           onSelect: () =>
             apply(moveCustomScriptAction({ script, listPath, fromIndex: position + 1, toIndex: position })),
         })),
-        ...actions.map((_, actionIndex) => ({
+        ...(isByHand(index) ? [] : actions).map((_, actionIndex) => ({
           label: t("customCards.editor.action.remove", { number: actionIndex + 1 }),
           isRemoval: true,
           onSelect: () => apply(removeCustomScriptAction({ script, listPath, index: actionIndex })),
@@ -202,8 +236,10 @@ export function SentenceEffects({
             onEditValue && {
               onEditValue,
               menu: hasSingleEffect ? menu : undefined,
-              onAddAction: () => setDialog({ kind: "action", listPath: ["effects", index, "actions"] }),
-              onChangeParts: () => setDialog({ kind: "parts", effectIndex: index }),
+              ...(!isByHand(index) && {
+                onAddAction: () => setDialog({ kind: "action", listPath: ["effects", index, "actions"] }),
+                onChangeParts: () => setDialog({ kind: "parts", effectIndex: index }),
+              }),
             }
           }
         />
@@ -214,7 +250,15 @@ export function SentenceEffects({
         </p>
       ))}
       {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
-      {onEdited && isEmpty ? (
+      {isPrintedOnly ? <p className="cc-section-empty">{t("customCards.editor.printedOnly.meaning")}</p> : null}
+      {onEdited && isPrintedOnly ? (
+        <div className="cc-effect-tools">
+          <Button variant="secondary" size="sm" icon={Icons.RotateCcw} onClick={() => setPrintedOnly(false)}>
+            {t("customCards.editor.printedOnly.undo")}
+          </Button>
+        </div>
+      ) : null}
+      {onEdited && isEmpty && !isPrintedOnly ? (
         <div className="cc-effect-tools">
           {suggestedEffects.length > 0 || missingDetails ? (
             <Button variant="secondary" size="sm" icon={Icons.Check} onClick={addKnownEffect}>
@@ -224,6 +268,16 @@ export function SentenceEffects({
           <Button variant="secondary" size="sm" icon={Icons.Plus} onClick={startEffect}>
             {t(sentence ? "customCards.editor.effect.build" : "customCards.editor.effect.add")}
           </Button>
+          {canBeHalfScripted ? (
+            <>
+              <Button variant="secondary" size="sm" icon={Icons.Hand} onClick={startByHand}>
+                {t("customCards.editor.byHand.choose")}
+              </Button>
+              <Button variant="secondary" size="sm" icon={Icons.Ban} onClick={() => setPrintedOnly(true)}>
+                {t("customCards.editor.printedOnly.choose")}
+              </Button>
+            </>
+          ) : null}
           {onRemoveSentence ? (
             <Button variant="secondary" size="sm" icon={Icons.Trash} disabled={isStale} onClick={onRemoveSentence}>
               {t("customCards.editor.clause.remove")}
@@ -266,6 +320,22 @@ export function SentenceEffects({
           onChange={(changed) => apply({ isValid: true, script: changed })}
           onClose={() => setDialog(undefined)}
         />
+      ) : null}
+      {dialog?.kind === "byHand" ? (
+        <SheetDialog title={t("customCards.editor.byHand.whenTitle")} onClose={() => setDialog(undefined)}>
+          <p>{t("customCards.editor.byHand.note")}</p>
+          <ChoiceList
+            label={t("customCards.editor.byHand.whenTitle")}
+            choices={byHandChoices.filter(({ value }) => value !== printedTrigger)}
+            matches={byHandChoices.filter(({ value }) => value === printedTrigger)}
+            onChoose={(chosen) => {
+              const trigger = byHandChoices.find(({ value }) => value === chosen)?.value;
+              if (trigger !== undefined) {
+                addByHandEffect(trigger);
+              }
+            }}
+          />
+        </SheetDialog>
       ) : null}
       {dialog?.kind === "effect" ? (
         <SheetDialog title={t("customCards.editor.effect.whenTitle")} onClose={() => setDialog(undefined)}>

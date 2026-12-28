@@ -12,6 +12,7 @@ import { deckMatchupKo } from "@/i18n/deckMatchup.ko";
 import { deckOddsKo } from "@/i18n/deckOdds.ko";
 import { openingHandKo } from "@/i18n/openingHand.ko";
 import { storyTipsKo } from "@/i18n/storyTips.ko";
+import { byHandWindowKo } from "@/i18n/byHandWindow.ko";
 import { chatActionsKo } from "@/i18n/chatActions.ko";
 import { tournamentCircuitsKo } from "@/i18n/tournamentCircuits.ko";
 import { tournamentOfficialRequestKo } from "@/i18n/tournamentOfficialRequest.ko";
@@ -3332,6 +3333,7 @@ const interfaceMessages = {
   ...openingHandKo,
   ...storyTipsKo,
   ...chatActionsKo,
+  ...byHandWindowKo,
   ...matchIntroKo,
   ...connectionSignalKo,
   ...staffRolesKo,

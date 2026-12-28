@@ -26,6 +26,7 @@ export function opponentStatusKey(
   const decision = state.pendingDecision;
   if (decision) {
     if (decision.seat === viewerSeat) return null;
+    if (decision.byHandSentence !== undefined) return "game.opponentIsResolvingByHand";
     return DECISION_STATUS[decision.kind] ?? "game.opponentIsThinking";
   }
   const combat = state.combatWindow;

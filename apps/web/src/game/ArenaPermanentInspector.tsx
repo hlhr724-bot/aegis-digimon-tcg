@@ -1,3 +1,4 @@
+import { HalfScriptedList } from "@/customCards/components/HalfScriptedList";
 import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { CardAceBadge } from "@/design/CardAceBadge";
 import { getTranslatedCardText } from "@/i18n/getTranslatedCardText";
@@ -338,6 +339,7 @@ export function ArenaPermanentInspector({
                 </p>
               </div>
             ))}
+            <HalfScriptedList sentences={top?.custom} />
             {top?.optionEffect ? (
               <div className="arena-permanent-inspector__effect" data-role="printed-option">
                 <span className="arena-permanent-inspector__effect-label">

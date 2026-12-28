@@ -465,4 +465,12 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.missing.body": "可能已被删除，或者链接有误。",
   "customCards.editor.missing.load": "Aegis 无法加载此卡牌",
   "customCards.editor.missing.signIn": "登录后即可编辑卡牌",
+  "customCards.editor.byHand.choose": "手动结算",
+  "customCards.editor.byHand.state": "由你手动结算",
+  "customCards.editor.byHand.whenTitle": "你何时结算这句话？",
+  "customCards.editor.byHand.note": "到那时对局会停下来，并显示这句话和操作列表。由你自行执行。",
+  "customCards.editor.printedOnly.choose": "仅印刷：永不执行",
+  "customCards.editor.printedOnly.state": "仅印刷：永不执行",
+  "customCards.editor.printedOnly.meaning": "这句话会保留在卡牌上，但在对局中永远不会执行。双方玩家都能看到这一点。",
+  "customCards.editor.printedOnly.undo": "撤销仅印刷",
 };

@@ -491,4 +491,14 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "Alguien pudo haberla eliminado o el enlace es incorrecto.",
   "customCards.editor.missing.load": "Aegis no pudo cargar esta carta",
   "customCards.editor.missing.signIn": "Inicia sesión para editar cartas",
+  "customCards.editor.byHand.choose": "Resolver a mano",
+  "customCards.editor.byHand.state": "Resuelves esto a mano",
+  "customCards.editor.byHand.whenTitle": "¿Cuándo resuelves esta frase?",
+  "customCards.editor.byHand.note":
+    "En ese momento la partida se detiene y te muestra la frase y una lista de herramientas. La resuelves tú.",
+  "customCards.editor.printedOnly.choose": "Solo impresa: nunca se ejecuta",
+  "customCards.editor.printedOnly.state": "Solo impresa: nunca se ejecuta",
+  "customCards.editor.printedOnly.meaning":
+    "Esta frase queda en la carta, pero nunca se ejecutará en una partida. Ambos jugadores pueden verlo.",
+  "customCards.editor.printedOnly.undo": "Deshacer solo impresa",
 };

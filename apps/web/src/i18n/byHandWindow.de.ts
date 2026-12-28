@@ -1,0 +1,25 @@
+import type { byHandWindowEn } from "@/i18n/byHandWindow.en";
+
+export const byHandWindowDe: Record<keyof typeof byHandWindowEn, string> = {
+  "overlay.byHand.title": "Führen Sie diesen Satz selbst aus",
+  "overlay.byHand.tools": "Werkzeuge",
+  "game.opponentIsResolvingByHand": "Der Gegner führt einen Satz selbst aus.",
+  "log.resolvesByHand": "{card}: „{clause}“ wird von Hand ausgeführt",
+  "byHandTool.draw": "1 Karte ziehen",
+  "byHandTool.gainMemory": "1 Memory erhalten",
+  "byHandTool.loseMemory": "1 Memory verlieren",
+  "byHandTool.suspend": "1 Karte suspendieren",
+  "byHandTool.unsuspend": "Suspendierung von 1 Karte aufheben",
+  "byHandTool.delete": "1 Digimon löschen",
+  "byHandTool.raiseDp": "1 Digimon +1000 DP für diesen Zug geben",
+  "byHandTool.lowerDp": "1 Digimon -1000 DP für diesen Zug geben",
+  "byHandTool.returnToHand": "1 Karte auf dem Feld auf die Hand des Besitzers zurückgeben",
+  "byHandTool.returnToDeck": "1 Karte auf dem Feld unter das Deck des Besitzers legen",
+  "byHandTool.trashHand": "1 Karte aus Ihrer Hand ablegen",
+  "byHandTool.trashDeck": "Oberste Karte Ihres Decks ablegen",
+  "byHandTool.addFromTrash": "1 Karte aus Ihrem Ablagestapel auf die Hand nehmen",
+  "byHandTool.playFree": "1 Karte aus Ihrer Hand oder Ihrem Ablagestapel kostenlos ausspielen",
+  "byHandTool.trashSecurity": "Ihre oberste Security-Karte ablegen",
+  "byHandTool.trashOpponentSecurity": "Oberste Security-Karte des Gegners ablegen",
+  "byHandTool.addSecurity": "Oberste Karte Ihres Decks zu Ihrer Security hinzufügen",
+};

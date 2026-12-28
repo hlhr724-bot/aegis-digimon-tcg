@@ -12,6 +12,7 @@ import { deckMatchupEs } from "@/i18n/deckMatchup.es";
 import { deckOddsEs } from "@/i18n/deckOdds.es";
 import { openingHandEs } from "@/i18n/openingHand.es";
 import { storyTipsEs } from "@/i18n/storyTips.es";
+import { byHandWindowEs } from "@/i18n/byHandWindow.es";
 import { chatActionsEs } from "@/i18n/chatActions.es";
 import { tournamentCircuitsEs } from "@/i18n/tournamentCircuits.es";
 import { tournamentOfficialRequestEs } from "@/i18n/tournamentOfficialRequest.es";
@@ -2800,6 +2801,7 @@ export const es: Record<keyof typeof en, string> = {
   ...openingHandEs,
   ...storyTipsEs,
   ...chatActionsEs,
+  ...byHandWindowEs,
   ...matchIntroEs,
   ...connectionSignalEs,
   ...staffRolesEs,

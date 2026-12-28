@@ -1,0 +1,25 @@
+import type { byHandWindowEn } from "@/i18n/byHandWindow.en";
+
+export const byHandWindowZhCN: Record<keyof typeof byHandWindowEn, string> = {
+  "overlay.byHand.title": "请手动结算这句话",
+  "overlay.byHand.tools": "操作",
+  "game.opponentIsResolvingByHand": "对方正在手动结算一句效果。",
+  "log.resolvesByHand": "{card}：正在手动结算“{clause}”",
+  "byHandTool.draw": "抽1张卡牌",
+  "byHandTool.gainMemory": "内存值+1",
+  "byHandTool.loseMemory": "内存值-1",
+  "byHandTool.suspend": "使1张卡牌休眠",
+  "byHandTool.unsuspend": "使1张卡牌激活",
+  "byHandTool.delete": "消灭1只数码宝贝",
+  "byHandTool.raiseDp": "本回合中，1只数码宝贝DP+1000",
+  "byHandTool.lowerDp": "本回合中，1只数码宝贝DP-1000",
+  "byHandTool.returnToHand": "将场上1张卡牌返回持有者的手牌",
+  "byHandTool.returnToDeck": "将场上1张卡牌返回持有者的卡组底部",
+  "byHandTool.trashHand": "丢弃我方1张手牌",
+  "byHandTool.trashDeck": "丢弃我方卡组最上方的1张卡牌",
+  "byHandTool.addFromTrash": "将我方废弃区中的1张卡牌加入手牌",
+  "byHandTool.playFree": "不支付费用，使我方手牌或废弃区中的1张卡牌登场",
+  "byHandTool.trashSecurity": "丢弃我方最上方的1张安防卡牌",
+  "byHandTool.trashOpponentSecurity": "丢弃对方最上方的1张安防卡牌",
+  "byHandTool.addSecurity": "将我方卡组最上方的1张卡牌加入安防区",
+};

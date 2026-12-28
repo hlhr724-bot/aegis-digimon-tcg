@@ -482,4 +482,13 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "누군가 삭제했거나 링크가 잘못되었을 수 있습니다.",
   "customCards.editor.missing.load": "Aegis가 이 카드를 불러오지 못했습니다",
   "customCards.editor.missing.signIn": "카드를 편집하려면 로그인하세요",
+  "customCards.editor.byHand.choose": "직접 처리하기",
+  "customCards.editor.byHand.state": "직접 처리합니다",
+  "customCards.editor.byHand.whenTitle": "이 문장을 언제 처리하나요?",
+  "customCards.editor.byHand.note": "이 시점에 대전이 멈추고 문장과 도구 목록이 표시됩니다. 내용은 직접 실행합니다.",
+  "customCards.editor.printedOnly.choose": "표기만: 실행되지 않음",
+  "customCards.editor.printedOnly.state": "표기만: 실행되지 않음",
+  "customCards.editor.printedOnly.meaning":
+    "이 문장은 카드에 남지만 대전에서 절대 실행되지 않습니다. 두 플레이어 모두 이를 볼 수 있습니다.",
+  "customCards.editor.printedOnly.undo": "표기만 취소",
 };

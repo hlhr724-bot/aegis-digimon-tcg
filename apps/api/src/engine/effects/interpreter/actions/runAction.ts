@@ -1767,6 +1767,7 @@ async function dispatchAction(
     case "ActivateMain":
     case "ActivateOptionMain":
     case "WinGame":
+    case "ResolveByHand":
     case "ReactivateEffect":
     case "ActivateForeignEffect":
     case "ActivateEffect":

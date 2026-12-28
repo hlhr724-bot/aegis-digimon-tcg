@@ -24,6 +24,15 @@ describe("opponentStatusKey", () => {
     expect(opponentStatusKey(opponentTurn, 0, { replaying: true })).toBeNull();
   });
 
+  it("says the opponent resolves a sentence by hand", () => {
+    const state = stateWith((current) => {
+      current.pendingDecision = Object.assign(decision(1, "chooseOption"), { byHandSentence: "Sing a song." });
+    });
+
+    expect(opponentStatusKey(state, 0)).toBe("game.opponentIsResolvingByHand");
+    expect(opponentStatusKey(state, 1)).toBeNull();
+  });
+
   it("names the kind of the opponent's open decision", () => {
     const cases = {
       selectCards: "game.opponentIsSelecting",

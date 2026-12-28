@@ -21,7 +21,7 @@ export function CheckStep({ checks, onOpenStep, children }: Props) {
     <div className="cc-check">
       <h2 className="cc-step-title">{t("customCards.editor.step.check")}</h2>
       <ul aria-label={t("customCards.editor.check.list")}>
-        {checks.map(({ titleKey, state, bodyKeys, step }) => {
+        {checks.map(({ titleKey, state, bodyKeys, counts = [], step }) => {
           const Icon = STATE_ICONS[state];
           const stateView = Object.values(CheckState).find(({ value }) => value === state) ?? CheckState.TODO;
           return (
@@ -33,6 +33,9 @@ export function CheckStep({ checks, onOpenStep, children }: Props) {
                 </h3>
                 {bodyKeys.map((key) => (
                   <p key={key}>{t(key)}</p>
+                ))}
+                {counts.map(({ labelKey, count }) => (
+                  <p key={labelKey}>{t(labelKey, { count })}</p>
                 ))}
               </div>
               {state === CheckState.DONE.value ? null : (

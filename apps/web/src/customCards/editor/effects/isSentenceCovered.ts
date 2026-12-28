@@ -5,10 +5,13 @@ export function isSentenceCovered({
   effectIndexes,
   isUnderstood,
   isUnfinished,
+  isPrintedOnly,
   missingDetails,
 }: SentenceRow): boolean {
   return (
     !isUnfinished &&
-    (effectIndexes.length > 0 || (isUnderstood && clause.effectCount === 0 && missingDetails === undefined))
+    (isPrintedOnly ||
+      effectIndexes.length > 0 ||
+      (isUnderstood && clause.effectCount === 0 && missingDetails === undefined))
   );
 }

@@ -45,7 +45,9 @@ export function CustomCardTile({ cardId, onOpen, openLabel, count, limit = 4, st
         {definition ? (
           <span>
             <small>{getCardDisplayId(cardId)}</small>
-            {definition.custom ? <ScriptModeBadge isScripted={definition.custom.isScripted} plain /> : null}
+            {definition.custom ? (
+              <ScriptModeBadge isScripted={definition.custom.isScripted} sentences={definition.custom} plain />
+            ) : null}
           </span>
         ) : null}
         {state ? <span className="cc-card-tile__state">{state}</span> : null}

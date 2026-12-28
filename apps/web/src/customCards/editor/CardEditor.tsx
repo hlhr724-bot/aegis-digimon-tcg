@@ -5,6 +5,7 @@ import { CustomCardFactsProblemCode } from "@aegis/shared/customCards/CustomCard
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
+import { getHalfScriptedSentences } from "@aegis/shared/customCards/getHalfScriptedSentences";
 import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
 import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardFacts";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
@@ -247,12 +248,15 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     art: art.blob,
     artCrop: crop,
   };
+  const shownScript = getShownScript({ script, suggestion: usedSuggestion.suggestion });
+  const sentences = getHalfScriptedSentences({ texts: printedFacts, script: shownScript });
   const checks = listCardChecks({
     hasFactsProblem: !parsedFacts.ok,
     art,
     hasNoArtMode: artMode === CustomCardArtMode.NONE.value,
     overflows: shownArtMode === CustomCardArtMode.FULL.value ? [] : overflows,
     status,
+    sentences,
   });
   const needsConfirmation =
     step === EditorStep.EFFECTS.value &&
@@ -370,7 +374,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         </div>
         {isWide ? (
           <aside className="cc-editor-preview" aria-label={t("customCards.editor.preview.title")}>
-            <CardPreview card={previewedCard} isAutomatic={isAutomatic} onOverflowsChange={setOverflows} />
+            <CardPreview
+              card={previewedCard}
+              isAutomatic={isAutomatic}
+              sentences={sentences}
+              onOverflowsChange={setOverflows}
+            />
           </aside>
         ) : null}
       </div>
@@ -378,13 +387,14 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         <PreviewDock
           card={previewedCard}
           isAutomatic={isAutomatic}
+          sentences={sentences}
           onOverflowsChange={setOverflows}
           onOpen={() => setIsPreviewOpen(true)}
         >
           {needsConfirmation ? (
             <ConfirmScriptButton
               facts={printedFacts}
-              script={getShownScript({ script, suggestion: usedSuggestion.suggestion })}
+              script={shownScript}
               usedSuggestion={usedSuggestion}
               onConfirm={confirmScript}
             />
@@ -398,7 +408,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       )}
       {isPreviewOpen && !isWide ? (
         <SheetDialog title={t("customCards.editor.preview.title")} onClose={() => setIsPreviewOpen(false)}>
-          <CardPreview card={previewedCard} isAutomatic={isAutomatic} />
+          <CardPreview card={previewedCard} isAutomatic={isAutomatic} sentences={sentences} />
         </SheetDialog>
       ) : null}
       {isDeleting && assignedNumber !== undefined ? (

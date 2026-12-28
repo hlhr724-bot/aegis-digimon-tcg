@@ -22,6 +22,10 @@ export interface WinGameAction extends ActionBase {
   winner: "controller" | "opponent";
 }
 
+export interface ResolveByHandAction extends ActionBase {
+  kind: "ResolveByHand";
+}
+
 /** Re-run one of this card's own timing effects. */
 export interface ReactivateEffectAction extends ActionBase {
   kind: "ReactivateEffect";

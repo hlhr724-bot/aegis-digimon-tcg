@@ -45,7 +45,7 @@ export function createSessionVerbs(pc: PrimitivesContext) {
   };
   const noteProtectedTarget: Primitives["noteProtectedTarget"] = (permanentId) =>
     noteTargetOutcome({ pc, permanentId, result: { kind: EffectTargetOutcomeKind.PROTECTED.value } });
-  const announceEffectOption: Primitives["announceEffectOption"] = (ctx, clause) => {
+  const announceEffectOption: Primitives["announceEffectOption"] = (ctx, clause, options) => {
     engine.emit({
       kind: "effectOptionChosen",
       seat: ctx.source.ownerSeat,
@@ -55,6 +55,7 @@ export function createSessionVerbs(pc: PrimitivesContext) {
       timing: ctx.activeTiming,
       ...(ctx.activeEffectIsInherited === true ? { isInherited: true } : {}),
       clause,
+      ...options,
     });
   };
   const announceEffectClauseAdvanced: Primitives["announceEffectClauseAdvanced"] = (ctx, clause) => {

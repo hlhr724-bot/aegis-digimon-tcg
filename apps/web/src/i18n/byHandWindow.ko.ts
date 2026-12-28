@@ -1,0 +1,25 @@
+import type { byHandWindowEn } from "@/i18n/byHandWindow.en";
+
+export const byHandWindowKo: Record<keyof typeof byHandWindowEn, string> = {
+  "overlay.byHand.title": "이 문장을 직접 처리하세요",
+  "overlay.byHand.tools": "도구",
+  "game.opponentIsResolvingByHand": "상대가 문장을 직접 처리하고 있습니다.",
+  "log.resolvesByHand": "{card}: “{clause}” 직접 처리 중",
+  "byHandTool.draw": "카드 1장 드로우",
+  "byHandTool.gainMemory": "메모리 +1",
+  "byHandTool.loseMemory": "메모리 -1",
+  "byHandTool.suspend": "카드 1장 레스트",
+  "byHandTool.unsuspend": "카드 1장 액티브",
+  "byHandTool.delete": "디지몬 1마리 소멸",
+  "byHandTool.raiseDp": "이 턴 동안 디지몬 1마리에 DP +1000",
+  "byHandTool.lowerDp": "이 턴 동안 디지몬 1마리에 DP -1000",
+  "byHandTool.returnToHand": "필드의 카드 1장을 주인의 패로 되돌리기",
+  "byHandTool.returnToDeck": "필드의 카드 1장을 주인의 덱 아래로 되돌리기",
+  "byHandTool.trashHand": "내 패 1장 파기",
+  "byHandTool.trashDeck": "내 덱 위에서 1장 파기",
+  "byHandTool.addFromTrash": "내 트래시의 카드 1장을 패에 추가",
+  "byHandTool.playFree": "내 패나 트래시의 카드 1장을 코스트 없이 등장시키기",
+  "byHandTool.trashSecurity": "내 시큐리티를 위에서 1장 파기",
+  "byHandTool.trashOpponentSecurity": "상대 시큐리티를 위에서 1장 파기",
+  "byHandTool.addSecurity": "내 덱 위에서 1장을 시큐리티에 추가",
+};

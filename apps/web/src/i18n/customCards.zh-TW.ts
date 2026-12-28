@@ -99,4 +99,8 @@ export const customCardsZhTW: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.scriptTooLarge": "腳本過長，請移除不需要的動作。",
   "customCards.error.notPublished": "請先發布此系列。",
   "customCards.error.ownSet": "這是你自己的系列。",
+  "customCards.mode.byHandCount": "手動結算：{count}",
+  "customCards.mode.printedOnlyCount": "僅印刷：{count}",
+  "customCards.halfScripted.byHand": "由玩家手動結算",
+  "customCards.halfScripted.printedOnly": "僅印刷：在對戰中永遠不會執行",
 };

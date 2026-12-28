@@ -4,6 +4,7 @@ import { customBuildStore } from "@/customCards/builds/customBuildStore";
 import { useCustomBuildVersion } from "@/customCards/builds/useCustomBuildVersion";
 import { CustomCardFace } from "@/customCards/components/CustomCardFace";
 import { FanMadeNotice } from "@/customCards/components/FanMadeNotice";
+import { HalfScriptedList } from "@/customCards/components/HalfScriptedList";
 import { ScriptModeBadge } from "@/customCards/components/ScriptModeBadge";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { getCardDisplayId } from "@/customCards/getCardDisplayId";
@@ -74,13 +75,14 @@ export function CustomCardZoomDialog({ cardId, onClose, onReport, onOpenSet }: P
         <div className="cc-zoom__details">
           <div className="cc-zoom__marks">
             <code>{getCardDisplayId(cardId)}</code>
-            {custom ? <ScriptModeBadge isScripted={custom.isScripted} /> : null}
+            {custom ? <ScriptModeBadge isScripted={custom.isScripted} sentences={custom} /> : null}
           </div>
           {custom ? (
             <p className="cc-zoom__meaning">
               {t(custom.isScripted ? "customCards.mode.scriptedMeaning" : "customCards.mode.manualMeaning")}
             </p>
           ) : null}
+          <HalfScriptedList sentences={custom} />
           {PRINTED_TEXTS.map(({ field, labelKey }) => {
             const text = definition[field];
             return text ? (

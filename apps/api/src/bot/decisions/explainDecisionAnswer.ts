@@ -202,6 +202,16 @@ export function explainDecisionAnswer(params: Params): DecisionAnswer {
     }
 
     case "chooseOption": {
+      if (request.options?.selectionContext === "resolveByHand") {
+        return {
+          intent: {
+            type: "respondDecision",
+            decisionId: request.decisionId,
+            response: { kind: "chooseOption", optionIndex: request.options.declineIndex ?? 0 },
+          },
+          basis: DecisionBasis.RULE.value,
+        };
+      }
       const optionIndex = rankDecisionAlternatives({ request, profile, view })[0];
       if (optionIndex === undefined) {
         throw new Error("Bot cannot answer a choice with no offered options");

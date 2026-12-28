@@ -143,11 +143,14 @@ export function EffectsStep({
   function removeSentenceEffects(row: SentenceRow): ScriptDraft | undefined {
     const isAuthorWork = script.text !== "" && script.origin !== ScriptOrigin.SUGGESTION.value;
     const hasDetails = row === cardDetailRow && row.missingDetails === undefined;
-    if (!isAuthorWork || !validScript || (row.effectIndexes.length === 0 && !hasDetails)) {
+    if (!isAuthorWork || !validScript || (row.effectIndexes.length === 0 && !hasDetails && !row.isPrintedOnly)) {
       return undefined;
     }
+    const { printedOnly = [], ...effectScript } = validScript;
+    const keptPrintedOnly = printedOnly.filter((sentence) => sentence !== row.clause.text);
     const remaining = {
-      ...(hasDetails ? EMPTY_SCRIPT : validScript),
+      ...(hasDetails ? EMPTY_SCRIPT : effectScript),
+      ...(keptPrintedOnly.length > 0 && { printedOnly: keptPrintedOnly }),
       effects: validScript.effects.filter((_, index) => !row.effectIndexes.includes(index)),
     };
     const isEmpty = remaining.effects.length === 0 && !hasScriptBehavior(remaining);
@@ -382,6 +385,7 @@ export function EffectsStep({
                           suggestedEffects={row.suggestedEffects}
                           missingDetails={row.missingDetails}
                           showsCardDetails={row === cardDetailRow}
+                          isPrintedOnly={row.isPrintedOnly}
                           isStale={isStale}
                           messages={messages}
                           onEdited={onEdited}

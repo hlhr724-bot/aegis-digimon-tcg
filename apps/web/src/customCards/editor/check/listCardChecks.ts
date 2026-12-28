@@ -1,3 +1,5 @@
+import type { HalfScriptedSentences } from "@aegis/shared/customCards/HalfScriptedSentences";
+import { listHalfScriptedCounts } from "@/customCards/components/listHalfScriptedCounts";
 import { ArtStatus } from "@/customCards/editor/art/ArtStatus";
 import type { CardArt } from "@/customCards/editor/art/CardArt";
 import type { CardCheck } from "@/customCards/editor/check/CardCheck";
@@ -13,6 +15,7 @@ type Params = {
   hasNoArtMode: boolean;
   overflows: readonly CustomCardTextBlock[];
   status: ScriptStatus;
+  sentences: HalfScriptedSentences;
 };
 
 function checkArt({ art, hasNoArtMode }: Pick<Params, "art" | "hasNoArtMode">): CardCheck {
@@ -76,7 +79,14 @@ const SCRIPT_CHECKS: Record<ScriptStatus, readonly Omit<CardCheck, "step">[]> = 
   ],
 };
 
-export function listCardChecks({ hasFactsProblem, art, hasNoArtMode, overflows, status }: Params): CardCheck[] {
+export function listCardChecks({
+  hasFactsProblem,
+  art,
+  hasNoArtMode,
+  overflows,
+  status,
+  sentences,
+}: Params): CardCheck[] {
   return [
     {
       titleKey: "customCards.editor.check.details",
@@ -93,6 +103,10 @@ export function listCardChecks({ hasFactsProblem, art, hasNoArtMode, overflows, 
       bodyKeys: overflows.length > 0 ? overflows.map(getCustomCardOverflowKey) : ["customCards.editor.check.fits"],
       step: EditorStep.DETAILS.value,
     },
-    ...SCRIPT_CHECKS[status].map((check) => ({ ...check, step: EditorStep.EFFECTS.value })),
+    ...SCRIPT_CHECKS[status].map((check) => ({
+      ...check,
+      ...(check.titleKey === "customCards.editor.check.script" && { counts: listHalfScriptedCounts(sentences) }),
+      step: EditorStep.EFFECTS.value,
+    })),
   ];
 }

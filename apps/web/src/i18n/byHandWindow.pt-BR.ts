@@ -1,0 +1,25 @@
+import type { byHandWindowEn } from "@/i18n/byHandWindow.en";
+
+export const byHandWindowPtBR: Record<keyof typeof byHandWindowEn, string> = {
+  "overlay.byHand.title": "Resolva esta frase à mão",
+  "overlay.byHand.tools": "Ferramentas",
+  "game.opponentIsResolvingByHand": "O oponente está resolvendo uma frase à mão.",
+  "log.resolvesByHand": "{card}: resolvendo à mão “{clause}”",
+  "byHandTool.draw": "Comprar 1 carta",
+  "byHandTool.gainMemory": "Ganhar 1 de memória",
+  "byHandTool.loseMemory": "Perder 1 de memória",
+  "byHandTool.suspend": "Suspender 1 carta",
+  "byHandTool.unsuspend": "Tirar a suspensão de 1 carta",
+  "byHandTool.delete": "Deletar 1 Digimon",
+  "byHandTool.raiseDp": "Dar +1000 DP a 1 Digimon neste turno",
+  "byHandTool.lowerDp": "Dar -1000 DP a 1 Digimon neste turno",
+  "byHandTool.returnToHand": "Devolver 1 carta do campo à mão do dono",
+  "byHandTool.returnToDeck": "Devolver 1 carta do campo ao fundo do deck do dono",
+  "byHandTool.trashHand": "Descartar 1 carta da sua mão",
+  "byHandTool.trashDeck": "Descartar a carta do topo do seu deck",
+  "byHandTool.addFromTrash": "Adicionar 1 carta do seu descarte à sua mão",
+  "byHandTool.playFree": "Jogar 1 carta da sua mão ou do seu descarte sem pagar o custo",
+  "byHandTool.trashSecurity": "Descartar a carta do topo da sua segurança",
+  "byHandTool.trashOpponentSecurity": "Descartar a carta do topo da segurança do oponente",
+  "byHandTool.addSecurity": "Adicionar a carta do topo do seu deck à sua segurança",
+};

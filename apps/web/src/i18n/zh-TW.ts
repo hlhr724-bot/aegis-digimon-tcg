@@ -12,6 +12,7 @@ import { deckMatchupZhTW } from "@/i18n/deckMatchup.zh-TW";
 import { deckOddsZhTW } from "@/i18n/deckOdds.zh-TW";
 import { openingHandZhTW } from "@/i18n/openingHand.zh-TW";
 import { storyTipsZhTW } from "@/i18n/storyTips.zh-TW";
+import { byHandWindowZhTW } from "@/i18n/byHandWindow.zh-TW";
 import { chatActionsZhTW } from "@/i18n/chatActions.zh-TW";
 import { tournamentCircuitsZhTW } from "@/i18n/tournamentCircuits.zh-TW";
 import { tournamentOfficialRequestZhTW } from "@/i18n/tournamentOfficialRequest.zh-TW";
@@ -3251,6 +3252,7 @@ const interfaceMessages = {
   ...openingHandZhTW,
   ...storyTipsZhTW,
   ...chatActionsZhTW,
+  ...byHandWindowZhTW,
   ...matchIntroZhTW,
   ...connectionSignalZhTW,
   ...staffRolesZhTW,

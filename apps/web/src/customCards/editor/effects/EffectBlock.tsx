@@ -13,8 +13,8 @@ import "@/customCards/editor/effects/effects.css";
 
 export type EffectEditing = {
   onEditValue: (value: ReadbackValueSegment, token: HTMLElement) => void;
-  onAddAction: () => void;
-  onChangeParts: () => void;
+  onAddAction?: () => void;
+  onChangeParts?: () => void;
   menu?: ReactNode;
 };
 
@@ -60,12 +60,16 @@ export function EffectBlock({ effect, number, messages, editing }: Props) {
       ) : null}
       {editing ? (
         <div className="cc-effect-tools">
-          <Button className="cc-add-action" variant="ghost" size="sm" icon={Icons.Plus} onClick={editing.onAddAction}>
-            {t("customCards.editor.action.add")}
-          </Button>
-          <Button variant="ghost" size="sm" icon={Icons.Pencil} onClick={editing.onChangeParts}>
-            {t("customCards.editor.part.open")}
-          </Button>
+          {editing.onAddAction ? (
+            <Button className="cc-add-action" variant="ghost" size="sm" icon={Icons.Plus} onClick={editing.onAddAction}>
+              {t("customCards.editor.action.add")}
+            </Button>
+          ) : null}
+          {editing.onChangeParts ? (
+            <Button variant="ghost" size="sm" icon={Icons.Pencil} onClick={editing.onChangeParts}>
+              {t("customCards.editor.part.open")}
+            </Button>
+          ) : null}
           {editing.menu}
         </div>
       ) : null}

@@ -28,6 +28,12 @@ function getStateKey(row: SentenceRow): TranslationKey {
   if (isUnfinished) {
     return "customCards.editor.clause.unfinished";
   }
+  if (row.isPrintedOnly) {
+    return "customCards.editor.printedOnly.state";
+  }
+  if (row.isByHand) {
+    return "customCards.editor.byHand.state";
+  }
   if (!isSentenceCovered(row)) {
     return isUnderstood ? "customCards.editor.clause.noEffect" : "customCards.editor.clause.none";
   }
@@ -40,6 +46,13 @@ function getStateKey(row: SentenceRow): TranslationKey {
   return clause.match === CustomClauseMatch.ADAPTED.value
     ? "customCards.editor.clause.adapted"
     : "customCards.editor.clause.exact";
+}
+
+function getShortStateKey(row: SentenceRow): TranslationKey {
+  if (row.isPrintedOnly || row.isByHand) {
+    return getStateKey(row);
+  }
+  return row.isUnderstood ? "customCards.editor.clause.exact" : "customCards.editor.clause.builtShort";
 }
 
 export function SentenceItem({
@@ -64,7 +77,7 @@ export function SentenceItem({
   const isOpen = isExpanded || !isCollapsible;
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
   const StateIcon = isCovered ? Icons.CircleCheck : Icons.CircleAlert;
-  const shortStateKey = isUnderstood ? "customCards.editor.clause.exact" : "customCards.editor.clause.builtShort";
+  const shortStateKey = getShortStateKey(row);
   const state = (
     <span className="cc-clause-state">
       <StateIcon size={16} />

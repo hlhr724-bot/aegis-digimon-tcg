@@ -2,11 +2,12 @@ import { buildCustomCardDefinition } from "@aegis/shared/customCards/buildCustom
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { getHalfScriptedSentences } from "@aegis/shared/customCards/getHalfScriptedSentences";
 import { hasCustomScriptForTexts } from "@aegis/shared/customCards/hasCustomScriptForTexts";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 
-type CustomCardSpec = { facts?: Partial<CustomCardFacts>; effects?: unknown[] };
+type CustomCardSpec = { facts?: Partial<CustomCardFacts>; effects?: unknown[]; printedOnly?: string[] };
 type Params = { setId?: string; build?: number; cards: CustomCardSpec[] };
 
 export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Params): CustomBuildPayload {
@@ -20,9 +21,16 @@ export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Par
     authorName: "Author",
     showcaseDecks: [],
     byteSize: 0,
-    cards: cards.map(({ facts, effects }, index) => {
+    cards: cards.map(({ facts, effects, printedOnly }, index) => {
       const compiled =
-        effects === undefined ? null : ({ coverage: "full", residual: [], effects } as unknown as CompiledCard);
+        effects === undefined
+          ? null
+          : ({
+              coverage: "full",
+              residual: [],
+              effects,
+              ...(printedOnly && { printedOnly }),
+            } as unknown as CompiledCard);
       return {
         definition: buildCustomCardDefinition({
           facts: {
@@ -44,6 +52,7 @@ export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Par
             setCode: "TST",
             isScripted: hasCustomScriptForTexts({ texts: facts ?? {}, script: compiled }),
             faceImageHash: "0".repeat(64),
+            ...getHalfScriptedSentences({ texts: facts ?? {}, script: compiled }),
           },
         }),
         compiled,
