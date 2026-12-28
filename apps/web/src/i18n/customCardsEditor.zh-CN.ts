@@ -376,7 +376,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.choice.search": "搜索",
   "customCards.editor.choice.none": "没有匹配搜索的结果。",
   "customCards.editor.choice.matches": "与你的句子匹配的选项",
-  "customCards.editor.choice.others": "其他操作",
+  "customCards.editor.choice.others": "其他选项",
   "customCards.editor.copy.title": "从官方卡牌复制",
   "customCards.editor.copy.search": "按名称、编号或文字搜索",
   "customCards.editor.copy.start": "请至少输入 2 个字符。",

@@ -404,7 +404,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.choice.search": "Rechercher",
   "customCards.editor.choice.none": "Rien ne correspond à votre recherche.",
   "customCards.editor.choice.matches": "Actions adaptées à votre phrase",
-  "customCards.editor.choice.others": "Autres actions",
+  "customCards.editor.choice.others": "Autres options",
   "customCards.editor.copy.title": "Copier depuis une carte officielle",
   "customCards.editor.copy.search": "Rechercher par nom, numéro ou texte",
   "customCards.editor.copy.start": "Saisissez au moins 2 caractères.",

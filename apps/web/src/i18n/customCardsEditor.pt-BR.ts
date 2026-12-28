@@ -396,7 +396,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.choice.search": "Buscar",
   "customCards.editor.choice.none": "Nada corresponde à sua busca.",
   "customCards.editor.choice.matches": "Opções para a sua frase",
-  "customCards.editor.choice.others": "Outras ações",
+  "customCards.editor.choice.others": "Outras opções",
   "customCards.editor.copy.title": "Copiar de uma carta oficial",
   "customCards.editor.copy.search": "Buscar por nome, número ou texto",
   "customCards.editor.copy.start": "Digite pelo menos 2 caracteres.",

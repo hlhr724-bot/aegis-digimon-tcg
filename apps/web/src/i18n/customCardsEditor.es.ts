@@ -399,7 +399,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.choice.search": "Buscar",
   "customCards.editor.choice.none": "Nada coincide con tu búsqueda.",
   "customCards.editor.choice.matches": "Coincidencias para tu frase",
-  "customCards.editor.choice.others": "Otras acciones",
+  "customCards.editor.choice.others": "Otras opciones",
   "customCards.editor.copy.title": "Copiar de una carta oficial",
   "customCards.editor.copy.search": "Buscar por nombre, número o texto",
   "customCards.editor.copy.start": "Escribe al menos 2 caracteres.",

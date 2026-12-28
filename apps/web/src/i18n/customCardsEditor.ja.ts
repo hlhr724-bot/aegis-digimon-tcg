@@ -393,7 +393,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.choice.search": "検索",
   "customCards.editor.choice.none": "検索に一致する項目はありません。",
   "customCards.editor.choice.matches": "あなたの文に合う候補",
-  "customCards.editor.choice.others": "その他の処理",
+  "customCards.editor.choice.others": "その他の選択肢",
   "customCards.editor.copy.title": "公式カードからコピー",
   "customCards.editor.copy.search": "名前、番号、またはテキストで検索",
   "customCards.editor.copy.start": "2文字以上入力してください。",

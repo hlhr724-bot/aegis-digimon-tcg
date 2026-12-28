@@ -391,7 +391,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.choice.search": "검색",
   "customCards.editor.choice.none": "검색 결과와 맞는 항목이 없습니다.",
   "customCards.editor.choice.matches": "내 문장에 맞는 후보",
-  "customCards.editor.choice.others": "기타 동작",
+  "customCards.editor.choice.others": "기타 옵션",
   "customCards.editor.copy.title": "공식 카드에서 복사",
   "customCards.editor.copy.search": "이름, 번호 또는 문구로 검색",
   "customCards.editor.copy.start": "2글자 이상 입력하세요.",

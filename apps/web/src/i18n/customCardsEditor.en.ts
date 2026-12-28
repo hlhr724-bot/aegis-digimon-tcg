@@ -390,7 +390,7 @@ export const customCardsEditorEn = {
   "customCards.editor.choice.search": "Search",
   "customCards.editor.choice.none": "Nothing matches your search.",
   "customCards.editor.choice.matches": "Matches for your sentence",
-  "customCards.editor.choice.others": "Other actions",
+  "customCards.editor.choice.others": "Other options",
   "customCards.editor.copy.title": "Copy from an official card",
   "customCards.editor.copy.search": "Search by name, number, or text",
   "customCards.editor.copy.start": "Type at least 2 characters.",

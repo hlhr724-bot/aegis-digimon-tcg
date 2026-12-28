@@ -398,7 +398,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.choice.search": "Cari",
   "customCards.editor.choice.none": "Tidak ada yang cocok dengan pencarian Anda.",
   "customCards.editor.choice.matches": "Cocok untuk kalimat Anda",
-  "customCards.editor.choice.others": "Aksi lainnya",
+  "customCards.editor.choice.others": "Pilihan lainnya",
   "customCards.editor.copy.title": "Salin dari kartu resmi",
   "customCards.editor.copy.search": "Cari berdasarkan nama, nomor, atau teks",
   "customCards.editor.copy.start": "Ketik minimal 2 karakter.",
