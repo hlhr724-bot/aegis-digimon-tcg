@@ -171,6 +171,14 @@ describe("prepared original AudioBuffer mixer", () => {
       cleanup();
     }
   });
+  it("downloads music only after the player interacts", async () => {
+    const requested = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+    sound.setMusicChoice("digitalAscent");
+    await sound.prepareAudio();
+    expect(requested()).not.toContain(MUSIC_TRACK_URLS.digitalAscent);
+    await ready();
+    expect(requested()).toContain(MUSIC_TRACK_URLS.digitalAscent);
+  });
   it("does not allocate a context for preload, autoplay, music start or synthetic input", () => {
     const cleanup = sound.installAudioLifecycle();
     sound.startMusic();
@@ -349,6 +357,7 @@ describe("prepared original AudioBuffer mixer", () => {
     if (chooses) {
       reloaded.setMusicChoice(chooses);
     }
+    reloaded.unlockAudio();
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith(expected ? "blob:kept" : MUSIC_TRACK_URLS.cipher));
     expect(reloaded.getCustomMusicName()).toBe(expected);
     reloaded.clearCustomMusic();

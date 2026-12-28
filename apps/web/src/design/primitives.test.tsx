@@ -120,7 +120,7 @@ describe("design primitives", () => {
       </I18nProvider>,
     );
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Tournaments" })[0]!);
+    fireEvent.click(screen.getAllByRole("link", { name: "Tournaments" })[0]!);
     expect(onNav).toHaveBeenCalledWith("tournaments");
 
     fireEvent.click(screen.getAllByRole("button", { name: "Open the player menu" })[0]!);
@@ -171,9 +171,9 @@ describe("design primitives", () => {
       </I18nProvider>,
     );
 
-    const tournaments = screen.getAllByRole("button", { name: "Tournaments" });
+    const tournaments = screen.getAllByRole("link", { name: "Tournaments" });
     expect(tournaments).toHaveLength(2);
-    tournaments.forEach((button) => expect(button.getAttribute("aria-current")).toBe("page"));
+    tournaments.forEach((link) => expect(link.getAttribute("aria-current")).toBe("page"));
 
     rerender(
       <I18nProvider>
@@ -185,9 +185,9 @@ describe("design primitives", () => {
       </I18nProvider>,
     );
 
-    const community = screen.getAllByRole("button", { name: "Community" });
+    const community = screen.getAllByRole("link", { name: "Community" });
     expect(community).toHaveLength(2);
-    community.forEach((button) => expect(button.getAttribute("aria-current")).toBe("page"));
+    community.forEach((link) => expect(link.getAttribute("aria-current")).toBe("page"));
   });
 
   it("offers a guest a way in and drops it once they are signed in", () => {

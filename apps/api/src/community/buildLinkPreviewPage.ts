@@ -18,6 +18,10 @@ export function buildLinkPreviewPage({ origin, path, title, description, imagePa
   const image = escapeHtmlAttribute(new URL(imagePath, origin).href);
   const safeTitle = escapeHtmlAttribute(title);
   const safeDescription = escapeHtmlAttribute(description);
+  const paragraphs = safeDescription
+    .split("\n")
+    .map((line) => `<p>${line}</p>`)
+    .join("\n");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -37,7 +41,9 @@ export function buildLinkPreviewPage({ origin, path, title, description, imagePa
 <meta name="twitter:image" content="${image}">
 ${themeColor ? `<meta name="theme-color" content="${escapeHtmlAttribute(themeColor)}">\n` : ""}</head>
 <body>
-<a href="${url}">${safeTitle}</a>
+<h1>${safeTitle}</h1>
+${paragraphs}
+<a href="${url}">${SITE_NAME}</a>
 </body>
 </html>`;
 }

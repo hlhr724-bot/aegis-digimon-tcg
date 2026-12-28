@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { createServer, get as httpGet } from "node:http";
 import { once } from "node:events";
-import { mkdtempSync, mkdirSync, writeFileSync, renameSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -190,6 +190,46 @@ test("community API calls reach the API while page navigation gets the web app",
   assert.equal(isApiPath("/communityish", api), false);
   assert.equal(isApiPath("/roadmap/7", api), true);
   assert.equal(isApiPath("/roadmap", { accept: "text/html,application/xhtml+xml" }), false);
+});
+
+test("paths without an API route always get the web app", () => {
+  for (const path of ["/community", "/community/meta", "/ranked"]) {
+    assert.equal(isApiPath(path, { accept: "*/*" }), false);
+  }
+  assert.equal(isApiPath("/tournaments", { accept: "*/*" }), true);
+});
+
+test("unknown pages answer 404 and every application screen answers 200", async (t) => {
+  const state = mkdtempSync(`${tmpdir()}/aegis-not-found-gateway-`);
+  mkdirSync(`${state}/routing`, { recursive: true });
+  mkdirSync(`${state}/releases/v1/web/how-to-play`, { recursive: true });
+  writeFileSync(`${state}/releases/v1/web/index.html`, "React application");
+  writeFileSync(`${state}/releases/v1/web/how-to-play/index.html`, "Rules guide");
+  writeFileSync(
+    `${state}/routing/manifest.json`,
+    JSON.stringify({ version: 1, active: { slot: "green", revision: "v1" }, draining: [] }),
+  );
+  const gateway = createGateway({ state, upstreamFor: () => undefined });
+  t.after(async () => {
+    await new Promise((done) => gateway.close(done));
+    rmSync(state, { recursive: true });
+  });
+  const origin = await listen(gateway);
+  const headers = { accept: "text/html" };
+  const routes = readFileSync(new URL("../../apps/web/src/routes.ts", import.meta.url), "utf8");
+  const screens = [
+    ...routes
+      .split("SCREEN_PATHS")[1]
+      .split("};")[0]
+      .matchAll(/"(\/[^"]*)"/g),
+  ].map((match) => match[1]);
+  assert.ok(screens.length > 20);
+  for (const path of [...screens, "/profile", "/dev/board", "/how-to-play/"]) {
+    assert.equal((await fetch(origin + path, { headers })).status, 200, path);
+  }
+  const missing = await fetch(`${origin}/this-does-not-exist`, { headers });
+  assert.equal(missing.status, 404);
+  assert.equal(await missing.text(), "React application");
 });
 
 test("replay annotation API calls reach the API through the replays prefix", () => {
@@ -664,6 +704,12 @@ test("link preview crawlers get community preview pages while people get the web
       const response = await fetch(`${origin}${path}`, { headers: { accept: html, "user-agent": userAgent } });
       assert.equal((await response.json()).path, `/link-preview${path}`, userAgent);
     }
+  }
+  for (const userAgent of ["GPTBot/1.2", "ClaudeBot/1.0", "PerplexityBot/1.0"]) {
+    const preview = await fetch(`${origin}/community/decks/deck-1`, { headers: { "user-agent": userAgent } });
+    assert.equal((await preview.json()).path, "/link-preview/community/decks/deck-1", userAgent);
+    const tournaments = await fetch(`${origin}/tournaments`, { headers: { "user-agent": userAgent } });
+    assert.equal(await tournaments.text(), "<html>game site</html>", userAgent);
   }
   const person = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15";
   const page = await fetch(`${origin}/community/decks/deck-1`, { headers: { accept: html, "user-agent": person } });

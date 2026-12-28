@@ -5,6 +5,7 @@ import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
 import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
 import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { homeAboutEn } from "@/i18n/homeAbout.en";
 import { ideaForumEn } from "@/i18n/ideaForum.en";
 import { bugForumEn } from "@/i18n/bugForum.en";
 import { deckMatchupEn } from "@/i18n/deckMatchup.en";
@@ -2555,6 +2556,7 @@ export const en = {
   ...newDrillsEn,
   ...bugForumEn,
   ...ideaForumEn,
+  ...homeAboutEn,
   "sealed.breedingHint": "Choose one breeding action, or end breeding.",
   "sealed.placeRookie": "Place in breeding",
 } as const;

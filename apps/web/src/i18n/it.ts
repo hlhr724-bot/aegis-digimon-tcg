@@ -5,6 +5,7 @@ import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
 import { customCardsDeckIt } from "@/i18n/customCardsDeck.it";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
 import { customCardsStaffIt } from "@/i18n/customCardsStaff.it";
+import { homeAboutIt } from "@/i18n/homeAbout.it";
 import { ideaForumIt } from "@/i18n/ideaForum.it";
 import { bugForumIt } from "@/i18n/bugForum.it";
 import { deckMatchupIt } from "@/i18n/deckMatchup.it";
@@ -3131,6 +3132,7 @@ const interfaceMessages = {
   ...publicProfileIt,
   ...bugForumIt,
   ...ideaForumIt,
+  ...homeAboutIt,
   "sealed.breedingHint": "Scegli un’azione di allevamento o termina l’allevamento.",
   "sealed.placeRookie": "Posiziona in allevamento",
 } satisfies Record<Exclude<keyof typeof en, `releases.${string}`>, string>;

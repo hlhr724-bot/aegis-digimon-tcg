@@ -82,6 +82,7 @@ import { useNotificationInbox } from "./notifications/useNotificationInbox";
 import { NotificationsTab } from "./notifications/NotificationsTab";
 import { pathForRoute, routeFromPathname, SCREEN_PATHS, type AppRoute } from "./routes";
 import { getRulesChapterAnchor } from "@/learn/rules/getRulesChapterAnchor";
+import { setPageMetadata } from "@/publicPages/setPageMetadata";
 import { roomCodeFromSearch } from "./roomInvite";
 import { isUiPreviewPath } from "./prototype/routes";
 import { SEQUENTIAL_PACING_ENABLED } from "./features";
@@ -753,6 +754,13 @@ function LoadedAegisClient({
     const expectedPath = pathForRoute(route);
     if (window.location.pathname !== expectedPath) window.history.replaceState(null, "", expectedPath);
   }, []);
+
+  const pagePath = pathForRoute(route);
+  useEffect(() => {
+    if (!initialScreen) {
+      setPageMetadata({ path: pagePath });
+    }
+  }, [initialScreen, pagePath]);
 
   useEffect(() => {
     if (sharedSpectatorCode) startMatch("spectator", sharedSpectatorCode);
