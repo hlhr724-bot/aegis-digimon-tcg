@@ -30,8 +30,6 @@ function getWorldBoosterBox(setId: string): BoosterBoxModel {
     secretRare: rates.secretRare * WORLD_PACKS_PER_BOX,
     alternateArt: rates.alternateArt * WORLD_PACKS_PER_BOX,
     hasSharedPremiumSlot: false,
-    label: rates.label,
-    limitation: rates.limitation,
     sourceUrls: [],
   };
 }

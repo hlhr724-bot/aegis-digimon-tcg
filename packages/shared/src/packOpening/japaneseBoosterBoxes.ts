@@ -12,9 +12,6 @@ const BOOSTER: BoosterBoxModel = {
   secretRare: 4 / 12,
   alternateArt: 8 / 12,
   hasSharedPremiumSlot: true,
-  label: "Japanese BT estimate",
-  limitation:
-    "Family estimate from a BT-08 case of 12 boxes (42 SR; 12 SEC or parallels) and BT-01 and BT-17 reports. Some sites predict 7 SR for later sets without a sample. SP cards and rare two-parallel boxes are omitted.",
   sourceUrls: [
     "https://note.com/look6hand/n/nd66949113893",
     "https://cuberoomblog.com/dezica-secretcrisis-matome/",
@@ -30,9 +27,6 @@ const EXTRA_BOOSTER: BoosterBoxModel = {
   secretRare: 3 / 12,
   alternateArt: 1.5,
   hasSharedPremiumSlot: false,
-  label: "Japanese EX estimate",
-  limitation:
-    "Family estimate from EX-12 and EX-13 reports. The EX-12 sample of 21 boxes shows 4 to 6 SR but misstates the Japanese pack size, so the EX-13 count of 3 SR is used. The common and uncommon split follows BT-17. SP cards and frame-only parallels are omitted.",
   sourceUrls: [
     "https://premium.gamepedia.jp/toreca/archives/32573",
     "https://tcgtalk.com/guides/digital-world-shambala-pull-rates",
@@ -48,9 +42,6 @@ const THEME_BOOSTER: BoosterBoxModel = {
   secretRare: 7 / 24,
   alternateArt: 1,
   hasSharedPremiumSlot: false,
-  label: "Japanese theme booster estimate",
-  limitation:
-    "Family estimate from one opened EX-01 box and about 7 SEC seen in a video of 24 EX-01 boxes. Later theme boosters may differ.",
   sourceUrls: ["https://cuberoomblog.com/degica-classic-collection-atari/"],
 };
 
@@ -81,7 +72,6 @@ export const japaneseBoosterBoxes: readonly JapaneseBoosterFamily[] = [
   {
     ...BOOSTER,
     ultimateRare: 1.5,
-    limitation: `${BOOSTER.limitation} The 1 to 2 UR per box come from a BT-27 report.`,
     sourceUrls: [...BOOSTER.sourceUrls, "https://premium.gamepedia.jp/toreca/archives/39011"],
     productUrls: {
       BT25: "https://digimoncard.com/products/pack/ver25/",

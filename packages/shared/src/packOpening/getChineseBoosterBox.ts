@@ -23,9 +23,6 @@ export function getChineseBoosterBox(setId: string): BoosterBoxModel | undefined
     secretRare: SECRET_RARES_PER_BOX,
     alternateArt: countCardsPerBox(ratio.premiumPercent) - SECRET_RARES_PER_BOX,
     hasSharedPremiumSlot: true,
-    label: `Simplified Chinese ${setId} production ratio`,
-    limitation:
-      "SR with UR, and alternate arts with SEC and SP, are official group totals rounded to 0.1 card per box. The SEC share follows BTC-01 (4 in 12 boxes), one UR per box is the official gain over sets without UR, and the common and uncommon split follows the Japanese BT-17 pack. SP cards count as alternate arts.",
     sourceUrls: [
       ratio.sourceUrl,
       "https://app.digicamoe.cn/Package/BTC-01",

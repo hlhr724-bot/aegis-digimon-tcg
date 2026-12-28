@@ -12,7 +12,5 @@ export type BoosterBoxModel = {
   secretRare: number;
   alternateArt: number;
   hasSharedPremiumSlot: boolean;
-  label: string;
-  limitation: string;
   sourceUrls: readonly string[];
 };
