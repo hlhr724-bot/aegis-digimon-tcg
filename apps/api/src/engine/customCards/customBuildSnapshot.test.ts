@@ -52,7 +52,7 @@ it("restores a custom match snapshot while its build is loaded", async () => {
         deck: ["BT1-009", "BT1-010", "BT1-011"],
       },
     },
-    { customMatch: { build: payload } },
+    { customMatch: { builds: [payload] } },
   );
   setup.engine.randomStreams = [new SeededRandom({ seed: 41 }), new SeededRandom({ seed: 42 })];
   setup.state.isFirstPlayersFirstTurn = true;
@@ -62,7 +62,7 @@ it("restores a custom match snapshot while its build is loaded", async () => {
   const snapshot = JSON.parse(JSON.stringify(snapshotGameEngine({ engine: setup.engine })));
   const { engine, ready } = restoreGameEngine({
     snapshot,
-    hooks: { seed: 1, emit: () => {}, requestDecision: () => {}, customMatch: { build: payload } },
+    hooks: { seed: 1, emit: () => {}, requestDecision: () => {}, customMatch: { builds: [payload] } },
   });
   await ready;
   expect(engine.state.toJSON()).toEqual(setup.state.toJSON());
@@ -73,5 +73,5 @@ it("restores a custom match snapshot while its build is loaded", async () => {
     () => engine.state.players[0]!.battleArea.length === 2 && setup.state.players[0]!.hand.length === 1,
   );
   expect(engine.state.toJSON()).toEqual(setup.state.toJSON());
-  expect(engine.customMatch?.build).toEqual({ setId: payload.setId, build: payload.build });
+  expect(engine.customMatch?.builds).toEqual([{ setId: payload.setId, build: payload.build }]);
 });

@@ -94,25 +94,6 @@ describe("custom room admission", () => {
     expect(room.state.customBuild).toBe(customBuild);
   });
 
-  it("seats queue players together only when they use the same build", async () => {
-    const first = await rooms.createSet({ user: author });
-    const second = await rooms.createSet({ user: other });
-    const play = ({ customBuild, deck }: typeof first, user: CustomCardsUser) =>
-      rooms.join({ roomType: ROOM_TYPE_CUSTOM, user, options: { customBuild, deck } });
-    const waiting = await play(first, author);
-    const elsewhere = await play(second, other);
-    expect(elsewhere.roomId).not.toBe(waiting.roomId);
-    const queue = () => rooms.cards.read({ method: "GET", path: "/community/custom-sets/queue" });
-    expect(await queue()).toEqual({
-      sets: expect.arrayContaining([
-        { setId: first.setId, build: 1, waitingCount: 1 },
-        { setId: second.setId, build: 1, waitingCount: 1 },
-      ]),
-    });
-    const opponent = await rooms.cards.createUser("Opponent");
-    expect((await play(first, opponent)).roomId).toBe(waiting.roomId);
-  });
-
   it("fixes the queue settings whatever the client asks for", async () => {
     const { customBuild, deck } = await rooms.createSet({ user: author });
     const { roomId } = await rooms.reserve({

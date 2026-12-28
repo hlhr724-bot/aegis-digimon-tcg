@@ -2,7 +2,7 @@ import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuild
 import type { CustomMatchFailure } from "#api/engine/customCards/CustomMatchFailure";
 
 export interface CustomMatchOptions {
-  build: CustomBuildReference;
+  builds: readonly CustomBuildReference[];
   onFailure?: (failure: CustomMatchFailure) => void;
   onYield?: () => void;
 }

@@ -34,7 +34,7 @@ function setupCustomMatch(effects: unknown[]) {
   const failures: CustomMatchFailure[] = [];
   const setup = setupEngine(
     { 0: { hand: [{ card: cardId, as: "custom" }], deck: Array(5).fill("BT1-009") } },
-    { customMatch: { build: payload, onFailure: (failure) => failures.push(failure) } },
+    { customMatch: { builds: [payload], onFailure: (failure) => failures.push(failure) } },
   );
   setup.state.memory = 5;
   return { setup, failures };

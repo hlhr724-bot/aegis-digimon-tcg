@@ -6,7 +6,7 @@ import { restoreGameEngine } from "#api/engine/snapshot/restoreGameEngine";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { GameState, type Intent, type IntentResult, type Seat, type SequencedServerEvent } from "@aegis/shared";
 import type { DecisionRequest } from "@aegis/shared/protocol/events";
-import { parseCustomBuildReference } from "@aegis/shared/customCards/parseCustomBuildReference";
+import { parseCustomBuildReferences } from "@aegis/shared/customCards/parseCustomBuildReferences";
 import { showCustomMatchFailure } from "#api/rooms/customMatch/showCustomMatchFailure";
 import { GameEngine } from "../../engine/GameEngine.js";
 import type { ReplayDivergence, ReplayInput, ReplayRecord, ReplaySite } from "./types.js";
@@ -83,7 +83,7 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
   state.format = record.rules.deckFormat;
   state.unlimited = record.rules.unlimited;
   state.customBuild = record.rules.customBuild ?? "";
-  const customBuild = parseCustomBuildReference(state.customBuild);
+  const customBuilds = parseCustomBuildReferences(state.customBuild);
   // The room keeps it in its own recording, so an exported frame carries it as a player's file does.
   state.matchLogId = record.matchId;
   const inputs = record.inputs;
@@ -150,9 +150,9 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
     smoothLevel3Opening: record.rules.smoothLevel3Opening === true,
     smoothOpeningHands: record.rules.smoothOpeningHands === true,
     ...(record.rules.securityStackSizes ? { securityStackSizes: record.rules.securityStackSizes } : {}),
-    ...(customBuild && {
+    ...(customBuilds.length > 0 && {
       customMatch: {
-        build: customBuild,
+        builds: customBuilds,
         onFailure: (failure) => {
           if (liveHooks) {
             return liveHooks.customMatch?.onFailure?.(failure);

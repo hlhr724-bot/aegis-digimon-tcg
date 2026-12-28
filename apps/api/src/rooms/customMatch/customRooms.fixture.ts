@@ -4,7 +4,9 @@ import express from "express";
 import { Protocol, Server } from "colyseus";
 import { vi } from "vitest";
 import { formatCustomCardId } from "@aegis/shared/customCards/formatCustomCardId";
+import { CUSTOM_QUEUE_ANY } from "@aegis/shared/customCards/customQueueAny";
 import type { Intent } from "@aegis/shared/protocol/intents";
+import { ROOM_TYPE_CUSTOM } from "@aegis/shared/protocol/messages";
 import { createGameTransport } from "#api/connections/createGameTransport";
 import { startCustomCardsServer, type CustomCardsUser } from "#api/customCards/customCardsServer.fixture";
 import type { GameEngine } from "#api/engine/GameEngine";
@@ -17,11 +19,13 @@ import { installSpectatorRoutes } from "#api/rooms/spectatorRoutes";
 type Options = Record<string, unknown>;
 type ReserveParams = { roomType: string; method?: string; user?: CustomCardsUser; options?: Options };
 type Reservation = { roomId: string; processId: string; sessionId: string };
+type MatchedTable = { effects?: unknown[]; guestEffects?: unknown[] };
 type SetParams = { user: CustomCardsUser; effects?: unknown[]; kind?: string };
 
 export type CustomRoomsServer = Awaited<ReturnType<typeof startCustomRooms>>;
 export type RoomPlayer = Reservation & { room: AegisRoom; close: () => void };
 
+export const seedWithCustomOpeningHands = 10;
 export const drawOnPlay = { trigger: "OnPlay", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] };
 
 export async function startCustomRooms() {
@@ -130,6 +134,24 @@ export function createCustomDeck(cardId: string) {
     mainDeck: [...Array.from({ length: 4 }, () => cardId), ...RED_DECK.mainDeck.slice(4)],
     eggDeck: [...RED_DECK.eggDeck],
   };
+}
+
+export async function openMatchedTable(
+  rooms: CustomRoomsServer,
+  { effects, guestEffects = effects }: MatchedTable = {},
+) {
+  const author = await rooms.cards.createUser("First author");
+  const other = await rooms.cards.createUser("Second author");
+  const first = await rooms.createSet({ user: author, effects });
+  const second = await rooms.createSet({ user: other, effects: guestEffects });
+  const play = ({ customBuild, deck }: typeof first, user: CustomCardsUser) =>
+    rooms.join({
+      roomType: ROOM_TYPE_CUSTOM,
+      user,
+      options: { customBuild, deck, customQueue: CUSTOM_QUEUE_ANY, seed: seedWithCustomOpeningHands },
+    });
+  const players = [await play(first, author), await play(second, other)] as const;
+  return { sets: [first, second] as const, users: [author, other] as const, players, room: players[0].room };
 }
 
 export function getRoomEngine(room: AegisRoom): GameEngine {

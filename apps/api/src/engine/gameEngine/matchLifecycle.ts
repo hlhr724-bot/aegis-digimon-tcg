@@ -1,3 +1,4 @@
+import { parseCustomBuildReference } from "@aegis/shared/customCards/parseCustomBuildReference";
 import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
 import { containCustomMatchRejection } from "#api/engine/customCards/containCustomMatchRejection";
 import { applyScenarioEffects } from "../scenario/effects.js";
@@ -57,7 +58,8 @@ export function seatPlayer(engine: GameEngine, seat: Seat, sessionId: string, op
       unlimited: options.unlimited === true,
       format: options.format,
       banlistCards: options.banlistCards,
-      customBuild: engine.customMatch?.build,
+      customBuild:
+        engine.customMatch && (parseCustomBuildReference(options.customBuild) ?? engine.customMatch.builds[0]),
       allowsUnscriptedCards: engine.manual !== undefined,
     });
     if (!verdict.ok) throw new Error(`illegal deck: ${verdict.reason}`);

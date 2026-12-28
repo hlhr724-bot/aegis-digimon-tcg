@@ -24,7 +24,7 @@ export function installCustomCardRoutes({
   app,
   accounts,
   session,
-  getQueueWaiting = async () => ({ sets: [] }),
+  getQueueWaiting = async () => ({ anyWaitingCount: 0, sets: [] }),
 }: Params): void {
   app.get(customCardRoutes.getConfiguration.path, (req: Request, res: Response, next: NextFunction) => {
     session(req)

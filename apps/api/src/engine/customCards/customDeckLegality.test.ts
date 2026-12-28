@@ -40,7 +40,7 @@ function seatDeck({ isManual = false, isCustom = true, cardId }: SeatParams): ()
     seed: 1,
     emit: () => {},
     requestDecision: () => {},
-    ...(isCustom && { customMatch: { build: payload } }),
+    ...(isCustom && { customMatch: { builds: [payload] } }),
   });
   return () => engine.seatPlayer(0, "session", { displayName: "Player", deck: buildDeck(cardId) });
 }

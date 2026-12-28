@@ -45,7 +45,7 @@ it("plays a loaded custom card and resolves its effect", async () => {
   const [cardId] = load(payload).cardIds;
   const setup = setupEngine(
     { 0: { hand: [{ card: cardId!, as: "custom" }], deck: ["BT1-009", "BT1-009", "BT1-009"] } },
-    { customMatch: { build: payload } },
+    { customMatch: { builds: [payload] } },
   );
   setup.state.memory = 5;
   await setup.ready();
@@ -80,7 +80,7 @@ it("reduces the custom card's own play cost when the script names this card", as
       },
     ],
   } as never);
-  const setup = setupEngine({ 0: { hand: [{ card: cardId!, as: "custom" }] } }, { customMatch: { build: payload } });
+  const setup = setupEngine({ 0: { hand: [{ card: cardId!, as: "custom" }] } }, { customMatch: { builds: [payload] } });
   setup.state.memory = 5;
   await setup.ready();
   expect(setup.engine.applyIntent(0, { type: "playCard", instanceId: setup.inst("custom").instanceId })).toEqual({

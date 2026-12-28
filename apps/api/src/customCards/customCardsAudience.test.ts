@@ -78,7 +78,10 @@ describe("custom cards audience", () => {
     expect(image.headers.get("x-content-type-options")).toBe("nosniff");
     expect(image.headers.get("content-security-policy")).toContain("sandbox");
     expect(image.headers.get("content-type")).toBe("image/jpeg");
-    expect(await server.read({ method: "GET", path: "/community/custom-sets/queue" })).toEqual({ sets: [] });
+    expect(await server.read({ method: "GET", path: "/community/custom-sets/queue" })).toEqual({
+      anyWaitingCount: 0,
+      sets: [],
+    });
     expect(await server.getFailure({ method: "GET", path: "/account/custom-sets" })).toEqual({
       status: 401,
       error: "authentication_required",

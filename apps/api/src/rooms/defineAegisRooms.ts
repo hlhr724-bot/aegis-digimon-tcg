@@ -19,6 +19,7 @@ import {
   ROOM_TYPE_RANKED,
   ROOM_TYPE_TOURNAMENT,
 } from "@aegis/shared/protocol/messages";
+import { filterByCustomQueue } from "#api/rooms/customMatch/filterByCustomQueue";
 import { AegisRoom } from "./AegisRoom.js";
 
 const publicMode = {
@@ -100,7 +101,7 @@ export function defineAegisRooms(gameServer: Pick<Server, "define">): void {
     betaBattleRoom: true,
   });
   const customMode = { ...publicMode, customRoom: true, betaBattleRoom: true };
-  gameServer.define(ROOM_TYPE_CUSTOM, AegisRoom, customMode).filterBy(["customBuild"]);
+  filterByCustomQueue(gameServer.define(ROOM_TYPE_CUSTOM, AegisRoom, customMode));
   gameServer.define(ROOM_TYPE_CUSTOM_BOT, AegisRoom, { ...customMode, botRoom: true });
   gameServer.define(ROOM_TYPE_CUSTOM_PRIVATE, AegisRoom, { ...customMode, private: true });
 }

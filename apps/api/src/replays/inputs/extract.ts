@@ -1,3 +1,4 @@
+import { getSeatedCustomBuilds } from "#api/replays/inputs/getSeatedCustomBuilds";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import { GameMode } from "@aegis/shared/manual/GameMode";
@@ -277,6 +278,8 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
     );
 
   const firstSeat = seatOf(header.firstSeat);
+  const customBuild =
+    getSeatedCustomBuilds(inputs) ?? (typeof header.customBuild === "string" ? header.customBuild : undefined);
   return {
     format: REPLAY_FORMAT,
     matchId,
@@ -297,7 +300,7 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
       ...(header.smoothLevel3Opening === true ? { smoothLevel3Opening: true as const } : {}),
       ...(header.smoothOpeningHands === true ? { smoothOpeningHands: true as const } : {}),
       ...(isSecurityStackSizes(header.securityStackSizes) ? { securityStackSizes: header.securityStackSizes } : {}),
-      ...(typeof header.customBuild === "string" ? { customBuild: header.customBuild } : {}),
+      ...(customBuild ? { customBuild } : {}),
     },
     seats: [seats[0]!, seats[1]!],
     inputs,
@@ -396,6 +399,7 @@ function deckRulesOf(value: unknown): ReplayDeckRules {
     ...(typeof value.betaBattleMode === "boolean" ? { betaBattleMode: value.betaBattleMode } : {}),
     ...(typeof value.unlimited === "boolean" ? { unlimited: value.unlimited } : {}),
     ...(typeof value.format === "string" ? { format: value.format as DeckFormat } : {}),
+    ...(typeof value.customBuild === "string" ? { customBuild: value.customBuild } : {}),
     ...(Array.isArray(value.banlistCards) ? { banlistCards: value.banlistCards.map(parseBanlistCard) } : {}),
   };
 }

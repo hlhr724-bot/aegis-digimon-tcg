@@ -60,6 +60,7 @@ export interface ReplayDeckRules {
   betaBattleMode?: boolean;
   unlimited?: boolean;
   format?: DeckFormat;
+  customBuild?: string;
 }
 
 export interface ReplaySeat {

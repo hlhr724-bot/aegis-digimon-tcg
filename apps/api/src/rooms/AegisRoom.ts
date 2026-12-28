@@ -17,6 +17,7 @@ import type { RankedTier } from "@aegis/shared/ranked/RankedTier";
 import { claimAccountRoom } from "#api/ranked/claimAccountRoom";
 import { getAccountRoomClaimRefusal } from "#api/rooms/getAccountRoomClaimRefusal";
 import { refuseJoin } from "#api/rooms/refuseJoin";
+import { formatCustomBuildReference } from "@aegis/shared/customCards/formatCustomBuildReference";
 import { CustomRoomMatch } from "#api/rooms/customMatch/CustomRoomMatch";
 import { CustomRoomRefusal } from "#api/rooms/customMatch/CustomRoomRefusal";
 import { getCustomBotDifficulty } from "#api/rooms/customMatch/getCustomBotDifficulty";
@@ -240,6 +241,7 @@ function generateRoomCode(length = 6): string {
 export interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   customRoom?: boolean;
   customBuild?: unknown;
+  customQueue?: unknown;
   authTicket?: unknown;
   gameMode?: unknown;
   rankedPairId?: string;
@@ -347,7 +349,7 @@ export interface AegisJoinOptions extends SeatJoinOptions {
   rankedPairId?: string;
   rankedToken?: string;
   gameMode?: GameMode;
-  customBuild?: string;
+  customQueue?: unknown;
   storyBattleId?: string;
   storyGuestToken?: string;
   storyOwnDeck?: boolean;
@@ -695,6 +697,18 @@ export class AegisRoom extends Room<{
   private combatWindowTimeoutKey: string | undefined;
 
   override async onAuth(client: Client, options: AegisJoinOptions): Promise<boolean> {
+    let isAuthorized = false;
+    try {
+      isAuthorized = await this.authorizeJoin(client, options);
+    } finally {
+      if (!isAuthorized) {
+        this.customMatch?.releasePlayer(client.sessionId);
+      }
+    }
+    return isAuthorized;
+  }
+
+  private async authorizeJoin(client: Client, options: AegisJoinOptions): Promise<boolean> {
     if (this.privateSealedGameId) {
       if (
         options.spectator ||
@@ -762,7 +776,7 @@ export class AegisRoom extends Room<{
     }
     if (this.casualSeries?.continuation)
       return this.authorizeSeriesSeat(client, options, this.casualSeries.continuation);
-    if ((options.customBuild ?? "") !== this.state.customBuild) {
+    if (this.customMatch ? !this.customMatch.accepts(options) : (options.customBuild ?? "") !== "") {
       return refuseJoin({ roomId: this.roomId, reason: CustomRoomRefusal.BUILD_MISMATCH.value });
     }
     if (this.customMatch) {
@@ -776,7 +790,7 @@ export class AegisRoom extends Room<{
     const identity = await this.resolveIdentity(options);
     if (!identity) return false;
     const account = identity.account;
-    await this.refuseCustomCardsJoin(account);
+    await this.customMatch?.admit({ sessionId: client.sessionId, account, customBuild: options.customBuild });
     if (account && this.guestApproval?.isDeclinedAccount(account.id)) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.GUEST_DECLINED.value });
     }
@@ -826,7 +840,7 @@ export class AegisRoom extends Room<{
     if (!this.isPrivate && deckFormat(options.format, options.unlimited) !== this.state.format) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
-    if (options.botDeck && (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck))) return false;
+    if (options.botDeck && (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck, this.BOT_SEAT))) return false;
     // A guest of a private room plays whatever the host set; a public joiner must have asked for it.
     if (
       !this.isPrivate &&
@@ -944,6 +958,8 @@ export class AegisRoom extends Room<{
     options.betaBattleMode = this.isBetaBattleRoom;
     options.unlimited = this.isUnlimitedRoom;
     options.format = this.state.format as DeckFormat;
+    const customBuild = this.customMatch?.getSeatBuild(seat);
+    options.customBuild = customBuild && formatCustomBuildReference(customBuild);
     this.seriesSeatByClient.set(client.sessionId, seat);
     if (entry.accountId) {
       this.accountByClient.set(client.sessionId, entry.accountId);
@@ -1116,6 +1132,7 @@ export class AegisRoom extends Room<{
       roomName: this.roomName,
       options,
       playMode,
+      closeRoom: () => void this.disconnect(),
     });
     try {
       await this.openRoom(getCustomRoomSettings({ options, playMode }));
@@ -1424,7 +1441,7 @@ export class AegisRoom extends Room<{
       ...matchRules,
       ...(this.customMatch && {
         customMatch: {
-          build: this.customMatch.build,
+          builds: this.customMatch.builds,
           onFailure: (failure) => {
             showCustomMatchFailure({ state: this.state, failure });
             this.debug("custom.match.failed", { customBuild: this.state.customBuild, ...failure });
@@ -1820,7 +1837,7 @@ export class AegisRoom extends Room<{
           presentationPacing: this.chainPacingClients.has(player.sessionId) ? "sequential" : "current",
         };
       },
-      resolveDeckChoice: (choice) => this.resolveSeriesDeckChoice(choice),
+      resolveDeckChoice: (choice, seat) => this.resolveSeriesDeckChoice(choice, seat),
       sendToSeat: (seat, message) =>
         this.clients.find((client) => this.seatByClient.get(client.sessionId) === seat)?.send(SERIES_CHANNEL, message),
       createNextRoom: async (options) => (await matchMaker.createRoom(this.roomName, options)).roomId,
@@ -2698,7 +2715,7 @@ export class AegisRoom extends Room<{
       banlistCards: (this.rankedRules ?? this.tournamentRules)?.banlistCards,
     };
     if (options.botDeck) {
-      if (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck))
+      if (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck, this.BOT_SEAT))
         throw new ServerError(400, "Illegal custom bot deck");
       this.customBotDeck = {
         mainDeck: [...options.botDeck.mainDeck],
@@ -2781,17 +2798,26 @@ export class AegisRoom extends Room<{
       this.state.players[seat]!.avatarUrl = this.liveAvatarUrlByClient.get(client.sessionId) ?? "";
     });
     this.seatByClient.set(client.sessionId, seat);
+    this.setCustomSeatBuild({ seat, customBuild: options.customBuild });
     this.recordReplaySeat(seat, options.deck, {
       betaBattleMode: options.betaBattleMode,
       unlimited: options.unlimited,
       format: options.format,
       banlistCards: options.banlistCards,
+      ...(this.customMatch && { customBuild: options.customBuild }),
     });
     // Per-client visibility: hide hidden zones from the other seat.
     this.assignView(client, seat);
     if (this.replayFinished) this.sendReplayDownload(client);
     const accountId = this.accountByClient.get(client.sessionId);
     if (this.tournamentGameId && accountId) this.tournamentSeatHolders[seat] = { accountId };
+  }
+
+  private setCustomSeatBuild(params: { seat: Seat; customBuild?: string }): void {
+    if (this.customMatch && !this.matchStartRequested) {
+      this.customMatch.setSeatBuild(params);
+      this.state.customBuild = this.customMatch.reference;
+    }
   }
 
   private startScenarioNow(): void {
@@ -2957,6 +2983,7 @@ export class AegisRoom extends Room<{
       `[AegisRoom] onLeave sessionId=${client.sessionId} seat=${seat} consented=${consented} totalClients=${this.clients.length}`,
     );
     if (seat === undefined) {
+      this.customMatch?.releasePlayer(client.sessionId);
       this.privateSealedSeats.delete(client.sessionId);
       const seriesSeat = this.seriesSeatByClient.get(client.sessionId);
       if (seriesSeat !== undefined && this.seriesArrivals.get(seriesSeat)?.client === client) {
@@ -2975,6 +3002,7 @@ export class AegisRoom extends Room<{
     }
 
     if (consented) {
+      this.setCustomSeatBuild({ seat });
       this.privateSealedSeats.delete(client.sessionId);
       if (!this.matchStartRequested) {
         this.readyTimeout?.clear();
@@ -3091,6 +3119,7 @@ export class AegisRoom extends Room<{
       this.privateSealedSeats.delete(client.sessionId);
       this.resolveConnectionDrop(drop, ConnectionDropOutcome.EXPIRED.value);
       this.seatByClient.delete(client.sessionId);
+      this.setCustomSeatBuild({ seat });
       this.readyTimeout?.clear();
       this.readyTimeout = undefined;
       if (countsAsDodge && !this.seatsThatActed.has(seat)) this.rankedResultVoided = true;
@@ -3422,7 +3451,7 @@ export class AegisRoom extends Room<{
    * Seat a bot as seat 1 and start the match. The room must have exactly one
    * human player already seated. Idempotent: a second call is a no-op.
    */
-  private resolveSeriesDeckChoice(choice: unknown): SeriesSeatDeck | undefined {
+  private resolveSeriesDeckChoice(choice: unknown, seat: Seat): SeriesSeatDeck | undefined {
     if (typeof choice !== "object" || choice === null) {
       return undefined;
     }
@@ -3430,7 +3459,7 @@ export class AegisRoom extends Room<{
       choice as Partial<SeriesDeckChoice>;
     const deck = { mainDeck, eggDeck, mainDeckArts, eggDeckArts } as SeatJoinOptions["deck"];
     if (
-      !this.isLegalRoomDeck(deck) ||
+      !this.isLegalRoomDeck(deck, seat) ||
       !isOptionalCardList(mainDeckArts) ||
       !isOptionalCardList(eggDeckArts) ||
       (deckId !== undefined && (typeof deckId !== "string" || deckId.length > 128)) ||
@@ -3452,7 +3481,7 @@ export class AegisRoom extends Room<{
     };
   }
 
-  private isLegalRoomDeck(deck: SeatJoinOptions["deck"]): boolean {
+  private isLegalRoomDeck(deck: SeatJoinOptions["deck"], seat: Seat): boolean {
     return (
       Array.isArray(deck.mainDeck) &&
       Array.isArray(deck.eggDeck) &&
@@ -3465,7 +3494,7 @@ export class AegisRoom extends Room<{
         betaBattleMode: this.isBetaBattleRoom,
         unlimited: this.isUnlimitedRoom,
         format: this.state.format as DeckFormat,
-        customBuild: this.customMatch?.build,
+        customBuild: this.customMatch?.getSeatBuild(seat),
       }).ok
     );
   }
@@ -4326,6 +4355,7 @@ export class AegisRoom extends Room<{
         ...(deckRules.unlimited !== undefined ? { unlimited: deckRules.unlimited } : {}),
         ...(deckRules.format !== undefined ? { format: deckRules.format } : {}),
         ...(deckRules.banlistCards !== undefined ? { banlistCards: deckRules.banlistCards } : {}),
+        ...(deckRules.customBuild !== undefined ? { customBuild: deckRules.customBuild } : {}),
       },
       ...(bot ? { bot } : {}),
       stateVersion: this.state.stateVersion,
@@ -4783,7 +4813,7 @@ export class AegisRoom extends Room<{
       deferHandAffordances: true,
       ...(this.engineHooks.customMatch && {
         customMatch: {
-          build: this.engineHooks.customMatch.build,
+          builds: this.engineHooks.customMatch.builds,
           onFailure: (failure) => {
             if (current()) {
               this.engineHooks.customMatch?.onFailure?.(failure);

@@ -53,7 +53,7 @@ it("lets the in-process bot finish matches with scripted custom cards", async ()
     const result = await runBotMatch({
       seed,
       seats: [{ deck }, { deck }],
-      customMatch: { build: payload, onFailure },
+      customMatch: { builds: [payload], onFailure },
       captureEvents: true,
     });
     expect(result).toMatchObject({ errors: [], timedOut: false });
@@ -79,7 +79,7 @@ it("plays unscripted custom cards at a manual table", async () => {
   const events: ServerEvent[] = [];
   const engine: GameEngine = new GameEngine(state, {
     seed: 9,
-    customMatch: { build: payload },
+    customMatch: { builds: [payload] },
     emit: (event) => events.push(event),
     requestDecision: (seat, { decisionId }) =>
       queueMicrotask(() =>

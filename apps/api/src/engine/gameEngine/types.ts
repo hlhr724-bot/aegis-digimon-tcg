@@ -56,6 +56,7 @@ export interface SeatJoinOptions {
   betaBattleMode?: boolean;
   unlimited?: boolean;
   format?: import("@aegis/shared").DeckFormat;
+  customBuild?: string;
 }
 
 export type AppFusionValidation =

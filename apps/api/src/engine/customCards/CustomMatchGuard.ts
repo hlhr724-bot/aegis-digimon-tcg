@@ -14,7 +14,6 @@ type RunParams<Result> = Frame & { start: () => Promise<Result> };
 type LimitParams = { reason: CustomMatchFailureReason; message: string };
 
 export class CustomMatchGuard {
-  readonly build: CustomMatchOptions["build"];
   failure: CustomMatchFailure | undefined;
   #params: GuardParams;
   #frames: Frame[] = [];
@@ -27,8 +26,10 @@ export class CustomMatchGuard {
 
   constructor(params: GuardParams) {
     this.#params = params;
-    const { setId, build } = params.options.build;
-    this.build = { setId, build };
+  }
+
+  get builds(): CustomMatchOptions["builds"] {
+    return this.#params.options.builds.map(({ setId, build }) => ({ setId, build }));
   }
 
   get isYielding(): boolean {
@@ -138,7 +139,7 @@ export class CustomMatchGuard {
     const cardIds = this.#frames.map((frame) => frame.cardId);
     const cardId = cardIds.findLast(isCustomCardId) ?? cardIds.at(-1) ?? this.#latestCustomCardId;
     this.failure = { reason, message, ...(cardId !== undefined && { cardId }) };
-    logError("[engine] custom match ended as a draw:", { build: this.build, ...this.failure, error });
+    logError("[engine] custom match ended as a draw:", { builds: this.builds, ...this.failure, error });
     try {
       this.#params.options.onFailure?.(this.failure);
     } finally {

@@ -114,6 +114,7 @@ export interface ListedCustomSetsResponse {
 }
 
 export interface CustomQueueWaitingResponse {
+  anyWaitingCount: number;
   sets: { setId: string; build: number; waitingCount: number }[];
 }
 

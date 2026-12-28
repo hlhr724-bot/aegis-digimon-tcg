@@ -1,6 +1,6 @@
 import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Client } from "colyseus";
+import { CloseCode, type Client } from "colyseus";
 import { BotDifficulty } from "@aegis/shared/bot/BotDifficulty";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { ROOM_TYPE_CUSTOM, ROOM_TYPE_CUSTOM_BOT, ROOM_TYPE_CUSTOM_PRIVATE } from "@aegis/shared/protocol/messages";
@@ -17,7 +17,10 @@ import { extractReplay } from "#api/replays/inputs/extract";
 import { runReplay } from "#api/replays/inputs/run";
 import type { AegisRoom } from "#api/rooms/AegisRoom";
 import {
+  drawOnPlay,
   getRoomEngine,
+  openMatchedTable,
+  seedWithCustomOpeningHands,
   sendIntent,
   startCustomRooms,
   type CustomRoomsServer,
@@ -28,7 +31,6 @@ let rooms: CustomRoomsServer;
 let author: CustomCardsUser;
 let other: CustomCardsUser;
 
-const seedWithCustomOpeningHands = 10;
 const runaway = [
   { trigger: "OnPlay", actions: [{ kind: "ActivateMain" }] },
   { trigger: "Main", actions: [{ kind: "ActivateMain" }] },
@@ -59,12 +61,36 @@ async function openTable({ roomType = ROOM_TYPE_CUSTOM_PRIVATE, effects, options
     user: other,
     options: { ...joinOptions, roomCode: host.room.state.roomCode },
   });
-  const sent = [host, guest].map((player) => vi.spyOn(getClient(player), "send"));
   const players = [host, guest] as const;
+  return { set, room: host.room, players, sent: startTable(players) };
+}
+
+function startTable(players: readonly RoomPlayer[]) {
+  const sent = players.map((player) => vi.spyOn(getClient(player), "send"));
   for (const player of players) {
     sendIntent(player, { type: "ready" });
   }
-  return { set, room: host.room, players, sent };
+  return sent;
+}
+
+function sendSeries(room: AegisRoom, player: RoomPlayer, payload: object): void {
+  const handlers = Reflect.get(room, "onMessageEvents") as {
+    events: Record<string, ((...args: unknown[]) => void)[]>;
+  };
+  handlers.events["*"]!.forEach((handle) => handle(getClient(player), "series", payload));
+}
+
+function waitForNextRoom(room: AegisRoom): Promise<string> {
+  return vi.waitFor(() => {
+    expect(room.state.series.nextRoomId).not.toBe("");
+    return room.state.series.nextRoomId;
+  });
+}
+
+async function joinNextGame(room: AegisRoom, seat: number): Promise<RoomPlayer> {
+  const roomType = await waitForNextRoom(room);
+  const options = { seriesToken: Reflect.get(room, "casualSeries").record.seats[seat].token };
+  return rooms.connect(await rooms.reserve({ roomType, method: "joinById", options }));
 }
 
 function getClient({ room, sessionId }: RoomPlayer): Client {
@@ -183,30 +209,14 @@ describe("custom room matches", () => {
     const { set, room, players } = await openTable();
     await reachMainPhase(room, players);
     sendIntent(players[1], { type: "surrender" });
-    const series = (player: RoomPlayer, payload: object) => {
-      const handlers = Reflect.get(room, "onMessageEvents") as {
-        events: Record<string, ((...args: unknown[]) => void)[]>;
-      };
-      handlers.events["*"]!.forEach((handle) => handle(getClient(player), "series", payload));
-    };
-    series(players[0], { action: "offerRematch", mode: RematchMode.FINISH_SERIES.value });
-    series(players[1], { action: "answerRematch", accept: true });
+    sendSeries(room, players[0], { action: "offerRematch", mode: RematchMode.FINISH_SERIES.value });
+    sendSeries(room, players[1], { action: "answerRematch", accept: true });
     await vi.waitFor(() => expect(room.state.series.phase).toBe("choosing"));
-    series(players[room.state.series.chooserSeat]!, { action: "chooseTurnOrder", goFirst: true });
-    const nextRoomId = await vi.waitFor(() => {
-      expect(room.state.series.nextRoomId).not.toBe("");
-      return room.state.series.nextRoomId;
-    });
-    const next = await rooms.connect(
-      await rooms.reserve({
-        roomType: nextRoomId,
-        method: "joinById",
-        options: { seriesToken: Reflect.get(room, "casualSeries").record.seats[0].token },
-      }),
-    );
+    sendSeries(room, players[room.state.series.chooserSeat]!, { action: "chooseTurnOrder", goFirst: true });
+    const next = await joinNextGame(room, 0);
     expect(next.room.state.customBuild).toBe(set.customBuild);
     await room.disconnect();
-    expect(getRoomEngine(next.room).customMatch?.build).toEqual({ setId: set.setId, build: set.build });
+    expect(getRoomEngine(next.room).customMatch?.builds).toEqual([{ setId: set.setId, build: set.build }]);
   });
 
   it("undoes a custom card and keeps the safety limits on the rebuilt match", async () => {
@@ -293,5 +303,89 @@ describe("custom room matches", () => {
     sendIntent(players[1], { type: "surrender" });
     await vi.waitFor(() => expect(readReplay(sent[0]!)?.mode).toBe("custom"));
     expect(await countRows("account_recent_matches")).toBe(0);
+  });
+
+  it("ends the match as a draw when a card of the second build fails", async () => {
+    const { sets, players, room } = await openMatchedTable(rooms, { effects: [drawOnPlay], guestEffects: runaway });
+    startTable(players);
+    await reachMainPhase(room, players);
+    sendIntent(players[0], { type: "endPhase" });
+    await vi.waitFor(() => expect(room.state).toMatchObject({ turnSeat: 1, phase: Phase.Breeding }));
+    sendIntent(players[1], { type: "endPhase" });
+    await vi.waitFor(() => expect(room.state.phase).toBe(Phase.Main));
+    playCustomCard({ room, active: players[1], cardId: sets[1].cardId });
+    await vi.waitFor(() => expect(room.state.gameOver).toBe(true));
+    expect(room.state).toMatchObject({ winnerSeat: -1, customFailureCardId: sets[1].cardId });
+  });
+
+  it("replays and exports a match between two builds and marks both sets played", async () => {
+    const lines: string[] = [];
+    const removeSink = addLogSink((line) => lines.push(line));
+    const { sets, players, room } = await openMatchedTable(rooms);
+    const sent = startTable(players);
+    const active = await reachMainPhase(room, players);
+    playCustomCard({ room, active, cardId: sets[room.state.turnSeat]!.cardId });
+    await vi.waitFor(() => expect(room.state.players[0]!.battleArea).toHaveLength(1));
+    await vi.waitFor(() => expect(room.state.players[0]!.hand).toHaveLength(5));
+    sendIntent(players[1], { type: "surrender" });
+    await vi.waitFor(() => expect(readReplay(sent[0]!)).toBeDefined());
+    removeSink();
+    const customBuild = sets.map((set) => set.customBuild).join(",");
+    expect(readReplay(sent[0]!)!.frames.at(-1)!.state).toMatchObject({ customBuild });
+    const record = extractReplay(lines, room.state.matchLogId);
+    expect(record.rules.customBuild).toBe(customBuild);
+    const replay = await runReplay(record, { stopOnDivergence: true });
+    expect(replay.divergences).toEqual([]);
+    expect(replay.state.customBuild).toBe(customBuild);
+    const { file } = await exportPlayerReplay(record);
+    expect(JSON.parse(gunzipSync(file).toString())).toMatchObject({ mode: "custom" });
+    await vi.waitFor(async () => {
+      const { rows } = await rooms.cards.accounts.pool.query(
+        "SELECT id FROM custom_sets WHERE last_played_at IS NOT NULL",
+      );
+      expect(rows).toHaveLength(2);
+    });
+  });
+
+  it("rebuilds a match between two builds when a player continues against a bot", async () => {
+    const { sets, players, room } = await openMatchedTable(rooms);
+    startTable(players);
+    await reachMainPhase(room, players);
+    const engine = getRoomEngine(room);
+    getClient(players[1]).leave(CloseCode.CONSENTED);
+    await vi.waitFor(() => expect(room.state.continueVsBotSeat).toBe(0));
+    await Reflect.get(room, "continueVsBot").call(room, getClient(players[0]));
+    expect(getRoomEngine(room)).not.toBe(engine);
+    expect(room.state).toMatchObject({
+      gameOver: false,
+      practiceContinuation: true,
+      customBuild: sets.map((set) => set.customBuild).join(","),
+    });
+    expect(getRoomEngine(room).customMatch?.builds).toHaveLength(2);
+  });
+
+  it("keeps both builds and each player's deck in a rematch, and checks a changed deck", async () => {
+    const { sets, players, room } = await openMatchedTable(rooms);
+    startTable(players);
+    await reachMainPhase(room, players);
+    sendIntent(players[1], { type: "surrender" });
+    sendSeries(room, players[0], { action: "offerRematch", mode: RematchMode.NEW_SERIES.value });
+    sendSeries(room, players[1], { action: "answerRematch", accept: true });
+    await vi.waitFor(() => expect(room.state.series.phase).toBe("deckSelection"));
+    const chooseDeck = (seat: 0 | 1, deck: object) =>
+      sendSeries(room, players[seat], { action: "chooseSeriesDeck", deck: { ...deck, deckName: "Chosen" } });
+    chooseDeck(0, sets[1].deck);
+    chooseDeck(1, sets[0].deck);
+    expect(room.state.series.nextRoomId).toBe("");
+    chooseDeck(0, sets[0].deck);
+    chooseDeck(1, sets[1].deck);
+    const next = await joinNextGame(room, 0);
+    await joinNextGame(room, 1);
+    expect(next.room.state.customBuild).toBe(sets.map((set) => set.customBuild).join(","));
+    await vi.waitFor(() => expect(getRoomEngine(next.room).stagedDecks[1]).toBeDefined());
+    expect(getRoomEngine(next.room).stagedDecks.map((deck) => deck!.mainDeck[0])).toEqual(
+      sets.map((set) => set.cardId),
+    );
+    expect(getRoomEngine(next.room).customMatch?.builds).toHaveLength(2);
   });
 });
