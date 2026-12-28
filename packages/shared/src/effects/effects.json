@@ -170865,7 +170865,6 @@
             "target": { "filter": { "controller": "mine", "kind": ["Digimon"], "colors": ["Purple"] }, "count": 1 },
             "from": ["trash"],
             "payCost": true,
-            "optional": true,
             "reduceCostBy": 3,
             "reduceCostByScaling": { "per": 1, "unit": "namedCount", "countSource": "anubismonTrashed" },
             "effectTextPart": "Then, play 1 purple Digimon card from your trash with the play cost reduced by 3. For each card trashed by this effect, further reduce it by 1."
@@ -170889,7 +170888,6 @@
             "target": { "filter": { "controller": "mine", "kind": ["Digimon"], "colors": ["Purple"] }, "count": 1 },
             "from": ["trash"],
             "payCost": true,
-            "optional": true,
             "reduceCostBy": 3,
             "reduceCostByScaling": { "per": 1, "unit": "namedCount", "countSource": "anubismonTrashed" },
             "effectTextPart": "Then, play 1 purple Digimon card from your trash with the play cost reduced by 3. For each card trashed by this effect, further reduce it by 1."
@@ -221427,9 +221425,7 @@
             },
             "from": ["trash"],
             "payCost": false,
-            "optional": true,
-            "condition": { "kind": "ifThisEffectActed" },
-            "abortOnDecline": true
+            "condition": { "kind": "ifThisEffectActed" }
           }
         ],
         "keywords": [{ "keyword": "DigiBurst", "amount": 2, "raw": "＜Digi-Burst 2＞" }]

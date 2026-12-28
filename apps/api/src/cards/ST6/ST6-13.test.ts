@@ -25,6 +25,33 @@ describe("ST6-13 CresGarurumon", () => {
     );
     expect(s.perm("cres").stack).toHaveLength(0);
   });
+
+  it("must play a purple level 3 once Digi-Burst 2 is paid", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "ST6-13", as: "cres", under: ["ST6-06", "ST6-06"] }],
+          trash: [{ card: "ST6-03", as: "rookie" }, "ST6-03"],
+        },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    await s.ready();
+    const [burst] = observe(s.engine).activatableEffects(s.perm("cres"));
+    expect(
+      s.engine.applyIntent(0, {
+        type: "activateEffect",
+        sourceInstanceId: burst!.instanceId ?? s.perm("cres").topCard.instanceId,
+        effectKey: burst!.effectKey,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.players[0]!.battleArea.length === 2);
+
+    const plays = s.decisions
+      .filter(({ req }) => req.options?.candidateInstanceIds?.includes(s.inst("rookie").instanceId))
+      .map(({ req }) => req.options?.min);
+    expect(plays).toEqual([1]);
+  });
 });
 
 describe("ST6-13 CresGarurumon — KB Q&A rulings", () => {

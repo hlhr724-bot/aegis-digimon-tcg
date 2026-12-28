@@ -50,6 +50,8 @@ describe("EX5-062 Anubismon", () => {
         reduceCostBy: 3,
         reduceCostByScaling: { per: 1, unit: "namedCount", countSource: "anubismonTrashed" },
       });
+      expect(effect.actions[0]).toHaveProperty("optional", true);
+      expect(effect.actions[1]).not.toHaveProperty("optional");
     }
     const watcher = compiled.effects.find((effect) => effect.trigger === "YourTurn");
     expect(watcher?.frequency).toBeUndefined();
@@ -126,11 +128,7 @@ describe("EX5-062 Anubismon", () => {
             (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "EX5-062",
         )
         .map(({ req }) => req.options?.effectTextPart),
-    ).toEqual([
-      "[When Digivolving] [Main] [Once Per Turn] You may trash up to 3 cards from your hand.",
-      "Then, play 1 purple Digimon card from your trash with the play cost reduced by 3. " +
-        "For each card trashed by this effect, further reduce it by 1.",
-    ]);
+    ).toEqual(["[When Digivolving] [Main] [Once Per Turn] You may trash up to 3 cards from your hand."]);
   });
 
   it("can play the same purple card that was selected for hand trash (Q3663)", async () => {
@@ -219,7 +217,7 @@ describe("EX5-062 Anubismon", () => {
     expect(s.state.pendingDecision).toBeUndefined();
   });
 
-  it("does not activate the watcher for a manual play and permits declining the optional Main effect", async () => {
+  it("does not activate the watcher for a manual play", async () => {
     const manual = setupEngine(
       {
         0: { battleArea: [{ card: ANUBIS, as: "anubis" }], hand: [{ card: CANDIDATE, as: "manual" }] },
@@ -238,22 +236,53 @@ describe("EX5-062 Anubismon", () => {
     );
     expect(manual.state.players[1]!.battleArea.some((permanent) => permanent.permanentId === lv5Id)).toBe(true);
     expect(manual.state.pendingDecision).toBeUndefined();
+  });
 
-    const declined = setupEngine(
+  it("must play a purple Digimon from trash after declining to trash cards from hand", async () => {
+    const s = setupEngine(
       {
-        0: { battleArea: [{ card: ANUBIS, as: "anubis" }], trash: [{ card: CANDIDATE, as: "candidate" }] },
+        0: {
+          battleArea: [{ card: ANUBIS, as: "anubis" }],
+          hand: ["BT1-009"],
+          trash: [
+            { card: CANDIDATE, as: "candidate" },
+            { card: CANDIDATE, as: "otherCandidate" },
+          ],
+        },
         1: { battleArea: [{ card: OPP_LV5, as: "lv5", dp: 5000 }] },
       },
       { autoDeclineOptional: true, autoSelectCards: true },
     );
-    declined.state.memory = 4;
-    await declined.ready();
-    activateMain(declined, "anubis");
-    await settle();
-    expect(declined.state.players[0]!.trash.some((card) => card.cardId === CANDIDATE)).toBe(true);
-    expect(declined.state.players[1]!.battleArea.some((permanent) => permanent.topCard?.cardId === OPP_LV5)).toBe(true);
-    expect(declined.state.memory).toBe(4);
-    expect(declined.state.pendingDecision).toBeUndefined();
+    s.state.memory = 4;
+    await s.ready();
+    activateMain(s, "anubis");
+    await settle(() => s.state.players[1]!.battleArea.length === 0);
+
+    expect(s.state.players[0]!.hand.map((card) => card.cardId)).toEqual(["BT1-009"]);
+    expect(s.state.players[0]!.battleArea.filter((permanent) => permanent.topCard?.cardId === CANDIDATE)).toHaveLength(
+      1,
+    );
+    expect(s.state.players[0]!.trash.filter((card) => card.cardId === CANDIDATE)).toHaveLength(1);
+    expect(s.state.players[1]!.battleArea).toHaveLength(0);
+    expect(s.state.memory).toBe(0);
+    expect(s.state.pendingDecision).toBeUndefined();
+    expect(observe(s.engine).activatableEffects(s.perm("anubis"))).toEqual([]);
+  });
+
+  it("finishes the effect when the trash holds no purple Digimon", async () => {
+    const s = setupEngine(
+      { 0: { battleArea: [{ card: ANUBIS, as: "anubis" }], hand: ["BT1-009"], trash: ["BT1-012"] } },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 4;
+    await s.ready();
+    activateMain(s, "anubis");
+    await settle(() => s.state.players[0]!.hand.length === 0);
+
+    expect(s.state.players[0]!.battleArea).toHaveLength(1);
+    expect(s.state.players[0]!.trash.map((card) => card.cardId).sort()).toEqual(["BT1-009", "BT1-012"]);
+    expect(s.state.memory).toBe(4);
+    expect(s.state.pendingDecision).toBeUndefined();
   });
 
   it("plays two Royal Knights from a legal breeding stack but the watcher deletes/draws only once (Q3664)", async () => {
