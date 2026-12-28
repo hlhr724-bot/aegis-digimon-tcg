@@ -88,7 +88,9 @@ export function ManualPermanentDialog({
           </div>
         </details>
       </ArenaPermanentInspector>
-      {zoom ? <CardZoomOverlay cardId={zoom.cardId} artId={zoom.artId} onClose={() => setZoom(null)} /> : null}
+      {zoom ? (
+        <CardZoomOverlay cardId={zoom.cardId} artId={zoom.artId} useSelectedSleeve onClose={() => setZoom(null)} />
+      ) : null}
     </>
   );
 }

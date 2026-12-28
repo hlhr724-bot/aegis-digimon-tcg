@@ -588,8 +588,7 @@ function GameScreenSession({
     picks,
     setPicks,
     decisionAsDialog,
-    setZoomCardId,
-    setZoomArtId,
+    setZoomCard,
     dualPlay,
     setDualPlay,
     assemblyPick,
@@ -1731,7 +1730,10 @@ function GameScreenSession({
         selectableInstanceIds: [],
         pickedInstanceIds: [],
         onToggle: () => undefined,
-        onInspect: (id) => setZoomCardId(handEntries.find((entry) => entry.instanceId === id)?.cardId ?? null),
+        onInspect: (id) => {
+          const entry = handEntries.find((candidate) => candidate.instanceId === id);
+          setZoomCard(entry ? { cardId: entry.cardId, artId: entry.artId, useSelectedSleeve: true } : null);
+        },
       }
     : combatWindows.counterWindow
       ? {
@@ -2315,7 +2317,12 @@ function GameScreenSession({
     if (pick) {
       return pick.onToggle;
     }
-    const zoom = () => setZoomCardId(perm.topCard.cardId);
+    const zoom = () =>
+      setZoomCard({
+        cardId: perm.topCard.cardId,
+        artId: perm.topCard.artId,
+        useSelectedSleeve: side === Side.Viewer,
+      });
     const act = side === Side.Viewer ? actions.onYourPerm(perm) : actions.onOppPerm(perm);
     if (dnaChoosing) {
       return zoom;
@@ -2551,10 +2558,7 @@ function GameScreenSession({
           actions.showCardMenu(perm.permanentId, Side.Opponent, { preserveSelection: true });
         },
       }}
-      onOpenCard={(cardId, artId) => {
-        setZoomCardId(cardId);
-        setZoomArtId(artId);
-      }}
+      onOpenCard={(cardId, artId) => setZoomCard({ cardId, artId })}
     />
   );
   return (

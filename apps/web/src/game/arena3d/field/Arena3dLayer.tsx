@@ -3,7 +3,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState, type RefObject } f
 import type { CardInstance, FieldEffectView, Permanent } from "@aegis/shared";
 import { ClientErrorBoundary } from "@/clientErrors/ClientErrorBoundary";
 import { REDUCED_MOTION_QUERY } from "@/design/motion/reducedMotionQuery";
-import { useCardSleeve, useEggSleeve } from "@/design/sleeve";
+import { DEFAULT_EGG_SLEEVE, useCardSleeve, useEggSleeve } from "@/design/sleeve";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import type { ArenaEnvironment } from "@/game/arena3d/ArenaEnvironment";
 import { ArenaZone } from "@/game/arena3d/ArenaZone";
@@ -68,6 +68,7 @@ type Props = {
 };
 
 const DEFAULT_SLEEVE = "/sleeves/digimon-standard.webp";
+const OPPONENT_EGG_SLEEVE = DEFAULT_EGG_SLEEVE.src ?? DEFAULT_SLEEVE;
 
 const Arena3dScene = createLazyComponent({
   load: () => import("@/game/arena3d/field/Arena3dScene"),
@@ -160,21 +161,29 @@ function Arena3dLayerScene(props: Props) {
       opponentTrash: props.opponentZones.trash.length,
     },
   });
-  const fieldPermanents = [
-    ...props.viewerBattleArea,
-    ...props.opponentBattleArea,
-    props.opponentBreeding,
-    props.viewerBreeding,
-  ];
+  const viewerPermanents = [...props.viewerBattleArea, props.viewerBreeding];
+  const opponentPermanents = [...props.opponentBattleArea, props.opponentBreeding];
   const customBuildVersion = useCustomBuildVersion();
-  const cardSignature = describeCards(fieldPermanents);
+  const cardSignature = `${describeCards(viewerPermanents)}/${describeCards(opponentPermanents)}`;
   const cards = useMemo(
-    () => buildArenaFieldCards({ permanents: fieldPermanents, backUrl }),
+    () =>
+      new Map([
+        ...buildArenaFieldCards({ permanents: viewerPermanents, backUrl }),
+        ...buildArenaFieldCards({ permanents: opponentPermanents, backUrl: DEFAULT_SLEEVE }),
+      ]),
     [cardSignature, backUrl, customBuildVersion],
   );
   const zoneSignature = `${describeZones(props.viewerZones)}/${describeZones(props.opponentZones)}`;
   const zones = useMemo(
-    () => buildArenaZoneCards({ viewer: props.viewerZones, opponent: props.opponentZones, backUrl, eggBackUrl }),
+    () =>
+      buildArenaZoneCards({
+        viewer: props.viewerZones,
+        opponent: props.opponentZones,
+        backUrl,
+        eggBackUrl,
+        opponentBackUrl: DEFAULT_SLEEVE,
+        opponentEggBackUrl: OPPONENT_EGG_SLEEVE,
+      }),
     [zoneSignature, backUrl, eggBackUrl, customBuildVersion],
   );
 

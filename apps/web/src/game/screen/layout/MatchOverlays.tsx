@@ -388,7 +388,7 @@ export function MatchOverlays({
       {!gameOver ? (
         <SecurityScenes
           {...scenes}
-          cardDetailOpen={Boolean(overlays.zoomCardId)}
+          cardDetailOpen={Boolean(overlays.zoomCard)}
           compact={collapseNotices}
           boardElement={boardRef.current}
           stowBranches={
@@ -408,8 +408,7 @@ export function MatchOverlays({
         playerAvatars={seatAvatars}
         viewerSeat={logViewerSeat}
         historyOpen={overlays.historyOpen}
-        zoomCardId={overlays.zoomCardId}
-        zoomArtId={overlays.zoomArtId}
+        zoomCard={overlays.zoomCard}
         bugReportOpen={overlays.bugReportOpen}
         arenaLook={
           overlays.arenaLookOpen
@@ -436,8 +435,8 @@ export function MatchOverlays({
             : undefined
         }
         onCloseHistory={() => overlays.setHistoryOpen(false)}
-        onOpenCard={overlays.setZoomCardId}
-        onCloseZoom={() => overlays.setZoomCardId(null)}
+        onOpenCard={(cardId) => overlays.setZoomCard({ cardId })}
+        onCloseZoom={() => overlays.setZoomCard(null)}
         onCloseBugReport={() => overlays.setBugReportOpen(false)}
         onMenu={() => onExit("home")}
         onRematch={onRematch}

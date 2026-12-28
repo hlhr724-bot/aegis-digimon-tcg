@@ -17,6 +17,7 @@ import type { GameOverOutcome } from "../../gameOverSplash";
 import type { ArenaDeckColors } from "../../../design/arenaPalette";
 import { ArenaLookDialog } from "./ArenaLookDialog";
 import type { ReplaySaveProps } from "../../../replays/ReplaySavePrompt";
+import type { ZoomCard } from "@/game/screen/model/ZoomCard";
 
 export function MatchStatusOverlays({
   turns,
@@ -24,8 +25,7 @@ export function MatchStatusOverlays({
   playerAvatars,
   viewerSeat,
   historyOpen,
-  zoomCardId,
-  zoomArtId,
+  zoomCard,
   bugReportOpen,
   arenaLook,
   matchLogId,
@@ -47,8 +47,7 @@ export function MatchStatusOverlays({
   playerAvatars?: SeatAvatars;
   viewerSeat?: Seat;
   historyOpen: boolean;
-  zoomCardId: string | null;
-  zoomArtId: string | undefined;
+  zoomCard: ZoomCard | null;
   bugReportOpen: boolean;
   /** The board look settings, while the viewer has them open. */
   arenaLook?: { deckColors: ArenaDeckColors; onClose: () => void; handoffUrl?: string };
@@ -105,7 +104,7 @@ export function MatchStatusOverlays({
         />
       ) : null}
 
-      {zoomCardId ? <CardZoomOverlay cardId={zoomCardId} artId={zoomArtId} onClose={onCloseZoom} /> : null}
+      {zoomCard ? <CardZoomOverlay {...zoomCard} onClose={onCloseZoom} /> : null}
 
       {bugReportOpen ? (
         <BugReportDialog signedIn={signedIn} matchLogId={matchLogId} onClose={onCloseBugReport} />
