@@ -278,7 +278,7 @@ export function buildCombatHooks(engine: GameEngine): CombatHooks {
         trigger.deletingPermanentId === undefined
           ? undefined
           : engine.access.permanentById(trigger.deletingPermanentId);
-      if (winner !== undefined) {
+      if (winner !== undefined && winner.controllerSeat !== trigger.deletedControllerSeat) {
         // Battle victory and deletion reactions trigger together. Snapshot the winner's
         // printed effects before the turn player chooses their shared resolution order.
         const scoped: CardInstance[] = [];
