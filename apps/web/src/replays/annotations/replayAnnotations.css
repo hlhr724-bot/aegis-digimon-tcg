@@ -1,7 +1,7 @@
 .replay-annotations {
   position: absolute;
   z-index: 3;
-  top: max(68px, calc(env(safe-area-inset-top) + 56px));
+  top: var(--replay-panel-top);
   right: max(12px, env(safe-area-inset-right));
   bottom: max(156px, calc(env(safe-area-inset-bottom) + 144px));
   display: flex;

@@ -158,12 +158,14 @@
   background: var(--ds-paper);
   color: var(--ds-text);
   --replay-tools-top: 12px;
+  --replay-panel-top: max(68px, calc(env(safe-area-inset-top) + 56px));
 }
 @media (max-width: 1023px) and (orientation: portrait) {
   .replay-player {
     --replay-tools-top: 4px;
   }
   .replay-player:not(.replay-player--recording) .replay-player__body {
+    --replay-panel-top: 8px;
     top: calc(max(4px, env(safe-area-inset-top)) + 48px);
   }
 }
@@ -290,7 +292,7 @@
 .replay-history {
   position: absolute;
   z-index: 3;
-  top: max(68px, calc(env(safe-area-inset-top) + 56px));
+  top: var(--replay-panel-top);
   right: max(12px, env(safe-area-inset-right));
   bottom: max(156px, calc(env(safe-area-inset-bottom) + 144px));
   width: min(340px, calc(100% - 24px));
