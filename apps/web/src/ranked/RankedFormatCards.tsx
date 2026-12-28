@@ -23,7 +23,7 @@ export function RankedFormatCards({ season, seasons, format }: Props) {
           <h3>{t("ranked.format.rules")}</h3>
           <ul>
             <li>{t("ranked.season.clock")}</li>
-            {season?.bestOf.includes(3) ? <li>{t("ranked.season.seriesClock")}</li> : null}
+            {season?.bestOf?.includes(3) ? <li>{t("ranked.season.seriesClock")}</li> : null}
             <li>{t("ranked.format.legality")}</li>
           </ul>
         </div>

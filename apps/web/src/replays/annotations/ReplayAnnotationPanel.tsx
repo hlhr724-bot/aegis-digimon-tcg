@@ -46,7 +46,7 @@ export function ReplayAnnotationPanel({ replay, annotations, index, skipThinking
 
   function getMomentLabel(entry: ReplayAnnotationEntry) {
     const moment = { turn: entry.turn, action: entry.frameIndex + 1 };
-    if (entry.kind === "note" && entry.note.endFrameIndex !== null) {
+    if (entry.kind === "note" && entry.note.endFrameIndex != null) {
       return t("replayAnnotations.segment", { ...moment, end: entry.note.endFrameIndex + 1 });
     }
     return t("replayAnnotations.moment", moment);

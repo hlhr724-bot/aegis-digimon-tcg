@@ -24,8 +24,11 @@ it("states the series rule next to the single-game rule when the season offers b
   expect(screen.getByText(/^BO3 · 48 minutes per game/)).toBeTruthy();
 });
 
-it("states only the single-game rule when the season offers best of one", () => {
-  renderCards({ ...SEASON, id: 1, bestOf: [1] });
+it.each<{ source: string; bestOf: RankedSeason["bestOf"] | undefined }>([
+  { source: "the season offers best of one", bestOf: [1] },
+  { source: "an older server sends no match lengths", bestOf: undefined },
+])("states only the single-game rule when $source", ({ bestOf }) => {
+  renderCards({ ...SEASON, id: 1, bestOf } as RankedSeason);
 
   expect(screen.getByText(/^BO1 · 48 minutes/)).toBeTruthy();
   expect(screen.queryByText(/^BO3/)).toBeNull();

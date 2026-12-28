@@ -45,7 +45,7 @@ export function ReplayNoteForm({
   const [details, setDetails] = useState(initialDetails);
   const [saving, setSaving] = useState(false);
   const text = normalizeReplayNoteText(draft);
-  const endFrameIndex = segment && segment.frameIndex < segment.lastIndex ? details.endFrameIndex : null;
+  const endFrameIndex = segment && segment.frameIndex < segment.lastIndex ? (details.endFrameIndex ?? null) : null;
 
   useEffect(() => {
     if (focusOnMount) {
