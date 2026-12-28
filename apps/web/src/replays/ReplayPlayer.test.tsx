@@ -578,7 +578,12 @@ async function playLinkedAttackPastSegment(
   const frames = Array.from({ length: 6 }, (_, index) => ({
     ...first,
     atMs: index * 1000,
-    state: { ...first.state, stateVersion: index + 1, memory: index } as unknown as GameState,
+    state: {
+      ...first.state,
+      stateVersion: index + 1,
+      memory: index,
+      turnCount: index < 4 ? 1 : 2,
+    } as unknown as GameState,
     events: attackEvents.filter((event) => event.seq === index),
   })) as unknown as MatchReplay["frames"];
   const deck = { deckName: "Starter", mainDeck: [], eggDeck: [] };
@@ -644,4 +649,23 @@ it.each([
   fireEvent.click(screen.getByRole("button", { name: "Pause" }));
   apply();
   expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+});
+
+it.each([
+  ["Next action", "Action 5 of 6"],
+  ["Go to end", "Action 6 of 6"],
+])("continues a paused linked attack loaded through the last action with %s", async (control, position) => {
+  await playLinkedAttackPastSegment();
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: control }));
+  await act(() => vi.advanceTimersByTimeAsync(500));
+  expect(screen.getByText(position)).toBeTruthy();
+});
+
+it("selects the turn of the shown action of a paused linked attack", async () => {
+  await playLinkedAttackPastSegment();
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Turn" }).value).toBe("0");
 });

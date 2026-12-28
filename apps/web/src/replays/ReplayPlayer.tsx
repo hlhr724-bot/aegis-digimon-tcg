@@ -122,9 +122,9 @@ export function ReplayPlayer({
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const turns = useMemo(() => turnPositions(replay), [replay]);
-  const atEnd = cursor.index === replay.frames.length - 1;
   const atSegmentEnd = segment !== undefined && cursor.index >= segment.end;
   const shownIndex = Math.min(cursor.index, segment?.end ?? cursor.index);
+  const atEnd = shownIndex === replay.frames.length - 1;
   const practicePosition = useMemo(
     () => (onPlayFromHere ? buildReplayPosition({ replay, index: shownIndex, seat: viewerSeat }) : undefined),
     [onPlayFromHere, replay, shownIndex, viewerSeat],
@@ -433,7 +433,7 @@ export function ReplayPlayer({
     setSegment(undefined);
     setPlaying(true);
   }
-  const currentTurn = turns.filter((turn) => turn.index <= cursor.index).at(-1)!;
+  const currentTurn = turns.filter((turn) => turn.index <= shownIndex).at(-1)!;
   const stopped = replay.stoppedAtRulesChange === true;
   const outcome = stopped
     ? t("replay.finished")
