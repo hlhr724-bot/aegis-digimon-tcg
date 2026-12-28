@@ -7,6 +7,7 @@ const STATEMENTS = [
 
 export const rankedBestOf: Migration = {
   id: "079-ranked-best-of",
+  lock: "LOCK TABLE ranked_pairs, ranked_queue IN ACCESS EXCLUSIVE MODE NOWAIT",
   up: async (db) => {
     for (const statement of STATEMENTS) {
       await db.query(statement);

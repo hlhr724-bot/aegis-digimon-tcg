@@ -11,6 +11,7 @@ const STATEMENTS = [
 
 export const rankedBestOfThreeRecord: Migration = {
   id: "080-ranked-best-of-three-record",
+  lock: "LOCK TABLE player_stats, ranked_standings IN ACCESS EXCLUSIVE MODE NOWAIT",
   up: async (db) => {
     for (const statement of STATEMENTS) {
       await db.query(statement);
