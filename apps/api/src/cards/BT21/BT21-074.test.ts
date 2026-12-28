@@ -49,6 +49,11 @@ describe("BT21-074 Satellamon", () => {
         ],
       }),
     );
+    const protections = compiled.effects
+      .flatMap((effect) => effect.actions)
+      .filter((action) => action.kind === "Restrict");
+    expect(protections).toHaveLength(4);
+    for (const protection of protections) expect(protection).toHaveProperty("byOpponentEffectsOnly", true);
     expect(compiled.linkRequirement).toEqual([{ traits: ["Appmon"], cost: 3 }]);
     expect(compiled.coverage).toBe("full");
     expect(compiled.residual).toEqual([]);
@@ -264,6 +269,50 @@ describe("BT21-074 Satellamon", () => {
     expect(s.perm("protected").stack.map((card) => card.cardId)).toEqual(["BT21-070", "BT21-042", "BT21-044"]);
     expect(s.perm("timemonB").linked.some((card) => card.instanceId === s.inst("appmonB").instanceId)).toBe(true);
     expect(s.state.memory).toBe(6);
+  });
+
+  it("lets its controller's own De-Digivolve effect affect the protected Digimon", async () => {
+    const preferred: string[] = [];
+    const s = setupEngine(
+      {
+        0: {
+          hand: [
+            { card: "BT21-074", as: "satellamon" },
+            { card: "BT21-070", as: "appmon" },
+          ],
+          battleArea: [{ card: "BT21-045", as: "protected", under: ["BT21-042", "BT21-044"] }],
+          security: ["ST17-13"],
+        },
+        1: { battleArea: [{ card: "BT1-058", as: "attacker" }] },
+      },
+      {
+        autoAcceptOptional: true,
+        autoSelectCards: true,
+        preferInstanceIds: preferred,
+        declinePrompts: ["digivolve into this card"],
+      },
+    );
+    preferred.push(s.perm("protected").topCard.instanceId);
+    s.state.memory = 10;
+    await s.ready();
+
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("satellamon").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => observe(s.engine).isRestricted(s.perm("protected"), "cantBeDeDigivolved"));
+
+    s.state.turnSeat = 1;
+    s.state.memory = 3;
+    expect(
+      s.engine.applyIntent(1, {
+        type: "attack",
+        attackerPermanentId: s.perm("attacker").permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.events.some((event) => event.kind === "securityChecked") && !observe(s.engine).isAttacking());
+
+    expect(s.perm("protected").topCard.cardId).toBe("BT21-044");
   });
 
   it("applies the same placement and protection through public When Digivolving", async () => {

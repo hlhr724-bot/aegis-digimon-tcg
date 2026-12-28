@@ -76847,6 +76847,7 @@
             "kind": "Restrict",
             "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1, "sameTarget": true },
             "restriction": "cantBeDeDigivolved",
+            "byOpponentEffectsOnly": true,
             "duration": "untilOpponentTurnEnd"
           }
         ]
@@ -76888,6 +76889,7 @@
             "kind": "Restrict",
             "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1, "sameTarget": true },
             "restriction": "cantBeDeDigivolved",
+            "byOpponentEffectsOnly": true,
             "duration": "untilOpponentTurnEnd"
           }
         ]
