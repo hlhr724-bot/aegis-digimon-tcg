@@ -62,7 +62,7 @@ export function DeckBuilder({
         onSaveDeck(
           {
             ...copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })),
-            id: createBlankDeck(decks).id,
+            id: `copy-${crypto.randomUUID()}`,
             community: undefined,
           },
           false,

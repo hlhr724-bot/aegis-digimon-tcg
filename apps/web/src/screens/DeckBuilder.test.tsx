@@ -29,10 +29,12 @@ it("duplicates a saved deck under a new id without its community link", () => {
     </I18nProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Duplicate deck" }));
-  expect(onSaveDeck).toHaveBeenCalledExactlyOnceWith(
-    { ...original, id: "custom-2", name: "Aggro (copy)", community: undefined },
-    false,
-  );
+  fireEvent.click(screen.getByRole("button", { name: "Duplicate deck" }));
+  const id = expect.stringMatching(/^copy-[0-9a-f-]{36}$/);
+  expect(onSaveDeck).toHaveBeenCalledTimes(2);
+  expect(onSaveDeck).toHaveBeenLastCalledWith({ ...original, id, name: "Aggro (copy)", community: undefined }, false);
+  const [first, second] = onSaveDeck.mock.calls.map(([deck]) => deck.id);
+  expect(first).not.toBe(second);
 });
 
 it("changes the art of every card in the edited deck", async () => {
