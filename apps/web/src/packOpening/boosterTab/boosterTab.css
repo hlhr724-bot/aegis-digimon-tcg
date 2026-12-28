@@ -162,13 +162,20 @@
 
 .booster-hero__set {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  max-width: 100%;
   gap: 8px;
   color: var(--ds-text-3);
   font-size: 12.5px;
 }
 
+.booster-hero__set span {
+  flex: none;
+}
+
 .booster-hero__set select {
+  min-width: 0;
   height: 36px;
   padding: 0 10px;
   color: var(--ds-text);
