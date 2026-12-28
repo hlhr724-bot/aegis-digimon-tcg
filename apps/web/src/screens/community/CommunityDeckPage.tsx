@@ -14,6 +14,7 @@ import { Panel, SectionHeading } from "../../design/surfaces";
 import { Icons } from "../../design/icons";
 import { displayCoverArt, displayCoverCard } from "../../game/decks";
 import { useTranslation } from "../../i18n";
+import { useDocumentTitle } from "@/publicPages/useDocumentTitle";
 import { DeckImageButton } from "../DeckImageButton";
 import { deckSections } from "../deckSections";
 import { LikeButton } from "./LikeButton";
@@ -72,6 +73,13 @@ export function CommunityDeckPage({
       current = false;
     };
   }, [deckId]);
+
+  useDocumentTitle({
+    title:
+      load.status === "ready"
+        ? `${load.deck.name} by ${load.deck.author.displayName}: Digimon TCG Deck | Aegis`
+        : undefined,
+  });
 
   const back = (
     <button type="button" className="community-back" onClick={onBack}>

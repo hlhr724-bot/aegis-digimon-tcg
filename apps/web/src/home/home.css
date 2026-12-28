@@ -77,6 +77,12 @@
   padding: 16px 20px 20px;
 }
 
+.home-card[aria-busy="true"] .home-card__content {
+  min-height: 500px;
+  color: var(--ds-text-3);
+  font-size: 13px;
+}
+
 .home-count-badge {
   display: inline-flex;
   height: 22px;
@@ -806,6 +812,29 @@
   }
 }
 
+.home-about {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-5);
+}
+
+.home-about p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+.home-about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-5);
+}
+
+.home-about__links a {
+  color: var(--ds-accent-strong);
+  font-weight: 600;
+}
+
 .home-guides {
   display: flex;
   align-items: center;
@@ -902,6 +931,14 @@
 }
 
 @container home (max-width: 640px) {
+  .home-card[aria-busy="true"] .home-card__content {
+    min-height: 240px;
+  }
+
+  .home-replays[aria-busy="true"] .home-card__content {
+    min-height: 900px;
+  }
+
   .home-wrap {
     gap: 14px;
     padding: 14px var(--ds-gutter-phone) var(--ds-space-6);
@@ -923,6 +960,7 @@
     order: 1;
   }
 
+  .home-forum,
   .home-booster {
     order: 2;
   }
@@ -931,7 +969,8 @@
     order: 3;
   }
 
-  .home-live {
+  .home-live,
+  .home-replays {
     order: 4;
   }
 

@@ -87,6 +87,8 @@ describe("public deck link preview", () => {
     expect(lines[1]).toMatch(/^Key Digimon: [^,]+(, [^,]+){0,2}$/);
     expect(lines[2]).toMatch(/^\d+ Digimon · \d+ Tamers? · \d+ Options?$/);
     expect(lines.at(-1)).toBe("0 likes · 0 copies");
+    expect(html).toContain("<h1>Jesmon Blitz by Author</h1>");
+    expect(html).toContain(`<p>${lines[1]}</p>`);
     expect(html).toMatch(/<meta name="theme-color" content="#[0-9a-f]{6}">/);
     expect(html).toContain(`<link rel="canonical" href="${WEB_ORIGIN}/community/decks/${id}">`);
     expect(html).toMatch(

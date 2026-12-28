@@ -62,7 +62,7 @@ describe("CommunityPlayerPage", () => {
     vi.spyOn(communityApi, "player").mockResolvedValue(player);
     const onOpenDeck = renderPage();
     expect(await screen.findByRole("heading", { name: "Gotsumon" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Jesmon Blitz" }));
+    fireEvent.click(screen.getByRole("link", { name: "Jesmon Blitz" }));
     expect(onOpenDeck).toHaveBeenCalledWith("deck-1");
   });
 
@@ -74,7 +74,7 @@ describe("CommunityPlayerPage", () => {
     expect(screen.getByText("12")).toBeTruthy();
     expect(screen.getByRole("heading", { name: en["publicProfile.showcase"] })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: en["publicProfile.statsTitle"] })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Showcase Pick" }));
+    fireEvent.click(screen.getByRole("link", { name: "Showcase Pick" }));
     expect(onOpenDeck).toHaveBeenCalledWith("deck-2");
   });
 

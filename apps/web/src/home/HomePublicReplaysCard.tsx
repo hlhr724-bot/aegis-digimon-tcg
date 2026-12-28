@@ -16,10 +16,11 @@ type HomePublicReplaysCardParams = {
 
 export function HomePublicReplaysCard({ onOpen, onViewAll, load }: HomePublicReplaysCardParams) {
   const { t } = useTranslation();
-  const { replays } = usePublicReplays({ pageSize: HOME_PUBLIC_REPLAY_COUNT, load });
+  const { replays, loading } = usePublicReplays({ pageSize: HOME_PUBLIC_REPLAY_COUNT, load });
   return (
     <HomeCard
       className="home-replays"
+      loading={loading && replays.length === 0}
       title={t("publicReplays.title")}
       description={t("publicReplays.description")}
       action={{ label: t("home.viewAll"), onClick: onViewAll }}

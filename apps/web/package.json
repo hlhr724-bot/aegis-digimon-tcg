@@ -1,12 +1,12 @@
 {
   "name": "@aegis/web",
-  "version": "1.110.0-beta",
+  "version": "1.111.0-beta",
   "private": true,
   "description": "Aegis client: React + TypeScript + Vite. A pure function of synchronized state; sends intents, contains no rules.",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node ../../tools/translations/audit-card-translations.mjs --check && node ../../tools/typescript/tsc.mjs web -p tsconfig.build.json --singleThreaded && vite build && sentry-cli sourcemaps inject dist/assets && node scripts/precompress-assets.mjs",
+    "build": "node ../../tools/translations/audit-card-translations.mjs --check && node ../../tools/typescript/tsc.mjs web -p tsconfig.build.json --singleThreaded && vite build && sentry-cli sourcemaps inject dist/assets && node scripts/build-public-pages.mjs && node scripts/precompress-assets.mjs",
     "preview": "vite preview",
     "typecheck": "node ../../tools/typescript/tsc.mjs web --noEmit -p tsconfig.json --singleThreaded",
     "test": "vitest run --passWithNoTests",

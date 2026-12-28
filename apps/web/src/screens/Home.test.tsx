@@ -132,6 +132,27 @@ function openBugReport(id: number, fields: Partial<ForumItem> = {}): ForumItem {
 }
 
 describe("the home screen", () => {
+  it("keeps the live match card busy instead of reporting no matches while it loads", async () => {
+    renderHome();
+    const card = screen.getByRole("heading", { name: "Live matches" }).closest("section")!;
+    expect(card.getAttribute("aria-busy")).toBe("true");
+    expect(within(card).queryByText("No live matches right now")).toBeNull();
+    await vi.waitFor(() => expect(card.getAttribute("aria-busy")).toBeNull());
+  });
+
+  it("explains Aegis to guests and links to the public pages", () => {
+    renderHome();
+    const about = screen.getByRole("region", { name: "What is Aegis?" });
+    expect(
+      within(about)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/how-to-play/", "/collection", "/community", "/tournaments"]);
+    cleanup();
+    renderHome({ accountId: "account-1" });
+    expect(screen.queryByRole("region", { name: "What is Aegis?" })).toBeNull();
+  });
+
   it("previews three open bug reports, waiting votes first, without the Aegis coin balance", async () => {
     bugForumSummary = { open: 5, awaitingVote: 3, aegisCoins: 12 };
     openBugReports = [
@@ -241,7 +262,7 @@ describe("the home screen", () => {
 
   it("goes straight to the dashboard without a welcome banner", () => {
     renderHome();
-    expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Aegis, a Digimon TCG simulator" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Play now" })).toBeNull();
   });
 
