@@ -50,7 +50,7 @@
   text-align: left;
   text-transform: uppercase;
   color: var(--ds-text);
-  background: #1c2b4d;
+  background: var(--ds-game-fill, #1c2b4d);
   cursor: pointer;
 }
 
