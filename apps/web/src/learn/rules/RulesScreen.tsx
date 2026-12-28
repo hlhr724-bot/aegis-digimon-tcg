@@ -19,6 +19,7 @@ import { rulesChapterGroups } from "@/learn/rules/rulesChapterGroups";
 import { RulesChapterContent } from "@/learn/rules/RulesChapterContent";
 import { ChapterBattleList } from "@/learn/rules/ChapterBattleList";
 import type { RulesGuideChapter } from "@/learn/rules/RulesGuideChapter";
+import { normalizeSearchText } from "@/lib/normalizeSearchText";
 import "@/learn/rules/rules.css";
 
 type Params = { signedIn: boolean; onBack: () => void; onStartLesson: (lessonId: string) => void };
@@ -61,19 +62,12 @@ function getSelectedChapterId(anchor: string): RulesChapterId {
   return rulesChapters.find((chapter) => anchor.startsWith(`rule-${chapter.id}-`))?.id ?? "goal";
 }
 
-function normalizeRulesSearch(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
-
 type SearchParams = { chapter: RulesGuideChapter; query: string };
 
 function matchesChapterSearch({ chapter, query }: SearchParams): boolean {
   return (
     !query ||
-    normalizeRulesSearch(
+    normalizeSearchText(
       [chapter.title, ...chapter.topics.flatMap((topic) => [topic.title, topic.rule, topic.body])].join(" "),
     ).includes(query)
   );
@@ -98,7 +92,7 @@ export function RulesScreen({ onBack, onStartLesson }: Params) {
   const previous = chapters[chapterIndex - 1];
   const next = chapters[chapterIndex + 1];
   const cards = exampleCards[chapter.id] ?? [];
-  const query = normalizeRulesSearch(filter.trim());
+  const query = normalizeSearchText(filter.trim());
   const visibleGroups = rulesChapterGroups
     .map((group) => ({
       ...group,
