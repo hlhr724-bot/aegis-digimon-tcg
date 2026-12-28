@@ -98,6 +98,10 @@ import type { ReplayAnnotationStore } from "#api/replays/annotations/ReplayAnnot
 import { LIVE_REPLAY_ANNOTATION_CHANNEL } from "@aegis/shared/replays/annotations/LiveReplayAnnotation";
 import { ChatReportStatus } from "@aegis/shared/chat/ChatReportStatus";
 import { CHAT_REPORT_CHANNEL, type ChatReportUpdate } from "@aegis/shared/chat/ChatReportUpdate";
+import { CHAT_REFUSAL_CHANNEL, type ChatRefusal } from "@aegis/shared/chat/ChatRefusal";
+import { ChatRefusalReason } from "@aegis/shared/chat/ChatRefusalReason";
+import { findActiveSanctions } from "#api/accounts/sanctions/findActiveSanctions";
+import { findBlockedAccountIds } from "#api/blocks/findBlockedAccountIds";
 import { MatchChatReports } from "#api/messages/MatchChatReports";
 import { isWellFormedIntent } from "@aegis/shared/protocol/isWellFormedIntent";
 import {
@@ -564,6 +568,7 @@ export class AegisRoom extends Room<{
       seat: Seat;
       name: string;
       deck: SealedDeck;
+      accountId: string | undefined;
     }
   >();
 
@@ -701,6 +706,7 @@ export class AegisRoom extends Room<{
         return false;
       }
       try {
+        const ticket = await this.accounts().consumeRoomTicket(options.authTicket);
         const authorized = await new PrivateSealedStore(this.accounts()).authorize({
           ...options.privateSealedGame,
           roomId: this.roomId,
@@ -708,7 +714,7 @@ export class AegisRoom extends Room<{
         if ([...this.privateSealedSeats.values()].some((entry) => entry.seat === authorized.seat)) {
           return false;
         }
-        this.privateSealedSeats.set(client.sessionId, authorized);
+        this.privateSealedSeats.set(client.sessionId, { ...authorized, accountId: ticket?.account.id });
         this.seriesSeatByClient.set(client.sessionId, authorized.seat);
         return true;
       } catch {
@@ -1682,7 +1688,9 @@ export class AegisRoom extends Room<{
         return;
       }
       if (type === CHAT_CHANNEL) {
-        this.handleChat(client, payload);
+        void this.handleChat(client, payload).catch((error: unknown) =>
+          this.debugError("[AegisRoom] chat message dropped", error),
+        );
         return;
       }
       if (type === CHAT_REPORT_CHANNEL) {
@@ -4566,7 +4574,23 @@ export class AegisRoom extends Room<{
       .catch((error: unknown) => this.debugError("[AegisRoom] replay annotation failed", error));
   }
 
-  private handleChat(client: Client, payload: unknown): void {
+  private getChatAccountId(sessionId: string): string | undefined {
+    return (
+      this.accountByClient.get(sessionId) ??
+      this.spectatorIdentities.get(sessionId)?.id ??
+      this.privateSealedSeats.get(sessionId)?.accountId
+    );
+  }
+
+  private async findChatRefusal(accountId: string | undefined): Promise<ChatRefusal | undefined> {
+    if (!accountId) {
+      return { reason: ChatRefusalReason.SIGN_IN_REQUIRED.value };
+    }
+    const [sanction] = await findActiveSanctions({ db: this.accounts().pool, accountId });
+    return sanction && { reason: ChatRefusalReason.SILENCED.value, sanction };
+  }
+
+  private async handleChat(client: Client, payload: unknown): Promise<void> {
     const sender = this.chatSender(client);
     if (!sender) return;
     const parsed = parseChatMessage(payload);
@@ -4579,10 +4603,22 @@ export class AegisRoom extends Room<{
     const lastChatAt = this.lastChatAtBySender.get(cooldownKey);
     if (lastChatAt !== undefined && now - lastChatAt < CHAT_COOLDOWN_MS) return;
     this.lastChatAtBySender.set(cooldownKey, now);
+    const accountId = this.getChatAccountId(client.sessionId);
+    const refusal = message.kind === "text" ? await this.findChatRefusal(accountId) : undefined;
+    if (refusal) {
+      client.send(CHAT_REFUSAL_CHANNEL, refusal);
+      return;
+    }
+    const hiddenFrom = accountId
+      ? await findBlockedAccountIds({ db: this.accounts().pool, accountId })
+      : new Set<string>();
     this.debug("client.chat", { sender, sessionId: client.sessionId, ...message });
     const broadcast: ChatBroadcast = { sender, message };
     const shared = this.state.spectatorsCanChat;
     for (const recipient of this.clients) {
+      if (hiddenFrom.has(this.getChatAccountId(recipient.sessionId) ?? "")) {
+        continue;
+      }
       const isPlayer = this.seatByClient.has(recipient.sessionId);
       const isSpectator = this.spectatorClients.has(recipient.sessionId) && !isPlayer;
       const receivesPlayerChat = isPlayer || (shared && isSpectator);
@@ -4591,18 +4627,17 @@ export class AegisRoom extends Room<{
         recipient.send(CHAT_CHANNEL, broadcast);
       }
     }
-    if (sender.kind === "player" && message.kind === "text") {
-      this.chatReports.record({
-        seat: sender.seat,
-        accountId: this.accountByClient.get(client.sessionId),
-        text: message.text,
-      });
+    if (parsed.kind !== "text" || message.kind !== "text") {
+      return;
+    }
+    const recorded = { accountId, text: message.text, original: parsed.text, hiddenFrom };
+    if (sender.kind === "player") {
+      this.chatReports.record({ seat: sender.seat, ...recorded });
       this.offerChatReport(sender.seat);
     }
-    if (sender.kind === "spectator" && message.kind === "text" && shared) {
+    if (sender.kind === "spectator" && shared) {
       this.chatReports.recordSpectator({
-        accountId: this.spectatorIdentities.get(client.sessionId)?.id,
-        text: message.text,
+        ...recorded,
         spectator: { number: sender.number, name: sender.name },
       });
       this.offerChatReport();
@@ -4626,14 +4661,12 @@ export class AegisRoom extends Room<{
     if (seat === undefined || !accountId) {
       return;
     }
-    void this.chatReports
-      .report({ seat, accountId, roomId: this.roomId, matchId: this.state.matchLogId })
-      .then((reported) => {
-        if (this.clients.includes(client)) {
-          const status = reported ? ChatReportStatus.REPORTED.value : ChatReportStatus.FAILED.value;
-          client.send(CHAT_REPORT_CHANNEL, { status } satisfies ChatReportUpdate);
-        }
-      });
+    void this.chatReports.report({ seat, accountId, matchId: this.state.matchLogId }).then((reported) => {
+      if (this.clients.includes(client)) {
+        const status = reported ? ChatReportStatus.REPORTED.value : ChatReportStatus.FAILED.value;
+        client.send(CHAT_REPORT_CHANNEL, { status } satisfies ChatReportUpdate);
+      }
+    });
   }
 
   private speakBotLines(event: ServerEvent): void {

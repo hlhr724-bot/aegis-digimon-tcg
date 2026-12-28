@@ -4,6 +4,8 @@ import { runFriendTransaction } from "#api/friends/runFriendTransaction";
 import { maskBlockedWords } from "#api/moderation/blockedWords";
 import { CHAT_COOLDOWN_MS, CHAT_TEXT_MAX_LENGTH, normalizeChatText } from "@aegis/shared/protocol/chat";
 import type { DirectMessage } from "@aegis/shared/messages/DirectMessage";
+import { AbuseReportSource } from "@aegis/shared/moderation/AbuseReportSource";
+import { findActiveSanctions } from "#api/accounts/sanctions/findActiveSanctions";
 import type { ConversationSummary } from "@aegis/shared/messages/ConversationSummary";
 import type { PoolClient } from "pg";
 import { FeedbackStore } from "#api/bugs/FeedbackStore";
@@ -32,7 +34,8 @@ export class DirectMessageStore {
     if (typeof body !== "string" || body.length > CHAT_TEXT_MAX_LENGTH * 4) {
       return undefined;
     }
-    const text = maskBlockedWords(normalizeChatText(body));
+    const original = normalizeChatText(body);
+    const text = maskBlockedWords(original);
     if (!text) {
       return undefined;
     }
@@ -41,6 +44,9 @@ export class DirectMessageStore {
       accountIds: [accountId, friendId],
       run: async (client) => {
         if (!(await canMessage({ client, accountId, friendId }))) {
+          return undefined;
+        }
+        if ((await findActiveSanctions({ db: client, accountId })).length > 0) {
           return undefined;
         }
         const recent = await client.query(
@@ -60,8 +66,8 @@ export class DirectMessageStore {
           readAt: null,
         };
         await client.query(
-          "INSERT INTO direct_messages (id,sender_id,recipient_id,body,created_at) VALUES ($1,$2,$3,$4,$5)",
-          [message.id, accountId, friendId, text, now],
+          "INSERT INTO direct_messages (id,sender_id,recipient_id,body,original_body,created_at) VALUES ($1,$2,$3,$4,$5,$6)",
+          [message.id, accountId, friendId, text, original === text ? null : original, now],
         );
         return message;
       },
@@ -125,7 +131,7 @@ export class DirectMessageStore {
 
   async report({ accountId, messageId }: ReportParams): Promise<number | undefined> {
     await this.accounts.ensureReady();
-    const result = await this.accounts.pool.query<MessageRow>(
+    const result = await this.accounts.pool.query<MessageRow & { original_body: string | null }>(
       "SELECT * FROM direct_messages WHERE id=$1 AND recipient_id=$2 AND created_at>$3",
       [messageId, accountId, this.now() - RETENTION_MS],
     );
@@ -137,14 +143,19 @@ export class DirectMessageStore {
       {
         kind: "other",
         summary: "Direct message abuse report",
-        description: JSON.stringify({
-          messageId,
-          senderId: message.sender_id,
-          recipientId: accountId,
-          body: message.body,
-          createdAt: Number(message.created_at),
-        }),
+        description: message.body,
         cardIds: [],
+        abuse: {
+          source: AbuseReportSource.DIRECT_MESSAGE.value,
+          messages: [
+            {
+              senderId: message.sender_id,
+              text: message.body,
+              ...(message.original_body === null ? {} : { original: message.original_body }),
+              sentAt: Number(message.created_at),
+            },
+          ],
+        },
       },
       accountId,
       false,

@@ -197,6 +197,41 @@ describe("admin feedback triage", () => {
   });
 });
 
+describe("abuse reports", () => {
+  it("shows admins who is involved and the original text, and keeps both from the reporter", async () => {
+    const { store, feedback } = harness;
+    const reporter = await store.accountForIdentity("discord", "reporter", "Kai");
+    const offender = await store.accountForIdentity("discord", "stranger", "Mika");
+    const messages = [
+      { senderId: offender.id, text: "what the ****", original: "what the fuck", sentAt: 1 },
+      { senderId: null, text: "hi", sentAt: 2 },
+    ];
+    const abuse = { source: "match_chat" as const, messages };
+    const filed = { kind: "other" as const, summary: "Match chat abuse report", description: "masked", cardIds: [] };
+    const id = await feedback.save({ ...filed, abuse }, reporter.id, false);
+
+    const [item] = (await json<FeedbackListPage>(await call("GET", "/admin/feedback", harness.admin))).items;
+    const detail = await json<FeedbackDetail>(await call("GET", `/admin/feedback/${id}`, harness.admin));
+    for (const record of [item!, detail]) {
+      expect(record.report).toMatchObject({ reporterName: "Kai", abuse });
+      expect(record.accountNames).toEqual({ [offender.id]: "Mika" });
+    }
+    const own = await (await call("GET", `/feedback/mine/${id}`, harness.reporter)).text();
+    expect(own).toContain("masked");
+    expect(own).not.toContain("fuck");
+    expect(own).not.toContain(offender.id);
+  });
+
+  it("ignores evidence sent with a public report", async () => {
+    const id = await report("Match chat abuse report", harness.stranger, {
+      kind: "other",
+      abuse: { source: "match_chat", messages: [{ senderId: null, text: "forged", sentAt: 1 }] },
+    });
+    const detail = await json<FeedbackDetail>(await call("GET", `/admin/feedback/${id}`, harness.admin));
+    expect(detail.report).not.toHaveProperty("abuse");
+  });
+});
+
 describe("reporter notifications", () => {
   it("notifies the reporter of a status change and replaces their older unread update", async () => {
     const id = await report("Psychemon triggers twice", harness.reporter);

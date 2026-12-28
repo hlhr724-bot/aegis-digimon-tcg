@@ -1,17 +1,12 @@
-export type MagicLinkPageState = { kind: "confirm"; token: string } | { kind: "unavailable"; homeUrl: string };
+import type { AccountSanction } from "@aegis/shared/moderation/AccountSanction";
+
+export type MagicLinkPageState =
+  | { kind: "confirm"; token: string }
+  | { kind: "unavailable"; homeUrl: string }
+  | { kind: "suspended"; homeUrl: string; sanction: AccountSanction };
 
 export function magicLinkPage(state: MagicLinkPageState): string {
-  const body =
-    state.kind === "confirm"
-      ? `<h1>Sign in to Aegis</h1>
-<p>Select the button to finish signing in on this device.</p>
-<form method="post" action="/auth/magic-link/consume">
-<input type="hidden" name="token" value="${escapeHtml(state.token)}">
-<button type="submit">Sign in</button>
-</form>`
-      : `<h1>This sign-in link no longer works</h1>
-<p>It has expired or was already used. Request a new link from the sign-in screen.</p>
-<p><a href="${escapeHtml(state.homeUrl)}">Back to Aegis</a></p>`;
+  const body = buildBody(state);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -34,6 +29,29 @@ ${body}
 </main>
 </body>
 </html>`;
+}
+
+function buildBody(state: MagicLinkPageState): string {
+  if (state.kind === "confirm") {
+    return `<h1>Sign in to Aegis</h1>
+<p>Select the button to finish signing in on this device.</p>
+<form method="post" action="/auth/magic-link/consume">
+<input type="hidden" name="token" value="${escapeHtml(state.token)}">
+<button type="submit">Sign in</button>
+</form>`;
+  }
+  const homeLink = `<p><a href="${escapeHtml(state.homeUrl)}">Back to Aegis</a></p>`;
+  if (state.kind === "unavailable") {
+    return `<h1>This sign-in link no longer works</h1>
+<p>It has expired or was already used. Request a new link from the sign-in screen.</p>
+${homeLink}`;
+  }
+  const { reason, expiresAt } = state.sanction;
+  const end = expiresAt === null ? "It has no end date." : `It ends on ${new Date(expiresAt).toUTCString()}.`;
+  return `<h1>Your account is suspended</h1>
+<p>${end}</p>
+<p>Reason: ${escapeHtml(reason)}</p>
+${homeLink}`;
 }
 
 function escapeHtml(value: string): string {

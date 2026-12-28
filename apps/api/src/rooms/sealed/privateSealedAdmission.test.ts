@@ -12,6 +12,8 @@ import { installPrivateSealedRoutes } from "#api/rooms/sealed/installPrivateSeal
 import { createGameTransport } from "#api/connections/createGameTransport";
 import { CardKind } from "@aegis/shared/schema/enums";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
+import { CHAT_REFUSAL_CHANNEL } from "@aegis/shared/chat/ChatRefusal";
+import { CHAT_CHANNEL } from "@aegis/shared/protocol/chat";
 import type { PrivateSealedView, PrivateSealedGameTicket } from "@aegis/shared/sealed/private/PrivateSealedContracts";
 import { extractReplay } from "#api/replays/inputs/extract";
 import { addLogSink } from "#api/logger";
@@ -187,7 +189,8 @@ it("seats locked decks in fixed seat order, refuses duplicate/forged authorizati
       deck: { mainDeck: [], eggDeck: [] },
     }),
   ).toBe(false);
-  const guestClient = { sessionId: "guest", send: () => {} } as unknown as Client;
+  const guestSend = vi.fn<Client["send"]>();
+  const guestClient = { sessionId: "guest", send: guestSend } as unknown as Client;
   const guestOptions = {
     privateSealedGame: other,
     displayName: "Forged",
@@ -201,15 +204,25 @@ it("seats locked decks in fixed seat order, refuses duplicate/forged authorizati
   const hostOptions = { privateSealedGame: ticket, displayName: "Forged", deck: { mainDeck: [], eggDeck: [] } };
   const firstHostClient = { sessionId: "host", send: () => {} } as unknown as Client;
   const duplicateClient = { sessionId: "duplicate", send: () => {} } as unknown as Client;
+  const account = await accounts.accountForIdentity("email", `${randomUUID()}@test.invalid`, "SignedInHost");
+  const accountTickets = [await accounts.createRoomTicket(account.id), await accounts.createRoomTicket(account.id)];
   const duplicate = await Promise.all([
-    game.onAuth(firstHostClient, hostOptions),
-    game.onAuth(duplicateClient, hostOptions),
+    game.onAuth(firstHostClient, { ...hostOptions, authTicket: accountTickets[0] }),
+    game.onAuth(duplicateClient, { ...hostOptions, authTicket: accountTickets[1] }),
   ]);
   expect(duplicate.filter(Boolean)).toHaveLength(1);
   const hostClient = [firstHostClient, duplicateClient][duplicate.findIndex(Boolean)]!;
   game.clients.push(hostClient);
   game.onJoin(hostClient, hostOptions);
   await expect.poll(() => game.state.players.length).toBe(2);
+  const chat = (client: Client) => Reflect.get(game, "handleChat").call(game, client, { kind: "text", text: "hello" });
+  await chat(hostClient);
+  expect(guestSend).toHaveBeenCalledWith(CHAT_CHANNEL, {
+    sender: { kind: "player", seat: 0 },
+    message: { kind: "text", text: "hello" },
+  });
+  await chat(guestClient);
+  expect(guestSend).toHaveBeenCalledWith(CHAT_REFUSAL_CHANNEL, { reason: "sign_in_required" });
   expect(game.state.players[0]!.displayName).toBe("Host");
   expect(game.state.players[1]!.displayName).toBe("Guest");
   expect(Reflect.get(game, "initialDeckBySeat").get(0).mainDeckArts).toEqual(chooseDeck(created).mainDeck);

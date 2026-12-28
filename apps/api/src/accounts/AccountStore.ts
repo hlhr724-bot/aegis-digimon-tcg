@@ -267,6 +267,8 @@ export const ROOM_TICKET_LIFETIME_MS = 60_000;
 export const ROOM_TICKET_RETENTION_MS = 24 * 60 * 60 * 1000;
 const ROOM_TICKET_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 const ROOM_TICKET_CLEANUP_BATCH = 5_000;
+const JOIN_ACTIVE_SUSPENSION = `LEFT JOIN account_sanctions x ON x.account_id=a.id AND x.kind='suspension'
+  AND x.lifted_at IS NULL AND (x.expires_at IS NULL OR x.expires_at>$2)`;
 
 export class AccountStore {
   private lastMagicLinkCleanup = 0;
@@ -389,7 +391,9 @@ export class AccountStore {
     if (!id) return undefined;
     await this.ensureReady();
     const result = await this.pool.query<AccountRow & { session_id: string; expires_at: string }>(
-      "SELECT s.id session_id, s.expires_at, a.id, a.display_name, a.avatar_url, a.avatar_id, a.avatar_image_version, a.roles FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.id=$1 AND s.revoked_at IS NULL AND s.expires_at>$2",
+      `SELECT s.id session_id, s.expires_at, a.id, a.display_name, a.avatar_url, a.avatar_id, a.avatar_image_version, a.roles
+       FROM sessions s JOIN accounts a ON a.id=s.account_id ${JOIN_ACTIVE_SUSPENSION}
+       WHERE s.id=$1 AND s.revoked_at IS NULL AND s.expires_at>$2 AND x.id IS NULL`,
       [id, Date.now()],
     );
     const row = result.rows[0];
@@ -525,8 +529,9 @@ export class AccountStore {
       await client.query("UPDATE room_tickets SET consumed_at=$1 WHERE token_hash=$2", [now, hash(token)]);
       const row = (
         await client.query<AccountRow>(
-          "SELECT id,display_name,avatar_url,avatar_id,avatar_image_version,roles FROM accounts WHERE id=$1",
-          [ticket.account_id],
+          `SELECT a.id,a.display_name,a.avatar_url,a.avatar_id,a.avatar_image_version,a.roles
+           FROM accounts a ${JOIN_ACTIVE_SUSPENSION} WHERE a.id=$1 AND x.id IS NULL`,
+          [ticket.account_id, now],
         )
       ).rows[0];
       return row ? { account: toAccount(row), tournamentMatchId: ticket.tournament_match_id } : undefined;
