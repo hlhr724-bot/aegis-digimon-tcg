@@ -22,6 +22,7 @@ const REQUIREMENT_FORMS = [
   "[Link] [Appmon] in text: Cost 1",
   "[Link] [Agumon]: Cost 1",
   "[Link] Lv.4 or higher: Cost 1",
+  "[Link] [Appmon]/[Cyborg] trait or [Agumon] in text: Cost 1",
 ].join(" · ");
 
 export function LinkFields({ facts, isUnavailable, problems, onChange }: Props) {
