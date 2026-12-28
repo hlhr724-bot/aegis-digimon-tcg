@@ -245,22 +245,11 @@ describe("EX3-035 Goldramon", () => {
     await settle(
       () =>
         s.state.players[0]!.hand.some(({ instanceId }) => instanceId === trialId) &&
-        s.state.pendingDecision?.kind === "optional" &&
+        s.state.pendingDecision?.kind === "selectCards" &&
         s.decisions.at(-1)?.req.sourceCardId === "BT16-014",
     );
     expect(s.state.players[0]!.trash.map(({ instanceId }) => instanceId)).not.toContain(trialId);
 
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(
-      () => s.state.pendingDecision?.kind === "selectCards" && s.decisions.at(-1)?.req.sourceCardId === "BT16-014",
-    );
-    expect(s.state.pendingDecision?.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",

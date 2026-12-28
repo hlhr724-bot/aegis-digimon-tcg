@@ -317,7 +317,7 @@ describe("BT21-016 Shoutmon (King Version)", () => {
         },
         1: { battleArea: [{ card: "BT21-062", as: "attacker" }] },
       },
-      { autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     const kingId = s.perm("king").permanentId;
     const eligibleId = s.inst("eligible").instanceId;
@@ -331,13 +331,13 @@ describe("BT21-016 Shoutmon (King Version)", () => {
         target: { kind: "permanent", permanentId: kingId },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const first = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: first.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(
@@ -374,7 +374,7 @@ describe("BT21-016 Shoutmon (King Version)", () => {
         },
         1: { battleArea: [{ card: "BT21-062", as: "attacker" }] },
       },
-      { autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     const kingId = s.perm("king").permanentId;
     const eligibleId = s.inst("eligible").instanceId;
@@ -388,13 +388,13 @@ describe("BT21-016 Shoutmon (King Version)", () => {
         target: { kind: "permanent", permanentId: kingId },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placement = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placement.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [eligibleId] },
       }),
     ).toEqual({ ok: true });
     await settle(
@@ -467,7 +467,7 @@ describe("BT21-016 Shoutmon (King Version)", () => {
         },
         1: { battleArea: [{ card: "BT21-062", as: "attacker" }] },
       },
-      { autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: false, autoSelectCards: true, preferInstanceIds: preferred },
     );
     const deletedPermanentId = s.perm("deletedKing").permanentId;
     const survivorPermanentId = s.perm("survivor").permanentId;
@@ -483,13 +483,13 @@ describe("BT21-016 Shoutmon (King Version)", () => {
         target: { kind: "permanent", permanentId: deletedPermanentId },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placement = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placement.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(

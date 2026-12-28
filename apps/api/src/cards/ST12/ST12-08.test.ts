@@ -245,16 +245,16 @@ describe("ST12-08 [When Attacking][Inherited] plays Sistermon for a Royal Knight
       }),
     ).toEqual({ ok: true });
     await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.decisions.at(-1)?.req.sourceCardId === "ST12-08",
+      () => s.state.pendingDecision?.kind === "selectCards" && s.decisions.at(-1)?.req.sourceCardId === "ST12-08",
     );
     const pending = s.state.pendingDecision!;
-    expect(pending?.kind).toBe("optional");
+    expect(pending?.kind).toBe("selectCards");
     expect(s.decisions.at(-1)?.req.sourceCardId).toBe("ST12-08");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: pending.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[1]!.security.length === 0);

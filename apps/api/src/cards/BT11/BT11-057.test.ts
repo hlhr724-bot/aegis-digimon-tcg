@@ -154,14 +154,6 @@ describe("BT11-057 Titamon — KB Q&A rulings", () => {
         instanceId: s.inst("titamon").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const handPick = s.decisions.at(-1)!.req;
     expect(handPick.options).toMatchObject({ min: 0, max: 3 });

@@ -5,7 +5,7 @@ import { runReplay, type ReplayRecord } from "../../replays/inputs/index.js";
 
 const fixture = new URL("./immune-target-keeps-when-digivolving-disable.replay.json", import.meta.url);
 const record = JSON.parse(readFileSync(fixture, "utf8")) as ReplayRecord;
-const digivolveIntoPaladinInputs = [93, 94];
+const digivolveIntoPaladinInputs = [85, 86];
 
 describe("When Digivolving disable on an immune Digimon", () => {
   it("replays the match up to the digivolution into Imperialdramon: Paladin Mode as recorded", async () => {

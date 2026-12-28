@@ -39,7 +39,9 @@ describe("P-119 Hawkmon", () => {
       expect(s.perm("hawkmon").stack.map((card) => card.cardId)).toContain("P-119");
       expect(s.state.memory).toBe(-1);
       expect(
-        s.decisions.filter(({ req }) => req.kind === "optional").map(({ seat, req }) => [seat, req.sourceCardId]),
+        s.decisions
+          .filter(({ req }) => req.kind === "optional" || req.options?.purpose === "optionalTarget")
+          .map(({ seat, req }) => [seat, req.sourceCardId]),
       ).toEqual([
         [0, "P-119"],
         [1, "BT13-077"],
@@ -115,12 +117,12 @@ describe("P-119 Hawkmon", () => {
       const first = s.decisions.at(-1)!;
       expect(first.seat).toBe(seat);
       expect(first.req.sourceCardId).toBe("P-119");
-      expect(first.req.kind).toBe("optional");
+      expect(first.req.kind).toBe("selectCards");
       expect(
         s.engine.applyIntent(seat, {
           type: "respondDecision",
           decisionId: first.req.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
       await settle(

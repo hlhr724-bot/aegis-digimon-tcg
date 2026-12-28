@@ -22,9 +22,6 @@ describe("Purple Scramble digivolving Psychemon", () => {
       expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("scramble").instanceId })).toEqual({
         ok: true,
       });
-      await settle(() => s.state.pendingDecision?.kind === "optional");
-      await respond({ kind: "optional", accept: true });
-
       await settle(() => s.state.pendingDecision?.kind === "selectCards");
       const candidates = JSON.parse(s.state.pendingDecision!.payloadJson).candidateInstanceIds;
       expect(candidates).toEqual(

@@ -210,7 +210,7 @@ describe("BT26-102 compiled fidelity", () => {
           ],
         },
       },
-      { autoSelectCards: true, autoOrderCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderCards: true },
     );
     s.state.memory = 7;
     const optionId = s.inst("option").instanceId;
@@ -227,13 +227,14 @@ describe("BT26-102 compiled fidelity", () => {
       }),
     ).toEqual({ ok: true });
     await settle(
-      () => s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== placementDecisionId,
+      () =>
+        s.state.pendingDecision?.kind === "selectCards" && s.state.pendingDecision.decisionId !== placementDecisionId,
     );
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.trash.some(({ instanceId }) => instanceId === optionId));

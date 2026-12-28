@@ -69,7 +69,10 @@ describe("BT15-034", () => {
     expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).not.toContain(s.inst("vaccine").instanceId);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT15-034")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "BT15-034",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[Start of Your Main Phase] If you have 3 or more security cards, you may add the top card of your security stack to the hand.",

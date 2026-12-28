@@ -240,20 +240,23 @@ describe("EX8-060", () => {
         },
         1: { security: ["BT1-010"] },
       },
-      { autoSelectCards: true, autoOrderTriggers: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: true },
     );
     s.state.memory = 7;
     await s.ready();
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("myotismon").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const dnaPrompt = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: dnaPrompt.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "chooseTargets",
+          instanceIds: [s.perm("blueLevel4").permanentId, s.perm("purpleLevel4").permanentId],
+        },
       }),
     ).toEqual({ ok: true });
     await settle(
@@ -424,7 +427,10 @@ describe("EX8-060", () => {
     expect(s.state.memory).toBe(0);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "EX8-060")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "EX8-060",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[Your Turn] [Once Per Turn] When your Digimon are played or digivolve, if any of them have the [NSo] trait, " +
@@ -482,20 +488,23 @@ describe("EX8-060", () => {
         },
         1: { battleArea: [{ card: "BT1-010", as: "suspendTarget" }], security: ["BT1-010"] },
       },
-      { autoSelectCards: true, autoOrderTriggers: false },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: false },
     );
     s.state.memory = 7;
     await s.ready();
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("myotismon").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const dnaPrompt = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: dnaPrompt.decisionId,
-        response: { kind: "optional", accept: true },
+        response: {
+          kind: "chooseTargets",
+          instanceIds: [s.perm("blueLevel4").permanentId, s.perm("purpleLevel4").permanentId],
+        },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "optional");

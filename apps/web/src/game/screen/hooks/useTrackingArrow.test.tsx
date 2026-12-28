@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ServerEvent } from "@aegis/shared";
-import { buildSecurityClashScene } from "../../securityClash";
+import { buildSecurityBreakScene, buildSecurityClashScene } from "../../securityClash";
 import { activeAttackArrow } from "../../trackingArrow";
 import { AttackArrowLayer } from "../layout/AttackArrowLayer";
 import { useTrackingArrow } from "./useTrackingArrow";
@@ -30,6 +30,7 @@ function Harness({
   phasePending = false,
   closed = true,
   defenderVisible = true,
+  breaking = false,
 }) {
   const boardRef = useRef<HTMLDivElement>(null);
   const permRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -72,6 +73,14 @@ function Harness({
     picks: targetDecision ? ["defender"] : [],
     viewerSeat: 0,
     fieldClash: null,
+    securityBreak: breaking
+      ? buildSecurityBreakScene({
+          key: 1,
+          defenderSeat: 1,
+          viewerSeat: 0,
+          attackArrow: activeAttackArrow([attack])!,
+        })
+      : null,
     securityClash: sceneVisible ? { ...scene, exiting } : null,
     phasePresentationPending: phasePending,
     effectSelection: effect ? { sourcePermanentId: "attacker", targetPermanentIds: [effectTarget] } : undefined,
@@ -257,6 +266,70 @@ it.each([false, true])("aims at the chosen return target over an earlier effect 
   view.rerender(<Harness sceneVisible={false} closed={false} />);
   act(() => frame?.(1032));
   expect(arrow()?.getAttribute("data-attack-targets")).toBe('["security-opp"]');
+});
+
+it("sweeps again after an arrow painted before the attacker finished suspending", () => {
+  let frame: FrameRequestCallback | undefined;
+  let rotating = false;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    frame = callback;
+    return 1;
+  });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const left = this.previousElementSibling ? 300 : 0;
+    return { x: left, y: 0, left, top: 0, right: left + 100, bottom: 100, width: 100, height: 100, toJSON() {} };
+  });
+  Object.defineProperty(SVGElement.prototype, "getAnimations", {
+    configurable: true,
+    value: () => [
+      {
+        animationName: "battle-arrow-extend",
+        currentTime: 310,
+        startTime: null,
+        playState: "finished",
+        effect: { getTiming: () => ({ delay: 0 }) },
+      },
+    ],
+  });
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", {
+    configurable: true,
+    value: () => (rotating ? [{ transitionProperty: "rotate", playState: "running" }] : []),
+  });
+  const tick = () => act(() => frame?.(1000));
+  const arrow = () => view.container.querySelector("svg");
+  const view = render(<Harness sceneVisible={false} closed={false} />);
+  tick();
+  tick();
+  expect(arrow()).not.toBeNull();
+  view.rerender(<Harness exiting />);
+  expect(arrow()).toBeNull();
+  rotating = true;
+  view.rerender(<Harness />);
+  tick();
+  expect(arrow()).toBeNull();
+  rotating = false;
+  tick();
+  Reflect.deleteProperty(HTMLElement.prototype, "getAnimations");
+  expect(arrow()!.style.getPropertyValue("--attack-arrow-delay")).toBe("0ms");
+});
+
+it("points at the shield that is about to break before the clash opens", () => {
+  let frame: FrameRequestCallback | undefined;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    frame = callback;
+    return 1;
+  });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const left = this.previousElementSibling ? 300 : 0;
+    return { x: left, y: 0, left, top: 0, right: left + 100, bottom: 100, width: 100, height: 100, toJSON() {} };
+  });
+  const view = render(<Harness sceneVisible={false} breaking />);
+  act(() => frame?.(1000));
+  expect(view.container.querySelector("[data-attack-targets]")?.getAttribute("data-attack-targets")).toBe(
+    '["security-opp"]',
+  );
 });
 
 it("holds the removing effect's arrow while its protection prompt stays open", () => {

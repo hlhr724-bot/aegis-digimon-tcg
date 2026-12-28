@@ -1,3 +1,4 @@
+import { decisionToneStyle } from "@/game/overlay/decisionToneStyle";
 import { useArenaInputCancel } from "@/game/input/useArenaInputCancel";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { PHONE_PROMPT_QUERY, useMediaQuery } from "@/design/useMediaQuery";
@@ -157,6 +158,7 @@ export function BoardPromptRail({
         data-prompt-dragged={drag.position === undefined ? undefined : true}
         style={
           {
+            ...decisionToneStyle({ cardId: art }),
             "--decision-hand-clearance": handClearance === undefined ? undefined : `${handClearance}px`,
             "--mobile-prompt-hand-clearance": handClearance === undefined ? undefined : `${handClearance}px`,
             ...(drag.position
@@ -338,12 +340,12 @@ export function BoardSelectionRail({
   const decline = (
     <>
       {onCancelActivation ? (
-        <Button full variant="secondary" onClick={onCancelActivation}>
+        <Button full variant="ghost" onClick={onCancelActivation}>
           {cancelLabel ?? t("overlay.cancelActivation")}
         </Button>
       ) : null}
       {!onCancelActivation && min === 0 ? (
-        <Button full variant="secondary" onClick={onNoSelection}>
+        <Button full variant="ghost" onClick={onNoSelection}>
           {t(fieldSelection || attackSelection ? "overlay.passNoSelection" : "overlay.noSelection")}
         </Button>
       ) : null}
@@ -383,7 +385,7 @@ export function BoardSelectionRail({
             <Button
               className="board-prompt__select-on-board"
               full
-              variant="secondary"
+              variant="ghost"
               icon={Icons.Map}
               onClick={(event) => {
                 recordViewBoardOrigin({ element: event.currentTarget });
@@ -478,7 +480,7 @@ export function BoardAlliancePrompt({ attackerCardId, onPass }: { attackerCardId
           <>
             {pass}
             <Button
-              variant="secondary"
+              variant="ghost"
               icon={Icons.Map}
               onClick={(event) => {
                 recordViewBoardOrigin({ element: event.currentTarget });
@@ -515,7 +517,7 @@ export function ViewBoardButton({ onClick }: { onClick: () => void }) {
   return (
     <Button
       full
-      variant="secondary"
+      variant="ghost"
       icon={Icons.Map}
       onClick={(event) => {
         recordViewBoardOrigin({ element: event.currentTarget });
@@ -553,12 +555,12 @@ export function BoardSourceHostPrompt({
   const decline = (
     <>
       {onCancel ? (
-        <Button full variant="secondary" onClick={onCancel}>
+        <Button full variant="ghost" onClick={onCancel}>
           {t("common.cancel")}
         </Button>
       ) : null}
       {!onCancel && onNoSelection ? (
-        <Button full variant="secondary" onClick={onNoSelection}>
+        <Button full variant="ghost" onClick={onNoSelection}>
           {t("overlay.noSelection")}
         </Button>
       ) : null}

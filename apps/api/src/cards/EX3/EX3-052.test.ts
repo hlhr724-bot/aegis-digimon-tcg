@@ -188,27 +188,19 @@ describe("EX3-052 Jazarichmon", () => {
     expect(payload(targetDecision).effectText).toContain("De-Digivolve 1");
 
     await respond({ s, kind: "chooseTargets", instanceIds: [s.perm("chosen").permanentId] });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
     expect(s.perm("chosen").topCard.cardId).toBe("EX3-052");
     expect(s.perm("chosen").stack).toHaveLength(1);
     expect(s.perm("untouched").topCard.cardId).toBe("EX3-053");
     const hinaDecision = s.state.pendingDecision!;
     expect(s.decisions.at(-1)!.req).toMatchObject({
-      kind: "optional",
+      kind: "selectCards",
       sourceCardId: "EX3-052",
-      options: { timing: "OnPlay" },
+      options: { timing: "OnPlay", purpose: "optionalTarget" },
     });
     expect(payload(hinaDecision).effectText).toContain("play 1 [Hina Kurihara]");
 
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: hinaDecision.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(payload(s.state.pendingDecision!).candidateInstanceIds).toEqual([s.inst("hina").instanceId]);
     await respond({ s, kind: "selectCards", instanceIds: [s.inst("hina").instanceId] });
     await settle(
@@ -237,13 +229,13 @@ describe("EX3-052 Jazarichmon", () => {
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("jazarichmon").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const hinaDecision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: hinaDecision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);
@@ -275,7 +267,7 @@ describe("EX3-052 Jazarichmon", () => {
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("jazarichmon").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
     expect(
       s.decisions.filter(({ req }) => req.kind === "chooseTargets" && req.sourceCardId === "EX3-052"),
@@ -283,7 +275,7 @@ describe("EX3-052 Jazarichmon", () => {
     expect(s.perm("levelThree").topCard.cardId).toBe("EX3-046");
     expect(s.perm("levelThree").stack).toHaveLength(0);
     expect(s.decisions.at(-1)!.req).toMatchObject({
-      kind: "optional",
+      kind: "selectCards",
       sourceCardId: "EX3-052",
       options: { timing: "OnPlay" },
     });

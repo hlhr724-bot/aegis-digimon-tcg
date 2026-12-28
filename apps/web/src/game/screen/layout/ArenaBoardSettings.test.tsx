@@ -8,6 +8,7 @@ import { afterEach, expect, it } from "vitest";
 import { I18nProvider } from "../../../i18n";
 import { isAutoHatchEnabled, setAutoHatchEnabled } from "../../autoHatch";
 import { ArenaBoardSettings } from "./ArenaBoardSettings";
+import { ArenaGameplaySettings } from "@/game/screen/layout/ArenaGameplaySettings";
 
 afterEach(cleanup);
 
@@ -16,7 +17,7 @@ it("offers auto hatch disabled by default and applies the match setting", () => 
   setAutoHatchEnabled(false);
   render(
     <I18nProvider>
-      <ArenaBoardSettings />
+      <ArenaGameplaySettings />
     </I18nProvider>,
   );
   const toggle = screen.getByRole("switch", { name: /^Auto hatch/ });

@@ -2,7 +2,7 @@
    component on its own over a plain board surface, or — in the Board group — the real
    match screen fed a fabricated connection, the same way the arena demo drives it. */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   CombatWindow,
   PendingDecision,
@@ -40,7 +40,7 @@ import {
   OpponentSelectingPill,
 } from "../game/BoardDecisionRail";
 import { NarrationStack } from "../game/NarrationStack";
-import { AttackAnnouncementBanner, SidePanelStack } from "../game/SidePanelStack";
+import { SidePanelStack } from "../game/SidePanelStack";
 import { PlayLogSidebar } from "@/game/log/PlayLogSidebar";
 import { SecurityClash } from "../game/SecurityClashView";
 import { ZoneShowcase } from "../game/ZoneShowcase";
@@ -79,7 +79,6 @@ import {
   orderTriggersDecision,
   queuedNarration,
   rejectionNotice,
-  revealedPanel,
   selectDecision,
   targetDecision,
   trashedPanel,
@@ -105,10 +104,16 @@ export interface Specimen {
  */
 export function BoardSurface({ children }: { children: ReactNode }) {
   const [zoomCardId, setZoomCardId] = useState<string>();
+  const { handCardWidth } = useArenaLayout();
   return (
     <CardOpenerProvider onOpenCard={setZoomCardId}>
       <main className="game-layout mobile-lab-surface">
-        <div className="game-board mobile-lab-surface__board">{children}</div>
+        <div
+          className="game-board mobile-lab-surface__board"
+          style={{ "--arena-scaled-hand-width": `${handCardWidth}px` } as CSSProperties}
+        >
+          {children}
+        </div>
       </main>
       {zoomCardId ? <CardZoomOverlay cardId={zoomCardId} onClose={() => setZoomCardId(undefined)} /> : null}
     </CardOpenerProvider>
@@ -583,40 +588,11 @@ export const SPECIMENS: readonly Specimen[] = [
     render: () => <PanelSpecimen panel={trashedPanel()} />,
   },
   {
-    id: "panel-revealed",
-    group: "Narration",
-    title: "Side panel: 5 revealed cards",
-    surface: "board",
-    render: () => <PanelSpecimen panel={revealedPanel()} />,
-  },
-  {
     id: "panel-deleted",
     group: "Narration",
     title: "Side panel: deleted card (opponent)",
     surface: "board",
     render: () => <PanelSpecimen panel={deletedPanel()} />,
-  },
-  {
-    id: "attack-announcement-viewer",
-    group: "Narration",
-    title: "Attack announcement (viewer)",
-    surface: "board",
-    render: () => (
-      <AttackAnnouncementBanner
-        announcement={{ id: "attack-you", cardId: CARDS.mega, side: Side.Viewer, createdAt: Date.now() }}
-      />
-    ),
-  },
-  {
-    id: "attack-announcement-opponent",
-    group: "Narration",
-    title: "Attack announcement (opponent)",
-    surface: "board",
-    render: () => (
-      <AttackAnnouncementBanner
-        announcement={{ id: "attack-opp", cardId: "BT26-059", side: Side.Opponent, createdAt: Date.now() }}
-      />
-    ),
   },
   {
     id: "turn-banner",

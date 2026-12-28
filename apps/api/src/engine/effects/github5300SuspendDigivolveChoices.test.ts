@@ -12,7 +12,7 @@ describe("GitHub #5300 same suspend-condition mechanism", () => {
           hand: [{ card: "BT13-054", as: "evolution" }],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     s.state.memory = 5;
@@ -33,12 +33,12 @@ describe("GitHub #5300 same suspend-condition mechanism", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("source").isSuspended);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await drainMicrotasks();
@@ -62,7 +62,7 @@ describe("GitHub #5300 same suspend-condition mechanism", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     await s.ready();
     s.state.memory = 10;
@@ -78,12 +78,12 @@ describe("GitHub #5300 same suspend-condition mechanism", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("source").isSuspended);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await drainMicrotasks();

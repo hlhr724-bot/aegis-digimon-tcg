@@ -368,7 +368,7 @@ describe("BT21-021 OmniShoutmon", () => {
     ).toBe(true);
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("candidate").instanceId)).toBe(true);
     expect(s.state.memory).toBe(3);
-    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(true);
+    expect(s.decisions.some(({ req }) => req.kind === "selectCards")).toBe(true);
   });
 
   it("publicly completes End of Attack with an ineligible card and no self-deletion", async () => {

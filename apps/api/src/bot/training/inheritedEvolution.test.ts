@@ -103,9 +103,7 @@ describe("Kekkomon inherited attack evolution through the asynchronous policy", 
           setup.engine.applyIntent(seat, await policy.answerDecision(buildBotView(setup.state, seat), request)),
         ).toEqual({ ok: true });
       }
-      expect(optionals.map((window) => window.request?.options?.activationConfirmation)).toEqual(
-        payer < 0 ? [true] : [true, false],
-      );
+      expect(optionals.map((window) => window.request?.options?.activationConfirmation)).toEqual([true]);
       expect(modes.map((window) => window.actions.map((action) => action.label))).toEqual(
         evolution === 1
           ? [["Printed digivolution requirement (cost 4)", "Alternate digivolution requirement (cost 3)"]]
@@ -114,7 +112,9 @@ describe("Kekkomon inherited attack evolution through the asynchronous policy", 
       expect(payments).toHaveLength(payer < 0 ? 0 : 2);
       expect(payments[0]?.actions.map((action) => action.sourceId)).toEqual(payer < 0 ? undefined : payerIds);
       expect(evolutions).toHaveLength(payer < 0 ? 0 : 2);
-      expect(evolutions[0]?.actions.map((action) => action.sourceId)).toEqual(payer < 0 ? undefined : evolutionIds);
+      expect(evolutions[0]?.actions.map((action) => action.sourceId)).toEqual(
+        payer < 0 ? undefined : [...evolutionIds, undefined],
+      );
       for (const index of [0, 1])
         expect(setup.perm(`tamer-${index}`).stack.map((card) => card.instanceId)).toEqual(
           [`visible-${index}`, ...(payer === index ? [] : [`bottom-${index}`]), `next-${index}`].map(

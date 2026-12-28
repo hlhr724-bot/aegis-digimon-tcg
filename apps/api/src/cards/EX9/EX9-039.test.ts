@@ -56,20 +56,20 @@ describe("EX9-039", () => {
         0: { battleArea: [{ card: "BT1-009", as: "attacker" }], hand: [{ card: "EX9-039", as: "source" }, "BT1-009"] },
         1: { battleArea: [{ card: "BT1-009", as: "target", suspended: true }] },
       },
-      { autoSelectCards: true, autoOrderTriggers: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: true },
     );
     s.state.memory = 10;
     await s.ready();
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("source").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placementDecisionId = s.state.pendingDecision!.decisionId;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placementDecisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(
@@ -154,7 +154,7 @@ describe("EX9-039", () => {
         0: { hand: [{ card: "EX9-039", as: "source" }, "BT1-009"] },
         1: { battleArea: [{ card: "BT1-010", as: "opponent", dp: 1000, suspended: true }] },
       },
-      { autoSelectCards: true, autoOrderTriggers: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: true },
     );
     s.state.memory = 10;
     await s.ready();
@@ -162,18 +162,20 @@ describe("EX9-039", () => {
       ok: true,
     });
     const source = s.perm("source");
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placementDecision = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placementDecision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);
 
-    expect(s.decisions.filter(({ req }) => req.kind === "optional" && req.sourceCardId === "EX9-039")).toHaveLength(1);
+    expect(
+      s.decisions.filter(({ req }) => req.options?.purpose === "optionalTarget" && req.sourceCardId === "EX9-039"),
+    ).toHaveLength(1);
     expect(source.stack).toHaveLength(0);
     expect(s.state.players[0]!.hand.map(({ cardId }) => cardId)).toEqual(["BT1-009"]);
     expect(s.state.players[1]!.battleArea).toHaveLength(1);

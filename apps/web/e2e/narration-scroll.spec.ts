@@ -6,6 +6,10 @@ const formats = [
   { name: "landscape", width: 844, height: 390, compact: false, reduced: true },
 ];
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aegis.notice.grouping", "true"));
+});
+
 for (const format of formats) {
   test(`notices remain readable in their column (${format.name})`, async ({ page }) => {
     await page.setViewportSize({ width: format.width, height: format.height });
@@ -20,6 +24,7 @@ for (const format of formats) {
     const initial = await position();
 
     if (format.compact) {
+      await column.evaluate((element) => element.style.setProperty("max-height", "20rem", "important"));
       await expect(below).toBeVisible();
       await below.click();
       await expect.poll(position).toBeGreaterThan(initial + 24);

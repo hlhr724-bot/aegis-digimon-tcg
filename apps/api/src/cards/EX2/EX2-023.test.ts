@@ -147,14 +147,14 @@ describe("EX2-023 Taomon", () => {
         instanceId: s.inst("evolution").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional"));
-    const optionalDecision = s.decisions.find(({ req }) => req.kind === "optional");
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards"));
+    const optionalDecision = s.decisions.find(({ req }) => req.kind === "selectCards");
     expect(optionalDecision).toBeDefined();
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: optionalDecision!.req.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle();

@@ -145,14 +145,6 @@ describe.each([0, 1] as const)("#5341 Yuugo with EX13-016, seat %s", (seat) => {
         effectKey: `BT23-100/ir-${EffectTiming.OnDeclaration}-0`,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(
-      s.engine.applyIntent(seat, {
-        type: "respondDecision",
-        decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "BT22-094"));
     await answerYuugos(s, seat, [false]);
     await settle(

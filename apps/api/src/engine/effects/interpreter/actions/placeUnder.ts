@@ -533,7 +533,6 @@ export async function runPlaceUnder(
     hostId = self.permanentId;
   }
   if (hostId === undefined) return;
-  if (action.bindHostAs !== undefined) ctx.selections?.set(action.bindHostAs, hostId);
   // Older compiled PlaceUnder records carry their printed quantity on the action rather
   // than on `target`. Treat that quantity as "as many as possible, up to N": cards such as
   // EX10-025 require 2 when 2 exist but still permit the single available card (Q5078-Q5079).
@@ -551,6 +550,8 @@ export async function runPlaceUnder(
     ctx.ask,
     action.blind === true ? [] : scopedCandidates.map((candidate) => candidate.instanceId),
   );
+  const declined = chosen.length === 0 && ctx.selectingOptionalTarget === true;
+  if (action.bindHostAs !== undefined && !declined) ctx.selections?.set(action.bindHostAs, hostId);
   rememberPlacedUnder(ctx, chosen);
   // `asDigiXrosMaterial: true` marks placed cards as DigiXros materials for the host Digimon.
   // The placeUnder primitive records them as material cards in the host's stack (belowTop as

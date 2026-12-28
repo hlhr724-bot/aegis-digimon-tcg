@@ -69,7 +69,10 @@ describe("EX11-068 Violet Inboots", () => {
     assertNoLoudGap(s);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "EX11-068")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "EX11-068",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[Your Turn] When one of your [Ghost] trait Digimon attacks, by suspending this Tamer, " +

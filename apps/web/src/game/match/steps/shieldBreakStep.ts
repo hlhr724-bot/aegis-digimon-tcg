@@ -1,10 +1,31 @@
 import type { Dispatch, SetStateAction } from "react";
 import { CueTrack, SecurityBreakPhase } from "../enums";
-import type { SecurityBreakCue } from "../types";
+import type { MatchCueAnchors, SecurityBreakCue } from "../types";
 import { SECURITY_BREAK_TIMINGS, type SecurityBreakScene } from "../../securityClash";
-import { TIMINGS } from "../../timings";
-import type { AnimationQueue, AnimationStep } from "../../animationQueue";
+import { ARROW_REACH_MS, ARROW_SWEEP_CYCLE_MS, TIMINGS } from "../../timings";
+import type { TrackingArrow } from "../../trackingArrow";
+import type { AnimationQueue, AnimationStep, AnimationStepContext } from "../../animationQueue";
 import { CONSEQUENCE_GATE_MAX_MS, waitForGate, type PresentationGate } from "../presentationGate";
+
+async function waitForArrowReach({
+  arrow,
+  attackArrowClock,
+  context,
+}: {
+  arrow: TrackingArrow;
+  attackArrowClock: NonNullable<MatchCueAnchors["attackArrowClock"]>;
+  context: AnimationStepContext;
+}) {
+  for (
+    let waited = SECURITY_BREAK_TIMINGS.armMs;
+    waited < ARROW_REACH_MS && !context.cancelled && !context.skipping;
+    waited += 16
+  ) {
+    const clock = attackArrowClock(arrow.from.permanentId, arrow.key);
+    if (clock && clock.elapsedMs >= ARROW_SWEEP_CYCLE_MS) return;
+    await context.wait(16);
+  }
+}
 
 /**
  * The beat before the reveal: the defender's shield arms, its glass shatters, and the
@@ -15,6 +36,7 @@ export function shieldBreakStep({
   queue,
   setSecurityBreak,
   setSecurityHitSeat,
+  attackArrowClock,
   scene,
   replace = true,
   clausesThrough,
@@ -24,6 +46,7 @@ export function shieldBreakStep({
   queue: AnimationQueue;
   setSecurityBreak: Dispatch<SetStateAction<SecurityBreakCue | null>>;
   setSecurityHitSeat: Dispatch<SetStateAction<number | null>>;
+  attackArrowClock?: MatchCueAnchors["attackArrowClock"];
   scene: SecurityBreakScene;
   replace?: boolean;
   /**
@@ -92,6 +115,8 @@ export function shieldBreakStep({
       try {
         setSecurityBreak({ ...scene, phase: SecurityBreakPhase.Arm });
         await context.wait(SECURITY_BREAK_TIMINGS.armMs);
+        if (scene.attackArrow && attackArrowClock)
+          await waitForArrowReach({ arrow: scene.attackArrow, attackArrowClock, context });
         if (context.cancelled) return;
         setSecurityBreak({ ...scene, phase: SecurityBreakPhase.Break });
         setSecurityHitSeat(scene.seat);

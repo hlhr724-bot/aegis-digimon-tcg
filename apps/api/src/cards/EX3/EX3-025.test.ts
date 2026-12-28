@@ -285,7 +285,9 @@ describe("EX3-025 Azulongmon", () => {
     expect(s.state.players[0]!.deck).toHaveLength(2);
     expect(s.state.players[0]!.hand).toHaveLength(0);
     expect(s.state.players[0]!.trash.some(({ cardId }) => cardId === "EX3-069")).toBe(false);
-    expect(s.decisions.filter(({ req }) => req.sourceCardId === "EX3-025" && req.kind === "optional")).toHaveLength(1);
+    expect(
+      s.decisions.filter(({ req }) => req.sourceCardId === "EX3-025" && req.options?.purpose === "optionalTarget"),
+    ).toHaveLength(1);
   });
 
   it("Q3402 exposes the errata choice, validates among multiple Trials, and never runs Trial Main", async () => {
@@ -306,15 +308,6 @@ describe("EX3-025 Azulongmon", () => {
     await s.ready();
 
     const deletion = advance(s.engine).verb.deletePermanent([s.perm("azulongmon").permanentId]);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const optional = s.state.pendingDecision!;
-    expect(s.decisions.at(-1)?.req).toMatchObject({ sourceCardId: "EX3-025", kind: "optional" });
-    expect(payload(optional)).toMatchObject({
-      timing: "OnDeletion",
-      effectText: expect.stringContaining("you may place 1 [Trial of the Four Great Dragons]"),
-    });
-    respond(s, { kind: "optional", accept: true });
-
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const selection = s.state.pendingDecision!;
     const trials = [s.inst("firstTrial").instanceId, s.inst("secondTrial").instanceId];
@@ -328,6 +321,7 @@ describe("EX3-025 Azulongmon", () => {
         { instanceId: s.inst("invalid").instanceId, cardId: "BT1-029" },
       ],
       timing: "OnDeletion",
+      effectText: expect.stringContaining("you may place 1 [Trial of the Four Great Dragons]"),
       min: 0,
       max: 1,
     });
@@ -375,13 +369,13 @@ describe("EX3-025 Azulongmon", () => {
     await s.ready();
 
     const deletion = advance(s.engine).verb.deletePermanent([s.perm("azulongmon").permanentId]);
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const optional = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: optional.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await deletion;
@@ -418,7 +412,9 @@ describe("EX3-025 Azulongmon", () => {
 
     expect(s.state.players[0]!.battleArea.filter(({ topCard }) => topCard.cardId === "EX3-069")).toHaveLength(1);
     expect(s.state.players[0]!.hand.filter(({ cardId }) => cardId === "EX3-069")).toHaveLength(1);
-    expect(s.decisions.filter(({ req }) => req.sourceCardId === "EX3-025" && req.kind === "optional")).toHaveLength(1);
+    expect(
+      s.decisions.filter(({ req }) => req.sourceCardId === "EX3-025" && req.options?.purpose === "optionalTarget"),
+    ).toHaveLength(1);
   });
 
   it("an opponent's Trial does not block placing your own Trial", async () => {

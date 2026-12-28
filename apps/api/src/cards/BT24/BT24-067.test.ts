@@ -314,15 +314,6 @@ describe("BT24-067 Hackmon", () => {
         targetPermanentId: hackmonId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const firstReiDecision = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: firstReiDecision.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const firstReiCardDecision = s.state.pendingDecision!;
     expect(
@@ -375,15 +366,6 @@ describe("BT24-067 Hackmon", () => {
         type: "linkCard",
         instanceId: s.inst("linkD").instanceId,
         targetPermanentId: hackmonId,
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    const resetReiOptional = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: resetReiOptional.decisionId,
-        response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");

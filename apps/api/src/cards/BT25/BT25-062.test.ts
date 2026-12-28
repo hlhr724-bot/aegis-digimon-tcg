@@ -151,13 +151,13 @@ describe("BT25-062 Kokuwamon", () => {
     );
     declined.state.memory = 4;
     const pending = advance(declined.engine).fire(EffectTiming.OnStartMainPhase, declined.perm("koku"));
-    await settle(() => declined.state.pendingDecision?.kind === "optional");
+    await settle(() => declined.state.pendingDecision?.kind === "selectCards");
     const decision = declined.state.pendingDecision!;
     expect(
       declined.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await pending;

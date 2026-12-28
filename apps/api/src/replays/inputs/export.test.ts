@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { withoutIncompleteAssemblyPrompt } from "#api/engine/scenarios/withoutIncompleteAssemblyPrompt";
 import { isReplayActionAnswer } from "@aegis/shared/replays/isReplayActionAnswer";
 import { gunzipSync } from "node:zlib";
 import type { GameState, MatchReplay, ReplayFrame } from "@aegis/shared";
@@ -70,14 +69,12 @@ describe("exportPlayerReplay", () => {
   }, 120_000);
 
   it("shows each answered decision with the frame its answer closed", async () => {
-    const recorded = withoutIncompleteAssemblyPrompt(
-      JSON.parse(
-        readFileSync(
-          new URL("../../engine/scenarios/suspension-before-zero-dp-deletion.replay.json", import.meta.url),
-          "utf8",
-        ),
-      ) as ReplayRecord,
-    );
+    const recorded = JSON.parse(
+      readFileSync(
+        new URL("../../engine/scenarios/suspension-before-zero-dp-deletion.replay.json", import.meta.url),
+        "utf8",
+      ),
+    ) as ReplayRecord;
     const answered = recorded.inputs.flatMap((input) => {
       if (input.kind !== "intent" || input.ok === false) return [];
       if (input.intent.type === "respondDecision") return [input.intent.decisionId];

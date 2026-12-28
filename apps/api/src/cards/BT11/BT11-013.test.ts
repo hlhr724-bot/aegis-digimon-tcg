@@ -113,13 +113,13 @@ describe("BT11-013 Garudamon", () => {
     );
 
     const deletion = advance(s.engine).verb.deletePermanent([s.perm("host").permanentId]);
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional"));
-    const prompt = s.decisions.find(({ req }) => req.kind === "optional")!.req;
+    await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards"));
+    const prompt = s.decisions.find(({ req }) => req.kind === "selectCards")!.req;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: prompt.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await deletion;

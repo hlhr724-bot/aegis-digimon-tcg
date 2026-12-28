@@ -204,17 +204,17 @@ describe("BT10-015 Shoutmon X5B", () => {
           ],
         },
       },
-      { autoSelectCards: true, autoOrderTriggers: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderTriggers: true },
     );
 
     const resolution = advance(s.engine).fire(EffectTiming.OnPlay, s.perm("x5b"));
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const placement = s.state.pendingDecision!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: placement.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(

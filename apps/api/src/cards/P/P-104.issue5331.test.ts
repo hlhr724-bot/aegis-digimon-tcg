@@ -17,7 +17,7 @@ describe.each([0, 1] as const)("#5331 sweep P-104 own-hand scope, seat %s", (sea
         },
         [other]: { hand: [{ card: "BT1-037", as: "opposing" }] },
       },
-      { autoAcceptOptional: true },
+      { autoAcceptOptional: true, autoSelectCards: true },
     );
     s.state.turnSeat = seat;
     s.state.turnCount = 2;

@@ -500,7 +500,7 @@ describe("BT19-100 D-Reaper Zone — [Security] free play scaled by digivolution
     expect(attackPlayer(s)).toEqual({ ok: true });
     await settle(() => s.state.players[1]!.trash.some((card) => card.cardId === "BT19-100"));
 
-    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(true);
+    expect(s.decisions.some(({ req }) => req.kind === "selectCards")).toBe(true);
     expect(hand(s, 1)).toEqual(["BT1-012", "EX2-051", "EX2-054"]);
     expect(permanentIds(s, 1)).toEqual(["EX2-007"]);
   });

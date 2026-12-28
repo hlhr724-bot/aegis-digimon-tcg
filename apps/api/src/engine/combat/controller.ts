@@ -1923,7 +1923,7 @@ export class CombatController {
     // passive recomputation, but before any captured win/deletion reaction can grant
     // it too late or remove it through Fortitude (EX8-045 Q3931).
     await this.hooks.refreshContinuousEffects?.();
-    const piercingTriggered = this.hooks.hasPierce?.(attacker.permanentId) === true;
+    this.recordPendingPiercing(attacker, defender, deleted);
     for (const resolveReaction of deletionReactions) await resolveReaction();
 
     // ＜Ascension＞ reaction: only for cards that actually left the field (in deletedInstanceIds).
@@ -2018,9 +2018,6 @@ export class CombatController {
     const attackerSurvived = this.access.permanentById(attacker.permanentId) !== undefined;
     const defenderDeleted = deleted.includes(defender.permanentId);
     if (attackerSurvived && defenderDeleted) {
-      if (piercingTriggered && this.currentAttack?.attackerPermanentId === attacker.permanentId) {
-        this.currentAttack.piercingTriggered = true;
-      }
       // System A: fire the top-level WhenBattleDeleteOpponent timing for the surviving attacker.
       // The trigger carries both the attacker (who fires the effect) and the deleted defender.
       if (!this.hooks.resolveDeletionReactions)
@@ -2037,7 +2034,7 @@ export class CombatController {
     // A defending Digimon can also be the surviving battle winner and delete the attacker.
     // Effects such as BT5-062 say "when this Digimon deletes an opponent's Digimon in battle"
     // without requiring it to be attacking, so publish the same winner reaction for the
-    // defender. Piercing is intentionally not processed here because no defender attack exists.
+    // defender.
     const defenderSurvived = this.access.permanentById(defender.permanentId) !== undefined;
     const attackerDeleted = deleted.includes(attacker.permanentId);
     if (defenderSurvived && attackerDeleted) {
@@ -2080,6 +2077,21 @@ export class CombatController {
         attackerPermanentId: attacker.permanentId,
         deletedPermanentIds: deleted,
       };
+  }
+
+  private recordPendingPiercing(first: Permanent, second: Permanent, deletedPermanentIds: string[]): void {
+    const attack = this.currentAttack;
+    if (attack === undefined) return;
+    const [attacking, opposing] = attack.attackerPermanentId === second.permanentId ? [second, first] : [first, second];
+    if (
+      attacking.permanentId === attack.attackerPermanentId &&
+      attacking.controllerSeat !== opposing.controllerSeat &&
+      deletedPermanentIds.includes(opposing.permanentId) &&
+      !deletedPermanentIds.includes(attacking.permanentId) &&
+      this.hooks.hasPierce?.(attacking.permanentId) === true
+    ) {
+      attack.piercingTriggered = true;
+    }
   }
 
   /**

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n";
 import { Settings } from "../screens/Settings";
-import { ArenaBoardSettings } from "./screen/layout/ArenaBoardSettings";
+import { ArenaNoticeSettings } from "@/game/screen/layout/ArenaNoticeSettings";
 import { DecisionOverlay } from "./overlay/choice/DecisionOverlay";
 import { getEffectPromptPosition, setEffectPromptPosition } from "./effectPromptPosition";
 
@@ -17,7 +17,7 @@ it("moves an activation immediately from the match setting without answering it"
   const respond = vi.fn<() => void>();
   render(
     <I18nProvider>
-      <ArenaBoardSettings />
+      <ArenaNoticeSettings />
       <DecisionOverlay
         request={{ decisionId: "activation", seat: 0, kind: "optional", promptText: "Activate this effect?" }}
         candidates={[]}
@@ -87,7 +87,7 @@ it("shares the global Settings preference with Match Settings", () => {
         dark={false}
         onToggleDark={() => undefined}
       />
-      <ArenaBoardSettings />
+      <ArenaNoticeSettings />
     </I18nProvider>,
   );
   expect(screen.getByRole("button", { name: "Lower left (default)" }).getAttribute("aria-pressed")).toBe("true");

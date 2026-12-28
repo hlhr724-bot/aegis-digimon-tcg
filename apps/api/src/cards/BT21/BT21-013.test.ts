@@ -376,8 +376,8 @@ describe("BT21-013 Agunimon — observable game behavior", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.perm("burning").topCard.cardId === "BT21-013");
-    await settle(() => s.decisions.some(({ req }) => req.kind === "optional"));
-    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    await settle(() => s.decisions.some(({ req }) => req.options?.purpose === "optionalTarget"));
+    expect(s.decisions.filter(({ req }) => req.options?.purpose === "optionalTarget")).toHaveLength(1);
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("eligible").instanceId)).toBe(true);
     expect(s.perm("burning").stack).toHaveLength(1);
   });

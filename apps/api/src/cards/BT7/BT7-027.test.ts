@@ -39,7 +39,10 @@ describe("BT7-027 Whamon", () => {
     expect(s.state.memory).toBe(0);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT7-027")
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === "BT7-027",
+        )
         .map(({ req }) => req.options?.effectTextPart),
     ).toEqual([
       "[On Play] You may play 1 level 3 Digimon card from one of your Digimon's digivolution cards as another Digimon without paying its memory cost.",

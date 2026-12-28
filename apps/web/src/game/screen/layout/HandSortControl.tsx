@@ -123,6 +123,7 @@ export function HandSortControl({
         disabled={disabled}
         onClick={toggle}
       >
+        <Icons.List size={16} className="game-hand-sort__list" aria-hidden="true" />
         <Icons.ChevronDown size={14} aria-hidden="true" />
       </button>
       {open

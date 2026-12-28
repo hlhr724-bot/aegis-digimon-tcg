@@ -10,7 +10,7 @@ const record = JSON.parse(
 
 describe("Rule-check leave replacement play orders its On Play", () => {
   it("lets the turn player order the played Digimon's On Play with the when-played Delay", async () => {
-    const replay = await runReplay(record, { untilInput: 85 });
+    const replay = await runReplay(record, { untilInput: 76 });
     try {
       expect(replay.divergences).toEqual([]);
       const ordering = replay.state.pendingDecision!;

@@ -182,7 +182,7 @@ for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 1000 });
       await playCard(page, fixtureKingSukamonAssembly, "KingSukamon", "Play Digimon");
       const panel = page.getByRole("dialog", { name: "＜Assembly＞ KingSukamon", exact: true });
-      const materials = panel.locator(".material-prompt__body").getByRole("button");
+      const materials = panel.locator(".material-prompt__body [aria-pressed]");
       await expect(materials).toHaveCount(3);
       for (const material of await materials.all()) {
         await material.scrollIntoViewIfNeeded();

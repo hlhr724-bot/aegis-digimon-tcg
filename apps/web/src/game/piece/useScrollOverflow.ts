@@ -9,7 +9,7 @@ import type { ScrollOverflow } from "./types";
  * `revision` re-measures when the content changes but the box does not — a
  * ResizeObserver on the scroller sees its own size, never its content width.
  */
-export function useScrollOverflow(element: HTMLElement | null, revision: number): ScrollOverflow {
+export function useScrollOverflow(element: HTMLElement | null, revision: number | string): ScrollOverflow {
   const [overflow, setOverflow] = useState<ScrollOverflow>({ start: false, end: false });
   useEffect(() => {
     if (!element) {
@@ -30,10 +30,12 @@ export function useScrollOverflow(element: HTMLElement | null, revision: number)
     };
     measure();
     element.addEventListener("scroll", measure, { passive: true });
+    element.addEventListener("transitionend", measure);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : undefined;
     observer?.observe(element);
     return () => {
       element.removeEventListener("scroll", measure);
+      element.removeEventListener("transitionend", measure);
       observer?.disconnect();
     };
   }, [element, revision]);

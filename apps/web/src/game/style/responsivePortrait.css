@@ -105,12 +105,8 @@
   .narration-slot[data-slot="narration-text"] {
     bottom: calc(17rem + env(safe-area-inset-bottom, 0px));
   }
-  /* Below the opponent's feed, which starts at 6.75rem and is 3.25rem tall here:
-     at the base 9.5rem the feed painted over the call-out naming the attacker. */
+  /* Below the opponent's feed, which starts at 6.75rem and is 3.25rem tall here. */
   .narration-slot[data-slot="narration-cards"] {
-    top: calc(10.5rem + env(safe-area-inset-top, 0px));
-  }
-  .attack-announcement {
     top: calc(10.5rem + env(safe-area-inset-top, 0px));
   }
 
@@ -233,28 +229,6 @@
     width: 44px;
     height: 44px;
     content: "";
-  }
-  /* The panel's chip stays in its corner: made a grid item it dropped onto a row
-     of its own and doubled the header's height over a single card. Its target
-     grows down and left from that corner for the same reason the notice's does. */
-  .side-panel__close::after {
-    position: absolute;
-    top: -0.35rem;
-    right: -0.35rem;
-    width: 44px;
-    height: 44px;
-    content: "";
-  }
-
-  /* Room for the chip on the right, matched on the left so the title stays
-     centred over the cards it names. */
-  .side-panel__header {
-    padding: 0.5rem 2.6rem;
-  }
-
-  .side-panel__cards {
-    padding: calc(0.8rem * var(--notice-scale, 1)) calc(0.9rem * var(--notice-scale, 1))
-      calc(0.9rem * var(--notice-scale, 1));
   }
 
   /* The memory band is one row, across the whole screen.

@@ -113,7 +113,7 @@
   justify-content: flex-start;
 }
 
-@media (width < 600px) {
+@media (width < 600px), (height < 520px) and (orientation: landscape) {
   /* The dialog layer is absolutely positioned, so on a scrolled page the report was
      anchored mid-document and cut off at both ends. On a phone it is a sheet on the
      viewport, with the actions pinned above the fold of its own scroll. */

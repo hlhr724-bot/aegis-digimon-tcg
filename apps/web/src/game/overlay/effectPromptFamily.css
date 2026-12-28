@@ -252,10 +252,9 @@
   }
 }
 @media (width < 768px), (height < 520px) and (orientation: landscape) {
-  .game-modal__panel.material-prompt.effect-prompt-family[data-prompt-surface] .material-prompt__header-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-    margin-left: 0;
+  .game-modal__panel.material-prompt.effect-prompt-family[data-prompt-surface]
+    .material-prompt__header:has(.material-prompt__header-actions) {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
   }
 }
 

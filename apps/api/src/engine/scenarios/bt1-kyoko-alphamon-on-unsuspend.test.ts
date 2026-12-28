@@ -23,8 +23,8 @@ async function startTurnWithKyoko(securityCount: number) {
   await advance(s.engine).waitForMainPhase(0);
 
   const kyokoPrompts = s.decisions
-    .filter(({ req }) => req.sourceCardId === "BT22-101" && req.kind === "optional")
-    .map(({ req }) => req.promptText);
+    .filter(({ req }) => req.sourceCardId === "BT22-101" && req.options?.purpose === "optionalTarget")
+    .map(({ req }) => req.kind);
   const finish = async () => {
     expect(s.engine.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
     await loop;
@@ -36,7 +36,7 @@ describe("BT22-101 Kyoko Kuremi digivolves into Alphamon when she unsuspends", (
   it("asks Digivolve and becomes BT22-063 with 3 security cards (Q4976)", async () => {
     const { s, human, kyokoPrompts, finish } = await startTurnWithKyoko(3);
 
-    expect(kyokoPrompts).toEqual(["Digivolve"]);
+    expect(kyokoPrompts).toEqual(["selectCards"]);
     const alphamon = human.battleArea.find(({ permanentId }) => permanentId === KYOKO);
     expect(alphamon?.topCard.cardId).toBe("BT22-063");
     expect(alphamon?.stack.map(({ cardId }) => cardId)).toEqual(["BT22-101"]);

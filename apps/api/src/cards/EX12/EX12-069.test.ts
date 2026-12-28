@@ -243,6 +243,7 @@ describe("EX12-069 Virus Busters", () => {
           hand: [
             { card: "EX12-032", as: "wereGarurumon", faceUp: false },
             { card: "EX12-016", as: "sameLevel", faceUp: false },
+            { card: "EX12-014", as: "otherSameLevel", faceUp: false },
           ],
           trash: [{ card: "EX12-035", as: "garurumon" }],
           security: [{ card: CARD_ID, as: "security", faceUp: true }],
@@ -250,7 +251,13 @@ describe("EX12-069 Virus Busters", () => {
         },
         1: { security: ["BT1-101"], deck: Array(20).fill("EX12-005") },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, autoChooseOption: true, autoOrderTriggers: false },
+      {
+        autoAcceptOptional: true,
+        autoSelectCards: true,
+        autoChooseOption: true,
+        autoOrderTriggers: false,
+        declinePrompts: ["Digivolve"],
+      },
     );
     await s.ready();
     const turn = s.engine.runOneTurn();
@@ -284,8 +291,7 @@ describe("EX12-069 Virus Busters", () => {
         ? [event.sourceCardId]
         : [],
     );
-    expect(resolvedOrder.at(-1)).toBe(CARD_ID);
-    expect(resolvedOrder.filter((cardId) => cardId === "EX12-032")).toHaveLength(2);
+    expect(resolvedOrder).toEqual(["EX12-032", CARD_ID]);
 
     expect(s.engine.applyIntent(s.state.turnSeat, { type: "surrender" })).toEqual({ ok: true });
     await turn;

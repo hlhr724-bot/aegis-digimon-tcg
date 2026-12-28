@@ -101,7 +101,7 @@ describe("folding a batch into moments", () => {
 
   it("reads out whatever carries a clause before a bare list of cards", () => {
     const items = build({
-      panels: [panel({ titleKey: "panel.revealedCards", cards: [{ cardId: "BT1-009", badge: 1 }] })],
+      panels: [panel({ titleKey: "panel.playedCard", cards: [{ cardId: "BT1-009", badge: 1 }] })],
       notices: [notice({ body: { variant: "recovery", amount: 1 } })],
     });
     expect(items.map((item) => (item.notice ? "notice" : "panel"))).toEqual(["notice", "panel"]);

@@ -273,7 +273,11 @@ describe("BT20-093 Unleash the Dragon Gene", () => {
       ).toEqual({ ok: true });
       await settle(() => s.state.pendingDecision !== undefined);
       const consent = s.decisions.at(-1)!.req;
-      expect(consent).toMatchObject({ kind: "optional", sourceCardId: "BT20-093" });
+      expect(consent).toMatchObject({
+        kind: "selectCards",
+        sourceCardId: "BT20-093",
+        options: { candidateInstanceIds: [dracomonId], min: 0 },
+      });
       expect(s.decisions.at(-1)!.seat).toBe(1);
       expect(s.state.players[1]![zone].some((card) => card.instanceId === dracomonId)).toBe(true);
       expect(s.state.players[1]!.battleArea).toHaveLength(0);
@@ -282,21 +286,9 @@ describe("BT20-093 Unleash the Dragon Gene", () => {
         s.engine.applyIntent(1, {
           type: "respondDecision",
           decisionId: consent.decisionId,
-          response: { kind: "optional", accept: true },
+          response: { kind: "selectCards", instanceIds: [dracomonId] },
         }),
       ).toEqual({ ok: true });
-      if (zone === "hand") {
-        await settle(() => s.state.pendingDecision?.kind === "selectCards");
-        const handPick = s.decisions.at(-1)!.req;
-        expect(handPick.options?.candidateInstanceIds).toEqual([dracomonId]);
-        expect(
-          s.engine.applyIntent(1, {
-            type: "respondDecision",
-            decisionId: handPick.decisionId,
-            response: { kind: "selectCards", instanceIds: [dracomonId] },
-          }),
-        ).toEqual({ ok: true });
-      }
       await settle(
         () => s.events.some((event) => event.kind === "attackEnded") && s.state.pendingDecision === undefined,
       );

@@ -88,7 +88,7 @@ describe("EX4-045 MetalGreymon", () => {
           ],
         },
       },
-      { autoSelectCards: true, autoOrderCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true, autoOrderCards: true },
     );
     declined.state.memory = 10;
     await declined.ready();
@@ -99,13 +99,13 @@ describe("EX4-045 MetalGreymon", () => {
         instanceId: declined.inst("metalGreymon").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => declined.state.pendingDecision?.kind === "optional");
+    await settle(() => declined.state.pendingDecision?.kind === "selectCards");
     const decision = declined.state.pendingDecision!;
     expect(
       declined.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => declined.state.pendingDecision === undefined);

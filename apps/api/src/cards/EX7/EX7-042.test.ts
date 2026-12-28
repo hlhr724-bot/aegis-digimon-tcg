@@ -262,7 +262,7 @@ describe("EX7-042 Jazardmon", () => {
       s.inst("hina").instanceId,
       s.inst("drawn").instanceId,
     ]);
-    expect(s.decisions.filter((decision) => decision.req.kind === "optional")).toHaveLength(1);
+    expect(s.decisions.filter((decision) => decision.req.options?.purpose === "optionalTarget")).toHaveLength(1);
   });
 
   it("uses the printed red route and rejects an off-color route", async () => {

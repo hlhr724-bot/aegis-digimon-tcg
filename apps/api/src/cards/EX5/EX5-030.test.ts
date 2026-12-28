@@ -255,10 +255,7 @@ describe("EX5-030 Liamon — KB Q&A rulings", () => {
     ).toEqual({ ok: true });
     await settle(() => s.perm("liamon").topCard?.cardId === "EX5-049");
 
-    const offered = s.decisions.flatMap(({ req }) => [
-      ...(req.options?.candidateInstanceIds ?? []),
-      ...(req.options?.visibleInstanceIds ?? []),
-    ]);
+    const offered = s.decisions.flatMap(({ req }) => req.options?.candidateInstanceIds ?? []);
     expect(offered).toContain(s.inst("grapLeomon").instanceId);
     expect(offered).not.toContain(s.inst("sameLevelLeomon").instanceId);
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toContain(s.inst("sameLevelLeomon").instanceId);

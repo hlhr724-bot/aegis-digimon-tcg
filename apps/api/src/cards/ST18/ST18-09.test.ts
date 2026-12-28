@@ -76,7 +76,9 @@ describe("ST18-09 Deramon", () => {
     );
     await advance(declined.engine).verb.deletePermanent([declined.perm("deramon").permanentId], "byEffect");
     await settle();
-    expect(declined.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "ST18-09")).toBe(true);
+    expect(declined.decisions.some(({ req }) => req.kind === "selectCards" && req.sourceCardId === "ST18-09")).toBe(
+      true,
+    );
     expect(
       declined.state.players[0]!.hand.some((card) => card.instanceId === declined.inst("boundary").instanceId),
     ).toBe(true);

@@ -123,13 +123,14 @@ describe("BT7-085 Takuya Kanbara", () => {
     expect([true, "decision-pending"]).toContain(orderingResult.ok ? true : orderingResult.reason);
     await settle(
       () =>
-        s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== placeHybrids.decisionId,
+        s.state.pendingDecision?.kind === "selectCards" &&
+        s.state.pendingDecision.decisionId !== placeHybrids.decisionId,
     );
     const evolve = s.decisions.at(-1)!.req;
     const declineResult = s.engine.applyIntent(0, {
       type: "respondDecision",
       decisionId: evolve.decisionId,
-      response: { kind: "optional", accept: false },
+      response: { kind: "selectCards", instanceIds: [] },
     });
     expect([true, "decision-pending"]).toContain(declineResult.ok ? true : declineResult.reason);
     await settle(() => s.state.pendingDecision === undefined && s.perm("takuya").stack.length === 5);
@@ -218,7 +219,7 @@ describe("BT7-085 Takuya Kanbara — KB Q&A rulings", () => {
           trash: HYBRID_TRASH,
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 4;
     await s.ready();
@@ -235,13 +236,14 @@ describe("BT7-085 Takuya Kanbara — KB Q&A rulings", () => {
     ).toEqual({ ok: true });
     await settle(
       () =>
-        s.state.pendingDecision?.kind === "optional" && s.state.pendingDecision.decisionId !== placePrompt.decisionId,
+        s.state.pendingDecision?.kind === "selectCards" &&
+        s.state.pendingDecision.decisionId !== placePrompt.decisionId,
     );
     const evolvePrompt = s.state.pendingDecision!;
     const declined = s.engine.applyIntent(0, {
       type: "respondDecision",
       decisionId: evolvePrompt.decisionId,
-      response: { kind: "optional", accept: false },
+      response: { kind: "selectCards", instanceIds: [] },
     });
     expect([true, "decision-pending"]).toContain(declined.ok ? true : declined.reason);
     await settle(() => s.state.pendingDecision === undefined && s.perm("takuya").stack.length === 5);

@@ -8,8 +8,11 @@ import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppeara
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { useBattleLanePreference } from "@/design/battleLanes";
 import { FieldLayout, useFieldLayout } from "@/design/fieldLayout";
+import { useCompactHand } from "@/game/compactHand/useCompactHand";
 import { useArenaViewport } from "@/game/screen/hooks/useArenaViewport";
 import "@/design/arenaAppearance/arenaAppearance.css";
+import type { HandSizeControl } from "@/game/screen/layout/HandSizeToggle";
+import type { HandSize } from "@/game/screen/model/handSizeOf";
 import { getGamePhase } from "@/game/screen/model/getGamePhase";
 import { ManualBreedingChoice } from "@aegis/shared/manual/ManualBreedingChoice";
 import { snapshotGameState } from "@/net/presentedState";
@@ -64,7 +67,6 @@ import { OpponentSelectingPill } from "../../BoardDecisionRail";
 import { opponentStatusKey } from "../../opponentStatus";
 import { getActingPlateKeys } from "@/game/getActingPlateKeys";
 import { NarrationStack } from "../../NarrationStack";
-import { AttackAnnouncementBanner } from "../../SidePanelStack";
 import { TargetingSpotlight } from "../../TargetingSpotlight";
 import { EffectFocus } from "../../EffectFocus";
 import { trashEffectCardFromSources, type EffectActivation } from "../../effectSource";
@@ -115,6 +117,8 @@ import { useFieldShatterOrigins } from "../../fieldShatter";
 import type { EffectSourceMark } from "@/game/effectMarks/EffectSourceMark";
 import type { NarrationItem } from "../../narration";
 
+const PORTRAIT_HAND_GAP = 6;
+const OPEN_HAND_EDGE_ROOM = 8;
 const HIDDEN_NARRATION: ReadonlyMap<string, NarrationItem> = new Map();
 
 export interface BoardAnchors {
@@ -221,6 +225,7 @@ export function BoardStage({
   room,
   latency,
   chat,
+  chatBubblesHeld,
   chatWindow,
   look,
   boardStyle,
@@ -233,6 +238,7 @@ export function BoardStage({
   targeting,
   chrome,
   handDock,
+  handSize,
   selection,
   overlays,
   actions,
@@ -263,6 +269,7 @@ export function BoardStage({
   latency?: LatencyStore;
   /** Absent when there is no live room to talk through, as in a demo. */
   chat?: MatchChat;
+  chatBubblesHeld: boolean;
   chatWindow: MatchChatWindowState;
   look: ArenaBoardLook;
   boardStyle: BoardStyle;
@@ -275,6 +282,7 @@ export function BoardStage({
   targeting: BoardTargeting;
   chrome: BoardChrome;
   handDock: HandDockInputs;
+  handSize: HandSize & { control: HandSizeControl | undefined };
   selection: ReturnType<typeof useBoardSelection>;
   overlays: ReturnType<typeof useOverlayState>;
   actions: ReturnType<typeof boardActions>;
@@ -283,6 +291,7 @@ export function BoardStage({
     state: DragState | null;
     pointer: DragPointer;
     isPlay: boolean;
+    aiming: boolean;
     cardId: string | undefined;
     /** What releasing here would do, or nothing while the pointer is over no drop area. */
     hoveredIntent: DragIntent | undefined;
@@ -319,6 +328,7 @@ export function BoardStage({
       : undefined;
   const arenaInputEnabled = useArenaInputEnabled();
   const battleLanes = useBattleLanePreference();
+  const compactHand = useCompactHand();
   const arena3d = boardStyle === BoardStyle.ARENA_3D.value;
   const organizedField = useFieldLayout() === FieldLayout.Organized && !arena3d;
   const dockViewerPiles = layout.dockViewerPiles && !arena3d;
@@ -678,10 +688,14 @@ export function BoardStage({
           data-breeding-mode={guards.breedingActionsOpen || undefined}
           data-source-pick={chrome.pickingSource || undefined}
           data-battle-lanes={battleLanes}
+          data-compact-hand={compactHand || undefined}
+          data-hand-enlarged={handSize.enlarged || undefined}
+          data-aiming={drag.aiming || undefined}
           data-timer-decision={viewerDecisionTimed(state, viewerSeat) || undefined}
           style={{
             ...({
-              "--arena-scaled-hand-width": `${layout.handCardWidth}px`,
+              "--arena-scaled-hand-width": `${handSize.dockCardWidth}px`,
+              "--arena-hand-shown-width": `${handSize.cardWidth}px`,
               "--arena-raising-width": `${layout.arenaRaisingWidth}px`,
               "--arena-field-pile-width": `${layout.arenaPileWidth}px`,
               "--arena-sideline-basis-width": `${layout.arenaSidelineBasisWidth}px`,
@@ -830,10 +844,6 @@ export function BoardStage({
             ) : null}
           </div>
 
-          {cues.attackAnnouncement && !resultShown ? (
-            <AttackAnnouncementBanner announcement={cues.attackAnnouncement} />
-          ) : null}
-
           {/* Desktop replaced the sidebar with this slim ticker, kept unobtrusive at the
               board's right edge. The header's log button opens the full history sheet. */}
           {!layout.narrowGameLayout ? (
@@ -950,8 +960,11 @@ export function BoardStage({
             breedingDock={layout.portraitArena || arena3d ? null : breedingDock}
             pileDock={dockViewerPiles ? viewerPiles : null}
             handDockRef={anchors.viewerHandDock}
-            cardWidth={layout.handCardWidth}
-            minExposure={layout.handMinExposure}
+            cardWidth={handSize.cardWidth}
+            minExposure={handSize.minExposure}
+            cardGap={compactHand && layout.portraitArena ? PORTRAIT_HAND_GAP : undefined}
+            edgeRoom={handSize.enlarged ? OPEN_HAND_EDGE_ROOM : undefined}
+            handSize={handSize.control}
             cards={seats.shownHandEntries}
             selectedInstanceId={selection.handSel ?? undefined}
             effectSourceInstanceId={handDock.effectSourceInstanceId}
@@ -1041,12 +1054,19 @@ export function BoardStage({
 
         {chat ? (
           <>
-            <ChatBubble entry={chat.latest[other]} side="opponent" senderName={opponentName} boardRef={anchors.board} />
+            <ChatBubble
+              entry={chat.latest[other]}
+              side="opponent"
+              senderName={opponentName}
+              boardRef={anchors.board}
+              held={chatBubblesHeld}
+            />
             <ChatBubble
               entry={chat.latest[viewerSeat]}
               side="player"
               senderName={viewerName}
               boardRef={anchors.board}
+              held={chatBubblesHeld}
             />
             {chatWindow.open ? (
               <MatchChatWindow

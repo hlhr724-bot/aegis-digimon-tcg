@@ -991,13 +991,13 @@ describe("Succession committed consumer evolution", () => {
           }),
         ).toEqual({ ok: true });
         for (const accept of [true, false]) {
-          await settle(() => s.state.pendingDecision?.kind === "optional");
+          await settle(() => s.state.pendingDecision?.kind === (accept ? "selectCards" : "optional"));
           const decision = s.state.pendingDecision!;
           expect(
             s.engine.applyIntent(0, {
               type: "respondDecision",
               decisionId: decision.decisionId,
-              response: { kind: "optional", accept },
+              response: accept ? { kind: "selectCards", instanceIds: [hiddenId] } : { kind: "optional", accept },
             }),
           ).toEqual({ ok: true });
           await settle();

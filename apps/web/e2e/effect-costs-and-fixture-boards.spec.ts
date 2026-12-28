@@ -31,6 +31,7 @@ import fixtureCyberEngage from "../../api/src/engine/scenarios/cyber-engage.fixt
 import { fixturePermanentId } from "../../api/src/engine/scenario/references";
 import { test, expect, type Page } from "@playwright/test";
 import { answerActivation } from "./scenario-page";
+import { pickFromHand } from "./pickFromHand";
 import { startBrowserServer } from "./server";
 
 class ArenaPage {
@@ -359,10 +360,7 @@ test("Image Training displays both discounted routes and pays zero for the alter
     await page.getByRole("button", { name: /^end breeding$/i }).click();
     await page.locator(`[data-drop="perm-you"][data-id="${fixturePermanentId("image-training-0-field-0")}"]`).click();
     await page.getByRole("button", { name: /^Activate effect:/ }).click();
-    await page
-      .getByRole("dialog", { name: "Image Training · effect", exact: true })
-      .getByRole("button", { name: "Yes, activate", exact: true })
-      .click();
+    await pickFromHand(page, "BlackGatomon");
     const choice = page.getByRole("dialog", { name: "Digivolve", exact: true });
     await expect(choice.getByRole("button", { name: "Printed requirement, pays 1 memory", exact: true })).toBeVisible();
     await choice.getByRole("button", { name: "Alternate requirement, pays 0 memory", exact: true }).click();
@@ -503,10 +501,10 @@ test("Digital Gate Open offers Cool Boy for zero using Mother D-Reaper", async (
       .locator(`[data-drop="perm-you"][data-id="${fixturePermanentId("digital-gate-cool-boy-0-field-0")}"]`)
       .click();
     await page.getByRole("button", { name: /^Activate effect:/ }).click();
-    await page
-      .getByRole("dialog", { name: "Digital Gate Open · effect", exact: true })
-      .getByRole("button", { name: "Yes, activate", exact: true })
-      .click();
+    const choice = page.getByRole("region", { name: "Hand selection", exact: true });
+    await expect(choice).toBeVisible();
+    await page.getByTestId("hand").getByRole("img", { name: "Cool Boy", exact: true }).click();
+    await choice.getByRole("button", { name: "End Selection", exact: true }).click();
     await expect(page.getByRole("button", { name: /^end turn$/i })).toBeEnabled();
     await expect(
       page.locator('[data-drop="perm-you"]').getByRole("img", { name: "Cool Boy", exact: true }),

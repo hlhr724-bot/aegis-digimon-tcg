@@ -77,7 +77,7 @@ describe("KnightChessmon discounted attack play", () => {
     await settle(() => s.state.pendingDecision === undefined);
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT27-039")
+        .filter(({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT27-039")
         .map(({ req }) => [req.options?.effectText, req.options?.effectTextEmphasis]),
     ).toEqual([
       [

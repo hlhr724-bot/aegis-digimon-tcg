@@ -54,7 +54,7 @@ for (const viewport of [
     // The second Apollomon deletes an opposing Digimon. Its notice docks in the
     // right column, across the opponent badge, while the next decision waits.
     await evolveFlaremon(scenario, flaremons[1]!.permanentId);
-    const notice = page.locator(".narration-slot .side-panel").first();
+    const notice = page.locator(".narration-slot [data-testid='side-panel']").first();
     await expect(notice).toBeVisible();
     await expect(badge).toBeVisible();
 
@@ -121,7 +121,8 @@ for (const viewport of [
       const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
       return { badge: !!hit?.closest(".game-field-effects"), at: hit?.className };
     });
-    if (!(await page.locator(".narration-slot .side-panel").count())) expect(summaryHit.badge).toBe(true);
+    if (!(await page.locator(".narration-slot [data-testid='side-panel']").count()))
+      expect(summaryHit.badge).toBe(true);
     await scenario.healthy();
   });
 }

@@ -3,21 +3,18 @@ import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { compiled } from "./BT22-084.js";
 
 describe("BT22-084 Nokia Shiramine", () => {
-  it("excludes Agumon and Gabumon X Antibody from the public hand selection", async () => {
-    const s = setupEngine(
-      {
-        0: {
-          hand: [
-            { card: "BT22-084", as: "nokia" },
-            { card: "BT1-010", as: "agumon" },
-            { card: "BT1-029", as: "gabumon" },
-            { card: "BT9-008", as: "agumonX" },
-            { card: "BT9-020", as: "gabumonX" },
-          ],
-        },
+  it("asks once, only for the Agumon or Gabumon to play, and excludes X Antibody", async () => {
+    const s = setupEngine({
+      0: {
+        hand: [
+          { card: "BT22-084", as: "nokia" },
+          { card: "BT1-010", as: "agumon" },
+          { card: "BT1-029", as: "gabumon" },
+          { card: "BT9-008", as: "agumonX" },
+          { card: "BT9-020", as: "gabumonX" },
+        ],
       },
-      { autoAcceptOptional: true },
-    );
+    });
     const agumonId = s.inst("agumon").instanceId;
     s.state.memory = 6;
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("nokia").instanceId })).toEqual({ ok: true });
@@ -35,6 +32,7 @@ describe("BT22-084 Nokia Shiramine", () => {
     await settle(() => s.state.players[0]!.battleArea.some((p) => p.topCard.instanceId === agumonId));
     expect(s.state.players[0]!.hand.map((card) => card.cardId)).toEqual(["BT1-029", "BT9-008", "BT9-020"]);
     expect(s.state.memory).toBe(1);
+    expect(s.decisions.map(({ req }) => req.kind)).toEqual(["selectCards"]);
   });
 
   it("limits both Agumon/Gabumon plays to one or fewer own Digimon", () => {

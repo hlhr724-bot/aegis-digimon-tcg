@@ -62,17 +62,7 @@ export function MatchIntroOverlay({ viewer, opponent, leaving, onSkip }: MatchIn
         <span className="match-intro__letter match-intro__letter--v">V</span>
         <span className="match-intro__letter match-intro__letter--s">S</span>
       </div>
-      {opponent ? (
-        <MatchIntroBar side="opponent" player={opponent} />
-      ) : (
-        <div className="match-intro__bar match-intro__bar--opponent match-intro__bar--pending" aria-hidden="true">
-          <span className="match-intro__pending-dots">
-            <i />
-            <i />
-            <i />
-          </span>
-        </div>
-      )}
+      <MatchIntroBar side="opponent" player={opponent} />
       <button type="button" className="match-intro__skip" onClick={onSkip}>
         {t("matchIntro.skip")}
       </button>
@@ -83,13 +73,33 @@ export function MatchIntroOverlay({ viewer, opponent, leaving, onSkip }: MatchIn
 
 type MatchIntroBarProps = {
   side: "viewer" | "opponent";
-  player: MatchIntroPlayer;
+  player: MatchIntroPlayer | undefined;
 };
 
 function MatchIntroBar({ side, player }: MatchIntroBarProps) {
+  if (!player) {
+    return (
+      <div
+        className={`match-intro__bar match-intro__bar--${side}`}
+        data-testid={`match-intro-${side}`}
+        data-pending="true"
+        aria-hidden="true"
+      >
+        <span className="match-intro__pending-dots">
+          <i />
+          <i />
+          <i />
+        </span>
+      </div>
+    );
+  }
   const persona = botPersonaById(player.botPersonaId);
   return (
-    <div className={`match-intro__bar match-intro__bar--${side}`} aria-hidden="true">
+    <div
+      className={`match-intro__bar match-intro__bar--${side}`}
+      data-testid={`match-intro-${side}`}
+      aria-hidden="true"
+    >
       <span className="match-intro__avatar">
         {persona ? (
           <BotPortrait persona={persona} size={64} />

@@ -11,7 +11,7 @@ export function DecisionViewBoardButton({ onOpenBoard, size = "lg" }: Params) {
     <Button
       className="decision-overlay__view-board"
       size={size}
-      variant="secondary"
+      variant="ghost"
       icon={Icons.Map}
       onClick={(event) => {
         recordViewBoardOrigin({ element: event.currentTarget });

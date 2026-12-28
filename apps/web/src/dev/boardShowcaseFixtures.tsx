@@ -8,7 +8,7 @@ import { type HandEntry } from "../game/piece";
 import type { LogLine } from "@/game/log/LogEntry";
 import type { SecurityClashScene } from "../game/securityClash";
 import type { PermanentBurst, ZoneShowcase as ZoneShowcaseModel } from "../game/showcases";
-import { type MatchNotice } from "../game/notices";
+import type { MatchNotice, NoticeKeyword } from "../game/notices";
 import { type SidePanel } from "../game/sidePanels";
 import { Side } from "../game/side";
 import { type TranslationKey } from "../i18n";
@@ -256,18 +256,6 @@ export const PANEL_CASES: { label: string; panels: SidePanel[] }[] = [
     ],
   },
   {
-    label: "Revealed Cards (opponent, numbered)",
-    panels: [
-      showcasePanel({
-        id: "revealed",
-        titleKey: "panel.revealedCards",
-        side: Side.Opponent,
-        cardIds: [CARDS.opponentChampion, CARDS.opponentUltimate, CARDS.egg],
-        ordered: true,
-      }),
-    ],
-  },
-  {
     label: "Deleted cards (opponent)",
     panels: [
       showcasePanel({
@@ -305,11 +293,44 @@ export const PANEL_CASES: { label: string; panels: SidePanel[] }[] = [
       }),
     ],
   },
+  {
+    label: "Trashed digivolution cards (viewer, long list)",
+    panels: [
+      showcasePanel({
+        id: "trashed-sources",
+        titleKey: "panel.trashedDigivolutionCards",
+        cardIds: [CARDS.egg, CARDS.rookie, CARDS.champion, CARDS.ultimate, CARDS.mega, CARDS.tamer, CARDS.option],
+        ordered: true,
+      }),
+    ],
+  },
+  {
+    label: "De-Digivolved cards (opponent)",
+    panels: [
+      showcasePanel({
+        id: "de-digivolved",
+        titleKey: "panel.deDigivolvedCards",
+        side: Side.Opponent,
+        cardIds: [CARDS.opponentUltimate, CARDS.opponentChampion],
+        ordered: true,
+      }),
+    ],
+  },
 ];
 
 function showcaseNotice(id: string, body: MatchNotice["body"], overrides: Partial<MatchNotice> = {}): MatchNotice {
   return { id, side: Side.Viewer, fromSecurity: false, body, createdAt: SHOWCASE_NOW, ...overrides };
 }
+
+const KEYWORD_CASES: readonly NoticeKeyword[] = [
+  "cannotAttack",
+  "cannotBlock",
+  "scapegoat",
+  "decoy",
+  "guard",
+  "fragment",
+  "armorPurge",
+];
 
 export const NOTICE_CASES: { label: string; notices: MatchNotice[] }[] = [
   {
@@ -364,6 +385,58 @@ export const NOTICE_CASES: { label: string; notices: MatchNotice[] }[] = [
       showcaseNotice("rejection", { variant: "rejection", reason: "It is not your turn." }),
     ],
   },
+  {
+    label: "inherited effect activated by another card, twice, long clause",
+    notices: [
+      showcaseNotice("effect-inherited", {
+        variant: "effect",
+        cardId: CARDS.egg,
+        timing: "WhenAttacking",
+        isInherited: true,
+        activatedBy: { cardId: CARDS.mega, timing: "WhenDigivolving" },
+        count: 2,
+        description:
+          "[When Attacking] [Once Per Turn] By trashing 1 card in your hand, delete 1 of your opponent's Digimon with 6000 DP or less. Then, this Digimon gets +2000 DP for the turn.",
+      }),
+    ],
+  },
+  {
+    label: "top card stripped by an effect",
+    notices: [
+      showcaseNotice(
+        "stack-strip",
+        {
+          variant: "stackStrip",
+          reason: "trashTop",
+          cardId: CARDS.opponentUltimate,
+          sourceCardId: CARDS.mega,
+        },
+        { side: Side.Opponent },
+      ),
+    ],
+  },
+  {
+    label: "security gain and time warning",
+    notices: [
+      showcaseNotice("security-gain", { variant: "securityGain", amount: 1 }),
+      showcaseNotice("time-warning", { variant: "timeWarning", seconds: 30 }, { side: Side.Opponent }),
+    ],
+  },
+  {
+    label: "DigiXros with materials",
+    notices: [
+      showcaseNotice("digixros-materials", {
+        variant: "keyword",
+        keyword: "digiXros",
+        cardId: CARDS.mega,
+        materialCardIds: [CARDS.rookie, CARDS.champion, CARDS.ultimate],
+      }),
+    ],
+  },
+  ...KEYWORD_CASES.map((keyword) => ({
+    label: `keyword: ${keyword}`,
+    notices: [showcaseNotice(`keyword-${keyword}`, { variant: "keyword" as const, keyword, cardId: CARDS.champion })],
+  })),
 ];
 
 export function showcaseBurst(

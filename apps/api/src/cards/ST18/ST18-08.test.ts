@@ -101,7 +101,7 @@ describe("ST18-08 Galemon", () => {
         s.events.some((event) => event.kind === "securityChecked") &&
         s.state.players[0]!.hand.some((card) => card.cardId === "ST18-14"),
     );
-    expect(s.decisions.some(({ req }) => req.kind === "optional")).toBe(true);
+    expect(s.decisions.some(({ req }) => req.options?.purpose === "optionalTarget")).toBe(true);
     expect(s.state.players[0]!.hand.some((card) => card.cardId === "ST18-14")).toBe(true);
   });
 

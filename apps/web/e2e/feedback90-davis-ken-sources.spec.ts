@@ -42,7 +42,7 @@ for (const accept of [true, false]) {
             page
               .getByTestId("side-panel")
               .filter({ hasText: "Digivolution cards trashed" })
-              .locator(".side-panel__card"),
+              .locator(".card-move-strip__art"),
           ).toHaveCount(3, { timeout: 20_000 })
         : Promise.resolve(),
       scenario.resolveUntil(

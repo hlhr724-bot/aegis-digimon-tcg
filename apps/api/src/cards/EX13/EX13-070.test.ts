@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compiled } from "./EX13-070.js";
 import { advance } from "../../engine/testkit/advance.js";
 import { settle, setupEngine } from "../../engine/testkit/harness.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 import "../index.js";
 
 const CARD_ID = "EX13-070";
@@ -238,7 +239,7 @@ describe("EX13-070 Davis Motomiya & Ken Ichijoji", () => {
         response: { kind: "chooseOption", optionIndex: 1 },
       }),
     ).toEqual({ ok: true });
-    await acceptOptional(s);
+    await answerPick(s, [s.inst("result").instanceId]);
     await effect;
     await settle(() => s.state.players[0]!.battleArea.some(({ topCard }) => topCard.cardId === "BT12-028"));
 

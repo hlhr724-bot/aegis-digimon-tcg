@@ -116,12 +116,12 @@ describe("BT6-083 Eosmon — KB Q&A rulings", () => {
     });
 
     const ownOffer = await pendingDecisionFor(s, 0);
-    expect(ownOffer.req.kind).toBe("optional");
+    expect(ownOffer.req.kind).toBe("selectCards");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: ownOffer.req.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
 

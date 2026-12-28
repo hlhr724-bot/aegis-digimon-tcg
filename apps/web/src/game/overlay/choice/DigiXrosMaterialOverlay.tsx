@@ -1,3 +1,4 @@
+import { decisionToneStyle } from "@/game/overlay/decisionToneStyle";
 import { useEffect, useId, useState } from "react";
 import type { DigiXrosRequirement } from "@aegis/shared";
 import { Button } from "../../../design/primitives";
@@ -198,6 +199,7 @@ export function DigiXrosMaterialOverlay({
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
         style={{
+          ...decisionToneStyle({ cardId: playingCardId }),
           maxWidth: 640,
           width: "100%",
           background: "var(--ds-sheet)",

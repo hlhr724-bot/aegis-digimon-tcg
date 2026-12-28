@@ -7,9 +7,6 @@
   .game-board {
     --arena-header-height: 44px;
     --arena-memory-height: 52px;
-    --arena-hand-width: 72px;
-    --arena-hand-height: 156px;
-    --arena-hand-reserved: 36px;
     --arena-source-step: 2px;
     --arena-source-top: 2px;
   }
@@ -30,9 +27,6 @@
     --arena-pile-width: 40px;
     --arena-utility-height: 72px;
     --arena-memory-height: 48px;
-    --arena-hand-width: 52px;
-    --arena-hand-height: 124px;
-    --arena-hand-reserved: 36px;
     --arena-header-height: 44px;
     --arena-source-step: 1.25px;
     --arena-source-top: 2px;
@@ -82,8 +76,6 @@
     --arena-pile-width: 62px;
     --arena-utility-height: 108px;
     --arena-memory-height: 64px;
-    --arena-hand-width: 104px;
-    --arena-hand-height: 200px;
     --arena-header-height: 56px;
   }
 
@@ -137,7 +129,7 @@
     height: 48px;
     right: 8px;
     padding: 2px;
-    font-size: 10px;
+    font-size: 8px;
     letter-spacing: 0;
   }
   .game-board .game-memory-gauge__phase {

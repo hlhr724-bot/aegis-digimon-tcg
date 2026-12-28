@@ -310,14 +310,6 @@
   }
 }
 
-/* A foldable takes the phone's hand, since the tablet hand leaves no height for two lanes. */
-@media (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) {
-  .aegis-arena .game-board[data-organized-field] {
-    --arena-hand-width: 88px;
-    --arena-hand-height: 178px;
-  }
-}
-
 /* Tall phones trade some battle-row height for a larger raising area. */
 @media (width < 600px) and (orientation: portrait) and (min-height: 760px),
   (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) and (min-height: 760px) {
@@ -328,11 +320,9 @@
     --field-fixed-width: 88;
   }
 }
-/* Two lanes stack a phone's Digimon over its support lane, so the strips and the
-   memory band give that height back to the battle rows. */
 @media (width < 600px) and (orientation: portrait),
   (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) {
-  .aegis-arena .game-board[data-battle-lanes="two"][data-organized-field] {
+  .aegis-arena .game-board[data-organized-field] {
     --arena-pile-width: 44px;
     --arena-utility-height: 76px;
     --arena-memory-height: 30px;
@@ -340,9 +330,36 @@
 }
 @media (width < 600px) and (orientation: portrait) and (height < 860px),
   (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) and (height < 860px) {
-  .aegis-arena .game-board[data-battle-lanes="two"][data-organized-field] {
+  .aegis-arena .game-board[data-organized-field] {
     --arena-pile-width: 36px;
     --arena-utility-height: 64px;
+  }
+}
+@media (width < 600px) and (orientation: portrait) and (min-height: 650px) and (height < 860px),
+  (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 650px) and (height < 860px) {
+  .aegis-arena .game-board[data-organized-field] {
+    --arena-pile-width: 40px;
+    --arena-utility-height: 72px;
+  }
+}
+@media (width < 600px) and (orientation: portrait) and (min-height: 650px),
+  (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) and (min-height: 650px) {
+  .aegis-arena .game-board[data-organized-field] .game-field {
+    grid-template-columns: 44px 48px minmax(0, 1fr) 44px 48px;
+    row-gap: 2px;
+    padding-block: 2px;
+  }
+  .aegis-arena .game-board[data-organized-field] .game-field .game-battle-zones {
+    gap: 2px;
+  }
+}
+@media (width < 600px) and (orientation: portrait) and (min-height: 650px),
+  (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) and (min-height: 650px) {
+  .aegis-arena .game-board[data-battle-lanes="one"][data-organized-field] {
+    --arena-utility-height: 100px;
+  }
+  .aegis-arena .game-board[data-battle-lanes="one"][data-organized-field] .game-field {
+    grid-template-columns: 44px 60px minmax(0, 1fr) 44px 60px;
   }
 }
 @media (width < 600px) and (orientation: portrait) and (min-height: 650px) and (max-height: 759px) {

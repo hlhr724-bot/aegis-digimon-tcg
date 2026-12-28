@@ -188,16 +188,7 @@ describe("BT24-085 Dan Yuki & Kanan Yuki", () => {
       }),
     ).toEqual({ ok: true });
     await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length >= 2);
-    const useOptionPrompt = s.decisions.filter(({ req }) => req.kind === "optional")[1]!.req;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: useOptionPrompt.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length >= 3);
-    const linkPrompt = s.decisions.filter(({ req }) => req.kind === "optional")[2]!.req;
+    const linkPrompt = s.decisions.filter(({ req }) => req.kind === "optional")[1]!.req;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
@@ -205,8 +196,8 @@ describe("BT24-085 Dan Yuki & Kanan Yuki", () => {
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length >= 4);
-    const attackPrompt = s.decisions.filter(({ req }) => req.kind === "optional")[3]!.req;
+    await settle(() => s.decisions.filter(({ req }) => req.kind === "optional").length >= 3);
+    const attackPrompt = s.decisions.filter(({ req }) => req.kind === "optional")[2]!.req;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
@@ -695,19 +686,6 @@ describe("BT24-085 Dan Yuki & Kanan Yuki", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: suspendDecision.decisionId,
-        response: { kind: "optional", accept: true },
-      }),
-    ).toEqual({ ok: true });
-    await settle(
-      () =>
-        s.state.pendingDecision?.kind === "optional" &&
-        s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("option").instanceId),
-    );
-    const firstUseOptionDecision = s.state.pendingDecision!;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: firstUseOptionDecision.decisionId,
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });

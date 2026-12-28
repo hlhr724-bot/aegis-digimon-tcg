@@ -16,6 +16,8 @@ export const arenaEs: Record<keyof typeof arenaEn, string> = {
   "redesign.arena.look.description": "Los cambios se aplican al instante.",
   "redesign.arena.audio.title": "Sonido",
   "redesign.arena.board.title": "Tablero",
+  "redesign.arena.settings.notices": "Avisos",
+  "redesign.arena.settings.effects": "Efectos",
   "redesign.arena.audio.music": "Música",
   "redesign.arena.audio.musicTrack": "Banda sonora",
   "redesign.arena.audio.musicVolume": "Volumen de la música",

@@ -5,7 +5,7 @@ import { NarrationStack } from "@/game/NarrationStack";
 import type { NarrationItem } from "@/game/narration";
 import { NoticeSize } from "@/game/noticeSize/NoticeSize";
 import { noticeSizePreference } from "@/game/noticeSize/noticeSizePreference";
-import { ArenaBoardSettings } from "@/game/screen/layout/ArenaBoardSettings";
+import { ArenaNoticeSettings } from "@/game/screen/layout/ArenaNoticeSettings";
 import { Side } from "@/game/side";
 
 beforeEach(() => {
@@ -29,7 +29,7 @@ const moment: NarrationItem = {
   },
   panel: {
     id: "moment",
-    titleKey: "panel.revealedCards",
+    titleKey: "panel.playedCard",
     side: Side.Opponent,
     cards: [{ cardId: "BT1-010", badge: 1 }],
     ordered: false,
@@ -40,7 +40,7 @@ const moment: NarrationItem = {
 function renderBoard() {
   return render(
     <I18nProvider>
-      <ArenaBoardSettings />
+      <ArenaNoticeSettings />
       <NarrationStack
         narration={new Map([[moment.id, moment]])}
         nowMs={0}
@@ -66,7 +66,7 @@ it("draws notices and card panels at full size by default", () => {
     expect(slot.dataset.noticeSize).toBe("normal");
     expect(slot.style.getPropertyValue("--notice-scale")).toBe("1");
   }
-  expect(getCardWidths(container, ".side-panel__art")[0]).toBe("128px");
+  expect(getCardWidths(container, ".card-move-strip__art")[0]).toBe("30px");
 });
 
 it("shrinks every notice column, its art and its card panels after choosing compact", () => {
@@ -78,6 +78,6 @@ it("shrinks every notice column, its art and its card panels after choosing comp
     expect(slot.style.getPropertyValue("--notice-scale")).toBe(String(NoticeSize.COMPACT.scale));
     expect(slot.style.getPropertyValue("--notice-text-scale")).toBe(String(NoticeSize.COMPACT.textScale));
   }
-  expect(getCardWidths(container, ".side-panel__art")[0]).toBe(`${Math.round(128 * NoticeSize.COMPACT.scale)}px`);
-  expect(getCardWidths(container, ".match-notice__thumb")[0]).toBe(`${Math.round(46 * NoticeSize.COMPACT.scale)}px`);
+  expect(getCardWidths(container, ".card-move-strip__art")[0]).toBe(`${Math.round(30 * NoticeSize.COMPACT.scale)}px`);
+  expect(getCardWidths(container, ".match-notice__thumb")[0]).toBe(`${Math.round(32 * NoticeSize.COMPACT.scale)}px`);
 });

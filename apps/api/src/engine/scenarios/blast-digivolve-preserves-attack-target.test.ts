@@ -61,7 +61,7 @@ describe("Blast Digivolve preserves the attacked Digimon", () => {
 
   it("preserves the recorded attack target after the corrected Takato material flow", async () => {
     const events: ServerEvent[] = [];
-    const replay = await runReplay(record, { untilInput: 82, onBatch: (_state, batch) => events.push(...batch) });
+    const replay = await runReplay(record, { untilInput: 77, onBatch: (_state, batch) => events.push(...batch) });
     try {
       expect(replay.divergences).toEqual([]);
       expect(replay.pendingRequest).toMatchObject({
@@ -69,7 +69,7 @@ describe("Blast Digivolve preserves the attacked Digimon", () => {
         sourceCardId: "BT12-089",
         options: { candidateInstanceIds: ["s0-12", "s0-11"] },
       });
-      for (const next of record.inputs.slice(83, 94)) {
+      for (const next of record.inputs.slice(78, 88)) {
         if (next.kind !== "intent" || next.intent.type !== "respondDecision")
           throw new Error("Expected the recorded post-Takato decisions");
         const pending = replay.state.pendingDecision!;
@@ -78,7 +78,7 @@ describe("Blast Digivolve preserves the attacked Digimon", () => {
           ok: true,
         });
       }
-      const input = record.inputs[94]!;
+      const input = record.inputs[88]!;
       if (input.kind !== "intent" || input.intent.type !== "respondCounter" || !input.intent.effectKey)
         throw new Error("Expected the recorded Blast Digivolve Counter");
       const defenderId = input.intent.effectKey.split(":").at(-1)!;
@@ -95,7 +95,7 @@ describe("Blast Digivolve preserves the attacked Digimon", () => {
       expect(evolved.topCard.instanceId).toBe(jesmonGxId);
       expect(evolved.stack.some((card) => card.instanceId === gankoomonId)).toBe(true);
       const beforeBattle = events.length;
-      for (const next of record.inputs.slice(95)) {
+      for (const next of record.inputs.slice(89)) {
         if (next.kind !== "intent" || next.intent.type !== "respondDecision")
           throw new Error("Expected the recorded placement decisions");
         const pending = replay.state.pendingDecision!;

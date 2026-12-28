@@ -273,14 +273,14 @@ describe("BT20-013 BaoHuckmon — KB Q&A rulings", () => {
           ],
         },
       },
-      { autoSelectCards: true },
+      { autoAcceptOptional: false, autoSelectCards: true },
     );
     s.state.memory = 10;
     await s.ready();
 
     expect(activateMain(s, "firstBao")).toEqual({ ok: true });
     const isFirstBaoPrompt = ({ req }: EngineSetup["decisions"][number]) =>
-      req.kind === "optional" && req.sourceInstanceId === s.perm("firstBao").topCard.instanceId;
+      req.kind === "selectCards" && req.sourceInstanceId === s.perm("firstBao").topCard.instanceId;
     await settle(() => s.decisions.some(isFirstBaoPrompt));
     expect(activateMain(s, "secondBao").ok).toBe(false);
 
@@ -289,7 +289,7 @@ describe("BT20-013 BaoHuckmon — KB Q&A rulings", () => {
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: prompt.req.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.inst("sistermon").instanceId] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.battleArea.some((permanent) => permanent.topCard.cardId === "BT20-084"));
@@ -300,14 +300,14 @@ describe("BT20-013 BaoHuckmon — KB Q&A rulings", () => {
     // Control: once the first effect has finished, the second copy's [Main] is its own separate play.
     expect(activateMain(s, "secondBao")).toEqual({ ok: true });
     const isSecondBaoPrompt = ({ req }: EngineSetup["decisions"][number]) =>
-      req.kind === "optional" && req.sourceInstanceId === s.perm("secondBao").topCard.instanceId;
+      req.kind === "selectCards" && req.sourceInstanceId === s.perm("secondBao").topCard.instanceId;
     await settle(() => s.decisions.some(isSecondBaoPrompt));
     const secondPrompt = s.decisions.find(isSecondBaoPrompt)!;
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: secondPrompt.req.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: [s.inst("secondSistermon").instanceId] },
       }),
     ).toEqual({ ok: true });
     await settle(

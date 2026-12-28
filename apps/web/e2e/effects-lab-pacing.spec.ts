@@ -2521,6 +2521,7 @@ test.describe("effects lab pacing in the browser", () => {
       page,
     }, info) => {
       if (phone) await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => localStorage.setItem("aegis.notice.grouping", "true"));
       const lab = new EffectsLabPage(page);
       await lab.start(fixtureDrasilOptionalEffectPresets, false);
       await new GamePage(page).play(/^dracmon$/i);

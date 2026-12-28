@@ -168,7 +168,7 @@ export function CounterOverlay({
           prompt={t("overlay.counterChooseField")}
           onOpenDialog={() => onSelectInstance(undefined)}
         >
-          <Button full variant="secondary" onClick={() => onSelectInstance(undefined)}>
+          <Button full variant="ghost" onClick={() => onSelectInstance(undefined)}>
             {changeCardLabel}
           </Button>
           <Button className="board-prompt__decline" full variant="secondary" onClick={onPass}>
@@ -230,6 +230,7 @@ export function CounterOverlay({
     : [...uniqueChoices.values()].map((choice) => (
         <Button
           key={`${choice.instanceId}-${choice.effectKey}`}
+          className="board-prompt__counter-effect"
           full
           variant="secondary"
           onClick={() => onActivate(choice.instanceId, choice.effectKey)}

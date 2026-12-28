@@ -131,8 +131,8 @@ function buildSeatScopedApi(
   };
   // Only a pick whose floor was lowered here is the back-out of an accepted "you may"; a pick
   // the action already allowed to be empty keeps its own meaning (DigiXros materials).
-  const backOutPurpose = (min: number, printedMin: number) =>
-    min < printedMin ? { purpose: "acceptedOptional" as const } : {};
+  const backOutPurpose = (ctx: EffectContext, min: number, printedMin: number) =>
+    min < printedMin && ctx.selectingOptionalTarget !== true ? { purpose: "acceptedOptional" as const } : {};
   // The controller already accepted this action's "you may"; a single-card pick may still
   // answer nothing to back out. Cost payments keep their printed minimum.
   const backsOutOfAcceptedOptional = (ctx: EffectContext): boolean =>
@@ -228,7 +228,7 @@ function buildSeatScopedApi(
           // can badge a chosen target rather than parse the prompt's English.
           ...(ctx.activeTargetFate !== undefined ? { targetFate: ctx.activeTargetFate } : {}),
           ...provenance(ctx),
-          ...backOutPurpose(min, opts.min),
+          ...backOutPurpose(ctx, min, opts.min),
           ...(opts.canReturnToConfirmation ? { canReturnToConfirmation: true } : {}),
           ...(canCancelActivation || cancelsExactPick ? { canCancelActivation: true } : {}),
           ...(asksController && ctx.payingDeclinableCost === true ? { declinesCost: true } : {}),
@@ -308,7 +308,7 @@ function buildSeatScopedApi(
           ...(selectionGoal === undefined ? {} : { selectionGoal }),
           ...(opts.promptKey !== undefined ? { promptKey: opts.promptKey } : {}),
           ...(ctx.selectionSourceZones !== undefined ? { sourceZones: [...ctx.selectionSourceZones] } : {}),
-          ...backOutPurpose(min, opts.min),
+          ...backOutPurpose(ctx, min, opts.min),
           ...(asksController && ctx.payingDeclinableCost === true ? { declinesCost: true } : {}),
         },
       });
@@ -340,7 +340,7 @@ function buildSeatScopedApi(
           max: opts.max,
           ...(opts.maxTotalPlayCost !== undefined ? { maxTotalPlayCost: opts.maxTotalPlayCost } : {}),
           ...provenance(ctx),
-          ...backOutPurpose(min, opts.min),
+          ...backOutPurpose(ctx, min, opts.min),
           ...(asksController && ctx.payingDeclinableCost === true ? { declinesCost: true } : {}),
         },
       });

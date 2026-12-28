@@ -13,7 +13,7 @@ const METALGARURUMON = "EX12-035";
 const THUNDERMON = "EX12-041";
 
 async function replayToLeaveOrder() {
-  const run = await runReplay(record, { untilInput: 56 });
+  const run = await runReplay(record, { untilInput: 54 });
   expect(run.divergences).toEqual([]);
   expect(await keepOfferedCardOrder({ replay: run })).toBe(true);
   const decision = run.state.pendingDecision;

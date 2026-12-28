@@ -66,13 +66,13 @@ describe("A Yes trigger preset still asks a follow-up optional DNA digivolve", (
     const s = await digivolveIntoDianamonWithYesPreset();
 
     expect(s.perm("victim").stack).toHaveLength(0);
-    expect(pendingPrompt(s)).toMatchObject({ seat: 0, kind: "optional", effectTextPart: dnaText });
+    expect(pendingPrompt(s)).toMatchObject({ seat: 0, kind: "selectCards", effectTextPart: dnaText });
     expect(s.state.players[0]!.hand.some((card) => card.cardId === "BT25-103")).toBe(true);
   });
 
   it("keeps GraceNovamon in hand when the DNA digivolve is declined", async () => {
     const s = await digivolveIntoDianamonWithYesPreset();
-    await respond(s, { kind: "optional", accept: false });
+    await respond(s, { kind: "selectCards", instanceIds: [] });
 
     expect(s.state.players[0]!.battleArea.some((permanent) => permanent.topCard?.cardId === "BT25-103")).toBe(false);
     expect(s.state.players[0]!.hand.some((card) => card.cardId === "BT25-103")).toBe(true);

@@ -212,13 +212,13 @@ describe("P-195 Inori Misono", () => {
     expect(decline.engine.applyIntent(0, { type: "playCard", instanceId: decline.inst("inori").instanceId })).toEqual({
       ok: true,
     });
-    await settle(() => decline.state.pendingDecision?.kind === "optional");
+    await settle(() => decline.state.pendingDecision?.kind === "selectCards");
     const optional = decline.state.pendingDecision!;
     expect(
       decline.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: optional.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "selectCards", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => decline.state.pendingDecision === undefined);

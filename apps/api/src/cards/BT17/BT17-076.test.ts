@@ -340,12 +340,12 @@ describe("BT17-076 Eosmon — KB Q&A rulings", () => {
 
   it("deletes nothing when the played Eosmon left the battle area before this effect resolved (Q2846)", async () => {
     async function playBt6EosmonAndResolve(removeBeforeDeletion: boolean) {
-      const s = boardWithPlayableBt6Eosmon(3000, { preferTriggerKeys: ["BT6-083"] });
+      const s = boardWithPlayableBt6Eosmon(3000, { autoAcceptOptional: false, preferTriggerKeys: ["BT6-083"] });
       await s.ready();
       const playedEosmonId = s.inst("playedEosmon").instanceId;
       expect(s.engine.applyIntent(0, { type: "playCard", instanceId: playedEosmonId })).toEqual({ ok: true });
-      await settle(() => s.decisions.some(({ req }) => req.kind === "optional" && req.sourceCardId === "BT6-083"));
-      const onPlayPrompt = s.decisions.find(({ req }) => req.kind === "optional" && req.sourceCardId === "BT6-083")!;
+      await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT6-083"));
+      const onPlayPrompt = s.decisions.find(({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT6-083")!;
 
       // The other simultaneous effect is resolving: remove the played Eosmon before BT17-076 resolves.
       if (removeBeforeDeletion) await advance(s.engine).verb.returnToHand([playedEosmonId]);
@@ -353,7 +353,7 @@ describe("BT17-076 Eosmon — KB Q&A rulings", () => {
         s.engine.applyIntent(0, {
           type: "respondDecision",
           decisionId: onPlayPrompt.req.decisionId,
-          response: { kind: "optional", accept: false },
+          response: { kind: "selectCards", instanceIds: [] },
         }),
       ).toEqual({ ok: true });
       await settle();

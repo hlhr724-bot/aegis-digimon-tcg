@@ -747,8 +747,8 @@
       "intent": {
         "type": "respondDecision",
         "response": {
-          "kind": "optional",
-          "accept": true
+          "kind": "selectCards",
+          "instanceIds": ["s0-cd5f44c6a172c3cc8a1d018c3177b8bb24bd55420fce5d284de7ea5aafb128da"]
         },
         "decisionId": "dec-2"
       },

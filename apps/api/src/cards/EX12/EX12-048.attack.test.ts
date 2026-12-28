@@ -63,11 +63,9 @@ describe("GitHub #5348 — SeitenGokuumon attack contract", () => {
         }),
       ).toEqual({ ok: true });
       await answerOptional(s, "BT22-041", false);
-      await answerOptional(s, "EX12-034", true);
       await answerOptional(s, "EX12-045", true);
       // Match the logged choice: resolve Erlangmon's return before SeitenGokuumon.
       triggerOrder.splice(0, 1, "EX12-034");
-      await answerOptional(s, "EX12-045", true);
       const req = s.decisions.at(-1)!.req;
       expect(req).toMatchObject({
         sourceCardId: "EX12-048",

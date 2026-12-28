@@ -307,7 +307,13 @@ export function setupEngine(boardOrOpts?: BoardSpec | SetupEngineOptions, maybeO
           }),
         );
       }
-      if (!declined && opts?.autoSelectCards && (req.kind === "selectCards" || req.kind === "chooseTargets")) {
+      const leftToTest = opts?.autoAcceptOptional === false && req.options?.purpose === "optionalTarget";
+      if (
+        !declined &&
+        !leftToTest &&
+        opts?.autoSelectCards &&
+        (req.kind === "selectCards" || req.kind === "chooseTargets")
+      ) {
         const candidates = req.options?.candidateInstanceIds ?? [];
         // Bias toward `preferInstanceIds`: when a capped selection's candidates include one,
         // pick it first so the effect lands on the asserted/intended target, not an arbitrary

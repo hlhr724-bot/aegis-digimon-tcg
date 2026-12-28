@@ -340,12 +340,12 @@ describe("GitHub #5300 Yoshino separate cost and payload choices", () => {
     ).toEqual({ ok: true });
     await settle(() => s.perm("yoshino").isSuspended);
     await settle(() => s.state.pendingDecision !== undefined);
-    expect(s.state.pendingDecision?.kind).toBe("optional");
+    expect(s.state.pendingDecision?.kind).toBe("chooseTargets");
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: s.state.pendingDecision!.decisionId,
-        response: { kind: "optional", accept: false },
+        response: { kind: "chooseTargets", instanceIds: [] },
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);
@@ -378,7 +378,7 @@ describe("GitHub #5300 Yoshino public trash-under trigger", () => {
           },
           1: {},
         },
-        { autoSelectCards: true },
+        { autoAcceptOptional: false, autoSelectCards: true },
       );
       await s.ready();
       s.state.memory = 10;
@@ -406,12 +406,15 @@ describe("GitHub #5300 Yoshino public trash-under trigger", () => {
       ).toEqual({ ok: true });
       await settle(() => s.perm("yoshino").isSuspended);
       if (legalPayload) {
-        await settle(() => s.state.pendingDecision?.kind === "optional");
+        await settle(() => s.state.pendingDecision?.kind === "selectCards");
         expect(
           s.engine.applyIntent(0, {
             type: "respondDecision",
             decisionId: s.state.pendingDecision!.decisionId,
-            response: { kind: "optional", accept: acceptPayload },
+            response: {
+              kind: "selectCards",
+              instanceIds: acceptPayload ? s.decisions.at(-1)!.req.options!.candidateInstanceIds!.slice(0, 1) : [],
+            },
           }),
         ).toEqual({ ok: true });
       }

@@ -51,10 +51,6 @@ for (const { speed, waitForChoice } of [
     await war.focus();
     await war.press("Enter");
     await page.getByRole("button", { name: /^Activate effect:/ }).click();
-    const passages = [
-      "by suspending this Tamer",
-      "you may play 1 [Gabumon] if that Digimon has [Greymon] in its name or 1 [Agumon] if it has [Garurumon] in its name from your hand or trash without paying the cost.",
-    ];
     let confirmations = 0;
     await scenario.resolveUntil(
       (state) => state.pendingDecision?.kind === "selectCards",
@@ -62,12 +58,12 @@ for (const { speed, waitForChoice } of [
         if (decision.kind === "orderTriggers") return { triggerCardId: "EX13-067" };
         expect(decision.kind).toBe("optional");
         expect(decision.sourceCardId).toBe("EX13-067");
-        await expect(page.getByRole("dialog").locator("strong")).toHaveText(passages[confirmations]!);
+        await expect(page.getByRole("dialog").locator("strong")).toHaveText("by suspending this Tamer");
         confirmations += 1;
         return { accept: true };
       },
     );
-    expect(confirmations).toBe(2);
+    expect(confirmations).toBe(1);
     const pending = (await scenario.snapshot()).pendingDecision!;
     const request = (await scenario.presentation()).decisions.find(
       (decision) => decision.decisionId === pending.decisionId,

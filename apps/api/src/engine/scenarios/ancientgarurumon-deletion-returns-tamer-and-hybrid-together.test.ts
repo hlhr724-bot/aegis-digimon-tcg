@@ -10,7 +10,7 @@ const HYBRID = "BT17-011";
 async function deleteAncientGarurumon(trash: { card: string; as: string }[]) {
   const s = setupEngine(
     { 0: { battleArea: [{ card: ANCIENT_GARURUMON, as: "ancient" }], trash } },
-    { autoAcceptOptional: true, autoSelectCards: true, declinePrompts: ["Play without paying the cost"] },
+    { autoAcceptOptional: true, autoSelectCards: true, declinePrompts: ["AncientGarurumon"] },
   );
   await s.ready();
   await advance(s.engine).verb.deletePermanent([s.perm("ancient").permanentId], "byEffect");
@@ -19,9 +19,7 @@ async function deleteAncientGarurumon(trash: { card: string; as: string }[]) {
       s.state.players[0]!.trash.some((card) => card.cardId === ANCIENT_GARURUMON) &&
       s.state.pendingDecision === undefined,
   );
-  const returnPrompts = s.decisions.filter(
-    ({ req }) => req.kind === "optional" && req.promptText !== "Play without paying the cost",
-  );
+  const returnPrompts = s.decisions.filter(({ req }) => req.kind === "optional");
   return { s, returnPrompts, handIds: s.state.players[0]!.hand.map((card) => card.cardId) };
 }
 

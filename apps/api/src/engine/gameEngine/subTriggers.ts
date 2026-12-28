@@ -544,6 +544,7 @@ export function armedSubTriggers(
     if (sub.oncePerTurnKey !== undefined && engine.tracker.count(sub.oncePerTurnKey, "subtrigger") > 0) continue;
     const ctx = boundContexts?.get(sub.id) ?? buildSubTriggerContext(engine, sub, payload);
     if (ctx === undefined) continue;
+    if (sub.event === "whenDeletesInBattle" && payload.deletedControllerSeat === ctx.source.ownerSeat) continue;
     if (sub.matches !== undefined && !sub.matches(ctx)) continue;
     if (sub.canFire !== undefined && !sub.canFire(ctx)) continue;
     const selfTrashedInstanceId = selfTrashedSourceInstanceId(sub, payload);

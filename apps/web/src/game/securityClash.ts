@@ -45,6 +45,7 @@ export interface SecurityClashFighter {
   side: Side;
   /** Only Digimon carry a comparable DP; anything else omits the number. */
   dp?: number;
+  permanentId?: string;
 }
 
 export interface SecurityClashScene {
@@ -97,7 +98,7 @@ export interface SecurityClashScene {
 export function securityClashTailMs(scene: SecurityClashScene): number {
   if (scene.cause === "destruction") return TIMINGS.cardShatter + TIMINGS.clashExit;
   if (scene.resolution !== "battle") return TIMINGS.securityCardExit;
-  return TIMINGS.clashOutcome + (scene.loser?.attacker ? TIMINGS.cardShatter : TIMINGS.securityCardExit);
+  return TIMINGS.clashOutcome + TIMINGS.securityCardExit;
 }
 
 export type SecurityClashCause = "check" | "destruction";
@@ -172,6 +173,7 @@ export interface SecurityBreakScene {
    * (battle-animation-spec.md §4b).
    */
   seed: number;
+  attackArrow?: TrackingArrow;
 }
 
 /**
@@ -199,12 +201,20 @@ export function buildSecurityBreakScene({
   key,
   defenderSeat,
   viewerSeat,
+  attackArrow,
 }: {
   key: number;
   defenderSeat: Seat;
   viewerSeat: Seat;
+  attackArrow?: TrackingArrow;
 }): SecurityBreakScene {
-  return { key, seat: defenderSeat, side: defenderSeat === viewerSeat ? Side.Viewer : Side.Opponent, seed: key };
+  return {
+    key,
+    seat: defenderSeat,
+    side: defenderSeat === viewerSeat ? Side.Viewer : Side.Opponent,
+    seed: key,
+    ...(attackArrow ? { attackArrow } : {}),
+  };
 }
 
 /**
@@ -322,6 +332,7 @@ export function buildSecurityRevealScene({
             ...(facing.artId ? { artId: facing.artId } : {}),
             side: attackerSide,
             dp: attackerDP ?? comparableDp(facing.cardId),
+            ...(facing.permanentId ? { permanentId: facing.permanentId } : {}),
           },
         }
       : {}),

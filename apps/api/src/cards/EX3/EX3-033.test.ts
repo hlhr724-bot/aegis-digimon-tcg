@@ -108,17 +108,6 @@ describe("EX3-033 AeroVeedramon", () => {
       s.perm("base").permanentId,
       s.inst("aeroveedramon").instanceId,
     );
-    await settle(() => s.state.pendingDecision?.kind === "optional");
-    expect(s.decisions.at(-1)?.req).toMatchObject({
-      kind: "optional",
-      sourceCardId: "EX3-033",
-      options: {
-        timing: "WhenDigivolving",
-        effectText: expect.stringContaining("may place 1 [Trial of the Four Great Dragons]"),
-      },
-    });
-    respond(s, { kind: "optional", accept: true });
-
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     expect(s.decisions.at(-1)?.req).toMatchObject({
       kind: "selectCards",

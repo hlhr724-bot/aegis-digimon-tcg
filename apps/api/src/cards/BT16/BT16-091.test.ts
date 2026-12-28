@@ -8,6 +8,7 @@ import {
   type EngineSetup,
   type SetupEngineOptions,
 } from "../../engine/testkit/harness.js";
+import { answerPick } from "#api/engine/testkit/answerPick";
 import { observe } from "../../engine/testkit/observe.js";
 import { compiled } from "./BT16-091.js";
 import "../index.js";
@@ -122,11 +123,12 @@ describe("BT16-091 Beastly Storm Dance of Affection — KB Q&A rulings", () => {
     return s;
   }
 
-  async function playOption(s: EngineSetup): Promise<void> {
+  async function playOption(s: EngineSetup, picks: string[][] = []): Promise<void> {
     await s.ready();
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId })).toEqual({
       ok: true,
     });
+    for (const pick of picks) await answerPick(s, pick);
     await settle(() => s.state.players[0]!.trash.some((card) => card.cardId === "BT16-091"));
     await drainMicrotasks();
   }
@@ -186,13 +188,10 @@ describe("BT16-091 Beastly Storm Dance of Affection — KB Q&A rulings", () => {
         { card: "BT16-008", as: "aquilamon" },
         { card: "BT16-012", as: "silphymon" },
       ],
-      { autoAcceptOptional: true, declinePrompts: ["DNA digivolve"] },
+      { autoAcceptOptional: false, declinePrompts: ["Security Attack"] },
     );
-    await playOption(s);
+    await playOption(s, [[s.inst("aquilamon").instanceId], []]);
 
-    expect(
-      s.decisions.some(({ req }) => req.sourceCardId === "BT16-091" && req.promptText.includes("DNA digivolve")),
-    ).toBe(true);
     expect(cardIdsOnBoard(s).sort()).toEqual(["BT16-008", "BT16-031", "BT8-010"]);
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toEqual([s.inst("silphymon").instanceId]);
     expect(attackerCardIds(s)).toEqual([]);
@@ -204,15 +203,10 @@ describe("BT16-091 Beastly Storm Dance of Affection — KB Q&A rulings", () => {
         { card: "BT16-031", as: "gatomonInHand" },
         { card: "BT16-012", as: "silphymon" },
       ],
-      { autoAcceptOptional: true, declinePrompts: ["Play without paying the cost", "Security Attack"] },
+      { autoAcceptOptional: false, declinePrompts: ["Security Attack"] },
     );
-    await playOption(s);
+    await playOption(s, [[], [s.inst("silphymon").instanceId]]);
 
-    expect(
-      s.decisions.some(
-        ({ req }) => req.sourceCardId === "BT16-091" && req.promptText.includes("Play without paying the cost"),
-      ),
-    ).toBe(true);
     expect(cardIdsOnBoard(s)).toEqual(["BT16-012"]);
     expect(
       findPermanent(s, 0, "BT16-012")
@@ -230,8 +224,7 @@ describe("BT16-091 Beastly Storm Dance of Affection — KB Q&A rulings", () => {
     const optionPrompts = accepted.decisions
       .filter(({ req }) => req.kind === "optional" && req.sourceCardId === "BT16-091")
       .map(({ req }) => req.promptText);
-    expect(optionPrompts).toHaveLength(2);
-    expect(optionPrompts[1]).toContain("Security Attack +1");
+    expect(optionPrompts).toEqual([expect.stringContaining("Security Attack +1")]);
     expect(observe(accepted.engine).keywordAmount(acceptedResult, "SecurityAttack")).toBe(1);
     expect(attackerCardIds(accepted)).toEqual(["BT16-012"]);
     expect(accepted.state.players[1]!.security).toHaveLength(1);

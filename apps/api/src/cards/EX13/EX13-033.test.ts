@@ -246,7 +246,10 @@ describe("EX13-033 Mistymon", () => {
     expect(s.state.pendingDecision).toBeUndefined();
     expect(
       s.decisions
-        .filter(({ req }) => req.kind === "optional" && req.sourceCardId === CARD_ID)
+        .filter(
+          ({ req }) =>
+            (req.kind === "optional" || req.options?.purpose === "optionalTarget") && req.sourceCardId === CARD_ID,
+        )
         .map(({ req }) => req.options?.effectTextEmphasis),
     ).toEqual([
       "[On Play] [When Digivolving] You may place 1 [Witchelny] text card from your hand as the bottom security card.",
@@ -297,7 +300,6 @@ describe("EX13-033 Mistymon", () => {
       await settle(() => s.state.pendingDecision?.decisionId !== decisionId);
     }
 
-    await answerOptional(false);
     await answerOptional(true);
     expect(s.state.players[0]!.security.map((card) => card.instanceId)).toEqual([s.inst("bottom").instanceId]);
     expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(s.inst("top").instanceId);

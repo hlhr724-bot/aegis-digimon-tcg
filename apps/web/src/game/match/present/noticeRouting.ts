@@ -27,6 +27,7 @@ export type NoticeRouting = {
    * chain, and the two stack.
    */
   playLeadInMs: number;
+  lateSecurityNotices?: AnimationStep;
 };
 
 /**
@@ -54,6 +55,7 @@ export function routeBatchNotices({
   combatLeadInMs,
   combatCompletionGate,
   securityReveal,
+  closesSecurityBattle,
   revealOnStageRef,
   noticeSequenceRef,
   showcaseKeyRef,
@@ -79,6 +81,7 @@ export function routeBatchNotices({
   combatLeadInMs: number;
   combatCompletionGate?: PresentationGate;
   securityReveal: ServerEvent | undefined;
+  closesSecurityBattle: boolean;
   revealOnStageRef: MutableRefObject<RevealOnStage | null>;
   /** Mutated: incremented per notice id handed out. */
   noticeSequenceRef: MutableRefObject<number>;
@@ -136,14 +139,16 @@ export function routeBatchNotices({
     heldPanelsRef.current = [...heldPanelsRef.current, ...opened];
     const lateNotices = raised;
     const latePanels = opened;
-    enqueue({
+    const step: AnimationStep = {
       id,
       track: CueTrack.CenterStage,
       skippable: false,
       run() {
         openHeld(lateNotices, latePanels, { next: true });
       },
-    });
+    };
+    if (closesSecurityBattle) return { ...routed, lateSecurityNotices: step };
+    enqueue(step);
     return routed;
   }
   if (arriving && presenting) {

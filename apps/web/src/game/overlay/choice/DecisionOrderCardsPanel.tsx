@@ -1,6 +1,6 @@
+import { ContentBelowCue } from "@/game/overlay/choice/ContentBelowCue";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { DecisionReorderHandle } from "./DecisionReorderHandle";
-import { DecisionCardNumber } from "@/game/overlay/choice/DecisionCardNumber";
 import { useDecisionReorder } from "./useDecisionReorder";
 import { CardFull } from "../../../design/cards";
 import { Button } from "../../../design/primitives";
@@ -15,14 +15,12 @@ import type { DecisionCandidate } from "./decisionTypes";
 export function DecisionOrderCardsPanel({
   candidates,
   cardOrder,
-  wideDialog,
   orderDestination,
   onMove,
   onReorder,
 }: {
   candidates: readonly DecisionCandidate[];
   cardOrder: readonly string[];
-  wideDialog: boolean;
   orderDestination: string | undefined;
   onMove: (index: number, delta: -1 | 1) => void;
   onReorder: (from: string, to: string) => void;
@@ -50,15 +48,6 @@ export function DecisionOrderCardsPanel({
               data-dragging={drag.dragging === instanceId || undefined}
               data-drop-target={(drag.dropTarget === instanceId && drag.dragging !== instanceId) || undefined}
               className="decision-overlay__order-row"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: 8,
-                borderRadius: 12,
-                background: "var(--ds-fill)",
-                animation: "aegis-rise 160ms ease-out",
-              }}
             >
               <DecisionReorderHandle
                 position={index + 1}
@@ -72,20 +61,14 @@ export function DecisionOrderCardsPanel({
                 }}
                 {...drag.handleProps(instanceId)}
               />
+              <span className="decision-overlay__order-position" aria-hidden="true">
+                {index + 1}
+              </span>
               <div className="decision-overlay__order-card">
-                <CardFull cardId={card?.cardId ?? ""} artId={card?.artId} width={wideDialog ? 86 : 62} />
-                <span className="decision-overlay__order-badge" aria-hidden="true">
-                  {index + 1}
-                </span>
+                <CardFull cardId={card?.cardId ?? ""} artId={card?.artId} width={48} />
               </div>
-              <span style={{ flex: 1, fontWeight: 600 }}>
+              <span className="decision-overlay__order-name">
                 <CardLink cardId={card?.cardId} />
-                {card?.cardId ? (
-                  <>
-                    {" "}
-                    <DecisionCardNumber cardId={card.cardId} />
-                  </>
-                ) : null}
               </span>
               <Button
                 variant="ghost"
@@ -107,6 +90,7 @@ export function DecisionOrderCardsPanel({
           );
         })}
       </div>
+      <ContentBelowCue listRef={drag.listRef} revision={cardOrder.length} />
     </div>
   );
 }

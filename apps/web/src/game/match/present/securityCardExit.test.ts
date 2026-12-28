@@ -10,7 +10,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function paintedExit(shatter = false) {
+function paintedExit() {
   const root = document.createElement("div");
   root.className = "battle-clash";
   root.dataset.sceneKey = "1";
@@ -26,20 +26,6 @@ function paintedExit(shatter = false) {
     },
   };
   Object.defineProperty(root.querySelector(".battle-clash__art"), "getAnimations", { value: () => [animation] });
-  let fragmentState: AnimationPlayState = "running";
-  Object.defineProperty(root, "getAnimations", {
-    value: () =>
-      shatter
-        ? [
-            {
-              animationName: "battle-card-shatter",
-              get playState() {
-                return fragmentState;
-              },
-            },
-          ]
-        : [],
-  });
   const queue = createAnimationQueue();
   let scene: SecurityClashScene | null = buildSecurityRevealScene({
     key: 1,
@@ -55,7 +41,6 @@ function paintedExit(shatter = false) {
       try {
         await exitSecurityCard({
           key: 1,
-          shatter,
           context,
           setSecurityClash(update) {
             scene = typeof update === "function" ? update(scene) : update;
@@ -74,9 +59,6 @@ function paintedExit(shatter = false) {
     },
     get finished() {
       return finished;
-    },
-    completeShatter() {
-      fragmentState = "finished";
     },
     complete() {
       playState = "finished";
@@ -127,44 +109,5 @@ describe("painted security exit ownership", () => {
     await vi.advanceTimersByTimeAsync(16);
     expect(exit.scene).toBeNull();
     expect(exit.queue.isIdle()).toBe(true);
-  });
-});
-
-describe("losing attacker fracture ownership", () => {
-  it("keeps the attacker after the 140ms checked-card disposal through all 250ms of fracture", async () => {
-    const exit = paintedExit(true);
-    exit.complete();
-    await vi.advanceTimersByTimeAsync(250);
-    expect(exit.finished).toBe(false);
-    exit.completeShatter();
-    await vi.advanceTimersByTimeAsync(16);
-    expect(exit.finished).toBe(true);
-    expect(exit.queue.isIdle()).toBe(true);
-  });
-
-  it.each(["clear", "drain", "skip"])("releases remaining fragment ownership on %s", async (action) => {
-    const exit = paintedExit(true);
-    exit.complete();
-    await vi.advanceTimersByTimeAsync(250);
-    if (action === "clear") exit.queue.clear();
-    if (action === "drain") exit.queue.setMode("drain");
-    if (action === "skip") exit.queue.skip();
-    await vi.advanceTimersByTimeAsync(16);
-    expect(exit.finished).toBe(true);
-    expect(exit.scene).toBeNull();
-    expect(exit.queue.isIdle()).toBe(true);
-  });
-
-  it("keeps a paused fracture owned until resume", async () => {
-    const exit = paintedExit(true);
-    exit.complete();
-    await vi.advanceTimersByTimeAsync(250);
-    exit.queue.pause();
-    exit.completeShatter();
-    await vi.advanceTimersByTimeAsync(10000);
-    expect(exit.finished).toBe(false);
-    exit.queue.resume();
-    await vi.advanceTimersByTimeAsync(16);
-    expect(exit.finished).toBe(true);
   });
 });
