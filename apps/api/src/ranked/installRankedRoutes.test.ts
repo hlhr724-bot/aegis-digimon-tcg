@@ -159,6 +159,7 @@ describe("ranked route boundaries", () => {
       "/ranked/meta/cards?season=1",
       "/ranked/meta/cards?season=1&archetype=a&archetype=b",
       "/ranked/meta/cards?season=NaN&archetype=greymon",
+      "/ranked/meta/cards?season=1&archetype=grey%00mon",
       "/ranked/matchups?origin=casual",
       "/ranked/matchups?from=10&until=1",
     ]) {

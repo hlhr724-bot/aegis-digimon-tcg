@@ -263,7 +263,13 @@ export function installRankedRoutes({
       const format = req.query.format ?? "standard";
       const seasonId = Number(req.query.season);
       const archetype = req.query.archetype;
-      if (!isDeckFormat(format) || typeof archetype !== "string" || !archetype || archetype.length > 200) {
+      if (
+        !isDeckFormat(format) ||
+        typeof archetype !== "string" ||
+        !archetype ||
+        archetype.length > 200 ||
+        archetype.includes("\0")
+      ) {
         res.status(400).json({ error: "ranked_invalid_filter" });
         return;
       }
