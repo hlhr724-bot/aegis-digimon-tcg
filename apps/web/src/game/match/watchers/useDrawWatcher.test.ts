@@ -84,6 +84,40 @@ it.each([
   expect(launchDrawFlight.mock.calls[0]![3]).toEqual(seat === 0 ? { cardId: "BT1-010" } : undefined);
 });
 
+it("flies no draw when the board turns to the other seat", () => {
+  const state = new GameState();
+  for (const [seat, handCount] of [
+    [0, 11],
+    [1, 9],
+  ] as const) {
+    const player = new PlayerState();
+    player.seat = seat;
+    player.handCount = handCount;
+    state.players.push(player);
+  }
+  const launchDrawFlight = vi.fn<Parameters<typeof useDrawWatcher>[0]["launchDrawFlight"]>();
+  const props: Parameters<typeof useDrawWatcher>[0] = {
+    state,
+    viewer: state.players[0],
+    opponent: state.players[1],
+    viewerSeat: 0,
+    mulliganOpen: false,
+    phaseBanner: null,
+    drawPhaseWaitingRef: { current: null },
+    previousDrawStateRef: { current: undefined },
+    handCountsRef: { current: null },
+    turnStartDrawRef: { current: { you: false, opp: false } },
+    eventDrawCountsRef: { current: {} },
+    launchDrawFlight,
+  };
+  const { rerender } = renderHook(useDrawWatcher, { initialProps: props });
+
+  rerender({ ...props, viewer: state.players[1], opponent: state.players[0], viewerSeat: 1 });
+
+  expect(launchDrawFlight).not.toHaveBeenCalled();
+  expect(props.handCountsRef.current).toEqual({ you: 9, opp: 11 });
+});
+
 function handCard(instanceId: string, cardId: string) {
   const card = new CardInstance();
   card.instanceId = instanceId;
