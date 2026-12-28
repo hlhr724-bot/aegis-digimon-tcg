@@ -62,6 +62,15 @@ export function useDrawWatcher({
       previousDrawStateRef.current = state ? snapshotGameState(state) : undefined;
     }
   }, [state, state?.stateVersion, viewer?.handCount, opponent?.handCount, phaseBanner]);
+  useLayoutEffect(
+    () => () => {
+      const turnStart = turnStartDrawRef.current;
+      const eventCounts = eventDrawCountsRef.current;
+      turnStartDrawRef.current = { you: turnStart.opp, opp: turnStart.you };
+      eventDrawCountsRef.current = { you: eventCounts.opp, opp: eventCounts.you };
+    },
+    [viewerSeat, turnStartDrawRef, eventDrawCountsRef],
+  );
   const presentedSeatRef = useRef(viewerSeat);
   useLayoutEffect(() => {
     if (viewer === undefined || opponent === undefined) return;
@@ -69,7 +78,6 @@ export function useDrawWatcher({
       presentedSeatRef.current = viewerSeat;
       const counts = handCountsRef.current;
       handCountsRef.current = counts && { you: counts.opp, opp: counts.you };
-      eventDrawCountsRef.current = { you: eventDrawCountsRef.current.opp, opp: eventDrawCountsRef.current.you };
     }
     const heldSeat = drawPhaseWaitingRef.current?.seat ?? null;
     const heldSide: Side | undefined =

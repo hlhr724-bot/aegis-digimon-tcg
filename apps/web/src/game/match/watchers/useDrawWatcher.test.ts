@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CardInstance, GameState, Phase, PlayerState } from "@aegis/shared";
 import { snapshotGameState } from "../../../net/presentedState";
@@ -123,6 +124,73 @@ it("flies no draw when the board turns to the other seat", () => {
   rerender(props);
 
   expect(launchDrawFlight.mock.calls.map(([side]) => side)).toEqual([Side.Viewer, Side.Viewer]);
+});
+
+function twoSeatBoard() {
+  const state = new GameState();
+  for (const seat of [0, 1] as const) {
+    const player = new PlayerState();
+    player.seat = seat;
+    player.handCount = 5;
+    state.players.push(player);
+  }
+  const launchDrawFlight = vi.fn<Parameters<typeof useDrawWatcher>[0]["launchDrawFlight"]>();
+  const props: Parameters<typeof useDrawWatcher>[0] = {
+    state,
+    viewer: state.players[0],
+    opponent: state.players[1],
+    viewerSeat: 0,
+    mulliganOpen: false,
+    phaseBanner: null,
+    drawPhaseWaitingRef: { current: null },
+    previousDrawStateRef: { current: undefined },
+    handCountsRef: { current: null },
+    turnStartDrawRef: { current: { you: false, opp: false } },
+    eventDrawCountsRef: { current: {} },
+    launchDrawFlight,
+  };
+  const turned = { ...props, viewer: state.players[1], opponent: state.players[0], viewerSeat: 1 as const };
+  return { state, launchDrawFlight, props, turned };
+}
+
+const DRAW_BANNER = { key: 1, phase: "Draw", labelKey: "game.phaseBanner.draw", side: Side.Opponent } as const;
+
+it("keeps a held turn draw with its seat when the board turns before the Draw ribbon releases", () => {
+  const { state, launchDrawFlight, props, turned } = twoSeatBoard();
+  const { rerender } = renderHook(useDrawWatcher, { initialProps: props });
+  props.turnStartDrawRef.current.you = true;
+  props.drawPhaseWaitingRef.current = { seat: 0, phaseOrder: 1 };
+  state.players[0]!.handCount = 6;
+  rerender({ ...props });
+  rerender(turned);
+  expect(launchDrawFlight).not.toHaveBeenCalled();
+
+  props.drawPhaseWaitingRef.current = null;
+  rerender({ ...turned, phaseBanner: DRAW_BANNER });
+
+  expect(launchDrawFlight.mock.calls.map(([side, turnStart]) => [side, turnStart])).toEqual([[Side.Opponent, true]]);
+});
+
+it.each([
+  { claim: "turn-start draw", flights: [[Side.Viewer, true]] },
+  { claim: "narrated draw", flights: [] },
+])("credits a $claim presented as the board turns to the seat that drew", ({ claim, flights }) => {
+  const { state, launchDrawFlight, props, turned } = twoSeatBoard();
+  const { rerender } = renderHook(
+    (current: typeof props) => {
+      useLayoutEffect(() => {
+        if (current.viewerSeat !== 1) return;
+        if (claim === "turn-start draw") current.turnStartDrawRef.current.you = true;
+        else current.eventDrawCountsRef.current.you = 6;
+      }, [current.viewerSeat]);
+      useDrawWatcher(current);
+    },
+    { initialProps: props },
+  );
+  state.players[1]!.handCount = 6;
+  rerender(turned);
+
+  expect(launchDrawFlight.mock.calls.map(([side, turnStart]) => [side, turnStart])).toEqual(flights);
 });
 
 function handCard(instanceId: string, cardId: string) {
