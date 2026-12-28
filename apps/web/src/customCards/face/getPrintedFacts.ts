@@ -9,8 +9,10 @@ export function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
     level: fields.includes("level") ? facts.level : undefined,
     playCost: fields.includes("playCost") ? facts.playCost : undefined,
     dp: fields.includes("dp") ? facts.dp : undefined,
+    overflowMemory: fields.includes("overflowMemory") ? facts.overflowMemory : undefined,
     evoCosts: fields.includes("evoCosts") ? facts.evoCosts : [],
     form: fields.includes("form") ? facts.form : undefined,
+    secondForm: fields.includes("secondForm") ? facts.secondForm : undefined,
     attributes: fields.includes("attributes") ? facts.attributes : [],
     ...(isDual
       ? { inheritedEffectText: undefined, securityEffectText: undefined }

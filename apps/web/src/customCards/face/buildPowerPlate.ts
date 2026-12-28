@@ -7,11 +7,11 @@ import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
-import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFacePalettePair";
+import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
 import { getDisplayFont } from "@/customCards/face/getDisplayFont";
 
-type Params = { facts: CustomCardFacts; palette: CustomCardFacePalettePair; measure: FaceTextMeasurer };
+type Params = { facts: CustomCardFacts; palette: CustomCardFaceColors; measure: FaceTextMeasurer };
 
 const POWER_PLATE = { height: 104, chamfer: 26, edge: 8, padding: 24 };
 
@@ -39,7 +39,7 @@ export function buildPowerPlate({ facts, palette, measure }: Params): CustomCard
   return [
     buildFacePath({
       path: buildChamferedPath({ x: left, y: 0, width, height, bottomLeft: chamfer }),
-      fill: (palette.second ?? palette.first).base,
+      fill: (palette.third ?? palette.second ?? palette.first).base,
     }),
     buildFacePath({
       path: buildChamferedPath({

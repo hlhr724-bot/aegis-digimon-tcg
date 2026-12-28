@@ -197,6 +197,7 @@ describe("custom set cards", () => {
       { facts: { ...customCardFacts, name: "fuck" } },
       { facts: { ...customCardFacts, effectText: "fuck" } },
       { facts: { ...customCardFacts, types: ["fuck"] } },
+      { facts: { ...dualFacts, form: "Champion", secondForm: "fuck" } },
       { facts: { ...dualFacts, optionName: "fuck" } },
       { facts: { ...dualFacts, optionEffectText: "[Main] fuck" } },
       { script },

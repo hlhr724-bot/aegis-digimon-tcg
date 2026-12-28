@@ -4,8 +4,8 @@ import type { CustomCardTextRun } from "@/customCards/face/splitCustomCardText";
 
 const TRAIT_SEPARATOR = "|";
 
-export function getTraitRuns({ form, attributes, types }: CustomCardFacts): CustomCardTextRun[] {
-  return [form ?? "", attributes.join(" / "), types.join(" / ")]
+export function getTraitRuns({ form, secondForm, attributes, types }: CustomCardFacts): CustomCardTextRun[] {
+  return [[form, secondForm].filter(Boolean).join("/"), attributes.join(" / "), types.join(" / ")]
     .filter((group) => group !== "")
     .flatMap((group, index) => {
       const run = { text: group, tone: CustomCardTextTone.PLAIN.value };

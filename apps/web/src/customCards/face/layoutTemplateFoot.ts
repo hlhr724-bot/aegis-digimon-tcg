@@ -1,20 +1,16 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
-import { buildFacePath } from "@/customCards/face/buildFacePath";
 import { buildSectionTextCommands } from "@/customCards/face/buildSectionTextCommands";
-import { buildSetGlyphPath } from "@/customCards/face/buildSetGlyphPath";
 import { buildTemplateColorLayers } from "@/customCards/face/buildTemplateColorLayers";
 import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
+import { buildTemplateSetEmblem } from "@/customCards/face/buildTemplateSetEmblem";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
-import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
-import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
 import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
 import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
 import { customCardTemplateTextType } from "@/customCards/face/customCardTemplateTextType";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { fitCustomCardSections } from "@/customCards/face/fitCustomCardSections";
-import { getTemplateBox } from "@/customCards/face/getTemplateBox";
 import { getTemplateTextTheme } from "@/customCards/face/getTemplateTextTheme";
 import { getTemplateX } from "@/customCards/face/getTemplateX";
 import { getTemplateY } from "@/customCards/face/getTemplateY";
@@ -49,6 +45,7 @@ const COLUMN_TEXT_MARGIN = 19;
 const VISIBLE_BOTTOM = {
   digimon: { inherited: 4095, security: 4005 },
   "digimon-tall": { inherited: 0, security: 0 },
+  ace: { inherited: 0, security: 0 },
   dual: { inherited: 0, security: 0 },
   egg: { inherited: 4020, security: 4010 },
   tamer: { inherited: 4095, security: 4010 },
@@ -123,25 +120,17 @@ function layoutBox({ block, text, index, count, shape, colors, setName, glyphCol
       ]
     : buildTemplateColorLayers({ colors, getLayer: (color) => getBoxLayer({ block, shape, color, isColumn }), box });
   const windowY = isColumn || shape === CustomCardTemplateShape.DIGI_EGG.value ? EGG_WINDOW_Y : WINDOW.y;
-  const window = getTemplateBox({
-    x: x + WINDOW.x * emblemScale,
-    y: footTop + windowY * emblemScale,
-    width: WINDOW.width * emblemScale,
-    height: WINDOW.height * emblemScale,
-  });
-  const glyphSize = window.height * 0.72;
-  const glyph = {
-    seed: setName,
-    x: window.x + (window.width - glyphSize) / 2,
-    y: window.y + (window.height - glyphSize) / 2,
-    size: glyphSize,
-  };
-  const emblem: CustomCardFaceCommand[] = isInherited
-    ? [
-        { kind: CustomCardFaceCommandKind.RECT.value, ...window, fill: customCardFacePalette.ink },
-        buildFacePath({ path: buildSetGlyphPath({ ...glyph, half: "top" }), fill: glyphColors.top }),
-        buildFacePath({ path: buildSetGlyphPath({ ...glyph, half: "bottom" }), fill: glyphColors.bottom }),
-      ]
+  const emblem = isInherited
+    ? buildTemplateSetEmblem({
+        box: {
+          x: x + WINDOW.x * emblemScale,
+          y: footTop + windowY * emblemScale,
+          width: WINDOW.width * emblemScale,
+          height: WINDOW.height * emblemScale,
+        },
+        setName,
+        glyphColors,
+      })
     : [];
   const textTop = footTop + TEXT_TOP;
   const textLeft = TEXT_LEFT * emblemScale;

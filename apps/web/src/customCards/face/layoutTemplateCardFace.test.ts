@@ -34,7 +34,11 @@ const digimon: CustomCardFacts = {
   rarity: "SR",
 };
 
-function layout(facts: Partial<CustomCardFacts> = {}, artMode: CustomCardArtMode = CustomCardArtMode.FRAMED.value) {
+function layout(
+  facts: Partial<CustomCardFacts> = {},
+  artMode: CustomCardArtMode = CustomCardArtMode.FRAMED.value,
+  hasTemplateFrame = true,
+) {
   const { commands, overflows } = layoutCustomCardFace({
     facts: { ...digimon, ...facts },
     setName: "Tidebreak Relay",
@@ -42,7 +46,7 @@ function layout(facts: Partial<CustomCardFacts> = {}, artMode: CustomCardArtMode
     cardNumber: 6,
     artMode,
     measureText,
-    hasTemplateFrame: true,
+    hasTemplateFrame,
   });
   const texts = commands.filter((command) => command.kind === CustomCardFaceCommandKind.TEXT.value);
   const layers = commands.filter((command) => command.kind === CustomCardFaceCommandKind.LAYER.value);
@@ -57,6 +61,8 @@ const optionSide: Partial<CustomCardFacts> = {
   optionEffectText: "[Main] ＜Draw 2＞.",
   optionColors: [CardColor.Blue],
 };
+const ace: Partial<CustomCardFacts> = { overflowMemory: 3 };
+const threeColors = [CardColor.Blue, CardColor.Red, CardColor.Green];
 
 describe("template card face", () => {
   it("prints the facts over the frame layers of its color", () => {
@@ -231,6 +237,82 @@ describe("template card face", () => {
     const { texts, layerNames } = layout({ ...optionSide, kind: CardKind.Tamer });
     expect(layerNames).toContain("background-tamer");
     expect(texts.map(({ text }) => text)).not.toContain("Abyssal Maelstrom");
+  });
+
+  it("prints the ACE frame, logo and Overflow bar and keeps the inherited text", () => {
+    const { texts, layerNames, overflows } = layout(ace);
+    expect(layerNames).toEqual(expect.arrayContaining(["ace-blue", "ace-logo", "ace-bar"]));
+    expect(layerNames.filter((name) => /^(background|inherited|security)-/.test(name))).toEqual([]);
+    const words = texts.map(({ text }) => text);
+    expect(words).toEqual(expect.arrayContaining(["-3", "Your Turn"]));
+    expect(words.join(" ")).toContain("lose 3 memory");
+    expect(overflows).toEqual([]);
+  });
+
+  it.each([1, 10])("prints the Overflow of %i that the author chose", (overflowMemory) => {
+    const words = layout({ ...ace, level: 4, overflowMemory }).texts.map(({ text }) => text);
+    expect(words).toContain(`-${overflowMemory}`);
+    expect(words.join(" ")).toContain(`lose ${overflowMemory} memory`);
+  });
+
+  it("uses only stored layers for an ACE of any color", () => {
+    const missing = COLORS.flatMap((color) => layout({ ...ace, colors: [color] }).layerNames).filter(
+      (name) => !existsSync(join(FRAME_DIRECTORY, `${name}.webp`)),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("reports an inherited text that does not fit below the Overflow bar", () => {
+    const { overflows, texts } = layout({ ...ace, inheritedEffectText: longText(1000) });
+    expect(overflows).toEqual([CustomCardTextBlock.INHERITED_EFFECT.value]);
+    expect(Math.max(...texts.map((command) => command.y))).toBeLessThan(customCardLimits.faceHeight);
+  });
+
+  it("splits the colored layers of a three-color card in thirds", () => {
+    const { layers } = layout({ colors: threeColors });
+    const parts = ["blue", "red", "green"].map((color) =>
+      layers.find((command) => command.layer === `name-level-${color}`),
+    );
+    for (const [index, part] of parts.entries()) {
+      expect(part?.source?.x).toBeCloseTo(index / 3);
+      expect(part?.source?.width).toBeCloseTo(1 / 3);
+    }
+  });
+
+  it("shows every color of a three-color Dual Card in its frame", () => {
+    const { layerNames } = layout({ ...optionSide, colors: threeColors });
+    expect(new Set(layerNames.filter((name) => name.startsWith("dual-")))).toEqual(
+      new Set(["dual-blue", "dual-red", "dual-green"]),
+    );
+  });
+
+  it("prints a dash for a Digimon without a level and nothing for a Tamer", () => {
+    const printed = (facts: Partial<CustomCardFacts>, hasTemplateFrame: boolean) =>
+      layout({ level: undefined, evoCosts: [], ...facts }, undefined, hasTemplateFrame).texts.map(({ text }) => text);
+    for (const hasTemplateFrame of [true, false]) {
+      expect(printed({}, hasTemplateFrame)).toEqual(expect.arrayContaining(["Lv.", "-"]));
+      expect(printed({ kind: CardKind.Tamer }, hasTemplateFrame)).not.toContain("Lv.");
+    }
+  });
+
+  it("joins the two forms of a card with a slash", () => {
+    for (const hasTemplateFrame of [true, false]) {
+      const { texts } = layout({ form: "God", secondForm: "Appmon" }, undefined, hasTemplateFrame);
+      expect(texts.map(({ text }) => text).join(" ")).toContain("God/Appmon");
+    }
+  });
+
+  it("keeps the Overflow and the third color when the frame layers are missing", () => {
+    const { texts, commands } = layout({ ...ace, colors: threeColors }, undefined, false);
+    const words = texts.map(({ text }) => text).join(" ");
+    expect(words).toContain("Overflow -3");
+    expect(words).toContain("lose 3 memory");
+    const countPaths = (colors: CardColor[]) =>
+      layout({ ...ace, colors }, undefined, false).commands.filter(
+        ({ kind }) => kind === CustomCardFaceCommandKind.PATH.value,
+      ).length;
+    expect(commands.length).toBeGreaterThan(0);
+    expect(countPaths(threeColors)).toBeGreaterThan(countPaths(threeColors.slice(0, 2)));
   });
 
   it("leaves the frame out of a finished card image", () => {

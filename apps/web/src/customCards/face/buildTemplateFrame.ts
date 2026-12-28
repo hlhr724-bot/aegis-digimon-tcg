@@ -1,5 +1,6 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CardKind } from "@aegis/shared/schema/enums";
+import { buildTemplateAceFrame } from "@/customCards/face/buildTemplateAceFrame";
 import { buildTemplateColorLayers } from "@/customCards/face/buildTemplateColorLayers";
 import { buildTemplateDualOutline } from "@/customCards/face/buildTemplateDualOutline";
 import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
@@ -51,6 +52,9 @@ export function buildTemplateFrame({ facts, shape, colors, optionColors }: Param
   const { width, height, shapes } = customCardTemplateMetrics;
   const isEgg = shape === CustomCardTemplateShape.DIGI_EGG.value;
   const isDual = shape === CustomCardTemplateShape.DUAL.value;
+  if (shape === CustomCardTemplateShape.ACE.value) {
+    return buildTemplateAceFrame({ colors });
+  }
   const costSuffix = facts.playCost === undefined && !isEgg && !isDual ? "-no-cost" : "";
   const background = buildTemplateLayer({
     layer: `background-${shape}${costSuffix}`,

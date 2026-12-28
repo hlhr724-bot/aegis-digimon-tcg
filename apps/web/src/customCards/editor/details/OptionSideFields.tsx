@@ -52,8 +52,9 @@ export function OptionSideFields({ facts, problems, onChange }: Props) {
           />
           <ColorField
             label={t("customCards.editor.details.optionColors")}
-            hint={t("customCards.editor.details.optionColorsHint")}
+            hint={`${t("customCards.editor.details.optionColorsHint")} ${t("customCards.editor.details.colorsHint", { limit: customCardLimits.optionColorsMax })}`}
             colors={optionColors}
+            maxColors={customCardLimits.optionColorsMax}
             choices={colors}
             problem={getMessage("optionColors")}
             onChange={(next) => onChange({ optionColors: next })}

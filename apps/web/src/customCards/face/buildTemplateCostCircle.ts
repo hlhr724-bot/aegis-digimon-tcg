@@ -17,6 +17,7 @@ const NUMBER = { centerX: 372, centerY: 362, size: 72 };
 const CIRCLE_LAYERS: Record<CustomCardTemplateShape, string> = {
   digimon: "cost-play",
   "digimon-tall": "cost-play",
+  ace: "cost-play",
   dual: "cost-dual",
   egg: "cost-egg",
   tamer: "cost-play",

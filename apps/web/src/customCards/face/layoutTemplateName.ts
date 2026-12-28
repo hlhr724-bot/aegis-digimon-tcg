@@ -20,7 +20,7 @@ type Params = {
   colors: readonly CustomCardFrameColor[];
   measure: FaceTextMeasurer;
 };
-type Result = { commands: CustomCardFaceCommand[]; isCut: boolean };
+type Result = { commands: CustomCardFaceCommand[]; width: number; isCut: boolean };
 
 const LINE_HEIGHT_SHARE = 1.06;
 const STROKE_SHARE = 0.16;
@@ -50,5 +50,5 @@ export function layoutTemplateName({ name, centerX, centerY, width, sizes, color
       ...(ink.stroke ? { strokeWidth: font.size * STROKE_SHARE } : {}),
     }),
   );
-  return { commands, isCut };
+  return { commands, width: Math.max(...lines.map((line) => line.width)) / getTemplateX(1), isCut };
 }

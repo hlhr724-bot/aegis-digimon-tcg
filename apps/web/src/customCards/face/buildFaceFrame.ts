@@ -4,7 +4,7 @@ import type { CustomCardFaceCommand, FaceBox } from "@/customCards/face/CustomCa
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
-import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFacePalettePair";
+import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
 import { mixHexColors } from "@/customCards/face/mixHexColors";
 
 type SideParams = FaceBox & { color: GameColor };
@@ -26,7 +26,7 @@ function buildSide({ color, ...box }: SideParams): CustomCardFaceCommand {
   return { kind: CustomCardFaceCommandKind.RECT.value, ...box, fill: buildFrameFill(color) };
 }
 
-export function buildFaceFrame({ first, second }: CustomCardFacePalettePair): CustomCardFaceCommand[] {
+export function buildFaceFrame({ first, second, third }: CustomCardFaceColors): CustomCardFaceCommand[] {
   const { width, height, frame, innerWidth, innerRight, innerBottom } = customCardFaceMetrics;
   const side = { y: 0, width: frame, height };
   const bar = {
@@ -35,10 +35,11 @@ export function buildFaceFrame({ first, second }: CustomCardFacePalettePair): Cu
     height: frame,
     first: buildFrameFill(first),
     second: second && buildFrameFill(second),
+    third: third && buildFrameFill(third),
   };
   return [
     buildSide({ ...side, x: 0, color: first }),
-    buildSide({ ...side, x: innerRight, color: second ?? first }),
+    buildSide({ ...side, x: innerRight, color: third ?? second ?? first }),
     ...buildSplitFill({ ...bar, y: 0 }),
     ...buildSplitFill({ ...bar, y: innerBottom }),
     {

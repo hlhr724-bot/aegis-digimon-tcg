@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { OwnCustomSet, UpdateCustomSetRequest } from "@aegis/shared/customCards/CustomSetContracts";
+import { CardKind } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
@@ -74,6 +76,20 @@ describe("set workspace", () => {
       expect(screen.getByRole("button", { name: "Edit Blipmon" })).toBeTruthy();
       expect(screen.queryByRole("button", { name: "Edit Buoymon" })).toBeNull();
     }
+  });
+
+  it("counts cards without a level apart from Tamers", async () => {
+    const [blipmon, buoymon] = createOwnSet().cards;
+    const changeFacts = (card: typeof blipmon, facts: Partial<CustomCardFacts>) => ({
+      ...card!,
+      facts: { ...card!.facts, level: undefined, ...facts },
+    });
+    openWorkspace(
+      { cards: [changeFacts(blipmon, {}), changeFacts(buoymon, { kind: CardKind.Tamer, dp: undefined })] },
+      () => ({}),
+    );
+    const label = await screen.findByText("No level");
+    expect(label.nextElementSibling?.textContent).toBe("1");
   });
 
   it("does not publish while the set has blockers and links to each fix", async () => {

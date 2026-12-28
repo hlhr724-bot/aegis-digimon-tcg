@@ -52,6 +52,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.stepper.more": "Tambah: {label}",
   "customCards.editor.traits.title": "Trait",
   "customCards.editor.traits.form": "Form",
+  "customCards.editor.traits.secondForm": "Form kedua",
   "customCards.editor.traits.attributes": "Atribut",
   "customCards.editor.traits.types": "Tipe",
   "customCards.editor.traits.remove": "Hapus {trait}",
@@ -73,6 +74,17 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.level": "Level",
   "customCards.editor.details.playCost": "Play cost",
   "customCards.editor.details.dp": "DP",
+  "customCards.editor.details.noLevel": "Tanpa level",
+  "customCards.editor.details.noLevelHint":
+    "Kartu ini menampilkan Lv.- dan tidak punya biaya digivolution. Efek yang memeriksa level mengabaikannya.",
+  "customCards.editor.details.ace": "ACE",
+  "customCards.editor.details.aceHint":
+    "Kartu ini menampilkan Overflow -{overflow}. Pemiliknya kehilangan {overflow} memory saat kartu ini meninggalkan field atau keluar dari bawah kartu lain. Tulis sendiri teks Blast Digivolve.",
+  "customCards.editor.details.aceUnavailable": "Kartu Dual tidak bisa menjadi ACE.",
+  "customCards.editor.details.overflow": "Overflow",
+  "customCards.editor.details.raisedCopyLimit": "Izinkan {raised} salinan dalam satu deck",
+  "customCards.editor.details.raisedCopyLimitHint":
+    "Batas biasa adalah {limit}. Opsi ini yang menentukan batas, bukan teks kartu. Kartu resmi mencantumkan: [Rule] You can include up to {raised} copies of cards with this card's card number in your deck.",
   "customCards.editor.rarity.C": "Common",
   "customCards.editor.rarity.U": "Uncommon",
   "customCards.editor.rarity.R": "Rare",

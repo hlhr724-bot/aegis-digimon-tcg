@@ -6,6 +6,11 @@ type TextSection = (typeof CustomTextSection)[keyof typeof CustomTextSection];
 
 const { EFFECT, INHERITED, SECURITY, OPTION } = CustomTextSection;
 
-export function listTextSections(facts: Pick<CustomCardFacts, "kind" | "optionName">): readonly TextSection[] {
-  return isDualDraft(facts) ? [EFFECT, OPTION] : [EFFECT, INHERITED, SECURITY];
+export function listTextSections(
+  facts: Pick<CustomCardFacts, "kind" | "optionName" | "overflowMemory">,
+): readonly TextSection[] {
+  if (isDualDraft(facts)) {
+    return [EFFECT, OPTION];
+  }
+  return facts.overflowMemory === undefined ? [EFFECT, INHERITED, SECURITY] : [EFFECT, INHERITED];
 }

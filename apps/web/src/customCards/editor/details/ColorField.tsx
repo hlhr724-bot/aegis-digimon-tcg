@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CardColor } from "@aegis/shared/schema/enums";
 import { Chip } from "@/customCards/components/Chip";
 import { ChipRow } from "@/customCards/components/ChipRow";
@@ -12,6 +11,7 @@ type Props = {
   label: string;
   hint: string;
   colors: readonly CardColor[];
+  maxColors: number;
   choices?: readonly CardColor[];
   problem: string | undefined;
   onChange: (colors: CardColor[]) => void;
@@ -19,10 +19,10 @@ type Props = {
 
 const ALL_COLORS = COLOR_KEYS as readonly CardColor[];
 
-export function ColorField({ label, hint, colors, choices = ALL_COLORS, problem, onChange }: Props) {
+export function ColorField({ label, hint, colors, maxColors, choices = ALL_COLORS, problem, onChange }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const isFull = colors.length >= customCardLimits.colorsMax;
+  const isFull = colors.length >= maxColors;
   return (
     <div className="aegis-field">
       <span id={id} className="aegis-field__label">

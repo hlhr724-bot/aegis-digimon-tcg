@@ -3,7 +3,17 @@ import { CardKind } from "#shared/schema/enums";
 
 type KindField = keyof Pick<
   CustomCardFacts,
-  "level" | "playCost" | "dp" | "evoCosts" | "form" | "attributes" | "optionName" | "optionEffectText" | "optionColors"
+  | "level"
+  | "playCost"
+  | "dp"
+  | "overflowMemory"
+  | "evoCosts"
+  | "form"
+  | "secondForm"
+  | "attributes"
+  | "optionName"
+  | "optionEffectText"
+  | "optionColors"
 >;
 
 export const customCardFieldsByKind: Readonly<Record<CardKind, readonly KindField[]>> = {
@@ -11,14 +21,16 @@ export const customCardFieldsByKind: Readonly<Record<CardKind, readonly KindFiel
     "level",
     "playCost",
     "dp",
+    "overflowMemory",
     "evoCosts",
     "form",
+    "secondForm",
     "attributes",
     "optionName",
     "optionEffectText",
     "optionColors",
   ],
-  [CardKind.DigiEgg]: ["level", "form", "attributes"],
+  [CardKind.DigiEgg]: ["level", "form", "secondForm", "attributes"],
   [CardKind.Tamer]: ["playCost"],
   [CardKind.Option]: ["playCost"],
 };

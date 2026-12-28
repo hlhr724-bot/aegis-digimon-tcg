@@ -87,7 +87,7 @@ describe("card face fields", () => {
       effectText: undefined,
       inheritedEffectText: undefined,
     });
-    expect(printed).toEqual(["TBR-006", ..."CUSTOM"]);
+    expect(printed).toEqual(["Lv.", "-", "TBR-006", ..."CUSTOM"]);
     expect(overflows).toEqual([]);
   });
 

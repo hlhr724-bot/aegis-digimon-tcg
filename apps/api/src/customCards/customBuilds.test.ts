@@ -100,6 +100,25 @@ describe("custom set builds", () => {
     });
   });
 
+  it("publishes the official definition fields of an ACE, two forms, no level and a raised copy limit", async () => {
+    const digimon = { ...customCardFacts, kind: "Digimon", dp: 7000, effectText: "", colors: ["Blue", "Red", "Green"] };
+    const ace = { ...digimon, level: 6, overflowMemory: 4, form: "God", secondForm: "Appmon" };
+    await server.addCard({ user: author, setId, facts: ace });
+    await server.addCard({ user: author, setId, cardNumber: 2, facts: { ...digimon, maxCountInDeck: 50 } });
+    await server.publish({ user: author, setId });
+    const [aceDefinition, shapeless] = (await getPayload(1)).cards.map(({ definition }) => definition);
+    expect(aceDefinition).toMatchObject({
+      isAce: true,
+      overflowMemory: 4,
+      forms: ["God", "Appmon"],
+      colors: ["Blue", "Red", "Green"],
+      maxCountInDeck: 4,
+    });
+    expect(shapeless).toMatchObject({ maxCountInDeck: 50, evoCosts: [] });
+    expect(shapeless).not.toHaveProperty("level");
+    expect(shapeless).not.toHaveProperty("isAce");
+  });
+
   it("publishes a Dual Card as scripted only when its Option side has a Main effect", async () => {
     const facts = {
       ...customCardFacts,

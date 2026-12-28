@@ -49,6 +49,7 @@ export const customCardsEditorEn = {
   "customCards.editor.stepper.more": "More: {label}",
   "customCards.editor.traits.title": "Traits",
   "customCards.editor.traits.form": "Form",
+  "customCards.editor.traits.secondForm": "Second form",
   "customCards.editor.traits.attributes": "Attribute",
   "customCards.editor.traits.types": "Types",
   "customCards.editor.traits.remove": "Remove {trait}",
@@ -70,6 +71,17 @@ export const customCardsEditorEn = {
   "customCards.editor.details.level": "Level",
   "customCards.editor.details.playCost": "Play cost",
   "customCards.editor.details.dp": "DP",
+  "customCards.editor.details.noLevel": "No level",
+  "customCards.editor.details.noLevelHint":
+    "The card prints Lv.- and has no digivolution costs. Effects that check a level skip it.",
+  "customCards.editor.details.ace": "ACE",
+  "customCards.editor.details.aceHint":
+    "The card prints Overflow -{overflow}. Its owner loses {overflow} memory when it leaves the field or leaves from under a card. Write its Blast Digivolve text yourself.",
+  "customCards.editor.details.aceUnavailable": "A Dual Card cannot be an ACE.",
+  "customCards.editor.details.overflow": "Overflow",
+  "customCards.editor.details.raisedCopyLimit": "Allow {raised} copies in a deck",
+  "customCards.editor.details.raisedCopyLimitHint":
+    "The usual limit is {limit}. This switch sets the limit, not the card text. Official cards print: [Rule] You can include up to {raised} copies of cards with this card's card number in your deck.",
   "customCards.editor.rarity.C": "Common",
   "customCards.editor.rarity.U": "Uncommon",
   "customCards.editor.rarity.R": "Rare",

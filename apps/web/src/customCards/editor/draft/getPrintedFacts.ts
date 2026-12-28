@@ -4,13 +4,22 @@ import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CardKind } from "@aegis/shared/schema/enums";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 
+function getPrintedLevel({ kind, level }: CustomCardFacts): number | undefined {
+  if (level === undefined || !customCardFieldsByKind[kind].includes("level")) {
+    return undefined;
+  }
+  return kind === CardKind.DigiEgg ? customCardLimits.digiEggLevel : Math.max(level, customCardLimits.digimonLevelMin);
+}
+
 export function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
   const {
-    level,
+    level: _draftLevel,
+    overflowMemory: draftOverflow,
     playCost = 0,
     dp = 0,
     evoCosts,
     form,
+    secondForm,
     attributes,
     inheritedEffectText,
     securityEffectText,
@@ -20,19 +29,20 @@ export function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
     ...common
   } = facts;
   const fields = customCardFieldsByKind[facts.kind];
-  const digimonLevel = Math.max(level ?? 0, customCardLimits.digimonLevelMin);
+  const level = getPrintedLevel(facts);
+  const isDual = isDualDraft(facts);
+  const overflowMemory = fields.includes("overflowMemory") && !isDual ? draftOverflow : undefined;
   return {
     ...common,
-    ...(fields.includes("level") && {
-      level: facts.kind === CardKind.DigiEgg ? customCardLimits.digiEggLevel : digimonLevel,
-    }),
+    ...(level !== undefined && { level }),
+    ...(overflowMemory !== undefined && { overflowMemory }),
     ...(fields.includes("playCost") && { playCost }),
     ...(fields.includes("dp") && { dp }),
     ...(fields.includes("form") && form !== undefined && { form }),
-    evoCosts: fields.includes("evoCosts") ? evoCosts : [],
+    ...(fields.includes("secondForm") && secondForm !== undefined && { secondForm }),
+    evoCosts: fields.includes("evoCosts") && level !== undefined ? evoCosts : [],
     attributes: fields.includes("attributes") ? attributes : [],
-    ...(isDualDraft(facts)
-      ? { optionName, optionEffectText, optionColors }
-      : { inheritedEffectText, securityEffectText }),
+    ...(isDual ? { optionName, optionEffectText, optionColors } : { inheritedEffectText }),
+    ...(!isDual && overflowMemory === undefined && { securityEffectText }),
   };
 }

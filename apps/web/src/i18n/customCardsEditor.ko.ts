@@ -52,6 +52,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.stepper.more": "늘리기: {label}",
   "customCards.editor.traits.title": "특징",
   "customCards.editor.traits.form": "형태",
+  "customCards.editor.traits.secondForm": "두 번째 형태",
   "customCards.editor.traits.attributes": "속성",
   "customCards.editor.traits.types": "유형",
   "customCards.editor.traits.remove": "{trait} 제거",
@@ -73,6 +74,17 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.level": "레벨",
   "customCards.editor.details.playCost": "등장 코스트",
   "customCards.editor.details.dp": "DP",
+  "customCards.editor.details.noLevel": "레벨 없음",
+  "customCards.editor.details.noLevelHint":
+    "카드에 Lv.-로 표시되며 진화 코스트가 없습니다. 레벨을 확인하는 효과는 이 카드를 건너뜁니다.",
+  "customCards.editor.details.ace": "ACE",
+  "customCards.editor.details.aceHint":
+    "카드에 Overflow -{overflow}로 표시됩니다. 이 카드가 필드나 카드 아래에서 벗어나면 주인은 메모리를 {overflow} 잃습니다. Blast Digivolve 텍스트는 직접 작성하세요.",
+  "customCards.editor.details.aceUnavailable": "듀얼 카드는 ACE가 될 수 없습니다.",
+  "customCards.editor.details.overflow": "Overflow",
+  "customCards.editor.details.raisedCopyLimit": "덱에 {raised}장까지 허용",
+  "customCards.editor.details.raisedCopyLimitHint":
+    "일반 제한은 {limit}장입니다. 제한은 카드 텍스트가 아니라 이 설정으로 정해집니다. 공식 카드의 문구: [Rule] You can include up to {raised} copies of cards with this card's card number in your deck.",
   "customCards.editor.rarity.C": "커먼",
   "customCards.editor.rarity.U": "언커먼",
   "customCards.editor.rarity.R": "레어",

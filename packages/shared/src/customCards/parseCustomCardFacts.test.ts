@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { allCards } from "#shared/cards/registry";
 import { buildCustomCardDefinition } from "#shared/customCards/buildCustomCardDefinition";
+import { getDefaultAceOverflow } from "#shared/customCards/getDefaultAceOverflow";
 import { parseCustomCardFacts } from "#shared/customCards/parseCustomCardFacts";
 
 const digimon = {
@@ -23,6 +25,7 @@ const identity = {
   isScripted: true,
   faceImageHash: "a".repeat(64),
 };
+const { level: _level, ...digimonWithoutLevel } = { ...digimon, evoCosts: [] };
 const optionSide = { optionName: "Tidal Crash", optionEffectText: "[Main] Draw 2.", optionColors: ["Blue"] };
 
 describe("accepted facts", () => {
@@ -111,6 +114,60 @@ describe("accepted facts", () => {
   });
 });
 
+describe("special card types", () => {
+  const build = (input: object) => {
+    const result = parseCustomCardFacts(input);
+    expect(result).toEqual({ ok: true, facts: input });
+    return result.ok ? buildCustomCardDefinition({ facts: result.facts, identity }) : undefined;
+  };
+
+  it.each([
+    [3, 1],
+    [4, 2],
+    [6, 10],
+    [7, 5],
+  ])("builds a level %i ACE with an overflow of %i", (level, overflowMemory) => {
+    expect(build({ ...digimon, level, overflowMemory })).toMatchObject({ isAce: true, level, overflowMemory });
+  });
+
+  it("builds an ACE without a level", () => {
+    const definition = build({ ...digimonWithoutLevel, overflowMemory: 3 });
+    expect(definition).toMatchObject({ isAce: true, overflowMemory: 3 });
+    expect(definition).not.toHaveProperty("level");
+  });
+
+  it("defaults the overflow of an ACE to the value of every official ACE of that level", () => {
+    const aces = allCards().filter(({ isAce }) => isAce);
+    expect(aces.length).toBeGreaterThan(80);
+    for (const { level, overflowMemory } of aces) {
+      expect(getDefaultAceOverflow(level)).toBe(overflowMemory);
+    }
+    expect([undefined, 2, 3, 4, 13].map(getDefaultAceOverflow)).toEqual([3, 1, 1, 2, 10]);
+  });
+
+  it.each(["Digimon", "Tamer", "Option"])("accepts three colors on a %s", (kind) => {
+    const colors = ["Blue", "Red", "Green"];
+    const facts = { name: "Trio", kind, colors, playCost: 3, evoCosts: [], attributes: [], types: [] };
+    expect(build(kind === "Digimon" ? { ...facts, dp: 1000 } : facts)?.colors).toEqual(colors);
+  });
+
+  it("leaves the level key out of a Digimon and a Digi-Egg without a level", () => {
+    const egg = { name: "Core", kind: "DigiEgg", colors: ["White"], evoCosts: [], attributes: [], types: [] };
+    expect(build(digimonWithoutLevel)).not.toHaveProperty("level");
+    expect(build(egg)).not.toHaveProperty("level");
+  });
+
+  it("lists both forms in the printed order", () => {
+    const definition = build({ ...digimon, form: "God", secondForm: "Appmon" });
+    expect(definition?.forms).toEqual(["God", "Appmon"]);
+    expect(definition).not.toHaveProperty("secondForm");
+  });
+
+  it("raises the copy limit to the official value", () => {
+    expect(build({ ...digimon, maxCountInDeck: 50 })?.maxCountInDeck).toBe(50);
+  });
+});
+
 describe("rejected facts", () => {
   it.each([
     [{ name: " " }, ["name"], "required"],
@@ -119,10 +176,10 @@ describe("rejected facts", () => {
     [{ effectText: "hidden\u202etext" }, ["effectText"], "invalid_characters"],
     [{ kind: "constructor" }, ["kind"], "invalid_value"],
     [{ colors: [] }, ["colors"], "required"],
-    [{ colors: ["Red", "Blue", "Green"] }, ["colors"], "too_many"],
+    [{ colors: ["Red", "Blue", "Green", "Black"] }, ["colors"], "too_many"],
     [{ colors: ["Red", "Red"] }, ["colors", 1], "duplicate"],
     [{ colors: ["None"] }, ["colors", 0], "invalid_value"],
-    [{ level: undefined }, ["level"], "required"],
+    [{ level: undefined }, ["evoCosts"], "not_applicable"],
     [{ level: 2 }, ["level"], "out_of_range"],
     [{ playCost: "7" }, ["playCost"], "invalid_type"],
     [{ dp: Number.NaN }, ["dp"], "invalid_type"],
@@ -134,13 +191,28 @@ describe("rejected facts", () => {
     [{ types: ["Relay", ""] }, ["types", 1], "required"],
     [{ types: Array<string>(9).fill("Relay") }, ["types"], "too_many"],
     [{ rarity: "P" }, ["rarity"], "invalid_value"],
-    [{ overflowMemory: 3 }, ["overflowMemory"], "unknown_field"],
+    [{ overflowMemory: 0 }, ["overflowMemory"], "out_of_range"],
+    [{ overflowMemory: 11 }, ["overflowMemory"], "out_of_range"],
+    [{ overflowMemory: 2.5 }, ["overflowMemory"], "invalid_type"],
+    [{ overflowMemory: "3" }, ["overflowMemory"], "invalid_type"],
+    [{ overflowMemory: 3, ...optionSide }, ["overflowMemory"], "not_applicable"],
+    [{ overflowMemory: 3, securityEffectText: "Draw 1." }, ["securityEffectText"], "not_applicable"],
+    [{ secondForm: "Ultimate" }, ["secondForm"], "duplicate"],
+    [{ secondForm: "Appmon", form: "" }, ["form"], "required"],
+    [{ secondForm: "x".repeat(31) }, ["secondForm"], "too_long"],
+    [{ maxCountInDeck: 5 }, ["maxCountInDeck"], "out_of_range"],
+    [{ maxCountInDeck: 51 }, ["maxCountInDeck"], "out_of_range"],
     [{ ...optionSide, optionName: " " }, ["optionName"], "required"],
     [{ ...optionSide, optionName: "x".repeat(61) }, ["optionName"], "too_long"],
     [{ ...optionSide, optionEffectText: undefined }, ["optionEffectText"], "required"],
     [{ ...optionSide, optionEffectText: "x".repeat(1001) }, ["optionEffectText"], "too_long"],
     [{ ...optionSide, optionColors: [] }, ["optionColors"], "required"],
     [{ ...optionSide, optionColors: ["Red"] }, ["optionColors", 0], "invalid_value"],
+    [
+      { ...optionSide, colors: ["Red", "Blue", "Green"], optionColors: ["Red", "Blue", "Green"] },
+      ["optionColors"],
+      "too_many",
+    ],
     [{ ...optionSide, optionColors: ["Blue", "Blue"] }, ["optionColors", 1], "duplicate"],
     [{ ...optionSide, inheritedEffectText: "Draw 1." }, ["inheritedEffectText"], "not_applicable"],
     [{ ...optionSide, securityEffectText: "Draw 1." }, ["securityEffectText"], "not_applicable"],
@@ -149,10 +221,10 @@ describe("rejected facts", () => {
   });
 
   it("reports every field that a kind does not have", () => {
-    const result = parseCustomCardFacts({ ...digimon, kind: "Option" });
+    const result = parseCustomCardFacts({ ...digimon, secondForm: "Hybrid", overflowMemory: 3, kind: "Option" });
     expect(result).toEqual({
       ok: false,
-      problems: ["level", "dp", "evoCosts", "form", "attributes"].map((field) => ({
+      problems: ["level", "dp", "overflowMemory", "evoCosts", "form", "secondForm", "attributes"].map((field) => ({
         path: [field],
         code: "not_applicable",
       })),

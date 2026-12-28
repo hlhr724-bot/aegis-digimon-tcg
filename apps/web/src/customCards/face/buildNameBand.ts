@@ -1,4 +1,5 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { customCardFieldsByKind } from "@aegis/shared/customCards/customCardFieldsByKind";
 import type { GameColor } from "@/design/theme";
 import { balanceTextLines } from "@/customCards/face/balanceTextLines";
 import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
@@ -10,7 +11,7 @@ import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCom
 import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
-import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFacePalettePair";
+import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
 import { fitShortText } from "@/customCards/face/fitShortText";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
@@ -19,13 +20,13 @@ import { mixHexColors } from "@/customCards/face/mixHexColors";
 
 type Params = {
   facts: CustomCardFacts;
-  palette: CustomCardFacePalettePair;
+  palette: CustomCardFaceColors;
   measure: FaceTextMeasurer;
   top: number;
 };
 type Result = { commands: CustomCardFaceCommand[]; isCut: boolean };
 type FillParams = { color: GameColor; top: number };
-type LevelParams = { level: number; top: number };
+type LevelParams = { level: number | undefined; top: number };
 
 const LEVEL_PLATE = { width: 112, chamfer: 22, fontSize: 64 };
 const NAME_PADDING = 20;
@@ -59,7 +60,7 @@ function buildLevelPlate({ level, top }: LevelParams): CustomCardFaceCommand[] {
       fill: customCardFacePalette.onInkMuted,
     }),
     buildFaceText({
-      text: String(level),
+      text: String(level ?? "-"),
       x: frame + width - 14,
       y,
       font: getDisplayFont({ size: fontSize, weight: 900 }),
@@ -69,9 +70,10 @@ function buildLevelPlate({ level, top }: LevelParams): CustomCardFaceCommand[] {
 }
 
 export function buildNameBand({ facts, palette, measure, top }: Params): Result {
-  const { first, second } = palette;
+  const { first, second, third } = palette;
   const { frame, innerWidth, innerRight, nameBandHeight } = customCardFaceMetrics;
-  const left = frame + (facts.level === undefined ? 0 : LEVEL_PLATE.width);
+  const hasLevelPlate = customCardFieldsByKind[facts.kind].includes("level");
+  const left = frame + (hasLevelPlate ? LEVEL_PLATE.width : 0);
   const width = innerRight - left - 2 * NAME_PADDING;
   const runs = [{ text: facts.name, tone: CustomCardTextTone.PLAIN.value }];
   const fit = fitShortText({
@@ -103,8 +105,9 @@ export function buildNameBand({ facts, palette, measure, top }: Params): Result 
         height: nameBandHeight,
         first: buildBandFill({ color: first, top }),
         second: second && buildBandFill({ color: second, top }),
+        third: third && buildBandFill({ color: third, top }),
       }),
-      ...(facts.level === undefined ? [] : buildLevelPlate({ level: facts.level, top })),
+      ...(hasLevelPlate ? buildLevelPlate({ level: facts.level, top }) : []),
       ...names,
     ],
     isCut,

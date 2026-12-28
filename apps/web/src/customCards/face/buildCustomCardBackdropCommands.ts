@@ -12,6 +12,7 @@ type Params = FaceBox & {
   glyphColors: { top: string; bottom: string };
   first: GameColor;
   second?: GameColor;
+  third?: GameColor;
 };
 
 type TilesParams = FaceBox & { seed: string };
@@ -50,6 +51,7 @@ export function buildCustomCardBackdropCommands({
   glyphColors,
   first,
   second,
+  third,
 }: Params): CustomCardFaceCommand[] {
   const centerX = x + width / 2;
   const centerY = y + height / 2;
@@ -76,7 +78,15 @@ export function buildCustomCardBackdropCommands({
     strokeWidth: 2,
   });
   return [
-    ...buildSplitFill({ x, y, width, height, first: buildGround(first), second: second && buildGround(second) }),
+    ...buildSplitFill({
+      x,
+      y,
+      width,
+      height,
+      first: buildGround(first),
+      second: second && buildGround(second),
+      third: third && buildGround(third),
+    }),
     path(buildTilesPath({ seed: displayId, x, y, width, height }), TILE_FILL),
     {
       kind: CustomCardFaceCommandKind.RECT.value,

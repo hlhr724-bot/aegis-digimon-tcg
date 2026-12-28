@@ -8,11 +8,12 @@ const WEIGHT = 700;
 const SIZE = 20;
 
 export async function loadCustomCardFaceFonts({ facts }: Pick<CustomCardFaceInput, "facts">): Promise<void> {
-  const { name, form, attributes, types, optionName } = facts;
+  const { name, form, secondForm, attributes, types, optionName } = facts;
   const text = [
     LATIN_SAMPLE,
     name,
     form,
+    secondForm,
     ...attributes,
     ...types,
     facts.effectText,

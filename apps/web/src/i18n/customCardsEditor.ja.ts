@@ -52,6 +52,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.stepper.more": "増やす: {label}",
   "customCards.editor.traits.title": "特徴",
   "customCards.editor.traits.form": "形態",
+  "customCards.editor.traits.secondForm": "2つ目の形態",
   "customCards.editor.traits.attributes": "属性",
   "customCards.editor.traits.types": "タイプ",
   "customCards.editor.traits.remove": "{trait}を削除",
@@ -73,6 +74,17 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.level": "レベル",
   "customCards.editor.details.playCost": "登場コスト",
   "customCards.editor.details.dp": "DP",
+  "customCards.editor.details.noLevel": "レベルなし",
+  "customCards.editor.details.noLevelHint":
+    "カードにはLv.-と表示され、進化コストはありません。レベルを確認する効果の対象になりません。",
+  "customCards.editor.details.ace": "ACE",
+  "customCards.editor.details.aceHint":
+    "カードにはOverflow -{overflow}と表示されます。このカードがフィールドやカードの下から離れると、持ち主はメモリーを{overflow}失います。Blast Digivolveのテキストは自分で書いてください。",
+  "customCards.editor.details.aceUnavailable": "デュアルカードはACEにできません。",
+  "customCards.editor.details.overflow": "Overflow",
+  "customCards.editor.details.raisedCopyLimit": "デッキに{raised}枚まで入れられるようにする",
+  "customCards.editor.details.raisedCopyLimitHint":
+    "通常の上限は{limit}枚です。上限を決めるのはカードのテキストではなくこの設定です。公式カードの表記: [Rule] You can include up to {raised} copies of cards with this card's card number in your deck.",
   "customCards.editor.rarity.C": "コモン",
   "customCards.editor.rarity.U": "アンコモン",
   "customCards.editor.rarity.R": "レア",

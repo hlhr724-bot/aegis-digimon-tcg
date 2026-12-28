@@ -6,7 +6,7 @@ import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCom
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
-import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFacePalettePair";
+import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
 import { customCardKeywordTag } from "@/customCards/face/customCardKeywordTag";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
@@ -17,7 +17,7 @@ import { getDisplayFont } from "@/customCards/face/getDisplayFont";
 type Params = {
   sections: readonly FittedSection[];
   fit: FittedSections;
-  palette: CustomCardFacePalettePair;
+  palette: CustomCardFaceColors;
   top: number;
   height: number;
 };
@@ -50,6 +50,7 @@ export function buildFootPanel({ sections, fit, palette, top, height }: Params):
     height,
     first: palette.first.knock,
     second: palette.second?.knock,
+    third: palette.third?.knock,
   });
   let sectionTop = top;
   for (const section of sections) {

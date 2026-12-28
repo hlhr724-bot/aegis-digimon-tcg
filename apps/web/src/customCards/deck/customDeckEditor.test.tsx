@@ -15,12 +15,16 @@ import type { AppRoute } from "@/routes";
 const setId = "K7M4Q2XP";
 const EGG_NUMBER = 14;
 const MANUAL_NUMBER = 13;
+const RAISED_LIMIT_NUMBER = 12;
 const payload = createCustomBuildPayload({
   build: 61,
   cards: Array.from({ length: 15 }, (_, index) => ({
     cardNumber: index + 1,
     isScripted: index + 1 !== MANUAL_NUMBER,
-    facts: index + 1 >= EGG_NUMBER ? { kind: CardKind.DigiEgg, level: 2 } : {},
+    facts: {
+      ...(index + 1 >= EGG_NUMBER && { kind: CardKind.DigiEgg, level: 2 }),
+      ...(index + 1 === RAISED_LIMIT_NUMBER && { maxCountInDeck: 50 }),
+    },
   })),
 });
 const setPage = { setId, latestBuild: { setId, build: 70 }, libraryBuild: 61 };
@@ -90,6 +94,16 @@ describe("editing the cards of a custom deck", () => {
     expect(panel.textContent).toContain("1/5");
     fireEvent.click(screen.getByRole("button", { name: "Remove one Tide Card 1" }));
     expect(panel.textContent).toContain("3/50");
+  });
+
+  it("takes more than four copies of a card with a raised limit", async () => {
+    stubSavedDeck({ mainDeck: copiesOf(RAISED_LIMIT_NUMBER) });
+    openScreen();
+    const panel = await findPanel();
+    addFromPool("Add Tide Card 12, 4 in deck");
+    expect(panel.textContent).toContain("5/50");
+    expect(screen.getByRole("img", { name: "5 of 50" })).toBeTruthy();
+    expect(screen.queryByText("You reached the copy limit for this card.")).toBeNull();
   });
 
   it("refuses a card for a full main deck and a full egg deck", async () => {

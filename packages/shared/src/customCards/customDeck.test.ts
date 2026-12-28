@@ -14,6 +14,7 @@ import { validateSealedDeckShape } from "#shared/sealed/validateSealedDeckShape"
 
 const customBuild = { setId: "K7M4Q2XP", build: 17 };
 const manualNumber = 13;
+const raisedLimitNumber = 12;
 const cardNumbers = new Set(Array.from({ length: manualNumber }, (_, index) => index + 1));
 const definitions = [...cardNumbers].map((cardNumber) =>
   buildCustomCardDefinition({
@@ -25,6 +26,7 @@ const definitions = [...cardNumbers].map((cardNumber) =>
       evoCosts: [],
       attributes: [],
       types: [],
+      ...(cardNumber === raisedLimitNumber && { maxCountInDeck: 50 }),
     },
     identity: {
       ...customBuild,
@@ -69,6 +71,18 @@ describe("custom cards in deck legality", () => {
   it("obey the four copy limit", () => {
     const deck = resolve({ ...scriptedDeck, mainDeck: [...fourOf(1), ...scriptedDeck.mainDeck.slice(0, 46)] });
     expect(deckLegality(deck, { customBuild })).toMatchObject({ legal: false, banViolations: [[customId, 8]] });
+  });
+
+  it("obey a raised copy limit only on the card that has it", () => {
+    const raised = Array<string>(45).fill(formatCustomDeckEntry(raisedLimitNumber));
+    const five = (cardNumber: number) => [...fourOf(cardNumber), formatCustomDeckEntry(cardNumber)];
+    const deck = resolve({ ...scriptedDeck, mainDeck: [...raised, ...five(1)] });
+    expect(deckLegality(deck, { customBuild })).toMatchObject({ legal: false, banViolations: [[customId, 5]] });
+    const legalDeck = resolve({ ...scriptedDeck, mainDeck: [...raised, ...raised.slice(0, 5)] });
+    expect(getCustomDeckStatus({ deck: legalDeck, customBuild })).toMatchObject({
+      legality: { legal: true },
+      playModes: ["queue", "bot", "private_automatic", "private_manual"],
+    });
   });
 
   it("are rejected in a sealed deck", () => {

@@ -25,6 +25,7 @@ export function reviewCustomCard({ facts: input, script }: Params): Review {
     facts.optionName,
     facts.optionEffectText,
     facts.form,
+    facts.secondForm,
     ...facts.attributes,
     ...facts.types,
     ...(script === null ? [] : collectCustomScriptTexts(script)),

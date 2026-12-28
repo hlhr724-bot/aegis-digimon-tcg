@@ -3,6 +3,7 @@ import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
 import { buildFacePath } from "@/customCards/face/buildFacePath";
 import { buildFaceText } from "@/customCards/face/buildFaceText";
 import { buildTemplateColorLayers } from "@/customCards/face/buildTemplateColorLayers";
+import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
@@ -26,6 +27,7 @@ type Params = {
 type Result = { commands: CustomCardFaceCommand[]; isCut: boolean };
 
 const NAME = { centerX: 1480, width: 1640, sizes: { max: 48, twoLineMax: 25, min: 18 } };
+const ACE_LOGO = { width: 364, height: 188, gap: 10, lift: 103 };
 const LEVEL = { labelX: 235, numberX: 560, baseline: 3440, labelSize: 36, numberSize: 58 };
 const ID = { right: 2745, size: 24, rarityRight: 2738, raritySize: 17, rarityPadding: 7, rarityHeight: 22 };
 
@@ -34,30 +36,52 @@ export function layoutTemplateNameBand({ facts, displayId, shape, colors, measur
   const { bandTop, bandHeight, bandCenterY } = shapes[shape];
   const hasLevelBlock = shape !== CustomCardTemplateShape.TAMER.value && shape !== CustomCardTemplateShape.OPTION.value;
   const centerY = getTemplateY(bandCenterY);
-  const name = layoutTemplateName({ name: facts.name, centerY: bandCenterY, ...NAME, colors, measure });
+  const isAce = shape === CustomCardTemplateShape.ACE.value;
+  const nameCenterX = isAce ? NAME.centerX - ACE_LOGO.width / 2 : NAME.centerX;
+  const name = layoutTemplateName({
+    name: facts.name,
+    ...NAME,
+    centerX: nameCenterX,
+    centerY: bandCenterY,
+    width: isAce ? NAME.width - ACE_LOGO.width : NAME.width,
+    colors,
+    measure,
+  });
+  const aceLogo = isAce
+    ? [
+        buildTemplateLayer({
+          layer: "ace-logo",
+          box: {
+            x: nameCenterX + name.width / 2 + ACE_LOGO.gap,
+            y: bandCenterY - ACE_LOGO.lift,
+            width: ACE_LOGO.width,
+            height: ACE_LOGO.height,
+          },
+        }),
+      ]
+    : [];
   const levelInk = colors[0] === "black" ? customCardFacePalette.ink : "#ffffff";
   const levelBaseline = getTemplateY(bandCenterY + LEVEL.baseline - shapes.digimon.bandCenterY);
-  const level =
-    facts.level === undefined || !hasLevelBlock
-      ? []
-      : [
-          buildFaceText({
-            text: "Lv.",
-            x: getTemplateX(LEVEL.labelX),
-            y: levelBaseline,
-            font: getTemplateFont({ family: "numbers", size: LEVEL.labelSize }),
-            align: "left",
-            fill: levelInk,
-          }),
-          buildFaceText({
-            text: String(facts.level),
-            x: getTemplateX(LEVEL.numberX),
-            y: levelBaseline,
-            font: getTemplateFont({ family: "numbers", size: LEVEL.numberSize }),
-            align: "right",
-            fill: levelInk,
-          }),
-        ];
+  const level = !hasLevelBlock
+    ? []
+    : [
+        buildFaceText({
+          text: "Lv.",
+          x: getTemplateX(LEVEL.labelX),
+          y: levelBaseline,
+          font: getTemplateFont({ family: "numbers", size: LEVEL.labelSize }),
+          align: "left",
+          fill: levelInk,
+        }),
+        buildFaceText({
+          text: String(facts.level ?? "-"),
+          x: getTemplateX(LEVEL.numberX),
+          y: levelBaseline,
+          font: getTemplateFont({ family: "numbers", size: LEVEL.numberSize }),
+          align: "right",
+          fill: levelInk,
+        }),
+      ];
   const idColors = colors.slice(-1);
   const idInk = getTemplateInk(idColors);
   const rarityFont = getTemplateFont({ family: "numbers", size: ID.raritySize });
@@ -96,6 +120,7 @@ export function layoutTemplateNameBand({ facts, displayId, shape, colors, measur
       }),
       ...level,
       ...name.commands,
+      ...aceLogo,
       buildFaceText({
         text: displayId,
         x: getTemplateX(ID.right),

@@ -53,6 +53,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.stepper.more": "Más: {label}",
   "customCards.editor.traits.title": "Rasgos",
   "customCards.editor.traits.form": "Forma",
+  "customCards.editor.traits.secondForm": "Segunda forma",
   "customCards.editor.traits.attributes": "Atributo",
   "customCards.editor.traits.types": "Tipos",
   "customCards.editor.traits.remove": "Quitar {trait}",
@@ -74,6 +75,17 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.level": "Nivel",
   "customCards.editor.details.playCost": "Costo de juego",
   "customCards.editor.details.dp": "DP",
+  "customCards.editor.details.noLevel": "Sin nivel",
+  "customCards.editor.details.noLevelHint":
+    "La carta muestra Lv.- y no tiene costos de digievolución. Los efectos que comprueban el nivel la ignoran.",
+  "customCards.editor.details.ace": "ACE",
+  "customCards.editor.details.aceHint":
+    "La carta muestra Overflow -{overflow}. Su dueño pierde {overflow} de memoria cuando sale del campo o de debajo de una carta. Escribe tú el texto de Blast Digivolve.",
+  "customCards.editor.details.aceUnavailable": "Una carta Dual no puede ser ACE.",
+  "customCards.editor.details.overflow": "Overflow",
+  "customCards.editor.details.raisedCopyLimit": "Permitir {raised} copias en un mazo",
+  "customCards.editor.details.raisedCopyLimitHint":
+    "El límite normal es {limit}. El límite lo fija esta opción, no el texto de la carta. Las cartas oficiales muestran: [Rule] You can include up to {raised} copies of cards with this card's card number in your deck.",
   "customCards.editor.rarity.C": "Común",
   "customCards.editor.rarity.U": "Poco común",
   "customCards.editor.rarity.R": "Rara",

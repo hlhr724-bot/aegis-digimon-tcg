@@ -13,11 +13,13 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     name,
     kind,
     form,
+    secondForm,
     playCost = -1,
     dp = 0,
     optionName,
     optionEffectText,
     optionColors,
+    maxCountInDeck = customCardLimits.copiesPerDeck,
     ...printedFacts
   } = facts;
   return {
@@ -28,14 +30,15 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     kinds: optionName === undefined ? [kind] : [kind, CardKind.Option],
     playCost,
     dp,
-    ...(form !== undefined && { forms: [form] }),
+    ...(printedFacts.overflowMemory !== undefined && { isAce: true }),
+    ...(form !== undefined && { forms: secondForm === undefined ? [form] : [form, secondForm] }),
     ...(optionName !== undefined && {
       isDualCard: true,
       dualEffect: optionName,
       optionEffect: optionEffectText,
       optionColorRequirements: optionColors,
     }),
-    maxCountInDeck: customCardLimits.copiesPerDeck,
+    maxCountInDeck,
     custom: identity,
   };
 }

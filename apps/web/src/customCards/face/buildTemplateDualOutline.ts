@@ -18,6 +18,21 @@ const ZONES = {
     [532, 2633],
     [0, 3165],
   ],
+  left: [
+    [0, 0],
+    [1065, 0],
+    [532, 533],
+    [532, 2633],
+    [0, 3165],
+  ],
+  top: [
+    [1065, 0],
+    [2130, 0],
+    [1597, 533],
+    [1597, 2633],
+    [532, 2633],
+    [532, 533],
+  ],
   right: [
     [2130, 0],
     [RIGHT, 0],
@@ -47,8 +62,14 @@ function buildZonePath(points: readonly Point[]): string {
 }
 
 export function buildTemplateDualOutline({ colors, optionColors }: Params): FaceLayerCommand[] {
+  const [first, middle] = colors;
   const zones = [
-    { color: colors[0], points: ZONES.topLeft },
+    ...(colors.length > 2
+      ? [
+          { color: first, points: ZONES.left },
+          { color: middle, points: ZONES.top },
+        ]
+      : [{ color: first, points: ZONES.topLeft }]),
     { color: colors.at(-1), points: ZONES.right },
     { color: optionColors[0], points: ZONES.bottomLeft },
     { color: optionColors.at(-1), points: ZONES.bottomRight },

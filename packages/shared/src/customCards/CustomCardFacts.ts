@@ -9,8 +9,10 @@ export interface CustomCardFacts {
   level?: number;
   playCost?: number;
   dp?: number;
+  overflowMemory?: number;
   evoCosts: EvoCost[];
   form?: string;
+  secondForm?: string;
   attributes: string[];
   types: string[];
   effectText?: string;
@@ -20,4 +22,5 @@ export interface CustomCardFacts {
   optionEffectText?: string;
   optionColors?: CardColor[];
   rarity?: PackRarity;
+  maxCountInDeck?: number;
 }

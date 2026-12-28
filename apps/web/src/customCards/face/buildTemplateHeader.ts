@@ -10,6 +10,7 @@ import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateSh
 import { getTemplateX } from "@/customCards/face/getTemplateX";
 import { getTemplateY } from "@/customCards/face/getTemplateY";
 
+type DpParams = { dp: number; isOutlined: boolean };
 type Params = { facts: CustomCardFacts; shape: CustomCardTemplateShape; colors: readonly CustomCardFrameColor[] };
 
 const KIND_LABELS: Record<CardKind, string> = {
@@ -22,12 +23,24 @@ const DUAL_LABEL = "DIGIMON/OPTION";
 const DUAL_RULE = { text: "Can't play to the field.", x: 600, baseline: 136, size: 12 };
 const THOUSAND = 1000;
 const KIND = { x: 1488, baseline: 148, size: 15 };
-const DP = { splitX: 2520, baseline: 382, size: 74, smallSize: 39, labelX: 2650, labelBaseline: 195, labelSize: 25 };
+const DP = {
+  splitX: 2520,
+  baseline: 382,
+  size: 74,
+  smallSize: 39,
+  labelX: 2650,
+  labelBaseline: 195,
+  labelSize: 25,
+  strokeWidth: 5,
+};
 
-function buildDp(dp: number): CustomCardFaceCommand[] {
+function buildDp({ dp, isOutlined }: DpParams): CustomCardFaceCommand[] {
   const thousands = Math.floor(dp / THOUSAND);
   const rest = thousands > 0 ? String(dp % THOUSAND).padStart(3, "0") : "";
-  const ink = { fill: customCardFacePalette.ink };
+  const ink = {
+    fill: customCardFacePalette.ink,
+    ...(isOutlined && { stroke: "#ffffff", strokeWidth: DP.strokeWidth }),
+  };
   const y = getTemplateY(DP.baseline);
   return [
     buildFaceText({
@@ -77,6 +90,8 @@ export function buildTemplateHeader({ facts, shape, colors }: Params): CustomCar
           }),
         ]
       : []),
-    ...(facts.dp === undefined ? [] : buildDp(facts.dp)),
+    ...(facts.dp === undefined
+      ? []
+      : buildDp({ dp: facts.dp, isOutlined: shape === CustomCardTemplateShape.ACE.value })),
   ];
 }

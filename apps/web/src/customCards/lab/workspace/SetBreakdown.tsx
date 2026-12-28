@@ -1,3 +1,4 @@
+import { customCardFieldsByKind } from "@aegis/shared/customCards/customCardFieldsByKind";
 import type { CustomSetCard } from "@aegis/shared/customCards/CustomSetContracts";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
@@ -30,10 +31,16 @@ export function SetBreakdown({ cards }: Props) {
     },
     {
       title: t("cardLab.workspace.byLevel"),
-      rows: LEVELS.map((level) => ({
-        label: t("cardLab.workspace.level", { level }),
-        count: count((facts) => facts.level === level),
-      })),
+      rows: [
+        ...LEVELS.map((level) => ({
+          label: t("cardLab.workspace.level", { level }),
+          count: count((facts) => facts.level === level),
+        })),
+        {
+          label: t("customCards.editor.details.noLevel"),
+          count: count(({ kind, level }) => customCardFieldsByKind[kind].includes("level") && level === undefined),
+        },
+      ],
     },
     {
       title: t("cardLab.workspace.byKind"),

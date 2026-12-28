@@ -7,7 +7,8 @@ import { buildTemplateHeader } from "@/customCards/face/buildTemplateHeader";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
-import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFacePalettePair";
+import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
+import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
 import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
@@ -16,6 +17,7 @@ import { getCustomCardTemplateShape } from "@/customCards/face/getCustomCardTemp
 import { getEvoCostsMinHeight } from "@/customCards/face/getEvoCostsMinHeight";
 import { getTemplateBox } from "@/customCards/face/getTemplateBox";
 import { groupEvoCosts } from "@/customCards/face/groupEvoCosts";
+import { layoutTemplateAceFoot } from "@/customCards/face/layoutTemplateAceFoot";
 import { layoutTemplateEffect } from "@/customCards/face/layoutTemplateEffect";
 import { layoutTemplateFoot } from "@/customCards/face/layoutTemplateFoot";
 import { layoutTemplateNameBand } from "@/customCards/face/layoutTemplateNameBand";
@@ -28,14 +30,30 @@ type Params = {
   isArtShown: boolean;
   setName: string;
   glyphColors: { top: string; bottom: string };
-  palette: CustomCardFacePalettePair;
+  palette: CustomCardFaceColors;
   mark: readonly CustomCardFaceCommand[];
   measure: FaceTextMeasurer;
 };
 type Result = { commands: CustomCardFaceCommand[]; overflows: CustomCardTextBlock[] };
+type FootParams = Pick<Params, "facts" | "setName" | "glyphColors" | "measure"> & {
+  shape: CustomCardTemplateShape;
+  colors: readonly CustomCardFrameColor[];
+  optionColors: readonly CustomCardFrameColor[];
+};
 
 const WINDOW = { left: 165, right: 2805, top: 145 };
 const EVO_GAP = 20;
+
+function layoutFoot({ optionColors, ...params }: FootParams) {
+  const { facts, shape, measure } = params;
+  if (shape === CustomCardTemplateShape.DUAL.value) {
+    return layoutTemplateOptionBox({ facts, colors: optionColors, measure });
+  }
+  if (shape === CustomCardTemplateShape.ACE.value && facts.overflowMemory !== undefined) {
+    return layoutTemplateAceFoot({ ...params, overflowMemory: facts.overflowMemory });
+  }
+  return layoutTemplateFoot(params);
+}
 
 export function layoutTemplateCardFace({
   facts,
@@ -56,10 +74,7 @@ export function layoutTemplateCardFace({
   const effect = layoutTemplateEffect({ facts, shape, colors, minTop, measure });
   const name = layoutTemplateNameBand({ facts, displayId, shape, colors, measure });
   const traits = layoutTemplateTraits({ facts, shape, colors, measure });
-  const foot =
-    shape === CustomCardTemplateShape.DUAL.value
-      ? layoutTemplateOptionBox({ facts, colors: optionColors, measure })
-      : layoutTemplateFoot({ facts, shape, colors, setName, glyphColors, measure });
+  const foot = layoutFoot({ facts, shape, colors, optionColors, setName, glyphColors, measure });
   const artSlot = getTemplateBox({
     x: WINDOW.left,
     y: WINDOW.top,

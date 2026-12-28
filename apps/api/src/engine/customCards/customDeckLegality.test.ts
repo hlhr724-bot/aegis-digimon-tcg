@@ -13,9 +13,11 @@ import { validateCompetitiveDeck } from "#api/tournaments/participants/deckLegal
 import "#api/cards/index";
 
 const effects = [{ trigger: "OnPlay", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] }];
-const payload = buildCustomPayload({ cards: [{ effects }, { facts: { effectText: "[On Play] Draw 1." } }, {}] });
+const payload = buildCustomPayload({
+  cards: [{ effects }, { facts: { effectText: "[On Play] Draw 1." } }, {}, { facts: { maxCountInDeck: 50 } }],
+});
 const otherPayload = buildCustomPayload({ build: 2, cards: [{ effects }] });
-const [scriptedId, manualId, vanillaId] = payload.cards.map(({ definition }) => definition.cardId);
+const [scriptedId, manualId, vanillaId, raisedLimitId] = payload.cards.map(({ definition }) => definition.cardId);
 const buildDeck = (cardId: string, copies = 4) => ({
   mainDeck: [...Array<string>(copies).fill(cardId), ...RED_DECK.mainDeck.slice(copies)],
   eggDeck: RED_DECK.eggDeck,
@@ -68,6 +70,14 @@ it("refuses another build of the same set and more copies than the limit", () =>
   const otherId = otherPayload.cards[0]!.definition.cardId;
   expect(validateDecklist(buildDeck(otherId), { customBuild: payload })).toMatchObject({ ok: false });
   expect(validateDecklist(buildDeck(scriptedId!, 5), { customBuild: payload })).toMatchObject({ ok: false });
+});
+
+it("accepts a full deck of a card with a raised copy limit", () => {
+  const deck = buildDeck(raisedLimitId!, 50);
+  expect(deck.mainDeck).toEqual(Array<string>(50).fill(raisedLimitId!));
+  expect(validateDecklist(deck, { customBuild: payload })).toEqual({ ok: true });
+  const mixed = { ...deck, mainDeck: [...deck.mainDeck.slice(5), ...Array<string>(5).fill(vanillaId!)] };
+  expect(validateDecklist(mixed, { customBuild: payload })).toMatchObject({ ok: false });
 });
 
 it.each([

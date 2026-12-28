@@ -3,6 +3,7 @@ import { customCardFieldsByKind } from "@aegis/shared/customCards/customCardFiel
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
+import { getDefaultAceOverflow } from "@aegis/shared/customCards/getDefaultAceOverflow";
 import { PackRarity } from "@aegis/shared/packOpening/PackRarity";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { SegmentedControl } from "@/customCards/components/SegmentedControl";
@@ -18,7 +19,7 @@ import { Stepper } from "@/customCards/editor/details/Stepper";
 import { TraitListField } from "@/customCards/editor/details/TraitListField";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
-import { Field } from "@/design/primitives";
+import { Field, Switch } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/details/details.css";
 
@@ -38,10 +39,23 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
   const formSuggestionsId = useId();
   const official = useMemo(listOfficialTraits, []);
   const fields = customCardFieldsByKind[facts.kind];
-  const { level = customCardLimits.digimonLevelMin, playCost = 0, dp = 0 } = printedFacts;
+  const { level, playCost = 0, dp = 0, overflowMemory } = printedFacts;
   const isDigiEgg = facts.kind === CardKind.DigiEgg;
+  const levelMin = isDigiEgg ? customCardLimits.digiEggLevel : customCardLimits.digimonLevelMin;
+  const isDual = isDualDraft(facts);
+  const copyLimits = { limit: customCardLimits.copiesPerDeck, raised: customCardLimits.copiesPerDeckRaised };
   const getMessage = (field: keyof CustomCardFacts) =>
     getFactsProblemMessage({ problem: getFactsProblem({ problems, field }), t });
+
+  function getLevelChange(next: number | undefined): Partial<CustomCardFacts> {
+    const hasDefaultOverflow = facts.overflowMemory === getDefaultAceOverflow(level);
+    return { level: next, ...(hasDefaultOverflow && { overflowMemory: getDefaultAceOverflow(next) }) };
+  }
+
+  function changeKind(kind: CardKind) {
+    const needsLevel = !fields.includes("level") && facts.level === undefined;
+    onChange({ kind, ...(needsLevel && getLevelChange(customCardLimits.digimonLevelMin)) });
+  }
 
   return (
     <div className="cc-details">
@@ -52,13 +66,14 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
             label={t("customCards.editor.details.kind")}
             options={KINDS.map((kind) => ({ value: kind, label: t(`library.kind.${kind}`) }))}
             value={facts.kind}
-            onChange={(kind) => onChange({ kind })}
+            onChange={changeKind}
           />
         </div>
         <ColorField
           label={t("customCards.editor.details.colors")}
           hint={t("customCards.editor.details.colorsHint", { limit: customCardLimits.colorsMax })}
           colors={facts.colors}
+          maxColors={customCardLimits.colorsMax}
           problem={getMessage("colors")}
           onChange={(colors) =>
             onChange({
@@ -113,19 +128,19 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
       </FormSection>
       <FormSection title={t("customCards.editor.details.stats")}>
         <div className="cc-stat-fields">
-          {fields.includes("level") ? (
+          {level !== undefined ? (
             <Stepper
               label={t("customCards.editor.details.level")}
               value={level}
-              min={isDigiEgg ? customCardLimits.digiEggLevel : customCardLimits.digimonLevelMin}
+              min={levelMin}
               max={isDigiEgg ? customCardLimits.digiEggLevel : customCardLimits.digimonLevelMax}
               readOnly={isDigiEgg}
-              onChange={(next) => onChange({ level: next })}
+              onChange={(next) => onChange(getLevelChange(next))}
             />
           ) : null}
           {fields.includes("playCost") ? (
             <Stepper
-              label={t(isDualDraft(facts) ? "library.rowUseCost" : "customCards.editor.details.playCost")}
+              label={t(isDual ? "library.rowUseCost" : "customCards.editor.details.playCost")}
               value={playCost}
               min={0}
               max={customCardLimits.playCostMax}
@@ -142,9 +157,45 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
               onChange={(next) => onChange({ dp: next })}
             />
           ) : null}
+          {overflowMemory !== undefined ? (
+            <Stepper
+              label={t("customCards.editor.details.overflow")}
+              value={overflowMemory}
+              min={customCardLimits.aceOverflowMin}
+              max={customCardLimits.aceOverflowMax}
+              onChange={(next) => onChange({ overflowMemory: next })}
+            />
+          ) : null}
         </div>
+        {fields.includes("level") ? (
+          <Switch
+            checked={level === undefined}
+            label={t("customCards.editor.details.noLevel")}
+            description={t("customCards.editor.details.noLevelHint")}
+            onChange={(isOn) => onChange(getLevelChange(isOn ? undefined : levelMin))}
+          />
+        ) : null}
+        {fields.includes("overflowMemory") ? (
+          <Switch
+            checked={overflowMemory !== undefined}
+            disabled={isDual}
+            label={t("customCards.editor.details.ace")}
+            description={
+              isDual
+                ? t("customCards.editor.details.aceUnavailable")
+                : t("customCards.editor.details.aceHint", { overflow: overflowMemory ?? getDefaultAceOverflow(level) })
+            }
+            onChange={(isOn) => onChange({ overflowMemory: isOn ? getDefaultAceOverflow(level) : undefined })}
+          />
+        ) : null}
+        <Switch
+          checked={facts.maxCountInDeck !== undefined}
+          label={t("customCards.editor.details.raisedCopyLimit", copyLimits)}
+          description={t("customCards.editor.details.raisedCopyLimitHint", copyLimits)}
+          onChange={(isOn) => onChange({ maxCountInDeck: isOn ? customCardLimits.copiesPerDeckRaised : undefined })}
+        />
       </FormSection>
-      {fields.includes("evoCosts") ? (
+      {fields.includes("evoCosts") && level !== undefined ? (
         <FormSection title={t("customCards.editor.evo.title")}>
           <EvoCostRows
             costs={facts.evoCosts}
@@ -178,6 +229,17 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
               </datalist>
             </div>
           ) : null}
+          {fields.includes("secondForm") ? (
+            <Field
+              label={t("customCards.editor.traits.secondForm")}
+              value={facts.secondForm ?? ""}
+              list={formSuggestionsId}
+              maxLength={customCardLimits.traitMaxLength}
+              autoComplete="off"
+              error={getMessage("secondForm")}
+              onChange={(event) => onChange({ secondForm: event.target.value })}
+            />
+          ) : null}
           {fields.includes("attributes") ? (
             <TraitListField
               label={t("customCards.editor.traits.attributes")}
@@ -203,7 +265,7 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
       ) : null}
       <FormSection title={t("customCards.editor.text.title")}>
         <p className="cc-section-note">{t("customCards.editor.text.note")}</p>
-        <CardTextFields facts={facts} problems={problems} onChange={onChange} />
+        <CardTextFields facts={printedFacts} problems={problems} onChange={onChange} />
       </FormSection>
     </div>
   );

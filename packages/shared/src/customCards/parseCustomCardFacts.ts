@@ -13,9 +13,11 @@ type FieldParams = { value: unknown; path: CustomCardFactsProblem["path"]; probl
 type NumberParams = FieldParams & { min: number; max: number; step?: number };
 type TextParams = FieldParams & { maxLength: number; isMultiline?: boolean };
 type ColorParams = FieldParams & { choices?: readonly CardColor[] };
+type ColorListParams = ColorParams & { maxItems: number };
 type ListParams = FieldParams & { maxItems: number };
 type ChoiceParams<Choice extends string> = FieldParams & { choices: readonly Choice[] };
 type KindFieldParams = { record: UnknownRecord; kind: CardKind; problems: CustomCardFactsProblem[] };
+type FilledFieldParams = Omit<KindFieldParams, "kind"> & { fields: readonly (keyof CustomCardFacts)[] };
 type UnknownFieldParams = Omit<FieldParams, "value"> & { record: UnknownRecord; fields: readonly string[] };
 
 const factFields: readonly (keyof CustomCardFacts)[] = [
@@ -25,8 +27,10 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
   "level",
   "playCost",
   "dp",
+  "overflowMemory",
   "evoCosts",
   "form",
+  "secondForm",
   "attributes",
   "types",
   "effectText",
@@ -36,6 +40,7 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
   "optionEffectText",
   "optionColors",
   "rarity",
+  "maxCountInDeck",
 ];
 const optionFields = ["optionName", "optionEffectText", "optionColors"] as const;
 const evoCostFields: readonly (keyof EvoCost)[] = ["color", "level", "memoryCost"];
@@ -55,7 +60,7 @@ export function parseCustomCardFacts(input: unknown): Result {
   if (isAbsent(input.kind)) {
     problems.push({ path: ["kind"], code: CustomCardFactsProblemCode.REQUIRED.value });
   }
-  const colors = readColors({ value: input.colors, path: ["colors"], problems });
+  const colors = readColors({ value: input.colors, path: ["colors"], problems, maxItems: customCardLimits.colorsMax });
   if (kind !== undefined) {
     reportKindFields({ record: input, kind, problems });
   }
@@ -84,8 +89,23 @@ export function parseCustomCardFacts(input: unknown): Result {
     step: customCardLimits.dpStep,
   });
   const evoCosts = readEvoCosts({ value: input.evoCosts, path: ["evoCosts"], problems });
+  if (kind === CardKind.Digimon && isAbsent(input.level) && evoCosts.length > 0) {
+    problems.push({ path: ["evoCosts"], code: CustomCardFactsProblemCode.NOT_APPLICABLE.value });
+  }
   const traitMaxLength = customCardLimits.traitMaxLength;
   const form = readText({ value: input.form, path: ["form"], problems, maxLength: traitMaxLength });
+  const secondForm = readText({
+    value: input.secondForm,
+    path: ["secondForm"],
+    problems,
+    maxLength: traitMaxLength,
+  });
+  if (secondForm && !form) {
+    problems.push({ path: ["form"], code: CustomCardFactsProblemCode.REQUIRED.value });
+  }
+  if (secondForm && secondForm === form) {
+    problems.push({ path: ["secondForm"], code: CustomCardFactsProblemCode.DUPLICATE.value });
+  }
   const attributes = readTraits({
     value: input.attributes,
     path: ["attributes"],
@@ -110,17 +130,44 @@ export function parseCustomCardFacts(input: unknown): Result {
           value: input.optionEffectText,
           path: ["optionEffectText"],
         }),
-        optionColors: readColors({ value: input.optionColors, path: ["optionColors"], problems, choices: colors }),
+        optionColors: readColors({
+          value: input.optionColors,
+          path: ["optionColors"],
+          problems,
+          choices: colors,
+          maxItems: customCardLimits.optionColorsMax,
+        }),
       }
     : {};
   if (isDual) {
-    for (const field of ["inheritedEffectText", "securityEffectText"] as const) {
-      if (!isEmptyField(input[field])) {
-        problems.push({ path: [field], code: CustomCardFactsProblemCode.NOT_APPLICABLE.value });
-      }
-    }
+    reportFilledFields({ record: input, fields: ["inheritedEffectText", "securityEffectText"], problems });
   }
+  const isAce = kind === CardKind.Digimon && !isAbsent(input.overflowMemory);
+  if (isAce) {
+    reportFilledFields({
+      record: input,
+      fields: isDual ? ["overflowMemory"] : ["securityEffectText"],
+      problems,
+    });
+  }
+  const overflowMemory =
+    isAce && !isDual
+      ? readNumber({
+          value: input.overflowMemory,
+          path: ["overflowMemory"],
+          problems,
+          min: customCardLimits.aceOverflowMin,
+          max: customCardLimits.aceOverflowMax,
+        })
+      : undefined;
   const rarity = readChoice({ value: input.rarity, path: ["rarity"], problems, choices: rarities });
+  const maxCountInDeck = readNumber({
+    value: input.maxCountInDeck,
+    path: ["maxCountInDeck"],
+    problems,
+    min: customCardLimits.copiesPerDeckRaised,
+    max: customCardLimits.copiesPerDeckRaised,
+  });
 
   if (name === undefined || kind === undefined || problems.length > 0) {
     return { ok: false, problems };
@@ -134,8 +181,10 @@ export function parseCustomCardFacts(input: unknown): Result {
       ...(level !== undefined && { level }),
       ...(playCost !== undefined && { playCost }),
       ...(dp !== undefined && { dp }),
+      ...(overflowMemory !== undefined && { overflowMemory }),
       evoCosts,
       ...(form && { form }),
+      ...(secondForm && { secondForm }),
       attributes,
       types,
       ...(effectText && { effectText }),
@@ -143,6 +192,7 @@ export function parseCustomCardFacts(input: unknown): Result {
       ...(securityEffectText && { securityEffectText }),
       ...optionSide,
       ...(rarity !== undefined && { rarity }),
+      ...(maxCountInDeck !== undefined && { maxCountInDeck }),
     },
   };
 }
@@ -167,14 +217,19 @@ function reportUnknownFields({ record, fields, path, problems }: UnknownFieldPar
   }
 }
 
-function reportKindFields({ record, kind, problems }: KindFieldParams): void {
-  const applicable = customCardFieldsByKind[kind];
-  for (const field of customCardFieldsByKind[CardKind.Digimon]) {
-    if (!applicable.includes(field) && !isEmptyField(record[field])) {
+function reportFilledFields({ record, fields, problems }: FilledFieldParams): void {
+  for (const field of fields) {
+    if (!isEmptyField(record[field])) {
       problems.push({ path: [field], code: CustomCardFactsProblemCode.NOT_APPLICABLE.value });
     }
   }
-  for (const field of ["level", "playCost", "dp"] as const) {
+}
+
+function reportKindFields({ record, kind, problems }: KindFieldParams): void {
+  const applicable = customCardFieldsByKind[kind];
+  const foreign = customCardFieldsByKind[CardKind.Digimon].filter((field) => !applicable.includes(field));
+  reportFilledFields({ record, fields: foreign, problems });
+  for (const field of ["playCost", "dp"] as const) {
     if (applicable.includes(field) && isAbsent(record[field])) {
       problems.push({ path: [field], code: CustomCardFactsProblemCode.REQUIRED.value });
     }
@@ -259,13 +314,13 @@ function readList({ value, path, problems, maxItems }: ListParams): unknown[] {
   return value;
 }
 
-function readColors({ value, path, problems, choices }: ColorParams): CardColor[] {
+function readColors({ value, path, problems, choices, maxItems }: ColorListParams): CardColor[] {
   if (isEmptyField(value)) {
     problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
     return [];
   }
   const colors: CardColor[] = [];
-  for (const [index, item] of readList({ value, path, problems, maxItems: customCardLimits.colorsMax }).entries()) {
+  for (const [index, item] of readList({ value, path, problems, maxItems }).entries()) {
     const color = readRequiredColor({ value: item, path: [...path, index], problems, choices });
     if (color === undefined) {
       continue;

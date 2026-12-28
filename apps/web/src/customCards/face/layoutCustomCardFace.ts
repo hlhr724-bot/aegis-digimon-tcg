@@ -1,7 +1,7 @@
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
-import { palettePairFor } from "@/design/theme";
+import { paletteFor, palettePairFor } from "@/design/theme";
 import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
 import { buildCostPlate } from "@/customCards/face/buildCostPlate";
 import { buildCustomCardBackdropCommands } from "@/customCards/face/buildCustomCardBackdropCommands";
@@ -21,9 +21,10 @@ import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput";
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
-import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFacePalettePair";
+import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { fitCustomCardSections, type CustomCardSection } from "@/customCards/face/fitCustomCardSections";
+import { getAceOverflowReminder } from "@/customCards/face/getAceOverflowReminder";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
 import { getPrintedFacts } from "@/customCards/face/getPrintedFacts";
 import { layoutTemplateCardFace } from "@/customCards/face/layoutTemplateCardFace";
@@ -43,12 +44,20 @@ const GLYPH_WHITE_SHARE = 0.42;
 const ID_PLATE = { width: 152, height: 44, chamfer: 16, fontSize: 23 };
 
 function getSections(facts: CustomCardFacts): CustomCardSection[] {
-  const { effectText, inheritedEffectText, securityEffectText, optionName, optionEffectText } = facts;
+  const { effectText, inheritedEffectText, securityEffectText, optionName, optionEffectText, overflowMemory } = facts;
+  const overflowText =
+    overflowMemory === undefined
+      ? undefined
+      : `＜Overflow -${overflowMemory}＞ ${getAceOverflowReminder({ overflowMemory }).join(" ")}`;
   const { effectPadding, footPadding, footLabelHeight } = customCardFaceMetrics;
   const effectHeight = effectPadding.top + effectPadding.bottom;
   const footHeight = footPadding.top + footLabelHeight + footPadding.bottom;
   const sections: CustomCardSection[] = [
-    { block: CustomCardTextBlock.EFFECT.value, text: effectText ?? "", fixedHeight: effectHeight },
+    {
+      block: CustomCardTextBlock.EFFECT.value,
+      text: [overflowText, effectText].filter(Boolean).join("\n"),
+      fixedHeight: effectHeight,
+    },
     { block: CustomCardTextBlock.INHERITED_EFFECT.value, text: inheritedEffectText ?? "", fixedHeight: footHeight },
     { block: CustomCardTextBlock.SECURITY_EFFECT.value, text: securityEffectText ?? "", fixedHeight: footHeight },
     {
@@ -92,7 +101,11 @@ export function layoutCustomCardFace({
   const facts = getPrintedFacts(authorFacts);
   const measure = createFaceTextMeasurer(measureText);
   const { from, to, split } = palettePairFor(facts.colors);
-  const palette: CustomCardFacePalettePair = { first: from, second: split ? to : undefined };
+  const palette: CustomCardFaceColors = {
+    first: from,
+    second: split ? to : undefined,
+    third: facts.colors[2] && paletteFor(facts.colors.slice(2)),
+  };
   const glyphColors = {
     top: mixHexColors({ from: from.base, to: "#ffffff", share: GLYPH_WHITE_SHARE }),
     bottom: mixHexColors({ from: to.base, to: "#ffffff", share: GLYPH_WHITE_SHARE }),
