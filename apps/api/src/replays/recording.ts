@@ -1,19 +1,20 @@
 import type { ReplayDecks } from "@aegis/shared/replays/ReplayDeck";
 import { getDeckFeaturedCardId } from "#api/accounts/getDeckFeaturedCardId";
 import { buildSpectatorReplayFile } from "#api/replays/buildSpectatorReplayFile";
-import { ArraySchema } from "@colyseus/schema";
+import { $values, ArraySchema } from "@colyseus/schema";
 import { randomUUID } from "node:crypto";
 import { constants, zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import { copyWithoutSharedBacking } from "#api/replays/copyWithoutSharedBacking";
 import { createReplayPatch } from "@aegis/shared/replays/createReplayPatch";
 import { decodeReplayFrames } from "@aegis/shared/replays/decodeReplayFrames";
 import type { EncodedReplayFrame } from "@aegis/shared/replays/EncodedReplayFrame";
+import { CardInstance } from "@aegis/shared/schema/CardInstance";
+import { SecurityCardView } from "@aegis/shared/schema/PlayerState";
 import type { ReplayActionAnswer, ReplayActionPrompt, ReplayDecision } from "@aegis/shared/replays/ReplayDecision";
 import {
   REPLAY_FORMAT_VERSION,
   MAX_REPLAY_EXPANDED_BYTES,
   MAX_REPLAY_FRAMES,
-  type CardInstance,
   type GameState,
   type MatchReplay,
   type ReplaySummary,
@@ -41,7 +42,9 @@ function isActionPrompt(event: SequencedServerEvent): event is SequencedServerEv
 const UNRECORDED_STATE_FIELDS = new Set(["pendingDecision", "combatWindow"]);
 const UNRECORDED_PLAYER_ZONES = new Set(["deck", "eggDeck", "security"]);
 
-const schemaFieldsByConstructor = new WeakMap<object, readonly string[]>();
+type SchemaField = { index: number; name: string };
+
+const schemaFieldsByConstructor = new WeakMap<object, readonly SchemaField[]>();
 
 function replayDeckIcons(decks: ReplayDecks): [string | null, string | null] {
   return [
@@ -50,90 +53,153 @@ function replayDeckIcons(decks: ReplayDecks): [string | null, string | null] {
   ];
 }
 
-function schemaFieldsOf(schema: object): readonly string[] | undefined {
+function schemaFieldsOf(schema: object): readonly SchemaField[] | undefined {
   const cached = schemaFieldsByConstructor.get(schema.constructor);
   if (cached !== undefined) return cached;
   const metadata = (schema.constructor as unknown as Record<symbol, Record<string, unknown> | undefined>)[
     Symbol.metadata
   ];
   if (metadata === undefined) return undefined;
-  const names: string[] = [];
+  const fields: SchemaField[] = [];
   for (const key in metadata) {
     const field = metadata[key] as { name?: string; deprecated?: boolean } | number;
-    if (typeof field === "object" && field.name !== undefined && !field.deprecated) names.push(field.name);
+    if (typeof field === "object" && field.name !== undefined && !field.deprecated) {
+      fields.push({ index: Number(key), name: field.name });
+    }
   }
-  schemaFieldsByConstructor.set(schema.constructor, names);
-  return names;
+  schemaFieldsByConstructor.set(schema.constructor, fields);
+  return fields;
 }
 
-function plainJson(value: unknown): unknown {
-  if (value === null || typeof value !== "object") return value;
-  if (value instanceof ArraySchema) return value.toArray().map(plainJson);
-  if (schemaFieldsOf(value) !== undefined) return schemaJson(value, (_name, field) => plainJson(field));
-  const serializable = value as { toJSON?: () => unknown };
-  return typeof serializable.toJSON === "function" ? serializable.toJSON() : value;
+type SchemaJson = Record<string, unknown>;
+type JsonReader = (value: unknown) => unknown;
+type FinishSchemaJson = (schema: object, json: SchemaJson) => void;
+type RecordingReaders = { readHand: JsonReader; readPublic: JsonReader };
+
+function valuesOf(schema: object): readonly unknown[] {
+  return (schema as Record<symbol, unknown[]>)[$values]!;
+}
+
+function createUnchangedJsonReader(finish?: FinishSchemaJson): JsonReader {
+  const lastArrays = new WeakMap<object, readonly unknown[]>();
+  const lastSchemas = new WeakMap<object, { values: unknown[]; json: SchemaJson }>();
+
+  function readArray(array: object): readonly unknown[] {
+    const { items } = array as { items: readonly unknown[] };
+    const json = items.map((item) => readJson(item));
+    const last = lastArrays.get(array);
+    if (last?.length === json.length && json.every((item, index) => item === last[index])) {
+      return last;
+    }
+    lastArrays.set(array, json);
+    return json;
+  }
+
+  function readSchema(schema: object, fields: readonly SchemaField[]): SchemaJson {
+    const source = valuesOf(schema);
+    const last = lastSchemas.get(schema);
+    const values = last?.values ?? [];
+    let changed = last === undefined;
+    for (let position = 0; position < fields.length; position += 1) {
+      const value = readJson(source[fields[position]!.index]);
+      if (value !== values[position]) {
+        changed = true;
+      }
+      values[position] = value;
+    }
+    if (last !== undefined && !changed) {
+      return last.json;
+    }
+    const json: SchemaJson = {};
+    for (const [position, { name }] of fields.entries()) {
+      const value = values[position];
+      if (value !== null && value !== undefined) {
+        json[name] = value;
+      }
+    }
+    finish?.(schema, json);
+    lastSchemas.set(schema, { values, json });
+    return json;
+  }
+
+  function readJson(value: unknown): unknown {
+    if (value === null || typeof value !== "object") {
+      return value;
+    }
+    if (value instanceof ArraySchema) {
+      return readArray(value);
+    }
+    const fields = schemaFieldsOf(value);
+    if (fields !== undefined) {
+      return readSchema(value, fields);
+    }
+    const serializable = value as { toJSON?: () => unknown };
+    return typeof serializable.toJSON === "function" ? serializable.toJSON() : value;
+  }
+
+  return readJson;
+}
+
+function redactFaceDownCard(schema: object, json: SchemaJson): void {
+  if (json.faceUp) {
+    return;
+  }
+  if (schema instanceof SecurityCardView) {
+    Object.assign(json, { cardId: "", artId: "" });
+  }
+  if (schema instanceof CardInstance) {
+    Object.assign(json, {
+      cardId: "",
+      artId: "",
+      activatableEffectsJson: "",
+      trashOriginCardId: "",
+      digivolveRoutes: [],
+      dnaDigivolveRoutes: [],
+      appFusionRoutes: [],
+    });
+  }
+}
+
+function createRecordingReaders(): RecordingReaders {
+  return { readHand: createUnchangedJsonReader(), readPublic: createUnchangedJsonReader(redactFaceDownCard) };
 }
 
 function schemaJson(schema: object, fieldJson: (name: string, value: unknown) => unknown): Record<string, unknown> {
   const fields = schemaFieldsOf(schema);
   if (fields === undefined) throw new Error("Replay recording expects a Colyseus schema");
   const json: Record<string, unknown> = {};
-  for (const name of fields) {
-    const value = (schema as Record<string, unknown>)[name];
+  const values = valuesOf(schema);
+  for (const { index, name } of fields) {
+    const value = values[index];
     if (value !== null && value !== undefined) json[name] = fieldJson(name, value);
   }
   return json;
 }
 
-function stateJsonWithoutHiddenZones(state: GameState): GameState {
+function stateJsonWithoutHiddenZones(state: GameState, { readHand, readPublic }: RecordingReaders): GameState {
   return schemaJson(state, (name, value) => {
     if (UNRECORDED_STATE_FIELDS.has(name)) return undefined;
-    if (name !== "players") return plainJson(value);
+    if (name !== "players") return readPublic(value);
     return Array.from(value as GameState["players"], (player) =>
-      schemaJson(player, (zone, cards) => (UNRECORDED_PLAYER_ZONES.has(zone) ? [] : plainJson(cards))),
+      schemaJson(player, (zone, cards) => {
+        if (UNRECORDED_PLAYER_ZONES.has(zone)) return [];
+        return zone === "hand" ? readHand(cards) : readPublic(cards);
+      }),
     );
   }) as unknown as GameState;
 }
 
 /** Deck order and facedown identities never belong in a replay, even after a game. */
-export function recordingState(state: GameState): GameState {
-  const copy = stateJsonWithoutHiddenZones(state);
+export function recordingState(state: GameState, readers = createRecordingReaders()): GameState {
+  const copy = stateJsonWithoutHiddenZones(state, readers);
   copy.roomCode = "";
   copy.spectatorCode = "";
   copy.pendingDecision = undefined;
   copy.combatWindow = undefined;
-  copy.series.nextRoomId = "";
+  copy.series = { ...copy.series, nextRoomId: "" } as GameState["series"];
   for (const player of copy.players) {
     player.sessionId = `replay-seat-${player.seat}`;
     player.manualInspectionJson = "[]";
-    player.deck = [] as never;
-    player.eggDeck = [] as never;
-    player.security = [] as never;
-    for (const card of player.securityView) {
-      if (!card.faceUp) {
-        card.cardId = "";
-        card.artId = "";
-      }
-    }
-    const redact = (card: CardInstance) => {
-      if (!card.faceUp) {
-        card.cardId = "";
-        card.artId = "";
-        card.activatableEffectsJson = "";
-        card.trashOriginCardId = "";
-        card.digivolveRoutes = [] as never;
-        card.dnaDigivolveRoutes = [] as never;
-        card.appFusionRoutes = [] as never;
-      }
-    };
-    if (player.resolvingOption) redact(player.resolvingOption);
-    for (const card of player.trash) redact(card);
-    for (const card of player.delayZone) redact(card);
-    for (const permanent of [...player.battleArea, ...(player.breeding ? [player.breeding] : [])]) {
-      redact(permanent.topCard);
-      for (const card of permanent.stack) redact(card);
-      for (const card of permanent.linked) redact(card);
-    }
   }
   return copy;
 }
@@ -161,6 +227,7 @@ export class ReplayRecording {
   readonly id = randomUUID();
   private compressedFrames: Uint8Array[] = [];
   private previousState?: GameState;
+  private readers = createRecordingReaders();
   private lastAtMs = 0;
   private answeredDecisions: ReplayDecision[] = [];
   private openPrompts = new Map<ReplayActionPrompt["kind"], ReplayActionPrompt>();
@@ -187,7 +254,7 @@ export class ReplayRecording {
   capture(state: GameState, events: readonly SequencedServerEvent[], now = Date.now()): void {
     if (this.overflow || this.ending) return;
     const atMs = Math.max(this.lastAtMs, now - this.startedAt);
-    const recorded = recordingState(state);
+    const recorded = recordingState(state, this.readers);
     const decisions = this.answeredDecisions;
     this.answeredDecisions = [];
     const visibleEvents = recordingEvents(events);
@@ -197,6 +264,7 @@ export class ReplayRecording {
     if (this.bytes > MAX_RECORDING_BYTES || this.compressedFrames.length >= MAX_REPLAY_FRAMES) {
       this.compressedFrames = [];
       this.previousState = undefined;
+      this.readers = createRecordingReaders();
       this.overflow = true;
       return;
     }
@@ -205,6 +273,7 @@ export class ReplayRecording {
     this.lastAtMs = atMs;
     if (!state.gameOver) return;
     this.previousState = undefined;
+    this.readers = createRecordingReaders();
     this.ending = {
       players: [recorded.players[0]!.displayName, recorded.players[1]!.displayName],
       winnerSeat: recorded.winnerSeat,
