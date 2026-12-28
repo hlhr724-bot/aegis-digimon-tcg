@@ -31,7 +31,10 @@ const FILTERS_READ_BY_EVENT = new Map([
   ["onDigivolutionCardReturnToDeckBottom", [...SOURCE_FILTERS, "nameOrTrait"]],
 ]);
 const PLAY_RESTRICTION_FILTERS = [...SEAT_FILTERS, "kind", "dpAtMost", "allowTokens", "zone"];
-const HAND_TRIGGERS: ScriptValue[] = ["Main", "Counter"];
+const TRIGGERS_BY_ZONE_FLAG = new Map<string, ScriptValue[]>([
+  ["isFromHand", ["Main", "Counter"]],
+  ["isFromTrash", ["Main", "YourTurn", "AllTurns", "EndOfYourTurn", "Trash"]],
+]);
 const COUNTED_ZONES_BY_UNIT = new Map<ScriptValue | undefined, ScriptValue[]>([
   ["colors", ["battleArea", "trash", "digivolutionCards"]],
   ["distinctNames", ["battleArea"]],
@@ -83,8 +86,12 @@ function isInertScaling(scaling: ScriptObject): boolean {
   return [zone].flat().some((value) => !countedZones.includes(value));
 }
 
-function isInertHandEffect({ isFromHand, trigger }: ScriptObject): boolean {
-  return isFromHand === true && trigger !== undefined && !HAND_TRIGGERS.includes(trigger);
+function hasUnreadZoneTiming(effect: ScriptObject): boolean {
+  const { trigger } = effect;
+  return (
+    trigger !== undefined &&
+    [...TRIGGERS_BY_ZONE_FLAG].some(([flag, triggers]) => effect[flag] === true && !triggers.includes(trigger))
+  );
 }
 
 function isCostReduction({ value, event }: { value: ScriptValue; event: string }): boolean {
@@ -136,7 +143,7 @@ export function findUnavailableShapes({ script, nodes }: Params): CustomScriptPr
   return nodes
     .filter(({ familyName, value, path }) => {
       if (familyName === "CardEffect") {
-        return isInertHandEffect(value);
+        return hasUnreadZoneTiming(value);
       }
       if (familyName === "Scaling") {
         return isInertScaling(value);

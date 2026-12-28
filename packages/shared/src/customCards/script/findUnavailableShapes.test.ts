@@ -93,6 +93,14 @@ describe("custom effects that the rules engine reads only in part", () => {
     expect(validate(draw, { trigger, isFromHand: true })).toMatchObject({ isValid: true });
   });
 
+  it.each(["OnDeletion", "OnPlay", "WhenAttacking"])("refuses a trash effect at %s", (trigger) => {
+    expect(validate(draw, { trigger, isFromTrash: true })).toMatchObject(refusalAt(["effects", 0]));
+  });
+
+  it.each(["Main", "YourTurn", "AllTurns", "EndOfYourTurn"])("allows a trash effect at %s", (trigger) => {
+    expect(validate(draw, { trigger, isFromTrash: true })).toMatchObject({ isValid: true });
+  });
+
   it("refuses a play restriction on a trait and allows one on kind and DP", () => {
     expect(validate(restrictPlay({ kind: ["Digimon"], nameOrTrait: customTrait }))).toMatchObject(
       refusalAt(actionPath),
