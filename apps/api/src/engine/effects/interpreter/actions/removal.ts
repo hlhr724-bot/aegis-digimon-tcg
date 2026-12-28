@@ -522,14 +522,18 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
       return false;
     }
     case "Trash": {
-      if (Array.isArray(action.target.filter.zone)) {
-        const zones = action.target.filter.zone;
+      const target =
+        scale !== undefined && typeof action.target.count === "number"
+          ? { ...action.target, count: action.target.count * scale }
+          : action.target;
+      if (Array.isArray(target.filter.zone)) {
+        const zones = target.filter.zone;
         if (zones.every((zone) => zone === "hand" || zone === "security")) {
           const asker = action.chooser === "opponent" ? requireOpponentAsk(ctx) : ctx.ask;
-          const candidates = candidateLooseInstances(ctx, action.target, zones);
-          const seats = seatsForController(ctx, action.target.filter);
+          const candidates = candidateLooseInstances(ctx, target, zones);
+          const seats = seatsForController(ctx, target.filter);
           const visible = seats.flatMap((seat) => Array.from(ctx.game.player(seat).hand, (card) => card.instanceId));
-          const chosen = await pickLoose(ctx, action.target, candidates, undefined, asker, visible);
+          const chosen = await pickLoose(ctx, target, candidates, undefined, asker, visible);
           let trashedSecurityCount = 0;
           for (const seat of seats) {
             const securityIds = chosen.filter((id) =>
@@ -556,7 +560,7 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
       // A hand-zone target is a discard ("trash N card(s) in your/their hand"): resolve
       // loose hand cards and trash the chosen ones. Otherwise it is a field trash (the
       // resolved permanents' top cards).
-      if (action.target.filter.zone === "hand") {
+      if (target.filter.zone === "hand") {
         // "your opponent trashes 1 card in their hand" sets chooser: "opponent" — the OWNER
         // of the hand picks their own discard, routed through requireOpponentAsk rather than
         // the controller's ctx.ask (see TrashAction.chooser doc comment). Default/absent
@@ -564,13 +568,13 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
         // their hand") is unchanged.
         const asker = action.chooser === "opponent" ? requireOpponentAsk(ctx) : ctx.ask;
         const passage = action.effectTextPart?.trim();
-        const continuationCandidates = candidateLooseInstances(ctx, action.target, ["hand"]);
+        const continuationCandidates = candidateLooseInstances(ctx, target, ["hand"]);
         let discardCount = continuationCandidates.length;
-        if (typeof action.target.count === "number") {
-          discardCount = action.target.count;
+        if (typeof target.count === "number") {
+          discardCount = target.count;
         }
-        if (action.target.untilHandSize !== undefined) {
-          discardCount = Math.max(0, continuationCandidates.length - action.target.untilHandSize);
+        if (target.untilHandSize !== undefined) {
+          discardCount = Math.max(0, continuationCandidates.length - target.untilHandSize);
         }
         if (
           action.chooser === "opponent" &&
@@ -589,33 +593,26 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
           action.blind === true
             ? []
             : action.revealHand === true
-              ? candidateLooseInstances(ctx, action.target, ["hand"]).map((card) => card.instanceId)
+              ? candidateLooseInstances(ctx, target, ["hand"]).map((card) => card.instanceId)
               : undefined;
         let chosen: string[];
-        if (action.target.untilHandSize !== undefined) {
+        if (target.untilHandSize !== undefined) {
           // "Trash cards from your hand until you have untilHandSize left" (BT20-077).
           // Compute how many must leave; player selects them. (CAP-E12)
-          const handSeat = seatsForController(ctx, action.target.filter)[0] ?? ctx.source.ownerSeat;
+          const handSeat = seatsForController(ctx, target.filter)[0] ?? ctx.source.ownerSeat;
           const handSize = ctx.game.player(handSeat).hand.length;
-          const toTrash = Math.max(0, handSize - action.target.untilHandSize);
+          const toTrash = Math.max(0, handSize - target.untilHandSize);
           if (toTrash === 0) {
             chosen = [];
           } else {
-            const untilCandidates = candidateLooseInstances(ctx, { ...action.target, count: toTrash }, ["hand"]);
-            chosen = await pickLoose(
-              ctx,
-              { ...action.target, count: toTrash },
-              untilCandidates,
-              undefined,
-              asker,
-              visible,
-            );
+            const untilCandidates = candidateLooseInstances(ctx, { ...target, count: toTrash }, ["hand"]);
+            chosen = await pickLoose(ctx, { ...target, count: toTrash }, untilCandidates, undefined, asker, visible);
           }
         } else {
-          const candidates = candidateLooseInstances(ctx, action.target, ["hand"]);
+          const candidates = candidateLooseInstances(ctx, target, ["hand"]);
           chosen = await pickLoose(
             ctx,
-            action.optional === true ? { ...action.target, upTo: true } : action.target,
+            action.optional === true ? { ...target, upTo: true } : target,
             candidates,
             undefined,
             asker,
@@ -658,35 +655,30 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
       // Security-zone trash ("trash the top security card", BT20-080 onDeletion body).
       // Security cards are loose card instances, not battle-area permanents, so
       // resolvePermanentTargets would find nothing. Route through trashFromSecurity instead.
-      if (action.target.filter.zone === "security") {
+      if (target.filter.zone === "security") {
         const seat =
-          action.target.filter.controller === "opponent"
-            ? ctx.game.opponentOf(ctx.source.ownerSeat)
-            : ctx.source.ownerSeat;
-        const n =
-          action.target.count === "all" ? ctx.game.player(seat).security.length : action.target.count * (scale ?? 1);
+          target.filter.controller === "opponent" ? ctx.game.opponentOf(ctx.source.ownerSeat) : ctx.source.ownerSeat;
+        const n = target.count === "all" ? ctx.game.player(seat).security.length : target.count;
         if (n <= 0 || ctx.game.player(seat).security.length < n) return false;
-        if (action.target.filter.position === undefined) {
-          const candidates = candidateLooseInstances(ctx, action.target, ["security"]);
+        if (target.filter.position === undefined) {
+          const candidates = candidateLooseInstances(ctx, target, ["security"]);
           const chosen = await pickLoose(
             ctx,
-            action.optional === true ? { ...action.target, upTo: true } : action.target,
+            action.optional === true ? { ...target, upTo: true } : target,
             candidates,
           );
           if (chosen.length > 0) await ctx.fx.trashFromSecurity(seat, chosen.length, { instanceIds: chosen });
           return false;
         }
-        const isBottom = action.target.filter.position === "bottom";
+        const isBottom = target.filter.position === "bottom";
         await ctx.fx.trashFromSecurity(seat, n, { fromTop: !isBottom });
         return false;
       }
-      if (action.target.filter.zone === "deck") {
+      if (target.filter.zone === "deck") {
         const seat =
-          action.target.filter.controller === "opponent"
-            ? ctx.game.opponentOf(ctx.source.ownerSeat)
-            : ctx.source.ownerSeat;
+          target.filter.controller === "opponent" ? ctx.game.opponentOf(ctx.source.ownerSeat) : ctx.source.ownerSeat;
         const deck = ctx.game.player(seat).deck;
-        const n = action.target.count === "all" ? deck.length : action.target.count * (scale ?? 1);
+        const n = target.count === "all" ? deck.length : target.count;
         const topCards = deck.slice(0, n);
         const topIds = topCards.map((card) => card.instanceId);
         if (topIds.length > 0) {
@@ -699,24 +691,22 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
         ctx.lastEffectActed = topIds.length > 0;
         return false;
       }
-      if (action.target.filter.zone === "digivolutionCards") {
-        let candidates = candidateLooseInstances(ctx, action.target, ["digivolutionCards"]);
+      if (target.filter.zone === "digivolutionCards") {
+        let candidates = candidateLooseInstances(ctx, target, ["digivolutionCards"]);
         let chooser = ctx.ask;
-        const designatedHostId = designatedDigivolutionHost(ctx, action.target);
+        const designatedHostId = designatedDigivolutionHost(ctx, target);
         if (designatedHostId !== undefined) {
           const redirect = await redirectDigivolutionTrash(ctx, [designatedHostId]);
           const hostId = redirect.hostPermanentIds[0];
           if (hostId !== designatedHostId) {
             chooser = redirect.chooser;
-            const { hostFilter: _hostFilter, isSelfRef: _isSelfRef, ...cardFilter } = action.target.filter;
-            candidates = candidateLooseInstances(
-              ctx,
-              { ...action.target, filter: { ...cardFilter, controller: "any" } },
-              ["digivolutionCards"],
-            ).filter((candidate) => candidate.hostPermanentId === hostId);
+            const { hostFilter: _hostFilter, isSelfRef: _isSelfRef, ...cardFilter } = target.filter;
+            candidates = candidateLooseInstances(ctx, { ...target, filter: { ...cardFilter, controller: "any" } }, [
+              "digivolutionCards",
+            ]).filter((candidate) => candidate.hostPermanentId === hostId);
           }
         }
-        const chosen = await pickLoose(ctx, action.target, candidates, undefined, chooser);
+        const chosen = await pickLoose(ctx, target, candidates, undefined, chooser);
         // Per-host stack trash, not the generic verb: only it fires the trashed cards'
         // "when trashed from digivolution cards" triggers (EX7-071, P-180).
         const chosenByHost = new Map<string, string[]>();
@@ -735,10 +725,10 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
         }
         ctx.lastEffectActed = trashedCount > 0;
         // A "by trashing N" condition trashes as many as it can but is met only by all N (Q2006).
-        const required = action.target.upTo === true ? undefined : action.target.count;
+        const required = target.upTo === true ? undefined : target.count;
         return action.abortOnDecline === true && typeof required === "number" && trashedCount < required;
       }
-      const permanentIds = await resolvePermanentTargets(ctx, action.target);
+      const permanentIds = await resolvePermanentTargets(ctx, target);
       if (action.returnDigivolutionCardsFirst) {
         await returnDigivolutionCardsFirst(ctx, action, permanentIds);
       }
@@ -747,7 +737,7 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
       // in silence. `armorPurge` is the move this wording describes: the top card goes to
       // trash and the digivolution card beneath is promoted (CR §16-19-1). With nothing
       // beneath it, the permanent has no "stacked card" to trash and the action does nothing.
-      if (action.target.topCardOnly === true) {
+      if (target.topCardOnly === true) {
         let acted = false;
         for (const permanentId of permanentIds) {
           const permanent = ctx.game.permanentById(permanentId);

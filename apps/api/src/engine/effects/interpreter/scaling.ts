@@ -3,7 +3,9 @@
 import type { EffectContext } from "../EffectContext.js";
 import { definitionMatches } from "./matching/definition.js";
 import { permanentMatchesFilter, seatsForController } from "./matching/permanent.js";
+import { looseCardsInZone, zoneList } from "./targeting/loose.js";
 import { candidatePermanents } from "./targeting/permanents.js";
+import { resolveScaledBounds } from "#api/engine/effects/interpreter/matching/resolveScaledBounds";
 import { CardColor } from "@aegis/shared";
 import type { Filter, Scaling, Target } from "@aegis/shared";
 
@@ -59,14 +61,6 @@ function hiddenStackCanMatchFilter(filter: Filter): boolean {
 export function countMatching(ctx: EffectContext, filter: Filter): number {
   const seats = seatsForController(ctx, filter);
   let n = 0;
-  // `filter.zone` may name several LOOSE-CARD zones to sum across (e.g. "in your trash
-  // or your Digimon's digivolution cards" — EX9-054/EX9-005 Negamon archetype). A single
-  // zone is treated as a one-element list so the existing single-zone behavior is
-  // unchanged. Only these three zones hold loose cards outside the permanent model;
-  // "battleArea" (the default for `youHave`/`opponentHas`, e.g. BT2-031) and any other
-  // zone value must fall through to the default per-permanent scan below — special-
-  // casing on `zone !== undefined` alone silently dropped that scan to 0 (regression).
-  const looseCardZones: readonly string[] = ["trash", "hand", "security", "digivolutionCards"];
   if (filter.zone === "breeding") {
     for (const seat of seats) {
       const permanent = ctx.game.player(seat).breeding;
@@ -74,53 +68,71 @@ export function countMatching(ctx: EffectContext, filter: Filter): number {
     }
     return n;
   }
-  if (filter.zone !== undefined) {
-    const zones = Array.isArray(filter.zone) ? filter.zone : [filter.zone];
-    if (zones.some((z) => looseCardZones.includes(z))) {
-      for (const zone of zones) {
-        if (zone === "trash") {
-          for (const seat of seats) {
-            const trash = ctx.game.player(seat).trash;
-            for (const card of trash) {
-              if (definitionMatches(filter, ctx.game.definitionOf(card))) n++;
-            }
+  const zones = zoneList(filter.zone);
+  if (zones.some((zone) => zone !== "battleArea" && zone !== "breeding")) {
+    const looseFilter = resolveScaledBounds({ ctx, filter });
+    for (const zone of zones) {
+      if (zone === "battleArea" || zone === "breeding") {
+        n += countMatching(ctx, { ...filter, zone });
+      } else if (zone === "revealed") {
+        for (const { cardId } of ctx.lastRevealedCards ?? []) {
+          if (definitionMatches(looseFilter, ctx.game.definitionOf({ cardId } as never))) n++;
+        }
+      } else if (zone === "trash") {
+        for (const seat of seats) {
+          const trash = ctx.game.player(seat).trash;
+          for (const card of trash) {
+            if (definitionMatches(looseFilter, ctx.game.definitionOf(card))) n++;
           }
-        } else if (zone === "hand") {
-          for (const seat of seats) {
-            const hand = ctx.game.player(seat).hand;
-            for (const card of hand) {
-              if (definitionMatches(filter, ctx.game.definitionOf(card))) n++;
-            }
+        }
+      } else if (zone === "hand") {
+        for (const seat of seats) {
+          const hand = ctx.game.player(seat).hand;
+          for (const card of hand) {
+            if (definitionMatches(looseFilter, ctx.game.definitionOf(card))) n++;
           }
-        } else if (zone === "security") {
-          for (const seat of seats) {
-            const security = ctx.game.player(seat).security;
-            for (const card of security) {
-              if (filter.faceUp === true && card.faceUp !== true) continue;
-              if (filter.faceUp === false && card.faceUp === true) continue;
-              if (definitionMatches(filter, ctx.game.definitionOf(card))) n++;
-            }
+        }
+      } else if (zone === "security") {
+        for (const seat of seats) {
+          const security = ctx.game.player(seat).security;
+          for (const card of security) {
+            if (filter.faceUp === true && card.faceUp !== true) continue;
+            if (filter.faceUp === false && card.faceUp === true) continue;
+            if (definitionMatches(looseFilter, ctx.game.definitionOf(card))) n++;
           }
-        } else if (zone === "digivolutionCards") {
-          // All of the controller's battle-area permanents' digivolution-stack cards, not
-          // just the source's own stack (distinct from Scaling unit "digivolutionCards").
-          for (const seat of seats) {
-            for (const permanent of ctx.game.player(seat).battleArea) {
-              if (
-                filter.hostFilter !== undefined &&
-                !permanentMatchesFilter(ctx, permanent, filter.hostFilter, ctx.source)
-              )
-                continue;
-              for (const card of permanent.stack) {
-                if (card.faceUp !== true && !hiddenStackCanMatchFilter(filter)) continue;
-                if (definitionMatches(filter, ctx.game.definitionOf(card))) n++;
-              }
+        }
+      } else if (zone === "digivolutionCards") {
+        // All of the controller's battle-area permanents' digivolution-stack cards, not
+        // just the source's own stack (distinct from Scaling unit "digivolutionCards").
+        for (const seat of seats) {
+          for (const permanent of ctx.game.player(seat).battleArea) {
+            if (
+              filter.hostFilter !== undefined &&
+              !permanentMatchesFilter(ctx, permanent, filter.hostFilter, ctx.source)
+            )
+              continue;
+            for (const card of permanent.stack) {
+              if (card.faceUp !== true && !hiddenStackCanMatchFilter(filter)) continue;
+              if (definitionMatches(looseFilter, ctx.game.definitionOf(card))) n++;
             }
           }
         }
+      } else {
+        for (const seat of seats) {
+          for (const card of looseCardsInZone(ctx, seat, zone)) {
+            const host = card.hostPermanentId === undefined ? undefined : ctx.game.permanentById(card.hostPermanentId);
+            if (
+              filter.hostFilter !== undefined &&
+              (host === undefined || !permanentMatchesFilter(ctx, host, filter.hostFilter, ctx.source))
+            )
+              continue;
+            if (card.faceUp === false && host !== undefined && !hiddenStackCanMatchFilter(filter)) continue;
+            if (definitionMatches(looseFilter, ctx.game.definitionOf({ cardId: card.cardId } as never))) n++;
+          }
+        }
       }
-      return n;
     }
+    return n;
   }
   if (filter.zone === "battleArea") {
     for (const seat of seats) {
@@ -206,7 +218,7 @@ function countLinkCards(ctx: EffectContext, filter: Filter): number {
  */
 export function scaleFactor(ctx: EffectContext, scaling: Scaling): number {
   let raw = 0;
-  const filter = scaling.filter ?? {};
+  const filter = resolveScaledBounds({ ctx, filter: scaling.filter ?? {} });
   if (filter.deletedByTrigger === true) {
     const snapshots = ctx.trigger.deletedPermanentSnapshots;
     if (snapshots === undefined) {
@@ -264,13 +276,7 @@ export function scaleFactor(ctx: EffectContext, scaling: Scaling): number {
       break;
     }
     case "cards":
-      if (filter.zone === "revealed") {
-        raw = (ctx.lastRevealedCards ?? []).filter((card) =>
-          definitionMatches(filter, ctx.game.definitionOf({ cardId: card.cardId } as never)),
-        ).length;
-      } else {
-        raw = countMatching(ctx, filter);
-      }
+      raw = countMatching(ctx, filter);
       break;
     case "placedCards":
       raw = ctx.placedUnderInstanceIdsThisEffect?.length ?? 0;
@@ -296,10 +302,12 @@ export function scaleFactor(ctx: EffectContext, scaling: Scaling): number {
     case "security": {
       const seats = seatsForController(ctx, { ...filter, controller: filter.controller ?? "mine" });
       for (const seat of seats) {
-        const stack = ctx.game.player(seat).security;
         // Honor faceUp:true on the scaling filter — count only face-up security cards
         // (BT19-096 "for each of your face-up security cards").
-        raw += filter.faceUp === true ? stack.filter((c) => c.faceUp === true).length : stack.length;
+        raw += Array.from(ctx.game.player(seat).security).filter(
+          (card) =>
+            (filter.faceUp !== true || card.faceUp === true) && definitionMatches(filter, ctx.game.definitionOf(card)),
+        ).length;
       }
       break;
     }

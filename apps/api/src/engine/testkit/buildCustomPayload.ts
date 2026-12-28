@@ -1,5 +1,6 @@
 import { buildCustomCardDefinition } from "@aegis/shared/customCards/buildCustomCardDefinition";
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { hasCustomScriptForTexts } from "@aegis/shared/customCards/hasCustomScriptForTexts";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
@@ -12,7 +13,7 @@ export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Par
   return {
     setId,
     build,
-    kind: "test",
+    kind: CustomBuildKind.PREVIEW.value,
     version: null,
     setCode: "TST",
     name: "Test set",

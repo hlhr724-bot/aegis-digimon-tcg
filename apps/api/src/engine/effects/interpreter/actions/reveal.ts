@@ -7,6 +7,7 @@ import { matchingAlternateDigivolutionRequirement } from "../../../cards/cardDat
 import type { EffectContext } from "../../EffectContext.js";
 import { unsupported } from "../errors.js";
 import { DefinitionFacts, definitionMatches } from "../matching/definition.js";
+import { resolveScaledBounds } from "#api/engine/effects/interpreter/matching/resolveScaledBounds";
 import { scaleFactor } from "../scaling.js";
 import { permanentMatchesFilter } from "../matching/permanent.js";
 import { type LooseCandidate, candidateLooseInstances, pickLoose } from "../targeting/loose.js";
@@ -299,20 +300,6 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
       }
     }
   }
-  // RevealAdd candidates are loose cards rather than permanents, so the normal
-  // permanent matcher cannot resolve a dynamic play-cost ceiling. Materialize
-  // the ceiling once per effect from the live source stack before matching the
-  // revealed card definitions (EX9-053 and the later EX12 family).
-  const materializePlayCostScaling = (filter: Filter): Filter => {
-    const scaling = (filter as Filter & { playCostLteScaling?: import("@aegis/shared").Scaling }).playCostLteScaling;
-    if (scaling === undefined) return filter;
-    const cap = (filter.playCostLte ?? 0) + scaleFactor(ctx, scaling);
-    const { playCostLteScaling: _scaling, ...withoutScaling } = filter as Filter & {
-      playCostLteScaling?: import("@aegis/shared").Scaling;
-    };
-    return { ...withoutScaling, playCostLte: cap } as Filter;
-  };
-
   // A play-prohibited revealed card is not played; it stays in the pool for a later slot or
   // `rest` (Q774, Q791, Q4662, Q4666).
   const playProhibited = (card: import("@aegis/shared").CardInstance) =>
@@ -346,8 +333,8 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
       if (!hasHost) return undefined;
     }
 
-    const primaryFilter = materializePlayCostScaling(spec.filter);
-    const alternativeFilters = (spec.orFilters ?? []).map(materializePlayCostScaling);
+    const primaryFilter = resolveScaledBounds({ ctx, filter: spec.filter });
+    const alternativeFilters = (spec.orFilters ?? []).map((filter) => resolveScaledBounds({ ctx, filter }));
     const qualifies = (c: import("@aegis/shared").CardInstance) => {
       const def = revealedDefinition(ctx, c);
       // "Add 1 [X] or 1 Y card among them": a card qualifies under EITHER alternative;
