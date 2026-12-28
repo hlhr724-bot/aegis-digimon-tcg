@@ -1142,6 +1142,7 @@ const interfaceMessages = {
   "boosterBinder.delete": "バインダーを削除",
   "boosterBinder.deleteHint": "このブラウザーからバインダーを削除します。元に戻せません。",
   "boosterBinder.storageError": "ブラウザーの保存領域が利用できないか、いっぱいです。バインダーは変更されていません。",
+  "deck.options": "デッキオプション",
   "deck.artwork.language": "このデッキのカード画像を変更",
   "deck.artwork.parallel": "パラレルイラストを使用",
   "deck.artwork.done": "カード画像を更新しました。",

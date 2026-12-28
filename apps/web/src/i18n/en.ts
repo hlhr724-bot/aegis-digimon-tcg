@@ -871,6 +871,7 @@ export const en = {
   "boosterBinder.delete": "Delete binder",
   "boosterBinder.deleteHint": "Removes the binder from this browser. This cannot be undone.",
   "boosterBinder.storageError": "Browser storage is unavailable or full. Your binders did not change.",
+  "deck.options": "Deck options",
   "deck.artwork.language": "Change card images in this deck to",
   "deck.artwork.parallel": "Use parallel art",
   "deck.artwork.done": "Card images updated.",

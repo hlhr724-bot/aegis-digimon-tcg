@@ -1166,6 +1166,7 @@ const interfaceMessages = {
     "Der Sammelordner wird aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
   "boosterBinder.storageError":
     "Der Browserspeicher ist nicht verfügbar oder voll. Ihre Sammelordner sind unverändert.",
+  "deck.options": "Deckoptionen",
   "deck.artwork.language": "Kartenbilder dieses Decks ändern zu",
   "deck.artwork.parallel": "Parallel-Artworks nutzen",
   "deck.artwork.done": "Kartenbilder aktualisiert.",

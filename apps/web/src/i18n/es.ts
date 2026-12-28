@@ -868,6 +868,7 @@ export const es: Record<keyof typeof en, string> = {
   "boosterBinder.deleteHint": "Elimina la carpeta de este navegador. No se puede deshacer.",
   "boosterBinder.storageError":
     "El almacenamiento del navegador no está disponible o está lleno. Tus carpetas no han cambiado.",
+  "deck.options": "Opciones del deck",
   "deck.artwork.language": "Cambiar las imágenes de cartas de este deck a",
   "deck.artwork.parallel": "Usar arte paralelo",
   "deck.artwork.done": "Imágenes de cartas actualizadas.",

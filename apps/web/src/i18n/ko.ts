@@ -1130,6 +1130,7 @@ const interfaceMessages = {
   "boosterBinder.delete": "바인더 삭제",
   "boosterBinder.deleteHint": "이 브라우저에서 바인더를 삭제합니다. 되돌릴 수 없습니다.",
   "boosterBinder.storageError": "브라우저 저장 공간을 사용할 수 없거나 가득 찼습니다. 바인더는 변경되지 않았습니다.",
+  "deck.options": "덱 옵션",
   "deck.artwork.language": "이 덱의 카드 이미지 변경",
   "deck.artwork.parallel": "패러렐 일러스트 사용",
   "deck.artwork.done": "카드 이미지를 변경했습니다.",

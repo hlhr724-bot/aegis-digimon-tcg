@@ -1141,6 +1141,7 @@ const interfaceMessages = {
   "boosterBinder.delete": "Hapus binder",
   "boosterBinder.deleteHint": "Binder ini akan dihapus dari browser ini. Tindakan ini tidak dapat dibatalkan.",
   "boosterBinder.storageError": "Penyimpanan browser tidak tersedia atau penuh. Binder Anda tidak berubah.",
+  "deck.options": "Opsi deck",
   "deck.artwork.language": "Ubah gambar kartu dalam deck ini ke",
   "deck.artwork.parallel": "Gunakan ilustrasi paralel",
   "deck.artwork.done": "Gambar kartu diperbarui.",

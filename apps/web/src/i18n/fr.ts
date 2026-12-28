@@ -1160,6 +1160,7 @@ const interfaceMessages = {
   "boosterBinder.delete": "Supprimer le classeur",
   "boosterBinder.deleteHint": "Le classeur sera supprimé de ce navigateur. Cette action est irréversible.",
   "boosterBinder.storageError": "Le stockage du navigateur est indisponible ou plein. Vos classeurs n’ont pas changé.",
+  "deck.options": "Options du deck",
   "deck.artwork.language": "Changer les images des cartes de ce deck en",
   "deck.artwork.parallel": "Utiliser les illustrations parallèles",
   "deck.artwork.done": "Images des cartes mises à jour.",

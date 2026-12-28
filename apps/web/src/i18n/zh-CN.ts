@@ -1091,6 +1091,7 @@ const interfaceMessages = {
   "boosterBinder.delete": "删除卡册",
   "boosterBinder.deleteHint": "这会从此浏览器中删除该卡册，且无法撤销。",
   "boosterBinder.storageError": "浏览器存储不可用或已满。卡册没有变化。",
+  "deck.options": "卡组选项",
   "deck.artwork.language": "将此卡组的卡图更改为",
   "deck.artwork.parallel": "使用异画",
   "deck.artwork.done": "卡图已更新。",

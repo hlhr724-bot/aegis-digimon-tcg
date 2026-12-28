@@ -557,7 +557,8 @@
   color: var(--ds-text);
 }
 
-.deck-segmented > button[aria-pressed="true"] {
+.deck-segmented > button[aria-pressed="true"],
+.deck-segmented > button[aria-expanded="true"] {
   color: var(--ds-on-accent);
   background: var(--ds-accent);
 }
@@ -567,19 +568,45 @@
   outline-offset: 1px;
 }
 
-.deck-artwork-actions {
+.deck-segmented > button:disabled {
+  color: var(--ds-text-off);
+  cursor: not-allowed;
+}
+
+.deck-options {
   display: grid;
-  justify-items: start;
+  gap: var(--ds-space-4);
+  margin-bottom: var(--ds-space-4);
+  padding-bottom: var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.deck-options .deck-segmented > button:not(:disabled) {
+  color: var(--ds-text);
+}
+
+.deck-options .aegis-field {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-3);
+}
+
+.deck-options .aegis-field__message {
+  grid-column: 2;
+}
+
+.deck-artwork-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--ds-space-2);
-  margin-block: var(--ds-space-4);
   color: var(--ds-text-2);
   font-size: var(--ds-text-xs);
 }
 
-.deck-artwork-actions__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-2);
+.deck-artwork-actions > span,
+.deck-artwork-actions > [role="status"]:not(:empty) {
+  width: 100%;
 }
 
 .deck-current__identity {
@@ -646,6 +673,12 @@
   color: var(--aegis-panel-muted);
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@container deck-current (width < 420px) {
+  .deck-current__options-label {
+    display: none;
+  }
 }
 
 @container deck-current (width < 600px) {
@@ -728,6 +761,17 @@
   flex-direction: column;
   gap: var(--ds-space-2);
   margin-top: var(--ds-space-5);
+}
+
+@media (width >= 960px) and (pointer: fine) {
+  .deck-current .deck-current__identity input.deck-current__name,
+  .deck-options .aegis-button {
+    min-height: 32px;
+  }
+
+  .deck-current .deck-stepper > button {
+    min-height: 28px;
+  }
 }
 
 /* ---------- deck preview ---------- */
@@ -1282,7 +1326,8 @@
     grid-column: 1 / -1;
   }
 
-  .deck-current__toolbar .deck-segmented > button {
+  .deck-current__toolbar .deck-segmented > button,
+  .deck-options .deck-segmented > button {
     min-width: var(--ds-touch-target);
     min-height: var(--ds-touch-target);
   }

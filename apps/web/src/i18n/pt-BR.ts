@@ -878,6 +878,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "boosterBinder.delete": "Excluir fichário",
   "boosterBinder.deleteHint": "Remove o fichário deste navegador. Não é possível desfazer.",
   "boosterBinder.storageError": "O armazenamento do navegador está indisponível ou cheio. Seus fichários não mudaram.",
+  "deck.options": "Opções do deck",
   "deck.artwork.language": "Trocar as imagens das cartas deste deck para",
   "deck.artwork.parallel": "Usar artes paralelas",
   "deck.artwork.done": "Imagens das cartas atualizadas.",

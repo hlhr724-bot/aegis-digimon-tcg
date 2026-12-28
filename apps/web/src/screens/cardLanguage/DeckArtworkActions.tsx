@@ -26,17 +26,16 @@ export function DeckArtworkActions({ buildDeck, empty, onChange }: Params) {
   return (
     <div className="deck-artwork-actions">
       <span id={labelId}>{t("deck.artwork.language")}</span>
-      <div className="deck-artwork-actions__buttons" role="group" aria-labelledby={labelId}>
+      <div className="deck-segmented" role="group" aria-labelledby={labelId}>
         {Object.values(CardImageLanguage).map((language) => (
-          <Button
+          <button
             key={language.value}
-            variant="secondary"
-            size="sm"
+            type="button"
             disabled={empty}
             onClick={() => applyResult(convertDeckCardLanguage({ deck: buildDeck(), language: language.value }))}
           >
             {language.label}
-          </Button>
+          </button>
         ))}
       </div>
       <Button

@@ -51,6 +51,8 @@ it("changes the art of every card in the edited deck", async () => {
       />
     </I18nProvider>,
   );
+  expect(screen.queryByRole("textbox", { name: "Folder" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Deck options", expanded: false }));
   fireEvent.click(screen.getByRole("button", { name: "日本語" }));
   await waitFor(() =>
     expect(onSaveDeck.mock.lastCall?.[0]).toMatchObject({

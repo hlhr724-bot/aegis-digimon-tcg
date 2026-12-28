@@ -1038,6 +1038,7 @@ const interfaceMessages = {
   "boosterBinder.delete": "Elimina il raccoglitore",
   "boosterBinder.deleteHint": "Il raccoglitore viene rimosso da questo browser. L’operazione è irreversibile.",
   "boosterBinder.storageError": "La memoria del browser non è disponibile o è piena. I raccoglitori non sono cambiati.",
+  "deck.options": "Opzioni del mazzo",
   "deck.artwork.language": "Cambia le immagini delle carte di questo mazzo in",
   "deck.artwork.parallel": "Usa le illustrazioni parallele",
   "deck.artwork.done": "Immagini delle carte aggiornate.",
