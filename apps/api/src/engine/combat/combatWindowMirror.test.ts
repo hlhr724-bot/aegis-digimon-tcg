@@ -98,6 +98,23 @@ describe("combat window state mirror", () => {
     // Nothing is left open to expire a second time.
     expect(s.engine.expireCombatWindow()).toBe(false);
   });
+
+  it("passes the block when the defending player's clock runs out", async () => {
+    const s = blockWindowBoard();
+    const attackerPermanentId = s.perm("attacker").permanentId;
+    s.engine.applyIntent(0, { type: "attack", attackerPermanentId, target: { kind: "player" } });
+    await settle(() => s.state.combatWindow !== undefined, 3000);
+
+    s.engine.expireTurnClock(0);
+    expect(s.state.combatWindow?.kind).toBe("block");
+    s.engine.expireTurnClock(1);
+
+    expect(s.state.combatWindow).toBeUndefined();
+    expect(s.events.filter((e) => e.kind === "turnClockExpired")).toEqual([{ kind: "turnClockExpired", seat: 1 }]);
+    await settle(() => s.events.some((e) => e.kind === "securityChecked"), 3000);
+    expect(s.events.some((e) => e.kind === "blockDeclined")).toBe(true);
+    expect(s.events.some((e) => e.kind === "securityChecked")).toBe(true);
+  });
 });
 
 /** A controller over a bare two-seat state, for the keyword prompts that need no board. */
