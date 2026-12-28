@@ -2,11 +2,13 @@ import { gunzipSync } from "node:zlib";
 import { ArraySchema } from "@colyseus/schema";
 import {
   CardInstance,
+  DigivolveRoute,
   GameState,
   PendingDecision,
   PlayerState,
   Permanent,
   CombatWindow,
+  SecurityCardView,
   type MatchReplay,
   type SequencedServerEvent,
 } from "@aegis/shared";
@@ -290,6 +292,102 @@ describe("recorded frame state", () => {
       expect(player.trash).toEqual(full.players[seat].trash);
     }
     expect(recorded.memory).toBe(full.memory);
+  });
+});
+
+describe("frames recorded after earlier frames", () => {
+  function recordSteps(steps: readonly ((game: GameState) => GameState | void)[]) {
+    const recording = new ReplayRecording(0);
+    let game = state();
+    const expected: unknown[] = [];
+    const captureFrame = () => {
+      expected.push(JSON.parse(JSON.stringify(recordingState(game))));
+      recording.capture(game, [], expected.length);
+    };
+    captureFrame();
+    for (const step of steps) {
+      game = step(game) ?? game;
+      captureFrame();
+    }
+    game.gameOver = true;
+    captureFrame();
+    const frames = recording.complete("casual")!.frames.map((frame) => JSON.parse(JSON.stringify(frame.state)));
+    return { frames, expected };
+  }
+
+  it("matches a full copy of the state after nested, zone and identity changes", () => {
+    const { frames, expected } = recordSteps([
+      () => undefined,
+      (game) => {
+        const route = Object.assign(new DigivolveRoute(), {
+          permanentId: "p0",
+          alternateRequirementIndex: -1,
+          projectedCost: 3,
+        });
+        game.players[0]!.hand[0]!.digivolveRoutes.push(route);
+      },
+      (game) => {
+        game.players[0]!.hand[0]!.digivolveRoutes[0]!.projectedCost = 1;
+      },
+      (game) => {
+        game.players[0]!.trash.push(card("trash-a", 0), card("trash-b", 0));
+      },
+      (game) => {
+        game.players[0]!.trash.shift();
+      },
+      (game) => {
+        game.players[0]!.battleArea.push(
+          Object.assign(new Permanent(), { permanentId: "p0", controllerSeat: 0, topCard: card("top", 0) }),
+        );
+      },
+      (game) => {
+        game.players[0]!.battleArea[0]!.stack.push(card("source", 0));
+      },
+      (game) => {
+        game.players[0]!.battleArea[0]!.stack[0]!.cardId = "renamed";
+      },
+      (game) => {
+        game.players[0]!.battleArea.pop();
+      },
+      () => {
+        const restored = state();
+        restored.memory = 3;
+        return restored;
+      },
+    ]);
+    expect(frames).toEqual(expected);
+  });
+
+  it("hides a recorded hand card once it is face down in a public zone and shows it when it flips up", () => {
+    const { frames } = recordSteps([
+      (game) => {
+        const moved = game.players[0]!.hand.pop()!;
+        moved.faceUp = false;
+        game.players[0]!.delayZone.push(moved);
+      },
+      (game) => {
+        game.players[0]!.delayZone[0]!.faceUp = true;
+      },
+      (game) => {
+        game.players[0]!.delayZone[0]!.faceUp = false;
+      },
+    ]);
+    expect(frames[0].players[0].hand[0].cardId).toBe("hand-0");
+    expect(frames.slice(1, 4).map((frame) => frame.players[0].delayZone[0].cardId)).toEqual(["", "hand-0", ""]);
+  });
+
+  it("hides a security card's identity again after it turns face down", () => {
+    const { frames } = recordSteps([
+      (game) => {
+        const view = Object.assign(new SecurityCardView(), { instanceId: "s", cardId: "seen", artId: "seen" });
+        view.faceUp = true;
+        game.players[1]!.securityView.push(view);
+      },
+      (game) => {
+        game.players[1]!.securityView[0]!.faceUp = false;
+      },
+    ]);
+    expect(frames.slice(1, 3).map((frame) => frame.players[1].securityView[0].cardId)).toEqual(["seen", ""]);
   });
 });
 
