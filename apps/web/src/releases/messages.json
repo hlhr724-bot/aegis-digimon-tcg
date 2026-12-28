@@ -1,4 +1,58 @@
 {
+  "releases.1.112.0-beta.summary": {
+    "en": "This update releases BT5 and the BD-05 cards in Digimon Alysion, forgives match clock timeouts after a turn finished in time, adds a Boléro remix to the soundtrack, and brings the match settings to the Settings page, with a search box.",
+    "pt-BR": "Esta atualização libera o BT5 e as cartas do BD-05 no Digimon Alysion, perdoa estouros do relógio depois de um turno terminado dentro do tempo, adiciona um remix do Boléro à trilha sonora e leva as configurações da partida para a página de Ajustes, com busca.",
+    "es": "Esta actualización libera BT5 y las cartas de BD-05 en Digimon Alysion, perdona los tiempos agotados del reloj después de un turno terminado a tiempo, añade un remix del Boléro a la banda sonora y lleva los ajustes de la partida a la página de Configuración, con búsqueda.",
+    "it": "Questo aggiornamento rilascia BT5 e le carte di BD-05 in Digimon Alysion, perdona i tempi scaduti dell'orologio dopo un turno finito in tempo, aggiunge un remix del Boléro alla colonna sonora e porta le impostazioni della partita nella pagina Impostazioni, con ricerca."
+  },
+  "releases.1.112.0-beta.feature.alysionBt5": {
+    "en": "Digimon Alysion: BT5 and the ten BD-05 app cards are out of beta. You can use them in Alysion rooms, tournaments and public decks without turning on beta cards.",
+    "pt-BR": "Digimon Alysion: o BT5 e as dez cartas do BD-05 exclusivas do app saíram do beta. Você pode usá-los em salas, torneios e decks públicos do Alysion sem ligar as cartas beta.",
+    "es": "Digimon Alysion: BT5 y las diez cartas de BD-05 exclusivas de la app salen de la beta. Puedes usarlas en salas, torneos y mazos públicos de Alysion sin activar las cartas beta.",
+    "it": "Digimon Alysion: BT5 e le dieci carte di BD-05 esclusive dell'app escono dalla beta. Puoi usarle in stanze, tornei e mazzi pubblici di Alysion senza attivare le carte beta."
+  },
+  "releases.1.112.0-beta.feature.timeoutsInARow": {
+    "en": "Match clock: you now lose only after three timeouts in a row. Finishing a turn of your own in time returns the count to zero.",
+    "pt-BR": "Relógio da partida: agora você só perde depois de três estouros de tempo seguidos. Terminar um turno seu dentro do tempo zera a contagem.",
+    "es": "Reloj de la partida: ahora solo pierdes después de quedarte sin tiempo tres veces seguidas. Terminar un turno tuyo a tiempo pone la cuenta a cero.",
+    "it": "Orologio della partita: ora perdi solo dopo tre scadenze di fila. Finire in tempo un tuo turno azzera il conteggio."
+  },
+  "releases.1.112.0-beta.feature.boleroTrack": {
+    "en": "Soundtrack: a new track, an electronic remix of Ravel's Boléro. Pick it in the sound settings or in the music menu. Random can play it too.",
+    "pt-BR": "Trilha sonora: nova faixa, um remix eletrônico do Boléro de Ravel. Escolha-a nas configurações de som ou no menu de música. A opção Aleatória também pode tocá-la.",
+    "es": "Banda sonora: nueva pista, un remix electrónico del Boléro de Ravel. Elígela en los ajustes de sonido o en el menú de música. La opción Aleatoria también puede reproducirla.",
+    "it": "Colonna sonora: nuova traccia, un remix elettronico del Boléro di Ravel. Sceglila nelle impostazioni audio o nel menu della musica. Anche l'opzione Casuale può riprodurla."
+  },
+  "releases.1.112.0-beta.feature.settingsPage": {
+    "en": "Settings page: the settings you could change only inside a match are now on the Settings page too, in the same groups as in the match. A search box finds a setting by its name or description.",
+    "pt-BR": "Página de Ajustes: as configurações que só podiam ser mudadas dentro de uma partida agora também estão na página de Ajustes, nos mesmos grupos da partida. Uma busca encontra a configuração pelo nome ou pela descrição.",
+    "es": "Página de Configuración: los ajustes que solo podían cambiarse dentro de una partida ahora también están en la página de Configuración, en los mismos grupos que en la partida. Un buscador encuentra un ajuste por su nombre o su descripción.",
+    "it": "Pagina Impostazioni: le impostazioni che si potevano cambiare solo durante una partita ora sono anche nella pagina Impostazioni, negli stessi gruppi della partita. Una ricerca trova un'impostazione per nome o descrizione."
+  },
+  "releases.1.112.0-beta.feature.moveButtons": {
+    "en": "The Move left and Move right buttons are now hidden by default, because they cut off the card text. Dragging still reorders your Digimon. A board setting shows the buttons again.",
+    "pt-BR": "Os botões Mover para a esquerda e Mover para a direita agora ficam ocultos por padrão, porque cortavam o texto da carta. Arrastar continua reordenando seus Digimon. Uma configuração do tabuleiro mostra os botões de novo.",
+    "es": "Los botones Mover a la izquierda y Mover a la derecha ahora están ocultos por defecto, porque cortaban el texto de la carta. Arrastrar sigue reordenando tus Digimon. Un ajuste del tablero vuelve a mostrar los botones.",
+    "it": "I pulsanti Sposta a sinistra e Sposta a destra ora sono nascosti per impostazione predefinita, perché tagliavano il testo della carta. Trascinare riordina ancora i tuoi Digimon. Un'impostazione del campo mostra di nuovo i pulsanti."
+  },
+  "releases.1.112.0-beta.fix.themeButtons": {
+    "en": "Match buttons now follow your theme. Before, they stayed pink and navy in every theme.",
+    "pt-BR": "Os botões da partida agora seguem o seu tema. Antes, ficavam rosa e azul-marinho em todos os temas.",
+    "es": "Los botones de la partida ahora siguen tu tema. Antes se quedaban en rosa y azul marino en todos los temas.",
+    "it": "I pulsanti della partita ora seguono il tuo tema. Prima restavano rosa e blu scuro in tutti i temi."
+  },
+  "releases.1.112.0-beta.fix.viewBoardPiles": {
+    "en": "On portrait phones, \"View board\" now folds the large hand, so you can see your deck, trash, security, eggs and raising area.",
+    "pt-BR": "No celular em pé, \"Ver mesa\" agora recolhe a mão grande, então você vê seu deck, lixo, segurança, ovos e área de criação.",
+    "es": "En el móvil en vertical, \"Ver mesa\" ahora pliega la mano grande, así que puedes ver tu mazo, descarte, seguridad, huevos y área de crianza.",
+    "it": "Sul telefono in verticale, \"Mostra il campo\" ora chiude la mano grande, così puoi vedere il tuo mazzo, gli scarti, la sicurezza, le uova e l'area di allevamento."
+  },
+  "releases.1.112.0-beta.fix.communityCardDetail": {
+    "en": "Community decks: the card detail opens at the side again. Before, it opened below the comments.",
+    "pt-BR": "Decks da comunidade: o detalhe da carta volta a abrir na lateral. Antes, abria abaixo dos comentários.",
+    "es": "Mazos de la comunidad: el detalle de la carta vuelve a abrirse a un lado. Antes se abría debajo de los comentarios.",
+    "it": "Mazzi della comunità: il dettaglio della carta si apre di nuovo a lato. Prima si apriva sotto i commenti."
+  },
   "releases.1.111.0-beta.summary": {
     "en": "This update publishes the rules guide as pages you can open and share, turns the menu into real links, and makes the home page load faster.",
     "pt-BR": "Esta atualização publica o guia de regras em páginas que você pode abrir e compartilhar, transforma o menu em links de verdade e faz a página inicial carregar mais rápido.",
