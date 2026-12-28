@@ -19,6 +19,7 @@ import { DriveConnectCard } from "../replays/cloud/DriveOnboarding";
 import { CloudReplayLibrary } from "../replays/cloud/CloudReplayLibrary";
 import { CopyLinkButton } from "@/screens/CopyLinkButton";
 import { PublicProfileEditor } from "@/account/PublicProfileEditor";
+import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
 import "./profile.css";
 
 export function ProfileScreen({
@@ -33,7 +34,7 @@ export function ProfileScreen({
   avatarMenuRequest,
 }: {
   onCopyDeck?: (deck: DeckListing) => void;
-  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
+  onPlayFromHere?: (position: ReplayPosition, opponent: ReplayPracticeOpponent) => void;
   account: RemoteAccount | null | undefined;
   onAccountChange?: (account: RemoteAccount) => void;
   player: PlayerIdentity;

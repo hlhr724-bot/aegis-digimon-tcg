@@ -451,6 +451,9 @@ const interfaceMessages = {
   "replay.playBothSides": "Mainkan kedua sisi",
   "replay.playBothSidesHint":
     "Mainkan papan ini sendirian dan kendalikan kedua pemain. Tampilan mengikuti sisi yang harus beraksi dan kedua tangan tetap terlihat. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+  "replay.playWithFriend": "Main dengan teman",
+  "replay.playWithFriendHint":
+    "Buka ruang privat di papan ini dan bagikan tautan atau kodenya. Anda memainkan sisi yang sedang Anda lihat dan teman Anda memainkan sisi lainnya. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.log": "Riwayat aksi",
   "replay.copyLog": "Salin riwayat aksi",
   "replay.copyLogFailed": "Penyalinan gagal. Coba lagi.",

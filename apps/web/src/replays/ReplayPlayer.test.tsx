@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import { GameState, PlayerState, type MatchReplay } from "@aegis/shared";
 import { I18nProvider } from "@/i18n";
+import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
 import { ReplayPlayer } from "@/replays/ReplayPlayer";
 import { validateReplay } from "@/replays/validation";
 import type { PresentationProbe } from "@/game/presentationProbe";
@@ -192,7 +193,7 @@ it.each([
 function renderPlayer(
   replay: MatchReplay,
   onCopyDeck?: (deck: DeckListing) => void,
-  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void,
+  onPlayFromHere?: (position: ReplayPosition, opponent: ReplayPracticeOpponent) => void,
 ) {
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => undefined });
@@ -297,7 +298,7 @@ it("offers no deck copy when the replay is opened without a deck library", () =>
 });
 
 it("offers to play from the current position only when both decklists are known", () => {
-  const onPlayFromHere = vi.fn<(position: ReplayPosition, controlsBothSeats: boolean) => void>();
+  const onPlayFromHere = vi.fn<(position: ReplayPosition, opponent: ReplayPracticeOpponent) => void>();
   const deck = { deckName: "Starter", mainDeck: ["BT1-010"], eggDeck: [] };
   renderPlayer({ ...buildReplay(), decks: [deck, null] }, undefined, onPlayFromHere);
   expect(screen.queryByRole("button", { name: "Play from here" })).toBeNull();
@@ -306,9 +307,11 @@ it("offers to play from the current position only when both decklists are known"
 
   renderPlayer({ ...buildReplay(), decks: [deck, deck] }, undefined, onPlayFromHere);
   fireEvent.click(screen.getByRole("button", { name: "Play from here" }));
-  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), false);
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), "bot");
   fireEvent.click(screen.getByRole("button", { name: "Play both sides" }));
-  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), true);
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), "both-seats");
+  fireEvent.click(screen.getByRole("button", { name: "Play with a friend" }));
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), "friend");
 });
 
 it("copies the action history as plain text", async () => {
@@ -541,7 +544,7 @@ it.each([
 });
 
 async function playLinkedAttackPastSegment(
-  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void,
+  onPlayFromHere?: (position: ReplayPosition, opponent: ReplayPracticeOpponent) => void,
 ) {
   vi.useFakeTimers();
   const segment = {
@@ -627,12 +630,12 @@ it.each(["effect", "board"])("cuts a linked attack when the next %s passes the o
 });
 
 it("starts practice and marks the history at the shown action of a paused linked attack", async () => {
-  const onPlayFromHere = vi.fn<(position: ReplayPosition, controlsBothSeats: boolean) => void>();
+  const onPlayFromHere = vi.fn<(position: ReplayPosition, opponent: ReplayPracticeOpponent) => void>();
   await playLinkedAttackPastSegment(onPlayFromHere);
   fireEvent.click(screen.getByRole("button", { name: "Pause" }));
   expect(screen.getByText("Action 4 of 6")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Play from here" }));
-  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ memory: 3 }), false);
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ memory: 3 }), "bot");
   fireEvent.click(screen.getByRole("button", { name: "Show action history" }));
   const current = document.querySelector('.replay-history [aria-current="step"] .replay-history__number');
   expect(current?.textContent).toBe("4");
