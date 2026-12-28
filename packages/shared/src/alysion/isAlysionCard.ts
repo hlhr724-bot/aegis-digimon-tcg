@@ -1,4 +1,4 @@
-import { appOnlySets } from "#shared/cards/appOnlySets";
+import { appOnlySets, unreleasedAppOnlyCardIds } from "#shared/cards/appOnlySets";
 import type { CardDefinition } from "#shared/cards/types";
 
 const alysionSets: ReadonlySet<string> = new Set([
@@ -27,5 +27,5 @@ const alysionPromos: ReadonlySet<string> = new Set(
 );
 
 export function isAlysionCard(card: Readonly<Pick<CardDefinition, "cardId" | "set">>): boolean {
-  return alysionSets.has(card.set) || alysionPromos.has(card.cardId);
+  return alysionSets.has(card.set) || alysionPromos.has(card.cardId) || unreleasedAppOnlyCardIds.includes(card.cardId);
 }

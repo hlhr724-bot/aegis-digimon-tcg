@@ -58,8 +58,6 @@ describe("release dates", () => {
     "SD01-02",
     "SD02-02",
     "ED01-01",
-    "ED01-03",
-    "ED01-08",
     "ED01-10",
     "ST25-01",
     "ST25-05",
@@ -81,6 +79,12 @@ describe("release dates", () => {
   it.each(["BD05-08", "BD06-06", "BD07-05"])("keeps unannounced app-only %s in beta indefinitely", (cardId) => {
     expect(releaseDateForSet(cardId.slice(0, 4))).toBeUndefined();
     expect(isBetaOnlyCard(card(cardId), "2026-11-25")).toBe(true);
+    expect(isBetaOnlyCard(card(cardId), "9999-12-30")).toBe(true);
+  });
+
+  it.each(["ED01-03", "ED01-08"])("keeps %s, which has no paper print, in beta indefinitely", (cardId) => {
+    expect(releaseDateForCard(card("ED01-09"))).toBe("2026-12-04");
+    expect(isBetaOnlyCard(card(cardId), "2026-12-04")).toBe(true);
     expect(isBetaOnlyCard(card(cardId), "9999-12-30")).toBe(true);
   });
 
