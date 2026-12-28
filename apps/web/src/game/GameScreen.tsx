@@ -865,7 +865,8 @@ function GameScreenSession({
     securityDepleted: !!shownState && !!seats && isSecurityDepleted({ shownState, seats, viewerSeat, cues }),
   });
   useScreenWakeLock(isKeepAwakeEnabled() && !!state && !state.gameOver);
-  const viewerTurnRunning = !spectating && !!state && !state.gameOver && state.turnSeat === viewerSeat;
+  const viewerTurnRunning =
+    !spectating && !!state && bothSeated(state) && !state.gameOver && state.turnSeat === viewerSeat;
   useTurnAttentionSound(viewerTurnRunning);
   const lowTimeWarning = useLowTimeWarning({ state, viewerSeat, spectating });
   const viewerTimerRunning =
