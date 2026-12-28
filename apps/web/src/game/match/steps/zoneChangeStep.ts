@@ -68,10 +68,19 @@ export function zoneChangeStep({
       holdsBoard: false,
       blocksDecision: false,
       async run(context) {
+        const dismissal = new AbortController();
+        const calm = stage === GrandEntranceStage.CALM.value;
         try {
-          setZoneShowcase(showcase && { ...showcase, stage });
-          await context.wait(durationMs);
+          setZoneShowcase((current) => (showcase && (calm || current?.key === key) ? { ...showcase, stage } : current));
+          const finished = context.wait(durationMs);
+          await (calm
+            ? Promise.race([
+                finished,
+                waitForBoardPress({ signal: dismissal.signal, isPaused: () => context.paused === true }),
+              ])
+            : finished);
         } finally {
+          dismissal.abort();
           clearShowcase();
         }
       },

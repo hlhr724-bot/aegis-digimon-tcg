@@ -28,25 +28,36 @@ const WARGREYMON: ZoneShowcaseModel = {
   permanentId: "p-1",
 };
 
-function enter(mode: AnimationQueueMode = "live") {
+function enter(mode: AnimationQueueMode = "live", followedBy?: ZoneShowcaseModel) {
   let showcase: ZoneShowcaseModel | null = null;
   const queue = createAnimationQueue({ mode });
-  queue.enqueue(
-    zoneChangeStep({
-      queue,
-      presentationBatchRef: { current: undefined },
-      enqueuePhaseOrderRef: { current: undefined },
-      setPendingPermanentIds: () => undefined,
-      setPermanentBursts: () => undefined,
-      setZoneShowcase: (next: SetStateAction<ZoneShowcaseModel | null>) => {
-        showcase = typeof next === "function" ? next(showcase) : next;
-      },
-      key: 1,
-      showcase: WARGREYMON,
-      burst: { key: 1, permanentId: "p-1", seat: 0, variant: "play", color: "Red", inBreeding: false },
-    }),
-  );
+  for (const arrival of followedBy ? [WARGREYMON, followedBy] : [WARGREYMON]) {
+    const { key, permanentId = "" } = arrival;
+    queue.enqueue(
+      zoneChangeStep({
+        queue,
+        presentationBatchRef: { current: undefined },
+        enqueuePhaseOrderRef: { current: undefined },
+        setPendingPermanentIds: () => undefined,
+        setPermanentBursts: () => undefined,
+        setZoneShowcase: (next: SetStateAction<ZoneShowcaseModel | null>) => {
+          showcase = typeof next === "function" ? next(showcase) : next;
+        },
+        key,
+        showcase: arrival,
+        burst: { key, permanentId, seat: 0, variant: "play", color: "Red", inBreeding: false },
+        track: `centerStage-effect-${key}`,
+      }),
+    );
+  }
   return { queue, read: () => showcase as ZoneShowcaseModel | null };
+}
+
+function addBoard() {
+  const board = document.createElement("div");
+  board.className = "game-board";
+  document.body.append(board);
+  return board;
 }
 
 beforeEach(() => {
@@ -105,9 +116,7 @@ describe("arrival of a level 6 Digimon", () => {
   });
 
   it("lands at once when the player presses the board", async () => {
-    const board = document.createElement("div");
-    board.className = "game-board";
-    document.body.append(board);
+    const board = addBoard();
     const entrance = enter();
     await vi.advanceTimersByTimeAsync(100);
     fireEvent.pointerDown(document.body);
@@ -116,6 +125,37 @@ describe("arrival of a level 6 Digimon", () => {
     fireEvent.pointerDown(board);
     await vi.advanceTimersByTimeAsync(16);
     expect(entrance.read()?.stage).toBe(GrandEntranceStage.LANDED.value);
+  });
+
+  it("leaves the stage to the next card of the same effect", async () => {
+    const agumon: ZoneShowcaseModel = { ...WARGREYMON, key: 2, cardId: "BT1-010", permanentId: "p-2" };
+    const entrance = enter("live", agumon);
+    await vi.advanceTimersByTimeAsync(getGrandEntranceTimings(WARGREYMON).total + 17);
+    expect(entrance.read()).toEqual(agumon);
+    await vi.advanceTimersByTimeAsync(TIMINGS.grandEntranceImpact);
+    expect(entrance.read()).toEqual(agumon);
+  });
+
+  it.each(["Enter", " ", "Escape"])("lands at once on the key %j when nothing has focus", async (key) => {
+    const entrance = enter();
+    await vi.advanceTimersByTimeAsync(100);
+    fireEvent.keyDown(document.body, { key });
+    await vi.advanceTimersByTimeAsync(16);
+    expect(entrance.read()?.stage).toBe(GrandEntranceStage.LANDED.value);
+  });
+
+  it("ignores navigation, held keys and typing", async () => {
+    const board = addBoard();
+    const chat = document.createElement("textarea");
+    board.append(chat);
+    const entrance = enter();
+    await vi.advanceTimersByTimeAsync(100);
+    fireEvent.keyDown(board, { key: "Tab" });
+    fireEvent.keyDown(board, { key: "Shift" });
+    fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
+    fireEvent.keyDown(chat, { key: "Enter" });
+    await vi.advanceTimersByTimeAsync(16);
+    expect(entrance.read()?.stage).toBe(GrandEntranceStage.ARRIVING.value);
   });
 
   it("enters like any other Digimon once the player turns the setting off", async () => {
@@ -130,6 +170,17 @@ describe("arrival of a level 6 Digimon", () => {
     await vi.advanceTimersByTimeAsync(SHOWCASE_TOTAL_MS - 1);
     expect(entrance.read()).toEqual(WARGREYMON);
     await vi.advanceTimersByTimeAsync(1);
+    expect(entrance.read()).toBeNull();
+  });
+
+  it("dismisses the still card when the player presses the board", async () => {
+    motionPreference.setMode(MotionMode.REDUCED.value);
+    const board = addBoard();
+    const entrance = enter("drain");
+    await vi.advanceTimersByTimeAsync(100);
+    expect(entrance.read()?.stage).toBe(GrandEntranceStage.CALM.value);
+    fireEvent.pointerDown(board);
+    await vi.advanceTimersByTimeAsync(0);
     expect(entrance.read()).toBeNull();
   });
 
