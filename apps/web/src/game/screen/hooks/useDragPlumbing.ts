@@ -23,6 +23,10 @@ import type { HandEntry } from "../../piece";
 
 type Params = { manual?: boolean };
 
+function isOtherPointer(drag: DragState | null, event: PointerEvent): boolean {
+  return drag?.pointerId !== undefined && event.pointerId !== drag.pointerId;
+}
+
 export function useDragPlumbing({ manual = false }: Params = {}) {
   const dragRef = useRef<DragState | null>(null);
   const [drag, setDragState] = useState<DragState | null>(null);
@@ -52,11 +56,17 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
     dragHoverRef.current = hit;
     setDragHover(hit);
   };
+  const revokedRef = useRef(false);
+  const revokeDrag = () => {
+    revokedRef.current = dragRef.current?.started === true;
+    setDrag(null);
+    updateDragHover(null);
+  };
 
   useEffect(() => {
     const move = (e: PointerEvent) => {
       const d = dragRef.current;
-      if (!d) return;
+      if (!d || isOtherPointer(d, e)) return;
       // `deferred` is set for every non-mouse pointer, so it also says which slop applies.
       const gesture = pressGesture({
         dx: e.clientX - d.ox,
@@ -76,8 +86,7 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
         return;
       }
       if (canDragRef.current?.(d) !== true) {
-        setDrag(null);
-        updateDragHover(null);
+        revokeDrag();
         return;
       }
       if (!d.started) {
@@ -91,6 +100,7 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
     };
     const up = (e: PointerEvent) => {
       const d = dragRef.current;
+      if (isOtherPointer(d, e)) return;
       if (d) {
         if (d.started) {
           swallowNextClick();
@@ -99,11 +109,16 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
           swallowNextClick();
           handleTapRef.current?.(d);
         }
+      } else if (revokedRef.current) {
+        swallowNextClick();
       }
+      revokedRef.current = false;
       setDrag(null);
       updateDragHover(null);
     };
-    const cancel = () => {
+    const cancel = (e: PointerEvent) => {
+      if (isOtherPointer(dragRef.current, e)) return;
+      revokedRef.current = false;
       setDrag(null);
       updateDragHover(null);
     };
@@ -129,8 +144,7 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
   // A patch can revoke an action while the pointer stands still above the board.
   useEffect(() => {
     if (dragRef.current?.started && canDragRef.current?.(dragRef.current) !== true) {
-      setDrag(null);
-      updateDragHover(null);
+      revokeDrag();
     }
   });
 
@@ -151,6 +165,7 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
       started: false,
       deferred,
       capture: origin,
+      pointerId: e.pointerId,
     };
     if (!deferred && canDragRef.current?.(pending) === true) {
       e.preventDefault();
@@ -173,6 +188,7 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
       started: false,
       deferred,
       capture: e.currentTarget,
+      pointerId: e.pointerId,
     };
     const canReorder = e.button === 0 && canDragRef.current?.(pending) === true;
     if (!manual && !canAttackWith(perm) && !canReorder) return;

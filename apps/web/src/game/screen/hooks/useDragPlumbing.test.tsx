@@ -128,3 +128,62 @@ it("preserves a touch drag toward raising when the finger turns sideways", () =>
   expect(handleDrop).toHaveBeenCalledWith(expect.objectContaining({ instanceId: "rookie" }), 50, 275);
   expect(touchMove().defaultPrevented).toBe(false);
 });
+
+function startStartedAttackDrag(pointerId: number) {
+  const perm = new Permanent();
+  perm.permanentId = "attacker";
+  perm.topCard = new CardInstance();
+  perm.topCard.cardId = "BT1-009";
+  perm.canAttackPlayer = true;
+  const hook = renderHook(useDragPlumbing);
+  const handleDrop = vi.fn<(drag: NonNullable<typeof hook.result.current.drag>, x: number, y: number) => void>();
+  hook.result.current.canDragRef.current = () => true;
+  hook.result.current.handleDropRef.current = handleDrop;
+  act(() =>
+    hook.result.current.startPermDrag(perm, {
+      pointerType: "touch",
+      pointerId,
+      clientX: 100,
+      clientY: 100,
+      currentTarget: document.createElement("div"),
+      preventDefault: vi.fn<() => void>(),
+    } as unknown as ReactPointerEvent),
+  );
+  dispatchPointer("pointermove", { pointerId, clientX: 100, clientY: 200 });
+  expect(hook.result.current.drag?.started).toBe(true);
+  return { ...hook, handleDrop };
+}
+
+function dispatchPointer(type: string, init: { pointerId: number; clientX: number; clientY: number }) {
+  const event = new MouseEvent(type, init);
+  Object.defineProperty(event, "pointerId", { value: init.pointerId });
+  act(() => {
+    window.dispatchEvent(event);
+  });
+}
+
+it("lets only the finger that started a drag finish it", () => {
+  const { result, handleDrop } = startStartedAttackDrag(1);
+
+  dispatchPointer("pointerup", { pointerId: 2, clientX: 10, clientY: 10 });
+
+  expect(handleDrop).not.toHaveBeenCalled();
+  expect(result.current.drag?.started).toBe(true);
+
+  dispatchPointer("pointerup", { pointerId: 1, clientX: 120, clientY: 240 });
+
+  expect(handleDrop).toHaveBeenCalledWith(expect.objectContaining({ permanentId: "attacker" }), 120, 240);
+});
+
+it("swallows the click of a release after the game revoked the drag", () => {
+  const { result, rerender } = startStartedAttackDrag(1);
+  result.current.canDragRef.current = () => false;
+  rerender();
+  expect(result.current.drag).toBeNull();
+
+  dispatchPointer("pointerup", { pointerId: 1, clientX: 100, clientY: 200 });
+  const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+  document.body.dispatchEvent(click);
+
+  expect(click.defaultPrevented).toBe(true);
+});
