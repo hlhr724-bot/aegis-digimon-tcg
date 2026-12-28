@@ -1323,6 +1323,9 @@ const interfaceMessages = {
   "settings.crowdedRows": "Volle Reihen umbrechen (3D-Spielfeld)",
   "settings.crowdedRowsDesc":
     "Teilt eine volle Reihe auf dem 3D-Spielfeld in zwei Reihen. Ausgeschaltet bleibt es bei einer einzigen Reihe.",
+  "settings.fieldMoveButtons": "Schaltflächen „Nach links“ und „Nach rechts“",
+  "settings.fieldMoveButtonsDesc":
+    "Zeigt sie an, wenn Sie eines Ihrer Digimon öffnen. Ohne sie ändern Sie die Reihenfolge durch Ziehen.",
   "settings.grandEntrance": "Große Auftritte",
   "settings.grandEntranceDesc": "Digimon ab Level 6 erscheinen mit einer besonderen Animation.",
   "settings.grandEntrancePixels": "Pixel-Aufbau",

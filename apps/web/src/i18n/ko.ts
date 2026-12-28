@@ -1278,6 +1278,9 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "2D 게임판에서 시큐리티를 플레이 매트처럼 가로로 놓습니다.",
   "settings.crowdedRows": "붐비는 줄 나누기 (3D 게임판)",
   "settings.crowdedRowsDesc": "3D 게임판에서 카드가 많은 줄을 두 줄로 나눕니다. 끄면 한 줄로 유지합니다.",
+  "settings.fieldMoveButtons": "왼쪽·오른쪽 이동 버튼",
+  "settings.fieldMoveButtonsDesc":
+    "내 디지몬을 열 때 버튼을 표시합니다. 버튼이 없어도 드래그해서 순서를 바꿀 수 있습니다.",
   "settings.grandEntrance": "화려한 등장 연출",
   "settings.grandEntranceDesc": "레벨 6 이상 디지몬이 등장할 때 특별한 애니메이션을 보여 줍니다.",
   "settings.grandEntrancePixels": "픽셀 렌더링",

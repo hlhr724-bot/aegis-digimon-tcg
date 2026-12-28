@@ -11,6 +11,7 @@ import { useHoverZoomPreference } from "@/design/useHoverZoomPreference";
 import { crowdedRowsPreference } from "@/game/arena3d/crowdedRows/crowdedRowsPreference";
 import { useCrowdedRowsWrapped } from "@/game/arena3d/crowdedRows/useCrowdedRowsWrapped";
 import { CompactHandSetting } from "@/game/compactHand/CompactHandSetting";
+import { fieldMoveButtonsPreference } from "@/game/fieldOrder/fieldMoveButtonsPreference";
 import { fieldScrollArrowsPreference } from "@/game/fieldScrollArrows/fieldScrollArrowsPreference";
 import { useFieldScrollArrows } from "@/game/fieldScrollArrows/useFieldScrollArrows";
 import { setHandAutoSortEnabled, useHandAutoSort } from "@/game/handAutoSort";
@@ -37,6 +38,7 @@ export function ArenaBoardSettings() {
   const pileCountsShown = usePileCountsShown();
   const hoverZoom = useHoverZoomPreference();
   const fieldScrollArrows = useFieldScrollArrows();
+  const moveButtonsShown = fieldMoveButtonsPreference.useShown();
   const sidewaysSecurity = useSidewaysSecurity();
   const grandEntrance = grandEntrancePreference.useEnabled();
   const grandEntrancePixels = grandEntrancePixelsPreference.useEnabled();
@@ -68,6 +70,12 @@ export function ArenaBoardSettings() {
           label={t("settings.fieldScrollArrows")}
           description={t("settings.fieldScrollArrowsDesc")}
           onChange={fieldScrollArrowsPreference.setShown}
+        />
+        <Switch
+          checked={moveButtonsShown}
+          label={t("settings.fieldMoveButtons")}
+          description={t("settings.fieldMoveButtonsDesc")}
+          onChange={fieldMoveButtonsPreference.setShown}
         />
         <Switch
           checked={sidewaysSecurity}

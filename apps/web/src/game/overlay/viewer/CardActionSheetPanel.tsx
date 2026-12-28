@@ -122,12 +122,12 @@ export function CardActionSheetPanel({
                 {t("overlay.viewStack")}
               </Button>
               {canAttack ? (
-                <Button size="md" full variant="danger" icon={Icons.Swords} onClick={onAttack} autoFocus>
+                <Button size="md" full icon={Icons.Swords} onClick={onAttack} autoFocus>
                   {t("overlay.attack")}
                 </Button>
               ) : null}
               {canVortex && onVortex ? (
-                <Button size="md" full variant="danger" icon={Icons.Swords} onClick={onVortex}>
+                <Button size="md" full icon={Icons.Swords} onClick={onVortex}>
                   {t("overlay.vortexAttack")}
                 </Button>
               ) : null}

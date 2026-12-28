@@ -143,12 +143,12 @@ export function StackViewerSheet({
         </div>
         <div className="card-action-sheet__actions">
           {canAttack ? (
-            <Button size="md" full variant="danger" icon={Icons.Swords} onClick={onAttack}>
+            <Button size="md" full icon={Icons.Swords} onClick={onAttack}>
               {t("overlay.attack")}
             </Button>
           ) : null}
           {canVortex && onVortex ? (
-            <Button size="md" full variant="danger" icon={Icons.Swords} onClick={onVortex}>
+            <Button size="md" full icon={Icons.Swords} onClick={onVortex}>
               {t("overlay.vortexAttack")}
             </Button>
           ) : null}

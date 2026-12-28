@@ -170,12 +170,12 @@ export function StackViewerDialog({
           ) : null}
           <div className="game-actions-row" style={{ width: "100%" }}>
             {canAttack ? (
-              <Button size="md" variant="danger" full icon={Icons.Swords} onClick={onAttack}>
+              <Button size="md" full icon={Icons.Swords} onClick={onAttack}>
                 {t("overlay.attack")}
               </Button>
             ) : null}
             {canVortex && onVortex ? (
-              <Button size="md" variant="danger" full icon={Icons.Swords} onClick={onVortex}>
+              <Button size="md" full icon={Icons.Swords} onClick={onVortex}>
                 {t("overlay.vortexAttack")}
               </Button>
             ) : null}

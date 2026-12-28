@@ -1241,6 +1241,8 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "在2D棋盤上將安防區卡牌橫置，與實體牌墊一致。",
   "settings.crowdedRows": "擁擠時分成兩排（3D棋盤）",
   "settings.crowdedRowsDesc": "在3D棋盤上將擁擠的一排卡牌分成兩排。關閉後維持一排。",
+  "settings.fieldMoveButtons": "「向左移動」和「向右移動」按鈕",
+  "settings.fieldMoveButtonsDesc": "開啟自己的數碼寶貝時顯示這些按鈕。不顯示時仍可拖曳數碼寶貝來調整順序。",
   "settings.grandEntrance": "華麗登場",
   "settings.grandEntranceDesc": "等級6以上的數碼寶貝登場時播放特別動畫。",
   "settings.grandEntrancePixels": "像素渲染",
