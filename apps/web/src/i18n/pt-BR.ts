@@ -1031,6 +1031,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.sidewaysSecurityDesc": "Coloca a pilha de segurança na horizontal no tabuleiro 2D, como em um playmat.",
   "settings.crowdedRows": "Quebrar fileiras cheias (tabuleiro 3D)",
   "settings.crowdedRowsDesc": "Divide uma fileira cheia em duas no tabuleiro 3D. Desative para manter uma só fileira.",
+  "settings.fieldMoveButtons": "Botões de mover para a esquerda e a direita",
+  "settings.fieldMoveButtonsDesc":
+    "Mostra os botões ao abrir um Digimon seu. Você pode arrastar os Digimon para mudar a ordem sem eles.",
   "settings.grandEntrance": "Entradas grandiosas",
   "settings.grandEntranceDesc": "Digimon de nível 6 ou mais ganham uma animação especial ao entrar em campo.",
   "settings.grandEntrancePixels": "Renderização em pixels",

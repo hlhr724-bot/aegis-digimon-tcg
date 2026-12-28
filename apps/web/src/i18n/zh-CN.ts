@@ -1237,6 +1237,8 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "在2D棋盘上将安防区卡牌横置，与实体牌垫一致。",
   "settings.crowdedRows": "拥挤时分成两排（3D棋盘）",
   "settings.crowdedRowsDesc": "在3D棋盘上将拥挤的一排卡牌分成两排。关闭后保持一排。",
+  "settings.fieldMoveButtons": "“向左移动”和“向右移动”按钮",
+  "settings.fieldMoveButtonsDesc": "打开自己的数码宝贝时显示这些按钮。不显示时仍可拖动数码宝贝来调整顺序。",
   "settings.grandEntrance": "华丽登场",
   "settings.grandEntranceDesc": "等级6及以上的数码宝贝登场时播放特别动画。",
   "settings.grandEntrancePixels": "像素渲染",

@@ -1191,6 +1191,9 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "Dispone la pila di sicurezza in orizzontale sul campo 2D, come su un tappetino.",
   "settings.crowdedRows": "Dividi le file affollate (campo 3D)",
   "settings.crowdedRowsDesc": "Divide una fila affollata in due sul campo 3D. Disattiva per mantenere una sola fila.",
+  "settings.fieldMoveButtons": "Pulsanti per spostare a sinistra e a destra",
+  "settings.fieldMoveButtonsDesc":
+    "Li mostra quando apri un tuo Digimon. Puoi trascinare i Digimon per cambiare l'ordine anche senza pulsanti.",
   "settings.grandEntrance": "Entrate spettacolari",
   "settings.grandEntranceDesc": "I Digimon di livello 6 o superiore entrano con un'animazione speciale.",
   "settings.grandEntrancePixels": "Rendering a pixel",
