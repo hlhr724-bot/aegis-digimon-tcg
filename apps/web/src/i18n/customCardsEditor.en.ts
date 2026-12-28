@@ -10,7 +10,6 @@ export const customCardsEditorEn = {
   "customCards.editor.imageError.tooLarge":
     "This image has too much detail to fit the size limit. Choose a simpler image.",
   "customCards.editor.imageError.renderFailed": "Aegis could not draw the card. Try again.",
-  "customCards.editor.frameCredits.dual": "DUAL frames:",
   "customCards.editor.frameCredits.modern": "Modern templates, based on work by Eronan:",
   "customCards.editor.frameCredits.more": "More templates:",
   "customCards.editor.frameCredits.classic": "Classic templates, originally on WithTheWill:",

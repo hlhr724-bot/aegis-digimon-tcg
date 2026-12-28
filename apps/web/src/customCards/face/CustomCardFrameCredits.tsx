@@ -6,11 +6,6 @@ type FrameCredit = { key: TranslationKey; author: string; url?: string };
 
 const FRAME_CREDITS: readonly FrameCredit[] = [
   {
-    key: "customCards.editor.frameCredits.dual",
-    author: "@rlvvmc",
-    url: "https://github.com/rlv-ab",
-  },
-  {
     key: "customCards.editor.frameCredits.modern",
     author: "Weyrus, FuutsuFIX",
     url: "https://www.reddit.com/r/DigimonCardGame2020/comments/14fgi6o/magic_set_editor_custom_card_new_template_bt14/",

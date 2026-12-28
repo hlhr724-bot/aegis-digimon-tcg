@@ -22,36 +22,44 @@ export type FittedSections = {
   paragraphGap: number;
 };
 
+export type CustomCardTextType = Omit<FaceFont, "size"> & {
+  sizeMax: number;
+  comfortableSizeMin: number;
+  sizeMin: number;
+  lineHeightShare: number;
+};
+
 type Params = {
   sections: readonly CustomCardSection[];
   width: number;
   comfortableHeight: number;
   maxHeight: number;
   measure: FaceTextMeasurer;
+  type?: CustomCardTextType;
 };
 
-type SizeParams = Pick<Params, "sections" | "width" | "measure"> & { fontSize: number };
+type FitParams = Params & { type: CustomCardTextType };
+type SizeParams = Pick<FitParams, "sections" | "width" | "measure" | "type"> & { fontSize: number };
 type LinesParams = { lines: readonly FittedParagraphLine[]; lineHeight: number; paragraphGap: number };
 
-const FONT_WEIGHT = 520;
-const FONT_SIZE_MAX = 27;
-const COMFORTABLE_FONT_SIZE_MIN = 21;
-const FONT_SIZE_MIN = 15;
-const LINE_HEIGHT_SHARE = 1.38;
+const DEFAULT_TYPE: CustomCardTextType = {
+  family: customCardFaceFonts.body,
+  weight: 520,
+  sizeMax: 27,
+  comfortableSizeMin: 21,
+  sizeMin: 15,
+  lineHeightShare: 1.38,
+};
 const PARAGRAPH_GAP_SHARE = 0.3;
-
-function getBodyFont(fontSize: number): FaceFont {
-  return { family: customCardFaceFonts.body, size: fontSize, weight: FONT_WEIGHT };
-}
 
 function getLinesHeight({ lines, lineHeight, paragraphGap }: LinesParams): number {
   const gaps = Math.max(0, lines.filter((line) => line.isParagraphStart).length - 1);
   return lines.length * lineHeight + gaps * paragraphGap;
 }
 
-function fitAtSize({ sections, width, measure, fontSize }: SizeParams): FittedSections {
-  const font = getBodyFont(fontSize);
-  const lineHeight = fontSize * LINE_HEIGHT_SHARE;
+function fitAtSize({ sections, width, measure, type, fontSize }: SizeParams): FittedSections {
+  const font = { family: type.family, size: fontSize, weight: type.weight };
+  const lineHeight = fontSize * type.lineHeightShare;
   const paragraphGap = fontSize * PARAGRAPH_GAP_SHARE;
   const fitted = sections.map(({ block, text, fixedHeight }) => {
     const lines = splitCustomCardText(text).flatMap((runs) =>
@@ -74,8 +82,8 @@ function getTotalHeight(sections: readonly FittedSection[]): number {
   return sections.reduce((total, section) => total + section.height, 0);
 }
 
-function cutToHeight({ sections, width, maxHeight, measure }: Params): FittedSections {
-  const fit = fitAtSize({ sections, width, measure, fontSize: FONT_SIZE_MIN });
+function cutToHeight({ sections, width, maxHeight, measure, type }: FitParams): FittedSections {
+  const fit = fitAtSize({ sections, width, measure, type, fontSize: type.sizeMin });
   const { font, lineHeight, paragraphGap } = fit;
   const shortestFirst = [...fit.sections].sort((left, right) => left.height - right.height);
   let heightLeft = maxHeight;
@@ -100,14 +108,14 @@ function cutToHeight({ sections, width, maxHeight, measure }: Params): FittedSec
   return { ...fit, sections: fit.sections.map((section) => cutByBlock.get(section.block) ?? section) };
 }
 
-export function fitCustomCardSections(params: Params): FittedSections {
+export function fitCustomCardSections({ type = DEFAULT_TYPE, ...params }: Params): FittedSections {
   const { comfortableHeight, maxHeight } = params;
-  for (let fontSize = FONT_SIZE_MAX; fontSize >= FONT_SIZE_MIN; fontSize -= 1) {
-    const fit = fitAtSize({ ...params, fontSize });
+  for (let fontSize = type.sizeMax; fontSize >= type.sizeMin; fontSize -= 1) {
+    const fit = fitAtSize({ ...params, type, fontSize });
     const height = getTotalHeight(fit.sections);
-    if (height <= comfortableHeight || (fontSize <= COMFORTABLE_FONT_SIZE_MIN && height <= maxHeight)) {
+    if (height <= comfortableHeight || (fontSize <= type.comfortableSizeMin && height <= maxHeight)) {
       return fit;
     }
   }
-  return cutToHeight(params);
+  return cutToHeight({ ...params, type });
 }

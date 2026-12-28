@@ -1,6 +1,7 @@
 import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
 import type { CustomCardFaceCommand, FaceFill } from "@/customCards/face/CustomCardFaceCommand";
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
+import type { CustomCardFrameLayers } from "@/customCards/face/CustomCardFrameLayers";
 import { formatFaceFont } from "@/customCards/face/formatFaceFont";
 import { getArtSourceBox } from "@/customCards/face/getArtSourceBox";
 
@@ -10,6 +11,7 @@ type Params = {
   scale: number;
   art: ImageBitmap | null;
   crop: CustomCardArtCrop;
+  frameLayers?: CustomCardFrameLayers;
 };
 
 function createFillStyle(context: CanvasRenderingContext2D, fill: FaceFill): string | CanvasGradient {
@@ -26,7 +28,7 @@ function createFillStyle(context: CanvasRenderingContext2D, fill: FaceFill): str
   return gradient;
 }
 
-export function paintCustomCardFace({ context, commands, scale, art, crop }: Params): void {
+export function paintCustomCardFace({ context, commands, scale, art, crop, frameLayers }: Params): void {
   context.setTransform(scale, 0, 0, scale, 0, 0);
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = "high";
@@ -67,6 +69,30 @@ export function paintCustomCardFace({ context, commands, scale, art, crop }: Par
           );
         }
         break;
+      case CustomCardFaceCommandKind.LAYER.value: {
+        const layer = frameLayers?.get(command.layer);
+        if (!layer) {
+          break;
+        }
+        const { source } = command;
+        context.save();
+        if (command.clipPath) {
+          context.clip(new Path2D(command.clipPath));
+        }
+        context.drawImage(
+          layer,
+          source.x * layer.width,
+          source.y * layer.height,
+          source.width * layer.width,
+          source.height * layer.height,
+          command.x,
+          command.y,
+          command.width,
+          command.height,
+        );
+        context.restore();
+        break;
+      }
       case CustomCardFaceCommandKind.TEXT.value:
         context.save();
         context.translate(command.x, command.y);

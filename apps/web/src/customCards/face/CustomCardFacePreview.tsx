@@ -8,7 +8,7 @@ import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput
 import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { decodeCustomArt } from "@/customCards/face/decodeCustomArt";
 import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
-import { layoutCustomCardFace } from "@/customCards/face/layoutCustomCardFace";
+import { layoutLoadedCardFace } from "@/customCards/face/layoutLoadedCardFace";
 import { loadCustomCardFaceFonts } from "@/customCards/face/loadCustomCardFaceFonts";
 import { paintCustomCardFace } from "@/customCards/face/paintCustomCardFace";
 import "@/customCards/face/customCardFacePreview.css";
@@ -69,32 +69,24 @@ export function CustomCardFacePreview({
   }, []);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context || displayWidth === 0) {
+      return;
+    }
     let isCurrent = true;
     let frame = 0;
 
-    const draw = () => {
-      const canvas = canvasRef.current;
-      const context = canvas?.getContext("2d");
-      if (!canvas || !context || displayWidth === 0) {
-        return;
-      }
+    const draw = ({ commands, overflows, frameLayers }: Awaited<ReturnType<typeof layoutLoadedCardFace>>) => {
       const { faceWidth, faceHeight } = customCardLimits;
       const scale = (displayWidth * window.devicePixelRatio) / faceWidth;
       const width = Math.round(faceWidth * scale);
       const height = Math.round(faceHeight * scale);
-      const { commands, overflows } = layoutCustomCardFace({
-        facts,
-        setName,
-        setCode,
-        cardNumber,
-        artMode,
-        measureText: createCanvasTextMeasure(context),
-      });
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
       }
-      paintCustomCardFace({ context, commands, scale, art: image, crop: { zoom, offsetX, offsetY } });
+      paintCustomCardFace({ context, commands, scale, art: image, crop: { zoom, offsetX, offsetY }, frameLayers });
       const overflowKey = overflows.join();
       if (reportedOverflowsRef.current !== overflowKey) {
         reportedOverflowsRef.current = overflowKey;
@@ -102,11 +94,25 @@ export function CustomCardFacePreview({
       }
     };
 
-    void loadCustomCardFaceFonts({ facts }).then(() => {
-      if (isCurrent) {
-        frame = requestAnimationFrame(draw);
+    const prepare = async () => {
+      await loadCustomCardFaceFonts({ facts });
+      if (!isCurrent) {
+        return;
       }
-    });
+      const layout = await layoutLoadedCardFace({
+        facts,
+        setName,
+        setCode,
+        cardNumber,
+        artMode,
+        measureText: createCanvasTextMeasure(context),
+      });
+      if (isCurrent) {
+        frame = requestAnimationFrame(() => draw(layout));
+      }
+    };
+
+    void prepare();
     return () => {
       isCurrent = false;
       cancelAnimationFrame(frame);

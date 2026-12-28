@@ -7,7 +7,7 @@ import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput
 import { decodeCustomArt } from "@/customCards/face/decodeCustomArt";
 import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
 import { encodeCustomCardJpeg } from "@/customCards/face/encodeCustomCardJpeg";
-import { layoutCustomCardFace } from "@/customCards/face/layoutCustomCardFace";
+import { layoutLoadedCardFace } from "@/customCards/face/layoutLoadedCardFace";
 import { loadCustomCardFaceFonts } from "@/customCards/face/loadCustomCardFaceFonts";
 import { paintCustomCardFace } from "@/customCards/face/paintCustomCardFace";
 
@@ -25,8 +25,11 @@ export async function exportCustomCardFace({
       width: customCardLimits.faceWidth,
       height: customCardLimits.faceHeight,
     });
-    const { commands } = layoutCustomCardFace({ ...input, measureText: createCanvasTextMeasure(context) });
-    paintCustomCardFace({ context, commands, scale: 1, art: image, crop: artCrop });
+    const { commands, frameLayers } = await layoutLoadedCardFace({
+      ...input,
+      measureText: createCanvasTextMeasure(context),
+    });
+    paintCustomCardFace({ context, commands, scale: 1, art: image, crop: artCrop, frameLayers });
     return await encodeCustomCardJpeg(canvas);
   } finally {
     image?.close();

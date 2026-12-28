@@ -1,6 +1,5 @@
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
-import { customCardFieldsByKind } from "@aegis/shared/customCards/customCardFieldsByKind";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
 import { palettePairFor } from "@/design/theme";
 import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
@@ -26,11 +25,13 @@ import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFac
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { fitCustomCardSections, type CustomCardSection } from "@/customCards/face/fitCustomCardSections";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
+import { getPrintedFacts } from "@/customCards/face/getPrintedFacts";
+import { layoutTemplateCardFace } from "@/customCards/face/layoutTemplateCardFace";
 import { layoutTraitsRow } from "@/customCards/face/layoutTraitsRow";
 import type { MeasureText } from "@/customCards/face/MeasureText";
 import { mixHexColors } from "@/customCards/face/mixHexColors";
 
-type Params = CustomCardFaceInput & { measureText: MeasureText };
+type Params = CustomCardFaceInput & { measureText: MeasureText; hasTemplateFrame?: boolean };
 
 export type CustomCardFaceLayout = { commands: CustomCardFaceCommand[]; overflows: CustomCardTextBlock[] };
 
@@ -40,19 +41,6 @@ const ART_BOTTOM_MIN = 384;
 const EVO_COST_GAP = 14;
 const GLYPH_WHITE_SHARE = 0.42;
 const ID_PLATE = { width: 152, height: 44, chamfer: 16, fontSize: 23 };
-
-function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
-  const fields = customCardFieldsByKind[facts.kind];
-  return {
-    ...facts,
-    level: fields.includes("level") ? facts.level : undefined,
-    playCost: fields.includes("playCost") ? facts.playCost : undefined,
-    dp: fields.includes("dp") ? facts.dp : undefined,
-    evoCosts: fields.includes("evoCosts") ? facts.evoCosts : [],
-    form: fields.includes("form") ? facts.form : undefined,
-    attributes: fields.includes("attributes") ? facts.attributes : [],
-  };
-}
 
 function getSections({ effectText, inheritedEffectText, securityEffectText }: CustomCardFacts): CustomCardSection[] {
   const { effectPadding, footPadding, footLabelHeight } = customCardFaceMetrics;
@@ -91,6 +79,7 @@ export function layoutCustomCardFace({
   cardNumber,
   artMode,
   measureText,
+  hasTemplateFrame = false,
 }: Params): CustomCardFaceLayout {
   const { width, height, frame, innerWidth, innerBottom, nameBandHeight, panelPaddingX, effectChamfer } =
     customCardFaceMetrics;
@@ -117,6 +106,19 @@ export function layoutCustomCardFace({
       ],
       overflows: [],
     };
+  }
+
+  if (hasTemplateFrame) {
+    return layoutTemplateCardFace({
+      facts,
+      displayId,
+      isArtShown: artMode === CustomCardArtMode.FRAMED.value,
+      setName,
+      glyphColors,
+      palette,
+      mark,
+      measure,
+    });
   }
 
   const traits = layoutTraitsRow({ facts, displayId, measure });

@@ -1,6 +1,7 @@
 import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput";
 import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import { formatFaceFont } from "@/customCards/face/formatFaceFont";
+import "@/customCards/face/customCardFaceFonts.css";
 
 const LATIN_SAMPLE = "ABCXYZabcxyz0123456789…";
 const WEIGHT = 700;

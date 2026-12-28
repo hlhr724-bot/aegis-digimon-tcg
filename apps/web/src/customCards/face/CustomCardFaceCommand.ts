@@ -39,4 +39,16 @@ export type FaceTextCommand = {
 
 export type FaceImageCommand = FaceBox & { kind: typeof CustomCardFaceCommandKind.IMAGE.value };
 
-export type CustomCardFaceCommand = FaceRectCommand | FacePathCommand | FaceTextCommand | FaceImageCommand;
+export type FaceLayerCommand = FaceBox & {
+  kind: typeof CustomCardFaceCommandKind.LAYER.value;
+  layer: string;
+  source: FaceBox;
+  clipPath?: string;
+};
+
+export type CustomCardFaceCommand =
+  | FaceRectCommand
+  | FacePathCommand
+  | FaceTextCommand
+  | FaceImageCommand
+  | FaceLayerCommand;

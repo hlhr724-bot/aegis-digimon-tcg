@@ -7,30 +7,18 @@ import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceComm
 import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
-import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
 import { fitShortText } from "@/customCards/face/fitShortText";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
-import type { CustomCardTextRun } from "@/customCards/face/splitCustomCardText";
+import { getTraitRuns } from "@/customCards/face/getTraitRuns";
 
 type Params = { facts: CustomCardFacts; displayId: string; measure: FaceTextMeasurer };
 type Result = { height: number; isCut: boolean; build: (top: number) => CustomCardFaceCommand[] };
-
-const TRAIT_SEPARATOR = "|";
 
 const TRAITS_THEME: CustomCardTextTheme = {
   text: customCardFacePalette.onInk,
   reminder: customCardFacePalette.onInkMuted,
   tags: {},
 };
-
-function getTraitRuns({ form, attributes, types }: CustomCardFacts): CustomCardTextRun[] {
-  return [form ?? "", attributes.join(" / "), types.join(" / ")]
-    .filter((group) => group !== "")
-    .flatMap((group, index) => {
-      const run = { text: group, tone: CustomCardTextTone.PLAIN.value };
-      return index === 0 ? [run] : [{ text: ` ${TRAIT_SEPARATOR} `, tone: CustomCardTextTone.REMINDER.value }, run];
-    });
-}
 
 export function layoutTraitsRow({ facts, displayId, measure }: Params): Result {
   const idFont = { family: customCardFaceFonts.mono, size: 23, weight: 600 };

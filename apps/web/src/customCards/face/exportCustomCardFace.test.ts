@@ -77,6 +77,15 @@ describe("custom card face export", () => {
     expect(encoded).toHaveLength(1);
   });
 
+  it("still exports when the frame images cannot be loaded", async () => {
+    const encoded = stubCanvasEncoder({ getSize: () => 1000 });
+    const fetchLayer = vi.fn<() => Promise<Response>>().mockResolvedValue(new Response(null, { status: 404 }));
+    vi.stubGlobal("fetch", fetchLayer);
+    await expect(exportCustomCardFace(input)).resolves.toMatchObject({ size: 1000 });
+    expect(fetchLayer).toHaveBeenCalled();
+    expect(encoded).toHaveLength(1);
+  });
+
   it("fails when the art cannot be opened instead of exporting a card without it", async () => {
     stubCanvasEncoder({ getSize: () => 1000 });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));

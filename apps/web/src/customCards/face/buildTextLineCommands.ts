@@ -10,6 +10,7 @@ import type { CustomCardTextLine } from "@/customCards/face/wrapCustomCardText";
 export type CustomCardTextTheme = {
   text: string;
   reminder: string;
+  stroke?: string;
   tags: Partial<Record<CustomCardTextTone, { fill: string; text: string }>>;
 };
 
@@ -17,6 +18,7 @@ type Params = { line: CustomCardTextLine; x: number; baseline: number; font: Fac
 
 const CAP_HEIGHT_SHARE = 0.727;
 const TAG_GAP = 1;
+const TEXT_STROKE_SHARE = 0.2;
 
 export function buildTextLineCommands({ line, x, baseline, font, theme }: Params): CustomCardFaceCommand[] {
   return line.runs.flatMap((run): CustomCardFaceCommand[] => {
@@ -33,6 +35,7 @@ export function buildTextLineCommands({ line, x, baseline, font, theme }: Params
           font: runFont,
           fill,
           align: "left",
+          ...(theme.stroke ? { stroke: theme.stroke, strokeWidth: font.size * TEXT_STROKE_SHARE } : {}),
         },
       ];
     }
