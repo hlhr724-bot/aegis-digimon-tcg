@@ -15,6 +15,15 @@ const digimon = {
   types: ["Aquabeast", "Relay"],
   effectText: "[On Play] Draw 1.",
 };
+const identity = {
+  setId: "K7M4Q2XP",
+  build: 17,
+  cardNumber: 6,
+  setCode: "TBR",
+  isScripted: true,
+  faceImageHash: "a".repeat(64),
+};
+const optionSide = { optionName: "Tidal Crash", optionEffectText: "[Main] Draw 2.", optionColors: ["Blue"] };
 
 describe("accepted facts", () => {
   it("returns a complete Digimon unchanged and builds its definition", () => {
@@ -23,14 +32,6 @@ describe("accepted facts", () => {
     if (!result.ok) {
       return;
     }
-    const identity = {
-      setId: "K7M4Q2XP",
-      build: 17,
-      cardNumber: 6,
-      setCode: "TBR",
-      isScripted: true,
-      faceImageHash: "a".repeat(64),
-    };
     expect(buildCustomCardDefinition({ facts: result.facts, identity })).toEqual({
       cardId: "CCK7M4Q2XPB17-006",
       set: "CCK7M4Q2XPB17",
@@ -48,6 +49,30 @@ describe("accepted facts", () => {
       maxCountInDeck: 4,
       custom: identity,
     });
+  });
+
+  it("prints the Option side of a Dual Card under the official definition fields", () => {
+    const colors = ["Blue", "Red"];
+    const result = parseCustomCardFacts({ ...digimon, ...optionSide, colors, inheritedEffectText: "" });
+    expect(result).toEqual({ ok: true, facts: { ...digimon, ...optionSide, colors } });
+    if (!result.ok) {
+      return;
+    }
+    const definition = buildCustomCardDefinition({ facts: result.facts, identity });
+    expect(definition).toMatchObject({
+      nameEn: "Fathomon",
+      kinds: ["Digimon", "Option"],
+      isDualCard: true,
+      dualEffect: "Tidal Crash",
+      optionEffect: "[Main] Draw 2.",
+      optionColorRequirements: ["Blue"],
+    });
+    expect(Object.keys(definition).filter((key) => key in optionSide)).toEqual([]);
+  });
+
+  it("treats empty Option fields as no Option side", () => {
+    const empty = { optionName: "", optionEffectText: null, optionColors: [] };
+    expect(parseCustomCardFacts({ ...digimon, ...empty })).toEqual({ ok: true, facts: digimon });
   });
 
   it("treats null and empty fields as absent, trims text and keeps line breaks", () => {
@@ -110,6 +135,15 @@ describe("rejected facts", () => {
     [{ types: Array<string>(9).fill("Relay") }, ["types"], "too_many"],
     [{ rarity: "P" }, ["rarity"], "invalid_value"],
     [{ overflowMemory: 3 }, ["overflowMemory"], "unknown_field"],
+    [{ ...optionSide, optionName: " " }, ["optionName"], "required"],
+    [{ ...optionSide, optionName: "x".repeat(61) }, ["optionName"], "too_long"],
+    [{ ...optionSide, optionEffectText: undefined }, ["optionEffectText"], "required"],
+    [{ ...optionSide, optionEffectText: "x".repeat(1001) }, ["optionEffectText"], "too_long"],
+    [{ ...optionSide, optionColors: [] }, ["optionColors"], "required"],
+    [{ ...optionSide, optionColors: ["Red"] }, ["optionColors", 0], "invalid_value"],
+    [{ ...optionSide, optionColors: ["Blue", "Blue"] }, ["optionColors", 1], "duplicate"],
+    [{ ...optionSide, inheritedEffectText: "Draw 1." }, ["inheritedEffectText"], "not_applicable"],
+    [{ ...optionSide, securityEffectText: "Draw 1." }, ["securityEffectText"], "not_applicable"],
   ])("reports %j at %j as %s", (change, path, code) => {
     expect(parseCustomCardFacts({ ...digimon, ...change })).toEqual({ ok: false, problems: [{ path, code }] });
   });
@@ -122,6 +156,21 @@ describe("rejected facts", () => {
         path: [field],
         code: "not_applicable",
       })),
+    });
+  });
+
+  it("reports the missing Option fields when only the Option colors are set", () => {
+    expect(parseCustomCardFacts({ ...digimon, optionColors: ["Blue"] })).toEqual({
+      ok: false,
+      problems: ["optionName", "optionEffectText"].map((field) => ({ path: [field], code: "required" })),
+    });
+  });
+
+  it("refuses an Option side on a card that is not a Digimon", () => {
+    const tamer = { name: "Maren", kind: "Tamer", colors: ["Blue"], playCost: 3, ...optionSide };
+    expect(parseCustomCardFacts(tamer)).toEqual({
+      ok: false,
+      problems: Object.keys(optionSide).map((field) => ({ path: [field], code: "not_applicable" })),
     });
   });
 

@@ -8,19 +8,28 @@ import { ColorDot } from "@/design/primitives";
 import { COLOR_KEYS } from "@/design/theme";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = { colors: readonly CardColor[]; problem: string | undefined; onChange: (colors: CardColor[]) => void };
+type Props = {
+  label: string;
+  hint: string;
+  colors: readonly CardColor[];
+  choices?: readonly CardColor[];
+  problem: string | undefined;
+  onChange: (colors: CardColor[]) => void;
+};
 
-export function ColorField({ colors, problem, onChange }: Props) {
+const ALL_COLORS = COLOR_KEYS as readonly CardColor[];
+
+export function ColorField({ label, hint, colors, choices = ALL_COLORS, problem, onChange }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const isFull = colors.length >= customCardLimits.colorsMax;
   return (
     <div className="aegis-field">
       <span id={id} className="aegis-field__label">
-        {t("customCards.editor.details.colors")}
+        {label}
       </span>
-      <ChipRow label={t("customCards.editor.details.colors")}>
-        {(COLOR_KEYS as readonly CardColor[]).map((color) => {
+      <ChipRow label={label}>
+        {choices.map((color) => {
           const isSelected = colors.includes(color);
           return (
             <Chip
@@ -35,9 +44,7 @@ export function ColorField({ colors, problem, onChange }: Props) {
           );
         })}
       </ChipRow>
-      <span className="aegis-field__message">
-        {t("customCards.editor.details.colorsHint", { limit: customCardLimits.colorsMax })}
-      </span>
+      <span className="aegis-field__message">{hint}</span>
       <FieldProblem message={problem} />
     </div>
   );

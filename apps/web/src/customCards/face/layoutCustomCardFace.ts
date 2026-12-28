@@ -42,7 +42,8 @@ const EVO_COST_GAP = 14;
 const GLYPH_WHITE_SHARE = 0.42;
 const ID_PLATE = { width: 152, height: 44, chamfer: 16, fontSize: 23 };
 
-function getSections({ effectText, inheritedEffectText, securityEffectText }: CustomCardFacts): CustomCardSection[] {
+function getSections(facts: CustomCardFacts): CustomCardSection[] {
+  const { effectText, inheritedEffectText, securityEffectText, optionName, optionEffectText } = facts;
   const { effectPadding, footPadding, footLabelHeight } = customCardFaceMetrics;
   const effectHeight = effectPadding.top + effectPadding.bottom;
   const footHeight = footPadding.top + footLabelHeight + footPadding.bottom;
@@ -50,6 +51,11 @@ function getSections({ effectText, inheritedEffectText, securityEffectText }: Cu
     { block: CustomCardTextBlock.EFFECT.value, text: effectText ?? "", fixedHeight: effectHeight },
     { block: CustomCardTextBlock.INHERITED_EFFECT.value, text: inheritedEffectText ?? "", fixedHeight: footHeight },
     { block: CustomCardTextBlock.SECURITY_EFFECT.value, text: securityEffectText ?? "", fixedHeight: footHeight },
+    {
+      block: CustomCardTextBlock.OPTION_EFFECT.value,
+      text: [optionName, optionEffectText].filter(Boolean).join("\n"),
+      fixedHeight: footHeight,
+    },
   ];
   return sections.filter((section) => section.text.trim() !== "");
 }

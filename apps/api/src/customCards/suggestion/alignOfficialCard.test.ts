@@ -35,6 +35,7 @@ describe("aligning an official card with its effects", () => {
   it("pairs untimed text, repeated timings and security text by position", () => {
     expect(listPairs("LM-059")).toEqual([
       { section: "effect", text: "While you don't have [He", triggers: ["Static"], costs: [] },
+      { section: "option", text: "While you don't have [He", triggers: ["Static"], costs: [] },
       { section: "effect", text: "[Main] Reveal the top 2 ", triggers: ["Main"], costs: [] },
       { section: "effect", text: "[Main] ＜Delay＞\n・1 of you", triggers: ["Main"], costs: [] },
       { section: "security", text: "[Security] Reveal the to", triggers: ["Security"], costs: [] },
@@ -50,7 +51,33 @@ describe("aligning an official card with its effects", () => {
   });
 
   it("pairs no effect when the card has an effect its text does not explain", () => {
-    expect(listPairs("BT27-035").flatMap(({ triggers }) => triggers)).toEqual([]);
+    expect(listPairs("BT16-036").flatMap(({ triggers }) => triggers)).toEqual([]);
+  });
+
+  it("keeps the two sides of a Dual Card apart", () => {
+    const pairs = listPairs("BT27-032");
+    expect(pairs.filter(({ section }) => section === "option")).toEqual([
+      { section: "option", text: "Use Req. ＜[DATA SQUAD] t", triggers: ["Static"], costs: [] },
+      { section: "option", text: "[Main] Return 1 of your ", triggers: ["Main"], costs: [] },
+      { section: "option", text: "＜Arts Digivolve＞", triggers: [], costs: [] },
+    ]);
+    expect(pairs.filter(({ section }) => section === "effect").flatMap(({ triggers }) => triggers)).toEqual([
+      "Static",
+      "Static",
+      "Static",
+      "WhenDigivolving",
+      "AllTurns",
+    ]);
+  });
+
+  it("offers the Main text of an Option card to the Option side, unless the card stays in play", () => {
+    expect(listPairs("ST1-16").map(({ section, triggers }) => [section, triggers])).toEqual([
+      ["effect", ["Main"]],
+      ["option", ["Main"]],
+      ["security", ["Security"]],
+    ]);
+    const staysInPlay = listPairs("LM-059").filter(({ section }) => section === "option");
+    expect(staysInPlay.flatMap(({ triggers }) => triggers)).toEqual(["Static"]);
   });
 
   it("pairs no clause when a timing has more clauses than effects", () => {

@@ -20,6 +20,11 @@ const FRAME_CREDITS: readonly FrameCredit[] = [
     author: "Quietype",
   },
   {
+    key: "customCards.editor.frameCredits.dual",
+    author: "@rlvvmc",
+    url: "https://github.com/rlv-ab",
+  },
+  {
     key: "customCards.editor.frameCredits.layout",
     author: "Digi-Viz",
     url: "https://digi-viz.com/card-creator",

@@ -2,7 +2,7 @@ import { buildCustomCardDefinition } from "@aegis/shared/customCards/buildCustom
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import type { CustomCardDefinition } from "@aegis/shared/customCards/CustomCardDefinition";
 import type { CustomSetCard } from "@aegis/shared/customCards/CustomSetContracts";
-import { isScriptedCustomCard } from "#api/customCards/isScriptedCustomCard";
+import { isScriptedCustomCard } from "@aegis/shared/customCards/isScriptedCustomCard";
 
 type Params = { cards: readonly CustomSetCard[]; setCode: string; customBuild: CustomBuildReference };
 

@@ -8,16 +8,18 @@ const WEIGHT = 700;
 const SIZE = 20;
 
 export async function loadCustomCardFaceFonts({ facts }: Pick<CustomCardFaceInput, "facts">): Promise<void> {
-  const { name, form, attributes, types, effectText, inheritedEffectText, securityEffectText } = facts;
+  const { name, form, attributes, types, optionName } = facts;
   const text = [
     LATIN_SAMPLE,
     name,
     form,
     ...attributes,
     ...types,
-    effectText,
-    inheritedEffectText,
-    securityEffectText,
+    facts.effectText,
+    facts.inheritedEffectText,
+    facts.securityEffectText,
+    optionName,
+    facts.optionEffectText,
   ].join("");
   await Promise.allSettled(
     Object.values(customCardFaceFonts).map((family) =>

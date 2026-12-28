@@ -97,7 +97,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     failedAttempts > 0
       ? allProblems
       : allProblems.filter(({ code }) => code !== CustomCardFactsProblemCode.REQUIRED.value);
-  const hasTextProblem = allProblems.some(({ path }) => String(path[0]).endsWith("Text"));
+  const hasTextProblem = allProblems.some(
+    ({ path, code }) => code !== CustomCardFactsProblemCode.REQUIRED.value && String(path[0]).endsWith("Text"),
+  );
   const status = getScriptStatus({ facts: printedFacts, script });
   const shownNumber = assignedNumber ?? getNextCardNumber(set.cards);
   const displayId = formatCustomCardDisplayId({ setCode, cardNumber: shownNumber });
@@ -134,7 +136,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   function confirmScript() {
     setScript((current) => ({
       ...current,
-      confirmedKey: getConfirmationKey({ facts, scriptText: current.text }),
+      confirmedKey: getConfirmationKey({ facts: printedFacts, scriptText: current.text }),
     }));
     editorRef.current?.querySelector<HTMLElement>(".cc-script-status")?.focus({ preventScroll: true });
   }
@@ -310,7 +312,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           ) : null}
           {step === EditorStep.EFFECTS.value ? (
             <EffectsStep
-              facts={facts}
+              facts={printedFacts}
               problems={problems}
               script={script}
               status={status}
@@ -381,6 +383,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         >
           {needsConfirmation ? (
             <ConfirmScriptButton
+              facts={printedFacts}
               script={getShownScript({ script, suggestion: usedSuggestion.suggestion })}
               usedSuggestion={usedSuggestion}
               onConfirm={confirmScript}

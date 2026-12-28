@@ -15,6 +15,7 @@ const otherEffectReference = /\bactivate\b[^.]*\[(?:main|security)\][^.]*\beffec
 const keywordActionKinds: Readonly<Record<string, RegExp>> = {
   recovery: /"Recover"|"addTop"/,
   save: /"PlaceUnder"/,
+  usereq: /"WaiveColorRequirement"/,
 };
 
 export function hasPieceEvidence({ text, piece, reminders }: Params): boolean {
@@ -78,7 +79,7 @@ function hasSameKeywords({ clause, rules, json }: Evidence): boolean {
   const clauseLetters = clause.toLowerCase().replace(/[^a-z]/g, "");
   const withoutReminders = clause.replace(/\([^()]*\)/g, "");
   return (
-    [...withoutReminders.matchAll(/<[^<>]*>?/g)].every(([keyword]) => {
+    [...withoutReminders.matchAll(/<(?!\[)[^<>]*>?/g)].every(([keyword]) => {
       const name = getKeywordName(keyword);
       return letters.includes(name) || keywordActionKinds[name]?.test(json) === true;
     }) && rules.every(({ key, value }) => key !== "keyword" || clauseLetters.includes(getKeywordName(String(value))))

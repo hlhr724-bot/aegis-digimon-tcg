@@ -9,6 +9,8 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
     "Der vererbte Effekttext passt nicht auf die Karte. Kürzen Sie ihn.",
   "customCards.editor.overflow.securityEffectText":
     "Der Security-Effekttext passt nicht auf die Karte. Kürzen Sie ihn.",
+  "customCards.editor.overflow.optionName": "Der Options-Name ist zu lang für die Karte. Kürzen Sie ihn.",
+  "customCards.editor.overflow.optionEffectText": "Der Options-Effekttext passt nicht auf die Karte. Kürzen Sie ihn.",
   "customCards.editor.imageError.unsupportedType": "Wählen Sie ein PNG- oder JPEG-Bild.",
   "customCards.editor.imageError.unreadable": "Aegis kann dieses Bild nicht öffnen. Wählen Sie eine andere Datei.",
   "customCards.editor.imageError.tooLarge":
@@ -17,6 +19,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.frameCredits.modern": "Moderne Vorlagen, basierend auf Arbeiten von Eronan:",
   "customCards.editor.frameCredits.more": "Weitere Vorlagen:",
   "customCards.editor.frameCredits.classic": "Klassische Vorlagen, ursprünglich auf WithTheWill:",
+  "customCards.editor.frameCredits.dual": "Vorlagen für Dual-Karten:",
   "customCards.editor.frameCredits.layout": "Layout des Karteneditors:",
   "customCards.editor.step.details": "Details",
   "customCards.editor.step.art": "Bild",
@@ -86,12 +89,21 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Memory-Kosten",
   "customCards.editor.evo.remove": "Digitationskosten {number} entfernen",
   "customCards.editor.evo.add": "Digitationskosten hinzufügen",
+  "customCards.editor.details.optionSide": "Options-Seite",
+  "customCards.editor.details.isDual": "Dual-Karte: Options-Seite hinzufügen",
+  "customCards.editor.details.isDualHint":
+    "Spieler verwenden diese Karte als Option oder digitieren zu ihr. Sie können sie nicht als Digimon ausspielen.",
+  "customCards.editor.details.optionName": "Options-Name",
+  "customCards.editor.details.optionColors": "Farbanforderung der Option",
+  "customCards.editor.details.optionColorsHint":
+    "Spieler brauchen diese Farben auf ihrer Seite, um die Option zu verwenden.",
   "customCards.editor.text.title": "Kartentext",
   "customCards.editor.text.note":
     "Schreiben Sie den Text wie auf einer offiziellen Karte. Eine Karte ohne Effekttext läuft automatisch.",
   "customCards.editor.text.effect": "Effekt",
   "customCards.editor.text.inherited": "Vererbter Effekt",
   "customCards.editor.text.security": "Security-Effekt",
+  "customCards.editor.text.option": "Options-Effekt",
   "customCards.editor.text.insertBar": "Einfügen in: {label}",
   "customCards.editor.text.insert": "{marker} einfügen",
   "customCards.editor.text.more": "Mehr…",

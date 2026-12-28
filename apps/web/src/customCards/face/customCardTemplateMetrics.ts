@@ -46,6 +46,17 @@ export const customCardTemplateMetrics = {
       footTop: 0,
       footHeight: 0,
     },
+    dual: {
+      windowBottom: 3166,
+      effectBottom: 2910,
+      effectTextBottom: 2765,
+      bandTop: 2905,
+      bandHeight: 364,
+      bandCenterY: 3056,
+      traitsTop: 3178,
+      footTop: 3285,
+      footHeight: 742,
+    },
     egg: {
       ...SMALL_FRAME,
       bandTop: 3061,

@@ -1,8 +1,10 @@
 import type { CardDefinition } from "@aegis/shared/cards/types";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { isOptionSideEffect } from "@aegis/shared/customCards/isOptionSideEffect";
 import type { CardEffect } from "@aegis/shared/effects/ir/card";
 import { PRINTED_TIMING_LABELS } from "@aegis/shared/effects/printedClauses";
 import type { DigivolutionRequirement } from "@aegis/shared/effects/ir/requirements/digivolve";
+import { CardKind } from "@aegis/shared/schema/enums";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import { CardTextClauseKind } from "#api/customCards/suggestion/CardTextClauseKind";
 import { getKeywordName } from "#api/customCards/suggestion/getKeywordName";
@@ -10,7 +12,8 @@ import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 
 type Params = {
-  definition: Pick<CardDefinition, "effectText" | "inheritedEffectText" | "securityEffectText">;
+  definition: Pick<CardDefinition, "effectText" | "inheritedEffectText" | "securityEffectText" | "optionEffect"> &
+    Partial<Pick<CardDefinition, "kinds" | "isDualCard">>;
   effects: readonly CardEffect[];
   digivolutionRequirement?: readonly DigivolutionRequirement[];
 };
@@ -18,7 +21,7 @@ type AlignedClause = { section: CustomTextSection; text: string; piece: ScriptPi
 type SectionParams = { clauses: readonly CardTextClause[]; effects: readonly CardEffect[] };
 type Pairs = Map<CardTextClause, CardEffect[]>;
 
-const { EFFECT, INHERITED, SECURITY } = CustomTextSection;
+const { EFFECT, INHERITED, SECURITY, OPTION } = CustomTextSection;
 const { TIMED, UNTIMED, KEYWORD, DIGIVOLUTION } = CardTextClauseKind;
 const placeFlags = [
   ["Hand", "isFromHand"],
@@ -26,20 +29,31 @@ const placeFlags = [
   ["Breeding", "isBreeding"],
   ["Security", "isSecurity"],
 ] as const;
+const placesItself = /"(?:PlaceInBattleAreaSelf|Delay)"/;
 const placeLabels: ReadonlySet<string> = new Set(placeFlags.map(([label]) => label));
 
 export function alignOfficialCard({ definition, effects, digivolutionRequirement = [] }: Params): AlignedClause[] {
+  const isOption = definition.isDualCard !== true && definition.kinds?.includes(CardKind.Option) === true;
   const securityClauses = splitCardText(definition.securityEffectText ?? "");
   const securityLabels = new Set(securityClauses.flatMap(({ labels }) => labels));
   const sectionOf = (effect: CardEffect): CustomTextSection => {
     if (effect.isInherited) {
       return INHERITED.value;
     }
+    if (definition.isDualCard && isOptionSideEffect(effect)) {
+      return OPTION.value;
+    }
     const label = PRINTED_TIMING_LABELS[effect.trigger];
     return effect.isSecurity && label !== undefined && securityLabels.has(label) ? SECURITY.value : EFFECT.value;
   };
-  return Object.values(CustomTextSection).flatMap(({ value: section, textKey }) => {
-    const clauses = section === SECURITY.value ? securityClauses : splitCardText(definition[textKey] ?? "");
+  const clausesBySection = {
+    [EFFECT.value]: splitCardText(definition.effectText ?? ""),
+    [INHERITED.value]: splitCardText(definition.inheritedEffectText ?? ""),
+    [SECURITY.value]: securityClauses,
+    [OPTION.value]: splitCardText(definition.optionEffect ?? ""),
+  };
+  return Object.values(CustomTextSection).flatMap(({ value: section }) => {
+    const clauses = clausesBySection[section];
     const sectionEffects = effects.filter((effect) => !effect.isLinked && sectionOf(effect) === section);
     const pieces = new Map<CardTextClause, ScriptPiece>();
     for (const [clause, paired] of pairSection({ clauses, effects: sectionEffects })) {
@@ -50,11 +64,28 @@ export function alignOfficialCard({ definition, effects, digivolutionRequirement
         pieces.set(clause, { effects: [], digivolutionRequirement: requirements });
       }
     }
+    if (section === OPTION.value) {
+      for (const clause of clauses.filter(isArtsDigivolve)) {
+        pieces.set(clause, { effects: [] });
+      }
+    }
     return clauses.flatMap((clause) => {
       const piece = pieces.get(clause);
-      return piece === undefined ? [] : [{ section, text: clause.text, piece }];
+      if (piece === undefined) {
+        return [];
+      }
+      const aligned = { section, text: clause.text, piece };
+      return isOption && canPrintOnOptionSide(piece) ? [aligned, { ...aligned, section: OPTION.value }] : [aligned];
     });
   });
+}
+
+function isArtsDigivolve({ kind, text }: CardTextClause): boolean {
+  return kind === KEYWORD.value && getKeywordName(text) === "artsdigivolve";
+}
+
+function canPrintOnOptionSide({ effects }: ScriptPiece): boolean {
+  return effects.length > 0 && effects.every(isOptionSideEffect) && !placesItself.test(JSON.stringify(effects));
 }
 
 function pairSection({ clauses, effects }: SectionParams): Pairs {

@@ -1,7 +1,8 @@
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
+import { CustomTextSection } from "#shared/customCards/CustomTextSection";
 
-type Params = Pick<CustomCardFacts, "effectText" | "inheritedEffectText" | "securityEffectText">;
+type Params = Pick<CustomCardFacts, (typeof CustomTextSection)[keyof typeof CustomTextSection]["textKey"]>;
 
-export function hasCustomCardEffectText({ effectText, inheritedEffectText, securityEffectText }: Params): boolean {
-  return [effectText, inheritedEffectText, securityEffectText].some((text) => text !== undefined && text.trim() !== "");
+export function hasCustomCardEffectText(facts: Params): boolean {
+  return Object.values(CustomTextSection).some(({ textKey }) => (facts[textKey] ?? "").trim() !== "");
 }

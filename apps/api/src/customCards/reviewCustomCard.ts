@@ -22,6 +22,8 @@ export function reviewCustomCard({ facts: input, script }: Params): Review {
     facts.effectText,
     facts.inheritedEffectText,
     facts.securityEffectText,
+    facts.optionName,
+    facts.optionEffectText,
     facts.form,
     ...facts.attributes,
     ...facts.types,

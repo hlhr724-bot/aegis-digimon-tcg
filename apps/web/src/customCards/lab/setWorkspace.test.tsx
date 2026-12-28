@@ -60,6 +60,22 @@ describe("set workspace", () => {
     expect(document.activeElement?.className).toBe("cc-workspace-panel");
   });
 
+  it("finds a Dual Card by the name and text of its Option side", async () => {
+    const [blipmon, buoymon] = createOwnSet().cards;
+    const optionSide = {
+      optionName: "Signal Flood",
+      optionEffectText: "[Main] Gain 2 memory.",
+      optionColors: blipmon!.facts.colors,
+    };
+    openWorkspace({ cards: [{ ...blipmon!, facts: { ...blipmon!.facts, ...optionSide } }, buoymon!] }, () => ({}));
+    const search = await screen.findByLabelText("Search set cards");
+    for (const value of ["signal flood", "gain 2"]) {
+      fireEvent.change(search, { target: { value } });
+      expect(screen.getByRole("button", { name: "Edit Blipmon" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Edit Buoymon" })).toBeNull();
+    }
+  });
+
   it("does not publish while the set has blockers and links to each fix", async () => {
     const { navigate, requests } = openWorkspace(
       { publishBlockers: [{ code: "script_invalid", cardNumber: 2 }] },

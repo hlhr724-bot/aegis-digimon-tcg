@@ -1,6 +1,6 @@
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import type { CustomCardDefinition } from "@aegis/shared/customCards/CustomCardDefinition";
-import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
+import { hasCustomScriptForTexts } from "@aegis/shared/customCards/hasCustomScriptForTexts";
 import { isCardOfCustomBuild } from "@aegis/shared/customCards/isCardOfCustomBuild";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
@@ -23,7 +23,8 @@ export function checkCustomBuild(payload: CustomBuildPayload): CheckedCustomBuil
     if (definitions.has(cardId)) {
       return { isLoaded: false, reason: CustomBuildRefusalReason.DUPLICATE_CARD.value, cardId };
     }
-    if (definition.custom.isScripted !== (compiled !== null || !hasCustomCardEffectText(definition))) {
+    const texts = { ...definition, optionEffectText: definition.optionEffect };
+    if (definition.custom.isScripted !== hasCustomScriptForTexts({ texts, script: compiled })) {
       return { isLoaded: false, reason: CustomBuildRefusalReason.SCRIPT_MISMATCH.value, cardId };
     }
     definitions.set(cardId, definition);

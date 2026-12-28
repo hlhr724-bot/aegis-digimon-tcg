@@ -22,6 +22,11 @@ type Params = {
   height: number;
 };
 
+const LABELS: Partial<Record<CustomCardTextBlock, string>> = {
+  [CustomCardTextBlock.INHERITED_EFFECT.value]: "INHERITED EFFECT",
+  [CustomCardTextBlock.SECURITY_EFFECT.value]: "SECURITY EFFECT",
+  [CustomCardTextBlock.OPTION_EFFECT.value]: "OPTION EFFECT",
+};
 const LABEL_FONT_SIZE = 20;
 const LABEL_RISE = 3;
 const DIVIDER_HEIGHT = 3;
@@ -61,7 +66,7 @@ export function buildFootPanel({ sections, fit, palette, top, height }: Params):
     const labelTop = sectionTop + footPadding.top;
     commands.push(
       buildFaceText({
-        text: section.block === CustomCardTextBlock.SECURITY_EFFECT.value ? "SECURITY EFFECT" : "INHERITED EFFECT",
+        text: LABELS[section.block] ?? "",
         x: frame + panelPaddingX,
         y: getCenteredBaseline({ centerY: labelTop + footLabelHeight / 2 - LABEL_RISE, size: LABEL_FONT_SIZE }),
         font: getDisplayFont({ size: LABEL_FONT_SIZE, weight: 700 }),

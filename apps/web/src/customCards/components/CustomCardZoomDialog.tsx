@@ -25,6 +25,7 @@ type Props = {
 
 const PRINTED_TEXTS = [
   { field: CardTextField.EFFECT.value, labelKey: "overlay.printedEffect" },
+  { field: CardTextField.OPTION.value, labelKey: "library.optionEffect" },
   { field: CardTextField.INHERITED.value, labelKey: "library.inheritedEffect" },
   { field: CardTextField.SECURITY.value, labelKey: "library.securityEffect" },
 ] as const satisfies readonly { field: CardTextField; labelKey: TranslationKey }[];
@@ -83,7 +84,10 @@ export function CustomCardZoomDialog({ cardId, onClose, onReport, onOpenSet }: P
             const text = definition[field];
             return text ? (
               <section key={field}>
-                <h3>{t(labelKey)}</h3>
+                <h3>
+                  {t(labelKey)}
+                  {field === CardTextField.OPTION.value && definition.dualEffect ? `: ${definition.dualEffect}` : null}
+                </h3>
                 <p className="cc-zoom__text">
                   <EffectText text={text} cardId={cardId} field={field} surface="card-detail" />
                 </p>

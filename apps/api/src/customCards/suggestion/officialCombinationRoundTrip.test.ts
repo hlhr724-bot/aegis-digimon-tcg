@@ -71,7 +71,9 @@ beforeAll(async () => {
       return [];
     }
     const visibleIndex = hideSentence(sentence);
-    const section = (timing.startsWith("security") ? CustomTextSection.SECURITY : CustomTextSection.EFFECT).value;
+    const section =
+      [CustomTextSection.SECURITY, CustomTextSection.OPTION].find(({ value }) => timing.startsWith(value))?.value ??
+      CustomTextSection.EFFECT.value;
     const found = findCombinedScript({ index: visibleIndex, section, text: printSentence(sentence) });
     if (found === undefined || !validateCustomScript({ effects: found.piece.effects }).isValid) {
       return [];

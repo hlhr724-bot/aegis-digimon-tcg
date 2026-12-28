@@ -100,6 +100,38 @@ describe("custom set builds", () => {
     });
   });
 
+  it("publishes a Dual Card as scripted only when its Option side has a Main effect", async () => {
+    const facts = {
+      ...customCardFacts,
+      kind: "Digimon",
+      level: 5,
+      dp: 7000,
+      effectText: "[On Play] Draw 1.",
+      optionName: "Tidal Crash",
+      optionEffectText: "[Main] Draw 1.",
+      optionColors: ["Blue"],
+    };
+    const formatScript = (triggers: string[]) =>
+      JSON.stringify({
+        effects: triggers.map((trigger) => ({
+          trigger,
+          actions: [{ kind: "Draw", controller: "mine", amount: 1 }],
+        })),
+      });
+    await server.addCard({ user: author, setId, facts, script: formatScript(["OnPlay"]) });
+    await server.addCard({ user: author, setId, cardNumber: 2, facts, script: formatScript(["OnPlay", "Main"]) });
+    expect(await server.publish({ user: author, setId })).toMatchObject({ cardCount: 2, manualCount: 1 });
+    const [withoutMain, complete] = (await getPayload(1)).cards;
+    expect(withoutMain).toMatchObject({
+      definition: { kinds: ["Digimon", "Option"], dualEffect: "Tidal Crash", custom: { isScripted: false } },
+      compiled: null,
+    });
+    expect(complete).toMatchObject({
+      definition: { optionEffect: "[Main] Draw 1.", custom: { isScripted: true } },
+      compiled: { effects: [{ trigger: "OnPlay" }, { trigger: "Main" }] },
+    });
+  });
+
   it("moves the set to unlisted, locks its code and keeps published payloads unchanged", async () => {
     await server.addCard({ user: author, setId });
     await server.publish({ user: author, setId });

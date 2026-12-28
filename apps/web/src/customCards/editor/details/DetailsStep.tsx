@@ -13,8 +13,11 @@ import { FormSection } from "@/customCards/editor/details/FormSection";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
 import { listOfficialTraits } from "@/customCards/editor/details/listOfficialTraits";
+import { OptionSideFields } from "@/customCards/editor/details/OptionSideFields";
 import { Stepper } from "@/customCards/editor/details/Stepper";
 import { TraitListField } from "@/customCards/editor/details/TraitListField";
+import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
+import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import { Field } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/details/details.css";
@@ -52,7 +55,20 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
             onChange={(kind) => onChange({ kind })}
           />
         </div>
-        <ColorField colors={facts.colors} problem={getMessage("colors")} onChange={(colors) => onChange({ colors })} />
+        <ColorField
+          label={t("customCards.editor.details.colors")}
+          hint={t("customCards.editor.details.colorsHint", { limit: customCardLimits.colorsMax })}
+          colors={facts.colors}
+          problem={getMessage("colors")}
+          onChange={(colors) =>
+            onChange({
+              colors,
+              ...(facts.optionColors && {
+                optionColors: keepOptionColors({ colors, optionColors: facts.optionColors }),
+              }),
+            })
+          }
+        />
       </FormSection>
       <FormSection title={t("customCards.editor.details.nameTitle")}>
         <div className="cc-name-fields">
@@ -109,7 +125,7 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
           ) : null}
           {fields.includes("playCost") ? (
             <Stepper
-              label={t("customCards.editor.details.playCost")}
+              label={t(isDualDraft(facts) ? "library.rowUseCost" : "customCards.editor.details.playCost")}
               value={playCost}
               min={0}
               max={customCardLimits.playCostMax}
@@ -182,6 +198,9 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
           />
         </div>
       </FormSection>
+      {fields.includes("optionName") ? (
+        <OptionSideFields facts={facts} problems={problems} onChange={onChange} />
+      ) : null}
       <FormSection title={t("customCards.editor.text.title")}>
         <p className="cc-section-note">{t("customCards.editor.text.note")}</p>
         <CardTextFields facts={facts} problems={problems} onChange={onChange} />

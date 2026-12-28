@@ -51,6 +51,10 @@ type OpenDialog =
   | { kind: "effect" };
 
 const KEYWORD_CHOICE = "keyword";
+const SECTION_TRIGGERS: Partial<Record<CustomTextSection, EffectTrigger>> = {
+  [CustomTextSection.SECURITY.value]: "Security",
+  [CustomTextSection.OPTION.value]: "Main",
+};
 
 export function SentenceEffects({
   script,
@@ -81,7 +85,6 @@ export function SentenceEffects({
   });
   const cardDetails = showsCardDetails ? readback.cardDetails : [];
   const isEmpty = effects.length === 0 && cardDetails.length === 0;
-  const isSecurity = section === CustomTextSection.SECURITY.value;
   const onEditValue =
     onEdited &&
     ((segment: ReadbackValueSegment, token: HTMLElement) => {
@@ -108,7 +111,7 @@ export function SentenceEffects({
   }
 
   function startEffect() {
-    const trigger: EffectTrigger | undefined = isSecurity ? "Security" : getPrintedTrigger(sentence ?? "");
+    const trigger = SECTION_TRIGGERS[section] ?? getPrintedTrigger(sentence ?? "");
     if (trigger === undefined) {
       setDialog({ kind: "effect" });
     } else {

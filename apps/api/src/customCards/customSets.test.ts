@@ -183,10 +183,22 @@ describe("custom set cards", () => {
 
   it("refuses blocked text in facts and in script strings", async () => {
     const script = JSON.stringify({ effects: [{ trigger: "OnPlay", actions: [{ kind: "Draw", raw: "fuck" }] }] });
+    const dualFacts = {
+      ...customCardFacts,
+      kind: "Digimon",
+      level: 4,
+      dp: 5_000,
+      effectText: "[On Play] Draw 1 card.",
+      optionName: "Signal Flood",
+      optionEffectText: "[Main] Draw 1 card.",
+      optionColors: ["Blue"],
+    };
     for (const change of [
       { facts: { ...customCardFacts, name: "fuck" } },
       { facts: { ...customCardFacts, effectText: "fuck" } },
       { facts: { ...customCardFacts, types: ["fuck"] } },
+      { facts: { ...dualFacts, optionName: "fuck" } },
+      { facts: { ...dualFacts, optionEffectText: "[Main] fuck" } },
       { script },
     ]) {
       expect(

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { allCards } from "@aegis/shared/cards/registry";
 import type { CardDefinition } from "@aegis/shared/cards/types";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import type { SuggestCustomScriptRequest } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
@@ -18,13 +19,25 @@ import { EffectText } from "@/game/EffectText";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
-type PrintedTexts = Pick<CustomCardFacts, "effectText" | "inheritedEffectText" | "securityEffectText">;
+type PrintedTexts = SuggestCustomScriptRequest & Pick<CustomCardFacts, "optionName" | "optionColors">;
 
 type Props = {
   hasScript: boolean;
   onCopy: (copy: { script: CompiledCard; texts?: PrintedTexts }) => void;
   onClose: () => void;
 };
+
+function getPrintedTexts(card: CardDefinition): PrintedTexts {
+  const { effectText, inheritedEffectText, securityEffectText, optionEffect, dualEffect } = card;
+  return {
+    effectText,
+    inheritedEffectText,
+    securityEffectText,
+    optionName: card.isDualCard ? dualEffect : undefined,
+    optionEffectText: card.isDualCard ? optionEffect : undefined,
+    optionColors: card.isDualCard ? (card.optionColorRequirements ?? card.colors) : undefined,
+  };
+}
 
 const SEARCH_MIN_LENGTH = 2;
 const RESULTS_MAX = 30;
@@ -42,16 +55,23 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
       ? []
       : allCards()
           .filter(
-            ({ custom, cardId: id, nameEn, effectText, inheritedEffectText, securityEffectText }) =>
+            ({ custom, cardId: id, nameEn, dualEffect, ...result }) =>
               custom === undefined &&
-              [id, nameEn, effectText, inheritedEffectText, securityEffectText].some((text) =>
-                text?.toLowerCase().includes(words),
-              ),
+              [
+                id,
+                nameEn,
+                dualEffect,
+                result.effectText,
+                result.inheritedEffectText,
+                result.securityEffectText,
+                result.optionEffect,
+              ].some((text) => text?.toLowerCase().includes(words)),
           )
           .sort((first, second) => Number(isNamed(second)) - Number(isNamed(first)))
           .slice(0, RESULTS_MAX);
   }, [words]);
   const card = results.find((result) => result.cardId === cardId);
+  const printedTexts = card && getPrintedTexts(card);
   const script = useMemo(() => {
     const official = cardId === undefined ? undefined : getOfficialCustomScript(cardId);
     const validation = official && validateCustomScript(official);
@@ -62,8 +82,7 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
     if (!card || !script) {
       return;
     }
-    const { effectText, inheritedEffectText, securityEffectText } = card;
-    onCopy({ script, ...(hasTexts && { texts: { effectText, inheritedEffectText, securityEffectText } }) });
+    onCopy({ script, ...(hasTexts && { texts: getPrintedTexts(card) }) });
   }
 
   return (
@@ -103,18 +122,18 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
         {card ? (
           <section aria-label={card.nameEn}>
             {Object.values(CustomTextSection).map(({ value, textKey }) =>
-              card[textKey] ? (
+              printedTexts?.[textKey] ? (
                 <div key={value}>
                   <h3>{t(getTextSectionKey(value))}</h3>
                   <p>
-                    <EffectText text={card[textKey]} />
+                    <EffectText text={printedTexts[textKey]} />
                   </p>
                   {script ? (
                     <SentenceEffects
                       script={script}
                       section={value}
                       effectIndexes={script.effects.flatMap((effect, index) =>
-                        getEffectSection(effect) === value ? [index] : [],
+                        getEffectSection({ effect, isDual: card.isDualCard === true }) === value ? [index] : [],
                       )}
                       showsCardDetails={value === CustomTextSection.EFFECT.value}
                       messages={messages}

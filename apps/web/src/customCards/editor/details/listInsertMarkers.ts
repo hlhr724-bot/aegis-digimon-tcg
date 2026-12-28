@@ -43,6 +43,7 @@ const COMMON: Record<CustomTextSection, readonly string[]> = {
   ],
   inherited: ["[When Attacking]", "[Your Turn]", "[All Turns]", "[Once Per Turn]", "＜Jamming＞", "＜Draw 1＞"],
   security: ["[Security]", "＜Draw 1＞"],
+  option: ["[Main]", "＜Draw 1＞", "＜Recovery +1 (Deck)＞", "＜De-Digivolve 1＞"],
 };
 
 function formatKeyword(keyword: Keyword): string {
@@ -57,7 +58,7 @@ export function listInsertMarkers(section: CustomTextSection): InsertMarkers {
   const common = COMMON[section];
   const timings = Object.values(PRINTED_TIMING_LABELS).map((label) => `[${label}]`);
   const keywords = KEYWORDS.filter((keyword) => !EXCLUDED_KEYWORDS.has(keyword)).map(formatKeyword);
-  const isSecurity = section === CustomTextSection.SECURITY.value;
-  const all = [...(isSecurity ? [] : [...timings, ...LIMITS]), ...keywords];
+  const hasOneTiming = section === CustomTextSection.SECURITY.value || section === CustomTextSection.OPTION.value;
+  const all = [...(hasOneTiming ? [] : [...timings, ...LIMITS]), ...keywords];
   return { common, more: all.filter((marker) => !common.includes(marker)) };
 }

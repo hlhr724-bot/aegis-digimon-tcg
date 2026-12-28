@@ -42,13 +42,15 @@ const CARD_PROBLEM_KEYS: Partial<Record<CustomPublishBlockerCode, TranslationKey
 type SearchParams = { set: OwnCustomSet; card: CustomSetCard; search: string };
 
 function matchesSearch({ set: { setCode }, card: { cardNumber, facts }, search }: SearchParams): boolean {
-  const { name, effectText, inheritedEffectText, securityEffectText, types } = facts;
+  const { name, effectText, inheritedEffectText, securityEffectText, optionName, optionEffectText, types } = facts;
   return [
     name,
     formatCustomCardDisplayId({ setCode, cardNumber }),
     effectText,
     inheritedEffectText,
     securityEffectText,
+    optionName,
+    optionEffectText,
     ...types,
   ]
     .join(" ")

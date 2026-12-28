@@ -146,6 +146,40 @@ describe("suggesting a script from card text", () => {
     expect(clauses.reduce((sum, { effectCount }) => sum + effectCount, 0)).toBe(kept.length);
   });
 
+  it("reads the Option side from official Option wordings and runs it as Main effects", () => {
+    const { script, clauses, isComplete } = suggest({
+      effectText: "[When Digivolving] <Draw 1>.",
+      optionEffectText: "＜Use Req. ([TS] trait)＞\n[Main] Delete 1 of your opponent's Digimon.\n＜Arts Digivolve＞",
+    });
+    expect(clauses.map(({ section, match, effectCount }) => [section, match, effectCount])).toEqual([
+      ["effect", "exact", 1],
+      ["option", "exact", 1],
+      ["option", "exact", 1],
+      ["option", "exact", 0],
+    ]);
+    expect(isComplete).toBe(true);
+    expect(script?.effects).toMatchObject([
+      { trigger: "WhenDigivolving" },
+      { trigger: "Static", actions: [{ kind: "WaiveColorRequirement" }] },
+      { trigger: "Main", actions: [{ kind: "Delete" }] },
+    ]);
+  });
+
+  it("does not run a Digimon-side Main sentence of a Dual Card as its Option side", () => {
+    const sentence = "[Main] Delete 1 of your opponent's Digimon.";
+    expect(suggest({ effectText: sentence }).matches).toEqual(["exact"]);
+    expect(suggest({ effectText: sentence, optionEffectText: sentence }).matches).toEqual(["none", "exact"]);
+  });
+
+  it.each(["BT25-085", "BT26-056", "BT27-032", "BT27-035"])(
+    "gives the official Dual Card %s back both sides",
+    (cardId) => {
+      const { effectText, inheritedEffectText, optionEffect } = requireCardDefinition(cardId);
+      const { clauses } = suggest({ effectText, inheritedEffectText, optionEffectText: optionEffect });
+      expect(clauses.filter(({ section }) => section === "option").map(({ match }) => match)).not.toContain("none");
+    },
+  );
+
   it("returns no script for empty text", () => {
     expect(suggest({ effectText: "  " })).toMatchObject({ script: undefined, clauses: [], isComplete: false });
   });

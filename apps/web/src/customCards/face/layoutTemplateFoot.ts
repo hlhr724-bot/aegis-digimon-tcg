@@ -49,6 +49,7 @@ const COLUMN_TEXT_MARGIN = 19;
 const VISIBLE_BOTTOM = {
   digimon: { inherited: 4095, security: 4005 },
   "digimon-tall": { inherited: 0, security: 0 },
+  dual: { inherited: 0, security: 0 },
   egg: { inherited: 4020, security: 4010 },
   tamer: { inherited: 4095, security: 4010 },
   option: { inherited: 4095, security: 4010 },

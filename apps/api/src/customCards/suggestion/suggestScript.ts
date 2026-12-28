@@ -23,8 +23,14 @@ type ClauseParams = Pick<Params, "index"> & Pick<SuggestedClause, "section" | "t
 type ScriptedClause = { clause: SuggestedClause; piece?: ScriptPiece };
 
 export function suggestScript({ index, request }: Params): CustomScriptSuggestion {
+  const hasOptionSide = Boolean(request.optionEffectText?.trim());
   const scripted = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) =>
-    splitCardText(request[textKey] ?? "").map(({ text, labels }) => suggestClause({ index, section, text, labels })),
+    splitCardText(request[textKey] ?? "").map(({ text, labels }) => {
+      const suggested = suggestClause({ index, section, text, labels });
+      return hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })
+        ? { clause: withoutScript(suggested.clause) }
+        : suggested;
+    }),
   );
   const pieces = scripted.flatMap(({ piece }) => piece ?? []);
   const keptPieces = new Set(pieces.slice(0, countPiecesThatFit(pieces)));
@@ -36,6 +42,12 @@ export function suggestScript({ index, request }: Params): CustomScriptSuggestio
     clauses,
     isComplete: scripted.length > 0 && keptPieces.size === scripted.length,
   };
+}
+
+function isMisplacedMain({ section, piece }: { section: CustomTextSection; piece?: ScriptPiece }): boolean {
+  return (
+    section !== CustomTextSection.OPTION.value && piece?.effects.some(({ trigger }) => trigger === "Main") === true
+  );
 }
 
 function suggestClause({ index, section, text, labels }: ClauseParams): ScriptedClause {

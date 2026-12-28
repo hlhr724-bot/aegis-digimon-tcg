@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import type { CustomSetPage } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import { CardColor } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SetPageScreen } from "@/customCards/lab/SetPageScreen";
@@ -65,6 +66,36 @@ describe("set page", () => {
     expect(requests).not.toContain(`PUT ${LIBRARY}`);
     fireEvent.click(screen.getByRole("link", { name: "Queue: Custom queue" }));
     expect(navigate).toHaveBeenCalledWith(customCardsRoutes.play({ setId, mode: CustomPlayMode.QUEUE.value }));
+  });
+
+  it("shows the Option name and text of a Dual Card", async () => {
+    const dualSetId = "D4A2K7MQ";
+    const dualPage = `/community/custom-sets/${dualSetId}`;
+    const dualPayload = createCustomBuildPayload({
+      setId: dualSetId,
+      cards: [
+        {
+          cardNumber: 1,
+          facts: {
+            name: "Blipmon",
+            effectText: "[When Digivolving] Draw 1.",
+            optionName: "Signal Flood",
+            optionEffectText: "[Main] Gain 2 memory.",
+            optionColors: [CardColor.Blue],
+          },
+        },
+      ],
+    });
+    stubLabFetch({
+      [`GET ${dualPage}`]: () =>
+        createPage({ ...createSetSummary({ setId: dualSetId }), builds: [createBuildSummary({ setId: dualSetId })] }),
+      [`GET ${dualPage}/builds/3`]: () => dualPayload,
+    });
+    renderLabScreen({ signedIn: false, renderScreen: (props) => <SetPageScreen setId={dualSetId} {...props} /> });
+    fireEvent.click(await screen.findByRole("button", { name: "View Blipmon" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("heading", { name: "Option effect: Signal Flood" })).toBeTruthy();
+    expect(dialog.getByText(/Gain 2 memory/)).toBeTruthy();
   });
 
   it("adds, updates and removes a set for a signed-in player", async () => {

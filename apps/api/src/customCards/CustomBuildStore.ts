@@ -15,6 +15,7 @@ import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { resolveCustomDeck } from "@aegis/shared/customCards/resolveCustomDeck";
+import { isScriptedCustomCard } from "@aegis/shared/customCards/isScriptedCustomCard";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import type { Account, AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
@@ -24,7 +25,6 @@ import { customStorageLimits } from "#api/customCards/customStorageLimits";
 import { getCustomCardColors } from "#api/customCards/getCustomCardColors";
 import { getCustomPublishBlockers } from "#api/customCards/getCustomPublishBlockers";
 import { getNextCustomBuild } from "#api/customCards/getNextCustomBuild";
-import { isScriptedCustomCard } from "#api/customCards/isScriptedCustomCard";
 import { readOwnCustomSet } from "#api/customCards/readOwnCustomSet";
 import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomText";
 import { reviewCustomCard } from "#api/customCards/reviewCustomCard";
@@ -195,7 +195,10 @@ async function buildPayload({ set, kind, database }: PayloadParams): Promise<Cus
     setCode: set.setCode,
     name: set.name,
     authorName: set.authorName,
-    cards: set.cards.map(({ compiled }, index) => ({ definition: definitions[index]!, compiled })),
+    cards: set.cards.map(({ compiled }, index) => {
+      const definition = definitions[index]!;
+      return { definition, compiled: definition.custom.isScripted ? compiled : null };
+    }),
     showcaseDecks: set.showcaseDecks.map((deck) => {
       const { mainDeck, eggDeck } = resolveCustomDeck({ deck, customBuild, cardNumbers });
       return { deckId: deck.deckId, name: deck.name, mainDeck, eggDeck };

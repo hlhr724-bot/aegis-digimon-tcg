@@ -96,8 +96,8 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
   return { reminders, officialNames, templates, timingFrames, bodyTemplates, wordings, wordingsByWord };
 }
 
-function listTexts({ effectText, inheritedEffectText, securityEffectText }: CardDefinition): string[] {
-  return [effectText, inheritedEffectText, securityEffectText].filter((text) => text !== undefined);
+function listTexts({ effectText, inheritedEffectText, securityEffectText, optionEffect }: CardDefinition): string[] {
+  return [effectText, inheritedEffectText, securityEffectText, optionEffect].filter((text) => text !== undefined);
 }
 
 function createSlicedRunner() {

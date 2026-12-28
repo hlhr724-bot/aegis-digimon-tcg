@@ -1,4 +1,5 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { CardKind } from "@aegis/shared/schema/enums";
 import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
 import { buildTextLineCommands } from "@/customCards/face/buildTextLineCommands";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
@@ -7,7 +8,7 @@ import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
 import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
-import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
+import type { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
 import { fitShortText } from "@/customCards/face/fitShortText";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
 import { getTemplateX } from "@/customCards/face/getTemplateX";
@@ -30,9 +31,7 @@ export function layoutTemplateTraits({ facts, shape, colors, measure }: Params):
   const { textRight, shapes } = customCardTemplateMetrics;
   const { traitsTop } = shapes[shape];
   const runs = getTraitRuns(facts);
-  const isDigimon =
-    shape === CustomCardTemplateShape.DIGIMON.value || shape === CustomCardTemplateShape.DIGIMON_TALL.value;
-  if (runs.length === 0 && !isDigimon) {
+  if (runs.length === 0 && facts.kind !== CardKind.Digimon) {
     return { commands: [], isCut: false };
   }
   const isWhite = colors[0] === "black";

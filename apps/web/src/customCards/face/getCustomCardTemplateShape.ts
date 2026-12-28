@@ -13,6 +13,9 @@ export function getCustomCardTemplateShape(facts: CustomCardFacts): CustomCardTe
     case CardKind.Option:
       return CustomCardTemplateShape.OPTION.value;
     case CardKind.Digimon: {
+      if (facts.optionName !== undefined) {
+        return CustomCardTemplateShape.DUAL.value;
+      }
       const hasFootText = Boolean(facts.inheritedEffectText?.trim() || facts.securityEffectText?.trim());
       const isTall = (facts.level ?? 0) >= TALL_LEVEL_MIN && !hasFootText;
       return isTall ? CustomCardTemplateShape.DIGIMON_TALL.value : CustomCardTemplateShape.DIGIMON.value;

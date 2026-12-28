@@ -7,6 +7,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.overflow.effectText": "El texto del efecto no cabe en la carta. Acórtalo.",
   "customCards.editor.overflow.inheritedEffectText": "El texto del efecto heredado no cabe en la carta. Acórtalo.",
   "customCards.editor.overflow.securityEffectText": "El texto del efecto de seguridad no cabe en la carta. Acórtalo.",
+  "customCards.editor.overflow.optionName": "El nombre de la Option es demasiado largo para la carta. Acórtalo.",
+  "customCards.editor.overflow.optionEffectText": "El texto del efecto de Option no cabe en la carta. Acórtalo.",
   "customCards.editor.imageError.unsupportedType": "Elige una imagen PNG o JPEG.",
   "customCards.editor.imageError.unreadable": "Aegis no puede abrir esta imagen. Elige otro archivo.",
   "customCards.editor.imageError.tooLarge":
@@ -15,6 +17,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.frameCredits.modern": "Plantillas modernas, basadas en el trabajo de Eronan:",
   "customCards.editor.frameCredits.more": "Más plantillas:",
   "customCards.editor.frameCredits.classic": "Plantillas clásicas, originalmente en WithTheWill:",
+  "customCards.editor.frameCredits.dual": "Plantillas de cartas Dual:",
   "customCards.editor.frameCredits.layout": "Diseño del creador de cartas:",
   "customCards.editor.step.details": "Detalles",
   "customCards.editor.step.art": "Arte",
@@ -83,12 +86,21 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Costo de memoria",
   "customCards.editor.evo.remove": "Quitar costo de digievolución {number}",
   "customCards.editor.evo.add": "Añadir costo de digievolución",
+  "customCards.editor.details.optionSide": "Lado Option",
+  "customCards.editor.details.isDual": "Carta Dual: añadir un lado Option",
+  "customCards.editor.details.isDualHint":
+    "Los jugadores usan esta carta como Option o digievolucionan a ella. No pueden jugarla como Digimon.",
+  "customCards.editor.details.optionName": "Nombre de la Option",
+  "customCards.editor.details.optionColors": "Requisito de color de la Option",
+  "customCards.editor.details.optionColorsHint":
+    "Los jugadores necesitan estos colores en su lado para usar la Option.",
   "customCards.editor.text.title": "Texto de la carta",
   "customCards.editor.text.note":
     "Escribe el texto como en una carta oficial. Una carta sin texto de efecto funciona automáticamente.",
   "customCards.editor.text.effect": "Efecto",
   "customCards.editor.text.inherited": "Efecto heredado",
   "customCards.editor.text.security": "Efecto de seguridad",
+  "customCards.editor.text.option": "Efecto de Option",
   "customCards.editor.text.insertBar": "Insertar en: {label}",
   "customCards.editor.text.insert": "Insertar {marker}",
   "customCards.editor.text.more": "Más…",

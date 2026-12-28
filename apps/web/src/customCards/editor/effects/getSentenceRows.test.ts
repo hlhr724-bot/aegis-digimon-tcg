@@ -42,7 +42,7 @@ function readRows(effects: CardEffect[]) {
 
 describe("placing effects next to their sentences", () => {
   it("follows the effect counts of an unchanged suggestion", () => {
-    expect(readRows([DRAW, MEMORY, JAMMING])).toEqual([[[0], [], [], [1], []], [[2], []], [[]]]);
+    expect(readRows([DRAW, MEMORY, JAMMING])).toEqual([[[0], [], [], [1], []], [[2], []], [[]], [[]]]);
   });
 
   it("puts a built effect next to the sentence it was written for", () => {
@@ -77,6 +77,25 @@ describe("placing effects next to their sentences", () => {
 
   it("keeps a changed effect next to its sentence", () => {
     expect(readRows([{ ...DRAW, trigger: "WhenDigivolving" }, MEMORY])[0]).toEqual([[0], [], [], [1], []]);
+  });
+
+  it("puts the Main effect of a Dual Card next to its Option sentence", () => {
+    const main: CardEffect = { ...DRAW, trigger: "Main" };
+    const dualSuggestion: CustomScriptSuggestion = {
+      script: JSON.stringify({ effects: [DRAW, main] }),
+      isComplete: true,
+      clauses: [createClause({ text: "Draw" }), createClause({ text: "[Main] Draw", section: "option" })],
+    };
+    const script: CompiledCard = { coverage: "full", residual: [], effects: [DRAW, main] };
+    const readSections = (isDual: boolean) =>
+      getSentenceRows({ suggestion: dualSuggestion, script, isDual }).flatMap(({ section, rows }) =>
+        rows.map(({ effectIndexes }) => [section, ...effectIndexes]),
+      );
+    expect(readSections(true)).toEqual([
+      ["effect", 0],
+      ["option", 1],
+    ]);
+    expect(readSections(false)).toEqual([["effect", 0], ["option"]]);
   });
 
   it("lists effects that fit no sentence apart", () => {

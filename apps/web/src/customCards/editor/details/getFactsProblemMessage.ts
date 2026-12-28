@@ -8,6 +8,7 @@ type Params = { problem: CustomCardFactsProblem | undefined; t: Translate };
 const REQUIRED_KEYS: Record<string, TranslationKey> = {
   name: "customCards.editor.problem.nameRequired",
   colors: "customCards.editor.problem.colorRequired",
+  optionColors: "customCards.editor.problem.colorRequired",
 };
 const MESSAGE_KEYS: Record<CustomCardFactsProblemCode, TranslationKey> = {
   [CustomCardFactsProblemCode.REQUIRED.value]: "customCards.editor.problem.required",
@@ -23,7 +24,7 @@ const MESSAGE_KEYS: Record<CustomCardFactsProblemCode, TranslationKey> = {
 };
 
 function getMaxLength(field: string | number | undefined): number {
-  if (field === "name") {
+  if (field === "name" || field === "optionName") {
     return customCardLimits.cardNameMaxLength;
   }
   return String(field).endsWith("Text") ? customCardLimits.cardTextMaxLength : customCardLimits.traitMaxLength;

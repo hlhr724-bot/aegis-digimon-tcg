@@ -7,6 +7,8 @@ const OVERFLOW_KEYS: Record<CustomCardTextBlock, TranslationKey> = {
   effectText: "customCards.editor.overflow.effectText",
   inheritedEffectText: "customCards.editor.overflow.inheritedEffectText",
   securityEffectText: "customCards.editor.overflow.securityEffectText",
+  optionName: "customCards.editor.overflow.optionName",
+  optionEffectText: "customCards.editor.overflow.optionEffectText",
 };
 
 export function getCustomCardOverflowKey(block: CustomCardTextBlock): TranslationKey {

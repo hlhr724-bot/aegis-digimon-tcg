@@ -21,7 +21,7 @@ export type SentenceRow = {
 
 export type SectionRows = { section: CustomTextSection; rows: SentenceRow[]; otherEffectIndexes: number[] };
 
-type Params = { suggestion?: CustomScriptSuggestion; script?: CompiledCard };
+type Params = { suggestion?: CustomScriptSuggestion; script?: CompiledCard; isDual?: boolean };
 
 const UNDERSTOOD_MATCHES: ReadonlySet<CustomClauseMatch> = new Set(
   Object.values(CustomClauseMatch)
@@ -38,7 +38,7 @@ function hasCardDetails(card: CompiledCard | undefined): card is CompiledCard {
   return card !== undefined && readCustomScript(card).cardDetails.length > 0;
 }
 
-function listRows({ suggestion, script }: Params): SentenceRow[] {
+function listRows({ suggestion, script }: Omit<Params, "isDual">): SentenceRow[] {
   const suggestedCard = getSuggestedCard(suggestion);
   const suggestedEffects = suggestedCard?.effects ?? [];
   const missingDetails = hasCardDetails(suggestedCard) && !hasCardDetails(script) ? suggestedCard : undefined;
@@ -67,12 +67,14 @@ function findRowWithRoom(rows: readonly SentenceRow[]): SentenceRow | undefined 
   );
 }
 
-export function getSentenceRows({ suggestion, script }: Params): SectionRows[] {
+export function getSentenceRows({ suggestion, script, isDual = false }: Params): SectionRows[] {
   const allRows = listRows({ suggestion, script });
   const effects = script?.effects ?? [];
   return Object.values(CustomTextSection).map(({ value: section }) => {
     const rows = allRows.filter(({ clause }) => clause.section === section);
-    const indexes = effects.flatMap((effect, index) => (getEffectSection(effect) === section ? [index] : []));
+    const indexes = effects.flatMap((effect, index) =>
+      getEffectSection({ effect, isDual }) === section ? [index] : [],
+    );
     const unusedSuggestions = rows.flatMap((row) => row.suggestedEffects.map((effect) => ({ row, effect })));
     const unplaced = indexes.filter((index) => {
       const effect = effects[index];

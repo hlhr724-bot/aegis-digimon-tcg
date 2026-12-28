@@ -1,9 +1,9 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
-import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { CardTextField } from "@/customCards/editor/details/CardTextField";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
+import { listTextSections } from "@/customCards/editor/draft/listTextSections";
 import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
@@ -16,7 +16,7 @@ export function CardTextFields({ facts, problems, onChange }: Props) {
   const { t } = useTranslation();
   return (
     <div className="cc-text-fields">
-      {Object.values(CustomTextSection).map(({ value, textKey }) => (
+      {listTextSections(facts).map(({ value, textKey }) => (
         <CardTextField
           key={value}
           section={value}

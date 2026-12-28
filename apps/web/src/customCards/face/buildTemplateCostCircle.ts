@@ -1,35 +1,37 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
-import { CardKind } from "@aegis/shared/schema/enums";
 import { buildFaceText } from "@/customCards/face/buildFaceText";
 import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
+import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
 import { getTemplateFont } from "@/customCards/face/getTemplateFont";
 import { getTemplateX } from "@/customCards/face/getTemplateX";
 import { getTemplateY } from "@/customCards/face/getTemplateY";
 
-type Params = { facts: CustomCardFacts; colors: readonly CustomCardFrameColor[] };
+type Params = { facts: CustomCardFacts; shape: CustomCardTemplateShape; colors: readonly CustomCardFrameColor[] };
 
 const CIRCLE = { x: 90, y: 72, width: 500, height: 500 };
 const NUMBER = { centerX: 372, centerY: 362, size: 72 };
 
-function getCircleLayer(kind: CardKind): string {
-  if (kind === CardKind.DigiEgg) {
-    return "cost-egg";
-  }
-  return kind === CardKind.Option ? "cost-use" : "cost-play";
-}
+const CIRCLE_LAYERS: Record<CustomCardTemplateShape, string> = {
+  digimon: "cost-play",
+  "digimon-tall": "cost-play",
+  dual: "cost-dual",
+  egg: "cost-egg",
+  tamer: "cost-play",
+  option: "cost-use",
+};
 
-export function buildTemplateCostCircle({ facts, colors }: Params): CustomCardFaceCommand[] {
-  const { kind, playCost } = facts;
-  if (playCost === undefined && kind !== CardKind.DigiEgg) {
+export function buildTemplateCostCircle({ facts: { playCost }, shape, colors }: Params): CustomCardFaceCommand[] {
+  const isDual = shape === CustomCardTemplateShape.DUAL.value;
+  if (playCost === undefined && !isDual && shape !== CustomCardTemplateShape.DIGI_EGG.value) {
     return [];
   }
   return [
-    buildTemplateLayer({ layer: getCircleLayer(kind), box: CIRCLE }),
+    buildTemplateLayer({ layer: CIRCLE_LAYERS[shape], box: CIRCLE }),
     ...colors.map((color) => buildTemplateLayer({ layer: `cost-wedge-${color}`, box: CIRCLE })),
-    ...(playCost === undefined
+    ...(playCost === undefined || isDual
       ? []
       : [
           buildFaceText({

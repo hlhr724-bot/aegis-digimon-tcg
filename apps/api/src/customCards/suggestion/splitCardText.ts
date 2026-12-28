@@ -13,7 +13,7 @@ const digivolution = /^(?:\[Digivolve\]|Digivolve: )/i;
 const keywordAfterRequirement = /(?<!w\/\s?|with |or |^\s*)[＜<]/;
 const ruleLine = /^\s*\(Rule\)/;
 const leadingKeyword = /^\s*([＜<][^＞>]*[＞>])\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?/;
-const keywordWithBody = /delay|digi-?burst/i;
+const keywordWithBody = /delay|digi-?burst|use req/i;
 
 export function splitCardText(text: string): CardTextClause[] {
   const found: FoundClause[] = [];

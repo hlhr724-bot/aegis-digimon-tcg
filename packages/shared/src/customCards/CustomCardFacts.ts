@@ -16,5 +16,8 @@ export interface CustomCardFacts {
   effectText?: string;
   inheritedEffectText?: string;
   securityEffectText?: string;
+  optionName?: string;
+  optionEffectText?: string;
+  optionColors?: CardColor[];
   rarity?: PackRarity;
 }

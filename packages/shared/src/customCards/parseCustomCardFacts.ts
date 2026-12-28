@@ -12,6 +12,7 @@ type UnknownRecord = Record<string, unknown>;
 type FieldParams = { value: unknown; path: CustomCardFactsProblem["path"]; problems: CustomCardFactsProblem[] };
 type NumberParams = FieldParams & { min: number; max: number; step?: number };
 type TextParams = FieldParams & { maxLength: number; isMultiline?: boolean };
+type ColorParams = FieldParams & { choices?: readonly CardColor[] };
 type ListParams = FieldParams & { maxItems: number };
 type ChoiceParams<Choice extends string> = FieldParams & { choices: readonly Choice[] };
 type KindFieldParams = { record: UnknownRecord; kind: CardKind; problems: CustomCardFactsProblem[] };
@@ -31,8 +32,12 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
   "effectText",
   "inheritedEffectText",
   "securityEffectText",
+  "optionName",
+  "optionEffectText",
+  "optionColors",
   "rarity",
 ];
+const optionFields = ["optionName", "optionEffectText", "optionColors"] as const;
 const evoCostFields: readonly (keyof EvoCost)[] = ["color", "level", "memoryCost"];
 const printedColors = Object.values(CardColor).filter((color) => color !== CardColor.None);
 const rarities = Object.values(PackRarity).map((entry) => entry.value);
@@ -44,15 +49,8 @@ export function parseCustomCardFacts(input: unknown): Result {
   }
   reportUnknownFields({ record: input, fields: factFields, path: [], problems });
 
-  const name = readText({
-    value: input.name,
-    path: ["name"],
-    problems,
-    maxLength: customCardLimits.cardNameMaxLength,
-  });
-  if (isAbsent(input.name) || name === "") {
-    problems.push({ path: ["name"], code: CustomCardFactsProblemCode.REQUIRED.value });
-  }
+  const nameText = { problems, maxLength: customCardLimits.cardNameMaxLength };
+  const name = readRequiredText({ ...nameText, value: input.name, path: ["name"] });
   const kind = readChoice({ value: input.kind, path: ["kind"], problems, choices: Object.values(CardKind) });
   if (isAbsent(input.kind)) {
     problems.push({ path: ["kind"], code: CustomCardFactsProblemCode.REQUIRED.value });
@@ -103,6 +101,25 @@ export function parseCustomCardFacts(input: unknown): Result {
     path: ["inheritedEffectText"],
   });
   const securityEffectText = readText({ ...cardText, value: input.securityEffectText, path: ["securityEffectText"] });
+  const isDual = kind === CardKind.Digimon && optionFields.some((field) => !isEmptyField(input[field]));
+  const optionSide = isDual
+    ? {
+        optionName: readRequiredText({ ...nameText, value: input.optionName, path: ["optionName"] }),
+        optionEffectText: readRequiredText({
+          ...cardText,
+          value: input.optionEffectText,
+          path: ["optionEffectText"],
+        }),
+        optionColors: readColors({ value: input.optionColors, path: ["optionColors"], problems, choices: colors }),
+      }
+    : {};
+  if (isDual) {
+    for (const field of ["inheritedEffectText", "securityEffectText"] as const) {
+      if (!isEmptyField(input[field])) {
+        problems.push({ path: [field], code: CustomCardFactsProblemCode.NOT_APPLICABLE.value });
+      }
+    }
+  }
   const rarity = readChoice({ value: input.rarity, path: ["rarity"], problems, choices: rarities });
 
   if (name === undefined || kind === undefined || problems.length > 0) {
@@ -124,6 +141,7 @@ export function parseCustomCardFacts(input: unknown): Result {
       ...(effectText && { effectText }),
       ...(inheritedEffectText && { inheritedEffectText }),
       ...(securityEffectText && { securityEffectText }),
+      ...optionSide,
       ...(rarity !== undefined && { rarity }),
     },
   };
@@ -202,6 +220,14 @@ function readText({ value, path, problems, maxLength, isMultiline = false }: Tex
   return text;
 }
 
+function readRequiredText(params: TextParams): string | undefined {
+  const text = readText(params);
+  if (isAbsent(params.value) || text === "") {
+    params.problems.push({ path: params.path, code: CustomCardFactsProblemCode.REQUIRED.value });
+  }
+  return text;
+}
+
 function readChoice<Choice extends string>({
   value,
   path,
@@ -233,14 +259,14 @@ function readList({ value, path, problems, maxItems }: ListParams): unknown[] {
   return value;
 }
 
-function readColors({ value, path, problems }: FieldParams): CardColor[] {
+function readColors({ value, path, problems, choices }: ColorParams): CardColor[] {
   if (isEmptyField(value)) {
     problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
     return [];
   }
   const colors: CardColor[] = [];
   for (const [index, item] of readList({ value, path, problems, maxItems: customCardLimits.colorsMax }).entries()) {
-    const color = readRequiredColor({ value: item, path: [...path, index], problems });
+    const color = readRequiredColor({ value: item, path: [...path, index], problems, choices });
     if (color === undefined) {
       continue;
     }
@@ -252,11 +278,11 @@ function readColors({ value, path, problems }: FieldParams): CardColor[] {
   return colors;
 }
 
-function readRequiredColor({ value, path, problems }: FieldParams): CardColor | undefined {
+function readRequiredColor({ value, path, problems, choices = printedColors }: ColorParams): CardColor | undefined {
   if (isAbsent(value)) {
     problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
   }
-  return readChoice({ value, path, problems, choices: printedColors });
+  return readChoice({ value, path, problems, choices });
 }
 
 function readRequiredNumber({ value, path, problems, ...range }: NumberParams): number | undefined {

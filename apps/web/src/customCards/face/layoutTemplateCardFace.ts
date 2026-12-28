@@ -9,6 +9,7 @@ import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCom
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
 import type { CustomCardFacePalettePair } from "@/customCards/face/CustomCardFacePalettePair";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
+import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { getCustomCardFrameColors } from "@/customCards/face/getCustomCardFrameColors";
 import { getCustomCardTemplateShape } from "@/customCards/face/getCustomCardTemplateShape";
@@ -18,6 +19,7 @@ import { groupEvoCosts } from "@/customCards/face/groupEvoCosts";
 import { layoutTemplateEffect } from "@/customCards/face/layoutTemplateEffect";
 import { layoutTemplateFoot } from "@/customCards/face/layoutTemplateFoot";
 import { layoutTemplateNameBand } from "@/customCards/face/layoutTemplateNameBand";
+import { layoutTemplateOptionBox } from "@/customCards/face/layoutTemplateOptionBox";
 import { layoutTemplateTraits } from "@/customCards/face/layoutTemplateTraits";
 
 type Params = {
@@ -48,12 +50,16 @@ export function layoutTemplateCardFace({
   const { evoTop, shapes } = customCardTemplateMetrics;
   const shape = getCustomCardTemplateShape(facts);
   const colors = getCustomCardFrameColors(facts.colors);
+  const optionColors = getCustomCardFrameColors(facts.optionColors ?? []);
   const evoCount = groupEvoCosts(facts.evoCosts).length;
   const minTop = evoTop + getEvoCostsMinHeight(evoCount) + EVO_GAP;
   const effect = layoutTemplateEffect({ facts, shape, colors, minTop, measure });
   const name = layoutTemplateNameBand({ facts, displayId, shape, colors, measure });
   const traits = layoutTemplateTraits({ facts, shape, colors, measure });
-  const foot = layoutTemplateFoot({ facts, shape, colors, setName, glyphColors, measure });
+  const foot =
+    shape === CustomCardTemplateShape.DUAL.value
+      ? layoutTemplateOptionBox({ facts, colors: optionColors, measure })
+      : layoutTemplateFoot({ facts, shape, colors, setName, glyphColors, measure });
   const artSlot = getTemplateBox({
     x: WINDOW.left,
     y: WINDOW.top,
@@ -65,14 +71,14 @@ export function layoutTemplateCardFace({
       ...buildCustomCardBackdropCommands({ setName, displayId, glyphColors, ...palette, ...artSlot }),
       ...(isArtShown ? [{ kind: CustomCardFaceCommandKind.IMAGE.value, ...artSlot }] : []),
       ...effect.panel,
-      ...buildTemplateFrame({ facts, shape, colors }),
+      ...buildTemplateFrame({ facts, shape, colors, optionColors }),
       ...effect.text,
       ...foot.commands,
       ...name.commands,
       ...traits.commands,
       ...buildTemplateEvoCosts({ evoCosts: facts.evoCosts, bottom: effect.top - EVO_GAP }),
-      ...buildTemplateCostCircle({ facts, colors }),
-      ...buildTemplateHeader({ facts }),
+      ...buildTemplateCostCircle({ facts, shape, colors }),
+      ...buildTemplateHeader({ facts, shape, colors }),
       ...mark,
     ],
     overflows: [

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
+import { customCardFrameFills } from "@/customCards/face/customCardFrameFills";
 import { layoutCustomCardFace } from "@/customCards/face/layoutCustomCardFace";
 import type { MeasureText } from "@/customCards/face/MeasureText";
 
@@ -49,6 +50,13 @@ function layout(facts: Partial<CustomCardFacts> = {}, artMode: CustomCardArtMode
 }
 
 const longText = (length: number) => "Trash the top card of the deck. ".repeat(40).slice(0, length).trim();
+
+const optionSide: Partial<CustomCardFacts> = {
+  inheritedEffectText: undefined,
+  optionName: "Abyssal Maelstrom",
+  optionEffectText: "[Main] ＜Draw 2＞.",
+  optionColors: [CardColor.Blue],
+};
 
 describe("template card face", () => {
   it("prints the facts over the frame layers of its color", () => {
@@ -167,6 +175,62 @@ describe("template card face", () => {
     expect(layout({ ...noFoot, level: 6 }).layerNames).toContain("background-digimon-tall");
     expect(layout({ level: 6 }).layerNames).not.toContain("background-digimon-tall");
     expect(layout({ ...noFoot, level: 5 }).layerNames).not.toContain("background-digimon-tall");
+  });
+
+  it("prints the Option side of a Dual Card below the Digimon side", () => {
+    const { texts, layerNames, overflows } = layout(optionSide);
+    const getY = (text: string) => texts.find((command) => command.text === text)?.y ?? 0;
+    expect(texts.map(({ text }) => text)).toEqual(expect.arrayContaining(["DIGIMON/OPTION", "Use", "7", "Main"]));
+    expect(layerNames).toEqual(expect.arrayContaining(["background-dual", "dual-blue", "cost-dual"]));
+    expect(layerNames.filter((name) => /^(inherited|security|outline)-/.test(name))).toEqual([]);
+    const rows = ["Draw 1", "Fathomon", "Abyssal Maelstrom", "Draw 2"].map(getY);
+    expect(rows).toEqual([...rows].sort((left, right) => left - right));
+    expect(rows[0]).toBeGreaterThan(0);
+    expect(overflows).toEqual([]);
+  });
+
+  it("tints the lower frame and the Option box with the option colors", () => {
+    const { commands, layerNames } = layout({
+      ...optionSide,
+      colors: [CardColor.Red, CardColor.Blue],
+      optionColors: [CardColor.Blue],
+    });
+    expect(layerNames.filter((name) => name.startsWith("dual-"))).toEqual([
+      "dual-red",
+      "dual-blue",
+      "dual-blue",
+      "dual-blue",
+    ]);
+    const fills = commands.flatMap((command) =>
+      command.kind === CustomCardFaceCommandKind.PATH.value ? [command.fill] : [],
+    );
+    expect(fills).toContain(customCardFrameFills.blue);
+    expect(fills).not.toContain(customCardFrameFills.red);
+  });
+
+  it("uses only stored layers for a Dual Card of any color", () => {
+    const missing = COLORS.flatMap((color) =>
+      [undefined, 5].flatMap(
+        (playCost) => layout({ ...optionSide, colors: [color], optionColors: [color], playCost }).layerNames,
+      ),
+    ).filter((name) => !existsSync(join(FRAME_DIRECTORY, `${name}.webp`)));
+    expect(missing).toEqual([]);
+  });
+
+  it("reports an Option name and effect that do not fit in the Option box", () => {
+    const { overflows, texts } = layout({
+      ...optionSide,
+      optionName: "W".repeat(400),
+      optionEffectText: longText(1280),
+    });
+    expect(overflows).toEqual([CustomCardTextBlock.OPTION_NAME.value, CustomCardTextBlock.OPTION_EFFECT.value]);
+    expect(Math.max(...texts.map((command) => command.y))).toBeLessThan(customCardLimits.faceHeight - 20);
+  });
+
+  it("ignores the Option side of a card that is not a Digimon", () => {
+    const { texts, layerNames } = layout({ ...optionSide, kind: CardKind.Tamer });
+    expect(layerNames).toContain("background-tamer");
+    expect(texts.map(({ text }) => text)).not.toContain("Abyssal Maelstrom");
   });
 
   it("leaves the frame out of a finished card image", () => {

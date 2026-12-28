@@ -1,6 +1,6 @@
 import { buildCustomCardDefinition } from "@aegis/shared/customCards/buildCustomCardDefinition";
 import type { CustomCardDefinition } from "@aegis/shared/customCards/CustomCardDefinition";
-import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
+import { isScriptedCustomCard } from "@aegis/shared/customCards/isScriptedCustomCard";
 import { draftBuildNumber } from "@/customCards/builds/draftBuildNumber";
 import type { CustomSetDraft } from "@/customCards/builds/CustomSetDraft";
 
@@ -13,7 +13,7 @@ export function buildDraftDefinitions({ setId, setCode, cards }: CustomSetDraft)
         build: draftBuildNumber,
         cardNumber,
         setCode,
-        isScripted: scriptProblems.length === 0 && (script !== null || !hasCustomCardEffectText(facts)),
+        isScripted: isScriptedCustomCard({ facts, script, scriptProblems }),
         faceImageHash: faceImageHash ?? "",
       },
     }),

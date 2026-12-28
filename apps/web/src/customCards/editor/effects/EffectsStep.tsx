@@ -9,6 +9,8 @@ import { SegmentedControl } from "@/customCards/components/SegmentedControl";
 import { CardTextFields } from "@/customCards/editor/details/CardTextFields";
 import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
+import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
+import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import type { ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
@@ -113,7 +115,7 @@ export function EffectsStep({
     suggestion.script !== null &&
     suggestion.script.trim() !== script.text.trim() &&
     !script.previousTexts.includes(suggestion.script);
-  const sectionRows = getSentenceRows({ suggestion, script: shownScript });
+  const sectionRows = getSentenceRows({ suggestion, script: shownScript, isDual: isDualDraft(facts) });
   const sentences = sectionRows.flatMap(({ section, rows }) =>
     rows.map((row, index) => ({ id: `cc-sentence-${section}-${index}`, row })),
   );
@@ -246,7 +248,12 @@ export function EffectsStep({
         suggestionStatus={suggestionStatus}
       >
         {needsConfirmation && isWide ? (
-          <ConfirmScriptButton script={shownScript} usedSuggestion={usedSuggestion} onConfirm={onConfirm} />
+          <ConfirmScriptButton
+            facts={facts}
+            script={shownScript}
+            usedSuggestion={usedSuggestion}
+            onConfirm={onConfirm}
+          />
         ) : null}
         {script.isKeptManual ? (
           <Button variant="secondary" size="sm" onClick={makeAutomatic}>
@@ -408,7 +415,11 @@ export function EffectsStep({
               setIsCopying(false);
               changeByAuthor(formatCustomScript(copied));
               if (texts) {
-                onFactsChange(texts);
+                const { optionColors, ...copiedTexts } = texts;
+                onFactsChange({
+                  ...copiedTexts,
+                  optionColors: optionColors && keepOptionColors({ colors: facts.colors, optionColors }),
+                });
               }
             }}
           />
