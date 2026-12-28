@@ -13,6 +13,7 @@ describe("ranked queue notes", () => {
       <I18nProvider>
         <RankedQueueNotes
           ranked={false}
+          bestOf={1}
           signedIn={false}
           rankedDisabled={false}
           signInRequired={false}
@@ -31,6 +32,7 @@ describe("ranked queue notes", () => {
       <I18nProvider>
         <RankedQueueNotes
           ranked={false}
+          bestOf={1}
           signedIn
           rankedDisabled={false}
           signInRequired={false}

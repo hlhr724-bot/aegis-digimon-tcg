@@ -23,7 +23,7 @@ async function openMatchmaking() {
   const adapter = createMemoryDatabase().adapters.createPg();
   const accounts = new AccountStore(new adapter.Pool() as never);
   const identities = await Promise.all(
-    ["Alpha", "Beta", "Gamma"].map((name) => accounts.accountForIdentity("discord", name, name)),
+    ["Alpha", "Beta", "Gamma", "Delta", "Epsilon"].map((name) => accounts.accountForIdentity("discord", name, name)),
   );
   class WaitingRoom extends Room {
     private hostAccountId: string | undefined;
@@ -149,6 +149,21 @@ describe("quick matchmaking opponent preference over the real HTTP reservation f
     expect(game.getElapsed()).toBe(QuickMatchPolicy.repeatWaitMs);
     expect(game.getWaits()).toBe(QuickMatchPolicy.repeatWaitMs / QuickMatchPolicy.pollIntervalMs);
     await game.join(next.reservation);
+  });
+
+  it("remembers the last three opponents and forgets the fourth", async () => {
+    const { identities, preference } = await openMatchmaking();
+    const [alpha, ...opponents] = identities.map(({ id }) => id);
+    for (const opponent of opponents) {
+      await preference.recordOpponents([alpha!, opponent]);
+    }
+    await preference.recordOpponents([alpha!, opponents[3]!]);
+    const stored = await matchMaker.presence.get(`aegis:quick-opponent:${alpha}`);
+    const alphaOnly = new QuickMatchPreference({
+      presence: { get: async (key) => (key.endsWith(alpha!) ? stored : null), setex: async () => undefined },
+    });
+    const remembered = await Promise.all(opponents.map((opponent) => alphaOnly.isRecentOpponent(alpha!, opponent)));
+    expect(remembered).toEqual([false, true, true, true]);
   });
 
   it("does not apply the recent-opponent delay to explicit joins or private rooms", async () => {

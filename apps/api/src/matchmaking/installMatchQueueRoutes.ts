@@ -75,12 +75,12 @@ function getCreatedAt({ createdAt }: WaitingRoomListing): number | undefined {
   return Number.isFinite(time) ? time : undefined;
 }
 
-function getRankedBucket({ format, searching }: RankedSearcherCount): MatchQueueCount {
+function getRankedBucket({ format, bestOf, searching }: RankedSearcherCount): MatchQueueCount {
   return {
     queue: MatchQueue.RANKED.value,
     format,
     matchTimer: true,
-    bestOf: 1,
+    bestOf,
     allowRollback: false,
     searching,
   };

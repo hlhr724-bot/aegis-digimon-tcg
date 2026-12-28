@@ -22,6 +22,7 @@ import { arrangeField } from "../model/fieldArrangement";
 import { OrganizedBattleRow, type OrganizedCard } from "./OrganizedBattleRow";
 import { isSingledOut } from "./singledOut";
 import { groupChrome } from "./groupChrome";
+import { getSupportKindRank } from "@/game/screen/model/getSupportKindRank";
 
 import type { DropTarget } from "../../dragIntents";
 import type { PermanentChrome } from "../types";
@@ -34,6 +35,8 @@ export function ViewerBattleRow({
   isBasePermanent,
   isDecisionCandidate,
   draggable,
+  reorderable,
+  reorderBeforeId,
   dropIntentAttrs,
   baseDropIntentAttrs,
   onPermanentClick,
@@ -51,6 +54,8 @@ export function ViewerBattleRow({
   isDecisionCandidate: (perm: Permanent) => boolean;
   /** This permanent answers a drag rather than a tap. */
   draggable: (perm: Permanent) => boolean;
+  reorderable?: (perm: Permanent) => boolean;
+  reorderBeforeId?: string | null;
   dropIntentAttrs: (target: DropTarget, id?: string) => DropAttrs;
   baseDropIntentAttrs: (permanentId: string) => DropAttrs;
   onPermanentClick: (perm: Permanent) => (() => void) | undefined;
@@ -64,6 +69,14 @@ export function ViewerBattleRow({
   const groupIdenticalOptions = useOptionGrouping();
   const isSuspended = (p: Permanent) => p.isSuspended || chrome.heldSuspendedIds.has(p.permanentId);
   const playOrder = new Map(permanents.map((permanent, index) => [permanent.permanentId, index]));
+  const isDigimon = (p: Permanent) => getSupportKindRank(p) === undefined;
+  const lastDigimonId = permanents.filter(isDigimon).at(-1)?.permanentId;
+  const getReorderEdge = (p: Permanent) => {
+    if (reorderBeforeId === p.permanentId) {
+      return "before";
+    }
+    return reorderBeforeId === null && p.permanentId === lastDigimonId ? "after" : undefined;
+  };
   const rowStyle: CSSProperties = {
     flex: 1,
     minWidth: 0,
@@ -136,12 +149,14 @@ export function ViewerBattleRow({
         drop={{
           "data-drop": "perm-you",
           "data-id": p.permanentId,
+          ...(isDigimon(p) ? { "data-field-digimon": "" } : {}),
           "data-field-key": fieldKey,
           "data-field-member-ids": JSON.stringify(members.map((member) => member.permanentId)),
           ...baseDropIntentAttrs(p.permanentId),
         }}
         onClick={canDrag ? undefined : onPermanentClick(p)}
-        onPointerDown={canDrag ? (event) => onPermanentPointerDown(p, event) : undefined}
+        reorderEdge={getReorderEdge(p)}
+        onPointerDown={canDrag || reorderable?.(p) ? (event) => onPermanentPointerDown(p, event) : undefined}
         // Drag-only permanents still need a pointer-free path: Enter or
         // Space selects them like a tap would.
         onKeyboardActivate={canDrag ? onPermanentClick(p) : undefined}

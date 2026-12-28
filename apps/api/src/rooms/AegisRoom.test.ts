@@ -855,11 +855,13 @@ describe("AegisRoom sequenced event batches", () => {
     const before = room.state.stateVersion;
     withinBatch(() => {
       (room as unknown as { stamp: (e: ServerEvent) => unknown }).stamp({ kind: "matchStarted", firstSeat: 0 });
+      room.state.pendingDecision = Object.assign(new PendingDecision(), request);
       ask.call(room, 0, request);
     });
     expect(sentDecisions().at(-1)?.stateVersion).toBe(before + 1);
 
     // Raised with nothing open: the board is already at the revision the question is about.
+    room.state.pendingDecision.decisionId = "dec-2";
     ask.call(room, 0, { ...request, decisionId: "dec-2" });
     expect(sentDecisions().at(-1)?.stateVersion).toBe(room.state.stateVersion);
   });

@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ReplayMarker } from "@aegis/shared/replays/annotations/ReplayMarker";
 import type { ReplayNote } from "@aegis/shared/replays/annotations/ReplayNote";
+import type { ReplayNoteDetails } from "@aegis/shared/replays/annotations/ReplayNoteDetails";
 import { replayAnnotationApi } from "@/replays/annotations/replayAnnotationApi";
 
 type Params = { matchId: string };
 type Moment = { frameIndex: number; turn: number };
 type MarkMomentParams = Moment & { emoji: string };
-type AddNoteParams = Moment & { text: string };
-type EditNoteParams = { noteId: string; text: string };
+type AddNoteParams = Moment & Partial<ReplayNoteDetails> & { text: string };
+type EditNoteParams = ReplayNoteDetails & { noteId: string; text: string };
 
 export type ReplayAnnotationsState = {
   markers: readonly ReplayMarker[];
@@ -92,9 +93,9 @@ export function useReplayAnnotations({ matchId }: Params): ReplayAnnotationsStat
   );
 
   const editNote = useCallback(
-    ({ noteId, text }: EditNoteParams) =>
+    ({ noteId, ...content }: EditNoteParams) =>
       attempt(async () => {
-        const note = await replayAnnotationApi.updateNote(matchId, noteId, text);
+        const note = await replayAnnotationApi.updateNote(matchId, noteId, content);
         setNotes((current) => current.map((entry) => (entry.id === noteId ? note : entry)));
       }),
     [attempt, matchId],

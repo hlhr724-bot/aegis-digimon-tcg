@@ -1,4 +1,5 @@
 import { RECONNECT_GRACE_SECONDS } from "@aegis/shared/protocol/messages";
+import { SERIES_NEXT_GAME_JOIN_SECONDS } from "@aegis/shared/matchFormat";
 import { webSentry } from "@/diagnostics/webSentry";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { SPECTATOR_ACCESS_REVOKED_CLOSE_CODE } from "@aegis/shared/protocol/spectatorAccessRevokedCloseCode";
@@ -22,7 +23,7 @@ import { spectate } from "./client";
 import { spectateNextSeriesGame } from "@/net/spectateNextSeriesGame";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { CloseCode } from "@colyseus/sdk";
-import type { GameState } from "@aegis/shared";
+import type { GameState, Seat } from "@aegis/shared";
 import {
   EVENT_CHANNEL,
   MATCH_EXPIRED_CLOSE_CODE,
@@ -59,6 +60,7 @@ import {
   type ReconnectSession,
 } from "./reconnectSession";
 import { ResumeCancelledError, SeatLostError, resumeSeat } from "./resumeSeat";
+import { isSeriesRunning } from "./isSeriesRunning";
 import { IntentReceipts } from "@/net/IntentReceipts";
 import { watchRoomLiveness } from "@/net/watchRoomLiveness";
 import { createLatencyStore, type LatencyStore } from "@/net/createLatencyStore";
@@ -172,6 +174,7 @@ export interface SeriesGameTicket {
   roomId: string;
   slot: RoomSlot;
   seatToken: string;
+  seat?: Seat;
 }
 
 export type MatchMode = "casual" | "bot" | "private_host" | "private_guest" | "spectator" | "series";
@@ -251,12 +254,15 @@ function connectRoom(
       return createBot(options);
     case "private_host":
       return createPrivate(match.roomCode ? { ...options, roomCode: match.roomCode } : options);
-    case "series":
+    case "series": {
       if (!match.seriesGame) throw new Error("seriesGame required for a series game");
-      return joinSeriesGame(match.seriesGame.roomId, match.seriesGame.slot, {
-        ...options,
-        seriesToken: match.seriesGame.seatToken,
+      const { roomId, slot, seatToken } = match.seriesGame;
+      return resumeSeat({
+        resume: () => joinSeriesGame(roomId, slot, { ...options, seriesToken: seatToken }),
+        deadline: Date.now() + SERIES_NEXT_GAME_JOIN_SECONDS * 1000,
+        isCancelled,
       });
+    }
     case "private_guest":
       if (!match.roomCode) throw new Error("roomCode required for private guest");
       if (match.waitForHost) return joinWhenHostReopens(match.roomCode, options, isCancelled);
@@ -426,9 +432,11 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
               room.send(OPPONENT_DECK_CHANNEL, {});
             }
           }
-          gameOver = true;
-          stopHeartbeat();
-          clearReconnectSession();
+          if (!isSeriesRunning(next.series)) {
+            gameOver = true;
+            stopHeartbeat();
+            clearReconnectSession();
+          }
         }
         // Once per join, so the match start does not race the client's asset loading.
         if (!readySentRef.current) {

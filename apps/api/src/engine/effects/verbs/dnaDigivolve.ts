@@ -103,6 +103,7 @@ export function createDnaDigivolveVerbs(pc: PrimitivesContext) {
       opts?.extraMaterialsOnBottom === undefined
         ? matchingDnaMaterialOrder(definition, materialDefinitions, state.rulesPolicy === GameRulesPolicy.SEALED.value)
         : undefined;
+    const fromZone = looseZoneOfInstance(state, resultInstanceId);
     if (opts?.payCost) {
       // A printed DNA requirement is authoritative: every material slot must match it. Only cards
       // whose historical compiled data has no structured DNA requirement may use the legacy
@@ -122,7 +123,10 @@ export function createDnaDigivolveVerbs(pc: PrimitivesContext) {
       // cost-reductions apply to the DNA path too (KB BT1-109 Q980). The chosen material is the
       // ledger target so a base-keyed or "into this card" reduction is evaluated against the
       // actual base being consumed. Floored at 0.
-      const cost = Math.max(0, opts.costOverride ?? adjustedEvoCost(seat, chosenMaterial, printedCost, definition));
+      const cost = Math.max(
+        0,
+        opts.costOverride ?? adjustedEvoCost(seat, chosenMaterial, printedCost, definition, 0, fromZone),
+      );
       if (engine.memory.maxCostFor(seat) < cost) return undefined;
       if (cost > 0) engine.memory.pay(seat, cost, "digivolve");
     }
@@ -130,7 +134,6 @@ export function createDnaDigivolveVerbs(pc: PrimitivesContext) {
       state,
       instanceIds: materials.flatMap((material) => material.linked.map((card) => card.instanceId)),
     });
-    const fromZone = looseZoneOfInstance(state, resultInstanceId);
     const instance = removeLooseInstance(state, resultInstanceId);
     if (instance === undefined) return undefined;
     instance.faceUp = true;
@@ -384,7 +387,14 @@ export function createDnaDigivolveVerbs(pc: PrimitivesContext) {
             0,
             engine.finalizeEffectDigivolveCost !== undefined
               ? await engine.finalizeEffectDigivolveCost(permanent, resultInstanceId, definition, selectedCost)
-              : adjustedEvoCost(seat, permanent, selectedCost, definition),
+              : adjustedEvoCost(
+                  seat,
+                  permanent,
+                  selectedCost,
+                  definition,
+                  0,
+                  looseZoneOfInstance(state, resultInstanceId),
+                ),
           );
     const postAwaitPermanent = access.permanentById(sourcePermanentId);
     const postAwaitResult = locateLooseInstance(state, resultInstanceId);

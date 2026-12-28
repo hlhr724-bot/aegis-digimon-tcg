@@ -2,6 +2,7 @@ import type { RankedStanding } from "@aegis/shared/ranked/RankedContracts";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Icons } from "@/design/icons";
 import { formatRankedWinrate } from "@/ranked/formatRankedWinrate";
+import { RankedRecordValue } from "@/ranked/RankedRecordValue";
 
 type Props = { entries: RankedStanding[]; mineId?: string; onSelect?: (entry: RankedStanding) => void };
 
@@ -43,7 +44,7 @@ export function RankedPodium({ entries, mineId, onSelect }: Props) {
             <div>
               <dt>{t("ranked.season.record")}</dt>
               <dd>
-                {entry.wins} / {entry.losses} / {entry.draws}
+                <RankedRecordValue standing={entry} />
               </dd>
             </div>
             <div>

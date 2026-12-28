@@ -1,9 +1,11 @@
+import { actingSeatOf } from "@/game/actingSeatOf";
 import { MatchConnectionNotice } from "@/game/screen/layout/MatchConnectionNotice";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { SealedBreedingActions } from "@/game/SealedBreedingActions";
 import { useBoardStyle } from "@/game/arena3d/boardStyle/useBoardStyle";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
+import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
 import { GameMode } from "@aegis/shared/manual/GameMode";
@@ -129,6 +131,7 @@ import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { intents } from "../net/intents";
 import { useRoom, type MatchMode, type SeriesGameTicket, type UseRoomResult } from "../net/useRoom";
 import { seriesView } from "./seriesModel";
+import { isSeriesRunning } from "../net/isSeriesRunning";
 import { createOrderedDeferral } from "@/net/createOrderedDeferral";
 import { getRematchView } from "@/game/getRematchView";
 import { singleServerBatch, type ServerBatch } from "../net/serverBatches";
@@ -145,8 +148,11 @@ import { useTurnAttentionSound } from "./useTurnAttentionSound";
 import { useDecisionPing } from "@/game/useDecisionPing";
 import { resolveDecisionPromptKeys } from "@/game/resolveDecisionPromptKeys";
 import { isDecisionPingEnabled } from "@/design/decisionPing";
+import { titleAlertPreference } from "@/design/titleAlertPreference";
+import { useTitleAlert } from "@/game/useTitleAlert";
 import { useLowTimeWarning } from "@/game/useLowTimeWarning";
 import { viewerDecisionSeconds } from "@/game/viewerDecisionSeconds";
+import { isSecurityDepleted } from "@/game/match/present/isSecurityDepleted";
 import { usePresentationAudio, useReadoutAudio } from "./usePresentationAudio";
 import { audioBoardFromPresentedSeats } from "./match/present/presentationAudio";
 import { cardConfirmationPreference } from "@/game/cardConfirmation/cardConfirmationPreference";
@@ -158,6 +164,10 @@ import "./arena.css";
 import "./arenaMobile.css";
 import { Side } from "./side";
 import { type DropTarget } from "./dragIntents";
+import { fieldOrderStore } from "@/game/fieldOrder/fieldOrderStore";
+import { getDroppedFieldOrder } from "@/game/fieldOrder/getDroppedFieldOrder";
+import { getFieldDigimonIds } from "@/game/fieldOrder/getFieldDigimonIds";
+import { saveFieldOrder } from "@/game/fieldOrder/saveFieldOrder";
 import {
   bothSeated,
   canAttackPlayerWith,
@@ -316,6 +326,7 @@ function GameScreenSession({
   seriesGame,
   startMode = "casual",
   botDeckId,
+  offersSameBotDeckRematch = false,
   botSettings,
   onExit,
   onResumeMatch,
@@ -356,6 +367,7 @@ function GameScreenSession({
   waitForHost?: boolean;
   /** Famous-deck preset the seated bot should play; absent means the server picks at random. */
   botDeckId?: string;
+  offersSameBotDeckRematch?: boolean;
   botSettings?: BotSettings;
   betaBattleMode?: boolean;
   unlimited?: boolean;
@@ -375,6 +387,7 @@ function GameScreenSession({
     format?: import("@aegis/shared").DeckFormat,
     gameMode?: GameMode,
     startMode?: StartMode,
+    sameBotDeckId?: string,
   ) => void;
   /** Only shapes what the report dialog says about follow-up questions; reporting needs no account. */
   signedIn?: boolean;
@@ -454,11 +467,16 @@ function GameScreenSession({
   useEffect(() => {
     if (!nextSeriesRoomId || !seriesSeat) return;
     const hop = setTimeout(
-      () => onSeriesNextRef.current?.({ roomId: nextSeriesRoomId, ...seriesSeat }),
+      () =>
+        onSeriesNextRef.current?.({
+          roomId: nextSeriesRoomId,
+          ...seriesSeat,
+          seat: viewerSeatOf(state, sessionId),
+        }),
       SERIES_HOP_DELAY_MS,
     );
     return () => clearTimeout(hop);
-  }, [nextSeriesRoomId, seriesSeat]);
+  }, [nextSeriesRoomId, seriesSeat, state, sessionId]);
   const spectatedSeriesContinues =
     startMode === "spectator" &&
     !replayMode &&
@@ -480,17 +498,23 @@ function GameScreenSession({
   // Not memoized on `state`: Colyseus mutates that one object in place, so a seat filled after the
   // first sync (the first player to reach a later series game, Discord 1557352131416035499) would
   // stay cached as the fallback seat 0.
-  const viewerSeat = viewerSeatOf(state, sessionId);
-  const chat = useMatchChat({ room: connectedRoom, viewerSeat, spectating });
+  const viewerSeat = state?.controlsBothSeats ? actingSeatOf(state) : viewerSeatOf(state, sessionId);
+  const chat = useMatchChat({
+    room: connectedRoom,
+    viewerSeat,
+    spectating,
+    sharedWithSpectators: state?.spectatorsCanChat === true,
+  });
   const matchChatEnabled = useMatchChatEnabled();
   const guestApproval = spectating ? undefined : getGuestApprovalView({ state, sessionId });
 
+  const gameRunning = !!state && bothSeated(state) && !state.gameOver;
   const leaveForfeits =
-    !demoConnection && !spectating && !!state && bothSeated(state) && !state.gameOver && !guestApproval;
+    !demoConnection && !spectating && !guestApproval && (gameRunning || isSeriesRunning(state?.series));
   useEffect(() => {
     if (!leaveForfeits || !onLeaveForfeitsChange) return;
     onLeaveForfeitsChange(() => {
-      if (connectedRoom) intents.surrender(connectedRoom);
+      if (connectedRoom && gameRunning) intents.surrender(connectedRoom);
     });
     return () => onLeaveForfeitsChange(undefined);
   }, [leaveForfeits, onLeaveForfeitsChange, connectedRoom]);
@@ -500,12 +524,13 @@ function GameScreenSession({
   const isPrivateMatch = startMode === "private_host" || startMode === "private_guest" || !!state?.roomCode;
 
   const botCalledRef = useRef(false);
+  const [seatedBotDeckId, setSeatedBotDeckId] = useState<string>();
   const onBotErrorRef = useRef(onBotError);
   onBotErrorRef.current = onBotError;
   useEffect(() => {
     if (!vsBot || botCalledRef.current || !room || status !== "connected") return;
     botCalledRef.current = true;
-    void joinWithBot(room.roomId, botDeckId, botSettings).catch((botJoinError: unknown) => {
+    void joinWithBot(room.roomId, botDeckId, botSettings).then(setSeatedBotDeckId, (botJoinError: unknown) => {
       console.error("[BOT_JOIN_CLIENT] failed", {
         roomId: room.roomId,
         error: botJoinError instanceof Error ? botJoinError.message : String(botJoinError),
@@ -630,7 +655,9 @@ function GameScreenSession({
   const { scale: arenaScale } = arenaAppearancePreference.useAppearance();
   const fittedWidths = useFittedCardWidths({
     fieldRef,
-    enabled: arenaLayout.landscapePhone && arenaScale === ArenaUiScale.DEFAULT.value,
+    enabled:
+      arenaLayout.landscapePhone &&
+      (arenaScale === ArenaUiScale.DEFAULT.value || arenaScale === ArenaUiScale.SMALL.value),
     permanentWidth: arenaLayout.arenaPermanentWidth,
     pileWidth: arenaLayout.arenaPileWidth,
   });
@@ -838,9 +865,16 @@ function GameScreenSession({
           presentationPacing,
         })
       : undefined;
-  usePresentationAudio(cues, seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined);
+  usePresentationAudio({
+    matchId: state?.matchId,
+    cues,
+    board: seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined,
+    securityDepleted: !!shownState && !!seats && isSecurityDepleted({ shownState, seats, viewerSeat, cues }),
+  });
   useScreenWakeLock(isKeepAwakeEnabled() && !!state && !state.gameOver);
-  useTurnAttentionSound(!spectating && !!state && !state.gameOver && state.turnSeat === viewerSeat);
+  const viewerTurnRunning =
+    !spectating && !!state && bothSeated(state) && !state.gameOver && state.turnSeat === viewerSeat;
+  useTurnAttentionSound(viewerTurnRunning);
   const lowTimeWarning = useLowTimeWarning({ state, viewerSeat, spectating });
   const viewerTimerRunning =
     !spectating && state?.matchTimer === true && !state.gameOver && state.timerActiveSeat === viewerSeat;
@@ -861,6 +895,12 @@ function GameScreenSession({
     pingEnabled: isDecisionPingEnabled(),
   });
   useDecisionPing(pingPromptKey);
+  useTitleAlert({
+    isMyTurn: viewerTurnRunning,
+    promptKey: spectating || state?.gameOver ? undefined : viewerPromptKey,
+    enabled: titleAlertPreference.isEnabled(),
+    text: t("game.titleAlert"),
+  });
   useReadoutAudio({
     memory: shownState
       ? displayMemory(
@@ -1156,15 +1196,26 @@ function GameScreenSession({
     (!spectating && !bothSeated(state)) ||
     guestApproval
   ) {
-    const pendingSeries = state && viewerSeat !== undefined ? seriesView(state.series, viewerSeat) : undefined;
+    const seated = state?.players[viewerSeat]?.sessionId === sessionId;
+    const noticeSeat = seated ? viewerSeat : (seriesGame?.seat ?? viewerSeat);
+    const pendingSeries = state ? seriesView(state.series, noticeSeat) : undefined;
+    const joiningNextGame = !!seriesGame || (!!pendingSeries && pendingSeries.gameNumber > 1);
     const notice =
       pendingSeries?.stage === "over"
         ? {
-            title: t(pendingSeries.outcome === "win" ? "overlay.series.won" : "overlay.series.drawn"),
+            title: t(
+              pendingSeries.outcome === "win"
+                ? "overlay.series.won"
+                : pendingSeries.outcome === "loss"
+                  ? "overlay.series.lost"
+                  : "overlay.series.drawn",
+            ),
             detail: t(
-              pendingSeries.endReason === "forfeit"
-                ? "overlay.series.reason.opponentLeft"
-                : "overlay.series.reason.aborted",
+              pendingSeries.endReason !== "forfeit"
+                ? "overlay.series.reason.aborted"
+                : pendingSeries.outcome === "win"
+                  ? "overlay.series.reason.opponentLeft"
+                  : "overlay.series.reason.youLeft",
               { name: t("game.opponent") },
             ),
             spinner: false,
@@ -1172,7 +1223,7 @@ function GameScreenSession({
             exitTo: "lobby" as const,
             roomCode: undefined,
           }
-        : seriesGame && status === "connected"
+        : joiningNextGame && (status === "connected" || status === "connecting")
           ? { title: t("overlay.series.joining"), detail: "", spinner: true, roomCode: undefined }
           : pendingMatchNotice({
               status,
@@ -1413,17 +1464,38 @@ function GameScreenSession({
   const dragCardId = drag && drag.started ? drag.cardId : undefined;
   const dragIsPlay = drag?.kind === DragKind.Play && drag.started;
 
-  const canReorderHand = (instanceId: string) =>
+  const canReorderCards =
     !spectating &&
     !dnaChoosing &&
-    !handHeld &&
     !decision &&
     !state.pendingDecision &&
     !state.combatWindow &&
     !cues.presenting &&
-    !state.gameOver &&
+    !state.gameOver;
+  const canReorderHand = (instanceId: string) =>
+    canReorderCards &&
+    !handHeld &&
     shownHandEntries.some((entry) => entry.instanceId === instanceId) &&
     handEntries.some((entry) => entry.instanceId === instanceId);
+  const fieldDigimonIds = getFieldDigimonIds({
+    permanents: you.battleArea,
+    chosenIds: fieldOrderStore.getIds(state.matchLogId),
+  });
+  const canReorderField = (permanentId: string) =>
+    canReorderCards &&
+    !handSel &&
+    !linkSel &&
+    state.gameMode !== GameMode.MANUAL.value &&
+    fieldDigimonIds.length > 1 &&
+    fieldDigimonIds.includes(permanentId);
+  const fieldOrderAt = (candidate: NonNullable<typeof drag>, hit: DropZoneHit | null) =>
+    candidate.kind === DragKind.Attack && hit?.beforeDigimonId !== undefined && canReorderField(candidate.permanentId)
+      ? getDroppedFieldOrder({
+          digimonIds: fieldDigimonIds,
+          permanentId: candidate.permanentId,
+          beforeDigimonId: hit.beforeDigimonId,
+        })
+      : undefined;
   const canDragGameAction = (candidate: NonNullable<typeof drag>) =>
     !dnaChoosing &&
     !mainActionBlocked &&
@@ -1432,6 +1504,7 @@ function GameScreenSession({
   const dragIntentAt = (hit: DropZoneHit | null) => {
     if (drag?.started && hit?.target === "hand-you" && drag.kind === DragKind.Play && canReorderHand(drag.instanceId))
       return "reorder" as const;
+    if (drag?.started && fieldOrderAt(drag, hit)) return "reorderField" as const;
     return drag && canDragGameAction(drag) ? modelDragIntentAt({ hit, drag, you, handEntries }) : null;
   };
 
@@ -1512,10 +1585,17 @@ function GameScreenSession({
         setHandOrder(reorderedHandInstanceIds(shownHandEntries, candidate.instanceId, hit.id));
       return;
     }
+    const droppedFieldOrder = fieldOrderAt(candidate, hit);
+    if (droppedFieldOrder) {
+      saveFieldOrder({ matchId: state.matchLogId, ids: droppedFieldOrder });
+      return;
+    }
     if (canDragGameAction(candidate)) handleDrop(candidate, x, y);
   };
   canDragRef.current = (candidate) =>
-    (candidate.kind === DragKind.Play && canReorderHand(candidate.instanceId)) || canDragGameAction(candidate);
+    (candidate.kind === DragKind.Play
+      ? canReorderHand(candidate.instanceId)
+      : canReorderField(candidate.permanentId)) || canDragGameAction(candidate);
   const combatWindowAnswers = combatAnswers({
     room,
     acknowledgeBlockWindowLocally: demoConnection?.acknowledgeBlockWindow,
@@ -1528,7 +1608,7 @@ function GameScreenSession({
 
   const gameOverResult: "win" | "loss" | "draw" = modelGameOverResult({
     events,
-    viewerSeat,
+    viewerSeat: state.controlsBothSeats && state.winnerSeat >= 0 ? (state.winnerSeat as Seat) : viewerSeat,
     winnerSeat: state.winnerSeat,
   });
 
@@ -1792,6 +1872,69 @@ function GameScreenSession({
     digivolveWithChoice,
     findPermanent,
   });
+  const findPermanentPick = (perm: Permanent): PermanentPick | undefined => {
+    const { permanentId } = perm;
+    if (dnaChoosing) {
+      return dnaChoice.candidates.has(permanentId)
+        ? { picked: dnaPicks.includes(permanentId), onToggle: () => toggleDnaPick(permanentId) }
+        : undefined;
+    }
+    if (combatWindows.counterWindow) {
+      const choices = counterSourceChoices.filter(
+        (choice) => counterTargetIds(choice.effectKey)?.permanentId === permanentId,
+      );
+      const fieldSource = counterPickableFieldSourceOf(permanentId);
+      if (choices.length === 1) {
+        return {
+          picked: false,
+          onToggle: () => combatWindowAnswers.onCounter(choices[0]!.instanceId, choices[0]!.effectKey),
+        };
+      }
+      if (choices.length > 1) {
+        return {
+          picked: false,
+          onToggle: () =>
+            setCounterHandChoice((current) => (current ? { ...current, targetPermanentId: permanentId } : current)),
+        };
+      }
+      return fieldSource ? { picked: false, onToggle: () => selectCounterSource(fieldSource) } : undefined;
+    }
+    if (combatWindows.blockWindow) {
+      return combatWindows.blockWindow.eligibleBlockerIds.includes(permanentId) && blockWindowKey
+        ? {
+            picked: false,
+            onToggle: () => {
+              blockConfirmationSubmittedRef.current = false;
+              setBlockConfirmation({ windowKey: blockWindowKey, permanentId });
+            },
+          }
+        : undefined;
+    }
+    if (combatWindows.allianceWindow) {
+      return combatWindows.allianceWindow.eligibleAllyIds.includes(permanentId) && allianceWindowKey
+        ? {
+            picked: false,
+            onToggle: () => {
+              allianceConfirmationSubmittedRef.current = false;
+              setAllianceConfirmation({ windowKey: allianceWindowKey, permanentId });
+            },
+          }
+        : undefined;
+    }
+    if (pickingSourceHost) {
+      return sourceHostChoice.cardIdsBySource.has(permanentId)
+        ? { picked: false, onToggle: () => chooseSourceHost(permanentId) }
+        : undefined;
+    }
+    const candidateId = fieldDecision ? decisionCandidateIdFor(perm) : undefined;
+    if (candidateId === undefined) {
+      return undefined;
+    }
+    const picked = picks.includes(candidateId);
+    return picked || decisionAllowsPick(candidateId)
+      ? { picked, onToggle: () => toggleDecisionPick(candidateId) }
+      : undefined;
+  };
   const cardMenuPermanent = cardMenu ? findPermanent(cardMenu.permanentId) : undefined;
   const stackViewPermanent = stackView ? findPermanent(stackView) : undefined;
   const stageEl = typeof document !== "undefined" ? document.getElementById("aegis-stage") : null;
@@ -1856,6 +1999,17 @@ function GameScreenSession({
     />
   );
   const tutorialLesson = spectating || replayMode ? undefined : findTutorialLesson(joinOptions.storyBattleId);
+  const requestRematch = (sameBotDeckId?: string) =>
+    onRematch?.(
+      isPrivateMatch ? state?.roomCode || hostRoomCode || roomCode : undefined,
+      state?.unlimited,
+      isPrivateMatch ? viewerSeat === 0 : undefined,
+      state?.format as DeckFormat | undefined,
+      state?.gameMode,
+      getRoomStartMode({ roomName: connectedRoom?.name }),
+      sameBotDeckId,
+    );
+  const namesWinner = spectating || state.controlsBothSeats;
   const matchOverlays = (
     <MatchOverlays
       state={state}
@@ -2050,7 +2204,7 @@ function GameScreenSession({
                       })
                   : undefined,
               },
-              spectatorResult: spectating
+              spectatorResult: namesWinner
                 ? state.winnerSeat < 0
                   ? t("spectator.draw")
                   : t("spectator.winner", {
@@ -2071,6 +2225,7 @@ function GameScreenSession({
       handPreviewActions={handPreviewActions}
       appFusionHostIdsOf={appFusionHostIdsOf}
       cardMenuPermanent={cardMenuPermanent}
+      cardMenuPick={cardMenuPermanent && !spectating ? findPermanentPick(cardMenuPermanent) : undefined}
       stackViewPermanent={stackViewPermanent}
       keywordLabels={demoConnection?.keywordLabels}
       narrowGameLayout={narrowGameLayout}
@@ -2088,20 +2243,11 @@ function GameScreenSession({
       returnsToRoom={isPrivateMatch}
       arenaDeckColors={arenaLook.deckColors}
       mulliganHeld={matchIntroVisible}
-      onRematch={
-        spectating
-          ? () => onExit("lobby")
-          : onRematch
-            ? () =>
-                onRematch(
-                  isPrivateMatch ? state?.roomCode || hostRoomCode || roomCode : undefined,
-                  state?.unlimited,
-                  isPrivateMatch ? viewerSeat === 0 : undefined,
-                  state?.format as import("@aegis/shared").DeckFormat | undefined,
-                  state?.gameMode,
-                  getRoomStartMode({ roomName: connectedRoom?.name }),
-                )
-            : () => onExit("lobby")
+      onRematch={namesWinner || !onRematch ? () => onExit("lobby") : () => requestRematch()}
+      onRematchSameBotDeck={
+        !spectating && onRematch && offersSameBotDeckRematch && seatedBotDeckId
+          ? () => requestRematch(seatedBotDeckId)
+          : undefined
       }
     />
   );
@@ -2128,6 +2274,25 @@ function GameScreenSession({
       return;
     }
     actions.showCardMenu(perm.permanentId, Side.Viewer, { preserveSelection: true });
+  };
+
+  const findPermanentTap = (perm: Permanent, side: Side): (() => void) | undefined => {
+    const pick = findPermanentPick(perm);
+    if (pick) {
+      return pick.onToggle;
+    }
+    const zoom = () => setZoomCardId(perm.topCard.cardId);
+    const act = side === Side.Viewer ? actions.onYourPerm(perm) : actions.onOppPerm(perm);
+    if (dnaChoosing) {
+      return zoom;
+    }
+    if (combatWindows.counterWindow) {
+      return side === Side.Viewer ? zoom : act;
+    }
+    if (combatWindows.blockWindow || combatWindows.allianceWindow) {
+      return side === Side.Viewer ? () => inspectViewerPermanent(perm) : act;
+    }
+    return pickingSourceHost ? zoom : act;
   };
 
   /** What both battle rows put on a permanent; only the sweep's stagger differs. */
@@ -2317,89 +2482,11 @@ function GameScreenSession({
       }}
       selection={selectionState}
       overlays={overlayState}
-      actions={
-        dnaChoosing
-          ? {
-              ...actions,
-              onYourPerm: (perm) => () => {
-                if (dnaChoice.candidates.has(perm.permanentId)) toggleDnaPick(perm.permanentId);
-                else setZoomCardId(perm.topCard.cardId);
-              },
-              onOppPerm: (perm) => () => setZoomCardId(perm.topCard.cardId),
-            }
-          : combatWindows.counterWindow
-            ? {
-                ...actions,
-                onYourPerm: (perm) => () => {
-                  const choices = counterSourceChoices.filter(
-                    (choice) => counterTargetIds(choice.effectKey)?.permanentId === perm.permanentId,
-                  );
-                  const fieldSource = counterPickableFieldSourceOf(perm.permanentId);
-                  if (choices.length === 1)
-                    combatWindowAnswers.onCounter(choices[0]!.instanceId, choices[0]!.effectKey);
-                  else if (choices.length > 1)
-                    setCounterHandChoice((current) =>
-                      current ? { ...current, targetPermanentId: perm.permanentId } : current,
-                    );
-                  else if (fieldSource) selectCounterSource(fieldSource);
-                  else setZoomCardId(perm.topCard.cardId);
-                },
-              }
-            : combatWindows.blockWindow
-              ? {
-                  ...actions,
-                  onYourPerm: (perm) => () => {
-                    if (combatWindows.blockWindow?.eligibleBlockerIds.includes(perm.permanentId) && blockWindowKey) {
-                      blockConfirmationSubmittedRef.current = false;
-                      setBlockConfirmation({ windowKey: blockWindowKey, permanentId: perm.permanentId });
-                    } else {
-                      inspectViewerPermanent(perm);
-                    }
-                  },
-                }
-              : combatWindows.allianceWindow
-                ? {
-                    ...actions,
-                    onYourPerm: (perm) => () => {
-                      if (
-                        combatWindows.allianceWindow?.eligibleAllyIds.includes(perm.permanentId) &&
-                        allianceWindowKey
-                      ) {
-                        allianceConfirmationSubmittedRef.current = false;
-                        setAllianceConfirmation({ windowKey: allianceWindowKey, permanentId: perm.permanentId });
-                      } else inspectViewerPermanent(perm);
-                    },
-                  }
-                : pickingSourceHost
-                  ? {
-                      ...actions,
-                      onYourPerm: (perm) => () => {
-                        if (sourceHostChoice?.cardIdsBySource.has(perm.permanentId)) chooseSourceHost(perm.permanentId);
-                        else setZoomCardId(perm.topCard.cardId);
-                      },
-                      onOppPerm: (perm) => () => {
-                        if (sourceHostChoice?.cardIdsBySource.has(perm.permanentId)) chooseSourceHost(perm.permanentId);
-                        else setZoomCardId(perm.topCard.cardId);
-                      },
-                    }
-                  : fieldDecision
-                    ? {
-                        ...actions,
-                        onYourPerm: (perm) => () => {
-                          const candidateId = decisionCandidateIdFor(perm);
-                          if (candidateId && (picks.includes(candidateId) || decisionAllowsPick(candidateId)))
-                            toggleDecisionPick(candidateId);
-                          else actions.onYourPerm(perm)?.();
-                        },
-                        onOppPerm: (perm) => () => {
-                          const candidateId = decisionCandidateIdFor(perm);
-                          if (candidateId && (picks.includes(candidateId) || decisionAllowsPick(candidateId)))
-                            toggleDecisionPick(candidateId);
-                          else actions.onOppPerm(perm)?.();
-                        },
-                      }
-                    : actions
-      }
+      actions={{
+        ...actions,
+        onYourPerm: (perm) => findPermanentTap(perm, Side.Viewer),
+        onOppPerm: (perm) => findPermanentTap(perm, Side.Opponent),
+      }}
       senders={matchSenders}
       drag={{
         state: drag,
@@ -2408,6 +2495,15 @@ function GameScreenSession({
         aiming: aimingHandCard,
         cardId: dragCardId,
         hoveredIntent: hoveredDragIntent ?? undefined,
+        canReorderField,
+        reorderBeforeDigimonId: hoveredDragIntent === "reorderField" ? dragHover?.beforeDigimonId : undefined,
+        teachesFieldOrder:
+          !spectating &&
+          !replayMode &&
+          !tutorialLesson &&
+          !state.gameOver &&
+          state.gameMode !== GameMode.MANUAL.value &&
+          fieldDigimonIds.length > 1,
       }}
       breedingDock={yourBreedingDock}
       overlayStack={overlays}

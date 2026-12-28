@@ -7,7 +7,7 @@ import { BLUE_DECK, RED_DECK } from "../testDecks.js";
 import { advance } from "../testkit/advance.js";
 import { setupEngine, settle, assertNoLoudGap } from "../testkit/harness.js";
 
-for (const ending of ["attack", "decline", "pass-after-accept"] as const) {
+for (const ending of ["attack", "decline", "pass-after-accept", "clock-expiry-after-accept"] as const) {
   it(`playable arena: Rush attack, inherited end-turn DNA, then ${ending}`, async () => {
     const s = setupEngine({ 0: {}, 1: {} }, { autoOrderTriggers: true });
     layScenarioFixture(s.state, fixtureImperialdramonNestedBlitz, [BLUE_DECK, RED_DECK], true);
@@ -78,7 +78,13 @@ for (const ending of ["attack", "decline", "pass-after-accept"] as const) {
         expect(s.events.filter((e) => e.kind === "attackDeclared")).toHaveLength(1);
         if (ending === "attack")
           act({ type: "attack", attackerPermanentId: dragon.permanentId, target: { kind: "player" } });
-        else expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: false, reason: "wrong-phase" });
+        else if (ending === "clock-expiry-after-accept") {
+          expect(s.engine.inputSeat).toBe(0);
+          s.engine.expireTurnClock(0);
+          expect(s.events.filter((e) => e.kind === "turnClockExpired")).toEqual([
+            { kind: "turnClockExpired", seat: 0 },
+          ]);
+        } else expect(s.engine.applyIntent(0, { type: "endPhase" })).toEqual({ ok: false, reason: "wrong-phase" });
       }
       await settle(() => s.state.turnSeat === 1 && s.state.phase === Phase.Breeding);
       expect(s.engine.pendingBlitzAttack).toBeUndefined();

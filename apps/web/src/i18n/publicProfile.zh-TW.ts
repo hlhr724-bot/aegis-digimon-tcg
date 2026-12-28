@@ -4,7 +4,7 @@ export const publicProfileZhTw = {
   "publicProfile.copies": "複製",
   "publicProfile.statsTitle": "戰績",
   "publicProfile.statsScope": "對局和勝場統計最近 {limit} 場及已儲存的重播。",
-  "publicProfile.ranked": "排位（勝–負–和）",
+  "publicProfile.ranked": "排位（勝–負–平）",
   "publicProfile.tournamentsWon": "賽事冠軍",
   "publicProfile.showcase": "展示卡組",
   "publicProfile.bannerAlt": "橫幅卡牌",

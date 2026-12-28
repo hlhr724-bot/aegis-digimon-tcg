@@ -3,6 +3,7 @@ import type { Permanent } from "@aegis/shared";
 import type { PerspectiveCamera } from "three";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
 import { CARD_DIMENSIONS } from "@/design/webglCard/cardDimensions";
+import { useCrowdedRowsWrapped } from "@/game/arena3d/crowdedRows/useCrowdedRowsWrapped";
 import { Arena3dFieldContext } from "@/game/arena3d/field/Arena3dFieldContext";
 import type { ArenaCameraFrame, ArenaScreenRect } from "@/game/arena3d/field/ArenaCameraFrame";
 import type { ArenaRowSlot } from "@/game/arena3d/field/ArenaRowSlot";
@@ -63,8 +64,11 @@ function measureSlotBox({ frame, camera, slot }: SlotBoxParams): SlotBox {
 export function Arena3dPositionedRow({ side, arrangement, isSuspended, renderCard, rowProps, emptyLabel }: Props) {
   const arena = useContext(Arena3dFieldContext);
   const { alignment } = arenaAppearancePreference.useAppearance();
+  const wrapsCrowdedRows = useCrowdedRowsWrapped();
   const lanes = arena?.frame.lanes;
-  const slots = lanes ? computeArenaRowSlots({ side, lanes, arrangement, isSuspended, alignment }) : [];
+  const slots = lanes
+    ? computeArenaRowSlots({ side, lanes, arrangement, isSuspended, alignment, wrapsCrowdedRows })
+    : [];
 
   useLayoutEffect(() => {
     arena?.store.setRow(side, slots);
@@ -75,8 +79,12 @@ export function Arena3dPositionedRow({ side, arrangement, isSuspended, renderCar
   }
   const { frame, camera } = arena;
   const direction = side === Side.Viewer ? 1 : -1;
-  const nearDepth = direction * (lanes.digimonDepth - ROW_FRONT_MARGIN);
-  const farDepth = direction * (lanes.supportDepth + ROW_BACK_MARGIN);
+  const cardNearDepths = slots.map((slot) => Math.abs(slot.z) - (slot.width * CARD_DIMENSIONS.height) / 2);
+  const cardFarDepths = slots.map((slot) => Math.abs(slot.z) + (slot.width * CARD_DIMENSIONS.height) / 2);
+  const nearDepth = direction * Math.min(lanes.digimonDepth - ROW_FRONT_MARGIN, ...cardNearDepths);
+  const farDepth = direction * Math.max(lanes.supportDepth + ROW_BACK_MARGIN, ...cardFarDepths);
+  const laneDepths: number[] = [lanes.digimonDepth, lanes.supportDepth];
+  const isWrapped = slots.some((slot) => !laneDepths.includes(Math.abs(slot.z)));
   const halfWidth = lanes.halfWidth + ROW_MARGIN_X;
   const corners = [
     projectArenaPoint({ frame, camera, x: -halfWidth, z: nearDepth }),
@@ -112,7 +120,7 @@ export function Arena3dPositionedRow({ side, arrangement, isSuspended, renderCar
   };
 
   return (
-    <div {...rowProps} style={style} data-arena-3d-row={side}>
+    <div {...rowProps} style={style} data-arena-3d-row={side} data-arena-3d-wrapped={isWrapped || undefined}>
       {slots.length === 0 ? <div className="arena-3d-row__empty">{emptyLabel}</div> : null}
       <span
         className="arena-3d-row__effects-anchor"

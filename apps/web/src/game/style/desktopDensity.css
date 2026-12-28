@@ -29,8 +29,8 @@
   }
 
   .aegis-arena .game-board .game-opponent-hand[data-revealed] {
-    --arena-opponent-card-width: 4.5rem;
-    --arena-opponent-card-height: 6.3rem;
+    --arena-opponent-card-width: 3.75rem;
+    --arena-opponent-card-height: 5.25rem;
   }
 
   .aegis-arena .game-board .game-battle-zones > .game-battle-row {

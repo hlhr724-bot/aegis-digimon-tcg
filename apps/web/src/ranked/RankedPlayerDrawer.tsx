@@ -5,6 +5,7 @@ import { Icons } from "@/design/icons";
 import { useTranslation } from "@/i18n/useTranslation";
 import { formatRankedWinrate } from "@/ranked/formatRankedWinrate";
 import { getRankedSeasonLabel } from "@/ranked/getRankedSeasonLabel";
+import { RankedRecordValue } from "@/ranked/RankedRecordValue";
 
 type Props = { entry: RankedStanding; seasonId: number; format: string; onClose: () => void };
 
@@ -41,7 +42,7 @@ export function RankedPlayerDrawer({ entry, seasonId, format, onClose }: Props) 
         <div>
           <dt>{t("ranked.season.record")}</dt>
           <dd>
-            {entry.wins} / {entry.losses} / {entry.draws}
+            <RankedRecordValue standing={entry} />
           </dd>
         </div>
         <div>

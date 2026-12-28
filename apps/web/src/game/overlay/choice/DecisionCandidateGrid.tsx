@@ -81,7 +81,12 @@ export function DecisionCandidateGrid({
   );
   const [trashSort, setTrashSort] = useState<TrashSort>("recent");
   const rankOf = (cand: DecisionCandidate) => openingRanks.get(cand.instanceId) ?? openingRanks.size;
-  const zoneGroups = candidateZoneGroups(candidates).map((group) => ({
+  const mixesSecurityTarget =
+    candidates.length > 1 && candidates.some(({ instanceId }) => abstractTargetLabel({ instanceId, t }));
+  const candidateGroups = mixesSecurityTarget
+    ? [{ zone: undefined, items: [...candidates] }]
+    : candidateZoneGroups(candidates);
+  const zoneGroups = candidateGroups.map((group) => ({
     ...group,
     items: [...group.items].sort(
       (a, b) => (isTrashZone(group.zone) ? compareCandidatesBy(trashSort, a, b) : 0) || rankOf(a) - rankOf(b),
@@ -196,6 +201,7 @@ export function DecisionCandidateGrid({
                   instanceId: cand.instanceId,
                   t,
                 });
+                const compactSecurity = abstractLabel !== undefined && !mixesSecurityTarget;
                 const pendingLabel =
                   cand.pendingEffect && cand.cardId && (cand.zone === "trash" || cand.zone === "opponentTrash")
                     ? t("overlay.pendingEffect")
@@ -226,7 +232,7 @@ export function DecisionCandidateGrid({
                 return (
                   <div key={cand.instanceId} className="decision-candidate-tile">
                     <button
-                      className={`decision-overlay__candidate${abstractLabel ? " decision-overlay__candidate--security" : ""}`}
+                      className={`decision-overlay__candidate${compactSecurity ? " decision-overlay__candidate--security" : ""}`}
                       data-instance-id={cand.instanceId}
                       type="button"
                       aria-label={`${abstractLabel ?? (cand.cardId ? getCardName(cand.cardId) : t("overlay.card"))}${liveLabels.length ? `, ${liveLabels.join(", ")}` : ""}${copyLabel ? `, ${copyLabel}` : ""}${fieldReference ? `, ${fieldReference}` : ""}${on ? t("overlay.selected") : ""}`}
@@ -234,19 +240,24 @@ export function DecisionCandidateGrid({
                       disabled={!selectable}
                       key={cand.instanceId}
                       style={{
-                        width: abstractLabel ? undefined : displayedCardWidth,
+                        width: compactSecurity ? undefined : displayedCardWidth,
                         cursor: selectable ? "pointer" : "not-allowed",
                         opacity: selectable ? 1 : 0.4,
                         filter: selectable ? "none" : "grayscale(0.85)",
                       }}
                       onClick={() => selectable && onTogglePick(cand.instanceId)}
                     >
-                      {abstractLabel ? (
+                      {compactSecurity ? (
                         <span className="decision-security-target">
                           <CardBack width={48} useSelectedSleeve={false} />
                           <span>{abstractLabel}</span>
                           {on ? <Icons.Check size={18} aria-hidden="true" /> : null}
                         </span>
+                      ) : abstractLabel ? (
+                        <>
+                          <CardBack width={displayedCardWidth} useSelectedSleeve={false} />
+                          <span className="decision-overlay__candidate-name">{abstractLabel}</span>
+                        </>
                       ) : (
                         <CardFull
                           cardId={cand.cardId ?? ""}
@@ -289,7 +300,7 @@ export function DecisionCandidateGrid({
                           {picks.indexOf(cand.instanceId) + 1}
                         </span>
                       ) : null}
-                      {selectable && !abstractLabel && max === 1 ? (
+                      {selectable && !compactSecurity && max === 1 ? (
                         <span className="decision-overlay__pick-mark" data-picked={on} aria-hidden="true">
                           {on ? <Icons.Check size={14} /> : null}
                         </span>

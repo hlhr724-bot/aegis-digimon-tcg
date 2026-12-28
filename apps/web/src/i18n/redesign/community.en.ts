@@ -63,6 +63,7 @@ export const communityEn = {
   "community.comments.deletedPlayer": "Deleted player",
   "community.comments.notAllowed": "This comment contains words that aren't allowed.",
   "community.comments.tooMany": "You're commenting too fast. Wait a moment and try again.",
+  "community.comments.limitReached": "You reached the comment limit for this match.",
   "community.comments.error": "The comment couldn't be saved. Try again.",
   "community.comments.notification": "{name} commented on your deck {deck}.",
   "community.playerDecks": "Public decks",
@@ -155,6 +156,9 @@ export const communityEn = {
   "community.meta.description": "Ranked games this season · {count} deck appearances",
   "community.meta.presence": "Presence",
   "community.meta.usage": "Usage",
+  "community.meta.cards": "Most played cards",
+  "community.meta.cardsNote":
+    "Share of players whose latest deck includes each card. Requires at least {players} players, and only shows cards used by {cardPlayers} or more.",
   "community.meta.versus": "{deck} vs {opponent}",
   "community.meta.openRanked": "Open ranked statistics",
   "community.trending.title": "Trending this week",

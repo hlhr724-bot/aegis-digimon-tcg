@@ -1121,6 +1121,61 @@ button.community-report-link:hover {
   white-space: nowrap;
 }
 
+.community-meta-table__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.community-meta-table__toggle:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: -2px;
+}
+
+.community-meta-table__toggle svg {
+  flex: none;
+}
+
+.community-meta-table__toggle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.community-meta-table .community-meta-table__cards {
+  padding: 4px 0 16px 22px;
+  border-top: 0;
+}
+
+.community-meta-table__cards h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.community-card-usage {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 6px 24px;
+  margin: 0 0 var(--ds-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.community-card-usage li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .community-bar,
 .community-matchup__bar {
   display: block;

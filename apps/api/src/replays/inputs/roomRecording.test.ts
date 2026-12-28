@@ -2,7 +2,7 @@ import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { CloseCode, type Client } from "colyseus";
 import { ArraySchema } from "@colyseus/schema";
-import { CombatWindow, type Intent, type Seat } from "@aegis/shared";
+import { CombatWindow, type Intent, type Seat, type SequencedServerEvent } from "@aegis/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AegisRoom } from "../../rooms/AegisRoom.js";
 import { CasualSeries } from "../../rooms/series/CasualSeries.js";
@@ -25,6 +25,7 @@ type Internals = {
   engine: GameEngine;
   handleIntent(client: Client, intent: Intent): void;
   syncMatchClock(): void;
+  tickMatchClock(): void;
   syncCombatWindowTimeout(): void;
   matchClock: { update(now: number, seat: Seat | undefined): { seat: Seat; clock: "match" | "mulligan" } | undefined };
 };
@@ -117,6 +118,7 @@ describe("AegisRoom replay recording", () => {
         unlimited: false,
         betaBattle: false,
         keepTurnOpenWithoutActions: true,
+        breedingHonorsMoveProhibition: true,
         smoothOpeningHands: true,
       },
     ]);
@@ -134,6 +136,24 @@ describe("AegisRoom replay recording", () => {
     const room = makeRoom(options);
     expect(replayLines(room, "replay.header")[0]?.smoothOpeningHands).toBe(true);
     expect(internals(room).engine.hooks.smoothOpeningHands).toBe(true);
+  });
+
+  it("records that the breeding window honors move prohibitions and replays it", async () => {
+    const room = makeRoom({ seed: 6 });
+    expect(internals(room).engine.hooks.breedingHonorsMoveProhibition).toBe(true);
+    const [client] = await startedMatch(room);
+    internals(room).handleIntent(client, { type: "surrender" });
+    await macrotask();
+    const record = extractReplay(lines, room.state.matchLogId);
+    expect(record.rules.breedingHonorsMoveProhibition).toBe(true);
+    const replay = await runReplay(record);
+    expect(replay.divergences).toEqual([]);
+    expect(replay.engine.hooks.breedingHonorsMoveProhibition).toBe(true);
+
+    delete record.rules.breedingHonorsMoveProhibition;
+    const recordedBeforeRule = await runReplay(record);
+    expect(recordedBeforeRule.divergences).toEqual([]);
+    expect(recordedBeforeRule.engine.hooks.breedingHonorsMoveProhibition).toBeUndefined();
   });
 
   it("records a bot handicap as each seat's security stack size", () => {
@@ -161,6 +181,24 @@ describe("AegisRoom replay recording", () => {
     const room = makeRoom(options);
     expect(replayLines(room, "replay.header")[0]).not.toHaveProperty("securityStackSizes");
     expect(internals(room).engine.hooks.securityStackSizes).toBeUndefined();
+  });
+
+  it("deals a chosen starting hand and rebuilds it from the extracted replay", async () => {
+    const openingHand = [...new Set(RED_DECK.mainDeck)].slice(-5);
+    const room = makeRoom({ seed: 6, botRoom: true, openingHand });
+    expect(replayLines(room, "replay.header")[0]?.openingHands).toEqual([openingHand, null]);
+    await startedMatch(room);
+    const player = room.state.players[0]!;
+    expect(player.hand.map((card) => card.cardId)).toEqual(openingHand);
+    expect(player.deck).toHaveLength(RED_DECK.mainDeck.length - openingHand.length - player.security.length);
+
+    const replay = await runReplay(extractReplay(lines, room.state.matchLogId));
+    expect(replay.divergences).toEqual([]);
+    for (const zone of ["hand", "security", "deck"] as const) {
+      expect(replay.state.players[0]![zone].map((card) => card.instanceId)).toEqual(
+        player[zone].map((card) => card.instanceId),
+      );
+    }
   });
 
   const replayRoomModes = [{}, { rankedRoom: true }, { tournamentRoom: true }];
@@ -321,6 +359,41 @@ describe("AegisRoom replay recording", () => {
     expect(replay.state.gameOver).toBe(true);
     expect(replay.state.winnerSeat).toBe(room.state.winnerSeat);
     expect(replay.state.stateVersion).toBe(room.state.stateVersion);
+  });
+
+  it("replays turns ended by the match clock and the loss on the third timeout", async () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const room = makeRoom({ private: true, matchTimer: true, timerStartSeconds: 60, timerRefillSeconds: 0 });
+    const clients: [Client, Client] = [join(room, "a", RED_DECK), join(room, "b", BLUE_DECK)];
+    for (const client of clients) {
+      internals(room).handleIntent(client, { type: "ready" });
+    }
+    let time = 0;
+    for (let round = 0; round < 2000 && !room.state.gameOver; round++) {
+      time += 10_000;
+      now.mockReturnValue(time);
+      internals(room).tickMatchClock();
+      await macrotask();
+    }
+
+    expect(room.state.gameOver).toBe(true);
+    expect(room.state.turnCount).toBeGreaterThanOrEqual(5);
+    expect(Math.max(room.state.timerTimeouts0, room.state.timerTimeouts1)).toBe(3);
+    const kinds = replayLines(room, "replay.input").map((line) => line.kind);
+    expect(kinds).toContain("expireTurnClock");
+    expect(kinds.filter((kind) => kind === "expireMatchTimer")).toHaveLength(1);
+
+    const announced: SequencedServerEvent[] = [];
+    const replay = await runReplay(JSON.parse(JSON.stringify(extractReplay(lines, room.state.matchLogId))), {
+      onBatch: (_state, events) => announced.push(...events.filter(({ kind }) => kind === "turnClockExpired")),
+    });
+    expect(announced).toHaveLength(room.state.timerTimeouts0 + room.state.timerTimeouts1 - 1);
+    expect(replay.divergences).toEqual([]);
+    expect(replay.state.winnerSeat).toBe(room.state.winnerSeat);
+    expect(replay.state.turnCount).toBe(room.state.turnCount);
+    internals(room).engine.syncCounts();
+    replay.engine.syncCounts();
+    expect(comparableState(replay.state)).toEqual(comparableState(room.state));
   });
 
   it("records a mulligan window running out, and the replay keeps the same hand", async () => {

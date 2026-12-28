@@ -106,15 +106,22 @@ export function NotificationItem({ notification, onSelect }: NotificationItemPar
       </button>
     );
   }
-  if (notification.kind === "public_deck_comment") {
+  if (notification.kind === "public_deck_comment" || notification.kind === "replay_comment") {
     const { payload } = notification;
+    const headline =
+      notification.kind === "public_deck_comment"
+        ? t("community.comments.notification", {
+            name: payload.commenterName,
+            deck: notification.payload.deckName,
+          })
+        : t("replayAnnotations.comments.notification", { name: payload.commenterName });
     return (
       <button className="aegis-notifications__item" data-unread={unread || undefined} onClick={onSelect}>
         <span className="aegis-notifications__dot" aria-hidden="true" />
         <span className="aegis-notifications__copy">
           <span className="aegis-notifications__headline">
             {unread ? <span className="aegis-sr-only">{t("notifications.unread")} </span> : null}
-            {t("community.comments.notification", { name: payload.commenterName, deck: payload.deckName })}
+            {headline}
           </span>
           <span className="aegis-notifications__excerpt">{payload.excerpt}</span>
           {when}

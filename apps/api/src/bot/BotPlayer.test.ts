@@ -469,6 +469,57 @@ describe("BotPlayer action pacing and player attacks", () => {
     expect(intents).toEqual([{ type: "endPhase" }]);
   });
 
+  it("ends the breeding phase after the engine refuses its breeding action", async () => {
+    vi.useFakeTimers();
+    const { state } = botState();
+    state.phase = Phase.Breeding;
+    const intents: Intent[] = [];
+    const bot = new BotPlayer(
+      1,
+      state,
+      (intent) => {
+        intents.push(intent);
+        return intent.type === "moveFromBreeding" ? { ok: false, reason: "move-prohibited" } : { ok: true };
+      },
+      {
+        thinkDelay: async () => {},
+        policy: {
+          ...createEvaluationPolicy(),
+          chooseBreedingAction: () => ({ type: "moveFromBreeding", permanentId: "raised" }),
+        },
+      },
+    );
+    bot.onEvent({ kind: "phaseChanged", phase: Phase.Breeding, turnSeat: 1, turnCount: 1 });
+    await advance(1);
+    expect(intents).toEqual([{ type: "moveFromBreeding", permanentId: "raised" }, { type: "endPhase" }]);
+  });
+
+  it("does not end the main phase when a refused breeding action finds breeding already over", async () => {
+    vi.useFakeTimers();
+    const { state } = botState();
+    state.phase = Phase.Breeding;
+    const intents: Intent[] = [];
+    const bot = new BotPlayer(
+      1,
+      state,
+      (intent) => {
+        intents.push(intent);
+        state.phase = Phase.Main;
+        return { ok: false, reason: "wrong-phase" };
+      },
+      {
+        thinkDelay: async () => {},
+        policy: {
+          ...createEvaluationPolicy(),
+          chooseBreedingAction: () => ({ type: "moveFromBreeding", permanentId: "raised" }),
+        },
+      },
+    );
+    bot.onEvent({ kind: "phaseChanged", phase: Phase.Breeding, turnSeat: 1, turnCount: 1 });
+    await advance(1);
+    expect(intents).toEqual([{ type: "moveFromBreeding", permanentId: "raised" }]);
+  });
+
   it("uses the heuristic to answer a timed-out required decision", async () => {
     vi.useFakeTimers();
     const { state } = botState();
@@ -718,6 +769,39 @@ describe("BotPlayer action pacing and player attacks", () => {
       ]);
     },
   );
+
+  it("abandons an activated Blitz when the engine refuses its attack", async () => {
+    vi.useFakeTimers();
+    const { state, attackers } = botState();
+    state.phase = Phase.End;
+    attackers[0]!.canAttackPlayer = false;
+    const intents: Intent[] = [];
+    const bot = new BotPlayer(
+      1,
+      state,
+      (intent) => {
+        intents.push(intent);
+        return intent.type === "attack" ? { ok: false, reason: "illegal-target" } : { ok: true };
+      },
+      { ...FIXED_THINK, canChooseMainAction: () => false },
+    );
+
+    bot.onDecisionRequested({
+      decisionId: "blitz",
+      seat: 1,
+      kind: "optional",
+      promptText: "Activate Blitz?",
+      options: { promptKey: "activateBlitz" },
+    });
+    await advance(FIXED_THINK.maxThinkMs);
+    await vi.runAllTimersAsync();
+
+    expect(intents).toEqual([
+      { type: "respondDecision", decisionId: "blitz", response: { kind: "optional", accept: true } },
+      { type: "attack", attackerPermanentId: "small", target: { kind: "player" } },
+      { type: "endPhase" },
+    ]);
+  });
 
   it("waits two seconds, then attacks the player with its strongest eligible Digimon", async () => {
     vi.useFakeTimers();

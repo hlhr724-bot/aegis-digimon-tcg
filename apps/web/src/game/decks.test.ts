@@ -100,7 +100,7 @@ describe("famous deck presets", () => {
       eggDeck: ["BT1-001"],
     };
 
-    const copy = copyDeckPreset(preset, [{ ...preset, id: "copy-bt1-red-omnimon" }]);
+    const copy = copyDeckPreset(preset, [{ ...preset, id: "copy-bt1-red-omnimon" }], "Red Aggro (copy)");
 
     expect(copy).toMatchObject({ id: "copy-bt1-red-omnimon-2", name: "Red Aggro (copy)" });
     expect(copy.mainDeck).not.toBe(preset.mainDeck);
@@ -123,7 +123,7 @@ describe("artwork alignment", () => {
   });
   it("copies artwork arrays independently from a preset", () => {
     const preset = { ...DECKS[0]!, mainDeckArts: ["BT1-009"] };
-    const copy = copyDeckPreset(preset, []);
+    const copy = copyDeckPreset(preset, [], "Copy");
     copy.mainDeckArts!.push("BT1-010");
     expect(preset.mainDeckArts).toEqual(["BT1-009"]);
   });

@@ -1,5 +1,6 @@
 import { Dialog } from "@/design/primitives";
 import { EmotePicker } from "@/game/chat/EmotePicker";
+import { waitForBoardPress } from "@/game/grandEntrance/waitForBoardPress";
 import { useRef, useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +52,18 @@ function TestBoard({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: (
           Close
         </button>
         <button onClick={onConfirm}>Confirm</button>
+      </div>
+    </div>
+  );
+}
+
+function TestEntranceBoard({ onConfirm }: { onConfirm: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  useArenaInput({ root, onCancel: () => undefined });
+  return (
+    <div ref={root} className="game-board">
+      <div data-arena-region="hand">
+        <button onClick={onConfirm}>Card action</button>
       </div>
     </div>
   );
@@ -120,6 +133,24 @@ describe("shared keyboard routing", () => {
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(globalShortcut).not.toHaveBeenCalled();
     window.removeEventListener("keydown", globalShortcut);
+  });
+
+  it("lands a waiting entrance with the first confirmation and acts with the next one", async () => {
+    const onConfirm = vi.fn<() => void>();
+    const landed = vi.fn<() => void>();
+    render(<TestEntranceBoard onConfirm={onConfirm} />);
+    const button = screen.getByRole("button", { name: "Card action" });
+    button.focus();
+    const dismissal = new AbortController();
+    void waitForBoardPress({ signal: dismissal.signal, isPaused: () => false }).then(landed);
+
+    fireEvent.keyDown(button, { key: "Enter" });
+    await vi.waitFor(() => expect(landed).toHaveBeenCalledOnce());
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    dismissal.abort();
+    fireEvent.keyDown(button, { key: "Enter" });
+    expect(onConfirm).toHaveBeenCalledOnce();
   });
 
   it("wakes keyboard input after the window lost focus without a focus event", () => {

@@ -8,6 +8,8 @@ import { isBotStyle } from "@aegis/shared/bot/isBotStyle";
 import { readBotSettings } from "@/bot/readBotSettings";
 import { withSecurityCount } from "@/bot/withSecurityCount";
 import { BOT_HANDICAP_MAX_SECURITY, BOT_HANDICAP_MIN_SECURITY } from "@aegis/shared/bot/BotHandicap";
+import { isOpeningHandInDeck } from "@aegis/shared/decks/openingHand/isOpeningHandInDeck";
+import { OpeningHandPicker } from "@/screens/OpeningHandPicker";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { readBotDeckPreference } from "@/bot/readBotDeckPreference";
 import { saveBotDeckPreference } from "@/bot/saveBotDeckPreference";
@@ -60,6 +62,8 @@ import { RankedQueueNotes } from "../account/RankedQueueNotes";
 import { RankedConfirmDialog } from "../account/RankedConfirmDialog";
 import { useRankedQueueStart } from "../account/useRankedQueueStart";
 import { useSignedIn } from "../account/useSignedIn";
+import { RankedBestOfChoice } from "@/ranked/RankedBestOfChoice";
+import { RankedFormatChoice } from "@/ranked/RankedFormatChoice";
 import { RankedQueueSwitch } from "@/ranked/RankedQueueSwitch";
 import { useRankedConfig } from "@/ranked/useRankedConfig";
 import { PlayHeader } from "@/play/PlayHeader";
@@ -73,7 +77,7 @@ import { deckFormatLabel } from "@/screens/deckFormatLabel";
 import { MatchFormatSettings } from "./MatchFormatSettings";
 import { RollbackSettings } from "@/screens/RollbackSettings";
 import { GuestApprovalSettings } from "@/screens/GuestApprovalSettings";
-import { SpectatorHandsSettings } from "@/screens/SpectatorHandsSettings";
+import { SpectatorSettings } from "@/screens/SpectatorSettings";
 import { MatchmakingCooldownBanner } from "@/screens/MatchmakingCooldownBanner";
 import { TurnOrderSettings } from "@/screens/TurnOrderSettings";
 import { PrivateTurnOrder } from "@aegis/shared/protocol/PrivateTurnOrder";
@@ -253,12 +257,16 @@ export function Lobby({
   onTimerOptionsChange,
   bestOf: initialBestOf,
   onBestOfChange,
+  rankedBestOf: initialRankedBestOf,
+  onRankedBestOfChange,
   allowRollback = false,
   onAllowRollbackChange,
   requireGuestApproval = false,
   onRequireGuestApprovalChange,
   spectatorsSeeHands = false,
   onSpectatorsSeeHandsChange,
+  spectatorsCanChat = false,
+  onSpectatorsCanChatChange,
   matchmakingCooldownUntil = null,
   turnOrder = PrivateTurnOrder.RANDOM.value,
   onTurnOrderChange,
@@ -288,6 +296,8 @@ export function Lobby({
   onRequireGuestApprovalChange?: (required: boolean) => void;
   spectatorsSeeHands?: boolean;
   onSpectatorsSeeHandsChange?: (enabled: boolean) => void;
+  spectatorsCanChat?: boolean;
+  onSpectatorsCanChatChange?: (enabled: boolean) => void;
   matchmakingCooldownUntil?: number | null;
   turnOrder?: PrivateTurnOrder;
   onTurnOrderChange?: (turnOrder: PrivateTurnOrder) => void;
@@ -295,6 +305,8 @@ export function Lobby({
   onTimerOptionsChange?: (options: Required<MatchTimerOptions>) => void;
   bestOf?: MatchBestOf;
   onBestOfChange?: (bestOf: MatchBestOf) => void;
+  rankedBestOf?: MatchBestOf;
+  onRankedBestOfChange?: (bestOf: MatchBestOf) => void;
   player: PlayerIdentity;
   decks: DeckListing[];
   /** A community deck picked to play with; selectable like a preset but never saved. */
@@ -379,6 +391,8 @@ export function Lobby({
   const [roomCodeInput, setRoomCodeInput] = useState(invitedRoomCode ?? "");
   const [preferredBotDeckId, setPreferredBotDeckId] = useState(readBotDeckPreference);
   const [botSettings, setBotSettings] = useState(readBotSettings);
+  const [chosenHand, setChosenHand] = useState<readonly string[]>([]);
+  const [handPickerOpen, setHandPickerOpen] = useState(false);
   useEffect(() => {
     try {
       localStorage.setItem("aegis.botSettings", JSON.stringify(botSettings));
@@ -391,6 +405,7 @@ export function Lobby({
     gameMode?: GameMode;
     turnOrder: PrivateTurnOrder;
     spectatorsSeeHands?: boolean;
+    spectatorsCanChat?: boolean;
   }>();
   const [guestLookupFailed, setGuestLookupFailed] = useState(false);
   const guestCode = privateRoom?.code ?? roomCodeInput;
@@ -411,6 +426,7 @@ export function Lobby({
               gameMode: rules.gameMode,
               turnOrder: rules.turnOrder,
               ...(rules.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+              ...(rules.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
             });
         })
         .catch(() => {
@@ -487,11 +503,19 @@ export function Lobby({
   const liveMatchCount = useLiveMatches({ pageSize: 1 }).page?.total;
   const rankedConfig = useRankedConfig();
   const rankedEnabled = rankedConfig?.enabled === true;
+  const rankedFormats = rankedConfig?.formats ?? [];
   const alysionFormat = deckFormatSettings(format).set === "alysion";
   const rankedFallbackFormat = rankedConfig?.formats.includes("standard") ? "standard" : rankedConfig?.formats[0];
   const rankedFormatEnabled =
     rankedConfig?.formats.includes(format) === true || (alysionFormat && rankedFallbackFormat !== undefined);
   const [rankedQueue, setRankedQueue] = useState(initialRanked);
+  const [requestedRankedBestOf, setRequestedRankedBestOf] = useState<MatchBestOf>(initialRankedBestOf ?? 1);
+  const rankedBestOfOptions = rankedConfig?.bestOf ?? [1];
+  const rankedBestOf = rankedBestOfOptions.includes(requestedRankedBestOf) ? requestedRankedBestOf : 1;
+  function changeRankedBestOf(next: MatchBestOf) {
+    setRequestedRankedBestOf(next);
+    onRankedBestOfChange?.(next);
+  }
   const signedIn = useSignedIn();
   const [pendingChallengeKey, setPendingChallengeKey] = useState<string>();
   const [randomDrawing, setRandomDrawing] = useState(false);
@@ -548,6 +572,10 @@ export function Lobby({
   const activeIsPreset = activeCollection !== undefined;
   const activeIsBorrowed = borrowedDeck !== undefined && active?.id === borrowedDeck.id;
   const vsBot = mode === "practice";
+  const openingHand = useMemo(() => {
+    const playable = !randomSelected && active && isOpeningHandInDeck({ hand: chosenHand, mainDeck: active.mainDeck });
+    return playable ? chosenHand : [];
+  }, [randomSelected, active, chosenHand]);
   const banViolations = useMemo(() => {
     if (!active || unlimited) return [];
     const cardIds = [...active.mainDeck, ...active.eggDeck];
@@ -650,7 +678,10 @@ export function Lobby({
     async (startMode: StartMode, code?: string, requestedBotDeckId?: string, requestedBetaBattleMode?: boolean) => {
       function submitMatch(...args: Parameters<typeof onStart>): void {
         if (args[0] === "bot") {
-          onStart(args[0], args[1], args[2], args[3], args[4], args[5], args[6], botSettings);
+          onStart(args[0], args[1], args[2], args[3], args[4], args[5], args[6], {
+            ...botSettings,
+            ...(openingHand.length > 0 ? { openingHand } : {}),
+          });
           return;
         }
         onStart(...args);
@@ -714,6 +745,7 @@ export function Lobby({
       betaQueueMode,
       onStart,
       botSettings,
+      openingHand,
       randomPool,
       randomSelected,
       customBotDeck,
@@ -804,20 +836,28 @@ export function Lobby({
 
   const matchSummary = (
     <div className="lobby-setup__summary" aria-label={t("redesign.play.setupTitle")}>
-      <span>{deckFormatLabel(format, t)}</span>
+      {selectedRankedQueue && rankedFormats.length > 1 ? (
+        <RankedFormatChoice options={rankedFormats} value={format} onChange={changeFormat} />
+      ) : (
+        <span>{deckFormatLabel(format, t)}</span>
+      )}
       {gameMode === GameMode.MANUAL.value || guestRules?.gameMode === GameMode.MANUAL.value ? (
         <span>{t("manual.title")}</span>
       ) : null}
       {!privateGuest && !privateRoom ? (
         <>
-          <span>
-            <Icons.Trophy size={14} />{" "}
-            {t(
-              selectedRankedQueue || manualMatch || vsBot || bestOf === 1
-                ? "lobby.format.bestOf1"
-                : "lobby.format.bestOf3",
-            )}
-          </span>
+          {selectedRankedQueue && rankedBestOfOptions.length > 1 ? (
+            <RankedBestOfChoice options={rankedBestOfOptions} value={rankedBestOf} onChange={changeRankedBestOf} />
+          ) : (
+            <span>
+              <Icons.Trophy size={14} />{" "}
+              {t(
+                selectedRankedQueue || manualMatch || vsBot || bestOf === 1
+                  ? "lobby.format.bestOf1"
+                  : "lobby.format.bestOf3",
+              )}
+            </span>
+          )}
           <span>
             <Icons.Clock size={14} />{" "}
             {t(
@@ -839,7 +879,7 @@ export function Lobby({
       format,
       unlimited,
       matchTimer: timer.matchTimer,
-      bestOf,
+      bestOf: selectedRankedQueue ? rankedBestOf : bestOf,
       allowRollback,
     },
   });
@@ -1268,6 +1308,9 @@ export function Lobby({
                       {!privateRoom && guestRules?.code === guestCode && guestRules.spectatorsSeeHands ? (
                         <p role="status">{t("lobby.spectatorHands.guest")}</p>
                       ) : null}
+                      {!privateRoom && guestRules?.code === guestCode && guestRules.spectatorsCanChat ? (
+                        <p role="status">{t("lobby.spectatorChat.guest")}</p>
+                      ) : null}
                     </div>
                   ) : null}
                   {mode === "private" && privateRoom ? (
@@ -1283,6 +1326,7 @@ export function Lobby({
                   ) : rankedChoiceShown ? (
                     <RankedQueueNotes
                       ranked={selectedRankedQueue}
+                      bestOf={rankedBestOf}
                       signedIn={signedIn}
                       rankedDisabled={rankedDeckBlocked}
                       signInRequired={rankedStart.signInRequired}
@@ -1326,9 +1370,15 @@ export function Lobby({
                                   enabled={requireGuestApproval}
                                   onChange={onRequireGuestApprovalChange ?? (() => {})}
                                 />
-                                <SpectatorHandsSettings
+                                <SpectatorSettings
+                                  setting="spectatorHands"
                                   enabled={spectatorsSeeHands}
                                   onChange={onSpectatorsSeeHandsChange ?? (() => {})}
+                                />
+                                <SpectatorSettings
+                                  setting="spectatorChat"
+                                  enabled={spectatorsCanChat}
+                                  onChange={onSpectatorsCanChatChange ?? (() => {})}
                                 />
                               </>
                             ) : null}
@@ -1419,6 +1469,26 @@ export function Lobby({
                                 </select>
                               </Fragment>
                             ))}
+                            {active && !randomSelected ? (
+                              <>
+                                <span id="lobby-opening-hand-label" className="lobby-bot-deck__label">
+                                  {t("openingHand.label")}
+                                </span>
+                                <button
+                                  type="button"
+                                  id="lobby-opening-hand"
+                                  className="lobby-bot-deck-select lobby-opening-hand"
+                                  aria-labelledby="lobby-opening-hand-label lobby-opening-hand"
+                                  aria-haspopup="dialog"
+                                  onClick={() => setHandPickerOpen(true)}
+                                >
+                                  {openingHand.length > 0
+                                    ? t("openingHand.chosen", { count: openingHand.length })
+                                    : t("openingHand.random")}
+                                  <Icons.ChevronRight size={16} />
+                                </button>
+                              </>
+                            ) : null}
                             <label htmlFor="lobby-bot-deck">{t("lobby.botDeck")}</label>
                             <select
                               id="lobby-bot-deck"
@@ -1551,6 +1621,17 @@ export function Lobby({
             setViewedDeck(null);
           }}
           onClose={() => setViewedDeck(null)}
+        />
+      ) : null}
+      {handPickerOpen && active ? (
+        <OpeningHandPicker
+          deck={active}
+          initialHand={openingHand}
+          onChoose={(hand) => {
+            setChosenHand(hand);
+            setHandPickerOpen(false);
+          }}
+          onClose={() => setHandPickerOpen(false)}
         />
       ) : null}
       {betaConfirmationOpen ? (

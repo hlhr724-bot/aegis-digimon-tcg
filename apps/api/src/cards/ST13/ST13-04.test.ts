@@ -27,6 +27,26 @@ describe("ST13-04 Duramon", () => {
     expect(s.state.memory).toBe(1);
   });
 
+  it.each([
+    ["hand", 2],
+    ["trash", 3],
+  ] as const)("pays a %s-origin effect digivolution with %i memory", async (zone, cost) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "ST13-04", as: "base" }],
+        [zone]: [{ card: "ST13-05", as: "evolution" }],
+        deck: ["BT1-009"],
+      },
+    });
+    s.state.memory = 10;
+    await s.ready();
+    await advance(s.engine).verb.digivolveFromInstance(s.perm("base").permanentId, s.inst("evolution").instanceId, {
+      payCost: true,
+    });
+    expect(s.perm("base").topCard.cardId).toBe("ST13-05");
+    expect(10 - s.state.memory).toBe(cost);
+  });
+
   it("does not reduce the cost of a non-black, non-Legend-Arms card", async () => {
     const s = setupEngine({
       0: {

@@ -563,6 +563,114 @@
   }
 }
 
+.booster-binders {
+  display: grid;
+  gap: var(--ds-space-3);
+  max-width: var(--ds-container-max);
+  margin: var(--ds-space-4) auto;
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-sheet);
+}
+
+.booster-binders h2 {
+  margin: 0;
+  font-size: var(--ds-text-base);
+}
+
+.booster-binders p {
+  margin: 0;
+  color: var(--ds-text-3);
+  font-size: var(--ds-text-sm);
+}
+
+.booster-binders__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-space-3);
+}
+
+.booster-binders__form .aegis-field {
+  flex: 1 1 220px;
+}
+
+.booster-binders ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booster-binders__list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding-block: var(--ds-space-2);
+  border-top: 1px solid var(--ds-line);
+}
+
+.booster-binders__toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.booster-binders__toggle:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.booster-binders__toggle span {
+  color: var(--ds-text-3);
+  font-size: var(--ds-text-sm);
+}
+
+.booster-binders__cards {
+  grid-column: 1 / -1;
+}
+
+.booster-binders__cards > li {
+  position: relative;
+  min-width: 0;
+}
+
+.booster-binders__cards .pack-result-card {
+  width: 100%;
+}
+
+.booster-binders__count {
+  position: absolute;
+  right: var(--ds-space-2);
+  bottom: var(--ds-space-2);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ds-ink);
+  color: var(--ds-on-ink);
+  font-size: var(--ds-text-xs);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.booster-binders__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-space-3);
+  padding-top: var(--ds-space-5);
+}
+
 .pack-opening-results {
   max-width: var(--ds-container-max);
   margin: var(--ds-space-6) auto;

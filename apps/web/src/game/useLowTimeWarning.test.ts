@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameState, Seat } from "@aegis/shared";
 import { playAttentionSound } from "@/design/sound";
 import { useLowTimeWarning } from "@/game/useLowTimeWarning";
+import { Side } from "@/game/side";
 
 vi.mock("@/design/sound", () => ({ playAttentionSound: vi.fn<(kind: string) => void>() }));
 
@@ -144,6 +145,36 @@ describe("useLowTimeWarning", () => {
     hook.rerender({ state: buildClock({ viewerSeconds: 60 }), spectating: false });
 
     expect(playAttentionSound).toHaveBeenCalledTimes(2);
+  });
+
+  it("announces each new timeout to both players, but not the losing one or one seen on joining", () => {
+    const withTimeouts = (viewer: number, opponent: number) =>
+      ({
+        ...buildClock({ viewerSeconds: 300 }),
+        timerTimeouts0: viewer,
+        timerTimeouts1: opponent,
+        players: [{ displayName: "Tai" }, { displayName: "Matt" }],
+      }) as unknown as GameState;
+    const hook = renderWarning({ state: withTimeouts(1, 0) });
+    expect(hook.result.current.notice).toBeNull();
+
+    hook.rerender({ state: withTimeouts(1, 1), spectating: false });
+    expect(hook.result.current.notice).toMatchObject({
+      side: Side.Opponent,
+      body: { variant: "timeout", count: 1, playerName: "Matt" },
+    });
+    expect(playAttentionSound).not.toHaveBeenCalled();
+
+    hook.rerender({ state: withTimeouts(2, 1), spectating: false });
+    expect(hook.result.current.notice).toMatchObject({ side: Side.Viewer, body: { variant: "timeout", count: 2 } });
+    expect(playAttentionSound).toHaveBeenCalledTimes(1);
+
+    act(() => hook.result.current.dismiss());
+    hook.rerender({ state: withTimeouts(3, 1), spectating: false });
+    expect(hook.result.current.notice).toBeNull();
+
+    hook.rerender({ state: withTimeouts(3, 2), spectating: true });
+    expect(hook.result.current.notice).toBeNull();
   });
 
   it("clears the notice after its reading time and on dismiss", () => {

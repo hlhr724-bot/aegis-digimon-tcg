@@ -7,6 +7,7 @@ import {
   MATCH_TIMER_OPPONENT_REFILL_SECONDS,
   MATCH_TIMER_DECISION_BONUS_SECONDS,
   MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN,
+  MATCH_TIMER_TIMEOUT_LIMIT,
   MULLIGAN_TIMER_SECONDS,
 } from "@aegis/shared";
 import type { ReplayClock } from "#api/replays/inputs/types";
@@ -17,6 +18,8 @@ import type { ReplayClock } from "#api/replays/inputs/types";
  * fires actions far faster than anyone can watch them from banking unlimited free time.
  */
 export const PRESENTATION_BACKLOG_MAX_MS = 60_000;
+
+const MAX_FORCED_ANSWERS_PER_TIMEOUT = 200;
 
 /**
  * Which bank the deciding seat draws on:
@@ -51,6 +54,9 @@ export class MatchClock {
   private inactivityRemaining = MatchInactivity.decisionSeconds * 1000;
   private inactivityKey: string | undefined;
   private bonusGranted: [number, number] = [0, 0];
+  private timeouts: [number, number] = [0, 0];
+  private timedOutTurn: [number, number] = [-1, -1];
+  private forcedAnswers = 0;
 
   constructor(
     private state: GameState,
@@ -78,6 +84,12 @@ export class MatchClock {
     this.running = undefined;
     this.lastTime = now;
     this.lastTurn = state.turnCount;
+    this.timedOutTurn = [-1, -1];
+    for (const seat of [0, 1] as const) {
+      if (this.remaining[seat] === 0) {
+        this.addTime(seat, state.timerRefillSeconds * 1000);
+      }
+    }
     this.publish();
   }
 
@@ -104,15 +116,15 @@ export class MatchClock {
       }
       this.lastTime = now;
       // Expiry wins over a turn bonus or an answer arriving at the deadline.
-      if (
-        bank[charged.seat] === 0 ||
-        (this.inactivityEnabled && charged.mode === "match" && this.inactivityRemaining === 0)
-      ) {
+      const inactive = this.inactivityEnabled && charged.mode === "match" && this.inactivityRemaining === 0;
+      if (bank[charged.seat] === 0 || inactive) {
         this.running = undefined;
         this.publish();
         this.state.timerActiveSeat = -1;
         this.state.inactivitySeat = -1;
-        return { seat: charged.seat, clock: charged.mode };
+        return charged.mode === "match" && !inactive
+          ? this.recordTimeout(charged.seat)
+          : { seat: charged.seat, clock: charged.mode };
       }
     }
     this.lastTime = now;
@@ -125,6 +137,13 @@ export class MatchClock {
         this.addTime(opponent, MATCH_TIMER_OPPONENT_REFILL_SECONDS * 1000);
       }
       this.lastTurn = this.state.turnCount;
+    }
+    if (inputSeat !== undefined && mode !== "mulligan" && this.isTimedOut(inputSeat)) {
+      this.running = undefined;
+      this.publish();
+      this.state.timerActiveSeat = -1;
+      this.state.inactivitySeat = -1;
+      return;
     }
     if (inputSeat !== undefined && inputKey !== undefined && inputKey !== this.inactivityKey) {
       this.inactivityKey = inputKey;
@@ -143,6 +162,23 @@ export class MatchClock {
         : -1;
   }
 
+  isTimedOut(seat: Seat): boolean {
+    return this.timedOutTurn[seat] === this.state.turnCount;
+  }
+
+  countForcedAnswer(seat: Seat): ClockExpiry | undefined {
+    this.forcedAnswers += 1;
+    return this.forcedAnswers > MAX_FORCED_ANSWERS_PER_TIMEOUT ? this.recordTimeout(seat) : undefined;
+  }
+
+  private recordTimeout(seat: Seat): ClockExpiry | undefined {
+    this.timeouts[seat] += 1;
+    this.timedOutTurn[seat] = this.state.turnCount;
+    this.forcedAnswers = 0;
+    this.publish();
+    return this.timeouts[seat] >= MATCH_TIMER_TIMEOUT_LIMIT ? { seat, clock: "match" } : undefined;
+  }
+
   resetInactivity(): void {
     this.inactivityRemaining = MatchInactivity.decisionSeconds * 1000;
     this.publish();
@@ -156,13 +192,12 @@ export class MatchClock {
     this.grantComboBonus(seat);
   }
 
-  /** Feedback #39: a confirmed card play or digivolution earns the same bounded combo time. */
-  grantCardBonus(seat: Seat): void {
+  grantActionBonus(seat: Seat): void {
     this.grantComboBonus(seat);
   }
 
   private grantComboBonus(seat: Seat): void {
-    if (!this.state.matchTimer || this.state.gameOver) return;
+    if (!this.state.matchTimer || this.state.gameOver || this.isTimedOut(seat)) return;
     if (this.state.turnCount !== this.bonusTurn) {
       this.bonusTurn = this.state.turnCount;
       this.bonusGranted = [0, 0];
@@ -221,5 +256,7 @@ export class MatchClock {
     this.state.timerRemaining1 = Math.ceil(this.remaining[1] / 1000);
     this.state.mulliganTimerRemaining0 = Math.ceil(this.mulliganRemaining[0] / 1000);
     this.state.mulliganTimerRemaining1 = Math.ceil(this.mulliganRemaining[1] / 1000);
+    this.state.timerTimeouts0 = this.timeouts[0];
+    this.state.timerTimeouts1 = this.timeouts[1];
   }
 }

@@ -32,6 +32,7 @@ export async function waitForRankedReservation({
           ? JSON.stringify({
               deckId: options.deckId,
               format: options.format ?? "standard",
+              bestOf: options.bestOf ?? 1,
             })
           : undefined,
     });

@@ -47,6 +47,9 @@ export function getActingPlateKeys({ state, displayedTurnSeat, viewerSeat, spect
   if (actingSeat === null) {
     return {};
   }
+  if (state.controlsBothSeats) {
+    return { viewer: "game.acting.bothSeats" };
+  }
   const viewerActs = actingSeat === viewerSeat;
   const key = getChipKey({ viewerActs, spectating });
   return viewerActs ? { viewer: key } : { opponent: key };

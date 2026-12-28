@@ -17,7 +17,7 @@ function fakeClient(sessionId: string, chats?: ChatBroadcast[]): Client {
   } as unknown as Client;
 }
 
-function makeRoom(): { room: AegisRoom; chats: ChatBroadcast[] } {
+function makeRoom(options: Parameters<AegisRoom["onCreate"]>[0] = {}): { room: AegisRoom; chats: ChatBroadcast[] } {
   const room = new AegisRoom();
   room.lock = vi.fn<() => Promise<void>>(async () => {});
   room.unlock = vi.fn<() => Promise<void>>(async () => {});
@@ -27,7 +27,7 @@ function makeRoom(): { room: AegisRoom; chats: ChatBroadcast[] } {
     if (type === CHAT_CHANNEL) chats.push(message as ChatBroadcast);
     return true;
   }) as AegisRoom["broadcast"];
-  room.onCreate({ seed: 1 });
+  room.onCreate({ seed: 1, ...options });
   return { room, chats };
 }
 
@@ -190,4 +190,60 @@ it("isolates player and spectator messages and emotes using server-owned roles",
     room.onDispose();
     vi.restoreAllMocks();
   }
+});
+
+function chatTexts(client: Client): string[] {
+  return vi
+    .mocked(client.send)
+    .mock.calls.filter(([channel]) => channel === CHAT_CHANNEL)
+    .map(([, broadcast]) => broadcast as unknown as ChatBroadcast)
+    .map(({ sender, message }) => `${sender.kind}: ${message.kind === "text" ? message.text : message.kind}`);
+}
+
+function exchangeMessages(room: AegisRoom) {
+  const [player] = joinBothSeats(room);
+  const spectator = fakeClient("watcher");
+  const stranger = fakeClient("unseated");
+  (Reflect.get(room, "spectatorClients") as Set<string>).add(spectator.sessionId);
+  room.clients.push(spectator, stranger);
+  chatSender(room)(player, { kind: "text", text: "hello" });
+  chatSender(room)(spectator, { kind: "text", text: "nice play" });
+  return { player: chatTexts(player), spectator: chatTexts(spectator), stranger: chatTexts(stranger) };
+}
+
+describe("chat shared between players and spectators", () => {
+  it("delivers every message to both sides when the host of a private room turns it on", () => {
+    const { room } = makeRoom({ private: true, spectatorsCanChat: true });
+    try {
+      expect(room.privateRoomInfo().spectatorsCanChat).toBe(true);
+      expect(exchangeMessages(room)).toEqual({
+        player: ["player: hello", "spectator: nice play"],
+        spectator: ["player: hello", "spectator: nice play"],
+        stranger: [],
+      });
+    } finally {
+      room.onDispose();
+    }
+  });
+
+  it.each([
+    ["a private room without the option", { private: true }],
+    ["a private room with a malformed option", { private: true, spectatorsCanChat: "true" as unknown as boolean }],
+    ["a public room", { spectatorsCanChat: true }],
+    ["a public manual room", { manualRoom: true, spectatorsCanChat: true }],
+    ["a ranked room", { rankedRoom: true, private: true, spectatorsCanChat: true }],
+    ["a tournament room", { tournamentRoom: true, private: true, spectatorsCanChat: true }],
+  ])("keeps both sides apart in %s", (_name, options) => {
+    const { room } = makeRoom(options);
+    try {
+      expect(room.state.spectatorsCanChat).toBe(false);
+      expect(exchangeMessages(room)).toEqual({
+        player: ["player: hello"],
+        spectator: ["spectator: nice play"],
+        stranger: [],
+      });
+    } finally {
+      room.onDispose();
+    }
+  });
 });

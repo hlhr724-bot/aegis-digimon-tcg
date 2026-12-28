@@ -61,6 +61,10 @@ export function SecurityShieldPile({
   if (landing !== undefined && landing !== reactionKey) setReactionKey(landing);
   const dpLabel =
     securityDpDelta !== 0 ? `${securityDpDelta > 0 ? "+" : "−"}${Math.abs(securityDpDelta)} DP` : undefined;
+  const visibleCount = Math.min(count, 10);
+  const revealedCount = Array.from(securityCards ?? [])
+    .slice(0, visibleCount)
+    .filter((card) => card.faceUp).length;
   const pane = (
     <div
       key={reactionKey ?? "rest"}
@@ -78,6 +82,7 @@ export function SecurityShieldPile({
         .join(" ")}
       ref={refEl}
       onClick={onClick}
+      data-arena-suggested={(glow && !!onClick) || undefined}
       data-inspectable={!!onInspect || undefined}
       onContextMenu={
         onInspect
@@ -134,15 +139,23 @@ export function SecurityShieldPile({
       <span key={count} className="game-security-shield__count" aria-hidden>
         {count}
       </span>
-      <span className="game-security-cards">
+      <span
+        className="game-security-cards"
+        style={
+          {
+            "--security-card-count": visibleCount,
+            "--security-revealed-count": Math.max(revealedCount, 1),
+          } as CSSProperties
+        }
+      >
         {/* Index 0 is checked first, so it paints above later/bottom slots. */}
-        {Array.from({ length: Math.min(count, 10) }, (_, index) => (
+        {Array.from({ length: visibleCount }, (_, index) => (
           <SecurityCardSlot
             key={securityCards?.[index]?.instanceId || `security-${index}`}
             cardId={securityCards?.[index]?.faceUp ? securityCards[index].cardId : ""}
             artId={securityCards?.[index]?.faceUp ? securityCards[index].artId : undefined}
             faceUp={securityCards?.[index]?.faceUp === true}
-            stackDepth={Math.min(count, 10) - index}
+            stackDepth={visibleCount - index}
             useSelectedSleeve={useSelectedSleeve}
           />
         ))}

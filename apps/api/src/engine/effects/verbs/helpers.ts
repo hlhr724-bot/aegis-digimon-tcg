@@ -78,6 +78,7 @@ export function createSharedHelpers(pc: PrimitivesContext) {
     base: number,
     into: CardDefinition,
     costDelta = 0,
+    originZone?: ZoneRef,
   ): number => {
     const reductionsBlocked = continuous.blocksCostReduction(seat, "digivolve");
     let cost = base;
@@ -86,7 +87,9 @@ export function createSharedHelpers(pc: PrimitivesContext) {
       const adjusted = "fixed" in adj ? adj.fixed : cost + adj.delta;
       cost = reductionsBlocked ? Math.max(cost, adjusted) : adjusted;
     }
-    return reductionsBlocked ? cost : cost - subTriggers.costReductionFor("wouldDigivolve", target, into);
+    return reductionsBlocked
+      ? cost
+      : cost - subTriggers.costReductionFor("wouldDigivolve", target, into, undefined, originZone);
   };
 
   /**

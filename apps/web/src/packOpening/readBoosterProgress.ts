@@ -7,6 +7,10 @@ import {
   type OpenedPack,
 } from "@/packOpening/BoosterProgress";
 import { boosterProducts } from "@aegis/shared/packOpening/boosterProducts";
+import { BOOSTER_PACK_CARD_COUNT } from "@aegis/shared/packOpening/BoosterPackSlots";
+import { countBoosterPackCards } from "@aegis/shared/packOpening/countBoosterPackCards";
+import { getBoosterBoxModel } from "@aegis/shared/packOpening/getBoosterBoxModel";
+import { isBoosterRegion } from "@aegis/shared/packOpening/isBoosterRegion";
 import { isBoxHit } from "@/packOpening/isBoxHit";
 
 function isSetId(value: unknown): value is string {
@@ -16,7 +20,7 @@ function isSetId(value: unknown): value is string {
   );
 }
 
-function isOpenedPack(value: unknown): value is OpenedPack {
+function isOpenedPack(value: unknown, cardsPerPack: number): value is OpenedPack {
   if (!value || typeof value !== "object") {
     return false;
   }
@@ -24,7 +28,7 @@ function isOpenedPack(value: unknown): value is OpenedPack {
   return (
     Number.isFinite(pack.openedAt) &&
     Array.isArray(pack.cards) &&
-    pack.cards.length === 12 &&
+    pack.cards.length === cardsPerPack &&
     pack.cards.every((card: unknown) => {
       if (!card || typeof card !== "object") {
         return false;
@@ -40,13 +44,20 @@ function isBoosterBox(value: unknown): value is BoosterBox {
     return false;
   }
   const box = value as Partial<BoosterBox>;
+  if (!isSetId(box.setId) || (box.region !== undefined && !isBoosterRegion(box.region))) {
+    return false;
+  }
+  const model = getBoosterBoxModel({ setId: box.setId, region: box.region });
+  if (!model) {
+    return false;
+  }
+  const cardsPerPack = countBoosterPackCards(model.layout);
   return (
-    isSetId(box.setId) &&
     Array.isArray(box.packs) &&
-    box.packs.length <= BOOSTER_BOX_PACK_COUNT &&
-    box.packs.every(isOpenedPack) &&
+    box.packs.length <= model.packsPerBox &&
+    box.packs.every((pack) => isOpenedPack(pack, cardsPerPack)) &&
     (box.hits === undefined ||
-      (Array.isArray(box.hits) && box.hits.length === BOOSTER_BOX_PACK_COUNT && box.hits.every(isBoxHit)))
+      (Array.isArray(box.hits) && box.hits.length === model.packsPerBox && box.hits.every(isBoxHit)))
   );
 }
 
@@ -75,11 +86,12 @@ function readLegacyBox(value: unknown): BoosterBox | null {
       continue;
     }
     const packs = entry.packs.slice((entry.boxesStarted - 1) * BOOSTER_BOX_PACK_COUNT);
-    if (!packs.every(isOpenedPack)) {
+    if (!packs.every((pack) => isOpenedPack(pack, BOOSTER_PACK_CARD_COUNT))) {
       continue;
     }
     const openedAt = entry.packs.reduce(
-      (latestTime: number, pack: unknown) => (isOpenedPack(pack) ? Math.max(latestTime, pack.openedAt) : latestTime),
+      (latestTime: number, pack: unknown) =>
+        isOpenedPack(pack, BOOSTER_PACK_CARD_COUNT) ? Math.max(latestTime, pack.openedAt) : latestTime,
       0,
     );
     if (openedAt >= latestOpenedAt) {

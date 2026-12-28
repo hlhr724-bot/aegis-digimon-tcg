@@ -113,6 +113,9 @@ export type PlayerStats = {
   rankedWins: number;
   rankedLosses: number;
   rankedDraws: number;
+  rankedBestOfThreeWins: number;
+  rankedBestOfThreeLosses: number;
+  rankedBestOfThreeDraws: number;
   rankedDodges: number;
   tournamentWins: number;
   tournamentLosses: number;
@@ -1355,6 +1358,9 @@ export class AccountStore {
       rankedWins: Number(r?.ranked_wins ?? 0),
       rankedLosses: Number(r?.ranked_losses ?? 0),
       rankedDraws: Number(r?.ranked_draws ?? 0),
+      rankedBestOfThreeWins: Number(r?.ranked_bo3_wins ?? 0),
+      rankedBestOfThreeLosses: Number(r?.ranked_bo3_losses ?? 0),
+      rankedBestOfThreeDraws: Number(r?.ranked_bo3_draws ?? 0),
       rankedDodges: Number(r?.ranked_dodges ?? 0),
       tournamentWins: Number(r?.tournament_wins ?? 0),
       tournamentLosses: Number(r?.tournament_losses ?? 0),

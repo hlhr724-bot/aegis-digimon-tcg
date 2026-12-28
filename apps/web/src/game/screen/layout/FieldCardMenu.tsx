@@ -10,7 +10,9 @@ import { activatableEffectsTopToBottom } from "@/game/screen/model/activatableEf
 import { buildPermanentDetail } from "../../permanentDetail";
 import type { PendingFateBadge } from "../../pendingFate";
 import { Side } from "../../side";
+import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { originalDP } from "../../transformation";
+import type { FieldMove } from "@/game/fieldOrder/FieldMove";
 
 export function FieldCardMenu({
   permanent,
@@ -29,6 +31,8 @@ export function FieldCardMenu({
   activatable,
   promotable,
   linkTargets,
+  move,
+  pick,
   onPromote,
   onActivateEffect,
   onLink,
@@ -57,6 +61,8 @@ export function FieldCardMenu({
   /** A breeding Digimon at level 3 or above, inside its own breeding step. */
   promotable: boolean;
   linkTargets: readonly string[];
+  move?: FieldMove;
+  pick?: PermanentPick;
   onPromote: () => void;
   onActivateEffect: (instanceId: string, effectKey: string) => void;
   onLink: (instanceId: string, cardId: string, targetPermanentIds: readonly string[]) => void;
@@ -81,6 +87,8 @@ export function FieldCardMenu({
       keywords={[...permanent.keywords]}
       stackCards={stackCards}
       suspended={permanent.isSuspended}
+      pick={pick}
+      move={move}
       promote={promotable ? { label: t("game.moveToBattle"), onPromote } : undefined}
       effects={
         activatable

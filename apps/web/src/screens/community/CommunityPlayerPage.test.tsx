@@ -107,6 +107,9 @@ describe("CommunityPlayerPage", () => {
         rankedWins: 2,
         rankedLosses: 1,
         rankedDraws: 0,
+        rankedBestOfThreeWins: 1,
+        rankedBestOfThreeLosses: 0,
+        rankedBestOfThreeDraws: 0,
         tournamentsPlayed: 1,
         tournamentsWon: 1,
       },
@@ -116,6 +119,9 @@ describe("CommunityPlayerPage", () => {
     expect(await screen.findByRole("heading", { name: en["publicProfile.statsTitle"] })).toBeTruthy();
     expect(screen.getByText("75%")).toBeTruthy();
     expect(screen.getByText("2–1–0")).toBeTruthy();
+    const split = [...document.querySelectorAll(".community-player-stats__list div")].map((row) => row.textContent);
+    expect(split).toContain(`${en["publicProfile.ranked"]} · Best of 11–1–0`);
+    expect(split).toContain(`${en["publicProfile.ranked"]} · Best of 31–0–0`);
   });
 
   it("says when the player has no public decks", async () => {

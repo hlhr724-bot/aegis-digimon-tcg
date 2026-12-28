@@ -1,16 +1,16 @@
 import { InputSurfaceEvent } from "@/design/InputSurfaceEvent";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { Icons } from "@/design/icons";
-import { MUSIC_TRACK_LABEL_KEYS, MUSIC_TRACKS, type MusicTrack } from "@/design/musicTracks";
+import { MUSIC_CHOICE_LABEL_KEYS, MUSIC_CHOICES, type MusicChoice } from "@/design/musicTracks";
 import { Switch } from "@/design/primitives";
 import {
   setCustomMusicFile,
   setMusicEnabled,
-  setMusicTrack,
+  setMusicChoice,
   unlockAudio,
   useCustomMusicName,
   useMusicEnabled,
-  useMusicTrack,
+  useMusicChoice,
 } from "@/design/sound";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/design/musicMenu.css";
@@ -32,7 +32,7 @@ export function MusicMenu({ onOpenSoundSettings }: MusicMenuProps) {
   const panel = useRef<HTMLElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const musicOn = useMusicEnabled();
-  const track = useMusicTrack();
+  const track = useMusicChoice();
   const customName = useCustomMusicName();
 
   useEffect(() => {
@@ -75,10 +75,10 @@ export function MusicMenu({ onOpenSoundSettings }: MusicMenuProps) {
     setMusicEnabled(next);
   };
 
-  const selectTrack = (next: MusicTrack) => {
+  const selectTrack = (next: MusicChoice) => {
     unlockAudio();
     setFileRejected(false);
-    setMusicTrack(next);
+    setMusicChoice(next);
   };
 
   const chooseFile = (event: ChangeEvent<HTMLInputElement>) => {
@@ -125,7 +125,7 @@ export function MusicMenu({ onOpenSoundSettings }: MusicMenuProps) {
               onChange={toggleMusic}
             />
             <div className="aegis-music-menu__tracks" role="radiogroup" aria-labelledby={titleId}>
-              {MUSIC_TRACKS.map((option) => (
+              {MUSIC_CHOICES.map((option) => (
                 <label key={option} className="aegis-music-menu__track">
                   <input
                     type="radio"
@@ -133,7 +133,7 @@ export function MusicMenu({ onOpenSoundSettings }: MusicMenuProps) {
                     checked={!customName && track === option}
                     onChange={() => selectTrack(option)}
                   />
-                  <span>{t(MUSIC_TRACK_LABEL_KEYS[option])}</span>
+                  <span>{t(MUSIC_CHOICE_LABEL_KEYS[option])}</span>
                 </label>
               ))}
               {customName ? (

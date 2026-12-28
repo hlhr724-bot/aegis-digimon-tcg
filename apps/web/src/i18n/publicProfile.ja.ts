@@ -4,7 +4,7 @@ export const publicProfileJa = {
   "publicProfile.copies": "コピー",
   "publicProfile.statsTitle": "戦績",
   "publicProfile.statsScope": "対戦数と勝利数は直近 {limit} 戦と保存済みリプレイが対象です。",
-  "publicProfile.ranked": "ランク戦（勝–敗–分）",
+  "publicProfile.ranked": "ランクマッチ（勝–敗–分）",
   "publicProfile.tournamentsWon": "大会優勝",
   "publicProfile.showcase": "ショーケースデッキ",
   "publicProfile.bannerAlt": "バナーカード",

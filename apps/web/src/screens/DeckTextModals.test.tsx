@@ -110,6 +110,16 @@ describe("deck export formats", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: en["common.copied"] })).toBeNull());
   });
 
+  it("shows the Liga Digimon list when that format is selected", () => {
+    renderExport();
+    fireEvent.change(screen.getByRole("combobox", { name: en["deck.exportFormat"] }), {
+      target: { value: "liga-digimon" },
+    });
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe(
+      "1 Koromon (BT12-003)\n2 GeoGreymon (BT12-038)",
+    );
+  });
+
   it("reports unsupported cards and disables copying partial output", () => {
     renderExport({ ...exportDeck, mainDeck: ["BT12-038", "LM-063"] });
     selectTcgplayer();

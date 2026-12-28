@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type MutableRefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from "react";
 import { Phase, type GameState, type PlayerState, type Seat } from "@aegis/shared";
 import { snapshotGameState, type StateSnapshot } from "../../../net/presentedState";
 import type { PhaseBanner } from "../../phaseBanner";
@@ -62,8 +62,23 @@ export function useDrawWatcher({
       previousDrawStateRef.current = state ? snapshotGameState(state) : undefined;
     }
   }, [state, state?.stateVersion, viewer?.handCount, opponent?.handCount, phaseBanner]);
+  useLayoutEffect(
+    () => () => {
+      const turnStart = turnStartDrawRef.current;
+      const eventCounts = eventDrawCountsRef.current;
+      turnStartDrawRef.current = { you: turnStart.opp, opp: turnStart.you };
+      eventDrawCountsRef.current = { you: eventCounts.opp, opp: eventCounts.you };
+    },
+    [viewerSeat, turnStartDrawRef, eventDrawCountsRef],
+  );
+  const presentedSeatRef = useRef(viewerSeat);
   useLayoutEffect(() => {
     if (viewer === undefined || opponent === undefined) return;
+    if (presentedSeatRef.current !== viewerSeat) {
+      presentedSeatRef.current = viewerSeat;
+      const counts = handCountsRef.current;
+      handCountsRef.current = counts && { you: counts.opp, opp: counts.you };
+    }
     const heldSeat = drawPhaseWaitingRef.current?.seat ?? null;
     const heldSide: Side | undefined =
       heldSeat === null ? undefined : heldSeat === viewerSeat ? Side.Viewer : Side.Opponent;
@@ -148,5 +163,5 @@ export function useDrawWatcher({
       }
     eventDrawCountsRef.current = heldSide ? { [heldSide]: eventDrawCountsRef.current[heldSide] } : {};
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewer?.handCount, opponent?.handCount, phaseBanner]);
+  }, [viewer?.handCount, opponent?.handCount, phaseBanner, viewerSeat]);
 }

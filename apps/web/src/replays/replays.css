@@ -157,6 +157,26 @@
   overflow: hidden;
   background: var(--ds-paper);
   color: var(--ds-text);
+  --replay-tools-top: 12px;
+  --replay-panel-top: max(68px, calc(env(safe-area-inset-top) + 56px));
+}
+@media (max-width: 1023px) and (orientation: portrait) {
+  .replay-player {
+    --replay-tools-top: 4px;
+  }
+  .replay-player:not(.replay-player--recording) .replay-player__body {
+    --replay-panel-top: 8px;
+    top: calc(max(4px, env(safe-area-inset-top)) + 48px);
+  }
+}
+@media (height < 520px) and (orientation: landscape) {
+  .replay-player {
+    --replay-tools-top: 0px;
+  }
+  .replay-player:not(.replay-player--recording) .game-board .game-opponent-bar {
+    padding-inline: calc(max(12px, env(safe-area-inset-left)) + 52px)
+      calc(max(12px, env(safe-area-inset-right)) + 208px) !important;
+  }
 }
 .replay-player__heading,
 .replay-player__notice,
@@ -199,7 +219,7 @@
 .replay-player__heading {
   position: absolute;
   z-index: 2;
-  top: max(12px, env(safe-area-inset-top));
+  top: max(var(--replay-tools-top), env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
   display: flex;
   align-items: center;
@@ -249,7 +269,7 @@
 .replay-player__tools {
   position: absolute;
   z-index: 4;
-  top: max(12px, env(safe-area-inset-top));
+  top: max(var(--replay-tools-top), env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
   display: flex;
   gap: 8px;
@@ -272,7 +292,7 @@
 .replay-history {
   position: absolute;
   z-index: 3;
-  top: max(68px, calc(env(safe-area-inset-top) + 56px));
+  top: var(--replay-panel-top);
   right: max(12px, env(safe-area-inset-right));
   bottom: max(156px, calc(env(safe-area-inset-bottom) + 144px));
   width: min(340px, calc(100% - 24px));
@@ -584,34 +604,6 @@
     text-align: center;
     font-size: 12px;
   }
-  .replay-player__back-label {
-    display: none;
-  }
-  .replay-player__heading {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-  .replay-player .replay-player__heading > .aegis-button {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 1px solid var(--ds-line);
-    border-radius: 12px;
-    background: var(--ds-sheet);
-    color: var(--ds-text);
-    box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
-  }
-  .replay-player__heading h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .replay-library li {
     align-items: start;
     flex-direction: column;
@@ -789,7 +781,7 @@
 .replay-controls__group .aegis-switch__copy strong {
   font: 600 var(--ds-text-sm) / 1.25 var(--ds-font-body);
 }
-.replay-controls__flip {
+.replay-controls__group > button {
   align-self: end;
   min-width: 0;
   line-height: 1.2;
@@ -1175,6 +1167,34 @@
   margin: 0;
 }
 @media (width < 600px), (height < 520px) and (orientation: landscape) {
+  .replay-player__back-label {
+    display: none;
+  }
+  .replay-player__heading {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .replay-player .replay-player__heading > .aegis-button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--ds-line);
+    border-radius: 12px;
+    background: var(--ds-sheet);
+    color: var(--ds-text);
+    box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
+  }
+  .replay-player__heading h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .replay-controls {
     bottom: var(--game-hand-h, 0px);
     padding-bottom: 6px;

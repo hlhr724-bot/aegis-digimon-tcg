@@ -96,6 +96,16 @@ describe("computeArenaSlotTiles", () => {
   });
 });
 
+describe("computeArenaSlotTiles for a wrapped side", () => {
+  it("draws a tile under each card in every row", () => {
+    const row = buildRow(Side.Viewer, 12, 3);
+    const tiles = computeArenaSlotTiles({ rows: { [Side.Viewer]: row, [Side.Opponent]: [] }, lanes: LANES });
+    const occupied = tiles.filter((tile) => tile.kind === ArenaSlotTileKind.OCCUPIED.value);
+    expect(new Set(row.map((slot) => slot.z)).size).toBe(3);
+    expect(occupied.map(({ x, z }) => ({ x, z }))).toEqual(row.map(({ x, z }) => ({ x, z })));
+  });
+});
+
 describe("computeArenaSlotTiles with one lane", () => {
   it("draws one row of five tiles per side at the single lane depth", () => {
     const lanes = resolveArenaLanes(LANES, BattleLanes.One);

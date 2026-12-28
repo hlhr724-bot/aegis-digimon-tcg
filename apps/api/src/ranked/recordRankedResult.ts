@@ -21,7 +21,7 @@ export async function recordRankedResult({
 }: Params): Promise<void> {
   await db.query("SELECT id FROM ranked_control WHERE id=1 FOR UPDATE");
   const pair = (
-    await db.query<{ format: string; season_id: number; status: string; room_id: string }>(
+    await db.query<{ format: string; season_id: number; status: string; room_id: string; best_of: number }>(
       "SELECT * FROM ranked_pairs WHERE id=$1",
       [pairId],
     )
@@ -76,19 +76,18 @@ export async function recordRankedResult({
       "UPDATE ranked_pair_players SET rating_before=$3,rating_after=$4,peak_before=$5 WHERE pair_id=$1 AND account_id=$2",
       [pairId, player.account_id, ratings[seat], rating, standing.peak_rating],
     );
+    const result = [score === 1 ? 1 : 0, score === 0 ? 1 : 0, score === 0.5 ? 1 : 0];
+    const seriesResult = pair.best_of === 3 ? result : [0, 0, 0];
     await db.query(
-      "UPDATE ranked_standings SET rating=$4,peak_rating=$5,wins=wins+$6,losses=losses+$7,draws=draws+$8 WHERE season_id=$1 AND account_id=$2 AND format=$3",
-      [
-        pair.season_id,
-        player.account_id,
-        pair.format,
-        rating,
-        peak,
-        score === 1 ? 1 : 0,
-        score === 0 ? 1 : 0,
-        score === 0.5 ? 1 : 0,
-      ],
+      "UPDATE ranked_standings SET rating=$4,peak_rating=$5,wins=wins+$6,losses=losses+$7,draws=draws+$8,bo3_wins=bo3_wins+$9,bo3_losses=bo3_losses+$10,bo3_draws=bo3_draws+$11 WHERE season_id=$1 AND account_id=$2 AND format=$3",
+      [pair.season_id, player.account_id, pair.format, rating, peak, ...result, ...seriesResult],
     );
+    if (pair.best_of === 3) {
+      await db.query(
+        "UPDATE player_stats SET ranked_bo3_wins=ranked_bo3_wins+$2,ranked_bo3_losses=ranked_bo3_losses+$3,ranked_bo3_draws=ranked_bo3_draws+$4 WHERE account_id=$1",
+        [player.account_id, ...seriesResult],
+      );
+    }
   }
   await db.query("UPDATE ranked_pairs SET status=$2,result_id=$3,match_log_id=$4 WHERE id=$1", [
     pairId,

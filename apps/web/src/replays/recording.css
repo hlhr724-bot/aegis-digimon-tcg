@@ -1,11 +1,11 @@
 .replay-recording-trigger {
   position: absolute;
   z-index: 4;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(116px, calc(env(safe-area-inset-right) + 104px));
+  top: max(var(--replay-tools-top), env(safe-area-inset-top));
+  right: max(168px, calc(env(safe-area-inset-right) + 156px));
 }
 .replay-player .replay-player__heading {
-  max-width: min(520px, calc(100% - 188px));
+  max-width: min(520px, calc(100% - 240px));
 }
 .replay-player--recording > .replay-player__heading,
 .replay-player--recording > .replay-player__tools,
