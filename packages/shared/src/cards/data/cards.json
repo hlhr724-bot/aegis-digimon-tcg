@@ -112989,6 +112989,31 @@
     "imageId": "BD06-01"
   },
   {
+    "cardId": "BD06-02",
+    "set": "BD06",
+    "nameEn": "Wizardmon",
+    "colors": ["Yellow"],
+    "kinds": ["Digimon"],
+    "level": 4,
+    "playCost": 4,
+    "dp": 3000,
+    "evoCosts": [
+      {
+        "color": "Yellow",
+        "level": 3,
+        "memoryCost": 2
+      }
+    ],
+    "forms": ["Champion"],
+    "attributes": ["Data"],
+    "types": ["Wizard"],
+    "effectText": "[On Play][When Digivolving] By adding your top security card to the hand, 1 of your Digimon gains ＜Blocker＞ until your opponent's turn ends. (This Digimon can block in the blocker timing.)",
+    "inheritedEffectText": "[Your Turn][Once Per Turn] When your security stack is removed from, 1 of your opponent's Digimon gets -2000 DP for the turn.",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "imageId": "BD06-02"
+  },
+  {
     "cardId": "BD06-03",
     "set": "BD06",
     "nameEn": "Gemmon",
@@ -113086,6 +113111,55 @@
     "rarity": "SR",
     "maxCountInDeck": 4,
     "imageId": "BD06-06"
+  },
+  {
+    "cardId": "BD06-07",
+    "set": "BD06",
+    "nameEn": "Thundermon",
+    "colors": ["Black"],
+    "kinds": ["Digimon"],
+    "level": 4,
+    "playCost": 4,
+    "dp": 3000,
+    "evoCosts": [
+      {
+        "color": "Black",
+        "level": 3,
+        "memoryCost": 2
+      }
+    ],
+    "forms": ["Champion"],
+    "attributes": ["Data"],
+    "types": ["Mutant"],
+    "effectText": "[On Play][When Digivolving] By trashing 1 card with [Mamemon] in its name or the [Mutant] trait from your hand, ＜Draw 2＞. (Draw 2 cards from your deck.)\n[Rule] Name: Also treated as [Mamemon].",
+    "inheritedEffectText": "＜Reboot＞ (This Digimon also unsuspends in your opponent's unsuspend phase.)",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "imageId": "BD06-07"
+  },
+  {
+    "cardId": "BD06-08",
+    "set": "BD06",
+    "nameEn": "PrinceMamemon",
+    "colors": ["Black"],
+    "kinds": ["Digimon"],
+    "level": 6,
+    "playCost": 11,
+    "dp": 12000,
+    "evoCosts": [
+      {
+        "color": "Black",
+        "level": 5,
+        "memoryCost": 4
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Data"],
+    "types": ["Mutant"],
+    "effectText": "[When Digivolving] Reveal the top 3 cards of your deck. You may play 1 play cost 8 or lower Digimon card with [Mamemon] in its name among them without paying the cost. Trash the rest.\n[Opponent's Turn] All of your Digimon with [Mamemon] in their names or the [Mutant] trait gain ＜Blocker＞. (This Digimon can block in the blocker timing.)",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "imageId": "BD06-08"
   },
   {
     "cardId": "BD06-09",
@@ -113522,6 +113596,154 @@
     "rarity": "R",
     "maxCountInDeck": 4,
     "imageId": "ED01-02"
+  },
+  {
+    "cardId": "ED01-03",
+    "set": "ED01",
+    "nameEn": "Dominimon",
+    "colors": ["Yellow"],
+    "kinds": ["Digimon"],
+    "level": 6,
+    "playCost": 12,
+    "dp": 12000,
+    "evoCosts": [
+      {
+        "color": "Yellow",
+        "level": 5,
+        "memoryCost": 5
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Vaccine"],
+    "types": ["Dominion"],
+    "effectText": "[When Digivolving] ＜Recovery +1 (Deck)＞ (Place the top card of your deck as your top security card.)\n[When Digivolving][When Attacking][Once Per Turn] Activate 1 [When Attacking] effect on 1 [Archangel] trait Digimon card in this Digimon's digivolution cards as an effect of this Digimon.\n[Rule] Trait: Has [Angel] Type.",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "imageId": "ED01-03"
+  },
+  {
+    "cardId": "ED01-04",
+    "set": "ED01",
+    "nameEn": "GrapLeomon",
+    "colors": ["Green"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 7,
+    "dp": 6000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 4,
+        "memoryCost": 3
+      }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Vaccine"],
+    "types": ["Beastkin"],
+    "effectText": "[Your Turn] This Digimon is also treated as black.\n[Your Turn] When this Digimon would digivolve into a Digimon card with [Leomon] in its name or the [Boss] trait in the hand, if your opponent has a level 6 or higher Digimon, reduce the digivolution cost by 2.",
+    "inheritedEffectText": "[All Turns] This Digimon with [Leomon] in its name or the [Boss] trait gets +1000 DP.",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "imageId": "ED01-04"
+  },
+  {
+    "cardId": "ED01-05",
+    "set": "ED01",
+    "nameEn": "Jazamon",
+    "colors": ["Black"],
+    "kinds": ["Digimon"],
+    "level": 3,
+    "playCost": 4,
+    "dp": 2000,
+    "evoCosts": [
+      {
+        "color": "Black",
+        "level": 2,
+        "memoryCost": 0
+      }
+    ],
+    "forms": ["Rookie"],
+    "attributes": ["Data"],
+    "types": ["Bird Dragon"],
+    "effectText": "＜Blocker＞ (This Digimon can block in the blocker timing.)\n[On Play] Until your opponent's turn ends, their effects can't return 1 of your Digimon with ＜Blocker＞ to hands or decks.",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "imageId": "ED01-05"
+  },
+  {
+    "cardId": "ED01-06",
+    "set": "ED01",
+    "nameEn": "Mamemon",
+    "colors": ["Black"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 6,
+    "dp": 6000,
+    "evoCosts": [
+      {
+        "color": "Black",
+        "level": 4,
+        "memoryCost": 3
+      }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Data"],
+    "types": ["Mutant"],
+    "effectText": "[On Deletion] ＜De-Digivolve 1＞ 1 of your opponent's Digimon. (Trash the top stacked card. You can't trash past level 3 cards.)",
+    "inheritedEffectText": "[Opponent's Turn] All of your Digimon with [Mamemon] in their names or the [Mutant] trait get +1000 DP.",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "imageId": "ED01-06"
+  },
+  {
+    "cardId": "ED01-07",
+    "set": "ED01",
+    "nameEn": "Phantomon",
+    "colors": ["Purple"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 7,
+    "dp": 7000,
+    "evoCosts": [
+      {
+        "color": "Purple",
+        "level": 4,
+        "memoryCost": 3
+      }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Virus"],
+    "types": ["Ghost"],
+    "effectText": "[When Digivolving] By trashing 1 Digimon card with ＜Retaliation＞ in its text from your hand, delete 1 of your opponent's level 4 or lower Digimon.",
+    "inheritedEffectText": "[Your Turn] All of your Digimon with ＜Retaliation＞ gain ＜Rush＞. (This Digimon can attack the turn it was played.)",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "imageId": "ED01-07"
+  },
+  {
+    "cardId": "ED01-08",
+    "set": "ED01",
+    "nameEn": "Karatenmon",
+    "colors": ["Purple"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 8,
+    "dp": 8000,
+    "evoCosts": [
+      {
+        "color": "Purple",
+        "level": 4,
+        "memoryCost": 3
+      }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Virus"],
+    "types": ["Wizard"],
+    "effectText": "[When Attacking][Once Per Turn] If you have no other Digimon, delete 1 of your opponent's level 4 or lower Digimon.",
+    "inheritedEffectText": "[When Attacking][Once Per Turn] By deleting 1 of your other Digimon, this Digimon unsuspends.",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "imageId": "ED01-08"
   },
   {
     "cardId": "ED01-09",
