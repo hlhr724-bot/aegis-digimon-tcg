@@ -1,0 +1,54 @@
+import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { CustomListingDecision } from "@aegis/shared/customCards/CustomListingDecision";
+import { CustomReportResolution } from "@aegis/shared/customCards/CustomReportResolution";
+import type { AccountStore } from "#api/accounts/AccountStore";
+import type { CustomCardRouter } from "#api/customCards/createCustomCardRouter";
+import { CustomModerationStore } from "#api/customCards/CustomModerationStore";
+import { getCustomSetIdParameter } from "#api/customCards/getCustomSetIdParameter";
+import { parseCustomChoice } from "#api/customCards/parseCustomChoice";
+import { parseCustomRequestBody } from "#api/customCards/parseCustomRequestBody";
+import { parseCustomText } from "#api/customCards/parseCustomText";
+
+type Params = { router: CustomCardRouter; accounts: AccountStore };
+
+export function installStaffCustomSetRoutes({ router, accounts }: Params): void {
+  const { installStaffRoute } = router;
+  const moderation = new CustomModerationStore(accounts);
+
+  installStaffRoute({
+    name: "listListingRequests",
+    handler: async () => ({ requests: await moderation.listListingRequests() }),
+  });
+  installStaffRoute({
+    name: "decideListing",
+    handler: async ({ req }) => {
+      const { decision, note } = parseCustomRequestBody(req.body);
+      await moderation.decideListing({
+        setId: getCustomSetIdParameter(req),
+        input: { decision: parseCustomChoice({ value: decision, entries: CustomListingDecision }), ...parseNote(note) },
+      });
+      return null;
+    },
+  });
+  installStaffRoute({ name: "listReports", handler: async () => ({ sets: await moderation.listReports() }) });
+  installStaffRoute({
+    name: "resolveReports",
+    handler: async ({ req, viewer }) => {
+      const { resolution, note } = parseCustomRequestBody(req.body);
+      await moderation.resolveReports({
+        staffAccountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        input: {
+          resolution: parseCustomChoice({ value: resolution, entries: CustomReportResolution }),
+          ...parseNote(note),
+        },
+      });
+      return null;
+    },
+  });
+}
+
+function parseNote(value: unknown): { note?: string } {
+  const note = value === undefined ? "" : parseCustomText({ value, maxLength: customCardLimits.staffNoteMaxLength });
+  return note === "" ? {} : { note };
+}

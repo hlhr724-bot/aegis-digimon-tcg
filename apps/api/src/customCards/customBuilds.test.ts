@@ -1,0 +1,207 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
+import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
+import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
+import {
+  createCardBody,
+  customCardFacts,
+  startCustomCardsServer,
+  type CustomCardsServer,
+  type CustomCardsUser,
+} from "#api/customCards/customCardsServer.fixture";
+
+let server: CustomCardsServer;
+let author: CustomCardsUser;
+let other: CustomCardsUser;
+let setId: string;
+
+beforeEach(async () => {
+  vi.stubEnv("AEGIS_CUSTOM_CARDS", "everyone");
+  server = await startCustomCardsServer();
+  author = await server.createUser("Author");
+  other = await server.createUser("Other");
+  ({ setId } = await server.createSet({ user: author }));
+});
+
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await server.close();
+});
+
+const createBuild = (body: unknown = { kind: "published", notes: "" }) =>
+  server.read({ method: "POST", path: `/account/custom-sets/${setId}/builds`, user: author, body });
+const getOwnSet = () =>
+  server.read<OwnCustomSet>({ method: "GET", path: `/account/custom-sets/${setId}`, user: author });
+const getPayload = (build: number, user?: CustomCardsUser) =>
+  server.read<CustomBuildPayload>({ method: "GET", path: `/community/custom-sets/${setId}/builds/${build}`, user });
+
+describe("custom set builds", () => {
+  it("reports every publish blocker", async () => {
+    expect(await createBuild()).toEqual({ ok: false, blockers: [{ code: "no_cards" }] });
+    await server.read({
+      method: "PUT",
+      path: `/account/custom-sets/${setId}/cards/3`,
+      user: author,
+      body: createCardBody({ artMode: "framed", script: "{" }),
+    });
+    await server.read({
+      method: "PUT",
+      path: `/account/custom-sets/${setId}/showcase-decks/starter`,
+      user: author,
+      body: { name: "Starter", mainDeck: ["#009"], eggDeck: [] },
+    });
+    const blockers = [
+      { code: "face_missing", cardNumber: 3 },
+      { code: "art_missing", cardNumber: 3 },
+      { code: "script_invalid", cardNumber: 3 },
+      { code: "showcase_deck_invalid", deckId: "starter" },
+    ];
+    expect(await createBuild()).toEqual({ ok: false, blockers });
+    expect(await createBuild({ kind: "preview", notes: "" })).toEqual({ ok: false, blockers });
+    expect((await getOwnSet()).publishBlockers).toEqual(blockers);
+  });
+
+  it("publishes definitions, scripts and showcase decks under numbered versions", async () => {
+    const script = JSON.stringify(getOfficialCustomScript("AD1-001"));
+    for (let cardNumber = 1; cardNumber <= 12; cardNumber += 1) {
+      await server.addCard({ user: author, setId, cardNumber, script: cardNumber === 1 ? script : null });
+    }
+    const mainDeck = Array.from({ length: 12 }, (_, index) => `#${String(index + 1).padStart(3, "0")}`)
+      .flatMap((entry) => [entry, entry, entry, entry])
+      .concat("BT1-010", "BT1-010");
+    await server.read({
+      method: "PUT",
+      path: `/account/custom-sets/${setId}/showcase-decks/starter`,
+      user: author,
+      body: { name: "Starter", mainDeck, eggDeck: ["BT1-001"] },
+    });
+    expect(await createBuild({ kind: "published", notes: "First tide" })).toMatchObject({
+      ok: true,
+      build: { setId, build: 1, version: 1, notes: "First tide", cardCount: 12, manualCount: 11 },
+    });
+    const payload = await getPayload(1);
+    expect(payload).toMatchObject({ setCode: "TBR", name: "Tidebreakers", authorName: "Author", version: 1 });
+    expect(payload.cards[0]).toMatchObject({
+      definition: { cardId: `CC${setId}B1-001`, custom: { isScripted: true, setCode: "TBR" } },
+      compiled: { coverage: "full" },
+    });
+    expect(payload.cards[1]).toMatchObject({ definition: { custom: { isScripted: false } }, compiled: null });
+    expect(payload.showcaseDecks[0]!.mainDeck.slice(3, 5)).toEqual([`CC${setId}B1-001`, `CC${setId}B1-002`]);
+    expect(payload.byteSize).toBeGreaterThan(1000);
+  });
+
+  it("counts a card without effect text as scripted without a script", async () => {
+    await server.addCard({ user: author, setId, facts: { ...customCardFacts, effectText: "" } });
+    expect(await server.publish({ user: author, setId })).toMatchObject({ cardCount: 1, manualCount: 0 });
+    expect((await getPayload(1)).cards[0]).toMatchObject({
+      definition: { custom: { isScripted: true } },
+      compiled: null,
+    });
+  });
+
+  it("moves the set to unlisted, locks its code and keeps published payloads unchanged", async () => {
+    await server.addCard({ user: author, setId });
+    await server.publish({ user: author, setId });
+    expect(await getOwnSet()).toMatchObject({ visibility: "unlisted", latestBuild: { version: 1 } });
+    const path = `/account/custom-sets/${setId}`;
+    expect(await server.getFailure({ method: "PATCH", path, user: author, body: { setCode: "SEA" } })).toEqual({
+      status: 409,
+      error: "set_code_locked",
+    });
+    const published = await getPayload(1);
+    await server.addCard({ user: author, setId, facts: { ...customCardFacts, name: "Stormmon" } });
+    await server.read({ method: "PATCH", path, user: author, body: { name: "Renamed" } });
+    await server.addCard({ user: author, setId, cardNumber: 2 });
+    expect(await getPayload(1)).toEqual(published);
+    expect(await server.publish({ user: author, setId, kind: "preview" })).toMatchObject({ build: 2, version: null });
+    expect(await server.publish({ user: author, setId })).toMatchObject({ build: 3, version: 2 });
+    expect(await getPayload(1)).toEqual(published);
+    expect((await getPayload(3)).cards[0]!.definition.nameEn).toBe("Stormmon");
+    expect(await server.read({ method: "GET", path: `/community/custom-sets/${setId}` })).toMatchObject({
+      latestBuild: { build: 3, version: 2 },
+      builds: [{ build: 3 }, { build: 1 }],
+    });
+  });
+
+  it("keeps a preview private and reuses it while the draft is unchanged", async () => {
+    await server.addCard({ user: author, setId });
+    const preview = await server.publish({ user: author, setId, kind: "preview" });
+    expect(await server.publish({ user: author, setId, kind: "preview" })).toEqual(preview);
+    expect(await getOwnSet()).toMatchObject({ visibility: "draft", latestBuild: null, builds: [preview] });
+    expect((await getPayload(1, author)).kind).toBe("preview");
+    for (const user of [other, undefined]) {
+      expect(
+        await server.getFailure({ method: "GET", path: `/community/custom-sets/${setId}/builds/1`, user }),
+      ).toEqual({ status: 404, error: "build_not_found" });
+    }
+    await server.addCard({ user: author, setId, facts: { ...customCardFacts, playCost: 2 } });
+    expect(await server.publish({ user: author, setId, kind: "preview" })).toMatchObject({ build: 2 });
+    expect(await server.publish({ user: author, setId })).toMatchObject({ build: 3, version: 1 });
+    expect(await server.publish({ user: author, setId, kind: "preview" })).toMatchObject({ build: 3 });
+  });
+
+  it("keeps the newest twenty previews and every published build", async () => {
+    await server.addCard({ user: author, setId });
+    await server.publish({ user: author, setId });
+    await server.accounts.pool.query(
+      `INSERT INTO custom_set_builds
+         (set_id, build, kind, notes, card_count, manual_count, byte_size, colors, content_hash, payload, created_at)
+       VALUES ${Array.from({ length: 20 }, (_, index) => `('${setId}',${index + 2},'preview','',1,1,1,'[]','','{}',1)`).join(",")}`,
+    );
+    await server.publish({ user: author, setId, kind: "preview" });
+    const builds = (await getOwnSet()).builds.map(({ build }) => build);
+    expect(builds).toEqual([...Array.from({ length: 20 }, (_, index) => 22 - index), 1]);
+  });
+
+  it("checks the draft again when it builds", async () => {
+    await server.addCard({ user: author, setId });
+    const setFacts = (facts: unknown) =>
+      server.accounts.pool.query("UPDATE custom_set_cards SET facts=$1", [JSON.stringify(facts)]);
+    const build = {
+      method: "POST",
+      path: `/account/custom-sets/${setId}/builds`,
+      user: author,
+      body: { kind: "published", notes: "" },
+    };
+    await setFacts({ ...customCardFacts, playCost: 99 });
+    expect(await server.getFailure(build)).toEqual({ status: 422, error: "invalid_facts" });
+    await setFacts({ ...customCardFacts, name: "fuck" });
+    expect(await server.getFailure(build)).toEqual({ status: 422, error: "name_not_allowed" });
+    await setFacts(customCardFacts);
+    await server.accounts.pool.query("UPDATE custom_set_cards SET script='{'");
+    expect(await createBuild()).toEqual({ ok: false, blockers: [{ code: "script_invalid", cardNumber: 1 }] });
+  });
+
+  it("tells rooms which accounts may play a build in which mode", async () => {
+    const builds = new CustomBuildStore(server.accounts);
+    await server.addCard({ user: author, setId });
+    await server.publish({ user: author, setId, kind: "preview" });
+    const isAllowed = async (build: number, accountId: string | null, playMode: "bot" | "queue") =>
+      (await builds.getRoomSet({ reference: { setId, build }, accountId, playMode }))?.isAllowed;
+    expect(await isAllowed(1, author.id, "bot")).toBe(true);
+    expect(await isAllowed(1, author.id, "queue")).toBe(false);
+    expect(await isAllowed(1, other.id, "bot")).toBe(false);
+    expect(await isAllowed(1, null, "bot")).toBe(false);
+    await server.publish({ user: author, setId });
+    expect(await builds.getRoomSet({ reference: { setId, build: 2 }, accountId: null, playMode: "queue" })).toEqual({
+      set: {
+        setId,
+        build: 2,
+        version: 1,
+        name: "Tidebreakers",
+        authorName: "Author",
+        cardCount: 1,
+        manualCount: 1,
+        byteSize: expect.any(Number),
+      },
+      isAllowed: true,
+    });
+    await server.accounts.pool.query("UPDATE custom_sets SET moderation_state='blocked'");
+    expect(await isAllowed(1, author.id, "bot")).toBe(false);
+    expect(await isAllowed(2, other.id, "queue")).toBe(false);
+    expect(await isAllowed(9, other.id, "queue")).toBeUndefined();
+    expect(await builds.loadPayload({ setId, build: 2 })).toMatchObject({ build: 2 });
+    expect(await builds.loadPayload({ setId, build: 9 })).toBeUndefined();
+  });
+});

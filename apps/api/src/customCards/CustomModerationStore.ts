@@ -1,0 +1,178 @@
+import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import { CustomListingDecision } from "@aegis/shared/customCards/CustomListingDecision";
+import { CustomListingStatus } from "@aegis/shared/customCards/CustomListingStatus";
+import type {
+  CreateCustomReportRequest,
+  CustomListingRequest,
+  CustomReport,
+  DecideCustomListingRequest,
+  ReportedCustomSet,
+  ResolveCustomReportsRequest,
+} from "@aegis/shared/customCards/CustomModerationContracts";
+import type { CustomReportReason } from "@aegis/shared/customCards/CustomReportReason";
+import { CustomReportResolution } from "@aegis/shared/customCards/CustomReportResolution";
+import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
+import type { AccountStore } from "#api/accounts/AccountStore";
+import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
+import { customSetSharedCondition } from "#api/customCards/customSetSharedCondition";
+import { customSetSummarySql } from "#api/customCards/customSetSummarySql";
+import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
+import { toCustomSetSummary, type CustomSetSummaryRow } from "#api/customCards/toCustomSetSummary";
+
+const queueLimit = 100;
+
+type ReportParams = { accountId: string; setId: string; input: CreateCustomReportRequest };
+type ListingParams = { setId: string; input: DecideCustomListingRequest };
+type ResolveParams = { staffAccountId: string; setId: string; input: ResolveCustomReportsRequest };
+type ReportRow = {
+  set_id: string;
+  reason: CustomReportReason;
+  details: string | null;
+  build: number;
+  card_number: number | null;
+  reporter_name: string | null;
+  created_at: string;
+};
+
+export class CustomModerationStore {
+  constructor(private readonly accounts: AccountStore) {}
+
+  async report({ accountId, setId, input }: ReportParams): Promise<void> {
+    await runCustomCardsTransaction({
+      accounts: this.accounts,
+      accountId,
+      work: async (database) => {
+        const { rows: sets } = await database.query<{ account_id: string }>(
+          `SELECT s.account_id FROM custom_sets s WHERE s.id=$1 AND ${customSetSharedCondition}`,
+          [setId],
+        );
+        if (sets[0] === undefined) {
+          throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
+        }
+        if (sets[0].account_id === accountId) {
+          throw new CustomCardsFailure(CustomCardsError.OWN_SET.value);
+        }
+        const { rows: builds } = await database.query<{ payload: string }>(
+          "SELECT payload FROM custom_set_builds WHERE set_id=$1 AND build=$2 AND kind='published'",
+          [setId, input.build],
+        );
+        if (builds[0] === undefined) {
+          throw new CustomCardsFailure(CustomCardsError.BUILD_NOT_FOUND.value);
+        }
+        const { cards } = JSON.parse(builds[0].payload) as CustomBuildPayload;
+        const cardNumber = input.cardNumber ?? null;
+        if (cardNumber !== null && !cards.some(({ definition }) => definition.custom.cardNumber === cardNumber)) {
+          throw new CustomCardsFailure(CustomCardsError.CARD_NOT_FOUND.value);
+        }
+        await database.query(
+          `DELETE FROM custom_set_reports
+           WHERE set_id=$1 AND reporter_account_id=$2 AND COALESCE(card_number, 0)=$3 AND resolved_at IS NULL`,
+          [setId, accountId, cardNumber ?? 0],
+        );
+        await database.query(
+          `INSERT INTO custom_set_reports
+             (set_id, reporter_account_id, reason, details, build, card_number, created_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+          [setId, accountId, input.reason, input.details ?? null, input.build, cardNumber, Date.now()],
+        );
+      },
+    });
+  }
+
+  async listReports(): Promise<ReportedCustomSet[]> {
+    await this.accounts.ensureReady();
+    const { rows: queue } = await this.accounts.pool.query<{ set_id: string }>(
+      `SELECT set_id, max(created_at) AS reported_at FROM custom_set_reports WHERE resolved_at IS NULL
+       GROUP BY set_id ORDER BY max(created_at) DESC LIMIT ${queueLimit}`,
+    );
+    const setIds = queue.map((row) => row.set_id);
+    const { rows: sets } = await this.accounts.pool.query<CustomSetSummaryRow>(
+      `${customSetSummarySql} WHERE s.id IN (SELECT set_id FROM custom_set_reports WHERE resolved_at IS NULL)`,
+    );
+    const { rows: reports } = await this.accounts.pool.query<ReportRow>(
+      `SELECT r.set_id, r.reason, r.details, r.build, r.card_number, a.display_name AS reporter_name, r.created_at
+       FROM custom_set_reports r LEFT JOIN accounts a ON a.id=r.reporter_account_id
+       WHERE r.resolved_at IS NULL ORDER BY r.created_at DESC, r.id DESC`,
+    );
+    return setIds.flatMap((setId) => {
+      const set = sets.find((candidate) => candidate.set_id === setId);
+      return set === undefined
+        ? []
+        : [
+            {
+              set: toCustomSetSummary(set),
+              moderationState: set.moderation_state,
+              reports: reports.filter((report) => report.set_id === setId).map(toCustomReport),
+            },
+          ];
+    });
+  }
+
+  async resolveReports({ staffAccountId, setId, input }: ResolveParams): Promise<void> {
+    const isBlocked = input.resolution === CustomReportResolution.BLOCK.value;
+    await runCustomCardsTransaction({
+      accounts: this.accounts,
+      accountId: staffAccountId,
+      work: async (database) => {
+        const updated = await database.query(
+          "UPDATE custom_sets SET moderation_state=$2, moderation_note=$3 WHERE id=$1",
+          [
+            setId,
+            isBlocked ? CustomSetModerationState.BLOCKED.value : CustomSetModerationState.OK.value,
+            isBlocked ? (input.note ?? null) : null,
+          ],
+        );
+        if (updated.rowCount !== 1) {
+          throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
+        }
+        await database.query(
+          `UPDATE custom_set_reports SET resolved_at=$2, resolution=$3, resolved_by_account_id=$4
+           WHERE set_id=$1 AND resolved_at IS NULL`,
+          [setId, Date.now(), input.resolution, staffAccountId],
+        );
+      },
+    });
+  }
+
+  async listListingRequests(): Promise<CustomListingRequest[]> {
+    await this.accounts.ensureReady();
+    const { rows } = await this.accounts.pool.query<CustomSetSummaryRow>(
+      `${customSetSummarySql} WHERE s.listing_status='pending' AND ${customSetSharedCondition}
+       ORDER BY s.listing_requested_at, s.id LIMIT ${queueLimit}`,
+    );
+    return rows.map((row) => ({ set: toCustomSetSummary(row), requestedAt: Number(row.listing_requested_at) }));
+  }
+
+  async decideListing({ setId, input }: ListingParams): Promise<void> {
+    await this.accounts.ensureReady();
+    const isApproved = input.decision === CustomListingDecision.APPROVE.value;
+    const decided = await this.accounts.pool.query(
+      `UPDATE custom_sets SET listing_status=$2, listing_note=$3, visibility=$4, listed_at=$5
+       WHERE id=$1 AND deleted_at IS NULL AND moderation_state='ok' AND visibility<>'draft'
+         AND listing_status IN (${isApproved ? "'pending'" : "'pending','approved'"})`,
+      [
+        setId,
+        isApproved ? CustomListingStatus.APPROVED.value : CustomListingStatus.REJECTED.value,
+        input.note ?? null,
+        isApproved ? CustomSetVisibility.LISTED.value : CustomSetVisibility.UNLISTED.value,
+        isApproved ? Date.now() : null,
+      ],
+    );
+    if (decided.rowCount !== 1) {
+      throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
+    }
+  }
+}
+
+function toCustomReport(row: ReportRow): CustomReport {
+  return {
+    reason: row.reason,
+    details: row.details,
+    build: row.build,
+    cardNumber: row.card_number,
+    reporterName: row.reporter_name,
+    createdAt: Number(row.created_at),
+  };
+}

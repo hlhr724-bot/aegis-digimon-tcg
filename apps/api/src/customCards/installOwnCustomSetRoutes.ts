@@ -1,0 +1,282 @@
+import type { Request } from "express";
+import type { CreateCustomBuildRequest } from "@aegis/shared/customCards/CustomBuildContracts";
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
+import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import type {
+  CreateCustomSetRequest,
+  CustomSetCardInput,
+  UpdateCustomSetRequest,
+} from "@aegis/shared/customCards/CustomSetContracts";
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
+import { isCustomCardNumber } from "@aegis/shared/customCards/isCustomCardNumber";
+import { isCustomImageHash } from "@aegis/shared/customCards/isCustomImageHash";
+import { isCustomSetCode } from "@aegis/shared/customCards/isCustomSetCode";
+import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
+import type { AccountStore } from "#api/accounts/AccountStore";
+import type { CustomCardRouter } from "#api/customCards/createCustomCardRouter";
+import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
+import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
+import { CustomDeckStore } from "#api/customCards/CustomDeckStore";
+import { CustomImageStore } from "#api/customCards/CustomImageStore";
+import { CustomLibraryStore } from "#api/customCards/CustomLibraryStore";
+import { CustomSetStore } from "#api/customCards/CustomSetStore";
+import { getCustomDeckIdParameter } from "#api/customCards/getCustomDeckIdParameter";
+import { getCustomSetIdParameter } from "#api/customCards/getCustomSetIdParameter";
+import { parseCustomChoice } from "#api/customCards/parseCustomChoice";
+import { parseCustomDeckContents } from "#api/customCards/parseCustomDeckContents";
+import { parseCustomRequestBody } from "#api/customCards/parseCustomRequestBody";
+import { parseCustomText } from "#api/customCards/parseCustomText";
+import { readCustomImageBody } from "#api/customCards/readCustomImageBody";
+import { tokenBucketLimiter } from "#api/http/rateLimit";
+
+type Params = { router: CustomCardRouter; accounts: AccountStore };
+
+export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
+  const { installAccountRoute } = router;
+  const sets = new CustomSetStore(accounts);
+  const images = new CustomImageStore(accounts);
+  const builds = new CustomBuildStore(accounts);
+  const library = new CustomLibraryStore(accounts);
+  const decks = new CustomDeckStore(accounts);
+  const limitWrite = tokenBucketLimiter({ capacity: 120, refillMs: 500 });
+  const limitImage = tokenBucketLimiter({ capacity: 300, refillMs: 2_000 });
+  const limitCreateSet = tokenBucketLimiter({ capacity: 10, refillMs: 60_000 });
+  const limitBuild = tokenBucketLimiter({ capacity: 10, refillMs: 15_000 });
+
+  installAccountRoute({
+    name: "listMySets",
+    handler: async ({ viewer }) => ({ sets: await sets.list(viewer.id) }),
+  });
+  installAccountRoute({
+    name: "createSet",
+    limiter: limitCreateSet,
+    handler: ({ req, viewer }) => sets.create({ accountId: viewer.id, input: parseCreateSet(req.body) }),
+  });
+  installAccountRoute({
+    name: "listLibrary",
+    handler: async ({ viewer }) => ({ sets: await library.list(viewer.id) }),
+  });
+  installAccountRoute({
+    name: "addToLibrary",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) => library.add({ accountId: viewer.id, setId: getCustomSetIdParameter(req) }),
+  });
+  installAccountRoute({
+    name: "removeFromLibrary",
+    limiter: limitWrite,
+    handler: async ({ req, viewer }) => {
+      await library.remove({ accountId: viewer.id, setId: getCustomSetIdParameter(req) });
+      return null;
+    },
+  });
+  installAccountRoute({
+    name: "getMySet",
+    handler: ({ req, viewer }) => sets.get({ accountId: viewer.id, setId: getCustomSetIdParameter(req) }),
+  });
+  installAccountRoute({
+    name: "updateSet",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.update({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        input: parseUpdateSet(req.body),
+      }),
+  });
+  installAccountRoute({
+    name: "deleteSet",
+    limiter: limitWrite,
+    handler: async ({ req, viewer }) => {
+      await sets.delete({ accountId: viewer.id, setId: getCustomSetIdParameter(req) });
+      return null;
+    },
+  });
+  installAccountRoute({
+    name: "putCard",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.putCard({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        cardNumber: getCardNumberParameter(req),
+        input: parseCard(req.body),
+      }),
+  });
+  installAccountRoute({
+    name: "deleteCard",
+    limiter: limitWrite,
+    handler: async ({ req, viewer }) => {
+      await sets.deleteCard({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        cardNumber: getCardNumberParameter(req),
+      });
+      return null;
+    },
+  });
+  installAccountRoute({
+    name: "uploadImage",
+    limiter: limitImage,
+    handler: async ({ req, res, viewer }) => {
+      await images.requireSet({ accountId: viewer.id, setId: getCustomSetIdParameter(req) });
+      const bytes = await readCustomImageBody({ req, res });
+      return { hash: await images.save({ accountId: viewer.id, bytes }) };
+    },
+  });
+  installAccountRoute({
+    name: "putShowcaseDeck",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.putShowcaseDeck({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        deckId: getCustomDeckIdParameter(req),
+        input: parseCustomDeckContents(parseCustomRequestBody(req.body)),
+      }),
+  });
+  installAccountRoute({
+    name: "deleteShowcaseDeck",
+    limiter: limitWrite,
+    handler: async ({ req, viewer }) => {
+      await sets.deleteShowcaseDeck({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        deckId: getCustomDeckIdParameter(req),
+      });
+      return null;
+    },
+  });
+  installAccountRoute({
+    name: "createBuild",
+    limiter: limitBuild,
+    handler: ({ req, viewer }) =>
+      builds.create({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        request: parseCreateBuild(req.body),
+      }),
+  });
+  installAccountRoute({
+    name: "requestListing",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) => sets.requestListing({ accountId: viewer.id, setId: getCustomSetIdParameter(req) }),
+  });
+  installAccountRoute({
+    name: "withdrawListing",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) => sets.withdrawListing({ accountId: viewer.id, setId: getCustomSetIdParameter(req) }),
+  });
+  installAccountRoute({
+    name: "listMyDecks",
+    handler: async ({ viewer }) => ({ decks: await decks.list(viewer.id) }),
+  });
+  installAccountRoute({
+    name: "putDeck",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) => {
+      const body = parseCustomRequestBody(req.body);
+      const setId = getCustomSetIdParameter({ params: { setId: String(body.setId) } });
+      return decks.put({
+        accountId: viewer.id,
+        deckId: getCustomDeckIdParameter(req),
+        input: { setId, ...parseCustomDeckContents(body) },
+      });
+    },
+  });
+  installAccountRoute({
+    name: "deleteDeck",
+    limiter: limitWrite,
+    handler: async ({ req, viewer }) => {
+      await decks.delete({ accountId: viewer.id, deckId: getCustomDeckIdParameter(req) });
+      return null;
+    },
+  });
+}
+
+function getCardNumberParameter({ params }: Pick<Request, "params">): number {
+  const cardNumber = /^\d{1,3}$/.test(String(params.cardNumber)) ? Number(params.cardNumber) : undefined;
+  if (!isCustomCardNumber(cardNumber)) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
+  return cardNumber;
+}
+
+function parseCreateSet(body: unknown): CreateCustomSetRequest {
+  const { setCode, name, description } = parseCustomRequestBody(body);
+  return {
+    setCode: parseSetCode(setCode),
+    name: parseSetName(name),
+    description: parseSetDescription(description),
+  };
+}
+
+function parseUpdateSet(body: unknown): UpdateCustomSetRequest {
+  const { setCode, name, description, coverImageHash, visibility } = parseCustomRequestBody(body);
+  const { DRAFT, UNLISTED } = CustomSetVisibility;
+  return {
+    ...(setCode !== undefined && { setCode: parseSetCode(setCode) }),
+    ...(name !== undefined && { name: parseSetName(name) }),
+    ...(description !== undefined && { description: parseSetDescription(description) }),
+    ...(coverImageHash !== undefined && { coverImageHash: parseImageHash(coverImageHash) }),
+    ...(visibility !== undefined && {
+      visibility: parseCustomChoice({ value: visibility, entries: { DRAFT, UNLISTED } }),
+    }),
+  };
+}
+
+function parseSetCode(value: unknown): string {
+  if (!isCustomSetCode(value)) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
+  return value;
+}
+
+function parseSetName(value: unknown): string {
+  return parseCustomText({ value, maxLength: customCardLimits.setNameMaxLength, isRequired: true });
+}
+
+function parseSetDescription(value: unknown): string {
+  return parseCustomText({ value, maxLength: customCardLimits.setDescriptionMaxLength });
+}
+
+function parseImageHash(value: unknown): string | null {
+  if (value !== null && !isCustomImageHash(value)) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
+  return value;
+}
+
+function parseCard(body: unknown): CustomSetCardInput {
+  const { facts, artMode, artImageHash, faceImageHash, script } = parseCustomRequestBody(body);
+  return {
+    facts: facts as CustomCardFacts,
+    artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),
+    artImageHash: parseImageHash(artImageHash),
+    faceImageHash: parseImageHash(faceImageHash),
+    script: parseScript(script),
+  };
+}
+
+function parseScript(value: unknown): string | null {
+  if (value === null) {
+    return null;
+  }
+  if (typeof value !== "string" || value.includes("\0")) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
+  if (value.length > customScriptLimits.textMaxLength) {
+    throw new CustomCardsFailure(CustomCardsError.SCRIPT_TOO_LARGE.value);
+  }
+  return value.trim() === "" ? null : value;
+}
+
+function parseCreateBuild(body: unknown): CreateCustomBuildRequest {
+  const { kind, notes } = parseCustomRequestBody(body);
+  return {
+    kind: parseCustomChoice({ value: kind, entries: CustomBuildKind }),
+    notes: parseCustomText({ value: notes, maxLength: customCardLimits.buildNotesMaxLength }),
+  };
+}
