@@ -158,6 +158,18 @@ export function TrashViewerOverlay({
       </button>
     );
   };
+  const labelsFor = (index: number) =>
+    preserveOrder ? null : (
+      <span className="trash-viewer__labels">
+        {copyLabels[index] ? <span className="trash-viewer__label">{copyLabels[index]}</span> : null}
+        {isActivatable(index) ? <span className="trash-viewer__label">{t("overlay.trashEffect")}</span> : null}
+        {orderedMarkLabels[index] ? (
+          <span className="trash-viewer__label" data-effect-mark>
+            {orderedMarkLabels[index]}
+          </span>
+        ) : null}
+      </span>
+    );
 
   /** One button per effect of ONE card, so two copies never show two identical buttons side by side. */
   const activationButtonsFor = (index: number) => {
@@ -272,17 +284,7 @@ export function TrashViewerOverlay({
                         <CardBack width={96} useSelectedSleeve={false} />
                       )}
                       <figcaption>{cardId ? getCardName(cardId) : t("game.hiddenCard")}</figcaption>
-                      {!preserveOrder && copyLabels[i] ? (
-                        <span className="trash-viewer__label">{copyLabels[i]}</span>
-                      ) : null}
-                      {isActivatable(i) ? (
-                        <span className="trash-viewer__label">{t("overlay.trashEffect")}</span>
-                      ) : null}
-                      {orderedMarkLabels[i] ? (
-                        <span className="trash-viewer__label" data-effect-mark>
-                          {orderedMarkLabels[i]}
-                        </span>
-                      ) : null}
+                      {labelsFor(i)}
                       {preserveOrder && cardId
                         ? securityCardEffects(cardId).map((effect) => (
                             <span className="security-viewer__effect" key={effect.text}>
@@ -424,9 +426,7 @@ export function TrashViewerOverlay({
                             {def ? getCardName(def.cardId) : t("game.hiddenCard")}
                           </span>
                         ) : null}
-                        {!preserveOrder && copyLabels[i] ? (
-                          <span className="trash-viewer__label">{copyLabels[i]}</span>
-                        ) : null}
+                        {labelsFor(i)}
                         {preserveOrder && cardId
                           ? securityCardEffects(cardId).map((effect) => (
                               <span className="security-viewer__badge" title={effect.text} key={effect.text}>
@@ -434,14 +434,6 @@ export function TrashViewerOverlay({
                               </span>
                             ))
                           : null}
-                        {isActivatable(i) ? (
-                          <span className="trash-viewer__label">{t("overlay.trashEffect")}</span>
-                        ) : null}
-                        {orderedMarkLabels[i] ? (
-                          <span className="trash-viewer__label" data-effect-mark>
-                            {orderedMarkLabels[i]}
-                          </span>
-                        ) : null}
                       </button>
                       {setAsideButtonFor(i)}
                     </div>
