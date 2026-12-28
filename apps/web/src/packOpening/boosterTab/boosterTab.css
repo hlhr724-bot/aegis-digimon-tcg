@@ -428,9 +428,14 @@
     grid-row: 1 / span 4;
   }
 
-  .booster-hero__actions,
-  .booster-hero__actions > .aegis-button {
+  .booster-hero__actions {
     flex: 1;
+  }
+
+  .booster-hero__actions > .aegis-button {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+    white-space: normal;
   }
 
   .booster-pack__label {
