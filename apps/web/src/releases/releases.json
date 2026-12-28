@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.109.0-beta",
+    "releasedAt": "2026-12-28",
+    "summaryKey": "releases.1.109.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.109.0-beta.feature.dataSquadTamers"
+      },
+      {
+        "textKey": "releases.1.109.0-beta.feature.kuzuhamonArt"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.109.0-beta.fix.deckReturnOrder"
+      },
+      {
+        "textKey": "releases.1.109.0-beta.fix.printedTraits"
+      }
+    ]
+  },
+  {
     "version": "1.108.0-beta",
     "releasedAt": "2026-12-27",
     "summaryKey": "releases.1.108.0-beta.summary",
