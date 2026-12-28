@@ -36,6 +36,7 @@ export function TrashViewerOverlay({
   countLabel,
   emptyLabel,
   preserveOrder = false,
+  useSelectedSleeve = false,
   setAsideIds,
   onToggleSetAside,
   onActivateEffect,
@@ -48,6 +49,7 @@ export function TrashViewerOverlay({
   effects?: readonly (readonly ActivatableEntry[])[];
   effectSourceMarks?: ReadonlyMap<string, EffectSourceMark>;
   preserveOrder?: boolean;
+  useSelectedSleeve?: boolean;
   title: string;
   /** Render as a bottom sheet with one scrollable row (touch layouts). */
   sheet?: boolean;
@@ -244,6 +246,7 @@ export function TrashViewerOverlay({
     <CardZoomOverlay
       cardId={zoomed}
       artId={zoomedIndex === null ? undefined : orderedArts[zoomedIndex]}
+      useSelectedSleeve={useSelectedSleeve}
       onClose={() => setZoomedKey(null)}
     />
   ) : null;

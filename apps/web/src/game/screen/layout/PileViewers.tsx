@@ -86,6 +86,7 @@ export function PileViewers({
           setAsideIds={setAsideIds}
           onToggleSetAside={(instanceId) => trashSetAsideStore.toggle({ matchId, instanceId })}
           sheet={sheet}
+          useSelectedSleeve={trashView === Side.Viewer}
           onActivateEffect={onActivateTrashEffect}
           onClose={onCloseTrash}
         />
@@ -107,6 +108,7 @@ export function PileViewers({
           countLabel={t("overlay.securityCount", { faceUp: faceUpCount, count: securityOwner.securityCount })}
           emptyLabel={t("overlay.securityNoFaceUp")}
           sheet={sheet}
+          useSelectedSleeve={securityView === Side.Viewer}
           onClose={onCloseSecurity}
         />
       ) : null}
@@ -156,6 +158,7 @@ function RevealedZoneViewer({
       countLabel={t("overlay.reveal.count", { count: cards.length })}
       emptyLabel={t("overlay.reveal.empty")}
       sheet={sheet}
+      useSelectedSleeve={mine}
       onClose={onClose}
     />
   );

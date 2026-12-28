@@ -29,6 +29,7 @@ type Props = {
   cardId: string;
   artId?: string;
   width: number;
+  useSelectedSleeve: boolean;
 };
 
 type FailureProps = {
@@ -52,11 +53,12 @@ function ReportFailure({ onFail }: FailureProps) {
   return null;
 }
 
-function CardZoomArtStage({ cardId, artId, width }: Props) {
+function CardZoomArtStage({ cardId, artId, width, useSelectedSleeve }: Props) {
   const enabled = useCardViewer3dEnabled();
   const reducedMotion = motionPreference.useReduced();
   const frontUrls = useCardImageUrls({ cardId, artId });
-  const backUrl = useCardSleeve().src ?? DEFAULT_CARD_SLEEVE.src;
+  const selectedSleeve = useCardSleeve();
+  const backUrl = (useSelectedSleeve ? selectedSleeve.src : undefined) ?? DEFAULT_CARD_SLEEVE.src;
   const definition = getCardDefinition(cardId);
   const shineEnabled = cardShinePreference.useEnabled();
   const finish = shineEnabled ? getCardDetailFinish({ cardId, artId }) : CardFinish.NONE;

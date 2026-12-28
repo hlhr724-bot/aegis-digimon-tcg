@@ -881,7 +881,7 @@ export function BoardStage({
               playerNames={readouts.seatNames}
               playerAvatars={readouts.seatAvatars}
               onExpand={() => overlays.setHistoryOpen(true)}
-              onOpenCard={overlays.setZoomCardId}
+              onOpenCard={(cardId) => overlays.setZoomCard({ cardId })}
             />
           ) : null}
 
