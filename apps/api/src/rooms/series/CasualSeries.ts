@@ -180,6 +180,10 @@ export class CasualSeries {
     }
   }
 
+  forgetArrival(seat: Seat): void {
+    this.arrived.delete(seat);
+  }
+
   /** Re-sends the seat's token to a client that reconnected between games. */
   resendSeat(seat: Seat): void {
     const token = this.record?.seats[seat].token;

@@ -433,6 +433,7 @@ type ConnectionDropParams = {
 
 type ReconnectDeadline = { protectedByIncident?: boolean; expiresAt: number; timer: Delayed; expire: () => void };
 
+type SeriesArrival = { client: Client; options: AegisJoinOptions };
 type HoldSeatParams = { client: Client; graceSeconds: number; seat: Seat; eligibleDropAt?: number };
 type HeldReconnection = { tokens: string[]; deadline: ReconnectDeadline; stopWatching?: () => void };
 
@@ -596,7 +597,7 @@ export class AegisRoom extends Room<{
   /** Seats claimed by series token in onAuth, for onJoin to honour. */
   private seriesSeatByClient = new Map<string, Seat>();
   /** Series seats that arrived before their opponent, waiting to be seated together. */
-  private seriesArrivals = new Map<Seat, { client: Client; options: AegisJoinOptions }>();
+  private seriesArrivals = new Map<Seat, SeriesArrival>();
   /** Waiting series clients that already sent `ready`, which is sent only once per join. */
   private seriesEarlyReady = new Set<string>();
   /** Set while a departure is being turned into a concession, so the series can tell it from a surrender. */
@@ -1142,14 +1143,8 @@ export class AegisRoom extends Room<{
   private async continueSeries(options: RoomCreateOptions): Promise<void> {
     const record = await CasualSeries.loadContinuation(this.roomName, options);
     if (!record) throw new ServerError(403, "This series cannot continue here.");
-    if (record.rankedPairId) {
-      const rules = options.rankedRoom
-        ? await new RankedStore(this.accounts()).continueSeries({ pairId: record.rankedPairId, roomId: this.roomId })
-        : undefined;
-      if (!rules) throw new ServerError(403, "This series cannot continue here.");
-      this.rankedPairId = record.rankedPairId;
-      this.rankedRules = { format: rules.format, banlistCards: rules.banlist };
-    }
+    if (record.rankedPairId && !options.rankedRoom) throw new ServerError(403, "This series cannot continue here.");
+    this.rankedPairId = record.rankedPairId;
     const settings: RoomCreateOptions = {
       private: options.private,
       botRoom: options.botRoom,
@@ -1174,6 +1169,15 @@ export class AegisRoom extends Room<{
     await this.publishRoomRules();
     // Reachable only by the room id the series hands its two seats, never through matchmaking.
     await this.setPrivate(true);
+    if (record.rankedPairId) {
+      const rules = await new RankedStore(this.accounts()).continueSeries({
+        pairId: record.rankedPairId,
+        roomId: this.roomId,
+      });
+      if (!rules) throw new ServerError(403, "This series cannot continue here.");
+      this.rankedRules = { format: rules.format, banlistCards: rules.banlist };
+    }
+    this.autoDispose = false;
   }
 
   private initialize(options: RoomCreateOptions, reopenedCode?: string, continuation?: SeriesRecord): void {
@@ -1860,7 +1864,10 @@ export class AegisRoom extends Room<{
         this.clients.find((client) => this.seatByClient.get(client.sessionId) === seat)?.send(SERIES_CHANNEL, message),
       createNextRoom: async (options) => (await matchMaker.createRoom(this.roomName, options)).roomId,
       logError: (...data) => this.debugError(...data),
-      seriesFinished: (outcome) => this.recordRankedSeriesResult(outcome),
+      seriesFinished: (outcome) => {
+        this.autoDispose = true;
+        this.recordRankedSeriesResult(outcome);
+      },
     };
   }
 
@@ -2759,16 +2766,7 @@ export class AegisRoom extends Room<{
     // fill in order, so whoever arrives first waits for the other before either is seated.
     const seriesSeat = this.seriesSeatByClient.get(client.sessionId);
     if (seriesSeat !== undefined) {
-      this.casualSeries?.noteArrival(seriesSeat);
-      this.seriesArrivals.set(seriesSeat, { client, options });
-      if (this.seriesArrivals.size < 2) return;
-      const arrivals = [...this.seriesArrivals].sort(([a], [b]) => a - b);
-      this.seriesArrivals.clear();
-      for (const [arrivedSeat, arrival] of arrivals) this.seatClient(arrival.client, arrivedSeat, arrival.options);
-      for (const [arrivedSeat, arrival] of arrivals)
-        if (this.seriesEarlyReady.delete(arrival.client.sessionId))
-          this.applyLoggedIntent(arrivedSeat, { type: "ready" });
-      this.armReadyTimeoutIfSeated();
+      this.placeSeriesArrival(seriesSeat, { client, options });
       return;
     }
     // Assign the first free seat instead of using clients.length - 1, which
@@ -2787,6 +2785,37 @@ export class AegisRoom extends Room<{
     // mulligan window. Arm a fallback so a stuck/never-readying client can't hang the
     // room forever.
     this.armReadyTimeoutIfSeated();
+  }
+
+  private placeSeriesArrival(seat: Seat, arrival: SeriesArrival): void {
+    this.casualSeries?.noteArrival(seat);
+    this.seriesArrivals.set(seat, arrival);
+    if (this.seriesArrivals.size < 2) return;
+    this.autoDispose = true;
+    const arrivals = [...this.seriesArrivals].sort(([a], [b]) => a - b);
+    this.seriesArrivals.clear();
+    for (const [arrivedSeat, { client, options }] of arrivals) this.seatClient(client, arrivedSeat, options);
+    for (const [arrivedSeat, { client }] of arrivals)
+      if (this.seriesEarlyReady.delete(client.sessionId)) this.applyLoggedIntent(arrivedSeat, { type: "ready" });
+    this.armReadyTimeoutIfSeated();
+  }
+
+  private async resumeSeriesArrival(seat: Seat, { client, options }: SeriesArrival): Promise<boolean> {
+    const series = this.casualSeries;
+    if (!series?.continuation || series.over) {
+      return false;
+    }
+    series.forgetArrival(seat);
+    let reconnected: Client;
+    try {
+      reconnected = await this.allowReconnection(client, this.RECONNECT_GRACE_SECONDS);
+    } catch {
+      return false;
+    }
+    if (!series.over) {
+      this.placeSeriesArrival(seat, { client: reconnected, options });
+    }
+    return true;
   }
 
   private seatClient(client: Client, seat: Seat, options: AegisJoinOptions): void {
@@ -2990,11 +3019,17 @@ export class AegisRoom extends Room<{
     if (seat === undefined) {
       this.privateSealedSeats.delete(client.sessionId);
       const seriesSeat = this.seriesSeatByClient.get(client.sessionId);
-      if (seriesSeat !== undefined && this.seriesArrivals.get(seriesSeat)?.client === client) {
+      const arrival = seriesSeat === undefined ? undefined : this.seriesArrivals.get(seriesSeat);
+      if (seriesSeat !== undefined && arrival?.client === client) {
         this.seriesArrivals.delete(seriesSeat);
+        if (!consented && (await this.resumeSeriesArrival(seriesSeat, arrival))) {
+          return;
+        }
         this.seriesSeatByClient.delete(client.sessionId);
         this.seriesEarlyReady.delete(client.sessionId);
-        this.casualSeries?.departed(seriesSeat, false);
+        if (consented) {
+          this.casualSeries?.departed(seriesSeat, false);
+        }
       }
       this.accountByClient.delete(client.sessionId);
       await this.releaseAccountRoom(accountId);
@@ -4722,6 +4757,7 @@ export class AegisRoom extends Room<{
     if (this.clockMode(seat) !== "match" || !this.matchClock?.isTimedOut(seat)) {
       return;
     }
+    this.invalidateRollbackRequest();
     if (this.matchClock.countForcedAnswer(seat) !== undefined) {
       this.loseOnTime(seat);
       return;
@@ -4757,7 +4793,6 @@ export class AegisRoom extends Room<{
     if (expired !== undefined && !this.state.gameOver) {
       if (expired.clock === "mulligan") {
         this.recordReplayInput({ kind: "expireMulliganWindow", seat: expired.seat });
-    this.invalidateRollbackRequest();
         this.withBatch(() => this.engine.applyIntent(expired.seat, { type: "mulligan", keep: true }));
       } else {
         this.loseOnTime(expired.seat);
@@ -5014,6 +5049,8 @@ export class AegisRoom extends Room<{
     this.state.continueVsBotSeat = -1;
     this.rematchOffer?.close();
     this.state.practiceContinuation = true;
+    const matchTimer = this.state.matchTimer;
+    this.state.matchTimer = false;
     const resumed = await this.rebuildEngine(
       { index: continuation.index },
       {
@@ -5046,12 +5083,11 @@ export class AegisRoom extends Room<{
     );
     if (!resumed) {
       this.state.practiceContinuation = false;
+      this.state.matchTimer = matchTimer;
       this.botContinuation = continuation;
       this.refreshBotContinuationOffer();
     }
   }
-    const matchTimer = this.state.matchTimer;
-    this.state.matchTimer = false;
 
   private async performRollback(target: { index: number; turn?: number }): Promise<void> {
     await this.rebuildEngine(target, { resumesFinishedMatch: false });
@@ -5084,7 +5120,6 @@ export class AegisRoom extends Room<{
       source.decisions.cancel();
       source.combat.cancel();
       source.mainPhase.abort();
-      this.state.matchTimer = matchTimer;
       source.breeding.abort();
       this.combatWindowTimeout?.clear();
       this.combatWindowTimeout = undefined;
@@ -5258,6 +5293,9 @@ export class AegisRoom extends Room<{
     // and useRoom correctly treats that stale `pendingDecision = undefined` as the
     // decision having closed, making a real modal disappear before it can be used.
     this.atReplaySite("decisionRequest", () => this.broadcastPatch());
+    if (this.state.pendingDecision?.decisionId !== req.decisionId) {
+      return;
+    }
     // The engine awaits the matching "respondDecision" intent (correlated by decisionId).
     client?.send(DECISION_CHANNEL, { ...req, stateVersion: this.decisionStateVersion() });
   }
@@ -5286,6 +5324,3 @@ function validCommunityAttribution(value: AegisJoinOptions["community"]): AegisJ
     return undefined;
   return { id: value.id, author: { id: value.author.id, displayName: value.author.displayName } };
 }
-    if (this.state.pendingDecision?.decisionId !== req.decisionId) {
-      return;
-    }

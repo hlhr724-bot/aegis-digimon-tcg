@@ -31,6 +31,7 @@ type RoomInternals = {
   };
   casualSeries: { handleMessage(seat: Seat, payload: unknown, gameStarted: boolean): void };
 };
+type RoomPublisher = { publishRoomRules(): Promise<void> };
 type Game = { room: AegisRoom; clients: [Client, Client] };
 
 let accounts: AccountStore;
@@ -177,6 +178,17 @@ function advanceClock(room: AegisRoom, milliseconds: number): void {
 async function leave(room: AegisRoom, client: Client): Promise<void> {
   room.clients.splice(room.clients.indexOf(client), 1);
   await room.onLeave(client, CloseCode.CONSENTED);
+}
+
+async function drop(room: AegisRoom, client: Client): Promise<void> {
+  room.clients.splice(room.clients.indexOf(client), 1);
+  await room.onLeave(client, CloseCode.ABNORMAL_CLOSURE);
+}
+
+function expireReconnection(room: AegisRoom): void {
+  room.allowReconnection = vi.fn<() => Promise<Client>>(async () => {
+    throw new Error("reconnect grace elapsed");
+  }) as unknown as AegisRoom["allowReconnection"];
 }
 
 async function readRatedState() {
@@ -367,6 +379,86 @@ describe("ranked best-of-three result", () => {
 
     expect(room.state.series).toMatchObject({ phase: "over", winnerSeat: 1, endReason: "forfeit" });
     await expectOneRatedSeries(1, room.roomId);
+  });
+
+  it("lets the first player to arrive resume after a connection drop", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const room = await openNextRoom(first);
+    const early = await joinNextRoom(first, room, 0);
+    sendIntent(room, early, { type: "ready" });
+    const reconnection = Promise.withResolvers<Client>();
+    room.allowReconnection = vi.fn<() => Promise<Client>>(
+      () => reconnection.promise,
+    ) as unknown as AegisRoom["allowReconnection"];
+
+    const departure = drop(room, early);
+    const opponent = await joinNextRoom(first, room, 1);
+    sendIntent(room, opponent, { type: "ready" });
+    expect(room.state.series.phase).not.toBe("over");
+    expect(room.state.rankedDeadlineAt).toBe(0);
+    const resumed = createClient(early.sessionId);
+    room.clients.push(resumed);
+    reconnection.resolve(resumed);
+    await departure;
+
+    await vi.waitFor(() => expect(room.state.rankedDeadlineAt).toBeGreaterThan(0));
+    advanceClock(room, 61_000);
+    expect(room.state.series.phase).not.toBe("over");
+    winGame({ room, clients: [resumed, opponent] }, 0);
+    await expectOneRatedSeries(0, room.roomId);
+  });
+
+  it("lets a dropped early player join again before the arrival deadline", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const room = await openNextRoom(first);
+    const early = await joinNextRoom(first, room, 0);
+    expireReconnection(room);
+    await drop(room, early);
+    expect(room.state.series.phase).not.toBe("over");
+
+    const game: Game = { room, clients: [await joinNextRoom(first, room, 0), await joinNextRoom(first, room, 1)] };
+    await startGame(game);
+
+    await expectNoRatingChangeYet();
+  });
+
+  it("gives the series to the opponent when a dropped early player misses the arrival deadline", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const room = await openNextRoom(first);
+    const early = await joinNextRoom(first, room, 0);
+    expireReconnection(room);
+    await drop(room, early);
+    await joinNextRoom(first, room, 1);
+
+    advanceClock(room, 61_000);
+
+    await expectOneRatedSeries(1, room.roomId);
+  });
+
+  it("gives the series to the opponent when the first player to arrive leaves on purpose", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const room = await openNextRoom(first);
+
+    await leave(room, await joinNextRoom(first, room, 0));
+
+    await expectOneRatedSeries(1, room.roomId);
+  });
+
+  it("releases both players when the next game's room cannot be opened", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    vi.spyOn(AegisRoom.prototype as unknown as RoomPublisher, "publishRoomRules").mockRejectedValueOnce(
+      new Error("listing unavailable"),
+    );
+
+    const chooser = first.room.state.series.chooserSeat as Seat;
+    internalsOf(first.room).casualSeries.handleMessage(chooser, { action: "chooseTurnOrder", goFirst: true }, true);
+
+    await expectVoidedSeries();
   });
 
   it("voids the series without rating anyone when neither player reaches the next game", async () => {
