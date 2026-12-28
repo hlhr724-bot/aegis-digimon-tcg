@@ -13,7 +13,14 @@ const furyMode = "BT8-081";
 const vanilla = "BT1-009";
 const yellowLevel3 = "ST3-02";
 
-type UseParams = { security?: number; host?: string; trash?: string[]; destination?: string; decline?: boolean };
+type UseParams = {
+  security?: number;
+  host?: string;
+  trash?: string[];
+  destination?: string;
+  decline?: boolean;
+  declinePrompts?: string[];
+};
 
 async function useOption({
   security = 0,
@@ -21,6 +28,7 @@ async function useOption({
   trash = [filmon, stefilmon],
   destination = rasenmon,
   decline = false,
+  declinePrompts = [],
 }: UseParams) {
   const s = setupEngine(
     {
@@ -37,7 +45,7 @@ async function useOption({
     },
     decline
       ? { autoSelectCards: true, autoDeclineOptional: true }
-      : { autoSelectCards: true, autoAcceptOptional: true },
+      : { autoSelectCards: true, autoAcceptOptional: true, declinePrompts },
   );
   s.state.memory = 10;
   await s.ready();
@@ -92,6 +100,50 @@ describe("BD07-10 Interval Reincarnation", () => {
     const s = await useOption(params);
 
     expect(s.perm("host").stack).toHaveLength(0);
+    expect(s.state.players[0]!.hand.map((card) => card.cardId)).toEqual([rasenmon]);
+    expect(s.state.memory).toBe(10);
+  });
+
+  it.each(["first", "second"])("digivolves the %s [Herissmon] when it received the cards", async (chosen) => {
+    const preferInstanceIds: string[] = [];
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: herissmon, as: "first" },
+            { card: herissmon, as: "second" },
+          ],
+          hand: [{ card: cardId, as: "option" }, rasenmon],
+          trash: [filmon, stefilmon],
+          deck: [vanilla],
+        },
+      },
+      { autoSelectCards: true, autoAcceptOptional: true, preferInstanceIds },
+    );
+    preferInstanceIds.push(s.perm(chosen).topCard!.instanceId);
+    const other = chosen === "first" ? "second" : "first";
+    s.state.memory = 10;
+    await s.ready();
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(
+      () => s.state.players[0]!.trash.some((card) => card.cardId === cardId) && s.state.pendingDecision === undefined,
+    );
+    await drainMicrotasks(60);
+
+    expect(s.perm(chosen).topCard!.cardId).toBe(rasenmon);
+    expect(s.perm(chosen).stack).toHaveLength(3);
+    expect(s.perm(other).topCard!.cardId).toBe(herissmon);
+    expect(s.perm(other).stack).toHaveLength(0);
+    expect(s.decisions.filter(({ req }) => req.kind === "chooseTargets")).toHaveLength(1);
+  });
+
+  it("keeps the placed cards and pays no digivolution cost when you decline the digivolution", async () => {
+    const s = await useOption({ declinePrompts: ["Interval Reincarnation"] });
+
+    expect(s.perm("host").topCard!.cardId).toBe(herissmon);
+    expect(s.perm("host").stack.map((card) => card.cardId)).toEqual([filmon, stefilmon]);
     expect(s.state.players[0]!.hand.map((card) => card.cardId)).toEqual([rasenmon]);
     expect(s.state.memory).toBe(10);
   });

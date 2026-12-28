@@ -1,3 +1,4 @@
+import { EffectTiming } from "@aegis/shared";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { describe, expect, it } from "vitest";
 import { runtimeCompiledCard } from "#api/engine/effects/interpreter";
@@ -97,5 +98,29 @@ describe("BD07-07 DoruGreymon", () => {
     expect(await endTurn(plainBlackLevel6, [xAntibodySource])).toEqual({ security: 3, stack: [cardId] });
     expect(await endTurn(xAntibodyHost, [plainBlackLevel3])).toEqual({ security: 3, stack: [cardId] });
     expect(await endTurn(xAntibodyHost, [xAntibodySource], true)).toEqual({ security: 3, stack: [cardId] });
+  });
+
+  it("attacks only once per turn, even after the host unsuspends", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: xAntibodyHost, as: "host", under: [cardId] }], hand: [xAntibodySource] },
+        1: { security: [redLevel3, redLevel3, redLevel3] },
+      },
+      { autoSelectCards: true, autoAcceptOptional: true },
+    );
+    await s.ready();
+    await advance(s.engine).fire(EffectTiming.EndOfYourTurn, s.perm("host"));
+    await settle(() => s.state.players[1]!.security.length === 2 && s.state.pendingDecision === undefined);
+    await advance(s.engine).verb.unsuspend([s.perm("host").permanentId]);
+    expect(s.perm("host").isSuspended).toBe(false);
+    s.give(0, "hand", dorugamon);
+
+    await advance(s.engine).fire(EffectTiming.EndOfYourTurn, s.perm("host"));
+    await drainMicrotasks(60);
+
+    expect(s.perm("host").isSuspended).toBe(false);
+    expect(s.state.players[1]!.security).toHaveLength(2);
+    expect(s.perm("host").stack).toHaveLength(2);
+    expect(s.state.players[0]!.hand).toHaveLength(1);
   });
 });
