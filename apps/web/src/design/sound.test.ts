@@ -170,6 +170,14 @@ describe("prepared original AudioBuffer mixer", () => {
       cleanup();
     }
   });
+  it("downloads music only after the player interacts", async () => {
+    const requested = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+    sound.setMusicTrack("digitalAscent");
+    await sound.prepareAudio();
+    expect(requested()).not.toContain(MUSIC_TRACK_URLS.digitalAscent);
+    await ready();
+    expect(requested()).toContain(MUSIC_TRACK_URLS.digitalAscent);
+  });
   it("does not allocate a context for preload, autoplay, music start or synthetic input", () => {
     const cleanup = sound.installAudioLifecycle();
     sound.startMusic();

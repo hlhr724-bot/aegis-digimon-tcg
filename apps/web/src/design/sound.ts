@@ -133,10 +133,10 @@ function getMediaAudio(): MediaAudio | null {
   return mediaAudio;
 }
 
-/** Network starts at app mount; each buffer decodes independently only in a gesture-created context. */
+/** The cue bank loads at app mount and music after a gesture; decoding needs the gesture-created context. */
 export async function prepareAudio(): Promise<void> {
   const media = getMediaAudio();
-  const urls = media ? [PCM_AUDIO_BANK_URL] : [AUDIO_BANK_URL, musicUrl()];
+  const urls = media ? [PCM_AUDIO_BANK_URL] : [AUDIO_BANK_URL, ...(unlocked ? [musicUrl()] : [])];
   await Promise.all(
     urls.map(async (url) => {
       let request = assets.get(url);
