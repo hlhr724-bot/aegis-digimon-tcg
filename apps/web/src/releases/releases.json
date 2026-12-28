@@ -1,5 +1,83 @@
 [
   {
+    "version": "1.110.0-beta",
+    "releasedAt": "2026-12-28",
+    "summaryKey": "releases.1.110.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.110.0-beta.feature.rankedBestOfThree"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.rankedPauper"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.matchClock"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.repeatOpponents"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.boardComfort"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.battleRowOrder"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.grandEntrance"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.focusAndTabTitle"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.replayNotes"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.playBothSides"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.spectatorChat"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.deckTools"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.alysionCards"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.boosterLab"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.rankedMetaCards"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.storyAndPractice"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.music"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.feature.installApp"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.110.0-beta.fix.botBreedingStall"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.fix.botRematch"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.fix.replayPractice"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.fix.digivolutionCostZone"
+      },
+      {
+        "textKey": "releases.1.110.0-beta.fix.layout"
+      }
+    ]
+  },
+  {
     "version": "1.109.0-beta",
     "releasedAt": "2026-12-28",
     "summaryKey": "releases.1.109.0-beta.summary",
