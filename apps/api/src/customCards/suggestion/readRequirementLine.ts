@@ -70,6 +70,7 @@ const readers: readonly RequirementReader[] = [
 
 export function readRequirementLine(text: string): ScriptPiece | undefined {
   const line = normalizeClauseText(text)
+    .replace(/^\((.*)\)$/, "$1")
     .replace(trailingReminder, "")
     .replace(/^<((?:dna |burst )?digivol\w+: .*)>$/i, "$1")
     .replace(/[.\s]+$/, "");

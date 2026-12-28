@@ -93,6 +93,17 @@ describe("suggesting a script from printed rules", () => {
     expect(suggest({ effectText })).toMatchObject({ script: undefined, isComplete: false });
   });
 
+  it.each([
+    "([Digivolve] Lv.2 w/[Tidefolk] trait: Cost 0)",
+    "[Digivolve] Lv 2 w/ [Tidefolk] trait: Cost 0",
+    "([Digivolve] Lv. 2 w/ [Tidefolk] trait: Cost 0)",
+  ])("reads the loosely written requirement %s as the printed form", (effectText) => {
+    const printed = suggest({ effectText: "[Digivolve] Lv.2 w/[Tidefolk] trait: Cost 0" });
+
+    expect(printed.isComplete).toBe(true);
+    expect(suggest({ effectText })).toEqual(printed);
+  });
+
   it("keeps the text that follows a requirement on the same line", () => {
     const { script, isComplete } = suggest({
       effectText:
