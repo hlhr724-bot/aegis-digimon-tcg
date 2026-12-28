@@ -6,14 +6,16 @@ import { addToGroup } from "#api/customCards/suggestion/addToGroup";
 import { alignOfficialCard } from "#api/customCards/suggestion/alignOfficialCard";
 import { cardsWithOwnEngineRules } from "#api/customCards/suggestion/cardsWithOwnEngineRules";
 import { collectKeywordReminders } from "#api/customCards/suggestion/collectKeywordReminders";
+import { collectTimedParts } from "#api/customCards/suggestion/collectTimedParts";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { groupByBody } from "#api/customCards/suggestion/groupByBody";
 import { groupByTiming } from "#api/customCards/suggestion/groupByTiming";
 import { hasPieceEvidence } from "#api/customCards/suggestion/hasPieceEvidence";
 import { learnBodyTemplate } from "#api/customCards/suggestion/learnBodyTemplate";
 import { learnClauseTemplate } from "#api/customCards/suggestion/learnClauseTemplate";
-import { learnTimingFrame } from "#api/customCards/suggestion/learnTimingFrame";
 import type { ClauseObservation, LearnedTemplate } from "#api/customCards/suggestion/LearnedTemplate";
+import { learnSentencePart } from "#api/customCards/suggestion/learnSentencePart";
+import { learnTimingFrame } from "#api/customCards/suggestion/learnTimingFrame";
 import { listClauseWords } from "#api/customCards/suggestion/listClauseWords";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
@@ -93,7 +95,18 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
       bodyTemplates.set(key, template);
     }
   });
-  return { reminders, officialNames, templates, timingFrames, bodyTemplates, wordings, wordingsByWord };
+  const partObservations = new Map<string, ClauseObservation[]>();
+  await runInSlices([...templates], ([templateKey, { wordings: known }]) => {
+    collectTimedParts({ groups: partObservations, templateKey, wordings: known, timingFrames, reminders });
+  });
+  const sentenceParts = new Map<string, LearnedTemplate>();
+  await runInSlices([...partObservations], ([key, group]) => {
+    const template = learnSentencePart(group);
+    if (template !== undefined) {
+      sentenceParts.set(key, template);
+    }
+  });
+  return { reminders, officialNames, templates, timingFrames, bodyTemplates, sentenceParts, wordings, wordingsByWord };
 }
 
 function listTexts(card: CardDefinition): string[] {

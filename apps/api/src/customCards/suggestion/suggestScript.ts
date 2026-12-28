@@ -10,6 +10,7 @@ import { validateCustomScript } from "@aegis/shared/customCards/script/validateC
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
+import { findAssembledScript } from "#api/customCards/suggestion/findAssembledScript";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
 import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
 import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
@@ -80,7 +81,11 @@ function findValidPrintedRule(params: ClauseParams): ClauseScript | undefined {
 
 function findValidCombination(params: Omit<ClauseParams, "labels">): ClauseScript | undefined {
   const combined = findCombinedScript(params);
-  return combined && canCombine([combined.piece]) ? combined : undefined;
+  if (combined && canCombine([combined.piece])) {
+    return combined;
+  }
+  const assembled = findAssembledScript(params);
+  return assembled && canCombine([assembled.piece]) ? assembled : undefined;
 }
 
 function withoutScript(clause: SuggestedClause): SuggestedClause {

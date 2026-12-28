@@ -13,6 +13,7 @@ export interface SuggestionIndex {
   templates: ReadonlyMap<string, LearnedTemplate>;
   timingFrames: ReadonlyMap<string, TimingFrame>;
   bodyTemplates: ReadonlyMap<string, LearnedTemplate>;
+  sentenceParts: ReadonlyMap<string, LearnedTemplate>;
   wordings: readonly IndexedWording[];
   wordingsByWord: ReadonlyMap<string, readonly number[]>;
 }

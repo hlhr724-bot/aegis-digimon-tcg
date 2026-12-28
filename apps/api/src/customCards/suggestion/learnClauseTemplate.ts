@@ -1,6 +1,6 @@
-import { addToGroup } from "#api/customCards/suggestion/addToGroup";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import { getScriptShape } from "#api/customCards/suggestion/getScriptShape";
+import { groupBy } from "#api/customCards/suggestion/groupBy";
 import { hasSameClauseValue } from "#api/customCards/suggestion/hasSameClauseValue";
 import type {
   ClauseObservation,
@@ -18,14 +18,6 @@ export function learnClauseTemplate(observations: readonly ClauseObservation[]):
     return wording === undefined ? [] : [wording];
   });
   return { wordings, bindings: findBindings(wordings) };
-}
-
-function groupBy<Item>(items: readonly Item[], getKey: (item: Item) => string): Item[][] {
-  const groups = new Map<string, Item[]>();
-  for (const item of items) {
-    addToGroup({ groups, key: getKey(item), item });
-  }
-  return [...groups.values()];
 }
 
 function findMajorityWording(group: readonly ClauseObservation[]): LearnedWording | undefined {
