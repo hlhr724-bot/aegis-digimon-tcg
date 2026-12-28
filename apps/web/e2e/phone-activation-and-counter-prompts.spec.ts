@@ -7,6 +7,8 @@ import fixtureNezhamonCounterBlock from "../../api/src/engine/scenarios/nezhamon
 import { fixturePermanentId } from "../../api/src/engine/scenario/references";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { answerActivation, test } from "./scenario-page";
+import { expectViewerPilesCovered } from "@e2e/expectViewerPilesCovered";
+import { expectViewerPilesReachable } from "@e2e/expectViewerPilesReachable";
 import { startBrowserServer } from "./server";
 
 /**
@@ -150,7 +152,15 @@ for (const viewport of [PHONE, DESKTOP]) {
       const prompt = counterPrompt(page);
       await expect(prompt).toBeVisible();
       await expect.poll(async () => (await scenario.snapshot()).combatWindow?.kind).toBe("counter");
-      if (viewport === PHONE) await expectHandClear(page, prompt);
+      if (viewport === PHONE) {
+        await expectHandClear(page, prompt);
+        await expectViewerPilesCovered(page);
+        await prompt.getByRole("button", { name: "View board", exact: true }).click();
+        await expectViewerPilesReachable(page);
+        await page.getByRole("button", { name: "Return to decision", exact: true }).click();
+        await expectViewerPilesCovered(page);
+        await expectHandClear(page, prompt);
+      }
       await prompt.getByRole("button", { name: "Pass", exact: true }).click();
       await expect(prompt).toHaveCount(0);
     });

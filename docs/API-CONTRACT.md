@@ -469,7 +469,8 @@ decision and combat response with its safe default, and ends the turn when that
 player owns it. The first time the server plays for a player in a turn, the room
 sends `turnClockExpired { seat }` on the event channel to everyone in the room.
 Until the turn ends the server rejects that player's intents, except a surrender.
-The third timeout of one player in a game (`MATCH_TIMER_TIMEOUT_LIMIT`)
+The count returns to zero when that player finishes a turn of their own without a
+timeout. The third timeout in a row of one player (`MATCH_TIMER_TIMEOUT_LIMIT`)
 ends the game through the ordinary `gameOver` pipeline with `reason: "timeout"`,
 cancelling open decision/phase waits. Inactivity is separate: a player who does not
 act for 90 seconds (`MatchInactivity.decisionSeconds`) loses the game at once.

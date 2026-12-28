@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expectViewerPilesCovered } from "@e2e/expectViewerPilesCovered";
+import { expectViewerPilesReachable } from "@e2e/expectViewerPilesReachable";
 
 // Uses the production GameScreen/CSS without starting a second server. The
 // coordinator also checks the actual Cool Boy transaction in the live arena.
@@ -180,5 +182,29 @@ for (const viewport of [
     await rail.getByRole("button", { name: "End Selection", exact: true }).click();
     await expect(rail).not.toBeVisible();
     await expect(witness).toBeVisible();
+  });
+}
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`viewing the board uncovers the piles behind a hand pick with motion ${reducedMotion}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => localStorage.setItem("aegis:locale", "en"));
+    await page.goto("/dev/effect-prompts?case=select-hand&controls=0");
+    const rail = page.locator('.board-prompt[data-variant="selection"]');
+    const candidate = page.locator(".game-hand-card--pickable[data-hand-instance-id]").first();
+    const id = await candidate.getAttribute("data-hand-instance-id");
+    const card = page.locator(`[data-hand-instance-id="${id}"]`);
+    await pointerPick(page, card);
+    await expect(card).toHaveAttribute("aria-pressed", "true");
+    await expectViewerPilesCovered(page);
+
+    await rail.getByRole("button", { name: "View board", exact: true }).click();
+    await expectViewerPilesReachable(page);
+
+    await page.getByRole("button", { name: "Return to decision", exact: true }).click();
+    await expectViewerPilesCovered(page);
+    await expect(card).toHaveAttribute("aria-pressed", "true");
+    await expectHandAccess(rail, card);
   });
 }

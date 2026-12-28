@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { ANIMATION_SPEED_CHANNEL, CardInstance, GameState, Permanent, Phase, PlayerState } from "@aegis/shared";
+import {
+  ANIMATION_SPEED_CHANNEL,
+  CardInstance,
+  GameState,
+  Permanent,
+  Phase,
+  PlayerState,
+  type DecisionRequest,
+} from "@aegis/shared";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { compactHandPreference } from "@/game/compactHand/compactHandPreference";
@@ -48,7 +56,7 @@ function mountHand() {
     send: (type: string, payload: unknown) => (type === ANIMATION_SPEED_CHANNEL ? undefined : send(type, payload)),
     onMessage: () => () => {},
   } as unknown as AegisRoom;
-  const view = () => (
+  const view = (decision?: DecisionRequest) => (
     <I18nProvider>
       <GameScreen
         joinOptions={{ displayName: "Player", deck: { mainDeck: [], eggDeck: [] } }}
@@ -58,7 +66,7 @@ function mountHand() {
           room,
           status: "connected",
           error: undefined,
-          decision: undefined,
+          decision,
           state,
           events: [],
           acknowledgeDecision: () => undefined,
@@ -69,9 +77,10 @@ function mountHand() {
     </I18nProvider>
   );
   const mounted = render(view());
-  return { state, send, refresh: () => mounted.rerender(view()) };
+  return { state, send, refresh: (decision?: DecisionRequest) => mounted.rerender(view(decision)) };
 }
 
+const isHandEnlarged = () => document.querySelector(".game-board")!.hasAttribute("data-hand-enlarged");
 const card = () => screen.getByTestId("hand").querySelector<HTMLElement>('[data-hand-instance-id="a"]')!;
 function tap() {
   for (const [target, type] of [
@@ -169,4 +178,30 @@ it("swaps to the large hand as soon as the player turns the compact one off", ()
   expect(localStorage.getItem("aegis.hand.compact")).toBe("false");
   tap();
   expect(screen.getByRole("dialog")).toBeTruthy();
+});
+
+it("folds a hand opened before a hand pick while the player views the board", () => {
+  const { refresh } = mountHand();
+  fireEvent.click(screen.getByRole("button", { name: "Enlarge hand" }));
+  refresh({
+    decisionId: "hand-pick",
+    seat: 0,
+    kind: "selectCards",
+    promptText: "Select a card from your hand.",
+    options: { candidateInstanceIds: ["a", "b"], min: 1, max: 1 },
+  });
+  expect(isHandEnlarged()).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "View board" }));
+  expect(isHandEnlarged()).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Return to decision" }));
+  expect(isHandEnlarged()).toBe(true);
+});
+
+it("still opens the hand on a tap while the player views the board from another prompt", () => {
+  const { refresh } = mountHand();
+  refresh({ decisionId: "optional", seat: 0, kind: "optional", promptText: "Activate this effect?" });
+  fireEvent.click(screen.getByRole("button", { name: "View board" }));
+  expect(isHandEnlarged()).toBe(false);
+  tap();
+  expect(isHandEnlarged()).toBe(true);
 });

@@ -248,10 +248,15 @@ describe("Alysion tournament decks", () => {
     expect(validateCompetitiveDeck(alysionDeckWith("SD01-02"), [], "standard").legal).toBe(false);
   });
 
-  it("accepts BT5 in Alysion only while beta cards are allowed", () => {
-    vi.useFakeTimers({ now: new Date("2026-11-30T12:00:00Z") });
-    const deck = alysionDeckWith("BT5-010");
+  it("accepts unreleased Alysion sets only while beta cards are allowed", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-23T12:00:00Z") });
+    const deck = alysionDeckWith("BD06-06");
     expect(validateCompetitiveDeck(deck, [], "alysion").legal).toBe(false);
     expect(validateCompetitiveDeck(deck, [], "alysion", true).legal).toBe(true);
+  });
+
+  it.each(["BT5-010", "BD05-07"])("accepts %s in Alysion without beta cards", (cardId) => {
+    vi.useFakeTimers({ now: new Date("2026-12-23T12:00:00Z") });
+    expect(validateCompetitiveDeck(alysionDeckWith(cardId), [], "alysion").legal).toBe(true);
   });
 });
