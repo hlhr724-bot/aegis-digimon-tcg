@@ -8,8 +8,6 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.setMissingTitle": "セットを利用できません",
   "cardLab.setMissingBody":
     "作成者がまだこのセットを公開していないか、共有が終了しています。作成者に新しいリンクを尋ねてください。",
-  "cardLab.lastMatch": "最終対戦 {date}",
-  "cardLab.noMatch": "対戦はまだありません",
   "cardLab.deckCounts": "メイン{main} · デジタマ{eggs}",
   "cardLab.colors": "色: {colors}",
   "cardLab.browse.yours": "自分のセット",

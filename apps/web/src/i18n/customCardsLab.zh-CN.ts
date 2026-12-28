@@ -7,8 +7,6 @@ export const customCardsLabZhCN: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.refreshFailed": "无法加载最新更改。",
   "cardLab.setMissingTitle": "系列不可用",
   "cardLab.setMissingBody": "作者尚未发布此系列，或已停止分享。请向对方索取新链接。",
-  "cardLab.lastMatch": "上次对局：{date}",
-  "cardLab.noMatch": "暂无对局",
   "cardLab.deckCounts": "{main} 主卡 · {eggs} 蛋",
   "cardLab.colors": "颜色：{colors}",
   "cardLab.browse.yours": "你的系列",

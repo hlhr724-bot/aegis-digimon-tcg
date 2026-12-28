@@ -7,8 +7,6 @@ export const customCardsLabFr: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.refreshFailed": "Impossible de charger les dernières modifications.",
   "cardLab.setMissingTitle": "Set indisponible",
   "cardLab.setMissingBody": "L’auteur n’a pas publié ce set, ou il n’est plus partagé. Demandez-lui un nouveau lien.",
-  "cardLab.lastMatch": "Dernier match {date}",
-  "cardLab.noMatch": "Aucun match pour l’instant",
   "cardLab.deckCounts": "{main} principal · {eggs} œufs",
   "cardLab.colors": "Couleurs : {colors}",
   "cardLab.browse.yours": "Vos sets",

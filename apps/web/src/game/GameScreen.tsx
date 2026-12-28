@@ -825,6 +825,7 @@ function GameScreenSession({
   const chatWindow = useMatchChatWindow({
     chat: liveChat,
     resultShown: !!state?.gameOver && !cues.resultPending,
+    opensWithResult: !state?.customFailureReason,
   });
   const you = state?.players[viewerSeat];
   const opp = state?.players[otherSeat(viewerSeat)];

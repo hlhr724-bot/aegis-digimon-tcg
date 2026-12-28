@@ -117,3 +117,9 @@
   margin-top: var(--ds-space-3);
   text-align: left;
 }
+
+.lobby-active-strip .cc-readiness {
+  --ds-line-strong: var(--ds-on-ink-2);
+  --ds-success: #4ade80;
+  --ds-warning: #fbbf24;
+}

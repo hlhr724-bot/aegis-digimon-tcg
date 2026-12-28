@@ -23,8 +23,8 @@ export function SetAside({ page: { setId, lastPlayedAt, latestBuild }, navigate,
       title: t("customCards.name.customQueue"),
       body:
         lastPlayedAt === null
-          ? t("cardLab.noMatch")
-          : t("cardLab.lastMatch", { date: formatLabDate({ timestamp: lastPlayedAt, locale }) }),
+          ? t("customCards.queue.setNotPlayed")
+          : t("customCards.queue.setLastPlayed", { date: formatLabDate({ timestamp: lastPlayedAt, locale }) }),
       mode: CustomPlayMode.QUEUE.value,
       action: t("cardLab.set.queue"),
     },

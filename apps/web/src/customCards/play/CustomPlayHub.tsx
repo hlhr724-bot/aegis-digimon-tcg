@@ -72,8 +72,8 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
       {setId === undefined ? (
         <EmptyState
           compact
-          title={t("customCards.play.noSetTitle")}
-          body={t("customCards.play.noSetBody")}
+          title={t(signedIn ? "customCards.play.noSetTitle" : "customCards.play.signedOutTitle")}
+          body={t(signedIn ? "customCards.play.noSetBody" : "customCards.play.signedOutBody")}
           actions={labLinks}
         />
       ) : null}

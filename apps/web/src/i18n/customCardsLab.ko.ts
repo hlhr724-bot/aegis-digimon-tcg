@@ -8,8 +8,6 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.setMissingTitle": "세트를 사용할 수 없습니다",
   "cardLab.setMissingBody":
     "작성자가 이 세트를 게시하지 않았거나 공유를 중단했습니다. 작성자에게 새 링크를 요청하세요.",
-  "cardLab.lastMatch": "마지막 대전 {date}",
-  "cardLab.noMatch": "아직 대전 없음",
   "cardLab.deckCounts": "메인 {main}장 · 디지타마 {eggs}장",
   "cardLab.colors": "색상: {colors}",
   "cardLab.browse.yours": "내 세트",

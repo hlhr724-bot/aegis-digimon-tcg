@@ -10,6 +10,9 @@ export const customCardsPlayEn = {
   "customCards.play.sharedSet": "Shared set",
   "customCards.play.noSetTitle": "You have no sets yet",
   "customCards.play.noSetBody": "Browse sets and add one to your library, or choose a listed set.",
+  "customCards.play.signedOutTitle": "Play without an account",
+  "customCards.play.signedOutBody":
+    "Choose a Listed set and play one of its showcase decks, or enter a room code from another player.",
   "customCards.play.noVersionTitle": "This set has no version to play",
   "customCards.play.noVersionBody": "Publish the set, or test it with the bot first.",
   "customCards.play.noDeckTitle": "You have no deck for this set",
@@ -37,8 +40,10 @@ export const customCardsPlayEn = {
   "customCards.queue.empty": "No one is waiting yet.",
   "customCards.queue.waitingOne": "{count} player is waiting now.",
   "customCards.queue.waitingOther": "{count} players are waiting now.",
-  "customCards.queue.onlyYou": "No one else is waiting yet. The match starts when another player joins.",
+  "customCards.queue.onlyYou": "No one else is waiting yet.",
   "customCards.queue.waitingWithYou": "{count} players are waiting, including you.",
+  "customCards.queue.setLastPlayed": "This set was last played on {date}",
+  "customCards.queue.setNotPlayed": "No one has played this set yet",
   "customCards.queue.noticeTitle": "Other players’ cards",
   "customCards.queue.notice":
     "Your opponent’s cards may be fan-made. Aegis staff review only Listed sets. Every custom card has the CUSTOM mark, and you can report a set.",

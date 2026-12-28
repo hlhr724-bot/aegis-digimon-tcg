@@ -13,9 +13,11 @@ export interface MatchChatWindow {
 export function useMatchChatWindow({
   chat,
   resultShown,
+  opensWithResult = true,
 }: {
   chat: MatchChat | undefined;
   resultShown: boolean;
+  opensWithResult?: boolean;
 }): MatchChatWindow {
   const [open, setOpen] = useState(false);
   const unread = useUnreadChatCount(chat?.entries, open);
@@ -23,7 +25,7 @@ export function useMatchChatWindow({
 
   if (resultShown !== resultSeen) {
     setResultSeen(resultShown);
-    if (resultShown && chat && chat.entries.length > 0) setOpen(true);
+    if (resultShown && opensWithResult && chat && chat.entries.length > 0) setOpen(true);
   }
 
   const show = useCallback(() => setOpen(true), []);

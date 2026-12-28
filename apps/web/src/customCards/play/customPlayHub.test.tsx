@@ -165,3 +165,21 @@ it("sends a player without sets to the set browser", async () => {
   expect(screen.getByRole("link", { name: "Browse sets" }).getAttribute("href")).toBe("/community/custom");
   expect(screen.getByRole("link", { name: "Card Lab" }).getAttribute("href")).toBe("/community/custom/lab");
 });
+
+it("tells a signed-out player how to play instead of saying they have no sets", async () => {
+  stubCustomCardsFetch({ "/custom-sets": { sets: [], hasMore: false } });
+  render(
+    <I18nProvider>
+      <CustomPlayHub
+        signedIn={false}
+        onSignIn={() => undefined}
+        navigate={() => undefined}
+        target={{ kind: "play" }}
+        onStartMatch={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  expect(await screen.findByText("Play without an account")).toBeTruthy();
+  expect(screen.queryByText("You have no sets yet")).toBeNull();
+  expect(screen.getByRole("link", { name: "Browse sets" })).toBeTruthy();
+});

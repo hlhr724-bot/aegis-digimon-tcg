@@ -8,8 +8,6 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.setMissingTitle": "Set tidak tersedia",
   "cardLab.setMissingBody":
     "Pembuatnya belum menerbitkan set ini, atau set tidak lagi dibagikan. Minta tautan baru kepada mereka.",
-  "cardLab.lastMatch": "Pertandingan terakhir {date}",
-  "cardLab.noMatch": "Belum ada pertandingan",
   "cardLab.deckCounts": "{main} utama · {eggs} Digi-Egg",
   "cardLab.colors": "Warna: {colors}",
   "cardLab.browse.yours": "Set Anda",

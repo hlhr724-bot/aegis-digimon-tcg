@@ -46,6 +46,7 @@ describe("set page", () => {
     const requests = stubLabFetch({ [PAGE]: () => createPage(), [BUILD]: () => payload });
     const { navigate } = openSet(false);
     await screen.findByRole("heading", { level: 1, name: "Tidebreak Relay" });
+    expect(screen.getByText("No one has played this set yet")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "View Blipmon" }));
     expect(within(screen.getByRole("dialog")).getByText(/Draw 1/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));

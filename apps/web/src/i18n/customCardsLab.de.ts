@@ -8,8 +8,6 @@ export const customCardsLabDe: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.setMissingTitle": "Set nicht verfügbar",
   "cardLab.setMissingBody":
     "Der Autor hat dieses Set noch nicht veröffentlicht oder teilt es nicht mehr. Fragen Sie nach einem neuen Link.",
-  "cardLab.lastMatch": "Letztes Match {date}",
-  "cardLab.noMatch": "Noch keine Matches",
   "cardLab.deckCounts": "{main} Hauptdeck · {eggs} Digi-Eier",
   "cardLab.colors": "Farben: {colors}",
   "cardLab.browse.yours": "Ihre Sets",

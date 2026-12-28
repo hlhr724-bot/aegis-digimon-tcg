@@ -6,8 +6,6 @@ export const customCardsLabEn = {
   "cardLab.setMissingTitle": "Set not available",
   "cardLab.setMissingBody":
     "The author has not published this set, or it is no longer shared. Ask them for a new link.",
-  "cardLab.lastMatch": "Last match {date}",
-  "cardLab.noMatch": "No matches yet",
   "cardLab.deckCounts": "{main} main · {eggs} eggs",
   "cardLab.colors": "Colors: {colors}",
   "cardLab.browse.yours": "Your sets",
