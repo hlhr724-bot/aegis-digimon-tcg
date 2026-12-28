@@ -32,9 +32,10 @@ type HubParams = {
   isScripted?: boolean;
   kind?: CustomBuildPayload["kind"];
   target?: Partial<CustomPlayTarget>;
+  signedIn?: boolean;
 };
 
-function openHub({ build, isScripted = true, kind = "published", target }: HubParams) {
+function openHub({ build, isScripted = true, kind = "published", target, signedIn = true }: HubParams) {
   const setId = "K7M4Q2XP";
   const version = kind === "preview" ? null : 3;
   const base = createCustomBuildPayload({ build, kind, version, cards: [{ cardNumber: 6, isScripted }] });
@@ -50,19 +51,19 @@ function openHub({ build, isScripted = true, kind = "published", target }: HubPa
   const summary = { setId, build, version, kind, notes: "", cardCount: 1, manualCount: 0, byteSize: 1, createdAt: 1 };
   const profile = { setId, name: base.name, authorName: base.authorName, colors: [], latestBuild: summary };
   stubCustomCardsFetch({
-    "/library": { sets: [{ set: profile, addedBuild: summary, addedAt: 1 }] },
+    "/library": { sets: signedIn ? [{ set: profile, addedBuild: summary, addedAt: 1 }] : [] },
     "/account/custom-sets": { sets: [] },
     "/custom-decks": { decks: [] },
     "/queue": { anyWaitingCount: 2, sets: [{ setId, build, waitingCount: 1 }] },
     [`/builds/${build}`]: { ...base, showcaseDecks: [showcase] },
-    [`/custom-sets/${setId}`]: { ...profile, builds: [summary], libraryBuild: build },
-    "/custom-sets": { sets: [], hasMore: false },
+    [`/custom-sets/${setId}`]: { ...profile, builds: [summary], libraryBuild: signedIn ? build : null },
+    "/custom-sets": { sets: signedIn ? [] : [profile], hasMore: false },
   });
   const onStartMatch = vi.fn<(...values: unknown[]) => void>();
   render(
     <I18nProvider>
       <CustomPlayHub
-        signedIn
+        signedIn={signedIn}
         onSignIn={() => undefined}
         navigate={() => undefined}
         target={{ kind: "play", ...target }}
@@ -142,6 +143,15 @@ it("plays a preview only against the bot", async () => {
   expect(await screen.findByRole("button", { name: /Custom queue/ })).toHaveProperty("disabled", true);
   expect(screen.getByRole("button", { name: /Private room/ })).toHaveProperty("disabled", true);
   expect(screen.getByRole("button", { name: "Play the bot" })).toHaveProperty("disabled", false);
+});
+
+it("opens the first listed set for a player without an account", async () => {
+  const { onStartMatch, deck, customBuild } = openHub({ build: 47, signedIn: false });
+  fireEvent.click(await screen.findByRole("button", { name: /Against the bot/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith(expect.objectContaining({ customBuild, mode: "bot", deck }));
+  expect(screen.queryByText("Play without an account")).toBeNull();
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
 });
 
 it("sends a player without sets to the set browser", async () => {

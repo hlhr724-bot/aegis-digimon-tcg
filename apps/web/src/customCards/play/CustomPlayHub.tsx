@@ -37,7 +37,7 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
     );
   }
   const allSets = [...sets.library, ...sets.own, ...sets.listed];
-  const setId = chosenSetId ?? sets.library[0]?.setId ?? sets.own[0]?.setId;
+  const setId = chosenSetId ?? sets.library[0]?.setId ?? sets.own[0]?.setId ?? sets.listed[0]?.setId;
   const isKnownSet = allSets.some((set) => set.setId === setId);
   const groups = [
     { label: t("customCards.play.library"), sets: sets.library },
@@ -61,14 +61,6 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
         <FanMadeNotice />
         <p>{t("customCards.play.rules")}</p>
       </div>
-      {signedIn ? null : (
-        <Alert>
-          <p>{t("customCards.play.signIn")}</p>
-          <Button size="sm" variant="secondary" onClick={onSignIn}>
-            {t("customCards.action.signIn")}
-          </Button>
-        </Alert>
-      )}
       {setId === undefined ? (
         <EmptyState
           compact
@@ -108,6 +100,14 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
           {setId === undefined ? null : labLinks}
         </div>
       ) : null}
+      {signedIn ? null : (
+        <Alert>
+          <p>{t("customCards.play.signIn")}</p>
+          <Button size="sm" variant="secondary" onClick={onSignIn}>
+            {t("customCards.action.signIn")}
+          </Button>
+        </Alert>
+      )}
       {setId === undefined ? null : (
         <PlaySetSetup
           key={setId}
