@@ -25,10 +25,20 @@ type Props = {
   skipThinking: boolean;
   shareId?: string;
   onJump: (index: number, endIndex?: number) => void;
+  onWrite?: () => void;
   onClose: () => void;
 };
 
-export function ReplayAnnotationPanel({ replay, annotations, index, skipThinking, shareId, onJump, onClose }: Props) {
+export function ReplayAnnotationPanel({
+  replay,
+  annotations,
+  index,
+  skipThinking,
+  shareId,
+  onJump,
+  onWrite,
+  onClose,
+}: Props) {
   const { t } = useTranslation();
   const [editingId, setEditingId] = useState<string>();
   const [composing, setComposing] = useState(false);
@@ -171,6 +181,7 @@ export function ReplayAnnotationPanel({ replay, annotations, index, skipThinking
               rows={2}
               focusOnMount
               segment={{ frameIndex: index, lastIndex }}
+              onWrite={onWrite}
               onCancel={() => setComposing(false)}
               onSubmit={async (text, details) => {
                 const saved = await annotations.addNote({ frameIndex: index, turn, text, ...details });
@@ -215,7 +226,7 @@ export function ReplayAnnotationPanel({ replay, annotations, index, skipThinking
       ) : (
         <ol className="replay-annotations__list">{shownEntries.map(renderEntry)}</ol>
       )}
-      <ReplayComments matchId={replay.id} index={index} turn={turn} onJump={onJump} />
+      <ReplayComments matchId={replay.id} index={index} turn={turn} onJump={onJump} onWrite={onWrite} />
       <ReplayAnnotationTools
         replay={replay}
         annotations={annotations}

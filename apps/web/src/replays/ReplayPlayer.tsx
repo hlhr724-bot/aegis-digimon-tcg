@@ -422,7 +422,7 @@ export function ReplayPlayer({
     controls.current?.queue.resume();
     setPlaying(true);
   }
-  const stopRecordingPlayback = useCallback(() => {
+  const pausePlayback = useCallback(() => {
     controls.current?.queue.pause();
     setPlaying(false);
   }, []);
@@ -453,7 +453,7 @@ export function ReplayPlayer({
         replayId={replay.id}
         finished={endingFinished}
         onStart={startRecordingPlayback}
-        onStop={stopRecordingPlayback}
+        onStop={pausePlayback}
         onActiveChange={setRecordingMode}
       />
       <header className="replay-player__heading">
@@ -524,6 +524,7 @@ export function ReplayPlayer({
             skipThinking={skipThinking}
             shareId={shareId}
             onJump={openMoment}
+            onWrite={pausePlayback}
             onClose={() => setAnnotationsOpen(false)}
           />
         ) : null}

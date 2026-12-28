@@ -19,14 +19,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderComments(onJump = vi.fn<(index: number) => void>()) {
+function renderComments(onJump = vi.fn<(index: number) => void>(), onWrite?: () => void) {
   render(
     <I18nProvider>
-      <ReplayComments matchId={MATCH_ID} index={4} turn={2} onJump={onJump} />
+      <ReplayComments matchId={MATCH_ID} index={4} turn={2} onJump={onJump} onWrite={onWrite} />
     </I18nProvider>,
   );
   return onJump;
 }
+
+it("tells the player to hold the moment when the viewer starts a comment", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () => Response.json({ available: true, replayId: null, comments: [comment] })),
+  );
+  const onWrite = vi.fn<() => void>();
+  renderComments(undefined, onWrite);
+
+  fireEvent.focus(await screen.findByLabelText("Comment on this moment"));
+
+  expect(onWrite).toHaveBeenCalledOnce();
+});
 
 it("jumps to a comment's moment and posts a reply at the shown moment", async () => {
   const fetcher = vi.fn<typeof fetch>(async (_input, init) =>

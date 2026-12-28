@@ -13,9 +13,10 @@ type Props = {
   index: number;
   turn: number;
   onJump: (index: number) => void;
+  onWrite?: () => void;
 };
 
-export function ReplayComments({ matchId, index, turn, onJump }: Props) {
+export function ReplayComments({ matchId, index, turn, onJump, onWrite }: Props) {
   const { t } = useTranslation();
   const [thread, setThread] = useState<ReplayCommentThread>();
   const [error, setError] = useState<TranslationKey>();
@@ -92,6 +93,7 @@ export function ReplayComments({ matchId, index, turn, onJump }: Props) {
         label="replayAnnotations.comments.label"
         submitLabel="community.comments.post"
         rows={2}
+        onWrite={onWrite}
         onSubmit={(body) => save(replayCommentApi.add(matchId, { frameIndex: index, turn, body }))}
       />
     </section>

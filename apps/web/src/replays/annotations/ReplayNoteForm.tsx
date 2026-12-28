@@ -23,6 +23,7 @@ type Props = {
   focusOnMount?: boolean;
   onSubmit: (text: string, details: ReplayNoteDetails) => Promise<boolean> | boolean;
   onCancel?: () => void;
+  onWrite?: () => void;
 };
 
 const EMPTY_DETAILS: ReplayNoteDetails = { title: null, category: null, endFrameIndex: null };
@@ -37,6 +38,7 @@ export function ReplayNoteForm({
   focusOnMount = false,
   onSubmit,
   onCancel,
+  onWrite,
 }: Props) {
   const { t } = useTranslation();
   const fieldId = useId();
@@ -75,6 +77,7 @@ export function ReplayNoteForm({
         value={draft}
         rows={rows}
         maxLength={REPLAY_NOTE_MAX_LENGTH}
+        onFocus={onWrite}
         onChange={(event) => setDraft(event.target.value)}
       />
       {segment ? (
