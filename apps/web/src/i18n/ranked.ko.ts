@@ -103,6 +103,8 @@ export const rankedKo = {
   "ranked.report.deadline": "{time}까지 신고 가능",
   "ranked.report.noneLeft": "이번 시즌에 남은 신고 횟수가 없습니다.",
   "ranked.report.start": "버그 신고",
+  "ranked.report.gameChoice": "어느 게임에서 버그가 발생했나요?",
+  "ranked.report.gameNumber": "{game}게임",
   "ranked.report.turn": "턴 번호",
   "ranked.report.turnHint": "버그가 발생했을 때 리플레이에 표시된 턴입니다.",
   "ranked.report.description": "무슨 일이 있었나요?",

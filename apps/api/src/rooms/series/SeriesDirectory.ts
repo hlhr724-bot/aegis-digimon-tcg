@@ -40,6 +40,7 @@ export interface SeriesRecord {
   spectatorCode?: string;
   rankedPairId?: string;
   results: GameResult[];
+  matchLogIds?: string[];
   seats: [SeriesSeat, SeriesSeat];
   /** Who goes first in the game being opened. */
   firstSeat?: Seat;

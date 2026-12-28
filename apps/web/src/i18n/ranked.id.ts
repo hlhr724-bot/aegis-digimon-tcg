@@ -105,6 +105,8 @@ export const rankedId = {
   "ranked.report.deadline": "Laporkan sebelum {time}",
   "ranked.report.noneLeft": "Tidak ada jatah laporan tersisa musim ini.",
   "ranked.report.start": "Laporkan bug",
+  "ranked.report.gameChoice": "Di game mana bug terjadi?",
+  "ranked.report.gameNumber": "Game {game}",
   "ranked.report.turn": "Nomor giliran",
   "ranked.report.turnHint": "Giliran yang tampil di replay saat bug terjadi.",
   "ranked.report.description": "Apa yang terjadi?",

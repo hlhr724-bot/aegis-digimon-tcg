@@ -107,6 +107,8 @@ export const rankedEs = {
   "ranked.report.deadline": "Reporta antes de {time}",
   "ranked.report.noneLeft": "No te quedan reportes esta temporada.",
   "ranked.report.start": "Reportar un bug",
+  "ranked.report.gameChoice": "¿En qué partida ocurrió el bug?",
+  "ranked.report.gameNumber": "Partida {game}",
   "ranked.report.turn": "Número de turno",
   "ranked.report.turnHint": "El turno que muestra el replay cuando ocurrió el bug.",
   "ranked.report.description": "¿Qué pasó?",

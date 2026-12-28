@@ -285,6 +285,14 @@ export class RankedStore {
     ]);
   }
 
+  async saveMatchLogs(pairId: string, roomId: string, matchLogIds: string[]): Promise<void> {
+    await this.accounts.ensureReady();
+    await this.accounts.pool.query(
+      "UPDATE ranked_pairs SET match_log_ids=$3 WHERE id=$1 AND room_id=$2 AND status=$4",
+      [pairId, roomId, JSON.stringify(matchLogIds), RankedQueueStatus.PLAYING.value],
+    );
+  }
+
   private async releaseEntry(db: PoolClient, entry: Entry, now: number): Promise<void> {
     if (entry.pair_id) {
       const pair = (await db.query<Pair>("SELECT * FROM ranked_pairs WHERE id=$1", [entry.pair_id])).rows[0];

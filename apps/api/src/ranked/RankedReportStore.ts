@@ -18,7 +18,7 @@ import { RankedQueueStatus } from "@aegis/shared/ranked/RankedQueueStatus";
 import { RankedReportStatus, type RankedReportRuling } from "@aegis/shared/ranked/RankedReportStatus";
 import { RANKED_REPORTS_PER_SEASON, RANKED_REPORT_WINDOW_MS } from "@aegis/shared/ranked/rankedReportLimits";
 
-type FileParams = { accountId: string; pairId: string; description: string; turn: number; now?: number };
+type FileParams = { accountId: string; pairId: string; description: string; turn: number; game?: number; now?: number };
 type RuleParams = { reportId: string; adminAccountId: string; ruling: RankedReportRuling; now?: number };
 type AttachReplayParams = { reportId: string; capturer: ReplayCapturer };
 type ReportRow = {
@@ -28,6 +28,7 @@ type ReportRow = {
   reporter_account_id: string;
   description: string;
   turn: number;
+  game: number | null;
   status: RankedReportStatus;
   created_at: string;
   resolved_at: string | null;
@@ -35,6 +36,8 @@ type ReportRow = {
 type GameRow = {
   status: string;
   format: DeckFormat;
+  best_of: number;
+  match_log_ids: string[] | null;
   season_id: number;
   result_id: string;
   voided_at: string | null;
@@ -85,8 +88,9 @@ export class RankedReportStore {
         format: DeckFormat;
         opponent_name: string;
         finished_at: string;
+        match_log_ids: string[] | null;
       }>(
-        `SELECT p.id AS pair_id,p.season_id,p.format,a.display_name AS opponent_name,m.finished_at
+        `SELECT p.id AS pair_id,p.season_id,p.format,p.match_log_ids,a.display_name AS opponent_name,m.finished_at
          FROM ranked_pairs p
          JOIN match_records m ON m.id=p.result_id
          JOIN ranked_seasons s ON s.id=p.season_id
@@ -106,6 +110,7 @@ export class RankedReportStore {
       opponentName: row.opponent_name,
       finishedAt: Number(row.finished_at),
       reportDeadline: Number(row.finished_at) + RANKED_REPORT_WINDOW_MS,
+      gamesPlayed: row.match_log_ids?.length ?? 1,
       remainingReports: Math.max(0, RANKED_REPORTS_PER_SEASON - (usage.get(row.season_id) ?? 0)),
     }));
     const reports = (
@@ -137,13 +142,20 @@ export class RankedReportStore {
     return { seasonId, limit: RANKED_REPORTS_PER_SEASON, used: usage.get(seasonId) ?? 0, reportable, reports };
   }
 
-  async fileReport({ accountId, pairId, description, turn, now = Date.now() }: FileParams): Promise<string> {
+  async fileReport({
+    accountId,
+    pairId,
+    description,
+    turn,
+    game: reportedGame,
+    now = Date.now(),
+  }: FileParams): Promise<string> {
     return runRankedTransaction({
       accounts: this.accounts,
       work: async (db) => {
         const game = (
           await db.query<GameRow>(
-            `SELECT p.status,p.format,p.season_id,p.result_id,p.voided_at,m.winner_account_id,m.finished_at,s.finalized,
+            `SELECT p.status,p.format,p.best_of,p.match_log_ids,p.season_id,p.result_id,p.voided_at,m.winner_account_id,m.finished_at,s.finalized,
                me.account_id AS participant
              FROM ranked_pairs p
              JOIN match_records m ON m.id=p.result_id
@@ -158,6 +170,10 @@ export class RankedReportStore {
         }
         if (!game.winner_account_id || game.winner_account_id === accountId) {
           throw new Error("ranked_report_not_loser");
+        }
+        const gamesPlayed = game.match_log_ids?.length ?? (game.best_of === 1 ? 1 : 0);
+        if (reportedGame !== undefined && (reportedGame < 1 || reportedGame > gamesPlayed)) {
+          throw new Error("ranked_invalid_report");
         }
         if (now > Number(game.finished_at) + RANKED_REPORT_WINDOW_MS) {
           throw new Error("ranked_report_window_closed");
@@ -184,8 +200,18 @@ export class RankedReportStore {
         }
         const id = randomUUID();
         await db.query(
-          "INSERT INTO ranked_game_reports (id,pair_id,season_id,reporter_account_id,description,turn,status,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
-          [id, pairId, game.season_id, accountId, description, turn, RankedReportStatus.PENDING.value, now],
+          "INSERT INTO ranked_game_reports (id,pair_id,season_id,reporter_account_id,description,turn,game,status,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+          [
+            id,
+            pairId,
+            game.season_id,
+            accountId,
+            description,
+            turn,
+            reportedGame ?? game.match_log_ids?.length ?? null,
+            RankedReportStatus.PENDING.value,
+            now,
+          ],
         );
         return id;
       },
@@ -194,12 +220,18 @@ export class RankedReportStore {
 
   async attachReplay({ reportId, capturer }: AttachReplayParams): Promise<boolean> {
     try {
-      const matchLogId = (
-        await this.accounts.pool.query<{ match_log_id: string | null }>(
-          "SELECT p.match_log_id FROM ranked_game_reports r JOIN ranked_pairs p ON p.id=r.pair_id WHERE r.id=$1",
+      const logs = (
+        await this.accounts.pool.query<{
+          match_log_id: string | null;
+          match_log_ids: string[] | null;
+          game: number | null;
+        }>(
+          "SELECT p.match_log_id,p.match_log_ids,r.game FROM ranked_game_reports r JOIN ranked_pairs p ON p.id=r.pair_id WHERE r.id=$1",
           [reportId],
         )
-      ).rows[0]?.match_log_id;
+      ).rows[0];
+      const gameLogId = logs?.game ? logs.match_log_ids?.[logs.game - 1] : undefined;
+      const matchLogId = gameLogId ?? logs?.match_log_id;
       if (!matchLogId) {
         return false;
       }
@@ -231,7 +263,7 @@ export class RankedReportStore {
           has_replay: boolean;
         }
       >(
-        `SELECT r.id,r.pair_id,r.season_id,r.description,r.turn,r.created_at,p.format,p.result_id,m.finished_at,
+        `SELECT r.id,r.pair_id,r.season_id,r.description,r.turn,r.game,r.created_at,p.format,p.result_id,m.finished_at,
            ra.display_name AS reporter_name,oa.display_name AS opponent_name,(r.replay IS NOT NULL) AS has_replay
          FROM ranked_game_reports r
          JOIN ranked_pairs p ON p.id=r.pair_id
@@ -253,6 +285,7 @@ export class RankedReportStore {
       reporterName: row.reporter_name,
       opponentName: row.opponent_name,
       turn: row.turn,
+      game: row.game,
       description: row.description,
       createdAt: Number(row.created_at),
       finishedAt: Number(row.finished_at),

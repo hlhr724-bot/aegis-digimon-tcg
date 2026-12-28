@@ -43,6 +43,7 @@ export interface SeriesOutcome {
   winnerSeat: Seat | -1;
   reason: SeriesEndReason;
   seats: [SeriesOutcomeSeat | undefined, SeriesOutcomeSeat | undefined];
+  matchLogIds?: string[];
 }
 
 export type SeriesOutcomeSeat = Omit<SeriesSeat, "token">;
@@ -86,6 +87,7 @@ export class CasualSeries {
   /** Who went first in this room's game; the seed decides it in game 1. */
   private firstSeat: Seat | undefined;
   private continued = false;
+  private readonly matchLogIds: string[];
 
   private constructor(
     private readonly port: SeriesRoomPort,
@@ -94,6 +96,7 @@ export class CasualSeries {
     private readonly settings: SeriesSettings,
     private readonly results: GameResult[],
   ) {
+    this.matchLogIds = [...(record?.matchLogIds ?? [])];
     const series = port.state.series;
     series.bestOf = settings.bestOf;
     series.gameNumber = results.length + 1;
@@ -197,6 +200,7 @@ export class CasualSeries {
   recordGame(result: GameResult, departedSeat: Seat | undefined): void {
     if (this.over) return;
     this.results.push(result);
+    this.matchLogIds.push(this.port.state.matchLogId);
     const series = this.port.state.series;
     series.results.push(result);
     series.wins0 = winsOf(this.results, 0);
@@ -315,7 +319,13 @@ export class CasualSeries {
     series.chooserSeat = -1;
     series.choiceSecondsLeft = 0;
     series.nextFirstSeat = firstSeat ?? -1;
-    this.record = { ...this.record, results: [...this.results], firstSeat, nonce: randomUUID() };
+    this.record = {
+      ...this.record,
+      results: [...this.results],
+      matchLogIds: [...this.matchLogIds],
+      firstSeat,
+      nonce: randomUUID(),
+    };
     void this.openNextRoom(this.record);
   }
 
@@ -379,7 +389,13 @@ export class CasualSeries {
     const winnerSeat = verdict.kind === "won" ? verdict.winnerSeat : -1;
     series.winnerSeat = winnerSeat;
     series.endReason = reason;
-    this.port.seriesFinished?.({ winnerSeat, reason, seats: [this.outcomeSeat(0), this.outcomeSeat(1)] });
+    const knowsEveryLog = this.matchLogIds.length === this.results.length;
+    this.port.seriesFinished?.({
+      winnerSeat,
+      reason,
+      seats: [this.outcomeSeat(0), this.outcomeSeat(1)],
+      ...(knowsEveryLog ? { matchLogIds: [...this.matchLogIds] } : {}),
+    });
     if (this.record)
       void seriesDirectory()
         .remove(this.id)

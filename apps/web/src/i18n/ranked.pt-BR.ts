@@ -105,6 +105,8 @@ export const rankedPt = {
   "ranked.report.deadline": "Denuncie até {time}",
   "ranked.report.noneLeft": "Sem denúncias restantes nesta temporada.",
   "ranked.report.start": "Denunciar um bug",
+  "ranked.report.gameChoice": "Em qual partida ocorreu o bug?",
+  "ranked.report.gameNumber": "Partida {game}",
   "ranked.report.turn": "Número do turno",
   "ranked.report.turnHint": "O turno mostrado no replay quando o bug aconteceu.",
   "ranked.report.description": "O que aconteceu?",

@@ -11,7 +11,7 @@ import { AccountRoomClaim } from "#api/ranked/AccountRoomClaim";
 import { claimAccountRoom } from "#api/ranked/claimAccountRoom";
 import { RankedStore } from "#api/ranked/RankedStore";
 import { AegisRoom, type AegisJoinOptions } from "#api/rooms/AegisRoom";
-import { createSeriesDirectory, setSeriesDirectory } from "#api/rooms/series/SeriesDirectory";
+import { createSeriesDirectory, seriesDirectory, setSeriesDirectory } from "#api/rooms/series/SeriesDirectory";
 
 const createNextRoom = vi.hoisted(() =>
   vi.fn<(roomName: string, options: Record<string, unknown>) => Promise<{ roomId: string }>>(),
@@ -141,13 +141,17 @@ async function openNextRoom(previous: Game): Promise<AegisRoom> {
   return rooms.find((room) => room.roomId === previous.room.state.series.nextRoomId)!;
 }
 
-async function joinNextRoom(previous: Game, room: AegisRoom, seat: Seat): Promise<Client> {
-  const client = createClient(`${seat === 0 ? "first" : "second"}-${room.roomId}`);
-  const options: AegisJoinOptions = {
+function createSeriesJoin(previous: Game, seat: Seat): AegisJoinOptions {
+  return {
     displayName: "ignored",
     deck: { mainDeck: [], eggDeck: [] },
     seriesToken: readSeatToken(previous.clients[seat]),
   };
+}
+
+async function joinNextRoom(previous: Game, room: AegisRoom, seat: Seat): Promise<Client> {
+  const client = createClient(`${seat === 0 ? "first" : "second"}-${room.roomId}`);
+  const options = createSeriesJoin(previous, seat);
   expect(await room.onAuth(client, options)).toBe(true);
   room.clients.push(client);
   room.onJoin(client, options);
@@ -189,6 +193,15 @@ function expireReconnection(room: AegisRoom): void {
   room.allowReconnection = vi.fn<() => Promise<Client>>(async () => {
     throw new Error("reconnect grace elapsed");
   }) as unknown as AegisRoom["allowReconnection"];
+}
+
+async function readMatchLogs() {
+  return (
+    await accounts.pool.query<{ match_log_id: string; match_log_ids: string[] | null }>(
+      "SELECT match_log_id,match_log_ids FROM ranked_pairs WHERE id=$1",
+      [pairId],
+    )
+  ).rows[0]!;
 }
 
 async function readRatedState() {
@@ -294,6 +307,10 @@ describe("ranked best-of-three result", () => {
 
     expect(third.room.state.series).toMatchObject({ phase: "over", winnerSeat: 0, endReason: "won" });
     await expectOneRatedSeries(0, third.room.roomId);
+    expect(await readMatchLogs()).toEqual({
+      match_log_id: third.room.state.matchLogId,
+      match_log_ids: [first, second, third].map(({ room }) => room.state.matchLogId),
+    });
   });
 
   it("rates the series once when a player wins the first two games", async () => {
@@ -379,6 +396,33 @@ describe("ranked best-of-three result", () => {
 
     expect(room.state.series).toMatchObject({ phase: "over", winnerSeat: 1, endReason: "forfeit" });
     await expectOneRatedSeries(1, room.roomId);
+    expect((await readMatchLogs()).match_log_ids).toEqual([first.room.state.matchLogId]);
+  });
+
+  it("rates a series without a match log list when an earlier game's log is unknown", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const openRecordedRoom = createNextRoom.getMockImplementation()!;
+    createNextRoom.mockImplementationOnce(async (roomName, options) => {
+      const { matchLogIds: _unknown, ...record } = (await seriesDirectory().load(options.seriesId as string))!;
+      await seriesDirectory().save(record);
+      return openRecordedRoom(roomName, options);
+    });
+    const second = await continueSeries(first);
+    winGame(second, 0);
+
+    await expectOneRatedSeries(0, second.room.roomId);
+    expect(await readMatchLogs()).toEqual({ match_log_id: second.room.state.matchLogId, match_log_ids: null });
+  });
+
+  it("rates the series when its match log list cannot be saved", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const second = await continueSeries(first);
+    vi.spyOn(RankedStore.prototype, "saveMatchLogs").mockRejectedValueOnce(new Error("write failed"));
+    winGame(second, 0);
+
+    await expectOneRatedSeries(0, second.room.roomId);
   });
 
   it("lets the first player to arrive resume after a connection drop", async () => {

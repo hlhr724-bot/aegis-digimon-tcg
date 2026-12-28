@@ -32,7 +32,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mockApi(seasonList = [season]) {
+function mockApi(seasonList = [season], gamesPlayed = 1) {
   const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
     async (url: string, init?: RequestInit) => {
       let body: unknown = {};
@@ -109,6 +109,7 @@ function mockApi(seasonList = [season]) {
               opponentName: "Player Two",
               finishedAt: Date.UTC(2026, 9, 20),
               reportDeadline: Date.UTC(2026, 9, 21),
+              gamesPlayed,
               remainingReports: 4,
             },
           ],
@@ -126,6 +127,7 @@ function mockApi(seasonList = [season]) {
             reporterName: "Player Three",
             opponentName: "Player Four",
             turn: 6,
+            game: 2,
             description: "Blocker ignored",
             createdAt: Date.UTC(2026, 9, 20),
             finishedAt: Date.UTC(2026, 9, 20),
@@ -299,6 +301,7 @@ describe("ranked season screen", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Report a bug" }));
     const submit = screen.getByRole("button", { name: "Send report" });
     expect((submit as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByLabelText("Which game had the bug?")).toBeNull();
     fireEvent.change(screen.getByLabelText("Turn number"), { target: { value: "7" } });
     fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "  Blocker ignored  " } });
     fireEvent.click(submit);
@@ -317,11 +320,44 @@ describe("ranked season screen", () => {
     );
     expect(await screen.findByText(/Report sent/)).toBeTruthy();
   });
+  it.each([
+    [undefined, 3],
+    ["1", 1],
+  ])("sends the reported game of a three-game series when the player chooses %s", async (choice, game) => {
+    const fetcher = mockApi([season], 3);
+    showScreen();
+    fireEvent.click(screen.getByRole("button", { name: "Reports" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Report a bug" }));
+    const select = screen.getByLabelText<HTMLSelectElement>("Which game had the bug?");
+    expect([...select.options].map((option) => option.text)).toEqual(["Game 1", "Game 2", "Game 3"]);
+    expect(select.value).toBe("3");
+    if (choice) {
+      fireEvent.change(select, { target: { value: choice } });
+    }
+    fireEvent.change(screen.getByLabelText("Turn number"), { target: { value: "7" } });
+    fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "Blocker ignored" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send report" }));
+    await waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith(
+        expect.stringContaining("/ranked/reports"),
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({
+            pairId: "00000000-0000-4000-8000-000000000001",
+            turn: 7,
+            description: "Blocker ignored",
+            game,
+          }),
+        }),
+      ),
+    );
+  });
   it("shows the review queue only to admins and sends their ruling", async () => {
     const fetcher = mockApi();
     showScreen(true);
     fireEvent.click(screen.getByRole("button", { name: "Reports" }));
     expect(await screen.findByText("Player Three lost to Player Four · Beta Season · BT10")).toBeTruthy();
+    expect(screen.getByText(/^Game 2 · Turn 6 · /)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Download replay" }).getAttribute("href")).toContain(
       "/account/admin/ranked/reports/00000000-0000-4000-8000-000000000009/replay",
     );

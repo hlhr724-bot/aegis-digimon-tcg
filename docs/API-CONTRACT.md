@@ -140,6 +140,21 @@ send `Cache-Control: private, no-store`, and every route needs a session.
   `limit_reached`, 422 `comment_not_allowed` (blocked words), and 429
   `too_many_requests`.
 
+## Ranked game reports
+
+`POST /ranked/reports` needs a session. The loser of a ranked result reports a bug
+with `{ pairId, turn, description, game? }`. See [ranked](RANKED.md) for the report
+limits.
+
+- `game` is the number of the game with the bug, from 1. The API accepts only games
+  that were played in that pair. When `game` is absent, the report is about the last
+  game.
+- The API saves the replay of that game with the report and answers 201 with
+  `{ id, replaySaved }`.
+- An invalid field returns 400 `ranked_invalid_report`.
+- `GET /ranked/reports` lists the results the caller can report. `gamesPlayed` is the
+  number of games the caller can choose from.
+
 ## Live match list
 
 `GET /spectate/live?offset=0&limit=10` returns a `LiveMatchPage`:

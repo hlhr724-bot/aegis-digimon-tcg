@@ -82,6 +82,7 @@ export type RankedReportableGame = {
   opponentName: string;
   finishedAt: number;
   reportDeadline: number;
+  gamesPlayed: number;
   remainingReports: number;
 };
 export type RankedGameReport = {
@@ -113,6 +114,7 @@ export type RankedAdminReport = {
   reporterName: string;
   opponentName: string;
   turn: number;
+  game: number | null;
   description: string;
   createdAt: number;
   finishedAt: number;

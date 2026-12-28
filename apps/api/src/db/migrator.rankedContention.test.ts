@@ -2,11 +2,13 @@ import type { Pool } from "pg";
 import { expect, it } from "vitest";
 import { rankedBestOf } from "#api/db/migrations/079-ranked-best-of";
 import { rankedBestOfThreeRecord } from "#api/db/migrations/080-ranked-best-of-three-record";
+import { rankedReportGame } from "#api/db/migrations/084-ranked-report-game";
 import { runMigrations } from "#api/db/migrator";
 
 it.each([
   [rankedBestOf, "LOCK TABLE ranked_pairs, ranked_queue IN ACCESS EXCLUSIVE MODE NOWAIT"],
   [rankedBestOfThreeRecord, "LOCK TABLE player_stats, ranked_standings IN ACCESS EXCLUSIVE MODE NOWAIT"],
+  [rankedReportGame, "LOCK TABLE ranked_game_reports, ranked_pairs IN ACCESS EXCLUSIVE MODE NOWAIT"],
 ])("retries $id until it holds every table, before it alters any", async (migration, lock) => {
   const statements: string[] = [];
   let busy = true;

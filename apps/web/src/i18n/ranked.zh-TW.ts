@@ -99,6 +99,8 @@ export const rankedZhTw = {
   "ranked.report.deadline": "請在 {time} 前回報",
   "ranked.report.noneLeft": "本賽季已無剩餘回報次數。",
   "ranked.report.start": "回報錯誤",
+  "ranked.report.gameChoice": "哪一局出現了錯誤？",
+  "ranked.report.gameNumber": "第 {game} 局",
   "ranked.report.turn": "回合數",
   "ranked.report.turnHint": "錯誤發生時重播中顯示的回合。",
   "ranked.report.description": "發生了什麼事？",

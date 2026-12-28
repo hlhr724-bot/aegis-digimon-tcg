@@ -109,6 +109,8 @@ export const rankedFr = {
   "ranked.report.deadline": "À signaler avant {time}",
   "ranked.report.noneLeft": "Aucun signalement restant cette saison.",
   "ranked.report.start": "Signaler un bug",
+  "ranked.report.gameChoice": "Dans quelle partie le bug s'est-il produit ?",
+  "ranked.report.gameNumber": "Partie {game}",
   "ranked.report.turn": "Numéro du tour",
   "ranked.report.turnHint": "Le tour affiché dans le replay au moment du bug.",
   "ranked.report.description": "Que s'est-il passé ?",

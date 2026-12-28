@@ -102,6 +102,8 @@ export const rankedEn = {
   "ranked.report.deadline": "Report by {time}",
   "ranked.report.noneLeft": "No reports left this season.",
   "ranked.report.start": "Report a bug",
+  "ranked.report.gameChoice": "Which game had the bug?",
+  "ranked.report.gameNumber": "Game {game}",
   "ranked.report.turn": "Turn number",
   "ranked.report.turnHint": "The turn shown in the replay when the bug happened.",
   "ranked.report.description": "What happened?",

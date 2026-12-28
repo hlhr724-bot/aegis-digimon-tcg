@@ -1751,7 +1751,7 @@ export class AegisRoom extends Room<{
     roomRegistry.set(this.roomId, this);
   }
 
-  private recordRankedSeriesResult({ winnerSeat, reason, seats }: SeriesOutcome): void {
+  private recordRankedSeriesResult({ winnerSeat, reason, seats, matchLogIds }: SeriesOutcome): void {
     const pairId = this.rankedPairId;
     if (!pairId) {
       return;
@@ -1774,6 +1774,11 @@ export class AegisRoom extends Room<{
         reason: gameReason,
         deckSnapshots: [getSeriesDeckSnapshot(first), getSeriesDeckSnapshot(second)],
       });
+      if (matchLogIds) {
+        await new RankedStore(this.accounts())
+          .saveMatchLogs(pairId, this.roomId, matchLogIds)
+          .catch((error: unknown) => this.debugError("[ranked] failed to save series match logs", error));
+      }
     };
     void record().catch((error: unknown) => this.debugError("[ranked] failed to persist series result", error));
   }

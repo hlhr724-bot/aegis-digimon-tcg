@@ -103,6 +103,8 @@ export const rankedJa = {
   "ranked.report.deadline": "{time}までに報告",
   "ranked.report.noneLeft": "今シーズンの報告回数は残っていません。",
   "ranked.report.start": "バグを報告",
+  "ranked.report.gameChoice": "バグが起きたのは何戦目ですか？",
+  "ranked.report.gameNumber": "第{game}戦",
   "ranked.report.turn": "ターン数",
   "ranked.report.turnHint": "バグが起きたときにリプレイに表示されていたターン。",
   "ranked.report.description": "何が起きましたか？",

@@ -69,6 +69,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "081-replay-note-segments",
         "082-replay-comments",
         "083-ranked-pairs-heartbeat-index",
+        "084-ranked-report-game",
       ]);
       expect(
         (

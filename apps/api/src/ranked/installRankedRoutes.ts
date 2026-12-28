@@ -58,6 +58,10 @@ export function installRankedRoutes({
           res.status(404).json({ error: error.message });
           return;
         }
+        if (error instanceof Error && error.message === "ranked_invalid_report") {
+          res.status(400).json({ error: error.message });
+          return;
+        }
         if (error instanceof Error && error.message.startsWith("ranked_")) {
           res.status(409).json({ error: error.message });
           return;
@@ -130,7 +134,7 @@ export function installRankedRoutes({
       if (!auth) {
         return;
       }
-      const { pairId, turn } = req.body ?? {};
+      const { pairId, turn, game } = req.body ?? {};
       const description = typeof req.body?.description === "string" ? req.body.description.trim() : "";
       if (
         typeof pairId !== "string" ||
@@ -139,12 +143,13 @@ export function installRankedRoutes({
         description.length > MAX_RANKED_REPORT_DESCRIPTION ||
         !Number.isSafeInteger(turn) ||
         turn < 0 ||
-        turn > MAX_RANKED_REPORT_TURN
+        turn > MAX_RANKED_REPORT_TURN ||
+        (game !== undefined && !Number.isSafeInteger(game))
       ) {
         res.status(400).json({ error: "ranked_invalid_report" });
         return;
       }
-      const id = await reports.fileReport({ accountId: auth.account.id, pairId, description, turn });
+      const id = await reports.fileReport({ accountId: auth.account.id, pairId, description, turn, game });
       const replaySaved = replayCapture ? await reports.attachReplay({ reportId: id, capturer: replayCapture }) : false;
       res.status(201).json({ id, replaySaved });
     }),

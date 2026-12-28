@@ -5,6 +5,7 @@ import { AccountStore, type Account, type AuthSession } from "#api/accounts/Acco
 import { AccountRole } from "@aegis/shared/account/AccountRole";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import { installRankedRoutes } from "#api/ranked/installRankedRoutes";
+import { RankedReportStore } from "#api/ranked/RankedReportStore";
 import { playableBotDeck } from "#api/engine/botDeck";
 
 const STANDARD_DECK = playableBotDeck(undefined, "standard");
@@ -190,6 +191,18 @@ describe("ranked route boundaries", () => {
     expect((await send(`${reportPath}/ruling`, "POST", { ruling: "pending" })).status).toBe(400);
     expect((await send(`${reportPath}/ruling`, "POST", { ruling: "constructor" })).status).toBe(400);
   });
+  it("rejects a report on a game that was not played as an invalid report", async () => {
+    vi.spyOn(RankedReportStore.prototype, "fileReport").mockRejectedValue(new Error("ranked_invalid_report"));
+    signIn([]);
+    const response = await send("/ranked/reports", "POST", {
+      pairId: "00000000-0000-4000-8000-000000000003",
+      turn: 3,
+      description: "Bug",
+      game: 3,
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "ranked_invalid_report" });
+  });
   it("rejects ranked game reports without a game, a turn or a description", async () => {
     signIn([]);
     const pairId = "00000000-0000-4000-8000-000000000003";
@@ -201,6 +214,9 @@ describe("ranked route boundaries", () => {
       { pairId, turn: "3", description: "Bug" },
       { pairId: "not-a-game", turn: 3, description: "Bug" },
       { pairId, turn: 3, description: "x".repeat(2001) },
+      { pairId, turn: 3, description: "Bug", game: "1" },
+      { pairId, turn: 3, description: "Bug", game: 1.5 },
+      { pairId, turn: 3, description: "Bug", game: null },
     ]) {
       expect((await send("/ranked/reports", "POST", body)).status).toBe(400);
     }

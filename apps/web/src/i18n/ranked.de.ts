@@ -109,6 +109,8 @@ export const rankedDe = {
   "ranked.report.deadline": "Melden bis {time}",
   "ranked.report.noneLeft": "Keine Berichte mehr für diese Saison übrig.",
   "ranked.report.start": "Fehler melden",
+  "ranked.report.gameChoice": "In welchem Spiel trat der Fehler auf?",
+  "ranked.report.gameNumber": "Spiel {game}",
   "ranked.report.turn": "Zugnummer",
   "ranked.report.turnHint": "Der Zug, der im Replay angezeigt wird, als der Fehler auftrat.",
   "ranked.report.description": "Was ist passiert?",

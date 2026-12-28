@@ -100,6 +100,8 @@ export const rankedZhCn = {
   "ranked.report.deadline": "请在 {time} 前报告",
   "ranked.report.noneLeft": "本赛季已无剩余报告次数。",
   "ranked.report.start": "报告错误",
+  "ranked.report.gameChoice": "哪一局出现了错误？",
+  "ranked.report.gameNumber": "第 {game} 局",
   "ranked.report.turn": "回合数",
   "ranked.report.turnHint": "错误发生时回放中显示的回合。",
   "ranked.report.description": "发生了什么？",
