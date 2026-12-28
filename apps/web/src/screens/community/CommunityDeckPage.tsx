@@ -119,7 +119,7 @@ export function CommunityDeckPage({
   const updated = new Date(deck.updatedAt).toLocaleDateString(locale);
 
   return (
-    <div className="community-deck-page">
+    <div className="community-deck-page" data-detail={inspectedCardId ? true : undefined}>
       <div className="community-deck-page__column">
         {back}
         <Panel as="div" className="community-deck-hero">
