@@ -16,6 +16,11 @@ import { isChatSoundEnabled, setChatSoundEnabled } from "../game/chat/chatSound"
 import { isMatchChatEnabled } from "@/game/chat/matchChatEnabled/isMatchChatEnabled";
 import { setMatchChatEnabled } from "@/game/chat/matchChatEnabled/setMatchChatEnabled";
 
+import { ArenaBoardSettings } from "@/game/screen/layout/ArenaBoardSettings";
+import { ArenaGameplaySettings } from "@/game/screen/layout/ArenaGameplaySettings";
+import { ArenaNoticeSettings } from "@/game/screen/layout/ArenaNoticeSettings";
+import { fieldMoveButtonsPreference } from "@/game/fieldOrder/fieldMoveButtonsPreference";
+
 const player = { name: "Guest Tamer", color: "Blue", shards: 0, guestAvatarId: null };
 const account: RemoteAccount = {
   id: "account-1",
@@ -45,6 +50,8 @@ describe("settings layout", () => {
       "Card sleeves",
       "Token art",
       "Sound & music",
+      "Board",
+      "Notices",
       "Gameplay",
       "Arena",
     ]);
@@ -87,6 +94,51 @@ describe("settings layout", () => {
     expect(document.activeElement).toBe(screen.getByRole("region", { name: "Sound & music" }));
     expect(scrollTo).toHaveBeenCalledOnce();
     Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
+  });
+});
+
+describe("match settings outside a match", () => {
+  afterEach(() => {
+    cleanup();
+    fieldMoveButtonsPreference.setShown(false);
+    localStorage.clear();
+  });
+
+  it.each([
+    ["board", ArenaBoardSettings],
+    ["notices", ArenaNoticeSettings],
+    ["gameplay", ArenaGameplaySettings],
+  ])("offers every %s setting of the match dialog", (_, MatchSettings) => {
+    const match = render(
+      <I18nProvider>
+        <MatchSettings />
+      </I18nProvider>,
+    );
+    const labels = [...match.container.querySelectorAll("[role=switch] strong, label")].map((label) =>
+      label.firstChild?.textContent?.trim(),
+    );
+    match.unmount();
+    expect(labels.length).toBeGreaterThan(0);
+
+    const page = render(
+      <I18nProvider>
+        <Settings player={player} account={null} dark={false} onToggleDark={() => undefined} />
+      </I18nProvider>,
+    );
+    const available = page.container.querySelector(".settings-content")?.textContent ?? "";
+    expect(labels.filter((label) => !label || !available.includes(label))).toEqual([]);
+  });
+
+  it("stores a match setting changed on the page", () => {
+    render(
+      <I18nProvider>
+        <Settings player={player} account={null} dark={false} onToggleDark={() => undefined} />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("switch", { name: /^Move left and Move right buttons/ }));
+
+    expect(fieldMoveButtonsPreference.isShown()).toBe(true);
   });
 });
 
