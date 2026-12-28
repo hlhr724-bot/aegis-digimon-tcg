@@ -438,6 +438,7 @@ export const es: Record<keyof typeof en, string> = {
 
   "privacy.title": "Política de privacidad",
   "game.dragIntent.reorder": "REORDENAR MANO",
+  "game.dragIntent.reorderField": "MOVER AQUÍ",
   "game.handSort.type": "Por tipo",
   "game.handSort.cost": "Por coste",
   "game.handSort.color": "Por color",

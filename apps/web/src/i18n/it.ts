@@ -625,6 +625,7 @@ const interfaceMessages = {
   "community.review.errorNotHidden": "Questo deck non è più nascosto.",
   "privacy.title": "Informativa sulla privacy",
   "game.dragIntent.reorder": "RIORDINA LA MANO",
+  "game.dragIntent.reorderField": "SPOSTA QUI",
   "game.handSort.type": "Per tipo",
   "game.handSort.cost": "Per costo",
   "game.handSort.color": "Per colore",

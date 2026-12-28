@@ -746,6 +746,7 @@ const interfaceMessages = {
     "Danke. Verfolgen Sie es unter „Mein Feedback“; die Glocke zeigt Ihnen, wenn sich sein Status ändert.",
   "privacy.title": "Datenschutzrichtlinie",
   "game.dragIntent.reorder": "HAND NEU ORDNEN",
+  "game.dragIntent.reorderField": "HIERHER VERSCHIEBEN",
   "game.handSort.type": "Nach Typ",
   "game.handSort.cost": "Nach Kosten",
   "game.handSort.color": "Nach Farbe",

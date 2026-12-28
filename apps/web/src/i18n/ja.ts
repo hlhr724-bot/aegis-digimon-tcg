@@ -731,6 +731,7 @@ const interfaceMessages = {
     "ありがとうございます。マイフィードバックで進み具合を確認できます。ステータスが変わるとベルでお知らせします。",
   "privacy.title": "プライバシーポリシー",
   "game.dragIntent.reorder": "手札を並べ替え",
+  "game.dragIntent.reorderField": "ここに移動",
   "game.handSort.type": "種類別",
   "game.handSort.cost": "コスト別",
   "game.handSort.color": "色別",

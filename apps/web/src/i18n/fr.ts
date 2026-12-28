@@ -745,6 +745,7 @@ const interfaceMessages = {
     "Merci. Suivez-le dans Mes commentaires ; la cloche vous prévient lorsque son statut change.",
   "privacy.title": "Politique de confidentialité",
   "game.dragIntent.reorder": "RÉORGANISER LA MAIN",
+  "game.dragIntent.reorderField": "DÉPLACER ICI",
   "game.handSort.type": "Par type",
   "game.handSort.cost": "Par coût",
   "game.handSort.color": "Par couleur",

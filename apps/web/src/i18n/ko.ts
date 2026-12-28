@@ -724,6 +724,7 @@ const interfaceMessages = {
     "감사합니다. 내 피드백에서 진행 상황을 확인하세요. 상태가 바뀌면 알림 벨로 알려 드립니다.",
   "privacy.title": "개인정보 처리방침",
   "game.dragIntent.reorder": "패 순서 변경",
+  "game.dragIntent.reorderField": "여기로 이동",
   "game.handSort.type": "유형별",
   "game.handSort.cost": "코스트별",
   "game.handSort.color": "색상별",

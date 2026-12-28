@@ -31,7 +31,7 @@ export interface TrackingArrowGeometry {
 export type DragOrigin = { deferred?: boolean; capture?: Element };
 
 /** A drop area under the pointer: the `data-drop` name it carries, and the id it names. */
-export type DropZoneHit = { target: DropTarget; id?: string };
+export type DropZoneHit = { target: DropTarget; id?: string; beforeDigimonId?: string | null };
 
 export type DragState =
   | ({

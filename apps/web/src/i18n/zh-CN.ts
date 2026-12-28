@@ -695,6 +695,7 @@ const interfaceMessages = {
   "bugReport.successTracked": "感谢反馈。可在“我的反馈”中追踪，状态变化时会收到通知。",
   "privacy.title": "隐私政策",
   "game.dragIntent.reorder": "整理手牌",
+  "game.dragIntent.reorderField": "移到此处",
   "game.handSort.type": "按类型",
   "game.handSort.cost": "按费用",
   "game.handSort.color": "按颜色",

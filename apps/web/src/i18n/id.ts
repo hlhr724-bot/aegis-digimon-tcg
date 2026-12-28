@@ -727,6 +727,7 @@ const interfaceMessages = {
     "Terima kasih. Lacak di Masukan saya; ikon lonceng memberi tahu Anda saat statusnya berubah.",
   "privacy.title": "Kebijakan privasi",
   "game.dragIntent.reorder": "URUTKAN ULANG TANGAN",
+  "game.dragIntent.reorderField": "PINDAHKAN KE SINI",
   "game.handSort.type": "Berdasarkan jenis",
   "game.handSort.cost": "Berdasarkan cost",
   "game.handSort.color": "Berdasarkan warna",

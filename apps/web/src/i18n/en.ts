@@ -436,6 +436,7 @@ export const en = {
 
   "privacy.title": "Privacy policy",
   "game.dragIntent.reorder": "REORDER HAND",
+  "game.dragIntent.reorderField": "MOVE HERE",
   "game.handSort.type": "By type",
   "game.handSort.cost": "By cost",
   "game.handSort.color": "By color",

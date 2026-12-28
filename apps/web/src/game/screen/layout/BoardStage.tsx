@@ -298,6 +298,8 @@ export function BoardStage({
     cardId: string | undefined;
     /** What releasing here would do, or nothing while the pointer is over no drop area. */
     hoveredIntent: DragIntent | undefined;
+    canReorderField: (permanentId: string) => boolean;
+    reorderBeforeDigimonId: string | null | undefined;
   };
   /** The raising area, which a portrait screen and the 3D board put in the field instead of the dock. */
   breedingDock: ReactNode;
@@ -526,6 +528,8 @@ export function BoardStage({
       isBasePermanent={targeting.isBasePermanent}
       isDecisionCandidate={targeting.isDecisionCandidate}
       draggable={(perm) => !guards.mainActionBlocked && !selection.handSel && !selection.linkSel && canAttackWith(perm)}
+      reorderable={(perm) => drag.canReorderField(perm.permanentId)}
+      reorderBeforeId={drag.reorderBeforeDigimonId}
       dropIntentAttrs={chrome.dropIntentAttrs}
       baseDropIntentAttrs={chrome.baseDropIntentAttrs}
       onPermanentClick={actions.onYourPerm}

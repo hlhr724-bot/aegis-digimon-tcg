@@ -163,6 +163,9 @@ import "./arena.css";
 import "./arenaMobile.css";
 import { Side } from "./side";
 import { type DropTarget } from "./dragIntents";
+import { fieldOrderStore } from "@/game/fieldOrder/fieldOrderStore";
+import { getDroppedFieldOrder } from "@/game/fieldOrder/getDroppedFieldOrder";
+import { getFieldDigimonIds } from "@/game/fieldOrder/getFieldDigimonIds";
 import {
   bothSeated,
   canAttackPlayerWith,
@@ -1441,17 +1444,38 @@ function GameScreenSession({
   const dragCardId = drag && drag.started ? drag.cardId : undefined;
   const dragIsPlay = drag?.kind === DragKind.Play && drag.started;
 
-  const canReorderHand = (instanceId: string) =>
+  const canReorderCards =
     !spectating &&
     !dnaChoosing &&
-    !handHeld &&
     !decision &&
     !state.pendingDecision &&
     !state.combatWindow &&
     !cues.presenting &&
-    !state.gameOver &&
+    !state.gameOver;
+  const canReorderHand = (instanceId: string) =>
+    canReorderCards &&
+    !handHeld &&
     shownHandEntries.some((entry) => entry.instanceId === instanceId) &&
     handEntries.some((entry) => entry.instanceId === instanceId);
+  const fieldDigimonIds = getFieldDigimonIds({
+    permanents: you.battleArea,
+    chosenIds: fieldOrderStore.getIds(state.matchLogId),
+  });
+  const canReorderField = (permanentId: string) =>
+    canReorderCards &&
+    !handSel &&
+    !linkSel &&
+    state.gameMode !== GameMode.MANUAL.value &&
+    fieldDigimonIds.length > 1 &&
+    fieldDigimonIds.includes(permanentId);
+  const fieldOrderAt = (candidate: NonNullable<typeof drag>, hit: DropZoneHit | null) =>
+    candidate.kind === DragKind.Attack && hit?.beforeDigimonId !== undefined && canReorderField(candidate.permanentId)
+      ? getDroppedFieldOrder({
+          digimonIds: fieldDigimonIds,
+          permanentId: candidate.permanentId,
+          beforeDigimonId: hit.beforeDigimonId,
+        })
+      : undefined;
   const canDragGameAction = (candidate: NonNullable<typeof drag>) =>
     !dnaChoosing &&
     !mainActionBlocked &&
@@ -1460,6 +1484,7 @@ function GameScreenSession({
   const dragIntentAt = (hit: DropZoneHit | null) => {
     if (drag?.started && hit?.target === "hand-you" && drag.kind === DragKind.Play && canReorderHand(drag.instanceId))
       return "reorder" as const;
+    if (drag?.started && fieldOrderAt(drag, hit)) return "reorderField" as const;
     return drag && canDragGameAction(drag) ? modelDragIntentAt({ hit, drag, you, handEntries }) : null;
   };
 
@@ -1540,10 +1565,17 @@ function GameScreenSession({
         setHandOrder(reorderedHandInstanceIds(shownHandEntries, candidate.instanceId, hit.id));
       return;
     }
+    const droppedFieldOrder = fieldOrderAt(candidate, hit);
+    if (droppedFieldOrder) {
+      fieldOrderStore.setIds({ matchId: state.matchLogId, ids: droppedFieldOrder });
+      return;
+    }
     if (canDragGameAction(candidate)) handleDrop(candidate, x, y);
   };
   canDragRef.current = (candidate) =>
-    (candidate.kind === DragKind.Play && canReorderHand(candidate.instanceId)) || canDragGameAction(candidate);
+    (candidate.kind === DragKind.Play
+      ? canReorderHand(candidate.instanceId)
+      : canReorderField(candidate.permanentId)) || canDragGameAction(candidate);
   const combatWindowAnswers = combatAnswers({
     room,
     acknowledgeBlockWindowLocally: demoConnection?.acknowledgeBlockWindow,
@@ -2442,6 +2474,8 @@ function GameScreenSession({
         aiming: aimingHandCard,
         cardId: dragCardId,
         hoveredIntent: hoveredDragIntent ?? undefined,
+        canReorderField,
+        reorderBeforeDigimonId: hoveredDragIntent === "reorderField" ? dragHover?.beforeDigimonId : undefined,
       }}
       breedingDock={yourBreedingDock}
       overlayStack={overlays}

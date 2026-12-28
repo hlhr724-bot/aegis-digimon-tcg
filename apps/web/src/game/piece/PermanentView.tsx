@@ -76,6 +76,7 @@ function PermanentViewBody({
   onClick,
   drop,
   onPointerDown,
+  reorderEdge,
   onKeyboardActivate,
   onInspect,
   showInspect = false,
@@ -137,6 +138,7 @@ function PermanentViewBody({
   onClick?: () => void;
   drop?: DropAttrs;
   onPointerDown?: (e: React.PointerEvent) => void;
+  reorderEdge?: "before" | "after";
   /** Keyboard fallback for drag-only interactions (select to play or attack). */
   onKeyboardActivate?: () => void;
   /** Read the permanent without declaring an action or changing a pending choice. */
@@ -293,7 +295,7 @@ function PermanentViewBody({
       {...(drop ?? {})}
       data-stationary-departure={stationaryDeparture || undefined}
       data-suspended={isVisuallySuspended || undefined}
-      data-tap-target={candidate || highlight || !!onPointerDown || undefined}
+      data-tap-target={candidate || highlight || (!!onPointerDown && !onClick) || undefined}
       data-combat-impact={(shake && claw) || undefined}
       data-permanent-id={perm.permanentId}
       data-new-option={newOption || undefined}
@@ -459,6 +461,7 @@ function PermanentViewBody({
           grantedEffectTexts={[...perm.grantedEffectTexts]}
         />
       ) : null}
+      {reorderEdge ? <span aria-hidden="true" className="game-hand-reorder-marker" data-edge={reorderEdge} /> : null}
       {onInspect && showInspect ? (
         <button
           type="button"

@@ -440,6 +440,7 @@ export const ptBR: Record<keyof typeof en, string> = {
 
   "privacy.title": "Política de privacidade",
   "game.dragIntent.reorder": "REORDENAR MÃO",
+  "game.dragIntent.reorderField": "MOVER PARA CÁ",
   "game.handSort.type": "Por tipo",
   "game.handSort.cost": "Por custo",
   "game.handSort.color": "Por cor",

@@ -47,7 +47,8 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
   const dragHoverRef = useRef<DropZoneHit | null>(null);
   const updateDragHover = (hit: DropZoneHit | null) => {
     const current = dragHoverRef.current;
-    if (current?.target === hit?.target && current?.id === hit?.id) return;
+    if (current?.target === hit?.target && current?.id === hit?.id && current?.beforeDigimonId === hit?.beforeDigimonId)
+      return;
     dragHoverRef.current = hit;
     setDragHover(hit);
   };
@@ -106,21 +107,21 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
       setDrag(null);
       updateDragHover(null);
     };
-    const preventHandPanDuringDrag = (event: TouchEvent) => {
+    const preventPanDuringDrag = (event: TouchEvent) => {
       const current = dragRef.current;
-      if (current?.kind === DragKind.Play && current.deferred && current.started && event.cancelable) {
+      if (current?.deferred && current.started && event.cancelable) {
         event.preventDefault();
       }
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
-    window.addEventListener("touchmove", preventHandPanDuringDrag, { passive: false });
+    window.addEventListener("touchmove", preventPanDuringDrag, { passive: false });
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
-      window.removeEventListener("touchmove", preventHandPanDuringDrag);
+      window.removeEventListener("touchmove", preventPanDuringDrag);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -159,13 +160,8 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
   }
 
   function startPermDrag(perm: Permanent, e: ReactPointerEvent) {
-    if (!manual && !canAttackWith(perm)) return;
     const deferred = e.pointerType !== "mouse";
-    if (!deferred) {
-      e.preventDefault();
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-    }
-    setDrag({
+    const pending: DragState = {
       kind: DragKind.Attack,
       permanentId: perm.permanentId,
       cardId: perm.topCard?.cardId ?? "",
@@ -177,7 +173,14 @@ export function useDragPlumbing({ manual = false }: Params = {}) {
       started: false,
       deferred,
       capture: e.currentTarget,
-    });
+    };
+    const canReorder = e.button === 0 && canDragRef.current?.(pending) === true;
+    if (!manual && !canAttackWith(perm) && !canReorder) return;
+    if (!deferred) {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    setDrag(pending);
   }
 
   const cancelDrag = () => {
