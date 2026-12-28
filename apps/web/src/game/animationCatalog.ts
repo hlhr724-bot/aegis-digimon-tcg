@@ -294,6 +294,7 @@ export const EVENT_ANIMATIONS = {
   dpModifierApplied: { families: ["dp"], changesBoard: true },
   cardsMoved: { families: ["zone"], changesBoard: true },
   stackTopResolved: { families: ["removal", "dp"], changesBoard: true },
+  turnClockExpired: { families: [], changesBoard: false, note: "Match log line and clock notice; nothing moves" },
   turnEnded: { families: ["phase"], changesBoard: true },
   actionRejected: { families: ["refusal"], changesBoard: true },
   gameOver: { families: ["result"], changesBoard: true },

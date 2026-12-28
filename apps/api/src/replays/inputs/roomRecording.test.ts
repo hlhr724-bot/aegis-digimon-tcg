@@ -2,7 +2,7 @@ import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { CloseCode, type Client } from "colyseus";
 import { ArraySchema } from "@colyseus/schema";
-import { CombatWindow, type Intent, type Seat } from "@aegis/shared";
+import { CombatWindow, type Intent, type Seat, type SequencedServerEvent } from "@aegis/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AegisRoom } from "../../rooms/AegisRoom.js";
 import { CasualSeries } from "../../rooms/series/CasualSeries.js";
@@ -383,7 +383,11 @@ describe("AegisRoom replay recording", () => {
     expect(kinds).toContain("expireTurnClock");
     expect(kinds.filter((kind) => kind === "expireMatchTimer")).toHaveLength(1);
 
-    const replay = await runReplay(JSON.parse(JSON.stringify(extractReplay(lines, room.state.matchLogId))));
+    const announced: SequencedServerEvent[] = [];
+    const replay = await runReplay(JSON.parse(JSON.stringify(extractReplay(lines, room.state.matchLogId))), {
+      onBatch: (_state, events) => announced.push(...events.filter(({ kind }) => kind === "turnClockExpired")),
+    });
+    expect(announced).toHaveLength(room.state.timerTimeouts0 + room.state.timerTimeouts1 - 1);
     expect(replay.divergences).toEqual([]);
     expect(replay.state.winnerSeat).toBe(room.state.winnerSeat);
     expect(replay.state.turnCount).toBe(room.state.turnCount);

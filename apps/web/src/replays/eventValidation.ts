@@ -63,6 +63,7 @@ const shapes = {
     baseDP: number,
     currentDP: number,
   },
+  turnClockExpired: { seat },
   turnEnded: { endingSeat: seat, nextSeat: seat, turnCount: number },
   actionRejected: { intent: string, reason: string },
   gameOver: { result, reason: string },
