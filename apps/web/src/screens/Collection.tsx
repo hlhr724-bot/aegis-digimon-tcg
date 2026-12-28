@@ -1,5 +1,4 @@
-import { type ComponentProps, useState } from "react";
-import { CardLabTab } from "@/customCards/lab/CardLabTab";
+import { useState } from "react";
 import { Button } from "@/design/primitives";
 import { Icons } from "@/design/icons";
 import { PageHeader } from "@/design/PageHeader";
@@ -13,17 +12,14 @@ type CollectionParams = {
   tab?: CollectionTab;
   onTabChange?: (tab: CollectionTab) => void;
   onOpenBooster?: () => void;
-  lab?: ComponentProps<typeof CardLabTab>;
 };
 
-export function Collection({ tab, onTabChange, onOpenBooster, lab }: CollectionParams) {
+export function Collection({ tab, onTabChange, onOpenBooster }: CollectionParams) {
   const { t } = useTranslation();
   const [localTab, setLocalTab] = useState<CollectionTab>(CollectionTab.CARDS.value);
   const activeTab = tab ?? localTab;
   const changeTab = onTabChange ?? setLocalTab;
-  const tabs = Object.values(CollectionTab)
-    .filter((entry) => lab !== undefined || entry.value !== CollectionTab.LAB.value)
-    .map((entry) => ({ value: entry.value, label: t(entry.labelKey) }));
+  const tabs = Object.values(CollectionTab).map((entry) => ({ value: entry.value, label: t(entry.labelKey) }));
 
   return (
     <main className="aegis-page collection-page">
@@ -49,7 +45,6 @@ export function Collection({ tab, onTabChange, onOpenBooster, lab }: CollectionP
         <div className="aegis-page__body">
           <CollectionCardLibrary hidden={activeTab !== CollectionTab.CARDS.value} />
           {activeTab === CollectionTab.BOOSTERS.value ? <CollectionBoosters onOpen={onOpenBooster} /> : null}
-          {lab && activeTab === CollectionTab.LAB.value ? <CardLabTab {...lab} /> : null}
         </div>
       </div>
     </main>

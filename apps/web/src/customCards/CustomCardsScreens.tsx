@@ -1,5 +1,9 @@
-import type { ComponentProps } from "react";
+import { Suspense, type ComponentProps } from "react";
+import { CommunityPage } from "@/community/CommunityPage";
+import { CommunitySection } from "@/community/CommunitySection";
+import { getCommunitySectionRoute } from "@/community/getCommunitySectionRoute";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { LabSkeleton } from "@/customCards/lab/shared/LabSkeleton";
 import type { CustomCardsRoute } from "@/customCards/navigation/CustomCardsRoute";
 import type { CustomPlayScreen as CustomPlayScreenComponent } from "@/customCards/play/CustomPlayScreen";
 import { createLazyComponent } from "@/net/createLazyComponent";
@@ -9,6 +13,14 @@ type Props = CustomCardsScreenProps &
     route: CustomCardsRoute;
   };
 
+const BrowseSetsScreen = createLazyComponent({
+  load: () => import("@/customCards/lab/BrowseSetsScreen"),
+  pick: (module) => module.BrowseSetsScreen,
+});
+const CardLabScreen = createLazyComponent({
+  load: () => import("@/customCards/lab/CardLabScreen"),
+  pick: (module) => module.CardLabScreen,
+});
 const SetPageScreen = createLazyComponent({
   load: () => import("@/customCards/lab/SetPageScreen"),
   pick: (module) => module.SetPageScreen,
@@ -33,8 +45,19 @@ const CustomPlayScreen = createLazyComponent({
 export function CustomCardsScreens({ route, rankedEnabled, onNav, onStartMatch, ...screenProps }: Props) {
   switch (route.kind) {
     case "browse":
-    case "mine":
-      return null;
+      return (
+        <CommunityPage
+          section={CommunitySection.CUSTOM.value}
+          metaAvailable={rankedEnabled}
+          onSectionChange={(section) => screenProps.navigate(getCommunitySectionRoute(section))}
+        >
+          <Suspense fallback={<LabSkeleton shape="tiles" />}>
+            <BrowseSetsScreen {...screenProps} />
+          </Suspense>
+        </CommunityPage>
+      );
+    case "lab":
+      return <CardLabScreen {...screenProps} />;
     case "set":
       return <SetPageScreen key={route.setId} setId={route.setId} {...screenProps} />;
     case "workspace":

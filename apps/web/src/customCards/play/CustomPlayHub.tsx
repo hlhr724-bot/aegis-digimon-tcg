@@ -41,13 +41,18 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
   const isKnownSet = allSets.some((set) => set.setId === setId);
   const groups = [
     { label: t("customCards.play.library"), sets: sets.library },
-    { label: t("customCards.name.mySets"), sets: sets.own },
+    { label: t("cardLab.browse.yours"), sets: sets.own },
     { label: t("customCards.play.listed"), sets: sets.listed },
   ].filter((group) => group.sets.length > 0);
-  const browseLink = (
-    <LabLink className="cc-text-link" route={customCardsRoutes.browseSets()} navigate={navigate}>
-      {t("customCards.name.browseSets")}
-    </LabLink>
+  const labLinks = (
+    <>
+      <LabLink className="cc-text-link" route={customCardsRoutes.browseSets()} navigate={navigate}>
+        {t("customCards.name.browseSets")}
+      </LabLink>
+      <LabLink className="cc-text-link" route={customCardsRoutes.cardLab()} navigate={navigate}>
+        {t("customCards.name.cardLab")}
+      </LabLink>
+    </>
   );
 
   return (
@@ -69,7 +74,7 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
           compact
           title={t("customCards.play.noSetTitle")}
           body={t("customCards.play.noSetBody")}
-          actions={browseLink}
+          actions={labLinks}
         />
       ) : null}
       {setId !== undefined || groups.length > 0 ? (
@@ -100,7 +105,7 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
               ))}
             </select>
           </div>
-          {setId === undefined ? null : browseLink}
+          {setId === undefined ? null : labLinks}
         </div>
       ) : null}
       {setId === undefined ? null : (

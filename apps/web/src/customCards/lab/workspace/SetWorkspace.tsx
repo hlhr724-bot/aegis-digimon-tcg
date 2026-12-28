@@ -124,7 +124,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
         onClose={cancelDeletion}
         onConfirm={async () => {
           await customCardsApi.deleteSet({ setId });
-          navigate(customCardsRoutes.mySets());
+          navigate(customCardsRoutes.cardLab());
         }}
       />
     );

@@ -27,8 +27,8 @@ function OwnSetLoader({ setId, navigate }: Pick<Props, "setId" | "navigate">) {
         title={t("cardLab.workspace.missingTitle")}
         body={t("cardLab.workspace.missingBody")}
         actions={
-          <Button variant="secondary" onClick={() => navigate(customCardsRoutes.mySets())}>
-            {t("customCards.name.mySets")}
+          <Button variant="secondary" onClick={() => navigate(customCardsRoutes.cardLab())}>
+            {t("customCards.name.cardLab")}
           </Button>
         }
       />
@@ -54,7 +54,7 @@ export function SetWorkspaceScreen({ setId, signedIn, onSignIn, navigate }: Prop
   return (
     <main className="aegis-page cc-lab-page">
       <div className="aegis-page__wrap">
-        <BackLink route={customCardsRoutes.mySets()} label={t("customCards.name.mySets")} navigate={navigate} />
+        <BackLink route={customCardsRoutes.cardLab()} label={t("customCards.name.cardLab")} navigate={navigate} />
         <div className="aegis-page__body">
           {signedIn ? (
             <OwnSetLoader setId={setId} navigate={navigate} />

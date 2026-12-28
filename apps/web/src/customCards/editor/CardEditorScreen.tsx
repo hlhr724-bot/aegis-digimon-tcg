@@ -28,14 +28,14 @@ function CardLoader({ setId, cardNumber, navigate }: Pick<Props, "setId" | "card
     set !== undefined && cardNumber !== undefined && !set.cards.some((card) => card.cardNumber === cardNumber);
 
   if (isSetMissing || isCardMissing) {
-    const route = isSetMissing ? customCardsRoutes.mySets() : customCardsRoutes.setWorkspace({ setId });
+    const route = isSetMissing ? customCardsRoutes.cardLab() : customCardsRoutes.setWorkspace({ setId });
     return (
       <EmptyState
         title={t(isSetMissing ? "customCards.editor.missing.set" : "customCards.editor.missing.card")}
         body={t("customCards.editor.missing.body")}
         actions={
           <Button variant="secondary" onClick={() => navigate(route)}>
-            {t(isSetMissing ? "customCards.name.mySets" : "customCards.editor.check.backToSet")}
+            {t(isSetMissing ? "customCards.name.cardLab" : "customCards.editor.check.backToSet")}
           </Button>
         }
       />

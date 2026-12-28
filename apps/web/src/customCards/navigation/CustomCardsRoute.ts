@@ -17,7 +17,7 @@ export type CustomPlayTarget = {
 
 export type CustomCardsRoute =
   | { kind: "browse" }
-  | { kind: "mine" }
+  | { kind: "lab" }
   | { kind: "set"; setId: string }
   | { kind: "workspace"; setId: string }
   | { kind: "card"; setId: string; cardNumber?: number }

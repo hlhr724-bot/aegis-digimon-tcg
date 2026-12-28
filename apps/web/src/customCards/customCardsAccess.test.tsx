@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AegisClient } from "@/App";
 import { customCardsConfigurationStore } from "@/customCards/configuration/customCardsConfigurationStore";
@@ -7,10 +7,9 @@ import { stubCustomCardsFetch } from "@/customCards/testkit/stubCustomCardsFetch
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { PlayHeader } from "@/play/PlayHeader";
 import { PlayTab } from "@/play/PlayTab";
-import { Collection } from "@/screens/Collection";
 
 vi.mock("@/design/PixelBackdrop", () => ({ PixelBackdrop: () => null }));
-vi.mock("@/screens/CollectionCardLibrary", () => ({ CollectionCardLibrary: () => null }));
+vi.mock("@/customCards/lab/BrowseSetsScreen", () => ({ BrowseSetsScreen: () => <p>browse sets</p> }));
 vi.mock("@/customCards/lab/SetPageScreen", () => ({
   SetPageScreen: ({ setId }: { setId: string }) => <p>set page {setId}</p>,
 }));
@@ -90,38 +89,31 @@ describe("access to custom cards", () => {
     expect(customCardsConfigurationStore.get()?.canUse).toBe(true);
   });
 
-  it("shows the Card Lab tab only when the collection receives the lab", async () => {
-    render(
-      <I18nProvider>
-        <Collection />
-      </I18nProvider>,
-    );
-    expect(tabNames()).not.toContain("Card Lab");
-    cleanup();
-    render(
-      <I18nProvider>
-        <Collection
-          tab="lab"
-          lab={{ view: "mine", signedIn: true, onSignIn: () => undefined, navigate: () => undefined }}
-        />
-      </I18nProvider>,
-    );
-    expect(tabNames()).toContain("Card Lab");
-    expect(screen.getByRole("button", { name: "My sets" }).getAttribute("aria-pressed")).toBe("true");
+  it("opens the sets a player browses in the Custom tab of the community", async () => {
+    allowCustomCards(true);
+    openApp("/community/custom");
+    expect(await screen.findByText("browse sets", undefined, LAZY_SCREEN)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Community" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Custom" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(screen.getByRole("tab", { name: "Roadmap" }));
+    await waitFor(() => expect(window.location.pathname).toBe("/roadmap"));
   });
 
-  it("sends a visitor without access from the lab to the collection", async () => {
-    allowCustomCards(false);
-    openApp("/collection/lab/mine");
-    await waitFor(() => expect(window.location.pathname).toBe("/collection"), LAZY_SCREEN);
-  });
+  it.each(["/community/custom", "/community/custom/lab"])(
+    "sends a visitor without access from %s to the community",
+    async (path) => {
+      allowCustomCards(false);
+      openApp(path);
+      await waitFor(() => expect(window.location.pathname).toBe("/community"), LAZY_SCREEN);
+    },
+  );
 
   it("keeps a shared set page and a room invite open without access", async () => {
     allowCustomCards(false);
-    openApp("/collection/lab/sets/K7M4Q2XP");
+    openApp("/community/custom/sets/K7M4Q2XP");
     expect(await screen.findByText("set page K7M4Q2XP", undefined, LAZY_SCREEN)).toBeTruthy();
     await waitFor(() => expect(customCardsConfigurationStore.get()).toBeDefined());
-    expect(window.location.pathname).toBe("/collection/lab/sets/K7M4Q2XP");
+    expect(window.location.pathname).toBe("/community/custom/sets/K7M4Q2XP");
     cleanup();
     openApp("/play/custom/rooms/ABC234");
     expect(await screen.findByText("room ABC234", undefined, LAZY_SCREEN)).toBeTruthy();

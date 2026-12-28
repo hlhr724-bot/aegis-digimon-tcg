@@ -19,6 +19,7 @@ import { LoadFailure } from "@/customCards/lab/shared/LoadFailure";
 import { useRequest } from "@/customCards/lab/shared/useRequest";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { Icons } from "@/design/icons";
+import { PageHeader } from "@/design/PageHeader";
 import { Button } from "@/design/primitives";
 import { SuccessToast } from "@/design/SuccessToast";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -66,9 +67,14 @@ export function OwnLab({ navigate }: Props) {
 
   return (
     <>
-      <div className="cc-lab-tab__aside" data-meter>
-        {sets ? <LimitMeter label={t("cardLab.mine.setsUsed")} value={sets.length} limit={setsPerAccount} /> : null}
-      </div>
+      <PageHeader
+        title={t("customCards.name.cardLab")}
+        actions={
+          sets ? (
+            <LimitMeter label={t("cardLab.mine.setsUsed")} value={sets.length} limit={setsPerAccount} />
+          ) : undefined
+        }
+      />
       <div className="cc-my-sets">
         {ownSets.error === undefined ? null : (
           <LoadFailure

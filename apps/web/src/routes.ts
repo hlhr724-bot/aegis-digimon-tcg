@@ -64,7 +64,7 @@ export const SCREEN_PATHS: Record<Screen, string> = {
   releases: "/whats-new",
   replays: "/replays",
   privacy: "/privacy",
-  customLab: "/collection/lab",
+  customLab: "/community/custom",
   customDeck: "/decks",
   customPlay: "/play/custom",
   game: "/play/game",
@@ -167,9 +167,6 @@ export function pathForRoute(route: AppRoute): string {
     return `/community/players/${encodeURIComponent(route.communityPlayerId)}`;
   if (route.screen === "collection" && route.collectionTab === CollectionTab.BOOSTERS.value) {
     return "/collection/boosters";
-  }
-  if (route.screen === "collection" && route.collectionTab === CollectionTab.LAB.value) {
-    return SCREEN_PATHS.customLab;
   }
   if (route.screen === "community" && route.communityMeta) {
     return "/community/meta";

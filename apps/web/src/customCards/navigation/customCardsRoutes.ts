@@ -1,22 +1,13 @@
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
 import type { AppRoute } from "@/routes";
-import { CollectionTab } from "@/screens/CollectionTab";
 
 type SetParams = { setId: string };
 type CardParams = SetParams & { cardNumber: number };
 type ShowcaseDeckParams = SetParams & { deckId?: string };
 
 export const customCardsRoutes = {
-  browseSets: (): AppRoute => ({
-    screen: "collection",
-    collectionTab: CollectionTab.LAB.value,
-    customCards: { kind: "browse" },
-  }),
-  mySets: (): AppRoute => ({
-    screen: "collection",
-    collectionTab: CollectionTab.LAB.value,
-    customCards: { kind: "mine" },
-  }),
+  browseSets: (): AppRoute => ({ screen: "customLab", customCards: { kind: "browse" } }),
+  cardLab: (): AppRoute => ({ screen: "customLab", customCards: { kind: "lab" } }),
   setPage: ({ setId }: SetParams): AppRoute => ({ screen: "customLab", customCards: { kind: "set", setId } }),
   setWorkspace: ({ setId }: SetParams): AppRoute => ({
     screen: "customLab",

@@ -3,7 +3,6 @@ import type { customCardsEn } from "@/i18n/customCards.en";
 export const customCardsZhTW: Record<keyof typeof customCardsEn, string> = {
   "customCards.name.cardLab": "Card Lab",
   "customCards.name.browseSets": "瀏覽系列",
-  "customCards.name.mySets": "我的系列",
   "customCards.name.customQueue": "Custom 佇列",
   "customCards.name.privateRoom": "私人房間",
   "customCards.name.manualTable": "手動桌",

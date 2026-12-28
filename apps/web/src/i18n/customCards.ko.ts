@@ -3,7 +3,6 @@ import type { customCardsEn } from "@/i18n/customCards.en";
 export const customCardsKo: Record<keyof typeof customCardsEn, string> = {
   "customCards.name.cardLab": "Card Lab",
   "customCards.name.browseSets": "세트 둘러보기",
-  "customCards.name.mySets": "내 세트",
   "customCards.name.customQueue": "Custom 대기열",
   "customCards.name.privateRoom": "비공개 방",
   "customCards.name.manualTable": "수동 테이블",

@@ -95,7 +95,7 @@ describe("set workspace", () => {
     fireEvent.click(dialog.getByRole("button", { name: "Publish v4" }));
     expect(await dialog.findByText("v4 published")).toBeTruthy();
     expect(published).toEqual([{ kind: "published", notes: "New art" }]);
-    expect(dialog.getByLabelText<HTMLInputElement>("Set link").value).toMatch(/\/collection\/lab\/sets\/K7M4Q2XP$/);
+    expect(dialog.getByLabelText<HTMLInputElement>("Set link").value).toMatch(/\/community\/custom\/sets\/K7M4Q2XP$/);
     expect(dialog.getByRole("button", { name: "Copy link" })).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Back to set" }));
     expect(screen.getByText("No changes since v4")).toBeTruthy();
@@ -200,7 +200,7 @@ describe("set workspace", () => {
     fireEvent.click(await screen.findByRole("button", { name: "About" }));
     const dialog = await openDialog("Delete set");
     fireEvent.click(dialog.getByRole("button", { name: "Delete set" }));
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.mySets()));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab()));
   });
 
   it("explains a set the account does not own", async () => {

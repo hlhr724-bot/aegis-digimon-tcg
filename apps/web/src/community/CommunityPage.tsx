@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CommunitySection } from "@/community/CommunitySection";
+import { useCustomCardsConfiguration } from "@/customCards/configuration/useCustomCardsConfiguration";
 import { PageHeader, type PageTab } from "@/design/PageHeader";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/community/communityPage.css";
@@ -14,8 +15,10 @@ type CommunityPageParams = {
 
 export function CommunityPage({ section, metaAvailable, onSectionChange, actions, children }: CommunityPageParams) {
   const { t } = useTranslation();
+  const canUseCustomCards = useCustomCardsConfiguration()?.canUse === true;
   const tabs: PageTab<CommunitySection>[] = [
     { value: CommunitySection.DECKS.value, label: t("roadmap.hub.decks") },
+    ...(canUseCustomCards ? [{ value: CommunitySection.CUSTOM.value, label: t("customCards.play.tab") }] : []),
     ...(metaAvailable ? [{ value: CommunitySection.META.value, label: t("community.meta.tab") }] : []),
     { value: CommunitySection.ROADMAP.value, label: t("roadmap.hub.roadmap") },
     { value: CommunitySection.BUGS.value, label: t("bugForum.tab") },

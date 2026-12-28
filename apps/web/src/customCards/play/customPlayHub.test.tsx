@@ -162,5 +162,6 @@ it("sends a player without sets to the set browser", async () => {
     </I18nProvider>,
   );
   expect(await screen.findByText("You have no sets yet")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Browse sets" }).getAttribute("href")).toBe("/collection/lab");
+  expect(screen.getByRole("link", { name: "Browse sets" }).getAttribute("href")).toBe("/community/custom");
+  expect(screen.getByRole("link", { name: "Card Lab" }).getAttribute("href")).toBe("/community/custom/lab");
 });

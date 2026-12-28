@@ -1,17 +1,17 @@
 import type { CustomCardsRoute } from "@/customCards/navigation/CustomCardsRoute";
 
-const LAB_PATH = "/collection/lab";
+const CUSTOM_PATH = "/community/custom";
 
 function getSetPath(setId: string): string {
-  return `${LAB_PATH}/sets/${encodeURIComponent(setId)}`;
+  return `${CUSTOM_PATH}/sets/${encodeURIComponent(setId)}`;
 }
 
 export function getCustomCardsPath(route: CustomCardsRoute): string {
   switch (route.kind) {
     case "browse":
-      return LAB_PATH;
-    case "mine":
-      return `${LAB_PATH}/mine`;
+      return CUSTOM_PATH;
+    case "lab":
+      return `${CUSTOM_PATH}/lab`;
     case "set":
       return getSetPath(route.setId);
     case "workspace":

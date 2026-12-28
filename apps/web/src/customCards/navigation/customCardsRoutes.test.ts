@@ -5,15 +5,15 @@ import { pathForRoute, routeFromPathname, type AppRoute } from "@/routes";
 
 const setId = "K7M4Q2XP";
 const routes: [string, AppRoute][] = [
-  ["/collection/lab", customCardsRoutes.browseSets()],
-  ["/collection/lab/mine", customCardsRoutes.mySets()],
-  [`/collection/lab/sets/${setId}`, customCardsRoutes.setPage({ setId })],
-  [`/collection/lab/sets/${setId}/edit`, customCardsRoutes.setWorkspace({ setId })],
-  [`/collection/lab/sets/${setId}/cards/new`, customCardsRoutes.newCard({ setId })],
-  [`/collection/lab/sets/${setId}/cards/6`, customCardsRoutes.editCard({ setId, cardNumber: 6 })],
-  [`/collection/lab/sets/${setId}/decks/new`, customCardsRoutes.showcaseDeck({ setId })],
+  ["/community/custom", customCardsRoutes.browseSets()],
+  ["/community/custom/lab", customCardsRoutes.cardLab()],
+  [`/community/custom/sets/${setId}`, customCardsRoutes.setPage({ setId })],
+  [`/community/custom/sets/${setId}/edit`, customCardsRoutes.setWorkspace({ setId })],
+  [`/community/custom/sets/${setId}/cards/new`, customCardsRoutes.newCard({ setId })],
+  [`/community/custom/sets/${setId}/cards/6`, customCardsRoutes.editCard({ setId, cardNumber: 6 })],
+  [`/community/custom/sets/${setId}/decks/new`, customCardsRoutes.showcaseDeck({ setId })],
   [
-    `/collection/lab/sets/${setId}/decks/starter%20deck`,
+    `/community/custom/sets/${setId}/decks/starter%20deck`,
     customCardsRoutes.showcaseDeck({ setId, deckId: "starter deck" }),
   ],
   ["/decks/custom/deck-1", customCardsRoutes.deck({ deckId: "deck-1" })],
@@ -30,7 +30,7 @@ describe("custom card routes", () => {
 
   it("uses the area root when a tab opens a screen without a target", () => {
     expect(pathForRoute({ screen: "customPlay" })).toBe("/play/custom");
-    expect(pathForRoute({ screen: "collection", collectionTab: "lab" })).toBe("/collection/lab");
+    expect(pathForRoute({ screen: "customLab" })).toBe("/community/custom");
   });
 
   it("keeps prefilled play choices out of the address", () => {
@@ -38,15 +38,19 @@ describe("custom card routes", () => {
   });
 
   it.each([
-    "/collection/lab/sets/short",
-    `/collection/lab/sets/${setId}/cards/0`,
-    `/collection/lab/sets/${setId}/cards/1.5`,
-    `/collection/lab/sets/${setId}/edit/more`,
-    "/collection/lab/mine/more",
+    "/community/custom/sets/short",
+    `/community/custom/sets/${setId}/cards/0`,
+    `/community/custom/sets/${setId}/cards/1.5`,
+    `/community/custom/sets/${setId}/edit/more`,
+    "/community/custom/lab/more",
+    "/community/custom/more",
+    "/collection/lab",
+    "/collection/lab/mine",
+    `/collection/lab/sets/${setId}`,
     "/decks/custom",
     "/decks/custom/new",
     "/play/custom/rooms/no",
-    "/collection/lab/sets/%E0%A4%A",
+    "/community/custom/sets/%E0%A4%A",
   ])("rejects %s", (path) => {
     expect(routeFromPathname(path)).toBeUndefined();
   });
@@ -60,7 +64,9 @@ describe("custom card routes", () => {
 
   it("leaves only the shared set page and a room invite open without access", () => {
     const openPaths = routes.filter(([, route]) => !getLockedCustomCardsFallback(route)).map(([path]) => path);
-    expect(openPaths).toEqual([`/collection/lab/sets/${setId}`, "/play/custom/rooms/ABC234"]);
+    expect(openPaths).toEqual([`/community/custom/sets/${setId}`, "/play/custom/rooms/ABC234"]);
+    expect(getLockedCustomCardsFallback(customCardsRoutes.browseSets())).toEqual({ screen: "community" });
+    expect(getLockedCustomCardsFallback(customCardsRoutes.cardLab())).toEqual({ screen: "community" });
     expect(getLockedCustomCardsFallback({ screen: "customPlay" })).toEqual({ screen: "lobby" });
     expect(getLockedCustomCardsFallback({ screen: "collection" })).toBeUndefined();
   });

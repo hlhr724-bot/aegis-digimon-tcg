@@ -126,7 +126,7 @@ describe("the custom cards staff panels", () => {
     const decideListing = vi.spyOn(customCardsApi, "decideListing").mockResolvedValue(null);
     renderPanels();
     const link = await screen.findByRole("link", { name: /Tidebreak/ });
-    expect(link.getAttribute("href")).toBe("/collection/lab/sets/K7M4Q2XP");
+    expect(link.getAttribute("href")).toBe("/community/custom/sets/K7M4Q2XP");
     const noteField = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Note to the author (optional)" });
     expect(noteField.maxLength).toBe(customCardLimits.staffNoteMaxLength);
     fireEvent.change(noteField, { target: { value: note } });

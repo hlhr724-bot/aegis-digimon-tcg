@@ -85,6 +85,10 @@
   padding-left: 40px;
 }
 
+.aegis-page-header__actions > .cc-limit-meter {
+  width: min(240px, 44vw);
+}
+
 .cc-limit-meter {
   display: grid;
   grid-template-columns: 1fr auto;

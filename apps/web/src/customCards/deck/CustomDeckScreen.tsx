@@ -84,7 +84,7 @@ function LoadedDeck({ target, navigate }: LoadedDeckProps) {
       return;
     }
     await customCardsApi.deleteDeck({ deckId });
-    navigate(customCardsRoutes.mySets());
+    navigate(customCardsRoutes.cardLab());
   }
 
   return (
@@ -108,8 +108,8 @@ export function CustomDeckScreen({ target, signedIn, onSignIn, navigate }: Props
     <main className="aegis-page cc-deck-page">
       <div className="aegis-page__wrap">
         <BackLink
-          route={isShowcase ? customCardsRoutes.setWorkspace({ setId: target.setId }) : customCardsRoutes.mySets()}
-          label={t(isShowcase ? "customDeck.backToSet" : "customCards.name.mySets")}
+          route={isShowcase ? customCardsRoutes.setWorkspace({ setId: target.setId }) : customCardsRoutes.cardLab()}
+          label={t(isShowcase ? "customDeck.backToSet" : "customCards.name.cardLab")}
           navigate={navigate}
         />
         <div className="cc-deck-page__body">

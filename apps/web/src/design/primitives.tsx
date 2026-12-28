@@ -590,7 +590,7 @@ const SCREEN_SECTIONS: Partial<Record<Screen, Screen>> = {
   bugForum: "community",
   ideaForum: "community",
   booster: "collection",
-  customLab: "collection",
+  customLab: "community",
   customDeck: "deck",
   customPlay: "lobby",
 };

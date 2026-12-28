@@ -1,7 +1,6 @@
 export const customCardsEn = {
   "customCards.name.cardLab": "Card Lab",
   "customCards.name.browseSets": "Browse sets",
-  "customCards.name.mySets": "My sets",
   "customCards.name.customQueue": "Custom queue",
   "customCards.name.privateRoom": "Private room",
   "customCards.name.manualTable": "Manual table",

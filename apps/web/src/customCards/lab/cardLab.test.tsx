@@ -2,7 +2,7 @@
 import type { CustomDeck } from "@aegis/shared/customCards/CustomDeckContracts";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MySetsScreen } from "@/customCards/lab/MySetsScreen";
+import { CardLabScreen } from "@/customCards/lab/CardLabScreen";
 import { createBuildSummary } from "@/customCards/lab/testkit/createBuildSummary";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { createSetSummary } from "@/customCards/lab/testkit/createSetSummary";
@@ -21,8 +21,8 @@ const emptyLab = {
   [DECKS]: () => ({ decks: [] }),
 };
 
-const openMine = (signedIn = true) =>
-  renderLabScreen({ signedIn, renderScreen: (props) => <MySetsScreen {...props} /> });
+const openLab = (signedIn = true) =>
+  renderLabScreen({ signedIn, renderScreen: (props) => <CardLabScreen {...props} /> });
 
 async function openCreateSet() {
   fireEvent.click(await screen.findByRole("button", { name: "Create set" }));
@@ -34,7 +34,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("my sets", () => {
+describe("Card Lab", () => {
+  it("is titled Card Lab, counts the used sets and links back to the custom sets", async () => {
+    stubLabFetch({ ...emptyLab, [SETS]: () => ({ sets: [createOwnSet()] }) });
+    const { navigate } = openLab();
+    expect(screen.getByRole("heading", { level: 1, name: "Card Lab" })).toBeTruthy();
+    expect((await screen.findByText("Sets used")).parentElement?.textContent).toContain("1 / 3");
+    const back = screen.getAllByRole("link", { name: "Browse sets" })[0]!;
+    expect(back.getAttribute("href")).toBe("/community/custom");
+    fireEvent.click(back);
+    expect(navigate).toHaveBeenCalledWith(customCardsRoutes.browseSets());
+  });
+
   it("creates a set with a suggested prefix and opens its workspace", async () => {
     const created: unknown[] = [];
     stubLabFetch({
@@ -44,7 +55,7 @@ describe("my sets", () => {
         return createOwnSet({ setId: "NEW22222" });
       },
     });
-    const { navigate } = openMine();
+    const { navigate } = openLab();
     const dialog = await openCreateSet();
     fireEvent.change(dialog.getByLabelText("Set name"), { target: { value: "Hollow Signal" } });
     const code = dialog.getByLabelText<HTMLInputElement>("Card number prefix").value;
@@ -59,7 +70,7 @@ describe("my sets", () => {
       ...emptyLab,
       "POST /account/custom-sets": () => refuseRequest("name_not_allowed"),
     });
-    openMine();
+    openLab();
     const dialog = await openCreateSet();
     const name = dialog.getByLabelText("Set name");
     const code = dialog.getByLabelText("Card number prefix");
@@ -84,7 +95,7 @@ describe("my sets", () => {
         sets: ["K7M4Q2XP", "DRFT2222", "DRFT3333"].map((setId) => createOwnSet({ setId, name: setId })),
       }),
     });
-    openMine();
+    openLab();
     expect(await screen.findByText(/You used all 3 set slots/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Create set/ })).toBeNull();
   });
@@ -100,7 +111,7 @@ describe("my sets", () => {
         ],
       }),
     });
-    openMine();
+    openLab();
     const getCard = (name: string) => within(screen.getByRole("link", { name }).closest("article")!);
     await screen.findByRole("link", { name: "Tidebreak Relay" });
     expect(getCard("Tidebreak Relay").getByText("Edited since v3")).toBeTruthy();
@@ -128,7 +139,7 @@ describe("my sets", () => {
         return undefined;
       },
     });
-    const { navigate } = openMine();
+    const { navigate } = openLab();
     fireEvent.click(await screen.findByRole("button", { name: "Update to v3" }));
     expect(await screen.findByText("Up to date")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Edit deck: Kiln test" }));
@@ -141,7 +152,7 @@ describe("my sets", () => {
 
   it("keeps the other lists when one request fails", async () => {
     stubLabFetch({ ...emptyLab, [LIBRARY]: () => refuseRequest("not_available") });
-    openMine();
+    openLab();
     expect(await screen.findByText("Could not load your added sets")).toBeTruthy();
     expect(screen.getByText("Create your first set")).toBeTruthy();
     expect(screen.getByText(/No custom decks yet/)).toBeTruthy();
@@ -149,7 +160,9 @@ describe("my sets", () => {
 
   it("asks a visitor to sign in without loading anything", () => {
     const requests = stubLabFetch(emptyLab);
-    const { onSignIn } = openMine(false);
+    const { onSignIn } = openLab(false);
+    expect(screen.getByRole("heading", { level: 1, name: "Card Lab" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Browse sets" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(onSignIn).toHaveBeenCalledOnce();
     expect(requests).toEqual([]);

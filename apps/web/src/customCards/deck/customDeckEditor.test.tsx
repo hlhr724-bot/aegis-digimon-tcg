@@ -243,7 +243,7 @@ describe("saving a custom deck", () => {
     fireEvent.click(within(panel).getByRole("button", { name: "Delete deck" }));
     expect(getSentRequest(fetchStub, "DELETE")).toBeUndefined();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete deck" }));
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.mySets()));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab()));
     expect(getSentRequest(fetchStub, "DELETE")?.url).toMatch(/\/custom-decks\/deck-1$/);
   });
 });

@@ -1,12 +1,8 @@
 import type { AppRoute } from "@/routes";
-import { CollectionTab } from "@/screens/CollectionTab";
 
-export function getLockedCustomCardsFallback({ screen, collectionTab, customCards }: AppRoute): AppRoute | undefined {
-  if (screen === "collection" && collectionTab === CollectionTab.LAB.value) {
-    return { screen: "collection" };
-  }
+export function getLockedCustomCardsFallback({ screen, customCards }: AppRoute): AppRoute | undefined {
   if (screen === "customLab" && customCards?.kind !== "set") {
-    return { screen: "collection" };
+    return { screen: "community" };
   }
   if (screen === "customDeck") {
     return { screen: "deck" };

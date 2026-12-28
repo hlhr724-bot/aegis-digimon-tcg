@@ -1469,16 +1469,6 @@ function LoadedAegisClient({
                   tab={route.collectionTab ?? CollectionTab.CARDS.value}
                   onTabChange={(collectionTab) => navigate({ screen: "collection", collectionTab })}
                   onOpenBooster={() => navigateScreen("booster")}
-                  lab={
-                    customCardsConfiguration?.canUse
-                      ? {
-                          view: route.customCards?.kind === "mine" ? "mine" : "browse",
-                          signedIn: Boolean(account),
-                          onSignIn: () => navigateScreen("login"),
-                          navigate,
-                        }
-                      : undefined
-                  }
                 />
               )}
 

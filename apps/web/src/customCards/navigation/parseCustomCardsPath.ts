@@ -37,12 +37,12 @@ function parseSetPath([setId, section, target, ...rest]: string[]): AppRoute | u
 
 export function parseCustomCardsPath(pathname: string): AppRoute | undefined {
   const [area, section, first, second, ...rest] = decodeSegments(pathname) ?? [];
-  if (area === "collection" && section === "lab") {
+  if (area === "community" && section === "custom") {
     if (first === undefined) {
       return customCardsRoutes.browseSets();
     }
-    if (first === "mine" && second === undefined) {
-      return customCardsRoutes.mySets();
+    if (first === "lab" && second === undefined) {
+      return customCardsRoutes.cardLab();
     }
     return first === "sets" && second ? parseSetPath([second, ...rest]) : undefined;
   }
