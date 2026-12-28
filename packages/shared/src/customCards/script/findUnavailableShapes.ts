@@ -3,6 +3,7 @@ import type { CustomScriptProblem } from "#shared/customCards/script/CustomScrip
 import { CustomScriptProblemCode } from "#shared/customCards/script/CustomScriptProblemCode";
 import { isRunnablePlayCostReducer } from "#shared/customCards/script/isRunnablePlayCostReducer";
 import { isScriptObject } from "#shared/customCards/script/isScriptObject";
+import { officialScriptGrammar } from "#shared/customCards/script/officialScriptGrammar";
 import type { ScriptObject, ScriptValue } from "#shared/customCards/script/ScriptValue";
 
 const PLAYED_CARD_FILTERS = [
@@ -15,6 +16,76 @@ const PLAYED_CARD_FILTERS = [
   "levels",
   "levelComparison",
 ] as const;
+
+const SEAT_FILTERS = ["controller", "controllerDefault"];
+const SOURCE_FILTERS = [...SEAT_FILTERS, "isSelfRef", "excludeSelf"];
+const FILTERS_READ_BY_EVENT = new Map([
+  ["whenHandTrashed", SOURCE_FILTERS],
+  ["whenTrashedFromHand", [...SOURCE_FILTERS, "nameOrTrait"]],
+  ["whenTrashedFromDeck", SOURCE_FILTERS],
+  ["onDiscardLibrary", SOURCE_FILTERS],
+  ["whenCardTrashedFromSecurity", SOURCE_FILTERS],
+  ["whenSecurityRemoved", SOURCE_FILTERS],
+  ["whenDigimonReturnsToHand", SOURCE_FILTERS],
+  ["whenHatch", SOURCE_FILTERS],
+  ["onDigivolutionCardReturnToDeckBottom", [...SOURCE_FILTERS, "nameOrTrait"]],
+]);
+const PLAY_RESTRICTION_FILTERS = [...SEAT_FILTERS, "kind", "dpAtMost", "allowTokens", "zone"];
+const HAND_TRIGGERS: ScriptValue[] = ["Main", "Counter"];
+const COUNTED_ZONES_BY_UNIT = new Map<ScriptValue | undefined, ScriptValue[]>([
+  ["colors", ["battleArea", "trash", "digivolutionCards"]],
+  ["distinctNames", ["battleArea"]],
+]);
+
+function hasOtherKeys({ value, keys }: { value: ScriptValue | undefined; keys: readonly string[] }): boolean {
+  return isScriptObject(value) && Object.keys(value).some((key) => !keys.includes(key));
+}
+
+function isKindOnlyDigimon(kind: ScriptValue | undefined): boolean {
+  return Array.isArray(kind) && kind.length === 1 && kind[0] === "Digimon";
+}
+
+function hasIgnoredEventFilter({ kind, event, sourceFilter }: ScriptObject): boolean {
+  const keys = kind === "SubTrigger" && typeof event === "string" ? FILTERS_READ_BY_EVENT.get(event) : undefined;
+  if (keys === undefined || !isScriptObject(sourceFilter)) {
+    return false;
+  }
+  const isPrintedKind = event === "whenDigimonReturnsToHand" && isKindOnlyDigimon(sourceFilter.kind);
+  return hasOtherKeys({ value: sourceFilter, keys: isPrintedKind ? [...keys, "kind"] : keys });
+}
+
+function isUnsetCount({ countSource, countFilter, countScaling }: ScriptObject): boolean {
+  return (
+    typeof countSource === "string" &&
+    officialScriptGrammar.builtInReferences.includes(countSource) &&
+    countFilter === undefined &&
+    countScaling === undefined
+  );
+}
+
+function isInertAction(action: ScriptObject): boolean {
+  return (
+    hasIgnoredEventFilter(action) ||
+    (action.kind === "RepeatPerCount" && isUnsetCount(action)) ||
+    (action.kind === "RestrictPlay" && hasOtherKeys({ value: action.filter, keys: PLAY_RESTRICTION_FILTERS }))
+  );
+}
+
+function isInertScaling(scaling: ScriptObject): boolean {
+  if (scaling.unit === "namedCount") {
+    return isUnsetCount(scaling);
+  }
+  const countedZones = COUNTED_ZONES_BY_UNIT.get(scaling.unit);
+  const zone = isScriptObject(scaling.filter) ? scaling.filter.zone : undefined;
+  if (countedZones === undefined || zone === undefined) {
+    return false;
+  }
+  return [zone].flat().some((value) => !countedZones.includes(value));
+}
+
+function isInertHandEffect({ isFromHand, trigger }: ScriptObject): boolean {
+  return isFromHand === true && trigger !== undefined && !HAND_TRIGGERS.includes(trigger);
+}
 
 function isCostReduction({ value, event }: { value: ScriptValue; event: string }): boolean {
   return isScriptObject(value) && value.kind === "Replacement" && value.event === event && value.mode === "reduceCost";
@@ -64,10 +135,16 @@ function getEffect({ script, node }: { script: ScriptObject; node: ScriptNode })
 export function findUnavailableShapes({ script, nodes }: Params): CustomScriptProblem[] {
   return nodes
     .filter(({ familyName, value, path }) => {
+      if (familyName === "CardEffect") {
+        return isInertHandEffect(value);
+      }
+      if (familyName === "Scaling") {
+        return isInertScaling(value);
+      }
       if (familyName !== "Action") {
         return false;
       }
-      if (value.asDigiXrosMaterial === true) {
+      if (value.asDigiXrosMaterial === true || isInertAction(value)) {
         return true;
       }
       const isTopLevel = path.length === 4 && path[0] === "effects" && path[2] === "actions";
