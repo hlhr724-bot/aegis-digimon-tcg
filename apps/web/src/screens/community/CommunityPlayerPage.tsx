@@ -8,6 +8,7 @@ import { CoverThumb } from "@/design/cards";
 import { Avatar } from "@/design/primitives";
 import { Panel } from "@/design/surfaces";
 import { useTranslation } from "@/i18n/useTranslation";
+import { useDocumentTitle } from "@/publicPages/useDocumentTitle";
 import "@/ranked/ranked.css";
 import { CopyLinkButton } from "@/screens/CopyLinkButton";
 import { CommunityDeckTile } from "@/screens/community/CommunityDeckTile";
@@ -52,6 +53,8 @@ export function CommunityPlayerPage({
       current = false;
     };
   }, [playerId]);
+
+  useDocumentTitle({ title: load.status === "ready" ? `${load.player.displayName} on Aegis` : undefined });
 
   const back = (
     <button type="button" className="community-back" onClick={onBack}>

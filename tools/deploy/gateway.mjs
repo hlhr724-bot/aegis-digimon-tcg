@@ -12,6 +12,7 @@ const MIME_TYPES = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -150,6 +151,18 @@ function rejectPageLoad(response, retrySeconds) {
   response.end("Too many page loads. Wait a few seconds and try again.");
 }
 
+const PAGE_ONLY_PATH = /^\/(community(\/meta)?|ranked)\/?$/;
+const AI_CRAWLER =
+  /gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|perplexitybot|perplexity-user|meta-externalagent|amazonbot|duckassistbot|mistralai-user/i;
+const APP_SECTION =
+  /^\/(admin|booster|career|collection|community|decks|dev|feedback|friends|learn|login|notifications|play|privacy|profile|ranked|replays|roadmap|settings|tournaments|whats-new)(\/|$)/i;
+
+function isPageRequest(path, headers) {
+  return (
+    PAGE_ONLY_PATH.test(path) || headers.accept?.includes("text/html") || AI_CRAWLER.test(headers["user-agent"] ?? "")
+  );
+}
+
 export function isApiPath(path, headers) {
   if (/^\/story\/media(?:\/|$)/.test(path)) {
     return false;
@@ -158,8 +171,7 @@ export function isApiPath(path, headers) {
     /^\/(health|ready|private-sealed|matchmake|series|auth|account|room|bot|bug-reports|deck-providers|story|achievements|tournament-circuits|social|messages|spectate)(\/|$)/.test(
       path,
     ) ||
-    (/^\/(tournaments|community|replays|roadmap|ranked|friends)(\/|$)/.test(path) &&
-      !headers.accept?.includes("text/html"))
+    (/^\/(tournaments|community|replays|roadmap|ranked|friends)(\/|$)/.test(path) && !isPageRequest(path, headers))
   );
 }
 
@@ -168,7 +180,8 @@ const LINK_PREVIEW_CRAWLER =
   /discordbot|twitterbot|facebookexternalhit|facebot|whatsapp|telegrambot|slackbot|linkedinbot|redditbot|skypeuripreview|mastodon|bluesky|embedly|iframely|pinterest|vkshare/i;
 
 function isLinkPreviewRequest(path, headers) {
-  return LINK_PREVIEW_PATH.test(path) && LINK_PREVIEW_CRAWLER.test(headers["user-agent"] ?? "");
+  const userAgent = headers["user-agent"] ?? "";
+  return LINK_PREVIEW_PATH.test(path) && (LINK_PREVIEW_CRAWLER.test(userAgent) || AI_CRAWLER.test(userAgent));
 }
 
 async function loadManifest(state) {
@@ -393,6 +406,7 @@ export function createGateway({
     let file = resolve(root, `.${assets ? pathname.slice(7) : pathname}`);
     if (!file.startsWith(root + "/") && file !== root) return json(response, 404, { error: "Not found" });
     let info;
+    let status = 200;
     try {
       info = await stat(file);
       if (info.isDirectory()) {
@@ -405,6 +419,7 @@ export function createGateway({
         return json(response, 404, { error: "Not found" });
       file = resolve(root, "index.html");
       info = await stat(file);
+      status = APP_SECTION.test(pathname) ? 200 : 404;
     }
     const precompressed = await findPrecompressedFile(file, request.headers["accept-encoding"]);
     const served = precompressed?.info ?? info;
@@ -417,7 +432,7 @@ export function createGateway({
       response.writeHead(304, { "cache-control": cacheControl, vary: "accept-encoding", ...validators });
       return response.end();
     }
-    response.writeHead(200, {
+    response.writeHead(status, {
       "content-type": MIME_TYPES[extname(file)] ?? "application/octet-stream",
       "content-length": served.size,
       "cache-control": cacheControl,

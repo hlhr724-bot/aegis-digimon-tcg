@@ -1,3 +1,4 @@
+import { homeAboutZhCN } from "@/i18n/homeAbout.zh-CN";
 import { ideaForumZhCN } from "@/i18n/ideaForum.zh-CN";
 import { bugForumZhCN } from "@/i18n/bugForum.zh-CN";
 import { deckMatchupZhCN } from "@/i18n/deckMatchup.zh-CN";
@@ -3259,6 +3260,7 @@ const interfaceMessages = {
   "profile.deckRecords.record": "Wins {wins} · Losses {losses} · Draws {draws}",
   ...bugForumZhCN,
   ...ideaForumZhCN,
+  ...homeAboutZhCN,
   "sealed.breedingHint": "选择一个养成行动，或结束养成阶段。",
   "sealed.placeRookie": "放入育成区",
 } satisfies Record<keyof typeof en, string>;

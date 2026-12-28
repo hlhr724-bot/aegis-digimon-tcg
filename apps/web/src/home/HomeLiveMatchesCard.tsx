@@ -13,12 +13,13 @@ type HomeLiveMatchesCardParams = {
 
 export function HomeLiveMatchesCard({ onWatch, onViewAll }: HomeLiveMatchesCardParams) {
   const { t } = useTranslation();
-  const { page } = useLiveMatches({ pageSize: HOME_LIVE_MATCH_COUNT });
+  const { page, failed } = useLiveMatches({ pageSize: HOME_LIVE_MATCH_COUNT });
   const matches = page?.matches ?? [];
   const now = Date.now();
   return (
     <HomeCard
       className="home-live"
+      loading={!page && !failed}
       title={
         <>
           {t("spectator.liveTitle")}

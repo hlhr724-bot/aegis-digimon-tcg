@@ -173,7 +173,7 @@ describe("responsive application state", () => {
       </I18nProvider>,
     );
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Home" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Aegis, a Digimon TCG simulator" })).toBeTruthy();
     expect(window.location.pathname).toBe("/");
   });
 
@@ -195,7 +195,7 @@ describe("responsive application state", () => {
       </I18nProvider>,
     );
 
-    await screen.findByRole("heading", { level: 1, name: "Home" });
+    await screen.findByRole("heading", { level: 1, name: "Aegis, a Digimon TCG simulator" });
     fireEvent.click(screen.getAllByRole("button", { name: "Sign in" })[0]!);
 
     expect(await screen.findByRole("heading", { name: "Sign in to Aegis" })).toBeTruthy();
@@ -219,7 +219,7 @@ describe("responsive application state", () => {
       </I18nProvider>,
     );
 
-    await screen.findByRole("heading", { level: 1, name: "Home" });
+    await screen.findByRole("heading", { level: 1, name: "Aegis, a Digimon TCG simulator" });
     fireEvent.click(screen.getAllByRole("button", { name: "Open the player menu" })[0]!);
 
     expect(await screen.findByRole("link", { name: "My profile" })).toBeTruthy();
@@ -362,7 +362,7 @@ describe("responsive application state", () => {
     );
 
     await screen.findByRole("heading", { name: "Preferences" });
-    fireEvent.click(screen.getAllByRole("button", { name: "Decks" })[0]!);
+    fireEvent.click(screen.getAllByRole("link", { name: "Decks" })[0]!);
     expect(await screen.findByRole("heading", { name: "Your decks" })).toBeTruthy();
     expect(window.location.pathname).toBe("/decks");
 

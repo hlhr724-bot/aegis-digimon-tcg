@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import type { CommunityDeckSummary } from "@aegis/shared/decks/community";
 import { CommunityCard } from "@/community/CommunityCard";
 import { communityApi } from "@/community/client";
+import { AppLink } from "@/design/AppLink";
 import { CoverThumb } from "@/design/cards";
 import { Icons } from "@/design/icons";
 import { colorKey } from "@/design/theme";
 import { useTranslation } from "@/i18n/useTranslation";
+import { pathForRoute } from "@/routes";
 
 const TRENDING_LIMIT = 5;
 
@@ -40,7 +42,11 @@ export function CommunityTrending({ onOpenDeck }: CommunityTrendingParams) {
       <ol className="community-list">
         {decks.map((deck, index) => (
           <li key={deck.id}>
-            <button type="button" className="community-trend" onClick={() => onOpenDeck(deck.id)}>
+            <AppLink
+              className="community-trend"
+              href={pathForRoute({ screen: "community", communityDeckId: deck.id })}
+              onOpen={() => onOpenDeck(deck.id)}
+            >
               <span className="community-trend__position">{index + 1}</span>
               <span className="community-trend__cover">
                 <CoverThumb
@@ -57,7 +63,7 @@ export function CommunityTrending({ onOpenDeck }: CommunityTrendingParams) {
                 <Icons.Heart size={13} />
                 {deck.likeCount.toLocaleString(locale)}
               </span>
-            </button>
+            </AppLink>
           </li>
         ))}
       </ol>

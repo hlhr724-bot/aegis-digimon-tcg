@@ -1,3 +1,4 @@
+import { homeAboutId } from "@/i18n/homeAbout.id";
 import { ideaForumId } from "@/i18n/ideaForum.id";
 import { bugForumId } from "@/i18n/bugForum.id";
 import { deckMatchupId } from "@/i18n/deckMatchup.id";
@@ -3404,6 +3405,7 @@ const interfaceMessages = {
   "profile.deckRecords.record": "Wins {wins} · Losses {losses} · Draws {draws}",
   ...bugForumId,
   ...ideaForumId,
+  ...homeAboutId,
   "sealed.breedingHint": "Pilih satu aksi breeding atau akhiri breeding phase.",
   "sealed.placeRookie": "Letakkan di breeding area",
 } satisfies Record<keyof typeof en, string>;
