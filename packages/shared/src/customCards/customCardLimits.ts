@@ -25,6 +25,7 @@ export const customCardLimits = {
   staffNoteMaxLength: 500,
   cardNameMaxLength: 60,
   cardTextMaxLength: 1000,
+  pastedCardTextMaxLength: 8000,
   traitMaxLength: 30,
   colorsMax: 3,
   optionColorsMax: 2,

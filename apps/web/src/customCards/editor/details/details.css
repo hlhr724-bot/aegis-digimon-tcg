@@ -10,6 +10,10 @@
   gap: var(--ds-space-8);
 }
 
+.cc-paste-action {
+  justify-self: start;
+}
+
 .cc-form-section h2 {
   margin: 0 0 var(--ds-space-3);
   font-size: var(--ds-text-lg);

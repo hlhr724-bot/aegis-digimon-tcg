@@ -60,6 +60,17 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.traits.add": "Adicionar: {label}",
   "customCards.editor.traits.full": "Você já adicionou todos os {limit}. Remova um para trocar.",
   "customCards.editor.traits.hint": "Pressione Enter para adicionar. Você pode adicionar até {limit}.",
+  "customCards.editor.paste.title": "Colar texto da carta",
+  "customCards.editor.paste.label": "Texto de uma carta",
+  "customCards.editor.paste.hint": "Comece com o custo, a cor e o nome. Por exemplo: {example}",
+  "customCards.editor.paste.unknown":
+    "Este texto não está no formato que o Aegis lê. Comece a carta com uma linha como: {example}",
+  "customCards.editor.paste.replaced": "Isso substitui o que a carta tem agora",
+  "customCards.editor.paste.filled": "O Aegis preenche",
+  "customCards.editor.paste.unplaced": "Texto que o Aegis não encaixou",
+  "customCards.editor.paste.unplacedNote":
+    "Estas linhas ficam fora da carta. Copie as que você precisa antes de continuar.",
+  "customCards.editor.paste.apply": "Preencher a carta",
   "customCards.editor.details.kindTitle": "Tipo e cor",
   "customCards.editor.details.kind": "Tipo de carta",
   "customCards.editor.details.colors": "Cores",

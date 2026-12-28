@@ -1,0 +1,64 @@
+.cc-paste-card,
+.cc-paste-card section,
+.cc-paste-card dl {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-4);
+}
+
+.cc-paste-card section {
+  gap: var(--ds-space-2);
+}
+
+.cc-paste-card textarea {
+  max-height: 40dvh;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.cc-paste-card h3,
+.cc-paste-card dl,
+.cc-paste-card dd,
+.cc-paste-card ul {
+  margin: 0;
+}
+
+.cc-paste-card h3 {
+  font-size: var(--ds-text-md);
+}
+
+.cc-paste-card p,
+.cc-paste-card dt {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-paste-card dl {
+  gap: 0;
+}
+
+.cc-paste-card dl > div {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-2) 0;
+  border-top: 1px solid var(--ds-line);
+}
+
+.cc-paste-card dd,
+.cc-paste-card li {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.cc-paste-card ul {
+  padding-left: var(--ds-space-5);
+}
+
+@media (width < 600px) {
+  .cc-paste-card dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

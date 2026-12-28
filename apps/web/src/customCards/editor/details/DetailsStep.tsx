@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { customCardFieldsByKind } from "@aegis/shared/customCards/customCardFieldsByKind";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
@@ -16,11 +16,12 @@ import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsPro
 import { LinkFields } from "@/customCards/editor/details/LinkFields";
 import { listOfficialTraits } from "@/customCards/editor/details/listOfficialTraits";
 import { OptionSideFields } from "@/customCards/editor/details/OptionSideFields";
+import { PasteCardDialog } from "@/customCards/editor/details/PasteCardDialog";
 import { Stepper } from "@/customCards/editor/details/Stepper";
 import { TraitListField } from "@/customCards/editor/details/TraitListField";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
-import { Field, Switch } from "@/design/primitives";
+import { Button, Field, Switch } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/details/details.css";
 
@@ -38,6 +39,7 @@ const KINDS = [CardKind.Digimon, CardKind.DigiEgg, CardKind.Tamer, CardKind.Opti
 export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, problems, onChange }: Props) {
   const { t } = useTranslation();
   const formSuggestionsId = useId();
+  const [isPasting, setIsPasting] = useState(false);
   const official = useMemo(listOfficialTraits, []);
   const fields = customCardFieldsByKind[facts.kind];
   const { level, playCost = 0, dp = 0, overflowMemory } = printedFacts;
@@ -60,6 +62,19 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
 
   return (
     <div className="cc-details">
+      <Button variant="secondary" size="sm" className="cc-paste-action" onClick={() => setIsPasting(true)}>
+        {t("customCards.editor.paste.title")}
+      </Button>
+      {isPasting ? (
+        <PasteCardDialog
+          facts={facts}
+          onClose={() => setIsPasting(false)}
+          onApply={(change) => {
+            onChange(change);
+            setIsPasting(false);
+          }}
+        />
+      ) : null}
       <FormSection title={t("customCards.editor.details.kindTitle")}>
         <div className="aegis-field cc-kind-field">
           <span className="aegis-field__label">{t("customCards.editor.details.kind")}</span>
