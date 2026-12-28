@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { drawBoosterPack } from "@aegis/shared/packOpening/drawBoosterPack";
+import { countBoosterPackCards } from "@aegis/shared/packOpening/countBoosterPackCards";
+import { getBoosterBoxModel } from "@aegis/shared/packOpening/getBoosterBoxModel";
 import { BOOSTER_BOX_PACK_COUNT } from "@/packOpening/BoosterProgress";
 import { listBoosterSets } from "@/packOpening/listBoosterSets";
 import { planBoosterBox } from "@/packOpening/planBoosterBox";
@@ -11,6 +13,7 @@ type DrawParams = { setId: string; count: number };
 export function useSoloPackOpeningSource(): PackOpeningSource {
   const { progress, saveFailed, recordPacks, ensurePlannedBox, startBox, startNextBox } = useBoosterProgress();
   const sets = useMemo(listBoosterSets, []);
+  const activeModel = progress.activeBox ? getBoosterBoxModel(progress.activeBox) : undefined;
   function drawPacks({ setId, count }: DrawParams) {
     const set = sets.find((candidate) => candidate.setId === setId);
     if (!set) {
@@ -18,13 +21,20 @@ export function useSoloPackOpeningSource(): PackOpeningSource {
     }
     const box = ensurePlannedBox({
       setId,
-      createHits: () => planBoosterBox({ setId, cards: set.cards, random: Math.random }),
+      createHits: ({ region }) => planBoosterBox({ setId, region, cards: set.cards, random: Math.random }),
     });
-    if (count < 1 || count > BOOSTER_BOX_PACK_COUNT - box.packs.length) {
+    const model = getBoosterBoxModel(box);
+    if (!model || count < 1 || count > model.packsPerBox - box.packs.length) {
       return [];
     }
     const packs = Array.from({ length: count }, (_, index) =>
-      drawBoosterPack({ setId, cards: set.cards, random: Math.random, hit: box.hits?.[box.packs.length + index] }),
+      drawBoosterPack({
+        setId,
+        cards: set.cards,
+        random: Math.random,
+        hit: box.hits?.[box.packs.length + index],
+        layout: model.layout,
+      }),
     );
     return recordPacks({ setId, packs }) ? packs : [];
   }
@@ -33,9 +43,10 @@ export function useSoloPackOpeningSource(): PackOpeningSource {
     initialSetId: sets.find((set) => set.setId === progress.activeBox?.setId)?.setId ?? sets[0]?.setId ?? "BT1",
     progress,
     saveFailed,
-    totalPacks: BOOSTER_BOX_PACK_COUNT,
+    totalPacks: activeModel?.packsPerBox ?? BOOSTER_BOX_PACK_COUNT,
+    cardsPerPack: activeModel ? countBoosterPackCards(activeModel.layout) : undefined,
     drawPacks,
-    startBox,
+    startBox: (setId) => startBox({ setId }),
     startNextBox,
   };
 }

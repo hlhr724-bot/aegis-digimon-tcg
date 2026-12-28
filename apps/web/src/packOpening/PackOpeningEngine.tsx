@@ -3,6 +3,7 @@ import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 import type { PackOpeningSource } from "@/packOpening/PackOpeningSource";
 import { CardDetailDrawer } from "@/screens/CardDetailDrawer";
 import { PackOpeningResults } from "@/packOpening/PackOpeningResults";
+import { PACK_SIZE } from "@/packOpening/results/packSize";
 import { getNextBatchFrame } from "@/packOpening/getNextBatchFrame";
 import { PackOpeningProgress } from "@/packOpening/PackOpeningProgress";
 import { listPackAlternateArts } from "@aegis/shared/packOpening/listPackAlternateArts";
@@ -391,7 +392,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
   }
 
   function inspectCard(index: number) {
-    setSummaryPage(Math.floor(index / (allocation?.[0]?.length || 12)));
+    setSummaryPage(Math.floor(index / (allocation?.[0]?.length || source.cardsPerPack || PACK_SIZE)));
     setInspectedIndex(index);
     stage.current?.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
   }
@@ -448,7 +449,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
     return () => window.removeEventListener("keydown", handleKey);
   }, [phase, revealNext, rotateBy, openFrontPack, inspectedIndex, immersive]);
 
-  const pageSize = allocation?.[0]?.length || 12;
+  const pageSize = allocation?.[0]?.length || source.cardsPerPack || PACK_SIZE;
   const summaryOffset = phase === PackOpeningPhase.SUMMARY.value ? summaryPage * pageSize : 0;
   const sceneCards = useMemo(
     () => (phase === PackOpeningPhase.SUMMARY.value ? cards.slice(summaryOffset, summaryOffset + pageSize) : cards),

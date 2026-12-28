@@ -6,13 +6,25 @@ import { BoxHit } from "#shared/packOpening/BoxHit";
 import { listPackAlternateArts } from "#shared/packOpening/listPackAlternateArts";
 import type { PackCard } from "#shared/packOpening/PackCard";
 import { PackRarity } from "#shared/packOpening/PackRarity";
-import { BOOSTER_PACK_COMMON_SLOTS, BOOSTER_PACK_UNCOMMON_SLOTS } from "#shared/packOpening/BoosterPackSlots";
+import type { BoosterPackLayout } from "#shared/packOpening/BoosterBoxModel";
+import {
+  BOOSTER_PACK_COMMON_SLOTS,
+  BOOSTER_PACK_RARE_SLOTS,
+  BOOSTER_PACK_UNCOMMON_SLOTS,
+} from "#shared/packOpening/BoosterPackSlots";
 
 type Params = {
   setId: string;
   cards: readonly CardDefinition[];
   random: () => number;
   hit?: BoxHit;
+  layout?: BoosterPackLayout;
+};
+
+const WORLD_LAYOUT: BoosterPackLayout = {
+  common: BOOSTER_PACK_COMMON_SLOTS,
+  uncommon: BOOSTER_PACK_UNCOMMON_SLOTS,
+  rare: BOOSTER_PACK_RARE_SLOTS,
 };
 
 type HitParams = {
@@ -105,7 +117,7 @@ function drawRolledHit({ alternateArts, rates, pools, random }: RolledHitParams)
   return { rarity: rollHitRarity({ roll, alternateChance, rates, pools }), alternate };
 }
 
-export function drawBoosterPack({ cards, setId, random, hit }: Params): PackCard[] {
+export function drawBoosterPack({ cards, setId, random, hit, layout = WORLD_LAYOUT }: Params): PackCard[] {
   const pools = groupByRarity({ cards, setId });
   const rates = getPackPullRates({ setId });
   const alternateArts = listPackAlternateArts({ cards, setId });
@@ -113,9 +125,9 @@ export function drawBoosterPack({ cards, setId, random, hit }: Params): PackCard
     ? drawPlannedHit({ hit, alternateArts, random })
     : drawRolledHit({ alternateArts, rates, pools, random });
   const slots: PackRarity[] = [
-    ...Array.from({ length: BOOSTER_PACK_COMMON_SLOTS }, () => PackRarity.COMMON.value),
-    ...Array.from({ length: BOOSTER_PACK_UNCOMMON_SLOTS }, () => PackRarity.UNCOMMON.value),
-    PackRarity.RARE.value,
+    ...Array.from({ length: layout.common }, () => PackRarity.COMMON.value),
+    ...Array.from({ length: layout.uncommon }, () => PackRarity.UNCOMMON.value),
+    ...Array.from({ length: layout.rare }, () => PackRarity.RARE.value),
     hitRarity,
   ];
   const drawn: PackCard[] = [];
