@@ -45,6 +45,7 @@ export function ReplayNoteForm({
   const [details, setDetails] = useState(initialDetails);
   const [saving, setSaving] = useState(false);
   const text = normalizeReplayNoteText(draft);
+  const endFrameIndex = segment && segment.frameIndex < segment.lastIndex ? details.endFrameIndex : null;
 
   useEffect(() => {
     if (focusOnMount) {
@@ -58,7 +59,7 @@ export function ReplayNoteForm({
       return;
     }
     setSaving(true);
-    const saved = await onSubmit(text, details);
+    const saved = await onSubmit(text, { ...details, endFrameIndex });
     setSaving(false);
     if (saved && !initialText) {
       setDraft("");
@@ -97,7 +98,7 @@ export function ReplayNoteForm({
             inputMode="numeric"
             aria-label={t("replayAnnotations.endAction")}
             placeholder={t("replayAnnotations.endAction")}
-            value={details.endFrameIndex === null ? "" : details.endFrameIndex + 1}
+            value={endFrameIndex === null ? "" : endFrameIndex + 1}
             min={segment.frameIndex + 2}
             max={segment.lastIndex + 1}
             disabled={segment.frameIndex >= segment.lastIndex}

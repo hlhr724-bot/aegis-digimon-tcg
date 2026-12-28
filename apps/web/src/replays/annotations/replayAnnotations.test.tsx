@@ -284,6 +284,32 @@ it("saves a named segment with its category and end action", async () => {
   });
 });
 
+it("drops the end action of a note moved to the last action", async () => {
+  const fetcher = vi.fn<typeof fetch>(async (_input, init) => {
+    if (init?.method === "POST") {
+      const input = JSON.parse(String(init.body)) as object;
+      return Response.json({ ...input, id: "n1", matchId: MATCH_ID, createdAt: 1, updatedAt: 1 }, { status: 201 });
+    }
+    return Response.json({ markers: [], notes: [], canAnnotate: true, ownReplayIds: [] });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  render(
+    <I18nProvider>
+      <ReplayPlayer replay={buildReplay()} onClose={vi.fn<() => void>()} />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Show annotations" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a note at this moment" }));
+  fireEvent.change(screen.getByLabelText("Add a note at this moment"), { target: { value: "Last attack" } });
+  fireEvent.change(screen.getByLabelText("Stop at action (optional)"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: "Go to end" }));
+  expect(screen.getByLabelText<HTMLInputElement>("Stop at action (optional)").value).toBe("");
+  fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+  await waitFor(() => expect(fetcher.mock.calls.some(([, init]) => init?.method === "POST")).toBe(true));
+  const post = fetcher.mock.calls.find(([, init]) => init?.method === "POST");
+  expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ frameIndex: 2, endFrameIndex: null });
+});
+
 it("opens a deep link at its action, keeps annotations private and copies chapters", async () => {
   const fetcher = vi.fn<typeof fetch>(async () =>
     Response.json({
