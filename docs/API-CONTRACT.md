@@ -28,14 +28,33 @@ Collection and deck-builder visibility is independent of battle eligibility:
 all deckable catalog entries remain visible, including preview cards. A deck
 containing beta-only cards needs the checkbox in Quick Match before launch.
 
+A bot room also accepts these creation options:
+
+- `openingHand`: 5 card IDs (`OPENING_HAND_SIZE`) that the server deals to the
+  player as the starting hand. The bot still draws at random. The API refuses the
+  option in any other room, in a scenario, story or replay practice room, and
+  when it is not a list of 5 IDs. It refuses the join when the player's main deck
+  cannot supply those cards. A match with a chosen hand does not enter the
+  player's recent results.
+- `controlsBothSeats: true`: one player controls both seats. The API accepts it
+  only together with a valid `replayPractice` position. The room then seats no
+  bot and sets `GameState.controlsBothSeats`.
+
 ## Match chat
 
-The `chat` message transport carries two isolated conversations. The API derives
-membership from the authenticated room role: seated players receive only player
-messages, and spectators receive only spectator messages. Both text and emotes
-follow this rule. Unseated clients receive neither conversation, and payloads
-cannot select a different sender role or audience. Existing moderation and
-per-sender cooldowns apply within each conversation.
+The `chat` message transport carries a player conversation and a spectator
+conversation. The API derives membership from the authenticated room role. By
+default the two are isolated: seated players receive only player messages, and
+spectators receive only spectator messages.
+
+The host of a private room can create it with `spectatorsCanChat: true`. Players
+and spectators then receive each other's messages. The room publishes the choice
+as `GameState.spectatorsCanChat`, and every game of a series keeps it. Bot,
+ranked, tournament and public rooms ignore the option, so they stay isolated.
+
+Both text and emotes follow these rules. Clients that are neither seated nor
+spectating receive nothing, and payloads cannot select a different sender role or
+audience. Moderation and the per-sender cooldown apply in both cases.
 
 ## Replay annotations
 
@@ -67,16 +86,22 @@ HTTP endpoints. All responses send `Cache-Control: private, no-store`.
 | `PATCH /replays/annotations/:matchId/notes/:id`    | The note's author         | The updated `ReplayNote`                          |
 | `DELETE /replays/annotations/:matchId/notes/:id`   | The note's author         | `{ ok: true }`                                    |
 
-- Markers take `{ frameIndex, turn, emoji }`; notes take
-  `{ frameIndex, turn, text }`; a note edit takes `{ text }`.
-- `frameIndex` is an integer from 0 to 4999, `turn` an integer from 0 to 10000,
+- Markers take `{ frameIndex, turn, emoji }`. Notes take
+  `{ frameIndex, turn, text, title?, category?, endFrameIndex? }`. A note edit
+  takes `{ text, title?, category?, endFrameIndex? }`.
+- `title` is at most 80 code points, and a blank title becomes `null`. `category`
+  is `combo`, `misplay` or `good_play`. `endFrameIndex` ends a segment: an integer
+  above the note's `frameIndex`, up to 19999. Each accepts `null`. A new note stores
+  `null` for an omitted field; an edit keeps the current value.
+- `frameIndex` is an integer from 0 to 19999, `turn` an integer from 0 to 10000,
   and `emoji` exactly one emoji (`isReplayMarkerEmoji`): one grapheme made only of
   emoji code points, at most 32 UTF-16 units. `ReplayMarkerEmoji` lists the 8
   presets the client offers first.
 - The API normalizes note text with `normalizeReplayNoteText`: it strips control
   and direction-override characters, keeps up to one blank line, and trims.
   The result must be 1 to 500 code points.
-- Errors: 400 `invalid_moment`, `invalid_emoji` or `invalid_text`, 401
+- Errors: 400 `invalid_moment`, `invalid_emoji`, `invalid_text` or
+  `invalid_details` (a bad `title`, `category` or `endFrameIndex`), 401
   `authentication_required`, 403 `not_allowed`, 404 for a malformed ID or an
   annotation the caller does not own, 409 `limit_reached`, and 429
   `too_many_requests`.
@@ -87,6 +112,33 @@ HTTP endpoints. All responses send `Cache-Control: private, no-store`.
   replay. `GET` returns the signed-in viewer's own `markers` and `notes`,
   `canAnnotate`, and `ownReplayIds` (the viewer's saved replays of the match,
   used for moment links). Guests get empty lists and `canAnnotate: false`.
+
+## Replay comments
+
+The two players of a match share one comment thread. It exists only when the
+match has a recorded replay and both seats belonged to accounts. All responses
+send `Cache-Control: private, no-store`, and every route needs a session.
+
+| Method and path                                | Who                   | Result                             |
+| ---------------------------------------------- | --------------------- | ---------------------------------- |
+| `GET /replays/comments/:matchId`               | Signed-in             | `ReplayCommentThread`              |
+| `POST /replays/comments/:matchId`              | A player of the match | 201 with the `ReplayCommentThread` |
+| `DELETE /replays/comments/:matchId/:commentId` | The comment's author  | The updated `ReplayCommentThread`  |
+
+- A thread is `{ available, replayId, comments }`. `replayId` is a saved replay of
+  the match that the viewer can open, or `null`. Comments are sorted by
+  `frameIndex`, then by ID.
+- `GET` answers `{ available: false, replayId: null, comments: [] }` when the
+  viewer did not play the match, or when either player blocked the other.
+- `POST` takes `{ frameIndex, turn, body }`, with the same moment limits as
+  annotations. The API trims `body`, which must be 1 to 500 characters. The
+  other player gets a `replay_comment` notification.
+- Each player can hold 100 comments per match. Deleting one frees its place.
+- Errors: 400 `invalid_moment`, `invalid_comment` or `comment_too_long`, 401
+  `authentication_required`, 403 `not_allowed` (not a player of the match, or
+  blocked), 404 for a malformed match ID, 404 `comment_not_found`, 409
+  `limit_reached`, 422 `comment_not_allowed` (blocked words), and 429
+  `too_many_requests`.
 
 ## Live match list
 
@@ -399,8 +451,10 @@ Expiry is checked before accepting an intent. When a player's match clock reache
 zero, the server counts a timeout for that player (`timerTimeouts0`,
 `timerTimeouts1`) and plays for that player until the turn ends: it answers each
 decision and combat response with its safe default, and ends the turn when that
-player owns it. Until then the server rejects that player's intents, except a
-surrender. The third timeout of one player in a game (`MATCH_TIMER_TIMEOUT_LIMIT`)
+player owns it. The first time the server plays for a player in a turn, the room
+sends `turnClockExpired { seat }` on the event channel to everyone in the room.
+Until the turn ends the server rejects that player's intents, except a surrender.
+The third timeout of one player in a game (`MATCH_TIMER_TIMEOUT_LIMIT`)
 ends the game through the ordinary `gameOver` pipeline with `reason: "timeout"`,
 cancelling open decision/phase waits. Inactivity is separate: a player who does not
 act for 90 seconds (`MatchInactivity.decisionSeconds`) loses the game at once.
@@ -442,6 +496,12 @@ An intent expresses a choice, never a state mutation. The engine validates the
 actor, phase, source, targets, costs, and pending-interaction ownership before
 changing state.
 
+Any intent payload may carry `actingSeat` (0 or 1), the seat it acts for. The room
+reads it apart from the intent fields. When it is absent, the intent acts for the
+sender's own seat. Naming the other seat works only while
+`GameState.controlsBothSeats` is true; otherwise the room refuses the intent with
+`actionRejected` and the reason `malformed-intent`.
+
 A `digivolve` intent with `appFusionLinkedInstanceId` explicitly declares App
 Fusion using that linked partner. The result must be in the acting player's hand
 and the base must be their battle-area Digimon. The server checks the pair
@@ -454,7 +514,9 @@ ordinary evolution; it does not automatically choose App Fusion.
 The shared schema exposes:
 
 - `GameState`: match status, active seat, phase, memory, players, winner, and
-  pending interaction metadata;
+  pending interaction metadata. `spectatorsCanChat` says whether players and
+  spectators share the chat, and `controlsBothSeats` whether one player controls
+  both seats;
 - `PlayerState`: deck, hand, trash, security, breeding area, egg deck, battle
   area, and player flags;
 - `Permanent`: controller, top card, digivolution cards, linked cards, DP, and
