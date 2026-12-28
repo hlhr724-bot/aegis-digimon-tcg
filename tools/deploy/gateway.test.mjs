@@ -513,6 +513,13 @@ test("static files are cached by content version and media revalidates without a
   );
   assert.equal((await fetch(`${origin}/data.json`)).headers.get("cache-control"), "no-cache");
 
+  const missingCardImage = await fetch(`${origin}/assets/card-images/EX14-053.webp`);
+  assert.equal(missingCardImage.status, 404);
+  assert.equal(missingCardImage.headers.get("cache-control"), "public, max-age=3600");
+  const missingChunk = await fetch(`${origin}/assets/missing-chunk.js`);
+  assert.equal(missingChunk.status, 404);
+  assert.equal(missingChunk.headers.get("cache-control"), "no-store");
+
   const sleeve = await fetch(`${origin}/sleeves/standard.webp`);
   const entityTag = sleeve.headers.get("etag");
   const modified = sleeve.headers.get("last-modified");
