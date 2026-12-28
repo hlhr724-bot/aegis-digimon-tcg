@@ -10,6 +10,9 @@ const cardId = "ED01-03";
 const yellowLevel5 = "BT1-059";
 const archangelWithAttackEffect = "EX1-029";
 const archangelWithInheritedAttackEffectOnly = "BD01-08";
+const archangelWithDebuffAttackEffect = "EX1-030";
+const archangelWithTwoAttackEffects = "EX12-044";
+const opponentLevel6 = "BT2-064";
 const wizardWithAttackEffect = "BD05-07";
 const vanilla = "BT1-009";
 
@@ -88,6 +91,61 @@ describe("ED01-03 Dominimon", () => {
   it("uses an Archangel's When Attacking effect when attacking", async () => {
     const s = await attackWithDominimon([archangelWithAttackEffect]);
     expect(s.perm("dominimon").currentDP).toBe(16000);
+  });
+
+  it.each([
+    ["buff", 16000, 0],
+    ["debuff", 12000, 3000],
+  ] as const)("uses only the chosen Archangel's effect: %s", async (chosen, dominimonDP, opponentLoss) => {
+    const preferInstanceIds: string[] = [];
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            {
+              card: cardId,
+              as: "dominimon",
+              under: [
+                { card: archangelWithAttackEffect, as: "buff" },
+                { card: archangelWithDebuffAttackEffect, as: "debuff" },
+              ],
+            },
+          ],
+          security: [vanilla, vanilla, vanilla],
+        },
+        1: { battleArea: [{ card: opponentLevel6, as: "opponent" }], security: [vanilla, vanilla] },
+      },
+      { autoSelectCards: true, autoAcceptOptional: true, preferInstanceIds },
+    );
+    preferInstanceIds.push(s.inst(chosen).instanceId);
+    await s.ready();
+    const opponentDP = s.perm("opponent").currentDP;
+    await attackPlayer({ setup: s, seat: 0, attacker: s.perm("dominimon") });
+    expect(s.perm("dominimon").currentDP).toBe(dominimonDP);
+    expect(opponentDP - s.perm("opponent").currentDP).toBe(opponentLoss);
+  });
+
+  it.each([
+    [0, 4000],
+    [1, 0],
+  ])("uses only When Attacking effect %i of an Archangel that has two", async (preferOptionIndex, opponentLoss) => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: cardId, as: "dominimon", under: [archangelWithTwoAttackEffects] }],
+          security: [vanilla, vanilla, vanilla],
+        },
+        1: { battleArea: [{ card: opponentLevel6, as: "opponent" }], security: [vanilla, vanilla] },
+      },
+      { autoSelectCards: true, autoAcceptOptional: true, autoChooseOption: true, preferOptionIndex },
+    );
+    await s.ready();
+    const opponentDP = s.perm("opponent").currentDP;
+    await attackPlayer({ setup: s, seat: 0, attacker: s.perm("dominimon") });
+    const choices = s.decisions.filter(({ req }) => req.kind === "chooseOption");
+    expect(choices).toHaveLength(1);
+    expect(choices[0]!.req.options?.choices).toHaveLength(2);
+    expect(opponentDP - s.perm("opponent").currentDP).toBe(opponentLoss);
   });
 
   it("does not use the effect of a card without the Archangel trait", async () => {

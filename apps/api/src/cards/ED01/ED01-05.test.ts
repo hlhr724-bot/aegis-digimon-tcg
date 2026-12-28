@@ -8,6 +8,7 @@ import "#api/cards/index";
 
 const cardId = "ED01-05";
 const vanilla = "BT1-009";
+const otherBlocker = "BT4-073";
 
 async function playJazamon() {
   const s = setupEngine(
@@ -61,6 +62,41 @@ describe("ED01-05 Jazamon", () => {
       expect(isOnField()).toBe(false);
     },
   );
+
+  it.each([
+    ["played", "otherBlocker"],
+    ["otherBlocker", "played"],
+  ])("protects only the chosen Blocker Digimon: %s", async (chosen, notChosen) => {
+    const preferInstanceIds: string[] = [];
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: vanilla, as: "vanilla" },
+            { card: otherBlocker, as: "otherBlocker" },
+          ],
+          hand: [{ card: cardId, as: "played" }],
+        },
+      },
+      { autoSelectCards: true, autoAcceptOptional: true, preferInstanceIds },
+    );
+    preferInstanceIds.push(s.inst(chosen).instanceId);
+    s.state.memory = 5;
+    await s.ready();
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("played").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.players[0]!.battleArea.length === 3);
+    await drainMicrotasks(40);
+    const isProtected = (alias: string) =>
+      observe(s.engine).isRestricted(
+        s.state.players[0]!.battleArea.find(({ topCard }) => topCard.instanceId === s.inst(alias).instanceId)!,
+        "beReturned",
+      );
+    expect(isProtected(chosen)).toBe(true);
+    expect(isProtected(notChosen)).toBe(false);
+    expect(isProtected("vanilla")).toBe(false);
+  });
 
   it("protects only a Digimon with Blocker, until the opponent's turn ends", async () => {
     const { s, jazamon } = await playJazamon();

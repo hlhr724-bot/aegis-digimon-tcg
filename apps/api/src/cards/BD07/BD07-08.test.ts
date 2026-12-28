@@ -2,7 +2,7 @@ import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { describe, expect, it } from "vitest";
 import { runtimeCompiledCard } from "#api/engine/effects/interpreter";
 import { advance } from "#api/engine/testkit/advance";
-import { drainMicrotasks, settle, setupEngine } from "#api/engine/testkit/harness";
+import { drainMicrotasks, settle, setupEngine, type SetupEngineOptions } from "#api/engine/testkit/harness";
 import { observe } from "#api/engine/testkit/observe";
 import "#api/cards/index";
 
@@ -34,7 +34,11 @@ async function memoryAtMainPhaseWith(digimon: string) {
   return memory;
 }
 
-async function activateMain(host: string, hand: string[]) {
+async function activateMain(
+  host: string,
+  hand: string[],
+  optionalAnswer: SetupEngineOptions = { autoAcceptOptional: true },
+) {
   const s = setupEngine(
     {
       0: {
@@ -45,7 +49,7 @@ async function activateMain(host: string, hand: string[]) {
         hand,
       },
     },
-    { autoSelectCards: true, autoAcceptOptional: true },
+    { autoSelectCards: true, ...optionalAnswer },
   );
   await s.ready();
   const effect = observe(s.engine).activatableEffects(s.perm("koga"))[0];
@@ -98,6 +102,15 @@ describe("BD07-08 Koga Kurusu", () => {
 
     expect(s.perm("host").stack).toHaveLength(1);
     expect(s.state.players[0]!.hand).toHaveLength(1);
+  });
+
+  it("neither suspends nor places a card when its owner declines", async () => {
+    const s = await activateMain(filmon, [yellowLevel3], { autoDeclineOptional: true });
+
+    expect(s.decisions.filter(({ req }) => req.kind === "optional")).toHaveLength(1);
+    expect(s.perm("koga").isSuspended).toBe(false);
+    expect(s.perm("host").stack.map((card) => card.cardId)).toEqual([redLevel3]);
+    expect(s.state.players[0]!.hand.map((card) => card.cardId)).toEqual([yellowLevel3]);
   });
 
   it("activates only once per turn", async () => {
