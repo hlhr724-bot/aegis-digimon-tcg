@@ -36,7 +36,7 @@ const laterIds = [
 ];
 
 it("appends canonical sealed migrations after the complete upstream registry", () => {
-  expect(migrations.slice(-26).map((migration) => migration.id)).toEqual([
+  expect(migrations.slice(-27).map((migration) => migration.id)).toEqual([
     "057-deck-matchup-results",
     "058-optional-ranked-region",
     "059-competitive-archetypes",
