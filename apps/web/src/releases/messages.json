@@ -1,4 +1,34 @@
 {
+  "releases.1.109.0-beta.summary": {
+    "en": "This update adds three DATA SQUAD Tamers from EX14 and lets you choose the order of cards that return from the hand or trash to a deck.",
+    "pt-BR": "Esta atualização adiciona três Tamers DATA SQUAD do EX14 e permite escolher a ordem das cartas que voltam da mão ou do lixo para um deck.",
+    "es": "Esta actualización añade tres Tamers DATA SQUAD de EX14 y te permite elegir el orden de las cartas que vuelven de la mano o del descarte a un mazo.",
+    "it": "Questo aggiornamento aggiunge tre Tamer DATA SQUAD di EX14 e ti permette di scegliere l'ordine delle carte che tornano dalla mano o dagli scarti in un mazzo."
+  },
+  "releases.1.109.0-beta.feature.dataSquadTamers": {
+    "en": "Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) and Masaki Nitta (EX14-073) are now playable. Yuma and Tsukasa have English and Japanese artwork. Masaki has English artwork only.",
+    "pt-BR": "Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) e Masaki Nitta (EX14-073) já estão disponíveis para jogar. Yuma e Tsukasa têm artes em inglês e japonês. Masaki tem arte só em inglês.",
+    "es": "Ya puedes jugar a Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) y Masaki Nitta (EX14-073). Yuma y Tsukasa tienen ilustraciones en inglés y japonés. Masaki solo tiene ilustración en inglés.",
+    "it": "Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) e Masaki Nitta (EX14-073) sono ora disponibili. Yuma e Tsukasa hanno illustrazioni in inglese e giapponese. Masaki ha solo l'illustrazione in inglese."
+  },
+  "releases.1.109.0-beta.feature.kuzuhamonArt": {
+    "en": "A new alternate art is available for Kuzuhamon: Maid Mode (EX14-024).",
+    "pt-BR": "Há uma nova arte alternativa para Kuzuhamon: Maid Mode (EX14-024).",
+    "es": "Hay una nueva ilustración alternativa para Kuzuhamon: Maid Mode (EX14-024).",
+    "it": "È disponibile una nuova illustrazione alternativa per Kuzuhamon: Maid Mode (EX14-024)."
+  },
+  "releases.1.109.0-beta.fix.deckReturnOrder": {
+    "en": "When your effect returns two or more cards from the hand or trash to a deck, you now choose their order. This includes Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) and Phoenixmon (BT23-015).",
+    "pt-BR": "Quando um efeito seu devolve duas ou mais cartas da mão ou do lixo para um deck, agora você escolhe a ordem delas. Isso inclui Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) e Phoenixmon (BT23-015).",
+    "es": "Cuando un efecto tuyo devuelve dos o más cartas de la mano o del descarte a un mazo, ahora eliges su orden. Esto incluye a Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) y Phoenixmon (BT23-015).",
+    "it": "Quando un tuo effetto rimette due o più carte dalla mano o dagli scarti in un mazzo, ora ne scegli l'ordine. Questo vale anche per Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) e Phoenixmon (BT23-015)."
+  },
+  "releases.1.109.0-beta.fix.printedTraits": {
+    "en": "Nine cards now show the traits printed on the card. For example, Mojyamon (BT6-024) now has [Rare Animal] and Kakkinmon (EX6-005) has [Armor].",
+    "pt-BR": "Nove cartas agora mostram os traços impressos na carta. Por exemplo, Mojyamon (BT6-024) agora tem [Rare Animal] e Kakkinmon (EX6-005) tem [Armor].",
+    "es": "Nueve cartas ahora muestran los rasgos impresos en la carta. Por ejemplo, Mojyamon (BT6-024) ahora tiene [Rare Animal] y Kakkinmon (EX6-005) tiene [Armor].",
+    "it": "Nove carte ora mostrano i tratti stampati sulla carta. Per esempio, Mojyamon (BT6-024) ora ha [Rare Animal] e Kakkinmon (EX6-005) ha [Armor]."
+  },
   "releases.1.108.0-beta.summary": {
     "en": "This update redesigns the match screen, asks one question instead of two when an effect uses a card from your hand, and fixes ＜Piercing＞ and three cards.",
     "pt-BR": "Esta atualização redesenha a tela da partida, faz uma pergunta em vez de duas quando um efeito usa uma carta da sua mão e corrige o ＜Piercing＞ e três cartas.",
