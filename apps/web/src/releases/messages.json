@@ -53,6 +53,12 @@
     "es": "Mazos de la comunidad: el detalle de la carta vuelve a abrirse a un lado. Antes se abría debajo de los comentarios.",
     "it": "Mazzi della comunità: il dettaglio della carta si apre di nuovo a lato. Prima si apriva sotto i commenti."
   },
+  "releases.1.112.0-beta.fix.whenDigivolvingBadge": {
+    "en": "A Digimon whose [When Digivolving] effects are blocked now always shows the \"No [When Digivolving]\" badge. Before, some blocks, such as the one from ST22-04 Taomon, showed no badge.",
+    "pt-BR": "Um Digimon com os efeitos [When Digivolving] bloqueados agora sempre mostra o selo \"Sem [When Digivolving]\". Antes, alguns bloqueios, como o do Taomon ST22-04, não mostravam o selo.",
+    "es": "Un Digimon con los efectos [When Digivolving] bloqueados ahora siempre muestra la insignia \"Sin [When Digivolving]\". Antes, algunos bloqueos, como el de Taomon ST22-04, no mostraban la insignia.",
+    "it": "Un Digimon con gli effetti [When Digivolving] bloccati ora mostra sempre il segnalino \"Nessun [When Digivolving]\". Prima, alcuni blocchi, come quello di Taomon ST22-04, non mostravano il segnalino."
+  },
   "releases.1.111.0-beta.summary": {
     "en": "This update publishes the rules guide as pages you can open and share, turns the menu into real links, and makes the home page load faster.",
     "pt-BR": "Esta atualização publica o guia de regras em páginas que você pode abrir e compartilhar, transforma o menu em links de verdade e faz a página inicial carregar mais rápido.",
