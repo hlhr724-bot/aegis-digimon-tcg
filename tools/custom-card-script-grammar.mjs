@@ -24,23 +24,30 @@ export function buildScriptFiles({ effects = JSON.parse(readFileSync(EFFECTS_PAT
     onAction: (entry) => actions.push(entry),
   });
   const examples = buildActionExamples({ actions, builtInReferences: grammar.builtInReferences });
-  return { files: { "grammar.json": grammar, "actionExamples.json": examples }, undeclared };
+  return { files: { officialScriptGrammarText: grammar, customScriptActionExamplesText: examples }, undeclared };
 }
 
-export function findStaleFiles(files) {
-  return Object.entries(files)
-    .filter(([name, contents]) => {
-      const path = join(OUTPUT_PATH, name);
-      return !existsSync(path) || !isDeepStrictEqual(JSON.parse(readFileSync(path, "utf8")), contents);
-    })
-    .map(([name]) => name);
+export async function findStaleFiles(files) {
+  const stale = [];
+  for (const [name, contents] of Object.entries(files)) {
+    const path = getModulePath(name);
+    const current = existsSync(path) ? JSON.parse((await import(pathToFileURL(path).href))[name]) : undefined;
+    if (!isDeepStrictEqual(current, contents)) {
+      stale.push(name);
+    }
+  }
+  return stale;
 }
 
-function formatJson(contents) {
-  const result = spawnSync("pnpm", ["exec", "oxfmt", "--stdin-filepath=grammar.json", "--threads=1"], {
+function getModulePath(name) {
+  return join(OUTPUT_PATH, `${name}.ts`);
+}
+
+function formatModule({ name, contents }) {
+  const result = spawnSync("pnpm", ["exec", "oxfmt", `--stdin-filepath=${name}.ts`, "--threads=1"], {
     cwd: ROOT,
     encoding: "utf8",
-    input: JSON.stringify(contents),
+    input: `export const ${name}: string = ${JSON.stringify(JSON.stringify(contents))};\n`,
     maxBuffer: 32 * 1024 * 1024,
     timeout: FORMAT_TIMEOUT_MS,
   });
@@ -50,22 +57,22 @@ function formatJson(contents) {
   return result.stdout;
 }
 
-function main() {
+async function main() {
   const options = process.argv.slice(2).filter((argument) => argument !== "--");
   const unknown = options.find((argument) => argument !== "--check");
   if (unknown !== undefined) {
     throw new Error(`Unknown argument: ${unknown}\n\nUsage: node tools/custom-card-script-grammar.mjs [--check]`);
   }
   const { files, undeclared } = buildScriptFiles();
-  const stale = findStaleFiles(files);
+  const stale = await findStaleFiles(files);
   if (options.includes("--check") && stale.length > 0) {
     throw new Error(
       `Custom card script files are stale: ${stale.join(", ")}. Run: node tools/custom-card-script-grammar.mjs`,
     );
   }
   for (const name of stale) {
-    writeAtomically(join(OUTPUT_PATH, name), formatJson(files[name]));
-    console.log(`Wrote ${relative(ROOT, join(OUTPUT_PATH, name))}.`);
+    writeAtomically(getModulePath(name), formatModule({ name, contents: files[name] }));
+    console.log(`Wrote ${relative(ROOT, getModulePath(name))}.`);
   }
   if (stale.length === 0) {
     console.log("Custom card script files are current.");
@@ -78,7 +85,7 @@ function main() {
 const invokedPath = process.argv[1] ? fileURLToPath(pathToFileURL(process.argv[1])) : undefined;
 if (invokedPath === fileURLToPath(import.meta.url)) {
   try {
-    main();
+    await main();
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
