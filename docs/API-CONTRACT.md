@@ -337,13 +337,13 @@ that player's mulligan seconds, labelled "Mulligan", where the match clock usual
 
 Combo time: each decision the engine asks of a player (trigger order, targets,
 selections, optional "activate?" choices; every `DecisionRequest` except the
-mulligan), confirmed card play and confirmed digivolution adds 3 seconds
-(`MATCH_TIMER_DECISION_BONUS_SECONDS`) to that player's match clock. These actions
-share a limit of 30 seconds per player per turn
-(`MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN`). Rejected actions, attacks
-and ending the turn add nothing. Combo time never raises a reserve above its
-starting value. All
-timer constants live in `packages/shared/src/matchTimer.ts`.
+mulligan), confirmed card play, confirmed digivolution and confirmed attack adds
+3 seconds (`MATCH_TIMER_DECISION_BONUS_SECONDS`) to that player's match clock.
+These actions share a limit of 60 seconds per player per turn
+(`MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN`). Rejected actions and ending
+the turn add nothing. A player who ran out of time in a turn gains no combo time
+for the rest of that turn. Combo time never raises a reserve above its starting
+value. All timer constants live in `packages/shared/src/matchTimer.ts`.
 
 Private-room creators may also choose `timerStartSeconds` (60, 180, 300, 600).
 Invalid values use the defaults; private reserves are capped at their chosen starting time.
@@ -395,8 +395,15 @@ consuming that player's time once its pause ends. Waiting rooms do not consume t
 A player's clock never runs before that player has a decision of their own: the
 opponent's end of turn and the automatic unsuspend, draw and breeding-entry steps
 charge nobody, and the new turn's clock starts after its animations.
-Expiry is checked before accepting an intent and ends the match through the ordinary
-`gameOver` pipeline with `reason: "timeout"`, cancelling open decision/phase waits.
+Expiry is checked before accepting an intent. When a player's match clock reaches
+zero, the server counts a timeout for that player (`timerTimeouts0`,
+`timerTimeouts1`) and plays for that player until the turn ends: it answers each
+decision and combat response with its safe default, and ends the turn when that
+player owns it. Until then the server rejects that player's intents, except a
+surrender. The third timeout of one player in a game (`MATCH_TIMER_TIMEOUT_LIMIT`)
+ends the game through the ordinary `gameOver` pipeline with `reason: "timeout"`,
+cancelling open decision/phase waits. Inactivity is separate: a player who does not
+act for 90 seconds (`MatchInactivity.decisionSeconds`) loses the game at once.
 Clock-only schema patches do not advance the gameplay `stateVersion`.
 
 ## Player portrait
