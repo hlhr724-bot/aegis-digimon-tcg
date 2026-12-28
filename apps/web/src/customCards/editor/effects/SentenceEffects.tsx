@@ -21,6 +21,7 @@ import { EffectBlock } from "@/customCards/editor/effects/EffectBlock";
 import { getPrintedTrigger } from "@/customCards/editor/effects/getPrintedTrigger";
 import { listActionChoices } from "@/customCards/editor/effects/listActionChoices";
 import { listTriggerChoices } from "@/customCards/editor/effects/listTriggerChoices";
+import { PartsDialog } from "@/customCards/editor/effects/PartsDialog";
 import type { ReadbackMessages } from "@/customCards/editor/effects/ReadbackMessages";
 import { rankActionChoices } from "@/customCards/editor/effects/rankActionChoices";
 import { ReadbackSentence } from "@/customCards/editor/effects/ReadbackSentence";
@@ -48,6 +49,7 @@ type Props = {
 type OpenDialog =
   | { kind: "value"; segment: ReadbackValueSegment; token: HTMLElement }
   | { kind: "action"; listPath: CustomScriptPath }
+  | { kind: "parts"; effectIndex: number }
   | { kind: "effect" };
 
 const KEYWORD_CHOICE = "keyword";
@@ -201,6 +203,7 @@ export function SentenceEffects({
               onEditValue,
               menu: hasSingleEffect ? menu : undefined,
               onAddAction: () => setDialog({ kind: "action", listPath: ["effects", index, "actions"] }),
+              onChangeParts: () => setDialog({ kind: "parts", effectIndex: index }),
             }
           }
         />
@@ -254,6 +257,15 @@ export function SentenceEffects({
             }}
           />
         </SheetDialog>
+      ) : null}
+      {dialog?.kind === "parts" ? (
+        <PartsDialog
+          script={script}
+          effectIndex={dialog.effectIndex}
+          messages={messages}
+          onChange={(changed) => apply({ isValid: true, script: changed })}
+          onClose={() => setDialog(undefined)}
+        />
       ) : null}
       {dialog?.kind === "effect" ? (
         <SheetDialog title={t("customCards.editor.effect.whenTitle")} onClose={() => setDialog(undefined)}>

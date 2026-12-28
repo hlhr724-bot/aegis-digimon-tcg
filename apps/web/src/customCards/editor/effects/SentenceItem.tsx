@@ -1,10 +1,11 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
 import { OfficialCardChips } from "@/customCards/editor/effects/OfficialCardChips";
 import { OfficialWordings } from "@/customCards/editor/effects/OfficialWordings";
 import { Icons } from "@/design/icons";
+import { Alert } from "@/design/primitives";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import { EffectText } from "@/game/EffectText";
 import type { TranslationKey } from "@/i18n/translationTypes";
@@ -18,6 +19,7 @@ type Props = {
   isKeptManual: boolean;
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
+  onStartFrom?: (officialScript: string) => boolean;
   children: ReactNode;
 };
 
@@ -40,10 +42,21 @@ function getStateKey(row: SentenceRow): TranslationKey {
     : "customCards.editor.clause.exact";
 }
 
-export function SentenceItem({ id, row, isStale, isKeptManual, onOpenCard, onUseWording, children }: Props) {
+export function SentenceItem({
+  id,
+  row,
+  isStale,
+  isKeptManual,
+  onOpenCard,
+  onUseWording,
+  onStartFrom,
+  children,
+}: Props) {
   const { t } = useTranslation();
   const isWide = useMediaQuery("(width >= 960px)");
   const bodyId = useId();
+  const itemRef = useRef<HTMLLIElement>(null);
+  const [isRefused, setIsRefused] = useState(false);
   const { clause, isUnderstood, isUnfinished } = row;
   const isCovered = isSentenceCovered(row);
   const [isExpanded, setIsExpanded] = useState(!isCovered);
@@ -58,8 +71,17 @@ export function SentenceItem({ id, row, isStale, isKeptManual, onOpenCard, onUse
       <span>{t(isOpen ? getStateKey(row) : shortStateKey)}</span>
     </span>
   );
+
+  function startFrom(officialScript: string) {
+    const isStarted = onStartFrom?.(officialScript) === true;
+    setIsRefused(!isStarted);
+    if (isStarted) {
+      itemRef.current?.focus({ preventScroll: true });
+    }
+  }
+
   return (
-    <li id={id} className="cc-sentence" data-covered={isCovered || undefined} tabIndex={-1}>
+    <li ref={itemRef} id={id} className="cc-sentence" data-covered={isCovered || undefined} tabIndex={-1}>
       <div className="cc-sentence-printed">
         {isCollapsible ? (
           <button
@@ -96,6 +118,9 @@ export function SentenceItem({ id, row, isStale, isKeptManual, onOpenCard, onUse
                   )}
                 </p>
                 {clause.similar.length > 0 ? <small>{t("customCards.editor.clause.differenceHelp")}</small> : null}
+                {onStartFrom && clause.similar.some(({ script }) => script !== undefined) ? (
+                  <small>{t("customCards.editor.clause.startHelp")}</small>
+                ) : null}
               </div>
               <OfficialWordings
                 sentence={clause.text}
@@ -103,7 +128,9 @@ export function SentenceItem({ id, row, isStale, isKeptManual, onOpenCard, onUse
                 isDisabled={isStale}
                 onOpenCard={onOpenCard}
                 onUse={onUseWording}
+                onStart={onStartFrom && startFrom}
               />
+              {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
             </>
           ) : null}
           {children}

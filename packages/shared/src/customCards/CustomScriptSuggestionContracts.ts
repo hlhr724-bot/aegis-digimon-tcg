@@ -10,6 +10,7 @@ export type SuggestCustomScriptRequest = Pick<
 export interface SimilarOfficialClause {
   text: string;
   cardIds: string[];
+  script?: string;
 }
 
 export interface SuggestedClause {

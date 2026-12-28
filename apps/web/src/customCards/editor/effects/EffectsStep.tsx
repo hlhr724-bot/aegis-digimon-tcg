@@ -15,6 +15,7 @@ import type { ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { undoScriptChange } from "@/customCards/editor/draft/undoScriptChange";
+import { addOfficialEffect } from "@/customCards/editor/effects/addOfficialEffect";
 import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { getShownScript } from "@/customCards/editor/effects/getShownScript";
@@ -72,6 +73,8 @@ type ChangeSentenceParams = {
   index: number;
   wording: string;
 };
+
+type StartFromParams = { section: CustomTextSection; sentence: string; officialScript: string };
 
 const EMPTY_SCRIPT: CompiledCard = { coverage: "full", effects: [], residual: [] };
 
@@ -234,6 +237,20 @@ export function EffectsStep({
       ? []
       : [{ section: value, textKey, text, rows: text.trim() === "" ? [] : rows, otherEffectIndexes }];
   });
+  function startFromOfficial({ section, sentence, officialScript }: StartFromParams): boolean {
+    const started = addOfficialEffect({
+      script: shownScript,
+      officialScript,
+      section,
+      sentence,
+      isDual: isDualDraft(facts),
+    });
+    if (started) {
+      changeByAuthor(formatCustomScript(started));
+    }
+    return started !== undefined;
+  }
+
   const onEdited =
     isInvalid || script.isKeptManual ? undefined : (edited: CompiledCard) => changeByAuthor(formatCustomScript(edited));
 
@@ -349,6 +366,10 @@ export function EffectsStep({
                       isKeptManual={script.isKeptManual}
                       onOpenCard={setOpenCardId}
                       onUseWording={(wording) => changeSentence({ section, textKey, text, rows, index, wording })}
+                      onStartFrom={
+                        onEdited &&
+                        ((officialScript) => startFromOfficial({ section, sentence: row.clause.text, officialScript }))
+                      }
                     >
                       {script.isKeptManual ? (
                         <p className="cc-section-empty">{t("customCards.editor.manual.byHand")}</p>

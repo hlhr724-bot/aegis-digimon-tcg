@@ -12,9 +12,10 @@ type Props = {
   isDisabled: boolean;
   onOpenCard: (cardId: string) => void;
   onUse: (wording: string) => void;
+  onStart?: (script: string) => void;
 };
 
-export function OfficialWordings({ sentence, wordings, isDisabled, onOpenCard, onUse }: Props) {
+export function OfficialWordings({ sentence, wordings, isDisabled, onOpenCard, onUse, onStart }: Props) {
   const { t } = useTranslation();
   function renderPiece({ text, change }: { text: string; change: WordChange }) {
     if (change === WordChange.KEPT.value) {
@@ -34,7 +35,7 @@ export function OfficialWordings({ sentence, wordings, isDisabled, onOpenCard, o
   }
   return wordings.length === 0 ? null : (
     <ul className="cc-wordings" aria-label={t("customCards.editor.clause.wordings")}>
-      {wordings.map(({ text, cardIds }) => (
+      {wordings.map(({ text, cardIds, script }) => (
         <li key={text}>
           <div>
             <p>
@@ -47,15 +48,28 @@ export function OfficialWordings({ sentence, wordings, isDisabled, onOpenCard, o
             </p>
             <OfficialCardChips cardIds={cardIds} onOpenCard={onOpenCard} />
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isDisabled}
-            aria-label={t("customCards.editor.clause.useNamed", { wording: text })}
-            onClick={() => onUse(text)}
-          >
-            {t("customCards.editor.clause.use")}
-          </Button>
+          <div className="cc-wording-actions">
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={isDisabled}
+              aria-label={t("customCards.editor.clause.useNamed", { wording: text })}
+              onClick={() => onUse(text)}
+            >
+              {t("customCards.editor.clause.use")}
+            </Button>
+            {onStart && script !== undefined ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={isDisabled}
+                aria-label={t("customCards.editor.clause.startNamed", { wording: text })}
+                onClick={() => onStart(script)}
+              >
+                {t("customCards.editor.clause.start")}
+              </Button>
+            ) : null}
+          </div>
         </li>
       ))}
     </ul>

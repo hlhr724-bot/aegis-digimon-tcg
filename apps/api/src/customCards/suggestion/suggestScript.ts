@@ -68,7 +68,7 @@ function suggestClause({ index, section, text, labels }: ClauseParams): Scripted
     };
     return canCombine([piece]) ? { clause, piece } : { clause: withoutScript(clause) };
   }
-  const similar = findSimilarClauses({ index, text, labels });
+  const similar = findSimilarClauses({ index, section, text, labels });
   const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
   return { clause: { section, text, match, effectCount: 0, cardIds: [], similar } };
 }
