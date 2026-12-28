@@ -84,7 +84,16 @@ describe("BoosterBinders", () => {
   it("ignores damaged stored binders", () => {
     localStorage.setItem(
       BOOSTER_BINDERS_KEY,
-      JSON.stringify([{ id: "broken" }, { id: "good", name: "Good", setId: "BT1", cards: [{ cardId: "BT1-010" }] }]),
+      JSON.stringify([
+        { id: "broken" },
+        { id: "bad-art", name: "Bad art", setId: "BT1", cards: [{ cardId: "BT1-010", artId: 7 }] },
+        {
+          id: "good",
+          name: "Good",
+          setId: "BT1",
+          cards: [{ cardId: "BT1-010" }, { cardId: "BT1-011", artId: "BT1-011_P1" }],
+        },
+      ]),
     );
     expect(readBoosterBinders().map((binder) => binder.id)).toEqual(["good"]);
   });

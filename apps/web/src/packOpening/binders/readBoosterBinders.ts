@@ -12,7 +12,11 @@ function isBoosterBinder(value: unknown): value is BoosterBinder {
     Array.isArray(binder.cards) &&
     binder.cards.every(
       (card: unknown) =>
-        typeof card === "object" && card !== null && "cardId" in card && typeof card.cardId === "string",
+        typeof card === "object" &&
+        card !== null &&
+        "cardId" in card &&
+        typeof card.cardId === "string" &&
+        (!("artId" in card) || card.artId === undefined || typeof card.artId === "string"),
     )
   );
 }
