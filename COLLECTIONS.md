@@ -367,6 +367,8 @@ Migration [079-ranked-best-of](apps/api/src/db/migrations/079-ranked-best-of.ts)
 
 Migration [080-ranked-best-of-three-record](apps/api/src/db/migrations/080-ranked-best-of-three-record.ts) adds `bo3_wins`, `bo3_losses` and `bo3_draws` to `ranked_standings` and `ranked_bo3_wins`, `ranked_bo3_losses` and `ranked_bo3_draws` to `player_stats` (integer, default 0). A rated best-of-three series adds to them and to the totals; best of one is the total minus that part. There is no backfill: results before best of three opened count as best of one.
 
+Migration [083-ranked-pairs-heartbeat-index](apps/api/src/db/migrations/083-ranked-pairs-heartbeat-index.ts) adds the index `ranked_pairs_heartbeat_idx` on `ranked_pairs(heartbeat_at)`. The ranked pairing reads the pairs of the last 30 minutes by `heartbeat_at` to avoid repeat opponents.
+
 ### Sealed tournaments
 
 `tournaments.sealed_configuration` stores the product configuration (JSONB); `sealed_build_deadline_at` is the preparation deadline (bigint). `tournament_sealed_pools` is keyed by `participant_id` (FK to `tournament_participants`) and stores packs, allocation time, revision and ready window. `tournament_sealed_decks` is keyed by `(participant_id, revision)` with a foreign key to the pool; it stores the window, submitted list, deck snapshot and submission time.

@@ -32,6 +32,7 @@ const laterIds = [
   "080-ranked-best-of-three-record",
   "081-replay-note-segments",
   "082-replay-comments",
+  "083-ranked-pairs-heartbeat-index",
 ];
 
 it("appends canonical sealed migrations after the complete upstream registry", () => {

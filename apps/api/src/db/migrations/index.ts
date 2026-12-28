@@ -81,6 +81,7 @@ import { rankedBestOf } from "#api/db/migrations/079-ranked-best-of";
 import { rankedBestOfThreeRecord } from "#api/db/migrations/080-ranked-best-of-three-record";
 import { replayNoteSegments } from "#api/db/migrations/081-replay-note-segments";
 import { replayComments } from "#api/db/migrations/082-replay-comments";
+import { rankedPairsHeartbeatIndex } from "#api/db/migrations/083-ranked-pairs-heartbeat-index";
 import { matchAbandonCooldowns } from "#api/db/migrations/070-match-abandon-cooldowns";
 import { deckFolder } from "#api/db/migrations/071-deck-folder";
 import { communityDeckComments } from "#api/db/migrations/072-community-deck-comments";
@@ -169,4 +170,5 @@ export const migrations: readonly Migration[] = [
   rankedBestOfThreeRecord,
   replayNoteSegments,
   replayComments,
+  rankedPairsHeartbeatIndex,
 ];
