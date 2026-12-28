@@ -2,7 +2,10 @@ import { useMemo, useRef, useState } from "react";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { addCustomScriptAction } from "@aegis/shared/customCards/script/addCustomScriptAction";
 import type { CustomScriptPath } from "@aegis/shared/customCards/script/CustomScriptProblem";
-import type { ReadbackValueSegment } from "@aegis/shared/customCards/script/CustomScriptReadback";
+import type {
+  CustomScriptEffectReadback,
+  ReadbackValueSegment,
+} from "@aegis/shared/customCards/script/CustomScriptReadback";
 import type { CustomScriptValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
 import { moveCustomScriptAction } from "@aegis/shared/customCards/script/moveCustomScriptAction";
 import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
@@ -14,12 +17,14 @@ import type { EffectTrigger } from "@aegis/shared/effects/ir/triggers";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { ChoiceList } from "@/customCards/editor/effects/ChoiceList";
 import { createSectionEffect } from "@/customCards/editor/effects/createSectionEffect";
-import { EffectBlock, type EffectEditing } from "@/customCards/editor/effects/EffectBlock";
+import { EffectBlock } from "@/customCards/editor/effects/EffectBlock";
 import { getPrintedTrigger } from "@/customCards/editor/effects/getPrintedTrigger";
 import { listActionChoices } from "@/customCards/editor/effects/listActionChoices";
 import { listTriggerChoices } from "@/customCards/editor/effects/listTriggerChoices";
 import type { ReadbackMessages } from "@/customCards/editor/effects/ReadbackMessages";
+import { rankActionChoices } from "@/customCards/editor/effects/rankActionChoices";
 import { ReadbackSentence } from "@/customCards/editor/effects/ReadbackSentence";
+import { SentenceMenu, type SentenceMenuGroup } from "@/customCards/editor/effects/SentenceMenu";
 import { ValueDialog } from "@/customCards/editor/effects/ValueDialog";
 import { Icons } from "@/design/icons";
 import { Alert, Button } from "@/design/primitives";
@@ -32,9 +37,12 @@ type Props = {
   effectIndexes: readonly number[];
   sentence?: string;
   suggestedEffects?: readonly CardEffect[];
+  missingDetails?: CompiledCard;
   showsCardDetails?: boolean;
+  isStale?: boolean;
   messages: ReadbackMessages;
   onEdited?: (script: CompiledCard) => void;
+  onRemoveSentence?: () => void;
 };
 
 type OpenDialog =
@@ -50,9 +58,12 @@ export function SentenceEffects({
   effectIndexes,
   sentence,
   suggestedEffects = [],
+  missingDetails,
   showsCardDetails = false,
+  isStale = false,
   messages,
   onEdited,
+  onRemoveSentence,
 }: Props) {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -60,8 +71,8 @@ export function SentenceEffects({
   const [isRefused, setIsRefused] = useState(false);
   const readback = useMemo(() => readCustomScript(script), [script]);
   const actionChoices = useMemo(
-    () => (dialog?.kind === "action" ? listActionChoices({ messages, t }) : []),
-    [dialog?.kind, messages, t],
+    () => rankActionChoices({ choices: dialog?.kind === "action" ? listActionChoices({ messages, t }) : [], sentence }),
+    [dialog?.kind, messages, sentence, t],
   );
   const triggerChoices = useMemo(() => listTriggerChoices(messages), [messages]);
   const effects = effectIndexes.flatMap((index) => {
@@ -69,9 +80,14 @@ export function SentenceEffects({
     return effect ? [{ effect, index }] : [];
   });
   const cardDetails = showsCardDetails ? readback.cardDetails : [];
+  const isEmpty = effects.length === 0 && cardDetails.length === 0;
   const isSecurity = section === CustomTextSection.SECURITY.value;
   const onEditValue =
-    onEdited && ((segment: ReadbackValueSegment, token: HTMLElement) => setDialog({ kind: "value", segment, token }));
+    onEdited &&
+    ((segment: ReadbackValueSegment, token: HTMLElement) => {
+      token.focus();
+      setDialog({ kind: "value", segment, token });
+    });
 
   function apply(validation: CustomScriptValidation) {
     setDialog(undefined);
@@ -100,32 +116,91 @@ export function SentenceEffects({
     }
   }
 
-  function getEditing(index: number): EffectEditing | undefined {
-    if (!onEditValue) {
-      return undefined;
+  function addKnownEffect() {
+    if (missingDetails) {
+      const { effects: ownEffects } = script;
+      apply(
+        setCustomScriptValue({ script: { ...missingDetails, ...script }, path: ["effects"], value: [...ownEffects] }),
+      );
+    } else {
+      addEffects(suggestedEffects);
     }
+  }
+
+  function getEffectActions({ effect, index }: { effect: CustomScriptEffectReadback; index: number }) {
     const listPath = ["effects", index, "actions"];
+    const { frequency, actions } = effect;
+    const number = index + 1;
     return {
-      onEditValue,
-      onToggleLimit: (hasLimit) =>
-        apply(
-          setCustomScriptValue({
-            script,
-            path: ["effects", index, "frequency"],
-            value: hasLimit ? "OncePerTurn" : undefined,
-          }),
-        ),
-      onAddAction: () => setDialog({ kind: "action", listPath }),
-      onMoveAction: (indexes) => apply(moveCustomScriptAction({ script, listPath, ...indexes })),
-      onRemoveAction: (actionIndex) => apply(removeCustomScriptAction({ script, listPath, index: actionIndex })),
-      onRemoveEffect: () => apply(removeCustomScriptEffect({ script, index })),
+      label: t("customCards.editor.effect.label", { number }),
+      actions: [
+        {
+          label: t(frequency ? "customCards.editor.effect.removeLimit" : "customCards.editor.effect.addLimit"),
+          onSelect: () =>
+            apply(
+              setCustomScriptValue({
+                script,
+                path: ["effects", index, "frequency"],
+                value: frequency ? undefined : "OncePerTurn",
+              }),
+            ),
+        },
+        ...actions.slice(1).map((_, position) => ({
+          label: t("customCards.editor.action.moveUp", { number: position + 2 }),
+          onSelect: () =>
+            apply(moveCustomScriptAction({ script, listPath, fromIndex: position + 1, toIndex: position })),
+        })),
+        ...actions.map((_, actionIndex) => ({
+          label: t("customCards.editor.action.remove", { number: actionIndex + 1 }),
+          isRemoval: true,
+          onSelect: () => apply(removeCustomScriptAction({ script, listPath, index: actionIndex })),
+        })),
+        {
+          label: t("customCards.editor.effect.remove", { number }),
+          isRemoval: true,
+          onSelect: () => apply(removeCustomScriptEffect({ script, index })),
+        },
+      ],
     };
   }
+
+  function getMenuGroups(): SentenceMenuGroup[] {
+    const sentenceActions = [
+      ...(cardDetails.length === 0
+        ? [{ label: t("customCards.editor.effect.addAnother"), onSelect: startEffect }]
+        : []),
+      ...(onRemoveSentence && !isStale
+        ? [{ label: t("customCards.editor.clause.remove"), isRemoval: true, onSelect: onRemoveSentence }]
+        : []),
+    ];
+    return [
+      ...effects.map(getEffectActions),
+      { label: sentence ? t("customCards.editor.clause.sentence") : undefined, actions: sentenceActions },
+    ];
+  }
+
+  const hasSingleEffect = effects.length === 1 && cardDetails.length === 0;
+  const menu =
+    onEdited && !isEmpty ? (
+      <SentenceMenu sentence={sentence ?? t("customCards.editor.effects.noPrintedShort")} groups={getMenuGroups()} />
+    ) : null;
 
   return (
     <div ref={rootRef} className="cc-section-effects" tabIndex={-1}>
       {effects.map(({ effect, index }) => (
-        <EffectBlock key={index} effect={effect} number={index + 1} messages={messages} editing={getEditing(index)} />
+        <EffectBlock
+          key={index}
+          effect={effect}
+          number={index + 1}
+          messages={messages}
+          editing={
+            onEditValue && {
+              onEditValue,
+              menu: hasSingleEffect ? menu : undefined,
+              onAddAction: () => setDialog({ kind: "action", listPath: ["effects", index, "actions"] }),
+            }
+          }
+        />
       ))}
       {cardDetails.map(({ path, segments }) => (
         <p key={path.join(".")} className="cc-card-detail">
@@ -133,23 +208,24 @@ export function SentenceEffects({
         </p>
       ))}
       {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
-      {onEdited && cardDetails.length === 0 ? (
+      {onEdited && isEmpty ? (
         <div className="cc-effect-tools">
-          {effects.length === 0 && suggestedEffects.length > 0 ? (
-            <Button variant="secondary" size="sm" icon={Icons.Check} onClick={() => addEffects(suggestedEffects)}>
+          {suggestedEffects.length > 0 || missingDetails ? (
+            <Button variant="secondary" size="sm" icon={Icons.Check} onClick={addKnownEffect}>
               {t("customCards.editor.effect.useSuggested")}
             </Button>
           ) : null}
-          <Button
-            variant={effects.length === 0 ? "secondary" : "ghost"}
-            size="sm"
-            icon={Icons.Plus}
-            onClick={startEffect}
-          >
-            {t(effects.length === 0 && sentence ? "customCards.editor.effect.build" : "customCards.editor.effect.add")}
+          <Button variant="secondary" size="sm" icon={Icons.Plus} onClick={startEffect}>
+            {t(sentence ? "customCards.editor.effect.build" : "customCards.editor.effect.add")}
           </Button>
+          {onRemoveSentence ? (
+            <Button variant="secondary" size="sm" icon={Icons.Trash} disabled={isStale} onClick={onRemoveSentence}>
+              {t("customCards.editor.clause.remove")}
+            </Button>
+          ) : null}
         </div>
       ) : null}
+      {hasSingleEffect ? null : menu}
       {dialog?.kind === "value" ? (
         <ValueDialog
           script={script}
@@ -165,9 +241,10 @@ export function SentenceEffects({
           <p>{t("customCards.editor.action.note")}</p>
           <ChoiceList
             label={t("customCards.editor.action.title")}
-            choices={actionChoices}
+            choices={actionChoices.others}
+            matches={actionChoices.matches}
             onChoose={(kind) => {
-              const chosen = actionChoices.find(({ value }) => value === kind);
+              const chosen = [...actionChoices.matches, ...actionChoices.others].find(({ value }) => value === kind);
               if (chosen) {
                 apply(addCustomScriptAction({ script, listPath: dialog.listPath, action: chosen.action }));
               }

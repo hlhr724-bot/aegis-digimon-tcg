@@ -3,7 +3,6 @@ import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts"
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
-import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CustomCardZoomDialog } from "@/customCards/components/CustomCardZoomDialog";
 import { SegmentedControl } from "@/customCards/components/SegmentedControl";
@@ -15,12 +14,14 @@ import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { undoScriptChange } from "@/customCards/editor/draft/undoScriptChange";
 import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
-import { getSentenceRows } from "@/customCards/editor/effects/getSentenceRows";
+import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
+import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
 import { replaceClauseText } from "@/customCards/editor/effects/replaceClauseText";
 import { ScriptBanner } from "@/customCards/editor/effects/ScriptBanner";
 import { ScriptJsonEditor } from "@/customCards/editor/effects/ScriptJsonEditor";
+import { SentenceChangeNotice } from "@/customCards/editor/effects/SentenceChangeNotice";
 import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
 import { SentenceItem } from "@/customCards/editor/effects/SentenceItem";
 import { SuggestionStatus } from "@/customCards/editor/effects/SuggestionStatus";
@@ -34,16 +35,39 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { createLazyComponent } from "@/net/createLazyComponent";
 import "@/customCards/editor/effects/effects.css";
 
+type CustomTextKey = (typeof CustomTextSection)[keyof typeof CustomTextSection]["textKey"];
+
 type Props = {
   facts: CustomCardFacts;
   problems: readonly CustomCardFactsProblem[];
   script: ScriptDraft;
   status: ScriptStatus;
   usedSuggestion: UsedScriptSuggestion;
+  needsConfirmation: boolean;
   onFactsChange: (change: Partial<CustomCardFacts>) => void;
   onScriptChange: (script: ScriptDraft) => void;
   onAddText: () => void;
   onConfirm: () => void;
+};
+
+type SentenceChange = {
+  id: number;
+  rowIndex: number;
+  section: CustomTextSection;
+  textKey: CustomTextKey;
+  before: string;
+  after: string;
+  isRemoval: boolean;
+  scripts?: { before: ScriptDraft; after: ScriptDraft };
+};
+
+type ChangeSentenceParams = {
+  section: CustomTextSection;
+  textKey: CustomTextKey;
+  text: string;
+  rows: readonly SentenceRow[];
+  index: number;
+  wording: string;
 };
 
 const EMPTY_SCRIPT: CompiledCard = { coverage: "full", effects: [], residual: [] };
@@ -59,6 +83,7 @@ export function EffectsStep({
   script,
   status,
   usedSuggestion,
+  needsConfirmation,
   onFactsChange,
   onScriptChange,
   onAddText,
@@ -71,17 +96,15 @@ export function EffectsStep({
   const [view, setView] = useState<"words" | "json">("words");
   const [isCopying, setIsCopying] = useState(false);
   const [openCardId, setOpenCardId] = useState<string>();
+  const [sentenceChange, setSentenceChange] = useState<SentenceChange>();
   const { suggestion, status: suggestionStatus, retry } = usedSuggestion;
   const hasTextProblem = problems.some(({ path }) => String(path[0]).endsWith("Text"));
   const isTextOpen = isEditingText || hasTextProblem;
   const { validation } = script;
   const validScript = validation?.isValid ? validation.script : undefined;
   const scriptProblems = validation?.isValid === false ? validation.problems : [];
-  const partialText = script.text === "" && !script.isKeptManual ? suggestion?.script : undefined;
-  const partial = partialText ? validateCustomScriptText(partialText) : undefined;
-  const partialScript = partial?.isValid ? partial.script : undefined;
   const isInvalid = status === ScriptStatus.INVALID.value;
-  const shownScript = validScript ?? (script.text === "" ? partialScript : script.lastValidScript) ?? EMPTY_SCRIPT;
+  const shownScript = getShownScript({ script, suggestion }) ?? EMPTY_SCRIPT;
   const isStale = suggestionStatus !== SuggestionStatus.READY.value;
   const canUseSuggestion =
     status === ScriptStatus.UNCONFIRMED.value &&
@@ -91,8 +114,10 @@ export function EffectsStep({
     suggestion.script.trim() !== script.text.trim() &&
     !script.previousTexts.includes(suggestion.script);
   const sectionRows = getSentenceRows({ suggestion, script: shownScript });
-  const allRows = sectionRows.flatMap(({ rows }) => rows);
-  const cardDetailRow = allRows.find((row) => row.isUnderstood && row.clause.effectCount === 0);
+  const sentences = sectionRows.flatMap(({ section, rows }) =>
+    rows.map((row, index) => ({ id: `cc-sentence-${section}-${index}`, row })),
+  );
+  const cardDetailRow = sentences.find(({ row }) => row.isUnderstood && row.clause.effectCount === 0)?.row;
 
   function changeByAuthor(text: string) {
     onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value }));
@@ -109,6 +134,74 @@ export function EffectsStep({
     onScriptChange(suggestion && !isStale ? adoptSuggestion({ script: automatic, suggestion }) : automatic);
   }
 
+  function removeSentenceEffects(row: SentenceRow): ScriptDraft | undefined {
+    const isAuthorWork = script.text !== "" && script.origin !== ScriptOrigin.SUGGESTION.value;
+    const hasDetails = row === cardDetailRow && row.missingDetails === undefined;
+    if (!isAuthorWork || !validScript || (row.effectIndexes.length === 0 && !hasDetails)) {
+      return undefined;
+    }
+    const remaining = {
+      ...(hasDetails ? EMPTY_SCRIPT : validScript),
+      effects: validScript.effects.filter((_, index) => !row.effectIndexes.includes(index)),
+    };
+    const isEmpty = remaining.effects.length === 0 && !hasScriptBehavior(remaining);
+    return changeScriptText({
+      script,
+      text: isEmpty ? "" : formatCustomScript(remaining),
+      origin: isEmpty ? ScriptOrigin.SUGGESTION.value : ScriptOrigin.AUTHOR.value,
+    });
+  }
+
+  function changeSentence({ section, textKey, text, rows, index, wording }: ChangeSentenceParams) {
+    const row = rows[index];
+    if (row === undefined) {
+      return;
+    }
+    const clause = row.clause.text;
+    const occurrence = rows.slice(0, index).filter((earlier) => earlier.clause.text === clause).length;
+    const after = replaceClauseText({ text, clause, occurrence, wording });
+    if (after === undefined) {
+      setIsEditingText(true);
+      return;
+    }
+    const changedScript = removeSentenceEffects(row);
+    if (changedScript) {
+      onScriptChange(changedScript);
+    }
+    onFactsChange({ [textKey]: after });
+    setSentenceChange({
+      id: (sentenceChange?.id ?? 0) + 1,
+      section,
+      textKey,
+      before: text,
+      after,
+      rowIndex: index,
+      isRemoval: wording === "",
+      scripts: changedScript && { before: script, after: changedScript },
+    });
+  }
+
+  function undoSentenceChange({ textKey, before, scripts }: SentenceChange) {
+    onFactsChange({ [textKey]: before });
+    if (scripts) {
+      onScriptChange(scripts.before);
+    }
+    setSentenceChange(undefined);
+  }
+
+  const canUndoChange =
+    sentenceChange !== undefined &&
+    (facts[sentenceChange.textKey] ?? "") === sentenceChange.after &&
+    (sentenceChange.scripts === undefined || script.text === sentenceChange.scripts.after.text);
+  const removedRow = canUndoChange && isStale && sentenceChange.isRemoval ? sentenceChange : undefined;
+  const changeNotice = canUndoChange ? (
+    <SentenceChangeNotice
+      key={sentenceChange.id}
+      isRemoval={sentenceChange.isRemoval}
+      onUndo={() => undoSentenceChange(sentenceChange)}
+    />
+  ) : null;
+
   if (status === ScriptStatus.NO_TEXT.value) {
     return (
       <div className="cc-effects">
@@ -118,9 +211,10 @@ export function EffectsStep({
           isKeptManual={false}
           hasBehavior={false}
           problemCount={0}
-          rows={[]}
+          sentences={[]}
           suggestionStatus={SuggestionStatus.IDLE.value}
         />
+        {changeNotice}
         <p>{t("customCards.editor.effects.noTextBody")}</p>
         {script.text === "" ? null : <Alert tone="warning">{t("customCards.editor.effects.unusedScript")}</Alert>}
         <Button variant="secondary" icon={Icons.Pencil} onClick={onAddText}>
@@ -148,11 +242,11 @@ export function EffectsStep({
         isKeptManual={script.isKeptManual}
         hasBehavior={hasScriptBehavior(shownScript)}
         problemCount={scriptProblems.length}
-        rows={allRows}
+        sentences={sentences}
         suggestionStatus={suggestionStatus}
       >
-        {status === ScriptStatus.UNCONFIRMED.value && isWide ? (
-          <ConfirmScriptButton script={shownScript} suggestion={suggestion} onConfirm={onConfirm} />
+        {needsConfirmation && isWide ? (
+          <ConfirmScriptButton script={shownScript} usedSuggestion={usedSuggestion} onConfirm={onConfirm} />
         ) : null}
         {script.isKeptManual ? (
           <Button variant="secondary" size="sm" onClick={makeAutomatic}>
@@ -231,47 +325,43 @@ export function EffectsStep({
               data-dimmed={isInvalid || undefined}
             >
               <h3>{t(getTextSectionKey(section))}</h3>
+              {section === sentenceChange?.section ? changeNotice : null}
               <div className="cc-sentence-heads" aria-hidden="true">
                 <span>{t("customCards.editor.effects.printed")}</span>
                 <span>{t("customCards.editor.effects.does")}</span>
               </div>
               <ol className="cc-sentences" data-stale={isStale || undefined} aria-busy={isStale}>
-                {rows.map((row, index) => (
-                  <SentenceItem
-                    key={`${index}:${row.clause.text}`}
-                    row={row}
-                    isStale={isStale}
-                    isKeptManual={script.isKeptManual}
-                    hasScript={script.text !== ""}
-                    onOpenCard={setOpenCardId}
-                    onUseWording={(wording) => {
-                      const replaced = replaceClauseText({
-                        text,
-                        clause: row.clause.text,
-                        occurrence: rows.slice(0, index).filter(({ clause }) => clause.text === row.clause.text).length,
-                        wording,
-                      });
-                      if (replaced !== undefined) {
-                        onFactsChange({ [textKey]: replaced });
-                      }
-                    }}
-                  >
-                    {script.isKeptManual ? (
-                      <p className="cc-section-empty">{t("customCards.editor.manual.byHand")}</p>
-                    ) : (
-                      <SentenceEffects
-                        script={shownScript}
-                        section={section}
-                        effectIndexes={row.effectIndexes}
-                        sentence={row.clause.text}
-                        suggestedEffects={row.suggestedEffects}
-                        showsCardDetails={row === cardDetailRow}
-                        messages={messages}
-                        onEdited={onEdited}
-                      />
-                    )}
-                  </SentenceItem>
-                ))}
+                {rows.map((row, index) =>
+                  section === removedRow?.section && index === removedRow.rowIndex ? null : (
+                    <SentenceItem
+                      key={`${index}:${row.clause.text}`}
+                      id={`cc-sentence-${section}-${index}`}
+                      row={row}
+                      isStale={isStale}
+                      isKeptManual={script.isKeptManual}
+                      onOpenCard={setOpenCardId}
+                      onUseWording={(wording) => changeSentence({ section, textKey, text, rows, index, wording })}
+                    >
+                      {script.isKeptManual ? (
+                        <p className="cc-section-empty">{t("customCards.editor.manual.byHand")}</p>
+                      ) : (
+                        <SentenceEffects
+                          script={shownScript}
+                          section={section}
+                          effectIndexes={row.effectIndexes}
+                          sentence={row.clause.text}
+                          suggestedEffects={row.suggestedEffects}
+                          missingDetails={row.missingDetails}
+                          showsCardDetails={row === cardDetailRow}
+                          isStale={isStale}
+                          messages={messages}
+                          onEdited={onEdited}
+                          onRemoveSentence={() => changeSentence({ section, textKey, text, rows, index, wording: "" })}
+                        />
+                      )}
+                    </SentenceItem>
+                  ),
+                )}
                 {otherEffectIndexes.length > 0 || rows.length === 0 ? (
                   <li className="cc-sentence">
                     <div className="cc-sentence-printed">

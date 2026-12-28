@@ -9,27 +9,28 @@ type Choice = { value: string; label: string; note?: string };
 type Props = {
   label: string;
   choices: readonly Choice[];
+  matches?: readonly Choice[];
   selected?: string;
   onChoose: (value: string) => void;
 };
 
 const SEARCHABLE_LENGTH = 10;
 
-export function ChoiceList({ label, choices, selected, onChoose }: Props) {
+export function ChoiceList({ label, choices, matches = [], selected, onChoose }: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const words = search.toLowerCase().split(/\s+/);
-  const found = choices.filter((choice) => {
-    const text = `${choice.value} ${choice.label} ${choice.note ?? ""}`.toLowerCase();
+  const isFound = ({ value, label: name, note = "" }: Choice) => {
+    const text = `${value} ${name} ${note}`.toLowerCase();
     return words.every((word) => text.includes(word));
-  });
-  return (
-    <div className="cc-choice-list">
-      {choices.length > SEARCHABLE_LENGTH ? (
-        <SearchField label={t("customCards.editor.choice.search")} value={search} onChange={setSearch} />
-      ) : null}
-      <ul aria-label={label}>
-        {found.map((choice) => (
+  };
+  const foundMatches = matches.filter(isFound);
+  const found = choices.filter(isFound);
+
+  function renderChoices(shown: readonly Choice[], listLabel: string) {
+    return (
+      <ul aria-label={listLabel}>
+        {shown.map((choice) => (
           <li key={choice.value}>
             <button
               type="button"
@@ -45,7 +46,25 @@ export function ChoiceList({ label, choices, selected, onChoose }: Props) {
           </li>
         ))}
       </ul>
-      {found.length === 0 ? <p role="status">{t("customCards.editor.choice.none")}</p> : null}
+    );
+  }
+
+  return (
+    <div className="cc-choice-list">
+      {choices.length + matches.length > SEARCHABLE_LENGTH ? (
+        <SearchField label={t("customCards.editor.choice.search")} value={search} onChange={setSearch} />
+      ) : null}
+      {foundMatches.length > 0 ? (
+        <>
+          <h3>{t("customCards.editor.choice.matches")}</h3>
+          {renderChoices(foundMatches, t("customCards.editor.choice.matches"))}
+          {found.length > 0 ? <h3>{t("customCards.editor.choice.others")}</h3> : null}
+        </>
+      ) : null}
+      {found.length > 0
+        ? renderChoices(found, foundMatches.length > 0 ? t("customCards.editor.choice.others") : label)
+        : null}
+      {found.length + foundMatches.length === 0 ? <p role="status">{t("customCards.editor.choice.none")}</p> : null}
     </div>
   );
 }

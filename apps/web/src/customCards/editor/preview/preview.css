@@ -65,13 +65,19 @@
   gap: 4px;
 }
 
-.cc-preview-dock:has(> .aegis-button--primary) > div {
+.cc-preview-dock:has(> .cc-confirm) > div:not(.cc-confirm) {
   display: none;
 }
 
-.cc-preview-dock > .aegis-button--primary {
+.cc-preview-dock > .cc-confirm {
+  display: grid;
   min-width: 0;
   flex: 1;
+  justify-items: stretch;
+  text-align: center;
+}
+
+.cc-preview-dock > .cc-confirm > button {
   padding-inline: var(--ds-space-2);
   line-height: 1.3;
   white-space: normal;

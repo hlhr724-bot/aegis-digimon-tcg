@@ -21,8 +21,12 @@ function renderValue({ segment, messages }: { segment: ReadbackValueSegment; mes
   if (labelKey !== undefined) {
     return getMessage({ key: labelKey, messages });
   }
-  if (typeof value === "boolean" || value === null) {
-    return getMessage({ key: `customCards.readback.value.${String(value)}`, messages });
+  if (value === null) {
+    return getMessage({ key: "customCards.readback.value.null", messages });
+  }
+  if (typeof value === "boolean") {
+    const name = splitIdentifier(String(segment.path.at(-1)));
+    return value ? name : getMessage({ key: "customCards.readback.generic.not", messages }).replace("{value}", name);
   }
   const isIdentifier = typeof value === "string" && allowed.text === undefined && /^[a-z]+[A-Za-z]*$/.test(value);
   return isIdentifier ? splitIdentifier(value) : String(value);

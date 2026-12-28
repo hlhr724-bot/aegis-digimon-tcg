@@ -256,7 +256,8 @@ function readDetail({ node, key }: FieldParams): ReadbackSegment[] {
     return [buildText({ name, params: { value: segments } })];
   }
   const isSelfExplanatory =
-    !Array.isArray(value) && !NAMED_DETAIL_KEYS.has(key) && findLabelKey({ node, key, value }) !== undefined;
+    typeof value === "boolean" ||
+    (!Array.isArray(value) && !NAMED_DETAIL_KEYS.has(key) && findLabelKey({ node, key, value }) !== undefined);
   return isSelfExplanatory
     ? segments
     : [buildText({ name: "generic.field", params: { name: [{ type: "name", name: key }], value: segments } })];
@@ -397,6 +398,36 @@ function readFilter(node: ReadbackNode): ReadbackSegment[] {
   ];
 }
 
+function readDigivolutionRequirement(node: ReadbackNode): ReadbackSegment[] {
+  const level = node.value.level === undefined ? [] : readDetail({ node, key: "level" });
+  const colors = joinParts({
+    parts: ["colors", "baseColors"].map((key) => readField({ node, key })),
+    joiner: "space",
+  });
+  const baseKind = readField({ node, key: "baseIsTamer" });
+  const cost = readField({ node, key: "cost" });
+  const isAlternate = readField({ node, key: "isAlternate" });
+  const qualifiers = Object.keys(node.value)
+    .filter((key) => !node.consumed.has(key))
+    .filter((key) =>
+      [`DigivolutionRequirement.${key}`, `value.DigivolutionRequirement.${key}.${String(node.value[key])}`].some(
+        (name) => getReadbackMessageKey(name) !== undefined,
+      ),
+    )
+    .map((key) => readDetail({ node, key }));
+  const card = buildText({
+    name: "Requirement.card",
+    params: {
+      level,
+      colors,
+      noun: baseKind.length > 0 ? baseKind : [buildText({ name: "Requirement.anyCard" })],
+      qualifiers: joinParts({ parts: qualifiers, joiner: "space" }),
+    },
+  });
+  const sentence = [buildText({ name: "DigivolutionRequirement", params: { card: [card], cost, isAlternate } })];
+  return withDetails({ node, sentence });
+}
+
 function readTarget(node: ReadbackNode): ReadbackSegment[] {
   const { value } = node;
   const pointer = ["isSelf", "sameTarget", "sourceRef"].find((key) => value[key] !== undefined && value[key] !== false);
@@ -456,6 +487,8 @@ function readScriptNode(params: NodeParams): ReadbackSegment[] {
       return readAction(node);
     case "Filter":
       return readFilter(node);
+    case "DigivolutionRequirement":
+      return readDigivolutionRequirement(node);
     case "Target":
     case "Target+includeRef":
       return readTarget(node);

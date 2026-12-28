@@ -1,20 +1,29 @@
-import type { CustomScriptSuggestion } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
+import { useId } from "react";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
-import { getSentenceRows } from "@/customCards/editor/effects/getSentenceRows";
-import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
-import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
+import { getConfirmationBlocker } from "@/customCards/editor/effects/getConfirmationBlocker";
+import type { UsedScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
+import "@/customCards/editor/effects/effects.css";
 
-type Props = { script?: CompiledCard; suggestion?: CustomScriptSuggestion; onConfirm: () => void };
+type Props = { script?: CompiledCard; usedSuggestion: UsedScriptSuggestion; onConfirm: () => void };
 
-export function ConfirmScriptButton({ script, suggestion, onConfirm }: Props) {
+export function ConfirmScriptButton({ script, usedSuggestion, onConfirm }: Props) {
   const { t } = useTranslation();
-  const isComplete = getSentenceRows({ suggestion, script }).every(({ rows }) => rows.every(isSentenceCovered));
+  const reasonId = useId();
+  const blocker = getConfirmationBlocker({ script, usedSuggestion });
   return (
-    <Button icon={Icons.Check} disabled={!script || !hasScriptBehavior(script)} onClick={onConfirm}>
-      {t(isComplete ? "customCards.editor.confirm.action" : "customCards.editor.confirm.skipAction")}
-    </Button>
+    <div className="cc-confirm">
+      <Button
+        icon={Icons.Check}
+        disabled={blocker !== undefined}
+        aria-describedby={blocker ? reasonId : undefined}
+        onClick={onConfirm}
+      >
+        {t("customCards.editor.confirm.action")}
+      </Button>
+      {blocker ? <small id={reasonId}>{t(blocker.reasonKey, { left: blocker.left })}</small> : null}
+    </div>
   );
 }

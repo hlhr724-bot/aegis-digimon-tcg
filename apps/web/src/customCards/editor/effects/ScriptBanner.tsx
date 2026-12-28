@@ -13,7 +13,7 @@ type Props = {
   isKeptManual: boolean;
   hasBehavior: boolean;
   problemCount: number;
-  rows: readonly SentenceRow[];
+  sentences: readonly { id: string; row: SentenceRow }[];
   suggestionStatus: SuggestionStatus;
   children?: ReactNode;
 };
@@ -32,7 +32,7 @@ const WAITING_TITLES: Partial<Record<SuggestionStatus, TranslationKey>> = {
   limited: "customCards.editor.suggestion.limited",
 };
 
-type MessageParams = Omit<Props, "rows" | "children"> & { understood: number; total: number };
+type MessageParams = Omit<Props, "sentences" | "children"> & { understood: number; total: number };
 
 function getUnderstoodTitle({ understood, total }: { understood: number; total: number }): TranslationKey {
   if (understood > 0) {
@@ -56,10 +56,9 @@ function getManualMessage({ isKeptManual, suggestionStatus, understood, total }:
   if (total === 0) {
     return { title: "customCards.editor.status.manual", note };
   }
-  const isOneLeft = total - understood === 1;
   return {
     title: getUnderstoodTitle({ understood, total }),
-    body: isOneLeft ? "customCards.editor.banner.fixOne" : "customCards.editor.banner.fixMany",
+    body: "customCards.editor.confirm.leftBody",
     note: "customCards.editor.banner.manualUntilThen",
   };
 }
@@ -99,20 +98,33 @@ function getMessage(params: MessageParams): Message {
   }
 }
 
-export function ScriptBanner({ rows, children, ...state }: Props) {
+export function ScriptBanner({ sentences, children, ...state }: Props) {
   const { t } = useTranslation();
   const { status, problemCount } = state;
-  const understood = rows.filter(isSentenceCovered).length;
-  const total = rows.length;
+  const missing = sentences.filter(({ row }) => !isSentenceCovered(row));
+  const total = sentences.length;
+  const understood = total - missing.length;
   const { title, body, note } = getMessage({ ...state, understood, total });
-  const counts = { count: problemCount, understood, total, left: total - understood };
+  const counts = { count: problemCount, understood, total, left: missing.length };
+  const listsMissing = body === "customCards.editor.confirm.leftBody";
   const Icon = ICONS[status];
   return (
-    <div className="cc-script-status" data-status={status}>
+    <div className="cc-script-status" data-status={status} tabIndex={-1}>
       <Icon size={20} />
       <div role="status">
         <b>{t(title, counts)}</b>
         {body ? <p>{t(body, counts)}</p> : null}
+        {listsMissing ? (
+          <ul className="cc-missing-sentences" aria-label={t("customCards.editor.confirm.missingList")}>
+            {missing.map(({ id, row }) => (
+              <li key={id}>
+                <button type="button" onClick={() => document.getElementById(id)?.focus()}>
+                  {row.clause.text}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {note ? <small>{t(note)}</small> : null}
       </div>
       {children ? <div className="cc-script-status-actions">{children}</div> : null}

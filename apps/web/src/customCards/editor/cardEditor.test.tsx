@@ -24,10 +24,28 @@ const clickButton = (name: string | RegExp) => fireEvent.click(screen.getByRole(
 const type = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
+function suggestWithSong({ effectText = "" }: Record<string, string>) {
+  const { script, clauses } = createSuggestion({ script: DRAW_SCRIPT });
+  const song = createSuggestion({
+    clause: { text: "Everyone sings.", match: CustomClauseMatch.NONE.value, cardIds: [] },
+  });
+  const hasSong = effectText.includes("Everyone sings.");
+  return { script, isComplete: !hasSong, clauses: hasSong ? [...clauses, ...song.clauses] : clauses };
+}
+
 function createSetWithScript(script: string): OwnCustomSet {
   const set = createOwnSet();
   return { ...set, cards: set.cards.map((card) => ({ ...card, script })) };
 }
+
+const suggestDraw = () => createSuggestion({ script: DRAW_SCRIPT });
+const openSentence = async (words: RegExp) => fireEvent.click(await screen.findByRole("button", { name: words }));
+const getConfirmButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Yes, both say the same" });
+const chooseInMenu = async ({ sentence, action }: { sentence: RegExp; action: string }) => {
+  fireEvent.keyDown(screen.getByRole("button", { name: sentence }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: action }));
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+};
 
 beforeEach(stubCardEditorBrowser);
 
@@ -91,6 +109,7 @@ describe("card effects", () => {
     expect(screen.getByText("Does Aegis do what your card says?")).toBeTruthy();
     clickButton("Yes, both say the same");
     expect(screen.getByText("Runs automatically")).toBeTruthy();
+    expect(document.activeElement?.textContent).toMatch(/Runs automatically/);
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(JSON.parse(savedCards[0]?.script ?? "")).toEqual(JSON.parse(DRAW_SCRIPT));
@@ -162,15 +181,22 @@ describe("card effects", () => {
   });
 
   it("changes the script from a value in the readback and asks for confirmation again", async () => {
-    const { savedCards } = openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1 });
+    const { savedCards } = openCardEditor({
+      set: createSetWithScript(DRAW_SCRIPT),
+      cardNumber: 1,
+      suggest: suggestDraw,
+    });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     expect(screen.getByText("Runs automatically")).toBeTruthy();
+    await openSentence(/Draw 1/);
     clickButton("Change: 1");
-    expect(screen.getByRole("dialog", { name: "Cards to draw" })).toBeTruthy();
+    const sheet = screen.getByRole("dialog", { name: "Cards to draw" });
+    await waitFor(() => expect(document.activeElement).toBe(within(sheet).getByRole("textbox")));
     clickButton("More: Cards to draw");
     clickButton("Use this value");
-    expect(await screen.findByRole("button", { name: "Change: 2" })).toBeTruthy();
+    const value = await screen.findByRole("button", { name: "Change: 2" });
+    expect(document.activeElement).toBe(value);
     clickButton("Yes, both say the same");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
@@ -191,13 +217,13 @@ describe("card effects", () => {
     expect(await screen.findByText("Aegis does not understand this sentence")).toBeTruthy();
     clickButton("Build this effect");
     expect(screen.getByText("Aegis does nothing yet")).toBeTruthy();
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Confirm without the rest" }).disabled).toBe(true);
-    clickButton("Add a limit");
+    expect(getConfirmButton().disabled).toBe(true);
+    await chooseInMenu({ sentence: /^More: .*Everyone sings/, action: "Add a limit" });
     clickButton("Add an action");
     clickButton(/^Draw cards/);
     const row = screen.getAllByRole("listitem").find((item) => item.textContent?.includes("Everyone sings"));
     expect(row?.textContent).toMatch(/You built this effect.*When this card is played.*Once per turn.*Draw 1 card/i);
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Yes, both say the same" }).disabled).toBe(false);
+    expect(getConfirmButton().disabled).toBe(false);
   });
 
   it("shows and keeps the effects of the understood sentences when another sentence is unknown", async () => {
@@ -215,12 +241,53 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     expect(await screen.findByText("Aegis understands 1 of 2 sentences")).toBeTruthy();
+    await openSentence(/Draw 1/);
     clickButton("Change: 1");
     clickButton("More: Cards to draw");
     clickButton("Use this value");
+    expect(getConfirmButton().disabled).toBe(true);
     expect(screen.getByText("1 of 2 sentences has no finished effect")).toBeTruthy();
     expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toMatch(/Draw 2 cards/);
     expect(screen.getByRole("button", { name: "Build this effect" })).toBeTruthy();
+  });
+
+  it("lets the author remove the sentence that blocks the confirmation, and undo it", async () => {
+    const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1, suggest: suggestWithSong });
+    await screen.findByLabelText("Card name");
+    type("Effect", "[On Play] Draw 1. Everyone sings.");
+    openStep(/Effects/);
+    expect(await screen.findByText("Aegis understands 1 of 2 sentences")).toBeTruthy();
+    const confirm = getConfirmButton();
+    expect(confirm.disabled).toBe(true);
+    expect(document.getElementById(confirm.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+      "1 sentence still needs an effect",
+    );
+    clickButton("Everyone sings.");
+    expect(document.activeElement?.textContent).toMatch(/Not understood/);
+    clickButton("Remove this sentence");
+    expect(document.activeElement?.textContent).toMatch(/Sentence removed from the card text/);
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4_000 });
+    clickButton("Undo this change");
+    expect(await screen.findByText("Not understood", {}, { timeout: 4_000 })).toBeTruthy();
+    clickButton("Remove this sentence");
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4_000 });
+    clickButton("Yes, both say the same");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts.effectText).toBe("[On Play] Draw 1.");
+    expect(savedCards[0]?.script).not.toBeNull();
+  }, 15_000);
+
+  it("removes the effects of a sentence together with the sentence", async () => {
+    openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraw });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await openSentence(/Draw 1/);
+    await chooseInMenu({ sentence: /^More: .*Draw 1/, action: "Remove this sentence" });
+    expect(await screen.findByText("Runs automatically: no effect text")).toBeTruthy();
+    expect(screen.queryByText(/has a script but no effect text/)).toBeNull();
+    clickButton("Undo this change");
+    expect(await screen.findByText("Runs automatically")).toBeTruthy();
   });
 
   it("keeps the last valid readback while the JSON has a problem and offers the fix", async () => {

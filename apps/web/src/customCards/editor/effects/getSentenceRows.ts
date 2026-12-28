@@ -5,6 +5,7 @@ import type {
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
+import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
@@ -15,6 +16,7 @@ export type SentenceRow = {
   suggestedEffects: readonly CardEffect[];
   isUnderstood: boolean;
   isUnfinished: boolean;
+  missingDetails?: CompiledCard;
 };
 
 export type SectionRows = { section: CustomTextSection; rows: SentenceRow[]; otherEffectIndexes: number[] };
@@ -27,13 +29,19 @@ const UNDERSTOOD_MATCHES: ReadonlySet<CustomClauseMatch> = new Set(
     .map(({ value }) => value),
 );
 
-function getSuggestedEffects(suggestion: CustomScriptSuggestion | undefined): readonly CardEffect[] {
+function getSuggestedCard(suggestion: CustomScriptSuggestion | undefined): CompiledCard | undefined {
   const validation = suggestion?.script ? validateCustomScriptText(suggestion.script) : undefined;
-  return validation?.isValid ? validation.script.effects : [];
+  return validation?.isValid ? validation.script : undefined;
 }
 
-function listRows(suggestion: CustomScriptSuggestion | undefined): SentenceRow[] {
-  const suggestedEffects = getSuggestedEffects(suggestion);
+function hasCardDetails(card: CompiledCard | undefined): card is CompiledCard {
+  return card !== undefined && readCustomScript(card).cardDetails.length > 0;
+}
+
+function listRows({ suggestion, script }: Params): SentenceRow[] {
+  const suggestedCard = getSuggestedCard(suggestion);
+  const suggestedEffects = suggestedCard?.effects ?? [];
+  const missingDetails = hasCardDetails(suggestedCard) && !hasCardDetails(script) ? suggestedCard : undefined;
   let firstIndex = 0;
   return (suggestion?.clauses ?? []).map((clause) => {
     const effects = suggestedEffects.slice(firstIndex, firstIndex + clause.effectCount);
@@ -44,6 +52,7 @@ function listRows(suggestion: CustomScriptSuggestion | undefined): SentenceRow[]
       suggestedEffects: effects,
       isUnderstood: UNDERSTOOD_MATCHES.has(clause.match),
       isUnfinished: false,
+      ...(clause.effectCount === 0 && { missingDetails }),
     };
   });
 }
@@ -59,7 +68,7 @@ function findRowWithRoom(rows: readonly SentenceRow[]): SentenceRow | undefined 
 }
 
 export function getSentenceRows({ suggestion, script }: Params): SectionRows[] {
-  const allRows = listRows(suggestion);
+  const allRows = listRows({ suggestion, script });
   const effects = script?.effects ?? [];
   return Object.values(CustomTextSection).map(({ value: section }) => {
     const rows = allRows.filter(({ clause }) => clause.section === section);

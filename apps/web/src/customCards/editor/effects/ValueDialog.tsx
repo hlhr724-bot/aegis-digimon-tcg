@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReadbackValueSegment } from "@aegis/shared/customCards/script/CustomScriptReadback";
 import { setCustomScriptValue } from "@aegis/shared/customCards/script/setCustomScriptValue";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
@@ -48,6 +48,15 @@ export function ValueDialog({ script, segment, anchor, messages, onChoose, onClo
         })),
     [allowed, messages, path, script, segment, value],
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const input = formRef.current?.querySelector("input");
+      input?.focus();
+      input?.select();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const isDpAmount = Math.abs(amount) >= DP_STEP && amount % DP_STEP === 0;
   const formatNumber = (number: number) => number.toLocaleString(locale);
   const canType = typed !== undefined;
@@ -59,6 +68,7 @@ export function ValueDialog({ script, segment, anchor, messages, onChoose, onClo
     <>
       {range ? (
         <form
+          ref={formRef}
           className="cc-value-form"
           onSubmit={(event) => {
             event.preventDefault();
@@ -81,6 +91,7 @@ export function ValueDialog({ script, segment, anchor, messages, onChoose, onClo
       ) : null}
       {canType ? (
         <form
+          ref={range ? undefined : formRef}
           className="cc-value-form"
           onSubmit={(event) => {
             event.preventDefault();

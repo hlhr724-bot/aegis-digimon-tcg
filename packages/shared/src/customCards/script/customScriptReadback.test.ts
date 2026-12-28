@@ -176,6 +176,66 @@ describe("custom script readback", () => {
     expect(readText({ effects: [{ trigger: "Main", actions: [action] }] })).toBe(`Main effect\n- ${sentence}.`);
   });
 
+  it.each<[sentence: string, cardFields: object]>([
+    [
+      "Can digivolve from a level 3 card with [Aquatic] trait for a cost of 2 as an alternate way",
+      { digivolutionRequirement: [{ level: 3, traits: ["Aquatic"], cost: 2, isAlternate: true }] },
+    ],
+    [
+      "Can digivolve from a Blue Tamer card for a cost of 2 as an alternate way",
+      { digivolutionRequirement: [{ cost: 2, isAlternate: true, baseIsTamer: true, baseColors: ["Blue"] }] },
+    ],
+    [
+      "Can digivolve from a level 5 card with [Monzaemon] in the name without [X Antibody] trait for a cost of 0",
+      { digivolutionRequirement: [{ level: 5, names: ["Monzaemon"], excludeTraits: ["X Antibody"], cost: 0 }] },
+    ],
+    [
+      "Can digivolve from a card named [ShineGreymon] for a cost of 0 (burst digivolve: return tamer names exact: [Marcus Damon])",
+      {
+        digivolutionRequirement: [
+          { namesExact: ["ShineGreymon"], cost: 0, burstDigivolve: { returnTamerNamesExact: ["Marcus Damon"] } },
+        ],
+      },
+    ],
+    ["Can link to a card with [Appmon] trait for a cost of 1", { linkRequirement: [{ traits: ["Appmon"], cost: 1 }] }],
+    [
+      "Can DNA digivolve from a level 4 Blue card and a level 4 Green card for a cost of 0",
+      {
+        dnaDigivolveRequirement: [
+          {
+            cost: 0,
+            materials: [
+              { color: "Blue", level: 4 },
+              { color: "Green", level: 4 },
+            ],
+          },
+        ],
+      },
+    ],
+    [
+      "Can App Fuse from a card named [Globemon] or [Charismon] for a cost of 0",
+      { appFusionRequirement: [{ names: ["Globemon", "Charismon"], cost: 0 }] },
+    ],
+  ])("reads a requirement as: %s", (sentence, cardFields) => {
+    expect(readText({ ...cardFields, effects: [] })).toBe(sentence);
+  });
+
+  it("reads keywords the way cards print them", () => {
+    const keywords = [{ keyword: "Blocker" }, { keyword: "SecurityAttack", amount: 1 }];
+    expect(readText({ effects: [{ trigger: "Static", keywords, actions: [] }] })).toBe(
+      "Always active | Has ＜Blocker＞ and ＜Security Attack +1＞",
+    );
+  });
+
+  it.each([
+    ["Place this card as digivolution cards (from the top of the deck)", { fromDeckTop: true }],
+    ["Place this card as digivolution cards (not from deck top)", { fromDeckTop: false }],
+    ["Place this card as digivolution cards (shed own cards)", { shedOwnCards: true }],
+  ])("reads a yes or no setting as: %s", (sentence, setting) => {
+    const place = { kind: "PlaceUnder", target: { filter: { isSelfRef: true }, count: 1, isSelf: true }, ...setting };
+    expect(readText({ effects: [{ trigger: "Main", actions: [place] }] })).toBe(`Main effect\n- ${sentence}.`);
+  });
+
   it("keeps values that no sentence mentions", () => {
     const script = {
       effects: [{ trigger: "Main", actions: [{ kind: "SetTurnEndMemory", minimum: 1 }] }],

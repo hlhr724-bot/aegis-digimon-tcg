@@ -1,20 +1,21 @@
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
 import { OfficialCardChips } from "@/customCards/editor/effects/OfficialCardChips";
 import { OfficialWordings } from "@/customCards/editor/effects/OfficialWordings";
 import { Icons } from "@/design/icons";
+import { useMediaQuery } from "@/design/useMediaQuery";
 import { EffectText } from "@/game/EffectText";
 import type { TranslationKey } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
 type Props = {
+  id: string;
   row: SentenceRow;
   isStale: boolean;
   isKeptManual: boolean;
-  hasScript: boolean;
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
   children: ReactNode;
@@ -39,48 +40,75 @@ function getStateKey(row: SentenceRow): TranslationKey {
     : "customCards.editor.clause.exact";
 }
 
-export function SentenceItem({ row, isStale, isKeptManual, hasScript, onOpenCard, onUseWording, children }: Props) {
+export function SentenceItem({ id, row, isStale, isKeptManual, onOpenCard, onUseWording, children }: Props) {
   const { t } = useTranslation();
+  const isWide = useMediaQuery("(width >= 960px)");
+  const bodyId = useId();
   const { clause, isUnderstood, isUnfinished } = row;
   const isCovered = isSentenceCovered(row);
+  const [isExpanded, setIsExpanded] = useState(!isCovered);
+  const isCollapsible = isCovered && !isWide;
+  const isOpen = isExpanded || !isCollapsible;
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
   const StateIcon = isCovered ? Icons.CircleCheck : Icons.CircleAlert;
+  const shortStateKey = isUnderstood ? "customCards.editor.clause.exact" : "customCards.editor.clause.builtShort";
+  const state = (
+    <span className="cc-clause-state">
+      <StateIcon size={16} />
+      <span>{t(isOpen ? getStateKey(row) : shortStateKey)}</span>
+    </span>
+  );
   return (
-    <li className="cc-sentence" data-covered={isCovered || undefined}>
+    <li id={id} className="cc-sentence" data-covered={isCovered || undefined} tabIndex={-1}>
       <div className="cc-sentence-printed">
-        <p>
-          <EffectText text={clause.text} />
-        </p>
-        <span className="cc-clause-state">
-          <StateIcon size={16} />
-          {t(getStateKey(row))}
-        </span>
-        <OfficialCardChips cardIds={clause.cardIds} onOpenCard={onOpenCard} />
-      </div>
-      <div className="cc-sentence-effect">
-        {needsChoice && !isUnderstood ? (
+        {isCollapsible ? (
+          <button
+            type="button"
+            className="cc-sentence-toggle"
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? bodyId : undefined}
+            onClick={() => setIsExpanded(!isOpen)}
+          >
+            {state}
+            <span className="cc-sentence-words">{clause.text}</span>
+            <Icons.ChevronDown size={18} />
+          </button>
+        ) : (
           <>
-            <p className="cc-sentence-help">
-              {t(
-                clause.similar.length > 0
-                  ? "customCards.editor.clause.similarHelp"
-                  : "customCards.editor.clause.noneHelp",
-              )}
+            <p>
+              <EffectText text={clause.text} />
             </p>
-            <OfficialWordings
-              sentence={clause.text}
-              wordings={clause.similar}
-              isDisabled={isStale}
-              onOpenCard={onOpenCard}
-              onUse={onUseWording}
-            />
+            {state}
           </>
-        ) : null}
-        {children}
-        {needsChoice ? (
-          <small>{t(hasScript ? "customCards.editor.clause.skipHelp" : "customCards.editor.clause.leaveHelp")}</small>
-        ) : null}
+        )}
+        {isOpen ? <OfficialCardChips cardIds={clause.cardIds} onOpenCard={onOpenCard} /> : null}
       </div>
+      {isOpen ? (
+        <div id={bodyId} className="cc-sentence-effect">
+          {needsChoice && !isUnderstood ? (
+            <>
+              <div className="cc-sentence-help">
+                <p>
+                  {t(
+                    clause.similar.length > 0
+                      ? "customCards.editor.clause.similarHelp"
+                      : "customCards.editor.clause.noneHelp",
+                  )}
+                </p>
+                {clause.similar.length > 0 ? <small>{t("customCards.editor.clause.differenceHelp")}</small> : null}
+              </div>
+              <OfficialWordings
+                sentence={clause.text}
+                wordings={clause.similar}
+                isDisabled={isStale}
+                onOpenCard={onOpenCard}
+                onUse={onUseWording}
+              />
+            </>
+          ) : null}
+          {children}
+        </div>
+      ) : null}
     </li>
   );
 }

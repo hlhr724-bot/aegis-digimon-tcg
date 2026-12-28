@@ -35,6 +35,7 @@ import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { EditorHeader } from "@/customCards/editor/EditorHeader";
 import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { EffectsStep } from "@/customCards/editor/effects/EffectsStep";
+import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { useScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { getCardEditorErrorKey } from "@/customCards/editor/getCardEditorErrorKey";
 import { LeaveDialog } from "@/customCards/editor/leave/LeaveDialog";
@@ -135,6 +136,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       ...current,
       confirmedKey: getConfirmationKey({ facts, scriptText: current.text }),
     }));
+    editorRef.current?.querySelector<HTMLElement>(".cc-script-status")?.focus({ preventScroll: true });
   }
 
   function openStep(next: EditorStep) {
@@ -250,7 +252,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     overflows: shownArtMode === CustomCardArtMode.FULL.value ? [] : overflows,
     status,
   });
-  const needsConfirmation = step === EditorStep.EFFECTS.value && status === ScriptStatus.UNCONFIRMED.value;
+  const needsConfirmation =
+    step === EditorStep.EFFECTS.value &&
+    (status === ScriptStatus.UNCONFIRMED.value || (status === ScriptStatus.MANUAL.value && !script.isKeptManual));
   const stepIndex = STEPS.findIndex(({ value }) => value === step);
   const previousStep = STEPS[stepIndex - 1];
   const nextStep = STEPS[stepIndex + 1];
@@ -311,6 +315,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               script={script}
               status={status}
               usedSuggestion={usedSuggestion}
+              needsConfirmation={needsConfirmation}
               onFactsChange={changeFacts}
               onScriptChange={setScript}
               onAddText={() => openStep(EditorStep.DETAILS.value)}
@@ -376,8 +381,8 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         >
           {needsConfirmation ? (
             <ConfirmScriptButton
-              script={script.lastValidScript}
-              suggestion={usedSuggestion.suggestion}
+              script={getShownScript({ script, suggestion: usedSuggestion.suggestion })}
+              usedSuggestion={usedSuggestion}
               onConfirm={confirmScript}
             />
           ) : null}

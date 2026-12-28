@@ -5,6 +5,7 @@ import type {
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { describe, expect, it } from "vitest";
 import { getSentenceRows } from "@/customCards/editor/effects/getSentenceRows";
+import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
 
 const DRAW: CardEffect = { trigger: "OnPlay", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] };
 const MEMORY: CardEffect = { trigger: "WhenAttacking", actions: [{ kind: "GainMemory", amount: 1 }] };
@@ -58,6 +59,20 @@ describe("placing effects next to their sentences", () => {
         .map(({ clause }) => clause.text);
     expect(readUnfinished(empty)).toEqual(["Dance"]);
     expect(readUnfinished({ ...empty, actions: DRAW.actions })).toEqual([]);
+  });
+
+  it("covers a requirement sentence only while the script has the requirement", () => {
+    const requirement = { digivolutionRequirement: [{ level: 3, traits: ["Aquatic"], cost: 2, isAlternate: true }] };
+    const withRequirement: CustomScriptSuggestion = {
+      script: JSON.stringify({ effects: [], ...requirement }),
+      isComplete: true,
+      clauses: [createClause({ text: "Digivolve", effectCount: 0 })],
+    };
+    const isCovered = (script: CompiledCard) =>
+      getSentenceRows({ suggestion: withRequirement, script }).flatMap(({ rows }) => rows.map(isSentenceCovered));
+    const script: CompiledCard = { coverage: "full", residual: [], effects: [] };
+    expect(isCovered(script)).toEqual([false]);
+    expect(isCovered({ ...script, ...requirement })).toEqual([true]);
   });
 
   it("keeps a changed effect next to its sentence", () => {
