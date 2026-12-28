@@ -25,6 +25,7 @@ import { hasUsedOncePerTurnEffect } from "#api/engine/gameEngine/oncePerTurnUsag
 import { getEffectModule } from "../effects/registry.js";
 import { grantForcesAttackAtStartOfMainPhase } from "../effects/interpreter.js";
 import { getGrantedEffectText } from "#api/engine/effects/interpreter/getGrantedEffectText";
+import { isTimingActivationDisabled } from "#api/engine/effects/timingActivation";
 import { ACTIVATE_TIMING } from "../actions/activateEffect.js";
 import {
   validateAttack,
@@ -358,9 +359,10 @@ export class BoardProjection {
       perm.cannotUnsuspendAtAll ||
       this.deps.continuous.hasRestriction(perm.permanentId, "unsuspendDuringOwnUnsuspendPhase") ||
       this.deps.continuous.hasRestriction(perm.permanentId, "unsuspendDuringUnsuspendPhase");
-    perm.cannotActivateWhenDigivolving = this.deps.continuous.hasRestriction(
+    perm.cannotActivateWhenDigivolving = isTimingActivationDisabled(
+      this.deps.continuous,
       perm.permanentId,
-      "cannotActivateWhenDigivolving",
+      "whenDigivolving",
     );
     perm.securityAttack = this.securityStrikeFor(perm.permanentId);
     perm.securityAttackModifier = securityAttackGrantSum(
