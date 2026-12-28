@@ -1,0 +1,130 @@
+import { describe, expect, it, vi } from "vitest";
+import { checkScriptGrammar } from "#shared/customCards/script/checkScriptGrammar";
+import { customScriptReadbackMessages } from "#shared/customCards/script/customScriptReadbackMessages";
+import type { ReadbackSegment, ReadbackValueSegment } from "#shared/customCards/script/CustomScriptReadback";
+import { findReadbackTemplate } from "#shared/customCards/script/findReadbackTemplate";
+import { getAuthorScript, type AuthorScript } from "#shared/customCards/script/getAuthorScript";
+import { getScriptVariantName } from "#shared/customCards/script/getScriptVariantName";
+import { officialScriptGrammar } from "#shared/customCards/script/officialScriptGrammar";
+import { readCustomScript } from "#shared/customCards/script/readCustomScript";
+import { renderCustomScriptReadback } from "#shared/customCards/script/renderCustomScriptReadback";
+import type { ScriptValue } from "#shared/customCards/script/ScriptValue";
+import { compiledEffects } from "#shared/effects/data";
+
+vi.setConfig({ testTimeout: 120_000 });
+
+const officialScripts = Object.entries(compiledEffects).map(
+  ([cardId, compiled]) => [cardId, getAuthorScript(compiled)] as const,
+);
+
+function readText(script: unknown): string {
+  return renderCustomScriptReadback({ readback: readCustomScript(script as AuthorScript) });
+}
+
+function collectSegments(segments: readonly ReadbackSegment[]): ReadbackSegment[] {
+  return segments.flatMap((segment) => [
+    segment,
+    ...(segment.type === "text" ? collectSegments(Object.values(segment.params).flat()) : []),
+  ]);
+}
+
+function getValueAt({ script, path }: { script: unknown; path: readonly (string | number)[] }): unknown {
+  return path.reduce<unknown>((value, key) => (value as Record<string | number, unknown>)[key], script);
+}
+
+function isEditable({ value, allowed }: ReadbackValueSegment): boolean {
+  if (typeof value === "string") {
+    return allowed.text !== undefined || allowed.values?.includes(value) === true;
+  }
+  if (typeof value === "number") {
+    return allowed.number !== undefined && value >= allowed.number.min && value <= allowed.number.max;
+  }
+  return value === null || allowed.booleans?.includes(value) === true;
+}
+
+describe("custom script readback", () => {
+  it("reads every official script back with known messages and real editable values", () => {
+    const failures: string[] = [];
+    for (const [cardId, script] of officialScripts) {
+      const { effects, cardDetails } = readCustomScript(script);
+      const segments = collectSegments([
+        ...cardDetails.flatMap((detail) => detail.segments),
+        ...effects.flatMap(({ trigger, frequency, optional, condition, cost, details, actions }) => [
+          ...[trigger, frequency, optional, condition, cost].flatMap((part) => part ?? []),
+          ...details.flat(),
+          ...actions.flatMap((action) => action.segments),
+        ]),
+      ]);
+      for (const segment of segments) {
+        if (segment.type === "text" && !Object.hasOwn(customScriptReadbackMessages, segment.key)) {
+          failures.push(`${cardId}: no message for ${segment.key}`);
+        }
+        if (
+          segment.type === "value" &&
+          (getValueAt({ script, path: segment.path }) !== segment.value || !isEditable(segment))
+        ) {
+          failures.push(`${cardId}: ${segment.path.join(".")} is not editable`);
+        }
+      }
+      if (/[{}]|undefined|customCards\./.test(readText(script))) {
+        failures.push(`${cardId}: unreadable text`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("covers at least 80% of official action occurrences with real sentences", async ({ annotate }) => {
+    const uncovered = new Map<string, number>();
+    let total = 0;
+    for (const [, script] of officialScripts) {
+      for (const { familyName, value } of checkScriptGrammar(script as unknown as ScriptValue).nodes) {
+        const family = officialScriptGrammar.families[familyName];
+        if (familyName !== "Action" || family === undefined) {
+          continue;
+        }
+        total += 1;
+        const variantName = getScriptVariantName({ family, value });
+        if (findReadbackTemplate({ familyName, variantName, value }) === undefined) {
+          uncovered.set(variantName, (uncovered.get(variantName) ?? 0) + 1);
+        }
+      }
+    }
+    const missing = [...uncovered.values()].reduce((sum, count) => sum + count, 0);
+    const coverage = (total - missing) / total;
+    const top = [...uncovered].sort(([, left], [, right]) => right - left).slice(0, 10);
+    await annotate(
+      `Readback templates cover ${(coverage * 100).toFixed(2)}% of ${total} actions. Uncovered: ${top.join(" ")}`,
+    );
+    expect(coverage).toBeGreaterThan(0.8);
+  });
+
+  it("writes plain sentences", () => {
+    const target = { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 };
+    const script = {
+      effects: [
+        {
+          trigger: "OnPlay",
+          frequency: "OncePerTurn",
+          actions: [
+            { kind: "Delete", target, optional: true },
+            { kind: "Draw", controller: "mine", amount: 2, condition: { kind: "isYourTurn" } },
+          ],
+        },
+      ],
+    };
+    expect(readText(script)).toBe(
+      [
+        "When this card is played | Once per turn",
+        "- You may: delete 1 Digimon of your opponent's.",
+        "- If it is your turn, you draw 2 cards.",
+      ].join("\n"),
+    );
+  });
+
+  it("keeps values that no sentence mentions", () => {
+    const script = {
+      effects: [{ trigger: "Main", actions: [{ kind: "SetTurnEndMemory", minimum: 1 }] }],
+    };
+    expect(readText(script)).toBe("Main effect\n- Set turn end memory (minimum: 1).");
+  });
+});

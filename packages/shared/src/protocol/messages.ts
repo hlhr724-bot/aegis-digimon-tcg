@@ -48,3 +48,7 @@ export const ROOM_TYPE_UNLIMITED = "aegis_unlimited" as const;
 
 export const ROOM_TYPE_MANUAL = "aegis_manual" as const;
 export const ROOM_TYPE_MANUAL_PRIVATE = "aegis_manual_private" as const;
+
+export const ROOM_TYPE_CUSTOM = "aegis_custom" as const;
+export const ROOM_TYPE_CUSTOM_BOT = "aegis_custom_bot" as const;
+export const ROOM_TYPE_CUSTOM_PRIVATE = "aegis_custom_private" as const;

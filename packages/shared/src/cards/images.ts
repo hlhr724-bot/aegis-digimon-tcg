@@ -1,3 +1,7 @@
+import { getCardDefinition } from "#shared/cards/registry";
+import { buildCustomCardPath } from "#shared/customCards/buildCustomCardPath";
+import { customCardRoutes } from "#shared/customCards/customCardRoutes";
+import { isCustomCardId } from "#shared/customCards/isCustomCardId";
 import { resolveCardArt } from "./arts.js";
 import { mirroredCardImageUrl } from "./mirroredCardImageUrl.js";
 import { TOKEN_ID_PREFIX } from "./tokens.js";
@@ -25,10 +29,20 @@ function tokenImageUrl(cardId: string): string {
   return `/cards/tokens/${slug}.webp`;
 }
 
+function customCardImageUrls(cardId: string): string[] {
+  const hash = getCardDefinition(cardId)?.custom?.faceImageHash;
+  return hash === undefined
+    ? []
+    : [buildCustomCardPath({ path: customCardRoutes.getImage.path, parameters: { hash } })];
+}
+
 /** No urls for a card whose identity is view-gated away (undefined cardId on the client). */
 export function cardImageUrls(cardId: string | undefined, artId?: string): string[] {
   if (!cardId) return [];
   if (cardId.startsWith(TOKEN_ID_PREFIX)) return [tokenImageUrl(cardId)];
+  if (isCustomCardId(cardId)) {
+    return customCardImageUrls(cardId);
+  }
   const selected = imageCandidates(resolveCardArt(cardId, artId).imageId);
   const base = imageCandidates(resolveCardArt(cardId).imageId);
   const ids = [...new Set([...selected, ...base])];

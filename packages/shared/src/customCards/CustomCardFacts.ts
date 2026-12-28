@@ -1,0 +1,20 @@
+import type { EvoCost } from "#shared/cards/types";
+import type { PackRarity } from "#shared/packOpening/PackRarity";
+import type { CardColor, CardKind } from "#shared/schema/enums";
+
+export interface CustomCardFacts {
+  name: string;
+  kind: CardKind;
+  colors: CardColor[];
+  level?: number;
+  playCost?: number;
+  dp?: number;
+  evoCosts: EvoCost[];
+  form?: string;
+  attributes: string[];
+  types: string[];
+  effectText?: string;
+  inheritedEffectText?: string;
+  securityEffectText?: string;
+  rarity?: PackRarity;
+}

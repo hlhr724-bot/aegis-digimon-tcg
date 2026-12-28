@@ -1,0 +1,61 @@
+import type { ReadbackSegment, ReadbackValueSegment } from "#shared/customCards/script/CustomScriptReadback";
+import { customScriptReadbackMessages } from "#shared/customCards/script/customScriptReadbackMessages";
+
+type Messages = Readonly<Record<string, string>>;
+
+export type RenderedReadbackPiece = { text: string; value?: ReadbackValueSegment };
+
+function splitIdentifier(name: string): string {
+  return name
+    .replaceAll("/", " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase();
+}
+
+function getMessage({ key, messages }: { key: string; messages: Messages }): string {
+  return messages[key] ?? customScriptReadbackMessages[key] ?? key;
+}
+
+function renderValue({ segment, messages }: { segment: ReadbackValueSegment; messages: Messages }): string {
+  const { value, labelKey, allowed } = segment;
+  if (labelKey !== undefined) {
+    return getMessage({ key: labelKey, messages });
+  }
+  if (typeof value === "boolean" || value === null) {
+    return getMessage({ key: `customCards.readback.value.${String(value)}`, messages });
+  }
+  const isIdentifier = typeof value === "string" && allowed.text === undefined && /^[a-z]+[A-Za-z]*$/.test(value);
+  return isIdentifier ? splitIdentifier(value) : String(value);
+}
+
+function renderSegment({
+  segment,
+  messages,
+}: {
+  segment: ReadbackSegment;
+  messages: Messages;
+}): RenderedReadbackPiece[] {
+  if (segment.type === "name") {
+    return [{ text: splitIdentifier(segment.name) }];
+  }
+  if (segment.type === "value") {
+    return [{ text: renderValue({ segment, messages }), value: segment }];
+  }
+  return getMessage({ key: segment.key, messages })
+    .split(/(\{\w+\})/)
+    .filter((part) => part !== "")
+    .flatMap((part) =>
+      part.startsWith("{") && part.endsWith("}")
+        ? renderReadbackSegments({ segments: segment.params[part.slice(1, -1)] ?? [], messages })
+        : [{ text: part }],
+    );
+}
+
+type Params = { segments: readonly ReadbackSegment[]; messages?: Messages };
+
+export function renderReadbackSegments({
+  segments,
+  messages = customScriptReadbackMessages,
+}: Params): RenderedReadbackPiece[] {
+  return segments.flatMap((segment) => renderSegment({ segment, messages }));
+}

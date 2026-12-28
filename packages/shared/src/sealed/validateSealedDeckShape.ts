@@ -1,4 +1,5 @@
 import { getCardDefinition } from "#shared/cards/registry";
+import { isCustomCardId } from "#shared/customCards/isCustomCardId";
 import { CardKind } from "#shared/schema/enums";
 
 type Params = { mainDeck: readonly string[]; eggDeck: readonly string[] };
@@ -10,7 +11,7 @@ export function validateSealedDeckShape({ mainDeck, eggDeck }: Params): { ok: tr
   for (const [zone, cards] of [mainDeck, eggDeck].entries()) {
     for (const cardId of cards) {
       const card = getCardDefinition(cardId);
-      if (!card || card.isToken || card.kinds.includes(CardKind.DigiEgg) !== (zone === 1)) {
+      if (!card || card.isToken || isCustomCardId(cardId) || card.kinds.includes(CardKind.DigiEgg) !== (zone === 1)) {
         return { ok: false, reason: "sealed_card_zone" };
       }
     }

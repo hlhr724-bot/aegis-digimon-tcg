@@ -198,4 +198,5 @@ export class GameState extends Schema {
   @type("int8") continueVsBotSeat = -1;
   @type("boolean") practiceContinuation = false;
   @type("string") rulesPolicy: GameRulesPolicy = GameRulesPolicy.CONSTRUCTED.value;
+  @type("string") customBuild = "";
 }

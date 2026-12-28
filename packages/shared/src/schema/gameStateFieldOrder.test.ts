@@ -154,5 +154,8 @@ it("preserves every existing synchronized GameState field ordinal before appendi
     {
       name: "rulesPolicy",
     },
+    {
+      name: "customBuild",
+    },
   ]);
 });

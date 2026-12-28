@@ -1,0 +1,853 @@
+{
+  "ActivateEffect": {
+    "cardId": "BT20-035",
+    "action": {
+      "kind": "ActivateEffect",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "effectType": "WhenDigivolving"
+    }
+  },
+  "ActivateForeignEffect": {
+    "cardId": "EX5-059",
+    "action": {
+      "kind": "ActivateForeignEffect",
+      "zone": "digivolutionCards",
+      "fromTriggers": ["OnPlay"],
+      "filter": { "nameOrTrait": [{ "tokens": ["Gammamon"], "match": "name" }] },
+      "count": 1
+    }
+  },
+  "ActivateMain": { "cardId": "BT1-094", "action": { "kind": "ActivateMain" } },
+  "AddDPFromTrashedCard": {
+    "cardId": "BT5-018",
+    "action": {
+      "kind": "AddDPFromTrashedCard",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "duration": "forTheTurn",
+      "from": "trashedRedDigimon"
+    }
+  },
+  "AddToHandSelf": { "cardId": "BT1-093", "action": { "kind": "AddToHandSelf" } },
+  "AllowDigiXrosMaterialsFromTrash": { "cardId": "BT11-086", "action": { "kind": "AllowDigiXrosMaterialsFromTrash" } },
+  "AppFuse": {
+    "cardId": "BT22-087",
+    "action": {
+      "kind": "AppFuse",
+      "source": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+      "into": { "controllerDefault": "mine", "kind": ["Digimon"] },
+      "from": ["hand"],
+      "optional": true
+    }
+  },
+  "ArmSuspendRestriction": {
+    "cardId": "BT23-024",
+    "action": {
+      "kind": "ArmSuspendRestriction",
+      "duration": "untilOpponentTurnEnd",
+      "cost": { "kind": "unsuspend", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } },
+      "optional": true,
+      "abortOnDecline": true
+    }
+  },
+  "Attack": {
+    "cardId": "BT12-065",
+    "action": { "kind": "Attack", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+  },
+  "Aura": {
+    "cardId": "BT4-072",
+    "action": {
+      "kind": "Aura",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "effect": { "kind": "modifyDP", "amount": 1000 },
+      "while": { "kind": "true" }
+    }
+  },
+  "Battle": {
+    "cardId": "BT25-057",
+    "action": {
+      "kind": "Battle",
+      "attacker": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+      "optional": true
+    }
+  },
+  "CannotIgnoreDigivolutionRequirements": {
+    "cardId": "BT8-059",
+    "action": { "kind": "CannotIgnoreDigivolutionRequirements", "affects": "both", "duration": "permanent" }
+  },
+  "ConditionalBranch": {
+    "cardId": "BT26-068",
+    "action": {
+      "kind": "ConditionalBranch",
+      "condition": { "kind": "zoneCount", "seat": "mine", "zone": "hand", "op": "lte", "value": 5 },
+      "ifTrue": [
+        { "kind": "Draw", "controller": "mine", "amount": 2 },
+        { "kind": "Draw", "controller": "opponent", "amount": 2 }
+      ]
+    }
+  },
+  "CostGatedBlock": {
+    "cardId": "BT27-082",
+    "action": {
+      "kind": "CostGatedBlock",
+      "optional": true,
+      "cost": { "kind": "trashBottomFaceDownUnderTamer", "controller": "mine", "count": 2 },
+      "actions": [{ "kind": "ActivateMain" }]
+    }
+  },
+  "CostModifier": {
+    "cardId": "BT12-001",
+    "action": { "kind": "CostModifier", "mode": "raiseCeiling", "costType": "dpDeletion", "amount": 1000 }
+  },
+  "DeDigivolve": {
+    "cardId": "ST17-13",
+    "action": {
+      "kind": "DeDigivolve",
+      "target": { "filter": { "controller": "any", "kind": ["Digimon"] }, "count": 1 },
+      "amount": 1
+    }
+  },
+  "DeclareCategoryImmunity": {
+    "cardId": "LM-020",
+    "action": {
+      "kind": "DeclareCategoryImmunity",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "controller": "opponent",
+      "duration": "forTheTurn"
+    }
+  },
+  "DelayedDelete": { "cardId": "BT16-074", "action": { "kind": "DelayedDelete", "timing": "endOfOpponentTurn" } },
+  "DelayedDeletePlayed": {
+    "cardId": "BT23-025",
+    "action": { "kind": "DelayedDeletePlayed", "timing": "endOfCurrentTurn" }
+  },
+  "DelayedEffect": {
+    "cardId": "BT13-089",
+    "action": {
+      "kind": "DelayedEffect",
+      "trigger": "nextEndOfOpponentTurn",
+      "effect": {
+        "kind": "PlayWithoutCost",
+        "target": {
+          "filter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["Ravemon"], "match": "nameExact" }] },
+          "count": 1
+        },
+        "payCost": false,
+        "from": ["trash"],
+        "optional": true
+      },
+      "cost": {
+        "kind": "deleteOwn",
+        "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+        "raw": "By deleting this Digimon that has a digivolution card with [Bird] or [Avian] in one of its traits"
+      },
+      "optional": true,
+      "abortOnDecline": true,
+      "condition": {
+        "kind": "selfDigivolutionStackHasTrait",
+        "filter": {
+          "nameOrTrait": [
+            { "tokens": ["Bird"], "match": "traitContains" },
+            { "tokens": ["Avian"], "match": "traitContains" }
+          ]
+        }
+      }
+    }
+  },
+  "Delete": {
+    "cardId": "BT7-102",
+    "action": { "kind": "Delete", "target": { "filter": { "isSelfRef": true }, "count": 1 } }
+  },
+  "DeleteBudget": {
+    "cardId": "BT14-068",
+    "action": {
+      "kind": "DeleteBudget",
+      "filter": { "controller": "opponent", "kind": ["Digimon"] },
+      "budget": 7,
+      "upTo": true
+    }
+  },
+  "DeleteByDPBudget": {
+    "cardId": "BT12-014",
+    "action": {
+      "kind": "DeleteByDPBudget",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": "all" },
+      "baseBudget": 4000,
+      "budgetBonus": { "per": 3000, "perCount": 2, "unit": "selfDigivolutionCards" }
+    }
+  },
+  "DeleteLevelBudget": {
+    "cardId": "BT17-051",
+    "action": {
+      "effectTextPart": "Then, delete any number of your opponent's Digimon whose levels that add up to 4 or less. For every 2 [Argomon] in this Digimon's digivolution cards, add 1 to the maximum level you can choose with this effect.",
+      "kind": "DeleteLevelBudget",
+      "filter": { "controller": "opponent", "kind": ["Digimon"], "hasLevel": true },
+      "baseBudget": 4,
+      "upTo": true,
+      "scaling": {
+        "per": 2,
+        "filter": { "controllerDefault": "mine", "nameOrTrait": [{ "tokens": ["Argomon"], "match": "name" }] },
+        "unit": "digivolutionCards",
+        "budgetAdd": 1
+      },
+      "optional": true
+    }
+  },
+  "DeletePerColor": {
+    "cardId": "EX9-074",
+    "action": {
+      "kind": "DeletePerColor",
+      "source": "digivolutionCards",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+      "condition": {
+        "kind": "selfDigivolutionStackDistinctColorCount",
+        "op": "gte",
+        "value": 6,
+        "raw": "this Digimon has 6 or more colors in its digivolution cards"
+      }
+    }
+  },
+  "DeleteUntilCount": {
+    "cardId": "BT19-094",
+    "action": {
+      "effectTextPart": "[Main] Delete your opponent's Digimon until they have as many as the number of your security cards.",
+      "kind": "DeleteUntilCount",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": "all" },
+      "untilCountSource": "mineSecurityCount"
+    }
+  },
+  "DeletionMaxDpModifier": {
+    "cardId": "BT19-011",
+    "action": { "kind": "DeletionMaxDpModifier", "amount": 3000, "scope": "self", "duration": "permanent" }
+  },
+  "DigiXrosMaterialZoneExpansion": {
+    "cardId": "EX4-062",
+    "action": {
+      "kind": "DigiXrosMaterialZoneExpansion",
+      "zones": ["underTamers", "trash"],
+      "duration": "forTheTurn",
+      "cost": { "kind": "suspend", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+    }
+  },
+  "Digivolve": {
+    "cardId": "BT7-060",
+    "action": {
+      "kind": "Digivolve",
+      "target": { "filter": { "controller": "mine", "kind": ["Tamer"], "colors": ["Black"] }, "count": 1 },
+      "payCost": true,
+      "asLevel": 3,
+      "from": ["hand"]
+    }
+  },
+  "DigivolveViaPlacement": {
+    "cardId": "BT22-036",
+    "action": {
+      "kind": "DigivolveViaPlacement",
+      "placeCost": {
+        "kind": "placeFromTrash",
+        "target": {
+          "filter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["ShoeShoemon"], "match": "nameExact" }] },
+          "count": 1
+        },
+        "destination": "digivolutionStack",
+        "position": "bottom",
+        "hostFilter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["Shoemon"], "match": "nameExact" }] },
+        "raw": "by placing 1 [ShoeShoemon] from your trash as any of your [Shoemon]'s bottom digivolution card"
+      },
+      "into": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "cost": 3,
+      "ignoreDigivolutionRequirements": true
+    }
+  },
+  "DisableSecurityEffect": {
+    "cardId": "BT1-025",
+    "action": {
+      "kind": "DisableSecurityEffect",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "sourceKind": "option",
+      "duration": "forTheTurn"
+    }
+  },
+  "DisableTimingEffect": {
+    "cardId": "BT17-092",
+    "action": {
+      "kind": "DisableTimingEffect",
+      "target": { "filter": { "controller": "opponent", "kind": ["Tamer"] }, "count": "all" },
+      "timings": ["onPlay"],
+      "duration": "permanent"
+    }
+  },
+  "DnaDigivolve": {
+    "cardId": "BT12-021",
+    "action": {
+      "kind": "DnaDigivolve",
+      "materials": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "into": { "controllerDefault": "mine", "kind": ["Digimon"] },
+      "payCost": true,
+      "optional": true
+    }
+  },
+  "Draw": { "cardId": "AD1-010", "action": { "kind": "Draw", "controller": "mine", "amount": 1 } },
+  "DynamicDigivolutionNames": { "cardId": "BT17-102", "action": { "kind": "DynamicDigivolutionNames" } },
+  "EndAttack": { "cardId": "EX11-020", "action": { "kind": "EndAttack" } },
+  "GainEffect": {
+    "cardId": "EX5-048",
+    "action": {
+      "kind": "GainEffect",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+      "grant": {
+        "trigger": "StartOfYourMainPhase",
+        "actions": [{ "kind": "Attack", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }]
+      },
+      "duration": "untilOpponentTurnEnd"
+    }
+  },
+  "GainKeyword": {
+    "cardId": "ST3-07",
+    "action": {
+      "kind": "GainKeyword",
+      "target": { "filter": {}, "count": 1, "isSelf": true },
+      "keyword": { "keyword": "Blocker" },
+      "duration": "permanent"
+    }
+  },
+  "GainMemory": { "cardId": "BT1-021", "action": { "kind": "GainMemory", "amount": 3 } },
+  "GainTriggeredEffect": {
+    "cardId": "BT15-039",
+    "action": {
+      "kind": "GainTriggeredEffect",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+      "gainedTrigger": "onDeletionOf",
+      "gainedActions": [{ "kind": "GainMemory", "amount": -1 }],
+      "duration": "untilOpponentTurnEnd"
+    }
+  },
+  "GlobalRestrict": {
+    "cardId": "BT9-103",
+    "action": {
+      "effectTextPart": "[Main] Until the end of your opponent’s turn, your opponent’s Digimon with play costs of 7 or less can’t attack players, and cards can’t be added to security stacks by your opponent’s effects.",
+      "kind": "GlobalRestrict",
+      "restriction": "opponentCannotAddToSecurity",
+      "duration": "untilOpponentTurnEnd"
+    }
+  },
+  "GrantAuraToOpponents": {
+    "cardId": "BD03-02",
+    "action": {
+      "kind": "GrantAuraToOpponents",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+      "effectText": "[On Deletion] Lose 1 memory.",
+      "duration": "forTheTurn"
+    }
+  },
+  "GrantCanAttackUnsuspended": {
+    "cardId": "BT8-018",
+    "action": {
+      "kind": "GrantCanAttackUnsuspended",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "duration": "permanent"
+    }
+  },
+  "GrantImmunity": {
+    "cardId": "EX2-007",
+    "action": {
+      "kind": "GrantImmunity",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "immuneFrom": "opponentEffects",
+      "duration": "permanent"
+    }
+  },
+  "GrantLinkCostReduction": {
+    "cardId": "BT25-004",
+    "action": {
+      "kind": "GrantLinkCostReduction",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "amount": 1,
+      "whenLinkingTrait": ["Social", "Tool", "Game"],
+      "duration": "permanent",
+      "optionalAtDeclaration": true,
+      "oncePerTurn": true
+    }
+  },
+  "GrantStatic": {
+    "cardId": "BT6-061",
+    "action": {
+      "kind": "GrantStatic",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "grant": "color",
+      "tokens": ["Red"]
+    }
+  },
+  "GrantVortexCanAttackPlayers": {
+    "cardId": "EX11-062",
+    "action": {
+      "kind": "GrantVortexCanAttackPlayers",
+      "target": { "filter": { "controllerDefault": "mine", "kind": ["Digimon"] }, "count": "all" },
+      "duration": "forTheTurn",
+      "condition": {
+        "kind": "opponentHasNone",
+        "filter": { "controllerDefault": "opponent", "kind": ["Digimon"], "unsuspended": true },
+        "raw": "while your opponent has no unsuspended Digimon"
+      },
+      "raw": "your ＜Vortex＞ can also attack players"
+    }
+  },
+  "HandManipulation": {
+    "cardId": "EX2-043",
+    "action": { "kind": "HandManipulation", "op": "trashVariable", "amount": "untilFive" }
+  },
+  "HandRevealAdd": {
+    "cardId": "BT13-046",
+    "action": {
+      "kind": "HandRevealAdd",
+      "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 },
+      "securityFilter": { "colors": ["Yellow"] },
+      "toTop": true,
+      "condition": { "kind": "totalSecurityCount", "op": "lte", "value": 6 }
+    }
+  },
+  "Hatch": { "cardId": "BT1-089", "action": { "kind": "Hatch" } },
+  "Link": {
+    "cardId": "BT23-021",
+    "action": {
+      "kind": "Link",
+      "target": {
+        "source": "thisDigimon",
+        "filter": { "controller": "mine", "kind": ["Digimon"], "levels": [3] },
+        "count": 1
+      },
+      "payCost": false,
+      "optional": true
+    }
+  },
+  "Look": { "cardId": "BT5-060", "action": { "kind": "Look", "zone": "deck", "count": 1 } },
+  "MinDpFloor": {
+    "cardId": "EX11-070",
+    "action": {
+      "kind": "MinDpFloor",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "floor": 1000,
+      "duration": "permanent",
+      "condition": {
+        "kind": "selfTopHasText",
+        "filter": { "nameOrTrait": [{ "tokens": ["Maquinamon"], "match": "text" }] }
+      }
+    }
+  },
+  "MindLink": {
+    "cardId": "BT16-087",
+    "action": {
+      "kind": "MindLink",
+      "target": {
+        "filter": { "controller": "mine", "kind": ["Digimon"], "trait": ["X Antibody", "SoC"] },
+        "count": 1,
+        "upTo": false
+      }
+    }
+  },
+  "Modal": {
+    "cardId": "BT13-059",
+    "action": {
+      "kind": "Modal",
+      "choose": 1,
+      "options": [
+        [{ "kind": "Suspend", "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 } }],
+        [{ "kind": "Unsuspend", "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 } }]
+      ],
+      "optional": true
+    }
+  },
+  "ModifyDP": {
+    "cardId": "BT26-008",
+    "action": {
+      "kind": "ModifyDP",
+      "amount": 2000,
+      "duration": "forTheTurn",
+      "target": { "filter": {}, "count": 1, "isSelf": true }
+    }
+  },
+  "ModifySecurityDP": {
+    "cardId": "BT7-088",
+    "action": { "kind": "ModifySecurityDP", "controller": "mine", "amount": 3000, "duration": "permanent" }
+  },
+  "MovePermanent": { "cardId": "BT18-086", "action": { "kind": "MovePermanent", "direction": "toBattle" } },
+  "PayMemoryUpTo": {
+    "cardId": "BT6-111",
+    "action": {
+      "kind": "PayMemoryUpTo",
+      "maxMemory": 5,
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "amount": 1000,
+      "duration": "forTheTurn",
+      "optional": true,
+      "condition": { "kind": "triggerAttackerIsSelf" }
+    }
+  },
+  "PlaceInBattleAreaSelf": { "cardId": "BT10-097", "action": { "kind": "PlaceInBattleAreaSelf" } },
+  "PlaceUnder": {
+    "cardId": "EX6-006",
+    "action": {
+      "kind": "PlaceUnder",
+      "fromEggDeck": true,
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true }
+    }
+  },
+  "PlayFromZone": {
+    "cardId": "BT19-099",
+    "action": {
+      "kind": "PlayFromZone",
+      "target": {
+        "filter": {
+          "controller": "mine",
+          "kind": ["Digimon"],
+          "nameOrTrait": [{ "tokens": ["Wicked God"], "match": "trait" }],
+          "playCost": { "op": "eq", "relativeToLeavingDigimon": 1 }
+        },
+        "count": 1
+      },
+      "from": ["hand", "trash"],
+      "payCost": false,
+      "optional": true
+    }
+  },
+  "PlayMultiple": {
+    "cardId": "BT26-081",
+    "action": {
+      "kind": "PlayMultiple",
+      "filter": {
+        "controller": "mine",
+        "kind": ["Digimon", "Tamer"],
+        "nameOrTrait": [{ "tokens": ["Iliad"], "match": "trait" }]
+      },
+      "from": ["hand", "trash"],
+      "payCost": false,
+      "totalCost": 8,
+      "optional": true
+    }
+  },
+  "PlayPerLevel": {
+    "cardId": "BT20-098",
+    "action": {
+      "kind": "PlayPerLevel",
+      "cost": {
+        "kind": "return",
+        "target": {
+          "filter": { "zone": "trash", "controller": "opponent", "kind": ["Digimon"] },
+          "count": "all",
+          "totalLevels": 9
+        },
+        "to": "deckBottom",
+        "raw": "By returning 9 levels' total worth of Digimon cards from your opponent's trash to the bottom of the deck"
+      },
+      "playFilter": {
+        "zone": "trash",
+        "controller": "mine",
+        "kind": ["Digimon"],
+        "nameOrTrait": [{ "tokens": ["Ghost"], "match": "trait" }]
+      },
+      "matchLevel": true,
+      "payCost": false,
+      "bindResultAs": "playedByThisEffect",
+      "optional": true
+    }
+  },
+  "PlayToken": {
+    "cardId": "BT22-040",
+    "action": { "kind": "PlayToken", "tokens": ["Familiar Token"], "count": 1, "payCost": false }
+  },
+  "PlayWithoutCost": {
+    "cardId": "AD1-019",
+    "action": {
+      "kind": "PlayWithoutCost",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "payCost": false
+    }
+  },
+  "Prevent": { "cardId": "BT22-036", "action": { "kind": "Prevent", "mode": "leavePlay" } },
+  "ReactivateEffect": {
+    "cardId": "BT22-040",
+    "action": { "kind": "ReactivateEffect", "fromTrigger": "WhenDigivolving", "count": 1 }
+  },
+  "Recover": { "cardId": "BT1-060", "action": { "kind": "Recover", "amount": 1 } },
+  "RecoverByTrashingMostSecurity": {
+    "cardId": "BT26-031",
+    "action": { "kind": "RecoverByTrashingMostSecurity", "recover": false }
+  },
+  "RedirectAttack": {
+    "cardId": "BT16-032",
+    "action": { "kind": "RedirectAttack", "mode": "endAttack", "optional": true }
+  },
+  "ReducePlayCost": {
+    "cardId": "BT16-100",
+    "action": {
+      "kind": "ReducePlayCost",
+      "payment": { "kind": "trashSecurityTopUpToLeave", "leaveCount": 3 },
+      "amount": { "kind": "perPaid", "value": 2 }
+    }
+  },
+  "RepeatPerCount": {
+    "cardId": "EX11-073",
+    "action": {
+      "kind": "RepeatPerCount",
+      "countSource": "linkCount",
+      "countScaling": {
+        "per": 1,
+        "unit": "linkCards",
+        "filter": { "controller": "mine", "kind": ["Digimon"], "isSelfRef": true }
+      },
+      "action": { "kind": "trashSecurityTop", "controller": "opponent", "count": 1 }
+    }
+  },
+  "Replacement": {
+    "cardId": "EX3-016",
+    "action": {
+      "kind": "Replacement",
+      "event": "wouldDigivolve",
+      "mode": "increaseCost",
+      "amount": 1,
+      "raw": "increase the digivolution cost by 1"
+    }
+  },
+  "Restrict": {
+    "cardId": "BT2-058",
+    "action": {
+      "kind": "Restrict",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "restriction": "attack",
+      "duration": "permanent"
+    }
+  },
+  "RestrictCostReduction": {
+    "cardId": "BT8-071",
+    "action": { "kind": "RestrictCostReduction", "seat": "any", "costType": "play", "duration": "permanent" }
+  },
+  "RestrictDigivolveInto": {
+    "cardId": "BT15-031",
+    "action": {
+      "kind": "RestrictDigivolveInto",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "into": { "colors": ["White"] },
+      "duration": "forTheTurn"
+    }
+  },
+  "RestrictEffect": {
+    "cardId": "BT23-013",
+    "action": {
+      "kind": "RestrictEffect",
+      "restriction": "cannotPlaySameNameAsOwnDigimon",
+      "scope": "thisEffect",
+      "raw": "This effect can't play cards with the same names as any of your Digimon"
+    }
+  },
+  "RestrictMemoryGain": {
+    "cardId": "BT25-079",
+    "action": { "kind": "RestrictMemoryGain", "seat": "any", "exceptTamerEffects": true, "duration": "permanent" }
+  },
+  "RestrictPlay": {
+    "cardId": "BT14-009",
+    "action": {
+      "kind": "RestrictPlay",
+      "seat": "any",
+      "filter": { "kind": ["Digimon"] },
+      "mode": "play",
+      "byEffectOnly": true,
+      "duration": "permanent"
+    }
+  },
+  "RestrictUnsuspendedDigivolve": {
+    "cardId": "EX3-053",
+    "action": {
+      "kind": "RestrictUnsuspendedDigivolve",
+      "seat": "opponent",
+      "duration": "untilOpponentTurnEnd",
+      "condition": { "kind": "ifThisEffectDidNotDelete", "raw": "no Digimon was deleted by this effect" }
+    }
+  },
+  "Return": {
+    "cardId": "BT10-109",
+    "action": {
+      "kind": "Return",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "to": "hand"
+    }
+  },
+  "ReturnToEggDeck": {
+    "cardId": "BT4-095",
+    "action": {
+      "kind": "ReturnToEggDeck",
+      "target": { "filter": { "controller": "mine", "zone": "trash", "kind": ["DigiEgg"] }, "count": 1 },
+      "from": ["trash"]
+    }
+  },
+  "ReturnTopDigivolutionCards": {
+    "cardId": "BT26-060",
+    "action": {
+      "kind": "ReturnTopDigivolutionCards",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 3 },
+      "cardsPerTarget": 5,
+      "order": "any"
+    }
+  },
+  "RevealAdd": {
+    "cardId": "BT4-096",
+    "action": { "kind": "RevealAdd", "revealCount": 3, "add": [], "rest": "deckTop" }
+  },
+  "RevealChooseDeleteBudget": {
+    "cardId": "BT16-065",
+    "action": {
+      "kind": "RevealChooseDeleteBudget",
+      "revealCount": 3,
+      "revealController": "mine",
+      "chooseFilter": { "kind": ["Digimon"] },
+      "deleteFilter": { "controller": "opponent", "kind": ["Digimon"] },
+      "deleteCount": 1,
+      "returnRevealed": "trash"
+    }
+  },
+  "Search": {
+    "cardId": "BT14-033",
+    "action": {
+      "kind": "Search",
+      "controller": "mine",
+      "filter": { "zone": "security" },
+      "count": "all",
+      "to": "revealed"
+    }
+  },
+  "SearchSecurity": {
+    "cardId": "EX6-068",
+    "action": {
+      "kind": "SearchSecurity",
+      "target": {
+        "filter": {
+          "controller": "mine",
+          "kind": ["Digimon"],
+          "nameOrTrait": [{ "tokens": ["Three Great Angels"], "match": "trait" }]
+        },
+        "count": 1
+      },
+      "then": { "kind": "PlayWithoutCost", "source": "security", "payCost": false, "optional": true }
+    }
+  },
+  "SecurityAttackInvert": {
+    "cardId": "EX6-031",
+    "action": {
+      "kind": "SecurityAttackInvert",
+      "target": { "filter": { "controllerDefault": "mine", "kind": ["Digimon"] }, "count": "all" },
+      "duration": "forTheTurn",
+      "raw": "Change ＜Security Attack -＞ to ＜Security Attack +＞ on all of your Digimon"
+    }
+  },
+  "SecurityManipulation": {
+    "cardId": "BT1-087",
+    "action": { "kind": "SecurityManipulation", "op": "shuffle", "controller": "mine" }
+  },
+  "SelectBind": {
+    "cardId": "EX13-016",
+    "action": { "kind": "SelectBind", "target": { "filter": { "isSelfRef": true }, "count": 1, "bindAs": "source" } }
+  },
+  "SetBaseDP": {
+    "cardId": "BT12-092",
+    "action": {
+      "kind": "SetBaseDP",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "value": 3000,
+      "duration": "forTheTurn"
+    }
+  },
+  "SetMemory": { "cardId": "ST16-14", "action": { "kind": "SetMemory", "value": 3 } },
+  "SetTurnEndMemory": {
+    "cardId": "BT14-081",
+    "action": {
+      "kind": "SetTurnEndMemory",
+      "minimum": 3,
+      "raw": "Your turn continues unless your opponent's memory is 3 or more"
+    }
+  },
+  "StackTrashLock": {
+    "cardId": "BT21-060",
+    "action": {
+      "kind": "StackTrashLock",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+      "duration": "untilOpponentTurnEnd"
+    }
+  },
+  "SubTrigger": {
+    "cardId": "BT3-091",
+    "action": { "kind": "SubTrigger", "event": "whenOptionUsed", "actions": [{ "kind": "GainMemory", "amount": 2 }] }
+  },
+  "Suspend": {
+    "cardId": "BT4-060",
+    "action": { "kind": "Suspend", "target": { "filter": {}, "count": 1, "sourceRef": "triggerSubject" } }
+  },
+  "TamerOntoDigivolve": {
+    "cardId": "BT4-011",
+    "action": {
+      "kind": "TamerOntoDigivolve",
+      "onto": { "controller": "mine", "kind": ["Tamer"], "colors": ["Red"] },
+      "asLevel": 3,
+      "from": ["hand"]
+    }
+  },
+  "Trash": {
+    "cardId": "BT6-097",
+    "action": { "kind": "Trash", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+  },
+  "TrashDigivolution": {
+    "cardId": "BT14-019",
+    "action": {
+      "kind": "TrashDigivolution",
+      "target": { "filter": {}, "count": 1, "sourceRef": "triggerSubject" },
+      "amount": 2,
+      "fromTop": false
+    }
+  },
+  "TrashTopDeck": { "cardId": "BT10-104", "action": { "kind": "TrashTopDeck", "controller": "mine", "amount": 3 } },
+  "TrashTopStackedCards": {
+    "cardId": "BT21-030",
+    "action": {
+      "kind": "TrashTopStackedCards",
+      "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+      "amount": 10
+    }
+  },
+  "Unsuspend": {
+    "cardId": "BT1-112",
+    "action": { "kind": "Unsuspend", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+  },
+  "UseOptionWithoutCost": {
+    "cardId": "BT6-017",
+    "action": {
+      "kind": "UseOptionWithoutCost",
+      "filter": { "kind": ["Option"], "playCostOneOf": [7] },
+      "from": ["hand"],
+      "payCost": false,
+      "optional": true
+    }
+  },
+  "WaiveColorRequirement": {
+    "cardId": "P-205",
+    "action": {
+      "kind": "WaiveColorRequirement",
+      "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true }
+    }
+  },
+  "WinGame": {
+    "cardId": "BT17-100",
+    "action": {
+      "kind": "WinGame",
+      "winner": "controller",
+      "condition": {
+        "kind": "permanentCount",
+        "seat": "mine",
+        "op": "gte",
+        "value": 4,
+        "filter": { "nameOrTrait": [{ "tokens": ["Doomsday Clock"], "match": "nameExact" }] }
+      }
+    }
+  },
+  "trashSecurityTop": {
+    "cardId": "BT24-101",
+    "action": { "kind": "trashSecurityTop", "controller": "opponent", "count": 1 }
+  }
+}

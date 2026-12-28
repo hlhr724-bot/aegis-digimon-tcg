@@ -1,0 +1,321 @@
+import type { EvoCost } from "#shared/cards/types";
+import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
+import type { CustomCardFactsProblem } from "#shared/customCards/CustomCardFactsProblem";
+import { CustomCardFactsProblemCode } from "#shared/customCards/CustomCardFactsProblemCode";
+import { customCardFieldsByKind } from "#shared/customCards/customCardFieldsByKind";
+import { customCardLimits } from "#shared/customCards/customCardLimits";
+import { PackRarity } from "#shared/packOpening/PackRarity";
+import { CardColor, CardKind } from "#shared/schema/enums";
+
+type Result = { ok: true; facts: CustomCardFacts } | { ok: false; problems: CustomCardFactsProblem[] };
+type UnknownRecord = Record<string, unknown>;
+type FieldParams = { value: unknown; path: CustomCardFactsProblem["path"]; problems: CustomCardFactsProblem[] };
+type NumberParams = FieldParams & { min: number; max: number; step?: number };
+type TextParams = FieldParams & { maxLength: number; isMultiline?: boolean };
+type ListParams = FieldParams & { maxItems: number };
+type ChoiceParams<Choice extends string> = FieldParams & { choices: readonly Choice[] };
+type KindFieldParams = { record: UnknownRecord; kind: CardKind; problems: CustomCardFactsProblem[] };
+type UnknownFieldParams = Omit<FieldParams, "value"> & { record: UnknownRecord; fields: readonly string[] };
+
+const factFields: readonly (keyof CustomCardFacts)[] = [
+  "name",
+  "kind",
+  "colors",
+  "level",
+  "playCost",
+  "dp",
+  "evoCosts",
+  "form",
+  "attributes",
+  "types",
+  "effectText",
+  "inheritedEffectText",
+  "securityEffectText",
+  "rarity",
+];
+const evoCostFields: readonly (keyof EvoCost)[] = ["color", "level", "memoryCost"];
+const printedColors = Object.values(CardColor).filter((color) => color !== CardColor.None);
+const rarities = Object.values(PackRarity).map((entry) => entry.value);
+
+export function parseCustomCardFacts(input: unknown): Result {
+  const problems: CustomCardFactsProblem[] = [];
+  if (!isRecord(input)) {
+    return { ok: false, problems: [{ path: [], code: CustomCardFactsProblemCode.INVALID_TYPE.value }] };
+  }
+  reportUnknownFields({ record: input, fields: factFields, path: [], problems });
+
+  const name = readText({
+    value: input.name,
+    path: ["name"],
+    problems,
+    maxLength: customCardLimits.cardNameMaxLength,
+  });
+  if (isAbsent(input.name) || name === "") {
+    problems.push({ path: ["name"], code: CustomCardFactsProblemCode.REQUIRED.value });
+  }
+  const kind = readChoice({ value: input.kind, path: ["kind"], problems, choices: Object.values(CardKind) });
+  if (isAbsent(input.kind)) {
+    problems.push({ path: ["kind"], code: CustomCardFactsProblemCode.REQUIRED.value });
+  }
+  const colors = readColors({ value: input.colors, path: ["colors"], problems });
+  if (kind !== undefined) {
+    reportKindFields({ record: input, kind, problems });
+  }
+
+  const isDigiEgg = kind === CardKind.DigiEgg;
+  const level = readNumber({
+    value: input.level,
+    path: ["level"],
+    problems,
+    min: isDigiEgg ? customCardLimits.digiEggLevel : customCardLimits.digimonLevelMin,
+    max: isDigiEgg ? customCardLimits.digiEggLevel : customCardLimits.digimonLevelMax,
+  });
+  const playCost = readNumber({
+    value: input.playCost,
+    path: ["playCost"],
+    problems,
+    min: 0,
+    max: customCardLimits.playCostMax,
+  });
+  const dp = readNumber({
+    value: input.dp,
+    path: ["dp"],
+    problems,
+    min: 0,
+    max: customCardLimits.dpMax,
+    step: customCardLimits.dpStep,
+  });
+  const evoCosts = readEvoCosts({ value: input.evoCosts, path: ["evoCosts"], problems });
+  const traitMaxLength = customCardLimits.traitMaxLength;
+  const form = readText({ value: input.form, path: ["form"], problems, maxLength: traitMaxLength });
+  const attributes = readTraits({
+    value: input.attributes,
+    path: ["attributes"],
+    problems,
+    maxItems: customCardLimits.attributesMax,
+  });
+  const types = readTraits({ value: input.types, path: ["types"], problems, maxItems: customCardLimits.typesMax });
+  const cardText = { problems, maxLength: customCardLimits.cardTextMaxLength, isMultiline: true };
+  const effectText = readText({ ...cardText, value: input.effectText, path: ["effectText"] });
+  const inheritedEffectText = readText({
+    ...cardText,
+    value: input.inheritedEffectText,
+    path: ["inheritedEffectText"],
+  });
+  const securityEffectText = readText({ ...cardText, value: input.securityEffectText, path: ["securityEffectText"] });
+  const rarity = readChoice({ value: input.rarity, path: ["rarity"], problems, choices: rarities });
+
+  if (name === undefined || kind === undefined || problems.length > 0) {
+    return { ok: false, problems };
+  }
+  return {
+    ok: true,
+    facts: {
+      name,
+      kind,
+      colors,
+      ...(level !== undefined && { level }),
+      ...(playCost !== undefined && { playCost }),
+      ...(dp !== undefined && { dp }),
+      evoCosts,
+      ...(form && { form }),
+      attributes,
+      types,
+      ...(effectText && { effectText }),
+      ...(inheritedEffectText && { inheritedEffectText }),
+      ...(securityEffectText && { securityEffectText }),
+      ...(rarity !== undefined && { rarity }),
+    },
+  };
+}
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isAbsent(value: unknown): boolean {
+  return value === undefined || value === null;
+}
+
+function isEmptyField(value: unknown): boolean {
+  return isAbsent(value) || value === "" || (Array.isArray(value) && value.length === 0);
+}
+
+function reportUnknownFields({ record, fields, path, problems }: UnknownFieldParams): void {
+  for (const field of Object.keys(record)) {
+    if (!fields.includes(field)) {
+      problems.push({ path: [...path, field], code: CustomCardFactsProblemCode.UNKNOWN_FIELD.value });
+    }
+  }
+}
+
+function reportKindFields({ record, kind, problems }: KindFieldParams): void {
+  const applicable = customCardFieldsByKind[kind];
+  for (const field of customCardFieldsByKind[CardKind.Digimon]) {
+    if (!applicable.includes(field) && !isEmptyField(record[field])) {
+      problems.push({ path: [field], code: CustomCardFactsProblemCode.NOT_APPLICABLE.value });
+    }
+  }
+  for (const field of ["level", "playCost", "dp"] as const) {
+    if (applicable.includes(field) && isAbsent(record[field])) {
+      problems.push({ path: [field], code: CustomCardFactsProblemCode.REQUIRED.value });
+    }
+  }
+}
+
+function readNumber({ value, path, problems, min, max, step = 1 }: NumberParams): number | undefined {
+  if (isAbsent(value)) {
+    return undefined;
+  }
+  if (typeof value !== "number" || !Number.isInteger(value)) {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_TYPE.value });
+    return undefined;
+  }
+  if (value < min || value > max) {
+    problems.push({ path, code: CustomCardFactsProblemCode.OUT_OF_RANGE.value });
+    return undefined;
+  }
+  if (value % step !== 0) {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_VALUE.value });
+    return undefined;
+  }
+  return value;
+}
+
+function readText({ value, path, problems, maxLength, isMultiline = false }: TextParams): string | undefined {
+  if (isAbsent(value)) {
+    return undefined;
+  }
+  if (typeof value !== "string") {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_TYPE.value });
+    return undefined;
+  }
+  const text = value.replaceAll("\r\n", "\n").trim();
+  if (text.length > maxLength) {
+    problems.push({ path, code: CustomCardFactsProblemCode.TOO_LONG.value });
+    return undefined;
+  }
+  if (/\p{C}/u.test(isMultiline ? text.replaceAll("\n", "") : text)) {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_CHARACTERS.value });
+    return undefined;
+  }
+  return text;
+}
+
+function readChoice<Choice extends string>({
+  value,
+  path,
+  problems,
+  choices,
+}: ChoiceParams<Choice>): Choice | undefined {
+  if (isAbsent(value)) {
+    return undefined;
+  }
+  const choice = choices.find((candidate) => candidate === value);
+  if (choice === undefined) {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_VALUE.value });
+  }
+  return choice;
+}
+
+function readList({ value, path, problems, maxItems }: ListParams): unknown[] {
+  if (isAbsent(value)) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_TYPE.value });
+    return [];
+  }
+  if (value.length > maxItems) {
+    problems.push({ path, code: CustomCardFactsProblemCode.TOO_MANY.value });
+    return [];
+  }
+  return value;
+}
+
+function readColors({ value, path, problems }: FieldParams): CardColor[] {
+  if (isEmptyField(value)) {
+    problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
+    return [];
+  }
+  const colors: CardColor[] = [];
+  for (const [index, item] of readList({ value, path, problems, maxItems: customCardLimits.colorsMax }).entries()) {
+    const color = readRequiredColor({ value: item, path: [...path, index], problems });
+    if (color === undefined) {
+      continue;
+    }
+    if (colors.includes(color)) {
+      problems.push({ path: [...path, index], code: CustomCardFactsProblemCode.DUPLICATE.value });
+    }
+    colors.push(color);
+  }
+  return colors;
+}
+
+function readRequiredColor({ value, path, problems }: FieldParams): CardColor | undefined {
+  if (isAbsent(value)) {
+    problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
+  }
+  return readChoice({ value, path, problems, choices: printedColors });
+}
+
+function readRequiredNumber({ value, path, problems, ...range }: NumberParams): number | undefined {
+  if (isAbsent(value)) {
+    problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
+  }
+  return readNumber({ value, path, problems, ...range });
+}
+
+function readTraits({ value, path, problems, maxItems }: ListParams): string[] {
+  const traits: string[] = [];
+  for (const [index, item] of readList({ value, path, problems, maxItems }).entries()) {
+    const itemPath = [...path, index];
+    const trait = readText({ value: item, path: itemPath, problems, maxLength: customCardLimits.traitMaxLength });
+    if (isAbsent(item) || trait === "") {
+      problems.push({ path: itemPath, code: CustomCardFactsProblemCode.REQUIRED.value });
+    }
+    if (trait === undefined) {
+      continue;
+    }
+    if (traits.includes(trait)) {
+      problems.push({ path: itemPath, code: CustomCardFactsProblemCode.DUPLICATE.value });
+    }
+    traits.push(trait);
+  }
+  return traits;
+}
+
+function readEvoCosts({ value, path, problems }: FieldParams): EvoCost[] {
+  const costs: EvoCost[] = [];
+  for (const [index, item] of readList({ value, path, problems, maxItems: customCardLimits.evoCostsMax }).entries()) {
+    const itemPath = [...path, index];
+    if (!isRecord(item)) {
+      problems.push({ path: itemPath, code: CustomCardFactsProblemCode.INVALID_TYPE.value });
+      continue;
+    }
+    reportUnknownFields({ record: item, fields: evoCostFields, path: itemPath, problems });
+    const color = readRequiredColor({ value: item.color, path: [...itemPath, "color"], problems });
+    const level = readRequiredNumber({
+      value: item.level,
+      path: [...itemPath, "level"],
+      problems,
+      min: customCardLimits.evoLevelMin,
+      max: customCardLimits.evoLevelMax,
+    });
+    const memoryCost = readRequiredNumber({
+      value: item.memoryCost,
+      path: [...itemPath, "memoryCost"],
+      problems,
+      min: 0,
+      max: customCardLimits.evoMemoryCostMax,
+    });
+    if (color === undefined || level === undefined || memoryCost === undefined) {
+      continue;
+    }
+    if (costs.some((cost) => cost.color === color && cost.level === level)) {
+      problems.push({ path: itemPath, code: CustomCardFactsProblemCode.DUPLICATE.value });
+    }
+    costs.push({ color, level, memoryCost });
+  }
+  return costs;
+}

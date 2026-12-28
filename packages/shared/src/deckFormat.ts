@@ -3,6 +3,9 @@ import { isAlysionAppOnlyCard } from "#shared/alysion/isAlysionAppOnlyCard";
 import { isAlysionCard } from "#shared/alysion/isAlysionCard";
 import { appOnlyReleaseDate } from "#shared/cards/appOnlySets";
 import { getLimitedCardAvailability } from "#shared/cards/getLimitedCardAvailability";
+import type { CustomBuildReference } from "#shared/customCards/CustomBuildReference";
+import { isCardOfCustomBuild } from "#shared/customCards/isCardOfCustomBuild";
+import { isCustomCardId } from "#shared/customCards/isCustomCardId";
 import { banlistAsOf, BANLIST_AS_OF_DATE, bannedPairViolations, type BanlistEntry } from "./banlist.js";
 import { allProductLabels, onlineDateForSet, releaseDateForCard, releaseDateForSet } from "./cards/cardPool.js";
 import { getCardDefinition } from "./cards/registry.js";
@@ -80,10 +83,19 @@ export function formatCopyLimit(cardId: string, format: DeckFormat): number {
 }
 
 /** Rarity comes from the base card definition; cosmetic artwork cannot change legality. */
-export function formatCardViolation(cardId: string, format: DeckFormat): string | undefined {
+export function formatCardViolation(
+  cardId: string,
+  format: DeckFormat,
+  customBuild?: CustomBuildReference,
+): string | undefined {
   const card = getCardDefinition(cardId);
   if (!card) return `unknown card: ${cardId}`;
   if (card.isToken || card.maxCountInDeck === 0) return `${cardId} cannot be included in a deck`;
+  if (isCustomCardId(cardId)) {
+    return customBuild && isCardOfCustomBuild({ cardId, customBuild })
+      ? undefined
+      : `${cardId} is a custom card and is not allowed here`;
+  }
   const { set, rules } = deckFormatSettings(format);
   if (rules === "pauper" && card.rarity !== "C" && card.rarity !== "U")
     return `${cardId} is not Common or Uncommon (Pauper allows C/U only)`;
@@ -98,8 +110,12 @@ export function formatCardViolation(cardId: string, format: DeckFormat): string 
   return undefined;
 }
 
-export function formatRestrictionLabel(cardId: string, format: DeckFormat): string | undefined {
-  if (formatCardViolation(cardId, format)) return "OUTSIDE FORMAT";
+export function formatRestrictionLabel(
+  cardId: string,
+  format: DeckFormat,
+  customBuild?: CustomBuildReference,
+): string | undefined {
+  if (formatCardViolation(cardId, format, customBuild)) return "OUTSIDE FORMAT";
   const cap = formatCopyLimit(cardId, format);
   if (cap === 0) return "BANNED";
   if (cap < (getCardDefinition(cardId)?.maxCountInDeck ?? 4)) return `LIMIT ${cap}`;
