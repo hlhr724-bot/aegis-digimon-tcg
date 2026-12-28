@@ -224,6 +224,13 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     if (isArenaNativeInputTarget(document.activeElement)) {
       return;
     }
+    if (command === ArenaInputCommand.CONFIRM.value || command === ArenaInputCommand.CANCEL.value) {
+      const press = new Event(InputSurfaceEvent.BOARD_PRESS.value, { bubbles: true, cancelable: true });
+      (document.activeElement ?? document.body).dispatchEvent(press);
+      if (press.defaultPrevented) {
+        return;
+      }
+    }
     activating = !active;
     active = true;
     const jumped = refresh();
