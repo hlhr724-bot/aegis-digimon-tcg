@@ -11,13 +11,14 @@ import "@/customCards/components/customCardTile.css";
 type Props = {
   cardId: string;
   onOpen: (cardId: string) => void;
+  openLabel?: string;
   count?: number;
   limit?: number;
   state?: ReactNode;
   controls?: ReactNode;
 };
 
-export function CustomCardTile({ cardId, onOpen, count, limit = 4, state, controls }: Props) {
+export function CustomCardTile({ cardId, onOpen, openLabel, count, limit = 4, state, controls }: Props) {
   useCustomBuildVersion();
   const { t } = useTranslation();
   const getCardName = useTranslatedCardName();
@@ -28,7 +29,7 @@ export function CustomCardTile({ cardId, onOpen, count, limit = 4, state, contro
       <button
         type="button"
         className="cc-card-tile__open"
-        aria-label={t("customCards.card.view", { name })}
+        aria-label={openLabel ?? t("customCards.card.view", { name })}
         onClick={() => onOpen(cardId)}
       >
         <CustomCardFace cardId={cardId} />

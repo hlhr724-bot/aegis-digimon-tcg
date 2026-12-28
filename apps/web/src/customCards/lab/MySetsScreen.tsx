@@ -1,7 +1,24 @@
+import { EmptyState } from "@/customCards/components/EmptyState";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { OwnLab } from "@/customCards/lab/mine/OwnLab";
+import { Icons } from "@/design/icons";
+import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 
-export function MySetsScreen(_props: CustomCardsScreenProps) {
+export function MySetsScreen({ signedIn, onSignIn, navigate }: CustomCardsScreenProps) {
   const { t } = useTranslation();
-  return <h2>{t("customCards.name.mySets")}</h2>;
+  if (signedIn) {
+    return <OwnLab navigate={navigate} />;
+  }
+  return (
+    <EmptyState
+      title={t("cardLab.mine.signInTitle")}
+      body={t("customCards.notice.signIn")}
+      actions={
+        <Button icon={Icons.LogIn} onClick={onSignIn}>
+          {t("customCards.action.signIn")}
+        </Button>
+      }
+    />
+  );
 }

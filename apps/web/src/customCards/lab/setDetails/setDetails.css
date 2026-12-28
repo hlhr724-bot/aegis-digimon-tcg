@@ -1,0 +1,32 @@
+.cc-set-fields {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--ds-space-4);
+}
+
+.cc-set-fields__code .aegis-field__control {
+  max-width: 140px;
+  font-family: var(--ds-font-mono);
+}
+
+.cc-set-fields .aegis-field__control:read-only {
+  color: var(--ds-text-3);
+  background: var(--ds-fill);
+}
+
+.cc-set-fields__description {
+  position: relative;
+}
+
+.cc-set-fields__description output {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--ds-text-3);
+  font: 500 var(--ds-text-xs) / 1.6 var(--ds-font-mono);
+}
+
+.cc-set-fields textarea {
+  resize: vertical;
+}

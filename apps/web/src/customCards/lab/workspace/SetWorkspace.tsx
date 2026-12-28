@@ -1,0 +1,229 @@
+import { useCallback, useRef, useState } from "react";
+import type { CustomPublishBlocker } from "@aegis/shared/customCards/CustomBuildContracts";
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
+import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import type { CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
+import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
+import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
+import { customCardsApi } from "@/customCards/api/customCardsApi";
+import { useDraftCustomBuild } from "@/customCards/builds/useDraftCustomBuild";
+import { SheetDialog } from "@/customCards/components/SheetDialog";
+import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { ActionError } from "@/customCards/lab/shared/ActionError";
+import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
+import { LabTabs } from "@/customCards/lab/shared/LabTabs";
+import { useAction } from "@/customCards/lab/shared/useAction";
+import { BlockerList } from "@/customCards/lab/workspace/BlockerList";
+import { getNextVersion } from "@/customCards/lab/workspace/getNextVersion";
+import { PublishDialog } from "@/customCards/lab/workspace/PublishDialog";
+import { SetSharing } from "@/customCards/lab/workspace/SetSharing";
+import { WorkspaceAbout } from "@/customCards/lab/workspace/WorkspaceAbout";
+import { WorkspaceCards } from "@/customCards/lab/workspace/WorkspaceCards";
+import { WorkspaceDecks } from "@/customCards/lab/workspace/WorkspaceDecks";
+import { WorkspaceDialog } from "@/customCards/lab/workspace/WorkspaceDialog";
+import { WorkspaceHeader } from "@/customCards/lab/workspace/WorkspaceHeader";
+import { WorkspaceTab } from "@/customCards/lab/workspace/WorkspaceTab";
+import { WorkspaceVersions } from "@/customCards/lab/workspace/WorkspaceVersions";
+import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
+import { Icons } from "@/design/icons";
+import { Alert, Button } from "@/design/primitives";
+import { SuccessToast } from "@/design/SuccessToast";
+import { useTranslation } from "@/i18n/useTranslation";
+import "@/customCards/lab/workspace/workspace.css";
+
+type Props = Pick<CustomCardsScreenProps, "navigate"> & {
+  set: OwnCustomSet;
+  onChanged: (set: OwnCustomSet) => void;
+  onReload: () => Promise<void>;
+};
+
+type Deletion = { kind: "card"; card: CustomSetCard } | { kind: "deck"; deck: CustomShowcaseDeck } | { kind: "set" };
+
+export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
+  const { t } = useTranslation();
+  const customBuild = useDraftCustomBuild(set);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<WorkspaceTab>(WorkspaceTab.CARDS.value);
+  const [dialog, setDialog] = useState<WorkspaceDialog>();
+  const [testBlockers, setTestBlockers] = useState<CustomPublishBlocker[]>([]);
+  const [deletion, setDeletion] = useState<Deletion>();
+  const [message, setMessage] = useState<string>();
+  const dismissMessage = useCallback(() => setMessage(undefined), []);
+  const { isPending: isTesting, error: testError, run: runTest } = useAction();
+  const { setId, setCode, name, cards, showcaseDecks, builds, moderation } = set;
+  const isBlocked = moderation.state === CustomSetModerationState.BLOCKED.value;
+  const publishedCount = builds.filter(({ kind }) => kind === CustomBuildKind.PUBLISHED.value).length;
+  const openPublish = () => setDialog(WorkspaceDialog.PUBLISH.value);
+  const openShare = () => setDialog(WorkspaceDialog.SHARE.value);
+  const closeDialog = () => setDialog(undefined);
+  const cancelDeletion = () => setDeletion(undefined);
+
+  const testWithBot = () =>
+    void runTest(async () => {
+      const result = await customCardsApi.createBuild({
+        setId,
+        request: { kind: CustomBuildKind.PREVIEW.value, notes: "" },
+      });
+      if (result.ok) {
+        navigate(customCardsRoutes.play({ setId, mode: CustomPlayMode.BOT.value }));
+        return;
+      }
+      setTestBlockers(result.blockers);
+      setDialog(WorkspaceDialog.TEST_BLOCKED.value);
+    });
+
+  async function finishDeletion(deletedName: string) {
+    await onReload();
+    setMessage(t("cardLab.workspace.deleted", { name: deletedName }));
+    panelRef.current?.focus();
+    cancelDeletion();
+  }
+
+  function renderDeletion(pending: Deletion) {
+    if (pending.kind === "card") {
+      const { cardNumber, facts } = pending.card;
+      const cardName = facts.name || t("customCards.name.unnamedCard");
+      return (
+        <ConfirmDialog
+          title={t("cardLab.workspace.deleteCardTitle", { name: cardName })}
+          body={t("cardLab.workspace.deleteCardBody", { number: formatCustomCardDisplayId({ setCode, cardNumber }) })}
+          confirmLabel={t("cardLab.workspace.deleteCard")}
+          cancelLabel={t("cardLab.workspace.keepCard")}
+          onClose={cancelDeletion}
+          onConfirm={async () => {
+            await customCardsApi.deleteCard({ setId, cardNumber });
+            await finishDeletion(cardName);
+          }}
+        />
+      );
+    }
+    if (pending.kind === "deck") {
+      const { deckId, name: deckName } = pending.deck;
+      return (
+        <ConfirmDialog
+          title={t("cardLab.workspace.deleteCardTitle", { name: deckName })}
+          body={t("cardLab.workspace.deleteDeckBody")}
+          confirmLabel={t("cardLab.workspace.deleteDeck")}
+          cancelLabel={t("cardLab.workspace.keepDeck")}
+          onClose={cancelDeletion}
+          onConfirm={async () => {
+            await customCardsApi.deleteShowcaseDeck({ setId, deckId });
+            await finishDeletion(deckName);
+          }}
+        />
+      );
+    }
+    return (
+      <ConfirmDialog
+        title={t("cardLab.workspace.deleteCardTitle", { name })}
+        body={t("cardLab.workspace.deleteSetBody")}
+        confirmLabel={t("cardLab.workspace.deleteSet")}
+        cancelLabel={t("cardLab.workspace.keepSet")}
+        onClose={cancelDeletion}
+        onConfirm={async () => {
+          await customCardsApi.deleteSet({ setId });
+          navigate(customCardsRoutes.mySets());
+        }}
+      />
+    );
+  }
+
+  if (!customBuild) {
+    return null;
+  }
+
+  return (
+    <>
+      <WorkspaceHeader
+        set={set}
+        isLocked={isBlocked}
+        isTesting={isTesting}
+        onTest={testWithBot}
+        onShare={openShare}
+        onPublish={openPublish}
+      />
+      <ActionError error={testError} />
+      {isBlocked ? (
+        <Alert tone="danger" title={t("cardLab.workspace.blockedTitle")}>
+          <p>{t("cardLab.workspace.blockedBody")}</p>
+          {moderation.note ? <p>{t("cardLab.workspace.staffNote", { note: moderation.note })}</p> : null}
+        </Alert>
+      ) : null}
+      <LabTabs
+        label={name}
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: WorkspaceTab.CARDS.value, label: t("cardLab.set.tabCards"), count: cards.length },
+          { value: WorkspaceTab.DECKS.value, label: t("cardLab.set.tabDecks"), count: showcaseDecks.length },
+          { value: WorkspaceTab.VERSIONS.value, label: t("cardLab.set.tabVersions"), count: publishedCount },
+          { value: WorkspaceTab.ABOUT.value, label: t("cardLab.workspace.about") },
+        ]}
+      />
+      <div className="cc-workspace-panel" ref={panelRef} tabIndex={-1}>
+        {tab === WorkspaceTab.CARDS.value ? (
+          <WorkspaceCards
+            set={set}
+            customBuild={customBuild}
+            navigate={navigate}
+            onDelete={(card) => setDeletion({ kind: "card", card })}
+            onSeeProblems={openPublish}
+          />
+        ) : null}
+        {tab === WorkspaceTab.DECKS.value ? (
+          <WorkspaceDecks
+            set={set}
+            customBuild={customBuild}
+            navigate={navigate}
+            onDelete={(deck) => setDeletion({ kind: "deck", deck })}
+          />
+        ) : null}
+        {tab === WorkspaceTab.VERSIONS.value ? <WorkspaceVersions set={set} /> : null}
+        <div hidden={tab !== WorkspaceTab.ABOUT.value}>
+          <WorkspaceAbout
+            set={set}
+            customBuild={customBuild}
+            onChanged={onChanged}
+            onSaved={() => setMessage(t("customCards.status.saved"))}
+            onReload={onReload}
+            onDelete={() => setDeletion({ kind: "set" })}
+          />
+        </div>
+      </div>
+      {isBlocked || tab === WorkspaceTab.ABOUT.value ? null : (
+        <div className="cc-workspace-bar">
+          {tab === WorkspaceTab.CARDS.value && cards.length < customCardLimits.cardsPerSet ? (
+            <Button
+              variant="secondary"
+              icon={Icons.Plus}
+              onClick={() => navigate(customCardsRoutes.newCard({ setId }))}
+            >
+              {t("cardLab.workspace.addCard")}
+            </Button>
+          ) : null}
+          <Button icon={Icons.Upload} onClick={openPublish}>
+            {t("cardLab.workspace.publish", { version: getNextVersion(set) })}
+          </Button>
+        </div>
+      )}
+      {dialog === WorkspaceDialog.PUBLISH.value ? (
+        <PublishDialog set={set} navigate={navigate} onChanged={onChanged} onReload={onReload} onClose={closeDialog} />
+      ) : null}
+      {dialog === WorkspaceDialog.SHARE.value ? (
+        <SheetDialog eyebrow={name} title={t("cardLab.share.title")} onClose={closeDialog}>
+          <SetSharing set={set} onChanged={onChanged} onReload={onReload} />
+        </SheetDialog>
+      ) : null}
+      {dialog === WorkspaceDialog.TEST_BLOCKED.value ? (
+        <SheetDialog title={t("cardLab.workspace.testBlockedTitle")} onClose={closeDialog}>
+          <p>{t("cardLab.workspace.testBlockedBody")}</p>
+          <BlockerList set={set} blockers={testBlockers} navigate={navigate} />
+        </SheetDialog>
+      ) : null}
+      {deletion ? renderDeletion(deletion) : null}
+      {message ? <SuccessToast message={message} onDismiss={dismissMessage} /> : null}
+    </>
+  );
+}
