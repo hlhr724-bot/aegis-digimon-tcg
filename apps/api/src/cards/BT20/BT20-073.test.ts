@@ -32,7 +32,7 @@ describe("BT20-073 MetalPhantomon", () => {
       dp: 7000,
       forms: ["Ultimate"],
       attributes: ["Data"],
-      types: ["Cyborg", "X-Antibody", "Ghost"],
+      types: ["Cyborg", "X Antibody", "Ghost"],
       evoCosts: [
         { color: "Purple", level: 4, memoryCost: 4 },
         { color: "Black", level: 4, memoryCost: 4 },

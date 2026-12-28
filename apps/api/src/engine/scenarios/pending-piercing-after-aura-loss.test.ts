@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { runReplay } from "#api/replays/inputs/run";
 import type { ReplayRecord } from "#api/replays/inputs/types";
+import { keepOfferedCardOrder } from "#api/engine/testkit/keepOfferedCardOrder";
 import { observe } from "#api/engine/testkit/observe";
 
 const record: ReplayRecord = JSON.parse(
@@ -28,6 +29,7 @@ describe("pending Piercing after its continuous source loses the effect", () => 
         }
         expect(await run.applyIntent(input.seat, input.intent)).toEqual({ ok: true });
       }
+      expect(await keepOfferedCardOrder({ replay: run })).toBe(true);
 
       expect(run.state.players[0]!.security).toHaveLength(2);
       expect(observe(run.engine).hasPierce(attacker)).toBe(false);
