@@ -198,13 +198,18 @@
   }
 }
 
-@media (max-height: 520px), (max-width: 640px), (max-width: 1023px) and (orientation: portrait) {
+@media (max-height: 520px), (max-width: 1023px) {
   .arena-input-hint[data-secondary] {
     display: none;
   }
 
   .arena-input-hints {
     flex-wrap: nowrap;
+  }
+}
+
+@media (max-height: 520px), (max-width: 640px), (max-width: 1023px) and (orientation: portrait) {
+  .arena-input-hints {
     gap: 2px 9px;
     padding: 3px 8px;
     font-size: 10px;
