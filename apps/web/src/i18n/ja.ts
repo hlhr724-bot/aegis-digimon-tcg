@@ -1285,6 +1285,8 @@ const interfaceMessages = {
   "settings.fieldScrollArrowsDesc": "矢印を非表示にしてもスワイプできます。",
   "settings.sidewaysSecurity": "セキュリティを横向きにする",
   "settings.sidewaysSecurityDesc": "2D盤面のセキュリティを、プレイマットと同じように横向きに並べます。",
+  "settings.crowdedRows": "混み合った列を2列に分ける（3D盤面）",
+  "settings.crowdedRowsDesc": "3D盤面で、カードが多い列を2列に分けます。オフにすると、1列のまま並べます。",
   "settings.motion": "アニメーション",
   "settings.motionDesc": "端末の設定に従うか、Aegis でのみ「動きを減らす」設定を上書きします",
   "settings.motionSystem": "端末に従う",

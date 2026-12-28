@@ -7,8 +7,9 @@ export const ARENA_ROW_LAYOUT = {
   readableCardWidth: 0.8,
   columns: 5,
   gap: 0.24,
-  rowGapRatio: 0.14,
-  maxRowGap: 0.35,
+  rowGapRatio: 0.34,
+  maxRowGap: 0.45,
+  minimumWrapGain: 0.05,
   sourceStep: 0.035,
   linkStep: 0.22,
 } as const;

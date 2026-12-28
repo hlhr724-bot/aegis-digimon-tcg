@@ -8,6 +8,8 @@ import { setTamerGroupingEnabled } from "@/design/tamerGrouping/setTamerGrouping
 import { useTamerGrouping } from "@/design/tamerGrouping/useTamerGrouping";
 import { setTextScale, TEXT_SCALES, useTextScale, type TextScale } from "@/design/textScale";
 import { useHoverZoomPreference } from "@/design/useHoverZoomPreference";
+import { crowdedRowsPreference } from "@/game/arena3d/crowdedRows/crowdedRowsPreference";
+import { useCrowdedRowsWrapped } from "@/game/arena3d/crowdedRows/useCrowdedRowsWrapped";
 import { CompactHandSetting } from "@/game/compactHand/CompactHandSetting";
 import { fieldScrollArrowsPreference } from "@/game/fieldScrollArrows/fieldScrollArrowsPreference";
 import { useFieldScrollArrows } from "@/game/fieldScrollArrows/useFieldScrollArrows";
@@ -34,6 +36,7 @@ export function ArenaBoardSettings() {
   const hoverZoom = useHoverZoomPreference();
   const fieldScrollArrows = useFieldScrollArrows();
   const sidewaysSecurity = useSidewaysSecurity();
+  const crowdedRowsWrapped = useCrowdedRowsWrapped();
   const cardViewer3d = useCardViewer3dEnabled();
   const cardShineEnabled = cardShinePreference.useEnabled();
   const textScale = useTextScale();
@@ -67,6 +70,12 @@ export function ArenaBoardSettings() {
           label={t("settings.sidewaysSecurity")}
           description={t("settings.sidewaysSecurityDesc")}
           onChange={sidewaysSecurityPreference.setEnabled}
+        />
+        <Switch
+          checked={crowdedRowsWrapped}
+          label={t("settings.crowdedRows")}
+          description={t("settings.crowdedRowsDesc")}
+          onChange={crowdedRowsPreference.setWrapped}
         />
       </MatchSettingsGroup>
       <MatchSettingsGroup title={t("redesign.collection.tabCards")}>

@@ -1018,6 +1018,8 @@ export const en = {
   "settings.fieldScrollArrowsDesc": "Show arrows on overflowing rows. Swiping still works without them.",
   "settings.sidewaysSecurity": "Sideways security",
   "settings.sidewaysSecurityDesc": "Lay the security stack sideways on the 2D board, as on a playmat.",
+  "settings.crowdedRows": "Wrap crowded rows (3D board)",
+  "settings.crowdedRowsDesc": "Split a crowded row into two rows on the 3D board. Turn it off to keep a single row.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Follow your device, or override its reduced-motion setting for Aegis only",
   "settings.motionSystem": "Follow device",

@@ -1186,6 +1186,8 @@ const interfaceMessages = {
   "settings.fieldScrollArrowsDesc": "Puoi scorrere il campo anche senza frecce.",
   "settings.sidewaysSecurity": "Sicurezza in orizzontale",
   "settings.sidewaysSecurityDesc": "Dispone la pila di sicurezza in orizzontale sul campo 2D, come su un tappetino.",
+  "settings.crowdedRows": "Dividi le file affollate (campo 3D)",
+  "settings.crowdedRowsDesc": "Divide una fila affollata in due sul campo 3D. Disattiva per mantenere una sola fila.",
   "settings.motion": "Animazioni",
   "settings.motionDesc": "Segui il dispositivo o ignora la sua impostazione di movimento ridotto solo in Aegis",
   "settings.motionSystem": "Segui il dispositivo",

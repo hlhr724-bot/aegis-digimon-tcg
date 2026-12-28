@@ -1317,6 +1317,9 @@ const interfaceMessages = {
   "settings.fieldScrollArrowsDesc": "Wischen funktioniert auch ohne Pfeile.",
   "settings.sidewaysSecurity": "Security quer legen",
   "settings.sidewaysSecurityDesc": "Legt den Security-Stapel auf dem 2D-Spielfeld quer, wie auf einer Spielmatte.",
+  "settings.crowdedRows": "Volle Reihen umbrechen (3D-Spielfeld)",
+  "settings.crowdedRowsDesc":
+    "Teilt eine volle Reihe auf dem 3D-Spielfeld in zwei Reihen. Ausgeschaltet bleibt es bei einer einzigen Reihe.",
   "settings.motion": "Animationen",
   "settings.motionDesc": "Dem Gerät folgen oder dessen Einstellung für reduzierte Bewegung nur in Aegis überschreiben",
   "settings.motionSystem": "Gerät folgen",

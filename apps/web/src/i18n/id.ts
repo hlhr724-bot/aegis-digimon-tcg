@@ -1290,6 +1290,8 @@ const interfaceMessages = {
   "settings.fieldScrollArrowsDesc": "Arena tetap bisa digeser tanpa panah.",
   "settings.sidewaysSecurity": "Security menyamping",
   "settings.sidewaysSecurityDesc": "Letakkan tumpukan security menyamping di papan 2D, seperti di playmat.",
+  "settings.crowdedRows": "Bagi baris yang penuh (papan 3D)",
+  "settings.crowdedRowsDesc": "Bagi baris yang penuh menjadi dua baris di papan 3D. Matikan untuk tetap satu baris.",
   "settings.motion": "Animasi",
   "settings.motionDesc": "Ikuti perangkat, atau timpa pengaturan kurangi gerakan khusus untuk Aegis",
   "settings.motionSystem": "Ikuti perangkat",

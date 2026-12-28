@@ -1313,6 +1313,9 @@ const interfaceMessages = {
   "settings.sidewaysSecurity": "Sécurité à l'horizontale",
   "settings.sidewaysSecurityDesc":
     "Place la pile de sécurité à l'horizontale sur le plateau 2D, comme sur un tapis de jeu.",
+  "settings.crowdedRows": "Dédoubler les rangées pleines (plateau 3D)",
+  "settings.crowdedRowsDesc":
+    "Divise une rangée pleine en deux sur le plateau 3D. Désactivez cette option pour garder une seule rangée.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Suivre l'appareil ou remplacer son réglage de réduction des animations pour Aegis uniquement",
   "settings.motionSystem": "Suivre l'appareil",

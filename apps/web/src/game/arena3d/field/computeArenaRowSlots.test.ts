@@ -181,6 +181,33 @@ describe.each(LAYOUTS)("computeArenaRowSlots on the $name layout", ({ lanes, bou
     },
   );
 
+  it("leaves an even gap between wrapped rows", () => {
+    const slots = computeArenaRowSlots({
+      side: Side.Viewer,
+      lanes,
+      arrangement: buildCrowdedArrangement({ digimonCount: 12, supportCount: 2 }),
+      isSuspended: NEVER_SUSPENDED,
+    });
+    const depths = [...new Set(slots.map((slot) => slot.z))];
+    const length = slots[0]!.width * CARD_DIMENSIONS.height;
+    const gaps = depths.slice(1).map((depth, index) => depth - depths[index]! - length);
+    expect(gaps).toHaveLength(2);
+    expect(gaps[0]).toBeCloseTo(gaps[1]!);
+    expect(gaps[0]).toBeGreaterThan(slots[0]!.width * 0.3);
+  });
+
+  it("keeps one row per lane when wrapping is off", () => {
+    const slots = computeArenaRowSlots({
+      side: Side.Viewer,
+      lanes,
+      arrangement: buildCrowdedArrangement({ digimonCount: 12, supportCount: 2 }),
+      isSuspended: NEVER_SUSPENDED,
+      wrapsCrowdedRows: false,
+    });
+    expect([...new Set(slots.map((slot) => slot.z))]).toEqual([lanes.digimonDepth, lanes.supportDepth]);
+    expectCardsApart(slots);
+  });
+
   it("keeps crowded cards off the piles beside and behind the field", () => {
     for (const side of [Side.Viewer, Side.Opponent]) {
       const slots = computeArenaRowSlots({

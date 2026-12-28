@@ -12,6 +12,7 @@ import { Side } from "@/game/side";
 
 type Params = {
   alignment?: FieldCardAlignment;
+  wrapsCrowdedRows?: boolean;
   side: Side;
   lanes: ArenaLaneLayout;
   arrangement: FieldArrangement;
@@ -171,7 +172,7 @@ function planWrap(laneCards: readonly (readonly LaneCard[])[], lanes: ArenaLaneL
     const rows = candidate.filter((cards) => cards.length > 0);
     const width = getWidthForRowCount(rows.length, lanes);
     const smallest = Math.min(width, measureSmallestWidth(rows, lanes));
-    if (smallest > bestWidth + 0.001) {
+    if (smallest > bestWidth + ARENA_ROW_LAYOUT.minimumWrapGain) {
       best = { rows, width };
       bestWidth = smallest;
     }
@@ -226,7 +227,14 @@ function buildLaneCard(
   };
 }
 
-export function computeArenaRowSlots({ side, lanes, arrangement, isSuspended, alignment }: Params): ArenaRowSlot[] {
+export function computeArenaRowSlots({
+  side,
+  lanes,
+  arrangement,
+  isSuspended,
+  alignment,
+  wrapsCrowdedRows = true,
+}: Params): ArenaRowSlot[] {
   const placement: SidePlacement = { side, lanes, alignmentShare: getFieldCardAlignment(alignment).share };
   const digimon = arrangement.digimon.map((permanent) =>
     buildLaneCard(permanent, [permanent], permanent.permanentId, isSuspended),
@@ -235,7 +243,7 @@ export function computeArenaRowSlots({ side, lanes, arrangement, isSuspended, al
     buildLaneCard(group.members[0]!, group.members, group.key, isSuspended),
   );
   const laneCards = lanes.count === BattleLanes.One ? [[...digimon, ...support]] : [digimon, support];
-  const wrapPlan = planWrap(laneCards, lanes);
+  const wrapPlan = wrapsCrowdedRows ? planWrap(laneCards, lanes) : undefined;
   if (wrapPlan) {
     return placeWrapped(wrapPlan, placement);
   }

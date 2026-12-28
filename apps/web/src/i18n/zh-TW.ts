@@ -1236,6 +1236,8 @@ const interfaceMessages = {
   "settings.fieldScrollArrowsDesc": "隱藏箭頭後仍可滑動。",
   "settings.sidewaysSecurity": "安防區橫置",
   "settings.sidewaysSecurityDesc": "在2D棋盤上將安防區卡牌橫置，與實體牌墊一致。",
+  "settings.crowdedRows": "擁擠時分成兩排（3D棋盤）",
+  "settings.crowdedRowsDesc": "在3D棋盤上將擁擠的一排卡牌分成兩排。關閉後維持一排。",
   "settings.motion": "動畫",
   "settings.motionDesc": "跟隨裝置設定，或僅在 Aegis 中覆寫減少動態效果設定",
   "settings.motionSystem": "跟隨裝置",
