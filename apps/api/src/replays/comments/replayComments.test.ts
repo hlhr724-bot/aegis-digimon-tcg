@@ -138,6 +138,17 @@ describe("comments shared by both players of a match", () => {
     expect((await readThread(bob)).comments).toEqual([]);
   });
 
+  it("stores a comment without control or text direction characters", async () => {
+    const alice = await signIn("Alice");
+    const bob = await signIn("Bob");
+    await recordReplay({ owner: alice, seats: [alice.id, bob.id] });
+
+    expect((await call(alice, "POST", { ...comment, body: "Why\u0000 not\u202E block?" })).status).toBe(201);
+    expect((await call(alice, "POST", { ...comment, body: "\u0000\u202E" })).status).toBe(400);
+
+    expect((await readThread(bob)).comments).toMatchObject([{ body: "Why not block?" }]);
+  });
+
   it.each(["writer", "reader"] as const)("closes the thread for both players when the %s blocks", async (blocker) => {
     const alice = await signIn("Alice");
     const bob = await signIn("Bob");

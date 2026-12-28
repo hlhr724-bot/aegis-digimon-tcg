@@ -5,6 +5,7 @@ import { tokenBucketLimiter } from "#api/http/rateLimit";
 import { parseReplayMoment } from "#api/replays/annotations/parseReplayMoment";
 import type { ReplayCommentStore } from "#api/replays/comments/ReplayCommentStore";
 import { isReplayMatchId } from "@aegis/shared/replays/annotations/isReplayMatchId";
+import { normalizeReplayNoteText } from "@aegis/shared/replays/annotations/normalizeReplayNoteText";
 
 type Params = {
   app: Express;
@@ -56,7 +57,8 @@ export function installReplayCommentRoutes({ app, store, session }: Params): voi
         res.status(400).json({ error: "invalid_moment" });
         return;
       }
-      const review = reviewDeckComment({ raw: req.body?.body });
+      const raw: unknown = req.body?.body;
+      const review = reviewDeckComment({ raw: typeof raw === "string" ? normalizeReplayNoteText(raw) : raw });
       if (!review.allowed) {
         res.status(review.error === "comment_not_allowed" ? 422 : 400).json({ error: review.error });
         return;
