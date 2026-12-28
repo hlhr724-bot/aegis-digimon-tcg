@@ -281,6 +281,46 @@ describe("timeouts", () => {
     expect(state.timerTimeouts1).toBe(0);
   });
 
+  it("forgives earlier timeouts after the player finishes an own turn in time", () => {
+    const { state, timer } = clock();
+    let now = 0;
+    function takeTurn(turn: number, seat: 0 | 1, elapsedMs: number) {
+      state.turnCount = turn;
+      state.turnSeat = seat;
+      timer.update(now, seat);
+      now += elapsedMs;
+      return timer.update(now, seat);
+    }
+    takeTurn(1, 0, 60_000);
+    takeTurn(2, 1, 1_000);
+    takeTurn(3, 0, 60_000);
+    expect(state.timerTimeouts0).toBe(2);
+    takeTurn(4, 1, 1_000);
+    takeTurn(5, 0, 1_000);
+    expect(state.timerTimeouts0).toBe(2);
+    takeTurn(6, 1, 1_000);
+    expect(state.timerTimeouts0).toBe(0);
+    expect(takeTurn(7, 0, 60_000)).toBeUndefined();
+    expect(state.timerTimeouts0).toBe(1);
+  });
+
+  it("keeps a timeout taken on the opponent's turn until an own turn ends in time", () => {
+    const { state, timer } = clock();
+    state.turnCount = 1;
+    state.turnSeat = 0;
+    timer.update(0, 1);
+    timer.update(60_000, 1);
+    expect(state.timerTimeouts1).toBe(1);
+    state.turnCount = 2;
+    state.turnSeat = 1;
+    timer.update(60_000, 1);
+    expect(state.timerTimeouts1).toBe(1);
+    state.turnCount = 3;
+    state.turnSeat = 0;
+    timer.update(61_000, 0);
+    expect(state.timerTimeouts1).toBe(0);
+  });
+
   it("gives a timed-out seat its turn bonus after a rollback instead of another timeout", () => {
     const { state, timer } = clock();
     state.turnCount = 1;

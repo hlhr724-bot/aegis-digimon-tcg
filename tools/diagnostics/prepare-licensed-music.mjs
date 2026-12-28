@@ -136,6 +136,8 @@ try {
       `${track.title}: ${measured.seconds.toFixed(2)} s, peak ${measured.peak.toFixed(4)}, RMS ${measured.rms.toFixed(4)}, ${(bytes.length / 1e6).toFixed(1)} MB`,
     );
   }
+  const existing = JSON.parse(await readFile(new URL("manifest.json", output), "utf8"));
+  for (const [id, track] of Object.entries(existing.tracks)) manifest.tracks[id] ??= track;
   await writeFile(new URL("manifest.json", output), `${JSON.stringify(manifest, null, 2)}\n`);
   // Vite's public assets are served as-is; import the identical generated catalog from src.
   await writeFile(

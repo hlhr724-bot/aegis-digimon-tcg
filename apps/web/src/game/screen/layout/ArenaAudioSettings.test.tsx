@@ -108,7 +108,7 @@ describe("ArenaAudioSettings", () => {
       within(picker)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Shortcuts", "Electric", "Out There", "Cipher", "Random"]);
+    ).toEqual(["Shortcuts", "Electric", "Out There", "Cipher", "Boléro", "Random"]);
     fireEvent.change(picker, { target: { value: "cipher" } });
     expect(sound.setMusicChoice).toHaveBeenCalledWith("cipher");
     expect(screen.getByRole("link", { name: "Cipher — Kevin MacLeod" }).getAttribute("href")).toContain("USUAN1100844");
@@ -116,6 +116,17 @@ describe("ArenaAudioSettings", () => {
       "https://creativecommons.org/licenses/by/4.0/",
     );
     expect(screen.getByText(/Volume adjusted/)).toBeTruthy();
+  });
+
+  it("credits the Boléro remix to Ravel as public domain without the recording edits", () => {
+    fireEvent.change(screen.getByRole("combobox", { name: "Soundtrack" }), { target: { value: "bolero" } });
+    expect(screen.getByRole("link", { name: "Boléro (Aegis remix) — Maurice Ravel" }).getAttribute("href")).toBe(
+      "https://imslp.org/wiki/Bol%C3%A9ro_(Ravel,_Maurice)",
+    );
+    expect(screen.getByRole("link", { name: "Public domain" }).getAttribute("href")).toBe(
+      "https://creativecommons.org/publicdomain/mark/1.0/",
+    );
+    expect(screen.queryByText(/Volume adjusted/)).toBeNull();
   });
 
   it("turns sound effects off on its own and leaves music playing", () => {
