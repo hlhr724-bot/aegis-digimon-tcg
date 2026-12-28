@@ -167,6 +167,15 @@
     top: calc(max(4px, env(safe-area-inset-top)) + 48px);
   }
 }
+@media (height < 520px) and (orientation: landscape) {
+  .replay-player {
+    --replay-tools-top: 0px;
+  }
+  .replay-player:not(.replay-player--recording) .game-board .game-opponent-bar {
+    padding-inline: calc(max(12px, env(safe-area-inset-left)) + 52px)
+      calc(max(12px, env(safe-area-inset-right)) + 208px) !important;
+  }
+}
 .replay-player__heading,
 .replay-player__notice,
 .replay-player__tools,
@@ -592,34 +601,6 @@
     flex-direction: column;
     text-align: center;
     font-size: 12px;
-  }
-  .replay-player__back-label {
-    display: none;
-  }
-  .replay-player__heading {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-  .replay-player .replay-player__heading > .aegis-button {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 1px solid var(--ds-line);
-    border-radius: 12px;
-    background: var(--ds-sheet);
-    color: var(--ds-text);
-    box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
-  }
-  .replay-player__heading h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .replay-library li {
     align-items: start;
@@ -1184,6 +1165,34 @@
   margin: 0;
 }
 @media (width < 600px), (height < 520px) and (orientation: landscape) {
+  .replay-player__back-label {
+    display: none;
+  }
+  .replay-player__heading {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .replay-player .replay-player__heading > .aegis-button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--ds-line);
+    border-radius: 12px;
+    background: var(--ds-sheet);
+    color: var(--ds-text);
+    box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
+  }
+  .replay-player__heading h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .replay-controls {
     bottom: var(--game-hand-h, 0px);
     padding-bottom: 6px;
