@@ -18,7 +18,7 @@ export const decksEs: Record<keyof typeof decksEn, string> = {
   "deckFormat.alysionShort": "Alysion",
   "deckFormat.newTag": "Nuevo",
   "deckFormat.alysionNoRanked": "La clasificatoria aún no está disponible en el formato Digimon Alysion.",
-  "deckFormat.alysionHint": "Cartas de Digimon Alysion: BD‑01 a BD‑04, ST‑1 a ST‑6, los Story Decks y los Entry Decks.",
+  "deckFormat.alysionHint": "Cartas de Digimon Alysion: BD‑01 a BD‑05, ST‑1 a ST‑6, los Story Decks y los Entry Decks.",
   "deckFormat.game": "Juego",
   "deckFormat.cardGame": "Digimon Card Game",
   "deckFormat.banlistHint": "Lista de restricciones: {date}.",
