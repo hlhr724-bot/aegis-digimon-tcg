@@ -21,12 +21,14 @@ import { playSound, type SoundKind } from "./sound";
 import { useTranslation } from "../i18n";
 import { digimonAvatarUrl, type DigimonWorldAvatarId } from "../account/avatars";
 import { AegisLogo } from "./AegisLogo";
+import { AppLink } from "@/design/AppLink";
 import { AccountRoleBadge } from "@/account/roles/AccountRoleBadge";
 import { AccountRoleTooltip } from "@/account/roles/AccountRoleTooltip";
 import type { AccountRoleDefinition } from "@/account/roles/highestAccountRole";
 import { BrowserSupportNotice } from "./BrowserSupportNotice";
 import { useFullscreen } from "@/game/screen/hooks/useFullscreen";
 import type { TranslationKey } from "@/i18n/translationTypes";
+import { SCREEN_PATHS } from "@/routes";
 
 /** The lightweight identity carried across screens (name + accent color). */
 export interface PlayerIdentity {
@@ -550,7 +552,7 @@ function NavItem({
   compact = false,
   raised = false,
 }: {
-  item: { label: string; icon: IconComponent };
+  item: NavEntry;
   active: boolean;
   onSelect: () => void;
   compact?: boolean;
@@ -564,14 +566,15 @@ function NavItem({
     <item.icon size={22} />
   );
   return (
-    <button
+    <AppLink
       className={`aegis-nav-item${compact ? " aegis-nav-item--compact" : ""}${raised ? " aegis-nav-item--raised" : ""}`}
-      onClick={onSelect}
+      href={SCREEN_PATHS[item.key]}
+      onOpen={onSelect}
       aria-current={active ? "page" : undefined}
     >
       {compact ? icon : null}
       {compact ? <span className="aegis-nav-item__label">{item.label}</span> : item.label}
-    </button>
+    </AppLink>
   );
 }
 
@@ -754,14 +757,15 @@ export function TopNav({
           <AegisLogo size={28} tone="on-surface" />
         </button>
         <div className="aegis-mobile-bar__actions">
-          <button
+          <AppLink
             className="aegis-icon-button"
-            onClick={() => navTo("community")}
+            href={SCREEN_PATHS.community}
+            onOpen={() => navTo("community")}
             aria-label={entries.community.label}
             aria-current={section === "community" ? "page" : undefined}
           >
             <Icons.Globe size={18} />
-          </button>
+          </AppLink>
           {connection}
           {friends}
           {notifications}

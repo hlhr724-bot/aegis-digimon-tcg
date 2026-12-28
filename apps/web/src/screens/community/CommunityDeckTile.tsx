@@ -1,10 +1,12 @@
 import type { CSSProperties } from "react";
 import type { CommunityDeckSummary } from "@aegis/shared/decks/community";
+import { AppLink } from "@/design/AppLink";
 import { CoverThumb } from "@/design/cards";
 import { Icons } from "@/design/icons";
 import { Badge, Button, ColorDot, IconButton } from "@/design/primitives";
 import { COLORS, colorKey } from "@/design/theme";
 import { useTranslation } from "@/i18n/useTranslation";
+import { pathForRoute } from "@/routes";
 import { LikeButton } from "@/screens/community/LikeButton";
 
 type CommunityDeckTileParams = {
@@ -44,14 +46,18 @@ export function CommunityDeckTile({
       </button>
       <div className="community-deck-tile__body">
         <h3 className="community-deck-tile__name">
-          <button type="button" onClick={onOpen}>
+          <AppLink href={pathForRoute({ screen: "community", communityDeckId: deck.id })} onOpen={onOpen}>
             {deck.name}
-          </button>
+          </AppLink>
         </h3>
         {onOpenAuthor ? (
-          <button type="button" className="community-deck-tile__author community-author-link" onClick={onOpenAuthor}>
+          <AppLink
+            className="community-deck-tile__author community-author-link"
+            href={pathForRoute({ screen: "community", communityPlayerId: deck.author.id })}
+            onOpen={onOpenAuthor}
+          >
             {t("community.byAuthor", { name: deck.author.displayName })}
-          </button>
+          </AppLink>
         ) : (
           <span className="community-deck-tile__author">
             {t("community.byAuthor", { name: deck.author.displayName })}

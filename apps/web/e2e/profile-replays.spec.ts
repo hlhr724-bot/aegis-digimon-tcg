@@ -425,7 +425,7 @@ test("old profile and replays paths open the single profile page", async ({ page
     await expect(page).toHaveURL(/\/profile$/);
     await expect(rows(page)).toHaveCount(25);
   }
-  await expect(page.locator(".aegis-top-nav").getByRole("button", { name: "Replays" })).toHaveCount(0);
+  await expect(page.locator(".aegis-top-nav").getByRole("link", { name: "Replays" })).toHaveCount(0);
   await page.getByRole("button", { name: "Open the player menu" }).first().click();
   await expect(page.locator("#player-menu").getByRole("link", { name: "My profile" })).toBeFocused();
   await expect(page.locator("#player-menu").getByRole("link", { name: "Replays" })).toHaveCount(0);

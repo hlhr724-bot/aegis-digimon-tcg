@@ -362,7 +362,7 @@ describe("responsive application state", () => {
     );
 
     await screen.findByRole("heading", { name: "Preferences" });
-    fireEvent.click(screen.getAllByRole("button", { name: "Decks" })[0]!);
+    fireEvent.click(screen.getAllByRole("link", { name: "Decks" })[0]!);
     expect(await screen.findByRole("heading", { name: "Your decks" })).toBeTruthy();
     expect(window.location.pathname).toBe("/decks");
 
