@@ -2895,14 +2895,7 @@ export class AegisRoom extends Room<{
   }
 
   getQuickMatchAccountId(): string | undefined {
-    if (
-      this.isPrivate ||
-      this.isBotRoom ||
-      this.isRankedRoom ||
-      this.isTournamentRoom ||
-      this.matchStartRequested ||
-      this.state.gameMode === GameMode.MANUAL.value
-    ) {
+    if (this.isPrivate || this.isBotRoom || this.isRankedRoom || this.isTournamentRoom || this.matchStartRequested) {
       return undefined;
     }
     return this.deckOwnerBySeat.get(0);

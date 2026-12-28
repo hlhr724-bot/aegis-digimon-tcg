@@ -5,7 +5,8 @@ import { Room, Protocol, Server, matchMaker, type Client } from "colyseus";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { createMemoryDatabase } from "#api/db/createMemoryDatabase";
 import { createGameTransport } from "#api/connections/createGameTransport";
-import { ROOM_TYPE, ROOM_TYPE_PRIVATE } from "@aegis/shared/protocol/messages";
+import { BlockStore } from "#api/blocks/BlockStore";
+import { ROOM_TYPE, ROOM_TYPE_MANUAL, ROOM_TYPE_PRIVATE } from "@aegis/shared/protocol/messages";
 import { installQuickMatchPreference } from "#api/rooms/installQuickMatchPreference";
 import { QuickMatchPreference } from "#api/rooms/QuickMatchPreference";
 import { QuickMatchPolicy } from "#api/rooms/QuickMatchPolicy";
@@ -45,6 +46,7 @@ async function openMatchmaking() {
   const server = new Server({ transport: createGameTransport({ server: http }), gracefullyShutdown: false });
   server.define(ROOM_TYPE, WaitingRoom).filterBy(["format"]);
   server.define(ROOM_TYPE_PRIVATE, WaitingRoom);
+  server.define(ROOM_TYPE_MANUAL, WaitingRoom);
   await server.listen(0, "127.0.0.1");
   const port = (http.address() as AddressInfo).port;
   let elapsed = 0;
@@ -148,6 +150,33 @@ describe("quick matchmaking opponent preference over the real HTTP reservation f
     expect(next.reservation.roomId).toBe(first.reservation.roomId);
     expect(game.getElapsed()).toBe(QuickMatchPolicy.repeatWaitMs);
     expect(game.getWaits()).toBe(QuickMatchPolicy.repeatWaitMs / QuickMatchPolicy.pollIntervalMs);
+    await game.join(next.reservation);
+  });
+
+  it.each([ROOM_TYPE, ROOM_TYPE_MANUAL])("never seats blocked players together in %s", async (roomType) => {
+    const game = await openMatchmaking();
+    const [alpha, beta, gamma] = game.identities;
+    await new BlockStore(game.accounts).block({ accountId: alpha!.id, otherId: beta!.id });
+    const first = await game.reserve(alpha!.id, "joinOrCreate", roomType);
+    await game.join(first.reservation);
+    const blocked = await game.reserve(beta!.id, "joinOrCreate", roomType);
+    expect(blocked.reservation.roomId).not.toBe(first.reservation.roomId);
+    await game.join(blocked.reservation);
+    const third = await game.reserve(gamma!.id, "joinOrCreate", roomType);
+    expect([first.reservation.roomId, blocked.reservation.roomId]).toContain(third.reservation.roomId);
+    expect(game.getWaits()).toBe(0);
+    await game.join(third.reservation);
+  });
+
+  it("does not delay a manual rematch", async () => {
+    const game = await openMatchmaking();
+    const [alpha, beta] = game.identities;
+    await game.preference.recordOpponents([alpha!.id, beta!.id]);
+    const first = await game.reserve(alpha!.id, "joinOrCreate", ROOM_TYPE_MANUAL);
+    await game.join(first.reservation);
+    const next = await game.reserve(beta!.id, "joinOrCreate", ROOM_TYPE_MANUAL);
+    expect(next.reservation.roomId).toBe(first.reservation.roomId);
+    expect(game.getWaits()).toBe(0);
     await game.join(next.reservation);
   });
 

@@ -10,6 +10,7 @@ import type { RankedRegion } from "@aegis/shared/ranked/RankedRegion";
 import { RankedQueueStatus } from "@aegis/shared/ranked/RankedQueueStatus";
 import { validateCompetitiveDeck } from "#api/tournaments/participants/deckLegality";
 import { resolveBanlistPolicy } from "#api/tournaments/rules/banlistPolicy";
+import { findBlockedAccountIds } from "#api/blocks/findBlockedAccountIds";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 import { canPairRankedPlayers } from "#api/ranked/canPairRankedPlayers";
 import { getLastRankedOpponents } from "#api/ranked/getLastRankedOpponents";
@@ -370,10 +371,12 @@ export class RankedStore {
         bestOf: entry.best_of,
       };
       const lastOpponents = candidates.length ? await getLastRankedOpponents({ db, now }) : new Map<string, string>();
+      const blockedIds = candidates.length ? await findBlockedAccountIds({ db, accountId }) : new Set<string>();
       const isRematch = (second: Entry) =>
         lastOpponents.get(accountId) === second.account_id || lastOpponents.get(second.account_id) === accountId;
       const pairable = candidates.filter(
         (second) =>
+          !blockedIds.has(second.account_id) &&
           JSON.stringify(second.banlist) === JSON.stringify(entry.banlist) &&
           canPairRankedPlayers({
             first,
