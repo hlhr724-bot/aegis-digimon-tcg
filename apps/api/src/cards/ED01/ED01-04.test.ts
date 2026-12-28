@@ -1,6 +1,7 @@
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { describe, expect, it } from "vitest";
 import { runtimeCompiledCard } from "#api/engine/effects/interpreter";
+import { advance } from "#api/engine/testkit/advance";
 import { drainMicrotasks, settle, setupEngine } from "#api/engine/testkit/harness";
 import { observe } from "#api/engine/testkit/observe";
 import "#api/cards/index";
@@ -13,6 +14,8 @@ const greenVanillaLevel6 = "BT1-080";
 const redLevel5 = "BT1-020";
 const blackLevel6 = "BT2-064";
 const vanilla = "BT1-009";
+const blanc = "BT23-076";
+const banchoLeomon = "BT23-036";
 
 type DigivolveParams = { base?: string; into: string; opponent: string };
 
@@ -77,6 +80,32 @@ describe("ED01-04 GrapLeomon", () => {
   it.each([blackBoss, greenLeomon])("digivolves into %s for 2 less against a level 6 Digimon", async (into) => {
     expect(await digivolve({ into, opponent: blackLevel6 })).toEqual({ ok: true, cost: 1 });
     expect(await digivolve({ into, opponent: redLevel5 })).toEqual({ ok: true, cost: 3 });
+  });
+
+  it.each([
+    ["hand", 0],
+    ["trash", 2],
+  ] as const)("pays %s-origin effect digivolution into a Leomon with %i memory", async (zone, cost) => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: cardId, as: "base" },
+            { card: blanc, as: "blanc" },
+          ],
+          [zone]: [{ card: banchoLeomon, as: "evolving" }],
+          deck: [vanilla, vanilla, vanilla],
+        },
+        1: { battleArea: [{ card: blackLevel6, as: "opponent" }] },
+      },
+      { autoSelectCards: true, autoAcceptOptional: true },
+    );
+    s.state.memory = 5;
+    await s.ready();
+    await advance(s.engine).verb.suspend([s.perm("blanc").permanentId]);
+    await settle(() => s.perm("base").topCard.instanceId === s.inst("evolving").instanceId);
+    await drainMicrotasks(40);
+    expect(5 - s.state.memory).toBe(cost);
   });
 
   it("does not reduce the cost for a card that is neither Leomon nor Boss", async () => {

@@ -40,6 +40,7 @@ import type {
 } from "../effects/EffectContext.js";
 import { detachLeaveReplacements, detachTraitTokens } from "../effects/detach.js";
 import { partitionLeaveReplacements } from "../effects/verbs/partition.js";
+import { looseZoneOfInstance } from "../effects/verbs/looseInstances.js";
 import { PARTITION_MATERIAL_PROMPT } from "#api/engine/effects/verbs/partitionMaterialPrompt";
 import { guardLeaveReplacements } from "../effects/guard.js";
 import { definitionOf } from "../cards/cardData.js";
@@ -930,6 +931,7 @@ export function buildPrimitives(engine: GameEngine): Primitives {
       const adjusted = deps.adjustedDigivolveCost?.(engine.state, target, baseCost, into, {
         consumeOnce: true,
         costDelta,
+        originZone: looseZoneOfInstance(engine.state, evolvingInstanceId),
       });
       const passiveCost = adjusted ?? baseCost + costDelta;
       const interactiveReduction =

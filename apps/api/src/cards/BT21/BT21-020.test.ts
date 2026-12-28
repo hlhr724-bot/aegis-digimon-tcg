@@ -90,6 +90,26 @@ describe("BT21-020 Aldamon", () => {
     expect(s.state.memory).toBe(6 - expectedCost);
   });
 
+  it.each([
+    ["hand", 3],
+    ["trash", 4],
+  ] as const)("pays a %s-origin effect digivolution with %i memory", async (zone, cost) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT21-014", as: "base", under: ["BT21-013"] }],
+        [zone]: [{ card: "BT21-020", as: "evolution" }],
+        deck: ["BT1-009"],
+      },
+    });
+    s.state.memory = 10;
+    await s.ready();
+    await advance(s.engine).verb.digivolveFromInstance(s.perm("base").permanentId, s.inst("evolution").instanceId, {
+      payCost: true,
+    });
+    expect(s.perm("base").topCard.cardId).toBe("BT21-020");
+    expect(10 - s.state.memory).toBe(cost);
+  });
+
   it("may decline the deletion play and rejects ineligible Tamers", async () => {
     const declined = setupEngine(
       { 0: { battleArea: [{ card: "BT21-020", as: "aldamon" }], trash: [{ card: "BT21-082", as: "takuya" }] } },

@@ -388,6 +388,7 @@ export interface WouldDigivolveSelfReducer {
   scaling?: Scaling;
   sourceFilter?: import("@aegis/shared").Filter;
   sourceStackFilter?: import("@aegis/shared").Filter;
+  into?: import("@aegis/shared").Filter;
   amount: number;
   raw: string;
 }
@@ -459,6 +460,7 @@ export function collectWouldDigivolveSelfReducers(cardId: string, effects: reado
             ...(outer.condition?.kind === "selfDigivolutionStackMatchesFilter" && outer.condition.filter !== undefined
               ? { sourceStackFilter: outer.condition.filter }
               : {}),
+            ...(outer.into !== undefined ? { into: outer.into } : {}),
             amount: action.amount,
             raw: action.cost?.raw ?? action.raw ?? "Reduce the digivolution cost.",
           });
