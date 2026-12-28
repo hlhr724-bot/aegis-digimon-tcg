@@ -285,3 +285,16 @@ it("keeps the chosen target when another target card is drawn again", () => {
   controller.refresh();
   expect(document.activeElement?.textContent).toBe("Security");
 });
+
+it("stays on a deselected target when the other targets become available again", () => {
+  const { controller } = mountBoard();
+  mountLegalTargets({ controller, closed: openCardMenu(controller) });
+  controller.handle("right");
+  const first = document.querySelector<HTMLElement>('[data-permanent-id="first-target"]')!;
+  first.removeAttribute("data-arena-suggested");
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Security");
+  first.setAttribute("data-arena-suggested", "true");
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Security");
+});

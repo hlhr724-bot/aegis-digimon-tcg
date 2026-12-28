@@ -158,7 +158,10 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     }
     const { scope, targets } = getAvailable();
     const suggested = scope ? [] : targets.filter(isSuggested);
-    const fresh = suggested.find((target) => !suggestions.has(getIdentity(target) ?? target));
+    const current = document.activeElement;
+    const wasSuggested = (target: HTMLElement) => suggestions.has(getIdentity(target) ?? target);
+    const currentStaysSuggested = suggested.some((target) => target === current && wasSuggested(target));
+    const fresh = currentStaysSuggested ? undefined : suggested.find((target) => !wasSuggested(target));
     if (!scope) {
       suggestions = new Set(suggested.map((target) => getIdentity(target) ?? target));
     }
@@ -183,7 +186,6 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
         return;
       }
     }
-    const current = document.activeElement;
     const currentIsTarget = current instanceof HTMLElement && targets.includes(current);
     if (fresh && fresh !== focused && !(activating && currentIsTarget)) {
       focusTarget(fresh, targets);
