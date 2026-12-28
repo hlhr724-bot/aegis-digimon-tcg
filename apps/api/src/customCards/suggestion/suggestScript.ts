@@ -12,6 +12,7 @@ import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
 import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
+import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
@@ -51,7 +52,10 @@ function isMisplacedMain({ section, piece }: { section: CustomTextSection; piece
 }
 
 function suggestClause({ index, section, text, labels }: ClauseParams): ScriptedClause {
-  const found = findClauseScript({ index, section, text }) ?? findValidCombination({ index, section, text });
+  const found =
+    findValidPrintedRule({ index, section, text, labels }) ??
+    findClauseScript({ index, section, text }) ??
+    findValidCombination({ index, section, text });
   if (found !== undefined) {
     const { match, piece } = found;
     const clause = {
@@ -69,6 +73,11 @@ function suggestClause({ index, section, text, labels }: ClauseParams): Scripted
   return { clause: { section, text, match, effectCount: 0, cardIds: [], similar } };
 }
 
+function findValidPrintedRule(params: ClauseParams): ClauseScript | undefined {
+  const printed = findPrintedRule(params);
+  return printed && canCombine([printed.piece]) ? printed : undefined;
+}
+
 function findValidCombination(params: Omit<ClauseParams, "labels">): ClauseScript | undefined {
   const combined = findCombinedScript(params);
   return combined && canCombine([combined.piece]) ? combined : undefined;
@@ -79,7 +88,8 @@ function withoutScript(clause: SuggestedClause): SuggestedClause {
 }
 
 function canCombine(pieces: readonly ScriptPiece[]): boolean {
-  return validateCustomScript(combineScriptPieces(pieces)).isValid;
+  const script = combineScriptPieces(pieces);
+  return (script.digiXrosRequirement?.length ?? 0) <= 1 && validateCustomScript(script).isValid;
 }
 
 function countPiecesThatFit(pieces: readonly ScriptPiece[]): number {

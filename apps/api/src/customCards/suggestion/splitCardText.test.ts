@@ -29,6 +29,25 @@ describe("splitting card text into clauses", () => {
     ]);
   });
 
+  it("ends a requirement at its cost and a sentence before its trailing keyword", () => {
+    expect(
+      listClauses(
+        "[Digivolve] [Kumamon]: Cost 1This Digimon can't be blocked.＜Rush＞ (This Digimon can attack the turn it comes into play.)",
+      ),
+    ).toEqual([
+      ["digivolution", "[Digivolve] [Kumamon]: Cost 1"],
+      ["untimed", "This Digimon can't be blocked."],
+      ["keyword", "＜Rush＞ (This Digimon can attack the turn it comes into play.)"],
+    ]);
+  });
+
+  it.each([
+    "[Digivolve] [Kumamon]: Cost 1 for each of your security cards",
+    "[Digivolve] [Kumamon]: Cost 1/Lv.4 w/[Hybrid] trait: Cost 4",
+  ])("keeps a cost that goes on in one clause: %s", (text) => {
+    expect(listClauses(text)).toEqual([["digivolution", text]]);
+  });
+
   it("finds nothing in blank text", () => {
     expect(splitCardText(" \n ")).toEqual([]);
   });

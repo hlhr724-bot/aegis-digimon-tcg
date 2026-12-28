@@ -8,12 +8,16 @@ type FoundClause = CardTextClause & { start: number };
 const requirementLine =
   /^\s*(?:\[(?:Digivolve|DNA Digivol\w+|App Fusion|DigiXros[^\]]*|Assembly[^\]]*|Link|Burst Digivolve)\]|[＜<]?(?:Burst |DNA )?Digivol(?:ve|ution): |[＜<]?(?:DigiXros|Assembly) -\d|Digivolve unsuspended with|If \d such cards are)/i;
 const requirementStart =
-  /\[(?:Digivolve|DNA Digivol\w+|App Fusion|DigiXros[^\]]*|Assembly[^\]]*|Link|Burst Digivolve)\]|(?<!Burst |DNA |\w)Digivolve: /gi;
+  /\[(?:Digivolve|DNA Digivol\w+|App Fusion|DigiXros[^\]]*|Assembly[^\]]*|Link|Burst Digivolve)\]|(?<!Burst |DNA |\w)Digivolve: |(?<![[＜<\w])DigiXros -\d+: /gi;
+const requirementEnd =
+  /(?:: ?[Cc]ost \d+(?: by returning 1 \[[^\]]*\] to (?:the |your )?hand)?|(?:stacked on top of each other|on top and digivolve|Digimon['’]s top card|reduces the play cost)\.?\)?)\.?(?=\s*(?:$|[A-Z[(<＜]))/g;
 const digivolution = /^(?:\[Digivolve\]|Digivolve: )/i;
 const keywordAfterRequirement = /(?<!w\/\s?|with |or |^\s*)[＜<]/;
 const ruleLine = /^\s*\(Rule\)/;
 const leadingKeyword = /^\s*([＜<][^＞>]*[＞>])\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?/;
 const keywordWithBody = /delay|digi-?burst|use req/i;
+const trailingKeywords =
+  /(?<=\.)\s*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?\s*)+$/i;
 
 export function splitCardText(text: string): CardTextClause[] {
   const found: FoundClause[] = [];
@@ -58,6 +62,18 @@ export function splitCardText(text: string): CardTextClause[] {
     }
   }
   for (const line of listLines(remaining.slice(0, getTimedStart(remaining)))) {
+    const keywordStart = line.text.search(trailingKeywords);
+    if (keywordStart > 0) {
+      for (const span of listLeadingKeywordSpans(line.text.slice(keywordStart))) {
+        take({
+          start: line.start + keywordStart + span.start,
+          end: line.start + keywordStart + span.end,
+          kind: CardTextClauseKind.KEYWORD.value,
+        });
+      }
+    }
+  }
+  for (const line of listLines(remaining.slice(0, getTimedStart(remaining)))) {
     take({ start: line.start, end: line.start + line.text.length, kind: CardTextClauseKind.UNTIMED.value });
   }
 
@@ -96,7 +112,11 @@ function listRequirementSpans(line: string): Span[] {
   const starts = [...line.matchAll(requirementStart)].map(({ index }) => index).filter((index) => index < end);
   const first = starts[0] ?? 0;
   const boundaries = line.slice(0, first).trim() === "" ? [0, ...starts.slice(1)] : [0, ...starts];
-  return boundaries.map((start, index) => ({ start, end: boundaries[index + 1] ?? end }));
+  return boundaries.map((start, index) => {
+    const spanEnd = boundaries[index + 1] ?? end;
+    const printedEnd = [...line.slice(start, spanEnd).matchAll(requirementEnd)].at(-1);
+    return { start, end: printedEnd ? start + printedEnd.index + printedEnd[0].length : spanEnd };
+  });
 }
 
 function listLeadingKeywordSpans(line: string): Span[] {

@@ -97,7 +97,7 @@ function hasSameWording({ clause, rules, json }: Evidence): boolean {
     isLimited === /oncePerTurn/i.test(json) &&
     /\[twice per turn\]/i.test(clause) === /twicePerTurn/i.test(json) &&
     (mentionsOpponent || !/pponent/.test(rules.map(({ value }) => String(value)).join(" "))) &&
-    (!isOptional || /\bmay\b|\bby\b|\bup to\b|\bcan\b|<save>/.test(words)) &&
+    (!isOptional || /\bmay\b|\bby\b|\bup to\b|\bcan\b|<save>|<digi-burst /.test(words)) &&
     (!otherEffectReference.test(clause) || /"Activate/.test(json))
   );
 }

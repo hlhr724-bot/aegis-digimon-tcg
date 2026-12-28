@@ -20,6 +20,7 @@ import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/
 import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
+import { needsNoEffect } from "@/customCards/editor/effects/needsNoEffect";
 import { replaceClauseText } from "@/customCards/editor/effects/replaceClauseText";
 import { ScriptBanner } from "@/customCards/editor/effects/ScriptBanner";
 import { ScriptJsonEditor } from "@/customCards/editor/effects/ScriptJsonEditor";
@@ -242,7 +243,7 @@ export function EffectsStep({
       <ScriptBanner
         status={status}
         isKeptManual={script.isKeptManual}
-        hasBehavior={hasScriptBehavior(shownScript)}
+        hasBehavior={hasScriptBehavior(shownScript) || needsNoEffect(sentences.map(({ row }) => row))}
         problemCount={scriptProblems.length}
         sentences={sentences}
         suggestionStatus={suggestionStatus}

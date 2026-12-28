@@ -1,0 +1,161 @@
+import type { SuggestCustomScriptRequest } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
+import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
+import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
+import { suggestScript } from "#api/customCards/suggestion/suggestScript";
+
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
+
+let index: SuggestionIndex;
+
+beforeAll(async () => {
+  index = await getSuggestionIndex();
+});
+
+function suggest(request: SuggestCustomScriptRequest) {
+  const { script, clauses, isComplete } = suggestScript({ index, request });
+  return {
+    script: script === null ? undefined : (JSON.parse(script) as ScriptPiece),
+    matches: clauses.map(({ match }) => match),
+    isComplete,
+  };
+}
+
+describe("suggesting a script from printed rules", () => {
+  it.each<[effectText: string, requirement: Omit<ScriptPiece, "effects">]>([
+    [
+      "[Digivolve] [Mournmon]: Cost 3",
+      { digivolutionRequirement: [{ namesExact: ["Mournmon"], cost: 3, isAlternate: true }] },
+    ],
+    [
+      "[Burst Digivolve] [Mournmon]: Cost 0 by returning 1 [Tide Keeper] to hand",
+      {
+        digivolutionRequirement: [
+          {
+            namesExact: ["Mournmon"],
+            cost: 0,
+            isAlternate: true,
+            burstDigivolve: { returnTamerNamesExact: ["Tide Keeper"] },
+          },
+        ],
+      },
+    ],
+    [
+      "[DNA Digivolve] Lv.6 w/[Mournmon] in name + Purple Lv.6: Cost 0",
+      {
+        dnaDigivolveRequirement: [
+          {
+            cost: 0,
+            materials: [
+              { level: 6, names: ["Mournmon"] },
+              { color: "Purple", level: 6 },
+            ],
+          },
+        ],
+      },
+    ],
+    [
+      "[App Fusion] [Mournmon] & [Tidemon]: Cost 0",
+      { appFusionRequirement: [{ names: ["Mournmon", "Tidemon"], cost: 0 }] },
+    ],
+    [
+      "[DigiXros -3] [Mournmon] x [Tidemon]",
+      { digiXrosRequirement: [{ materials: [{ names: ["Mournmon"] }, { names: ["Tidemon"] }], count: 3 }] },
+    ],
+    [
+      "[Assembly -4] 3 [Tidal Court] trait cards w/different names",
+      {
+        assemblyRequirement: [
+          { reduceCost: 4, materials: [{ count: 3, traits: ["Tidal Court"], differentNames: true }] },
+        ],
+      },
+    ],
+  ])("reads the author's names and numbers in: %s", (effectText, requirement) => {
+    expect(suggest({ effectText })).toEqual({
+      script: { effects: [], ...requirement },
+      matches: ["adapted"],
+      isComplete: true,
+    });
+  });
+
+  it.each([
+    "[Digivolve] Lv.5 w/[Mournmon] in name: Cost 1 for each of your security cards",
+    "[Digivolve] While you have [Tide Keeper], [Mournmon]: Cost 3",
+    "[Digivolve] Lv.4 w/[Mournmon] in name and [Tidal Court] trait: Cost 3",
+    "[DNA Digivolve] Lv.4 w/[Tidal Court] trait + Blue Lv.4: Cost 0",
+    "[Assembly -4] 3 cards",
+    "[DigiXros -2] 2 Tamer cards w/[Tidal Court] trait",
+    "[Rule] Name: Not treated as including [Mournmon].",
+    "＜Decoy (Tidal)＞",
+    "＜Decode (Blue Lv.4)＞ (When this Digimon would leave the battle area other than in battle, you may play 1 Red Level 5 Digimon card from its digivolution cards.)",
+  ])("gives no script for a rule it cannot hold: %s", (effectText) => {
+    expect(suggest({ effectText })).toMatchObject({ script: undefined, isComplete: false });
+  });
+
+  it("keeps the text that follows a requirement on the same line", () => {
+    const { script, isComplete } = suggest({
+      effectText:
+        "[Digivolve] [Mournmon]: Cost 3＜Blocker＞\n[App Fusion] [Mournmon] & [Tidemon]: Cost 0[On Play] ＜Draw 1＞.",
+    });
+    expect(isComplete).toBe(true);
+    expect(script).toMatchObject({
+      effects: [{ trigger: "Static", keywords: [{ keyword: "Blocker" }] }, { trigger: "OnPlay" }],
+      digivolutionRequirement: [{ namesExact: ["Mournmon"], cost: 3 }],
+      appFusionRequirement: [{ names: ["Mournmon", "Tidemon"] }],
+    });
+  });
+
+  it("gives one DigiXros requirement at most, because a card plays only its first", () => {
+    const { script, isComplete } = suggest({ effectText: "[DigiXros -2] [A] x [B]\n[DigiXros -3] [C] x [D]" });
+    expect(isComplete).toBe(false);
+    expect(script?.digiXrosRequirement).toHaveLength(1);
+  });
+
+  it.each([
+    "[Hand] [Counter] ＜Blast Digivolve＞ (Your Digimon may digivolve into this card without paying the cost.)",
+    "[Hand] [Counter] ＜Blast Digivolve＞ (Your Digimon may digivolve into this card without paying the cost).",
+  ])("reads a reminder with other punctuation: %s", (effectText) => {
+    const { script, matches } = suggest({ effectText });
+    expect(matches).toEqual(["exact"]);
+    expect(script?.effects).toMatchObject([
+      { trigger: "Counter", isFromHand: true, keywords: [{ keyword: "BlastDigivolve" }] },
+    ]);
+  });
+
+  it("understands the 50-copy rule without an effect", () => {
+    expect(
+      suggest({
+        effectText: "[Rule] You can include up to 50 copies of cards with this card's card number in your deck.",
+      }),
+    ).toEqual({ script: { effects: [] }, matches: ["exact"], isComplete: true });
+  });
+
+  it("reads name and trait rules with the author's words", () => {
+    const { script, isComplete } = suggest({
+      effectText: "[Rule] Name: Also treated as [Mournmon]/[Tidemon].\n[Rule] Trait: Has the [Tidal Court] type.",
+    });
+    expect(isComplete).toBe(true);
+    expect(script?.effects).toMatchObject([
+      { trigger: "Rule", actions: [{ kind: "GrantStatic", grant: "name", tokens: ["Mournmon", "Tidemon"] }] },
+      { trigger: "Rule", actions: [{ kind: "GrantStatic", grant: "trait", tokens: ["Tidal Court"] }] },
+    ]);
+  });
+
+  it("marks a keyword with a specifier as inherited in the inherited text", () => {
+    const { script } = suggest({ inheritedEffectText: "＜Partition (Red Lv.4 & [Mournmon])＞" });
+    expect(script?.effects).toMatchObject([{ isInherited: true, keywords: [{ keyword: "Partition" }] }]);
+  });
+
+  it.each([
+    ["[When Digivolving] ＜Recovery +1 (Deck)＞", "WhenDigivolving"],
+    [
+      "[When Digivolving] ＜Digi-Burst 2＞ (Trash 2 of this Digimon's digivolution cards to activate the effect below.)・Delete 1 of your opponent's Digimon with 8000 DP or less.",
+      "WhenDigivolving",
+    ],
+  ])("reads an official keyword line that official scripts write in more than one way: %s", (effectText, trigger) => {
+    const { script, matches } = suggest({ effectText });
+    expect(matches).toEqual(["exact"]);
+    expect(script?.effects).toMatchObject([{ trigger }]);
+  });
+});

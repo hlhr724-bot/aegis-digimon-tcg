@@ -190,7 +190,7 @@ describe("custom script readback", () => {
       { digivolutionRequirement: [{ level: 5, names: ["Monzaemon"], excludeTraits: ["X Antibody"], cost: 0 }] },
     ],
     [
-      "Can digivolve from a card named [ShineGreymon] for a cost of 0 (burst digivolve: return tamer names exact: [Marcus Damon])",
+      "Can digivolve from a card named [ShineGreymon] for a cost of 0 (burst digivolve by returning a Tamer named [Marcus Damon] to the hand)",
       {
         digivolutionRequirement: [
           { namesExact: ["ShineGreymon"], cost: 0, burstDigivolve: { returnTamerNamesExact: ["Marcus Damon"] } },
@@ -213,8 +213,66 @@ describe("custom script readback", () => {
       },
     ],
     [
-      "Can App Fuse from a card named [Globemon] or [Charismon] for a cost of 0",
+      "Can App Fuse from two different cards named [Globemon] or [Charismon] for a cost of 0",
       { appFusionRequirement: [{ names: ["Globemon", "Charismon"], cost: 0 }] },
+    ],
+    [
+      "Can DNA digivolve from a level 6 card with [Greymon] in the name and a card named [Kazuchimon] for a cost of 0",
+      {
+        dnaDigivolveRequirement: [
+          { cost: 0, materials: [{ level: 6, names: ["Greymon"] }, { namesExact: ["Kazuchimon"] }] },
+        ],
+      },
+    ],
+    [
+      "Can DigiXros with a card named [Shoutmon] and a level 5 card with [Cyborg] trait, for 2 less play cost per card",
+      { digiXrosRequirement: [{ materials: [{ names: ["Shoutmon"] }, { level: 5, traits: ["Cyborg"] }], count: 2 }] },
+    ],
+    [
+      "Can DigiXros with a card with [Bagra Army] trait (up to 1), for 2 less play cost per card",
+      { digiXrosRequirement: [{ materials: [{ traits: ["Bagra Army"] }], count: 2, maxMaterials: 1 }] },
+    ],
+    [
+      "Can DigiXros with a card with [Xros Heart] trait with different card numbers (any number), for 1 less play cost per card",
+      {
+        digiXrosRequirement: [
+          { materials: [{ traits: ["Xros Heart"], differentCardNumbers: true }], count: "∞", costReduction: 1 },
+        ],
+      },
+    ],
+    [
+      "Can be played with Assembly with 3 Digimon cards of level 4 or lower with [Huckmon] in the text or with [ME] trait with different names, for 5 less play cost",
+      {
+        assemblyRequirement: [
+          {
+            reduceCost: 5,
+            materials: [
+              {
+                count: 3,
+                kinds: ["Digimon"],
+                levelMax: 4,
+                nameOrTrait: [
+                  { tokens: ["Huckmon"], match: "text" },
+                  { tokens: ["ME"], match: "trait" },
+                ],
+                differentNames: true,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    [
+      "Can digivolve from a card named [Phantomon] for a cost of 6 (while you have at least 1 Tamer named [Violet Inboots])",
+      {
+        digivolutionRequirement: [
+          {
+            namesExact: ["Phantomon"],
+            cost: 6,
+            controllerControls: { kind: ["Tamer"], namesExact: ["Violet Inboots"], min: 1 },
+          },
+        ],
+      },
     ],
   ])("reads a requirement as: %s", (sentence, cardFields) => {
     expect(readText({ ...cardFields, effects: [] })).toBe(sentence);

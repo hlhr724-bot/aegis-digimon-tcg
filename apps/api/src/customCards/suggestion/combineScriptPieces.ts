@@ -1,6 +1,7 @@
 import type { AuthorScript } from "@aegis/shared/customCards/script/getAuthorScript";
 import { listScriptLeaves } from "#api/customCards/suggestion/listScriptLeaves";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
+import { scriptRequirementKeys } from "#api/customCards/suggestion/ScriptRequirementKey";
 
 const useLimitKeys: ReadonlySet<string> = new Set(["sharedUseKey", "oncePerTurnKey"]);
 
@@ -15,8 +16,10 @@ export function combineScriptPieces(pieces: readonly ScriptPiece[]): AuthorScrip
     pieceKeys.forEach((key) => usedKeys.add(key));
     return separated;
   });
-  const digivolutionRequirement = pieces.flatMap((piece) => piece.digivolutionRequirement ?? []);
-  return { effects, ...(digivolutionRequirement.length > 0 && { digivolutionRequirement }) };
+  const requirements = scriptRequirementKeys
+    .map((key) => [key, pieces.flatMap((piece): unknown[] => piece[key] ?? [])] as const)
+    .filter(([, entries]) => entries.length > 0);
+  return { effects, ...Object.fromEntries(requirements) };
 }
 
 function separateUseLimits({ piece, suffix }: { piece: ScriptPiece; suffix: number }): ScriptPiece["effects"] {

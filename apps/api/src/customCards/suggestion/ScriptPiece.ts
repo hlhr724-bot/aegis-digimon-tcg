@@ -1,7 +1,4 @@
-import type { CardEffect } from "@aegis/shared/effects/ir/card";
-import type { DigivolutionRequirement } from "@aegis/shared/effects/ir/requirements/digivolve";
+import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import type { ScriptRequirementKey } from "#api/customCards/suggestion/ScriptRequirementKey";
 
-export interface ScriptPiece {
-  effects: CardEffect[];
-  digivolutionRequirement?: DigivolutionRequirement[];
-}
+export type ScriptPiece = Pick<CompiledCard, "effects" | ScriptRequirementKey>;

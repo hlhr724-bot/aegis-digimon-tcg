@@ -32,12 +32,15 @@ const ALTERNATIVE_KEYS: ReadonlySet<string> = new Set([
   "levels",
   "names",
   "namesExact",
+  "namesInText",
   "nameOrTrait",
   "options",
   "or",
   "orFilters",
+  "texts",
   "timings",
   "tokens",
+  "traitContains",
   "traits",
   "zone",
 ]);
@@ -55,6 +58,12 @@ const NAMED_DETAIL_KEYS: ReadonlySet<string> = new Set([
   "zone",
 ]);
 const OWNED_ZONES: ReadonlySet<unknown> = new Set(["deck", "hand", "security", "trash"]);
+const REQUIREMENT_CARD_FAMILIES: ReadonlySet<string> = new Set([
+  "AssemblyMaterial",
+  "DigiXrosMaterial",
+  "DigivolutionRequirement",
+  "DnaDigivolveRequirement.materials",
+]);
 const QUANTITY_KEYS: ReadonlySet<string> = new Set(["count", "countMax", "countMin", "value"]);
 const SUBJECT_FIRST_ACTIONS: ReadonlySet<string> = new Set([
   "Aura",
@@ -246,12 +255,18 @@ function readField({ node, key, phrase }: FieldParams): ReadbackSegment[] {
   return readItem({ node, key, phrase, value, shape, path: [...node.path, key] });
 }
 
+function listDetailNames({ node: { familyName }, key }: FieldParams): string[] {
+  return [
+    `${familyName}.${key}`,
+    ...(REQUIREMENT_CARD_FAMILIES.has(familyName) ? [`Requirement.${key}`] : []),
+    `field.${key}`,
+  ];
+}
+
 function readDetail({ node, key }: FieldParams): ReadbackSegment[] {
   const value = getOwnEntry(node.value, key) ?? null;
   const segments = readField({ node, key });
-  const name = [`${node.familyName}.${key}`, `field.${key}`].find(
-    (entry) => getReadbackMessageKey(entry) !== undefined,
-  );
+  const name = listDetailNames({ node, key }).find((entry) => getReadbackMessageKey(entry) !== undefined);
   if (typeof value !== "boolean" && name !== undefined) {
     return [buildText({ name, params: { value: segments } })];
   }
@@ -398,34 +413,50 @@ function readFilter(node: ReadbackNode): ReadbackSegment[] {
   ];
 }
 
-function readDigivolutionRequirement(node: ReadbackNode): ReadbackSegment[] {
+function readRequirementCard(node: ReadbackNode): ReadbackSegment {
+  const { count } = node.value;
+  const isPlural = typeof count === "number" && count > 1;
+  const quantity = readField({ node, key: "count" });
   const level = node.value.level === undefined ? [] : readDetail({ node, key: "level" });
   const colors = joinParts({
-    parts: ["colors", "baseColors"].map((key) => readField({ node, key })),
+    parts: ["colors", "color", "baseColors"].map((key) => readField({ node, key })),
     joiner: "space",
   });
+  const cardNoun = [buildText({ name: `Requirement.anyCard${isPlural ? "Other" : "One"}` })];
+  const kinds = readField({ node, key: "kinds", phrase: { isPlural: false } });
   const baseKind = readField({ node, key: "baseIsTamer" });
-  const cost = readField({ node, key: "cost" });
-  const isAlternate = readField({ node, key: "isAlternate" });
+  const noun = baseKind.length > 0 ? baseKind : joinParts({ parts: [kinds, cardNoun], joiner: "space" });
   const qualifiers = Object.keys(node.value)
     .filter((key) => !node.consumed.has(key))
     .filter((key) =>
-      [`DigivolutionRequirement.${key}`, `value.DigivolutionRequirement.${key}.${String(node.value[key])}`].some(
-        (name) => getReadbackMessageKey(name) !== undefined,
-      ),
+      [
+        `${node.familyName}.${key}`,
+        `Requirement.${key}`,
+        `value.${node.familyName}.${key}.${String(node.value[key])}`,
+        `value.${key}.${String(node.value[key])}`,
+      ].some((name) => getReadbackMessageKey(name) !== undefined),
     )
     .map((key) => readDetail({ node, key }));
-  const card = buildText({
-    name: "Requirement.card",
+  return buildText({
+    name: isPlural ? "Requirement.cards" : "Requirement.card",
     params: {
+      ...(isPlural && { count: quantity }),
       level,
       colors,
-      noun: baseKind.length > 0 ? baseKind : [buildText({ name: "Requirement.anyCard" })],
+      noun,
       qualifiers: joinParts({ parts: qualifiers, joiner: "space" }),
     },
   });
-  const sentence = [buildText({ name: "DigivolutionRequirement", params: { card: [card], cost, isAlternate } })];
-  return withDetails({ node, sentence });
+}
+
+function readDigivolutionRequirement(node: ReadbackNode): ReadbackSegment[] {
+  const cost = readField({ node, key: "cost" });
+  const isAlternate = readField({ node, key: "isAlternate" });
+  const card = [readRequirementCard(node)];
+  return withDetails({
+    node,
+    sentence: [buildText({ name: "DigivolutionRequirement", params: { card, cost, isAlternate } })],
+  });
 }
 
 function readTarget(node: ReadbackNode): ReadbackSegment[] {
@@ -489,6 +520,10 @@ function readScriptNode(params: NodeParams): ReadbackSegment[] {
       return readFilter(node);
     case "DigivolutionRequirement":
       return readDigivolutionRequirement(node);
+    case "AssemblyMaterial":
+    case "DigiXrosMaterial":
+    case "DnaDigivolveRequirement.materials":
+      return withDetails({ node, sentence: [readRequirementCard(node)] });
     case "Target":
     case "Target+includeRef":
       return readTarget(node);
