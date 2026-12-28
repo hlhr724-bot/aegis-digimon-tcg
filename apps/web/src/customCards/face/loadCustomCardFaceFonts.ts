@@ -1,0 +1,26 @@
+import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput";
+import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
+import { formatFaceFont } from "@/customCards/face/formatFaceFont";
+
+const LATIN_SAMPLE = "ABCXYZabcxyz0123456789…";
+const WEIGHT = 700;
+const SIZE = 20;
+
+export async function loadCustomCardFaceFonts({ facts }: Pick<CustomCardFaceInput, "facts">): Promise<void> {
+  const { name, form, attributes, types, effectText, inheritedEffectText, securityEffectText } = facts;
+  const text = [
+    LATIN_SAMPLE,
+    name,
+    form,
+    ...attributes,
+    ...types,
+    effectText,
+    inheritedEffectText,
+    securityEffectText,
+  ].join("");
+  await Promise.allSettled(
+    Object.values(customCardFaceFonts).map((family) =>
+      document.fonts.load(formatFaceFont({ family, size: SIZE, weight: WEIGHT }), text),
+    ),
+  );
+}

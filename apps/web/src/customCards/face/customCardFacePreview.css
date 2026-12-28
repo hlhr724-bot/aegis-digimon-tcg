@@ -1,0 +1,7 @@
+.cc-face-preview {
+  display: block;
+  width: 100%;
+  border-radius: 4%;
+  background: var(--ds-fill);
+  aspect-ratio: 5 / 7;
+}
