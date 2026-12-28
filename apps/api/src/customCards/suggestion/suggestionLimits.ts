@@ -2,4 +2,10 @@ export const suggestionLimits = {
   similarClausesMax: 3,
   similarityMin: 0.4,
   cardIdsMax: 5,
+  timingWordingsMin: 3,
+  bodySourcesMin: 2,
+  bodyAgreementMin: 0.8,
+  numberWordingsMin: 3,
+  nameWordingsMin: 5,
+  chainPartsMax: 4,
 } as const;

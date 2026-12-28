@@ -21,10 +21,11 @@ export type SectionRows = { section: CustomTextSection; rows: SentenceRow[]; oth
 
 type Params = { suggestion?: CustomScriptSuggestion; script?: CompiledCard };
 
-const UNDERSTOOD_MATCHES: ReadonlySet<CustomClauseMatch> = new Set([
-  CustomClauseMatch.EXACT.value,
-  CustomClauseMatch.ADAPTED.value,
-]);
+const UNDERSTOOD_MATCHES: ReadonlySet<CustomClauseMatch> = new Set(
+  Object.values(CustomClauseMatch)
+    .filter(({ hasScript }) => hasScript)
+    .map(({ value }) => value),
+);
 
 function getSuggestedEffects(suggestion: CustomScriptSuggestion | undefined): readonly CardEffect[] {
   const validation = suggestion?.script ? validateCustomScriptText(suggestion.script) : undefined;

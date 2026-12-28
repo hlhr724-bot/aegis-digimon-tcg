@@ -1,14 +1,15 @@
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
-import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { adaptScriptPiece } from "#api/customCards/suggestion/adaptScriptPiece";
+import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
+import { findExactWording } from "#api/customCards/suggestion/findExactWording";
+import { getOfficialValues } from "#api/customCards/suggestion/getOfficialValues";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
-import { hasSameClauseValue } from "#api/customCards/suggestion/hasSameClauseValue";
+import { placeInSection } from "#api/customCards/suggestion/placeInSection";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
-import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 
 type Params = { index: SuggestionIndex; section: CustomTextSection; text: string };
-type ClauseScript = { match: CustomClauseMatch; piece: ScriptPiece; cardIds: string[] };
 
 export function findClauseScript({ index, section, text }: Params): ClauseScript | undefined {
   const { template: wording, values } = readClauseTemplate({ text, reminders: index.reminders });
@@ -16,12 +17,8 @@ export function findClauseScript({ index, section, text }: Params): ClauseScript
   if (template === undefined) {
     return undefined;
   }
-  const exact = template.wordings.find((known) =>
-    known.values.every((value, slot) => hasSameClauseValue(value, values[slot])),
-  );
-  const officialValues = values.map((value) =>
-    typeof value === "string" ? (index.officialNames.get(value.toLowerCase()) ?? value) : value,
-  );
+  const exact = findExactWording({ template, values });
+  const officialValues = getOfficialValues({ values, officialNames: index.officialNames });
   const found = exact ?? adaptScriptPiece({ template, values: officialValues });
   return (
     found && {
@@ -30,15 +27,4 @@ export function findClauseScript({ index, section, text }: Params): ClauseScript
       cardIds: found.cardIds,
     }
   );
-}
-
-function placeInSection({ piece, section }: { piece: ScriptPiece; section: CustomTextSection }): ScriptPiece {
-  const isInherited = section === CustomTextSection.INHERITED.value;
-  return {
-    ...piece,
-    effects: piece.effects.map(({ isInherited: _, effectKey: __, ...effect }) => ({
-      ...effect,
-      ...(isInherited && { isInherited }),
-    })),
-  };
 }

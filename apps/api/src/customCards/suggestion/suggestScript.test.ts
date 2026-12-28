@@ -46,13 +46,77 @@ describe("suggesting a script from card text", () => {
     });
   });
 
-  it("offers similar official clauses without a script when it cannot prove a number may change", () => {
-    const { script, clauses, isComplete } = suggest({ effectText: "[On Play] Gain 9 memory." });
+  it("offers similar official clauses when it cannot prove a script", () => {
+    const { script, clauses, isComplete } = suggest({ effectText: "[On Deletion] ＜Draw 3＞." });
     expect(script).toBeUndefined();
     expect(isComplete).toBe(false);
     expect(clauses).toMatchObject([{ match: "similar", cardIds: [] }]);
     expect(clauses[0]?.similar).toHaveLength(3);
-    expect(clauses[0]?.similar[0]).toEqual({ text: "[On Play] Gain 1 memory.", cardIds: ["BT6-084"] });
+  });
+
+  it("offers the closest official wording first even under another timing", () => {
+    const { clauses } = suggest({
+      effectText: "[All Turns] [Once Per Turn] When an opponent's Digimon is deleted, gain 1 memory.",
+    });
+    expect(clauses).toMatchObject([{ match: "similar" }]);
+    expect(clauses[0]?.similar[0]?.cardIds).toContain("ST7-05");
+  });
+
+  it("does not put a new name into a wording that few official cards vary", () => {
+    const effectText = "[Start of Your Main Phase] If you have [Tidal Court]/[Calumon], gain 1 memory.";
+    expect(suggest({ effectText })).toMatchObject({ script: undefined, matches: ["similar"] });
+  });
+
+  it("gives a known body the effects of the author's timings", () => {
+    const { script, clauses, isComplete } = suggest({
+      effectText: "[On Play] [When Digivolving] Return 1 of your opponent's level 4 or lower Digimon to the hand.",
+    });
+    const actions = [
+      {
+        kind: "Return",
+        target: {
+          filter: { controller: "opponent", kind: ["Digimon"], levelComparison: { op: "lte", value: 4 } },
+          count: 1,
+        },
+        to: "hand",
+      },
+    ];
+    expect(isComplete).toBe(true);
+    expect(clauses).toMatchObject([{ match: "combined", effectCount: 2 }]);
+    expect(script?.effects).toEqual([
+      { trigger: "OnPlay", actions },
+      { trigger: "WhenDigivolving", actions },
+    ]);
+  });
+
+  it("runs the known parts of a sentence in order within one effect", () => {
+    const { script, clauses } = suggest({
+      inheritedEffectText:
+        "[When Attacking] [Once Per Turn] Delete 1 of your opponent's Digimon with 9000 DP or less, then gain 9 memory.",
+    });
+    expect(clauses).toMatchObject([{ match: "combined", effectCount: 1 }]);
+    expect(script?.effects).toMatchObject([
+      {
+        trigger: "WhenAttacking",
+        frequency: "OncePerTurn",
+        isInherited: true,
+        actions: [
+          { kind: "Delete", target: { filter: { dp: { op: "lte", value: 9000 } } } },
+          { kind: "GainMemory", amount: 9 },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    "[On Play] You may trash 1 card in your hand. If you do, gain 1 memory.",
+    "[On Play] By trashing 1 card in your hand, ＜Draw 2＞. Then, gain 1 memory.",
+    "[On Play] If you have a Tamer in play, gain 1 memory. Then, ＜Draw 1＞.",
+    "[Your Turn] When this Digimon attacks, gain 1 memory. Then, ＜Draw 1＞.",
+    "[On Play] Place this card in the battle area.",
+    "[On Play] This Digimon gets +3000 DP.",
+  ])("does not combine conditional or timing-bound wording: %s", (effectText) => {
+    expect(suggest({ effectText }).script).toBeUndefined();
   });
 
   it("keeps the known clauses when another clause is unknown", () => {

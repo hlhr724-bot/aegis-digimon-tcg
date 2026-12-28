@@ -31,6 +31,9 @@ function getStateKey(row: SentenceRow): TranslationKey {
   if (!isUnderstood) {
     return "customCards.editor.clause.built";
   }
+  if (clause.match === CustomClauseMatch.COMBINED.value) {
+    return "customCards.editor.clause.combined";
+  }
   return clause.match === CustomClauseMatch.ADAPTED.value
     ? "customCards.editor.clause.adapted"
     : "customCards.editor.clause.exact";

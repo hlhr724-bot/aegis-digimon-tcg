@@ -160,6 +160,7 @@ export const customCardsEditorEn = {
   "customCards.editor.suggestion.use": "Use the new script",
   "customCards.editor.clause.exact": "Understood",
   "customCards.editor.clause.adapted": "Understood, with your numbers or names",
+  "customCards.editor.clause.combined": "Understood, combined from official cards",
   "customCards.editor.clause.none": "Not understood",
   "customCards.editor.clause.built": "You built this effect",
   "customCards.editor.clause.noEffect": "No effect yet",

@@ -7,14 +7,19 @@ import { alignOfficialCard } from "#api/customCards/suggestion/alignOfficialCard
 import { cardsWithOwnEngineRules } from "#api/customCards/suggestion/cardsWithOwnEngineRules";
 import { collectKeywordReminders } from "#api/customCards/suggestion/collectKeywordReminders";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
+import { groupByBody } from "#api/customCards/suggestion/groupByBody";
+import { groupByTiming } from "#api/customCards/suggestion/groupByTiming";
 import { hasPieceEvidence } from "#api/customCards/suggestion/hasPieceEvidence";
+import { learnBodyTemplate } from "#api/customCards/suggestion/learnBodyTemplate";
 import { learnClauseTemplate } from "#api/customCards/suggestion/learnClauseTemplate";
+import { learnTimingFrame } from "#api/customCards/suggestion/learnTimingFrame";
 import type { ClauseObservation, LearnedTemplate } from "#api/customCards/suggestion/LearnedTemplate";
 import { listClauseWords } from "#api/customCards/suggestion/listClauseWords";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 import type { IndexedWording, SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
+import type { TimingFrame } from "#api/customCards/suggestion/TimingFrame";
 
 const sliceDurationMs = 8;
 
@@ -38,9 +43,7 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
   const wordingsByWord = new Map<string, number[]>();
   await runInSlices(cards, (card) => {
     const { cardId } = card;
-    for (const text of listTexts(card)
-      .flatMap(splitCardText)
-      .map((clause) => clause.text)) {
+    for (const { text, labels } of listTexts(card).flatMap(splitCardText)) {
       const normalizedText = normalizeClauseText(text).toLowerCase();
       const known = wordingByText.get(normalizedText);
       if (known !== undefined) {
@@ -48,7 +51,7 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
         continue;
       }
       const words = listClauseWords(text);
-      const wording = { text, cardIds: [cardId], wordCount: words.size };
+      const wording = { text, cardIds: [cardId], wordCount: words.size, labels: labels.join() };
       wordingByText.set(normalizedText, wording);
       for (const word of words) {
         addToGroup({ groups: wordingsByWord, key: word, item: wordings.length });
@@ -76,7 +79,21 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
   await runInSlices([...observations], ([key, group]) => {
     templates.set(key, learnClauseTemplate(group));
   });
-  return { reminders, officialNames, templates, wordings, wordingsByWord };
+  const timingFrames = new Map<string, TimingFrame>();
+  await runInSlices([...groupByTiming(templates)], ([timing, group]) => {
+    const frame = learnTimingFrame(group);
+    if (frame !== undefined) {
+      timingFrames.set(timing, frame);
+    }
+  });
+  const bodyTemplates = new Map<string, LearnedTemplate>();
+  await runInSlices([...groupByBody({ templates, timingFrames })], ([key, group]) => {
+    const template = learnBodyTemplate(group);
+    if (template !== undefined) {
+      bodyTemplates.set(key, template);
+    }
+  });
+  return { reminders, officialNames, templates, timingFrames, bodyTemplates, wordings, wordingsByWord };
 }
 
 function listTexts({ effectText, inheritedEffectText, securityEffectText }: CardDefinition): string[] {

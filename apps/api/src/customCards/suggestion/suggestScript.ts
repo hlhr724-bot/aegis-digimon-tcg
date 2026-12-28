@@ -7,8 +7,11 @@ import type {
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
+import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
+import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
@@ -16,11 +19,12 @@ import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionInde
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
 type Params = { index: SuggestionIndex; request: SuggestCustomScriptRequest };
+type ClauseParams = Pick<Params, "index"> & Pick<SuggestedClause, "section" | "text"> & Pick<CardTextClause, "labels">;
 type ScriptedClause = { clause: SuggestedClause; piece?: ScriptPiece };
 
 export function suggestScript({ index, request }: Params): CustomScriptSuggestion {
   const scripted = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) =>
-    splitCardText(request[textKey] ?? "").map(({ text }) => suggestClause({ index, section, text })),
+    splitCardText(request[textKey] ?? "").map(({ text, labels }) => suggestClause({ index, section, text, labels })),
   );
   const pieces = scripted.flatMap(({ piece }) => piece ?? []);
   const keptPieces = new Set(pieces.slice(0, countPiecesThatFit(pieces)));
@@ -34,12 +38,8 @@ export function suggestScript({ index, request }: Params): CustomScriptSuggestio
   };
 }
 
-function suggestClause({
-  index,
-  section,
-  text,
-}: Pick<Params, "index"> & Pick<SuggestedClause, "section" | "text">): ScriptedClause {
-  const found = findClauseScript({ index, section, text });
+function suggestClause({ index, section, text, labels }: ClauseParams): ScriptedClause {
+  const found = findClauseScript({ index, section, text }) ?? findValidCombination({ index, section, text });
   if (found !== undefined) {
     const { match, piece } = found;
     const clause = {
@@ -52,9 +52,14 @@ function suggestClause({
     };
     return canCombine([piece]) ? { clause, piece } : { clause: withoutScript(clause) };
   }
-  const similar = findSimilarClauses({ index, text });
+  const similar = findSimilarClauses({ index, text, labels });
   const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
   return { clause: { section, text, match, effectCount: 0, cardIds: [], similar } };
+}
+
+function findValidCombination(params: Omit<ClauseParams, "labels">): ClauseScript | undefined {
+  const combined = findCombinedScript(params);
+  return combined && canCombine([combined.piece]) ? combined : undefined;
 }
 
 function withoutScript(clause: SuggestedClause): SuggestedClause {

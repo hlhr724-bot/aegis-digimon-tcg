@@ -1,5 +1,6 @@
 import { addToGroup } from "#api/customCards/suggestion/addToGroup";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
+import { getScriptShape } from "#api/customCards/suggestion/getScriptShape";
 import { hasSameClauseValue } from "#api/customCards/suggestion/hasSameClauseValue";
 import type {
   ClauseObservation,
@@ -7,7 +8,7 @@ import type {
   LearnedWording,
   SlotBinding,
 } from "#api/customCards/suggestion/LearnedTemplate";
-import { listScriptLeaves } from "#api/customCards/suggestion/listScriptLeaves";
+import { listScriptRules } from "#api/customCards/suggestion/listScriptRules";
 import type { ScriptLeaf } from "#api/customCards/suggestion/ScriptLeaf";
 
 export function learnClauseTemplate(observations: readonly ClauseObservation[]): LearnedTemplate {
@@ -40,9 +41,9 @@ function findBindings(wordings: readonly LearnedWording[]): SlotBinding[] | unde
   const varyingSlots = slots.filter((slot) =>
     wordings.some(({ values }) => !hasSameClauseValue(values[slot], wordings[0]?.values[slot])),
   );
-  const scripts = wordings.map(({ piece }) => readRules(piece));
-  const shape = getShape(scripts[0] ?? []);
-  if (varyingSlots.length === 0 || scripts.some((rules) => getShape(rules) !== shape)) {
+  const scripts = wordings.map(({ piece }) => listScriptRules(piece));
+  const shape = getScriptShape(scripts[0] ?? []);
+  if (varyingSlots.length === 0 || scripts.some((rules) => getScriptShape(rules) !== shape)) {
     return undefined;
   }
   const bindings: SlotBinding[] = [];
@@ -65,14 +66,6 @@ function findBindings(wordings: readonly LearnedWording[]): SlotBinding[] | unde
     bindings.push(...found);
   }
   return varyingSlots.every((slot) => bindings.some((binding) => binding.slot === slot)) ? bindings : undefined;
-}
-
-function readRules(piece: unknown): ScriptLeaf[] {
-  return listScriptLeaves({ value: canonicalizeScript(piece) });
-}
-
-function getShape(rules: readonly ScriptLeaf[]): string {
-  return rules.map(({ path, value }) => `${path}:${typeof value}`).join("\n");
 }
 
 type SlotValueParams = { leaf: ScriptLeaf["value"] | undefined; value: string | number | undefined; sign: 1 | -1 };

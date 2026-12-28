@@ -1,17 +1,24 @@
 import type { ClauseValue } from "#api/customCards/suggestion/ClauseTemplate";
+import { displayOnlyKeys } from "#api/customCards/suggestion/displayOnlyKeys";
 import { hasSameClauseValue } from "#api/customCards/suggestion/hasSameClauseValue";
 import type { LearnedTemplate, LearnedWording, SlotBinding } from "#api/customCards/suggestion/LearnedTemplate";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { scriptProseKeys } from "#api/customCards/suggestion/scriptProseKeys";
+import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
 type Params = { template: LearnedTemplate; values: readonly ClauseValue[] };
 type AdaptedPiece = { piece: ScriptPiece; cardIds: string[] };
 type RewriteParams = { source: LearnedWording; values: readonly ClauseValue[]; bindings: readonly SlotBinding[] };
 
-const displayOnlyKeys: ReadonlySet<string> = new Set(["effectTextPart", "description", "labels"]);
-
 export function adaptScriptPiece({ template, values }: Params): AdaptedPiece | undefined {
   const { wordings, bindings } = template;
+  const hasNewName = values.some(
+    (value, slot) =>
+      typeof value === "string" && !wordings.some((known) => hasSameClauseValue(known.values[slot], value)),
+  );
+  if (hasNewName && wordings.length < suggestionLimits.nameWordingsMin) {
+    return undefined;
+  }
   if (bindings === undefined || !values.every((value, slot) => canUseValue({ template, value, slot, values }))) {
     return undefined;
   }
