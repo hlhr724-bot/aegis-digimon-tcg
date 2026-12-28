@@ -415,7 +415,11 @@ export function BoardStage({
   const opponentBreeding = opponent.breeding;
   const resultShown = state.gameOver && !cues.resultPending;
   const finaleTone = cues.finale
-    ? resolveMatchFinaleTone({ winnerSeat: cues.finale.winnerSeat, viewerSeat, spectating })
+    ? resolveMatchFinaleTone({
+        winnerSeat: cues.finale.winnerSeat,
+        viewerSeat,
+        spectating: spectating || state.controlsBothSeats,
+      })
     : undefined;
   let opponentStatus = opponentStatusKey(state, viewerSeat, { replaying: replayMode });
   if (

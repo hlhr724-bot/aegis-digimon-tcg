@@ -1588,7 +1588,7 @@ function GameScreenSession({
 
   const gameOverResult: "win" | "loss" | "draw" = modelGameOverResult({
     events,
-    viewerSeat,
+    viewerSeat: state.controlsBothSeats && state.winnerSeat >= 0 ? (state.winnerSeat as Seat) : viewerSeat,
     winnerSeat: state.winnerSeat,
   });
 
@@ -1989,6 +1989,7 @@ function GameScreenSession({
       getRoomStartMode({ roomName: connectedRoom?.name }),
       sameBotDeckId,
     );
+  const namesWinner = spectating || state.controlsBothSeats;
   const matchOverlays = (
     <MatchOverlays
       state={state}
@@ -2183,7 +2184,7 @@ function GameScreenSession({
                       })
                   : undefined,
               },
-              spectatorResult: spectating
+              spectatorResult: namesWinner
                 ? state.winnerSeat < 0
                   ? t("spectator.draw")
                   : t("spectator.winner", {
@@ -2222,7 +2223,7 @@ function GameScreenSession({
       returnsToRoom={isPrivateMatch}
       arenaDeckColors={arenaLook.deckColors}
       mulliganHeld={matchIntroVisible}
-      onRematch={spectating || !onRematch ? () => onExit("lobby") : () => requestRematch()}
+      onRematch={namesWinner || !onRematch ? () => onExit("lobby") : () => requestRematch()}
       onRematchSameBotDeck={
         !spectating && onRematch && offersSameBotDeckRematch && seatedBotDeckId
           ? () => requestRematch(seatedBotDeckId)
