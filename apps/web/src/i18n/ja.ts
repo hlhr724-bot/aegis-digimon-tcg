@@ -1,10 +1,10 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
-import { customCardsEn } from "@/i18n/customCards.en";
-import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsJa } from "@/i18n/customCards.ja";
+import { customCardsLabJa } from "@/i18n/customCardsLab.ja";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
-import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsDeckJa } from "@/i18n/customCardsDeck.ja";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
-import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { customCardsStaffJa } from "@/i18n/customCardsStaff.ja";
 import { ideaForumJa } from "@/i18n/ideaForum.ja";
 import { bugForumJa } from "@/i18n/bugForum.ja";
 import { deckMatchupJa } from "@/i18n/deckMatchup.ja";
@@ -163,12 +163,12 @@ const interfaceMessages = {
   "replay.timeline.seek": "アクション {action} へ移動",
 
   ...customCardsReadbackEn,
-  ...customCardsEn,
-  ...customCardsLabEn,
+  ...customCardsJa,
+  ...customCardsLabJa,
   ...customCardsEditorEn,
-  ...customCardsDeckEn,
+  ...customCardsDeckJa,
   ...customCardsPlayEn,
-  ...customCardsStaffEn,
+  ...customCardsStaffJa,
   ...manualEn,
   "settings.arenaInput": "キーボードとコントローラー",
   "settings.arenaInputDesc": "矢印キーやコントローラーでカーソルを動かし、各操作のボタンを表示します。",

@@ -1,10 +1,10 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
-import { customCardsEn } from "@/i18n/customCards.en";
-import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsId } from "@/i18n/customCards.id";
+import { customCardsLabId } from "@/i18n/customCardsLab.id";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
-import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsDeckId } from "@/i18n/customCardsDeck.id";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
-import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { customCardsStaffId } from "@/i18n/customCardsStaff.id";
 import { ideaForumId } from "@/i18n/ideaForum.id";
 import { bugForumId } from "@/i18n/bugForum.id";
 import { deckMatchupId } from "@/i18n/deckMatchup.id";
@@ -164,12 +164,12 @@ const interfaceMessages = {
   "replay.timeline.seek": "Ke aksi {action}",
 
   ...customCardsReadbackEn,
-  ...customCardsEn,
-  ...customCardsLabEn,
+  ...customCardsId,
+  ...customCardsLabId,
   ...customCardsEditorEn,
-  ...customCardsDeckEn,
+  ...customCardsDeckId,
   ...customCardsPlayEn,
-  ...customCardsStaffEn,
+  ...customCardsStaffId,
   ...manualEn,
   "settings.arenaInput": "Keyboard dan pengontrol",
   "settings.arenaInputDesc":

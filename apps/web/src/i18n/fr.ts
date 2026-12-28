@@ -1,10 +1,10 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
-import { customCardsEn } from "@/i18n/customCards.en";
-import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsFr } from "@/i18n/customCards.fr";
+import { customCardsLabFr } from "@/i18n/customCardsLab.fr";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
-import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsDeckFr } from "@/i18n/customCardsDeck.fr";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
-import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { customCardsStaffFr } from "@/i18n/customCardsStaff.fr";
 import { ideaForumFr } from "@/i18n/ideaForum.fr";
 import { bugForumFr } from "@/i18n/bugForum.fr";
 import { deckMatchupFr } from "@/i18n/deckMatchup.fr";
@@ -167,12 +167,12 @@ const interfaceMessages = {
   "replay.timeline.seek": "Aller à l’action {action}",
 
   ...customCardsReadbackEn,
-  ...customCardsEn,
-  ...customCardsLabEn,
+  ...customCardsFr,
+  ...customCardsLabFr,
   ...customCardsEditorEn,
-  ...customCardsDeckEn,
+  ...customCardsDeckFr,
   ...customCardsPlayEn,
-  ...customCardsStaffEn,
+  ...customCardsStaffFr,
   ...manualEn,
   "settings.arenaInput": "Clavier et manette",
   "settings.arenaInputDesc":

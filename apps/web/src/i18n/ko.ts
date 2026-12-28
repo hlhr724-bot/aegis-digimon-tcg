@@ -1,10 +1,10 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
-import { customCardsEn } from "@/i18n/customCards.en";
-import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsKo } from "@/i18n/customCards.ko";
+import { customCardsLabKo } from "@/i18n/customCardsLab.ko";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
-import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsDeckKo } from "@/i18n/customCardsDeck.ko";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
-import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { customCardsStaffKo } from "@/i18n/customCardsStaff.ko";
 import { ideaForumKo } from "@/i18n/ideaForum.ko";
 import { bugForumKo } from "@/i18n/bugForum.ko";
 import { deckMatchupKo } from "@/i18n/deckMatchup.ko";
@@ -162,12 +162,12 @@ const interfaceMessages = {
   "replay.timeline.seek": "행동 {action}(으)로 이동",
 
   ...customCardsReadbackEn,
-  ...customCardsEn,
-  ...customCardsLabEn,
+  ...customCardsKo,
+  ...customCardsLabKo,
   ...customCardsEditorEn,
-  ...customCardsDeckEn,
+  ...customCardsDeckKo,
   ...customCardsPlayEn,
-  ...customCardsStaffEn,
+  ...customCardsStaffKo,
   ...manualEn,
   "settings.arenaInput": "키보드 및 컨트롤러",
   "settings.arenaInputDesc": "방향키나 컨트롤러로 커서를 움직이고 각 동작의 버튼을 표시합니다.",

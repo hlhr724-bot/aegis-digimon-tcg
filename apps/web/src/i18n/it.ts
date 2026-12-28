@@ -1,10 +1,10 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
-import { customCardsEn } from "@/i18n/customCards.en";
-import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsIt } from "@/i18n/customCards.it";
+import { customCardsLabIt } from "@/i18n/customCardsLab.it";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
-import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsDeckIt } from "@/i18n/customCardsDeck.it";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
-import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { customCardsStaffIt } from "@/i18n/customCardsStaff.it";
 import { ideaForumIt } from "@/i18n/ideaForum.it";
 import { bugForumIt } from "@/i18n/bugForum.it";
 import { deckMatchupIt } from "@/i18n/deckMatchup.it";
@@ -154,12 +154,12 @@ const interfaceMessages = {
   "home.decks.empty": "Non hai ancora mazzi salvati.",
   "home.decks.edit": "Modifica {name}",
   ...customCardsReadbackEn,
-  ...customCardsEn,
-  ...customCardsLabEn,
+  ...customCardsIt,
+  ...customCardsLabIt,
   ...customCardsEditorEn,
-  ...customCardsDeckEn,
+  ...customCardsDeckIt,
   ...customCardsPlayEn,
-  ...customCardsStaffEn,
+  ...customCardsStaffIt,
   ...manualEn,
   "settings.arenaInput": "Tastiera e controller",
   "settings.arenaInputDesc": "Muovi un cursore con le frecce o un controller e mostra il tasto di ogni azione.",

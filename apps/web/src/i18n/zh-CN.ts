@@ -1,10 +1,10 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
-import { customCardsEn } from "@/i18n/customCards.en";
-import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsZhCN } from "@/i18n/customCards.zh-CN";
+import { customCardsLabZhCN } from "@/i18n/customCardsLab.zh-CN";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
-import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsDeckZhCN } from "@/i18n/customCardsDeck.zh-CN";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
-import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { customCardsStaffZhCN } from "@/i18n/customCardsStaff.zh-CN";
 import { ideaForumZhCN } from "@/i18n/ideaForum.zh-CN";
 import { bugForumZhCN } from "@/i18n/bugForum.zh-CN";
 import { deckMatchupZhCN } from "@/i18n/deckMatchup.zh-CN";
@@ -163,12 +163,12 @@ const interfaceMessages = {
   "replay.timeline.seek": "跳转至操作 {action}",
 
   ...customCardsReadbackEn,
-  ...customCardsEn,
-  ...customCardsLabEn,
+  ...customCardsZhCN,
+  ...customCardsLabZhCN,
   ...customCardsEditorEn,
-  ...customCardsDeckEn,
+  ...customCardsDeckZhCN,
   ...customCardsPlayEn,
-  ...customCardsStaffEn,
+  ...customCardsStaffZhCN,
   ...manualEn,
   "settings.arenaInput": "键盘与手柄",
   "settings.arenaInputDesc": "使用方向键或手柄移动光标，并显示每个操作的按键。",

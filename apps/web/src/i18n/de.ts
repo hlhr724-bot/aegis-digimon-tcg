@@ -1,10 +1,10 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
-import { customCardsEn } from "@/i18n/customCards.en";
-import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsDe } from "@/i18n/customCards.de";
+import { customCardsLabDe } from "@/i18n/customCardsLab.de";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
-import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsDeckDe } from "@/i18n/customCardsDeck.de";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
-import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
+import { customCardsStaffDe } from "@/i18n/customCardsStaff.de";
 import { ideaForumDe } from "@/i18n/ideaForum.de";
 import { bugForumDe } from "@/i18n/bugForum.de";
 import { deckMatchupDe } from "@/i18n/deckMatchup.de";
@@ -165,12 +165,12 @@ const interfaceMessages = {
   "replay.timeline.seek": "Zu Aktion {action}",
 
   ...customCardsReadbackEn,
-  ...customCardsEn,
-  ...customCardsLabEn,
+  ...customCardsDe,
+  ...customCardsLabDe,
   ...customCardsEditorEn,
-  ...customCardsDeckEn,
+  ...customCardsDeckDe,
   ...customCardsPlayEn,
-  ...customCardsStaffEn,
+  ...customCardsStaffDe,
   ...manualEn,
   "settings.arenaInput": "Tastatur und Controller",
   "settings.arenaInputDesc":
