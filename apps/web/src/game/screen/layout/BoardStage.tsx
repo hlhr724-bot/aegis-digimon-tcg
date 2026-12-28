@@ -680,13 +680,6 @@ export function BoardStage({
           spectating={spectating}
           selectedHand={selection.handSel}
         />
-        {arenaInputEnabled ? (
-          <ArenaInput
-            root={anchors.board}
-            cancelable={!!(selection.handSel || selection.handPreview || selection.selPerm || selection.linkSel)}
-            onCancel={selection.clearSel}
-          />
-        ) : null}
         <div
           className="game-board aegis-arena-surface"
           ref={anchors.board}
@@ -718,6 +711,13 @@ export function BoardStage({
             flexDirection: "column",
           }}
         >
+          {arenaInputEnabled ? (
+            <ArenaInput
+              root={anchors.board}
+              cancelable={!!(selection.handSel || selection.handPreview || selection.selPerm || selection.linkSel)}
+              onCancel={selection.clearSel}
+            />
+          ) : null}
           {chrome.pickingSource ? <div className="game-source-pick-shade" aria-hidden="true" /> : null}
           {arena3d ? null : <Arena3dUnavailableNotice />}
           {arena3d ? (
