@@ -399,6 +399,26 @@ describe("ranked best-of-three result", () => {
     expect((await readMatchLogs()).match_log_ids).toEqual([first.room.state.matchLogId]);
   });
 
+  it("refuses the player who missed the next game once the series is decided", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const room = await openNextRoom(first);
+    const admitted = createClient("admitted-before-deadline");
+    const admittedOptions = createSeriesJoin(first, 0);
+    expect(await room.onAuth(admitted, admittedOptions)).toBe(true);
+    await joinNextRoom(first, room, 1);
+    advanceClock(room, 61_000);
+    const heartbeat = vi.spyOn(RankedStore.prototype, "heartbeat");
+
+    expect(await room.onAuth(createClient("late"), createSeriesJoin(first, 0))).toBe(false);
+    expect(() => room.onJoin(admitted, admittedOptions)).toThrow("Series seat denied");
+    advanceClock(room, 60_000);
+
+    expect(heartbeat).not.toHaveBeenCalled();
+    expect(room.state.players[0]?.sessionId ?? "").toBe("");
+    await expectOneRatedSeries(1, room.roomId);
+  });
+
   it("rates a series without a match log list when an earlier game's log is unknown", async () => {
     const first = await openFirstGame();
     winGame(first, 0);

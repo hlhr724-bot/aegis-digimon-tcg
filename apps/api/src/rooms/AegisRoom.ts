@@ -897,7 +897,7 @@ export class AegisRoom extends Room<{
    */
   private async authorizeSeriesSeat(client: Client, options: AegisJoinOptions, record: SeriesRecord): Promise<boolean> {
     const seat = this.casualSeries?.seatForToken(options.seriesToken);
-    if (seat === undefined) return false;
+    if (seat === undefined || this.casualSeries?.over) return false;
     const entry = record.seats[seat];
     if (entry.accountId && (getRankedConfig().enabled || this.rankedPairId)) {
       const claimRefusal = getAccountRoomClaimRefusal({
@@ -913,8 +913,9 @@ export class AegisRoom extends Room<{
       }
     }
     const claimant = [...this.seriesSeatByClient].find(([, claimed]) => claimed === seat)?.[0];
+    if (this.casualSeries?.over) return false;
     if (claimant !== undefined) {
-      if (this.hasJoined(claimant) || this.casualSeries?.over) return false;
+      if (this.hasJoined(claimant)) return false;
       this.seriesSeatByClient.delete(claimant);
       this.accountByClient.delete(claimant);
       this.liveAvatarUrlByClient.delete(claimant);
@@ -1749,7 +1750,7 @@ export class AegisRoom extends Room<{
     this.matchLimitInterval = this.clock.setInterval(() => {
       this.enforceMatchLimits();
       this.publishActiveMatches();
-      if (this.casualSeries) this.sendRankedHeartbeat(Date.now());
+      if (this.casualSeries && !this.casualSeries.over) this.sendRankedHeartbeat(Date.now());
       if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId) && !this.state.gameOver) {
         void this.accounts()
           .pool.query("UPDATE account_active_rooms SET expires_at=$2 WHERE room_id=$1", [
@@ -2725,7 +2726,7 @@ export class AegisRoom extends Room<{
     if (this.matchStartRequested || this.seatByClient.size + this.occupiedBotSeats().length >= 2) {
       throw new ServerError(403, "Player seats are full");
     }
-    if (this.casualSeries?.continuation && !this.seriesSeatByClient.has(client.sessionId)) {
+    if (this.casualSeries?.continuation && (this.casualSeries.over || !this.seriesSeatByClient.has(client.sessionId))) {
       throw new ServerError(403, "Series seat denied");
     }
     this.storyOwnDeck =
