@@ -1,0 +1,43 @@
+.account-sanctions,
+.account-sanctions__form {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.account-sanctions {
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-sheet);
+}
+
+.account-sanctions h3 {
+  margin: 0;
+  font-size: var(--ds-text-base);
+  overflow-wrap: anywhere;
+}
+
+.account-sanctions__form > button {
+  justify-self: start;
+}
+
+.account-sanctions__list {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-sanctions__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.account-sanctions__list span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

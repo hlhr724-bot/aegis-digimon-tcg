@@ -12,6 +12,7 @@ import { matchQueuePtBR } from "@/i18n/matchQueue.pt-BR";
 import { matchIntroPtBR } from "@/i18n/matchIntro.pt-BR";
 import { connectionSignalPtBR } from "@/i18n/connectionSignal.pt-BR";
 import { staffRolesPtBR } from "@/i18n/staffRoles.pt-BR";
+import { moderationPtBR } from "@/i18n/moderation.pt-BR";
 import { tournamentDetailPtBR } from "@/i18n/tournamentDetail.pt-BR";
 import { tournamentSpectatorsPtBR } from "@/i18n/tournamentSpectators.pt-BR";
 import { publicReplaysPtBR } from "@/i18n/publicReplays.pt-BR";
@@ -2559,6 +2560,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...matchIntroPtBR,
   ...connectionSignalPtBR,
   ...staffRolesPtBR,
+  ...moderationPtBR,
   ...achievementsPt,
   ...publicProfilePt,
   ...learnPtBR,

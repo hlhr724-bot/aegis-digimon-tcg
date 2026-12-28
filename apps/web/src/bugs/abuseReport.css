@@ -1,0 +1,19 @@
+.abuse-report__messages {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abuse-report__messages li {
+  display: grid;
+  gap: var(--ds-space-1);
+  overflow-wrap: anywhere;
+}
+
+.abuse-report__sender time,
+.abuse-report__messages small {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}

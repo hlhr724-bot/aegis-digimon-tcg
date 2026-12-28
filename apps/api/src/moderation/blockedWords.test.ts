@@ -16,8 +16,34 @@ describe("maskBlockedWords", () => {
     expect(masked).toHaveLength("seu cuzão".length);
   });
 
+  it.each([
+    "Kill yourself",
+    "KYS",
+    "gonna kill you irl soon",
+    "troons",
+    "rtard",
+    "suicídate",
+    "mátate",
+    "joto",
+    "vete a tomar por culo",
+    "vai se matar",
+  ])("masks threats and slurs: %s", (text) => {
+    expect(maskBlockedWords(text)).not.toBe(text);
+  });
+
   it("leaves card names and ordinary game talk untouched", () => {
-    for (const text of ["Vulcanusmon attacks", "Good luck, have fun!", "Boa sorte, bom jogo", "Picante Red", "Cuco"])
+    for (const text of [
+      "Vulcanusmon attacks",
+      "Good luck, have fun!",
+      "Boa sorte, bom jogo",
+      "Picante Red",
+      "Cuco",
+      "I can kill your Greymon next turn",
+      "this kills you",
+      "se mata esse Digimon eu ganho",
+      "transfer the source",
+      "circulo",
+    ])
       expect(maskBlockedWords(text)).toBe(text);
   });
 });

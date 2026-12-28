@@ -1,12 +1,13 @@
 import { QuickMatchPolicy } from "#api/rooms/QuickMatchPolicy";
 import { ErrorCode, matchMaker, ServerError } from "colyseus";
-import { ROOM_TYPE, ROOM_TYPE_BETA, ROOM_TYPE_UNLIMITED } from "@aegis/shared/protocol/messages";
+import { ROOM_TYPE, ROOM_TYPE_BETA, ROOM_TYPE_MANUAL, ROOM_TYPE_UNLIMITED } from "@aegis/shared/protocol/messages";
 import type { AccountStore } from "#api/accounts/AccountStore";
+import { findBlockedAccountIds } from "#api/blocks/findBlockedAccountIds";
 import { QuickMatchPreference } from "#api/rooms/QuickMatchPreference";
 import type { AegisRoom } from "#api/rooms/AegisRoom";
 
 type Params = {
-  accounts: Pick<AccountStore, "getRoomTicketAccountId">;
+  accounts: Pick<AccountStore, "getRoomTicketAccountId" | "pool">;
   canCreate: () => boolean;
   now?: () => number;
   wait?: (ms: number) => Promise<void>;
@@ -22,13 +23,15 @@ export function installQuickMatchPreference({
 }: Params): () => void {
   const original = matchMaker.controller.invokeMethod;
   matchMaker.controller.invokeMethod = async function (method, roomName, options = {}, authOptions) {
-    if (method !== "joinOrCreate" || !quickModes.has(roomName)) {
+    const avoidsRecentOpponents = quickModes.has(roomName);
+    if (method !== "joinOrCreate" || (!avoidsRecentOpponents && roomName !== ROOM_TYPE_MANUAL)) {
       return original.call(this, method, roomName, options, authOptions);
     }
     const accountId = await accounts.getRoomTicketAccountId(options.authTicket);
     if (!accountId) {
       return original.call(this, method, roomName, options, authOptions);
     }
+    const blockedIds = await findBlockedAccountIds({ db: accounts.pool, accountId });
     const preference = new QuickMatchPreference({ presence: matchMaker.presence });
     const deadline = now() + QuickMatchPolicy.repeatWaitMs;
     const filters = matchMaker.getHandler(roomName).getFilterOptions(options);
@@ -55,10 +58,10 @@ export function installQuickMatchPreference({
           refusedRooms.add(room.roomId);
           continue;
         }
-        if (opponentId === accountId) {
+        if (opponentId === accountId || (opponentId && blockedIds.has(opponentId))) {
           continue;
         }
-        if (opponentId && (await preference.isRecentOpponent(accountId, opponentId))) {
+        if (avoidsRecentOpponents && opponentId && (await preference.isRecentOpponent(accountId, opponentId))) {
           recentRoom ??= room;
           continue;
         }
@@ -76,7 +79,8 @@ export function installQuickMatchPreference({
         }
       }
       if (!recentRoom) {
-        return original.call(this, method, roomName, options, authOptions);
+        const couldJoinBlocked = blockedIds.size > 0 && rooms.some((room) => room.clients < 2);
+        return original.call(this, couldJoinBlocked ? "create" : method, roomName, options, authOptions);
       }
       if (now() >= deadline) {
         try {

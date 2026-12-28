@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { CHAT_TEXT_MAX_LENGTH, normalizeChatText, type MatchEmote, type Seat } from "@aegis/shared";
 import { Icons } from "../../design/icons";
 import { useTranslation } from "../../i18n";
-import type { TranslationKey } from "@/i18n/translationTypes";
+import type { Translate, TranslationKey } from "@/i18n/translationTypes";
+import type { ChatRefusal } from "@aegis/shared/chat/ChatRefusal";
+import { ChatRefusalReason } from "@aegis/shared/chat/ChatRefusalReason";
 import { useChatMessageText } from "./ChatBubble";
 import { ChatSettingsMenu } from "./ChatSettingsMenu";
 import { EmoteIcon } from "./EmoteIcon";
@@ -29,7 +31,7 @@ export function MatchChatWindow({
   seatNames: Record<Seat, string>;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const title = t(getTitleKey({ chat, spectating }));
   const placeholder = t(getPlaceholderKey({ chat, spectating }));
   const messageText = useChatMessageText();
@@ -48,7 +50,8 @@ export function MatchChatWindow({
 
   // Growing in place can push a dragged window past the viewport's edge.
   useLayoutEffect(keepOnScreen, [expanded, keepOnScreen]);
-  const { send, coolingDown } = chat;
+  const { send, coolingDown, refusal } = chat;
+  const mustSignIn = refusal?.reason === ChatRefusalReason.SIGN_IN_REQUIRED.value;
   const closePicker = useCallback(() => setPickerOpen(false), []);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
@@ -160,6 +163,11 @@ export function MatchChatWindow({
         </ol>
         {send ? (
           <>
+            {refusal ? (
+              <p className="match-chat-window__notice" role="status">
+                {getRefusalText({ refusal, t, locale })}
+              </p>
+            ) : null}
             <form className="match-chat-window__compose" onSubmit={submit}>
               {pickerOpen ? (
                 <EmotePicker
@@ -181,6 +189,7 @@ export function MatchChatWindow({
               </button>
               <input
                 value={draft}
+                disabled={mustSignIn}
                 maxLength={CHAT_TEXT_MAX_LENGTH}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder={placeholder}
@@ -220,6 +229,18 @@ function getPlaceholderKey({ chat, spectating }: ChatAudience): TranslationKey {
     return "chat.placeholderShared";
   }
   return spectating ? "chat.placeholderSpectator" : "chat.placeholder";
+}
+
+type GetRefusalTextParams = { refusal: ChatRefusal; t: Translate; locale: string };
+
+function getRefusalText({ refusal, t, locale }: GetRefusalTextParams): string {
+  if (refusal.reason === ChatRefusalReason.SIGN_IN_REQUIRED.value) {
+    return t("chat.signInToWrite");
+  }
+  const { reason, expiresAt } = refusal.sanction;
+  return expiresAt === null
+    ? t("chat.silenced", { reason })
+    : t("chat.silencedUntil", { reason, date: new Date(expiresAt).toLocaleString(locale) });
 }
 
 type ChatHistoryTextParams = { entry: ChatEntry; text: string };

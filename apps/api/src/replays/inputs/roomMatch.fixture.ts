@@ -90,7 +90,8 @@ type RoomInternals = {
   engine: GameEngine;
   bots: (BotPlayer | undefined)[];
   handleIntent(client: Client, intent: Intent): void;
-  handleChat(client: Client, payload: unknown): void;
+  handleChat(client: Client, payload: unknown): Promise<void>;
+  findChatRefusal: () => Promise<undefined>;
   COMBAT_WINDOW_TIMEOUT_SECONDS: number;
   replayRecording?: { complete: (mode: "casual") => { frames: ReplayFrame[] } | undefined };
 };
@@ -140,7 +141,8 @@ export async function recordRoomMatch(options: RoomMatchOptions): Promise<Record
       botDeck: options.botDeck ?? BLUE_DECK,
     });
     internals.handleIntent(human, { type: "ready" });
-    internals.handleChat(human, { kind: "text", text: CHAT_TEXT });
+    internals.findChatRefusal = async () => undefined;
+    await internals.handleChat(human, { kind: "text", text: CHAT_TEXT });
 
     let ignored = !options.ignoreFirstCombatPrompt;
     internals.bots[0] = new BotPlayer(

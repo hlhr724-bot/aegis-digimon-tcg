@@ -11,6 +11,7 @@ import {
   type Seat,
 } from "@aegis/shared";
 import { BotLine } from "@aegis/shared/bot/BotLine";
+import { CHAT_REFUSAL_CHANNEL, type ChatRefusal } from "@aegis/shared/chat/ChatRefusal";
 import { LOCALE_STORAGE_KEY } from "@/i18n/locales";
 import { playSound } from "../../design/sound";
 import { I18nProvider } from "../../i18n";
@@ -33,22 +34,25 @@ const spectator = (sessionId: string, number: number): Extract<ChatSender, { kin
 });
 
 function fakeRoom(sessionId = "viewer-session") {
-  let deliver: ((broadcast: ChatBroadcast) => void) | undefined;
+  const handlers = new Map<string, (payload: ChatBroadcast | ChatRefusal) => void>();
   const unsubscribe = vi.fn<() => void>();
   const room = {
     sessionId,
     connection: { isOpen: true },
     send: vi.fn<(type: string, message: ChatMessage) => void>(),
-    onMessage: vi.fn<(type: string, handler: (broadcast: ChatBroadcast) => void) => () => void>((type, handler) => {
-      if (type === CHAT_CHANNEL) deliver = handler;
-      return unsubscribe;
-    }),
+    onMessage: vi.fn<(type: string, handler: (payload: ChatBroadcast | ChatRefusal) => void) => () => void>(
+      (type, handler) => {
+        handlers.set(type, handler);
+        return unsubscribe;
+      },
+    ),
   };
   return {
     room: room as unknown as AegisRoom,
     send: room.send,
     unsubscribe,
-    receive: (broadcast: ChatBroadcast) => act(() => deliver?.(broadcast)),
+    receive: (payload: ChatBroadcast | ChatRefusal, channel: string = CHAT_CHANNEL) =>
+      act(() => handlers.get(channel)?.(payload)),
   };
 }
 
@@ -59,7 +63,9 @@ describe("useMatchChat", () => {
 
   it("collects broadcasts, marks the viewer's own, and keeps the newest player message per seat", () => {
     const fake = fakeRoom();
-    const { result } = renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false }));
+    const { result } = renderHook(() =>
+      useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn: true }),
+    );
     fake.receive({ sender: player(1), message: { kind: "emote", emote: "offense" } });
     fake.receive({ sender: player(0), message: { kind: "text", text: "hi" } });
     fake.receive({ sender: spectator("someone", 1), message: { kind: "text", text: "go" } });
@@ -71,7 +77,9 @@ describe("useMatchChat", () => {
 
   it("recognises a spectator's own messages by session, never a player's seat", () => {
     const fake = fakeRoom("watcher");
-    const { result } = renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: true }));
+    const { result } = renderHook(() =>
+      useMatchChat({ room: fake.room, viewerSeat: 0, spectating: true, signedIn: true }),
+    );
     fake.receive({ sender: player(0), message: { kind: "text", text: "player" } });
     fake.receive({ sender: spectator("watcher", 1), message: { kind: "text", text: "me" } });
     expect(result.current.entries.map((entry) => entry.own)).toEqual([true]);
@@ -80,7 +88,9 @@ describe("useMatchChat", () => {
 
   it("hides the opponent and the spectators separately, but never the viewer's own messages", () => {
     const fake = fakeRoom();
-    const { result } = renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false }));
+    const { result } = renderHook(() =>
+      useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn: true }),
+    );
     fake.receive({ sender: player(1), message: { kind: "emote", emote: "scold" } });
     fake.receive({ sender: player(0), message: { kind: "emote", emote: "praise" } });
     fake.receive({ sender: spectator("someone", 1), message: { kind: "text", text: "lol" } });
@@ -94,7 +104,7 @@ describe("useMatchChat", () => {
   it.each([false, true])("shows both sides when the room shares the chat (spectating: %s)", (spectating) => {
     const fake = fakeRoom();
     const { result } = renderHook(() =>
-      useMatchChat({ room: fake.room, viewerSeat: 0, spectating, sharedWithSpectators: true }),
+      useMatchChat({ room: fake.room, viewerSeat: 0, spectating, signedIn: true, sharedWithSpectators: true }),
     );
     fake.receive({ sender: player(1), message: { kind: "text", text: "hi" } });
     fake.receive({ sender: spectator("someone", 1), message: { kind: "text", text: "go" } });
@@ -106,7 +116,9 @@ describe("useMatchChat", () => {
   it("sends on the chat channel and waits out the cooldown before sending again", () => {
     vi.useFakeTimers();
     const fake = fakeRoom();
-    const { result } = renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: true }));
+    const { result } = renderHook(() =>
+      useMatchChat({ room: fake.room, viewerSeat: 0, spectating: true, signedIn: true }),
+    );
     const message: ChatMessage = { kind: "emote", emote: "defense" };
     act(() => result.current.send?.(message));
     act(() => result.current.send?.(message));
@@ -129,7 +141,7 @@ describe("useMatchChat", () => {
 
     it("stays silent by default", () => {
       const fake = fakeRoom();
-      renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false }));
+      renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn: true }));
       fake.receive({ sender: player(1), message: { kind: "text", text: "hi" } });
       expect(playSound).not.toHaveBeenCalled();
     });
@@ -137,7 +149,7 @@ describe("useMatchChat", () => {
     it("chimes for each live message from someone else once turned on", () => {
       setChatSoundEnabled(true);
       const fake = fakeRoom();
-      renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false }));
+      renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn: true }));
       fake.receive({ sender: player(0), message: { kind: "text", text: "mine" } });
       expect(playSound).not.toHaveBeenCalled();
       fake.receive({ sender: player(1), message: { kind: "text", text: "hi" } });
@@ -149,7 +161,9 @@ describe("useMatchChat", () => {
     it("stays silent for muted senders", () => {
       setChatSoundEnabled(true);
       const fake = fakeRoom();
-      const { result } = renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false }));
+      const { result } = renderHook(() =>
+        useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn: true }),
+      );
       act(() => result.current.setMutedOpponent(true));
       act(() => result.current.setMutedSpectators(true));
       fake.receive({ sender: player(1), message: { kind: "text", text: "hi" } });
@@ -161,7 +175,7 @@ describe("useMatchChat", () => {
       setChatSoundEnabled(true);
       setMatchChatEnabled(false);
       const fake = fakeRoom();
-      renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false }));
+      renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn: true }));
       fake.receive({ sender: player(1), message: { kind: "text", text: "hi" } });
       expect(playSound).not.toHaveBeenCalled();
     });
@@ -169,9 +183,32 @@ describe("useMatchChat", () => {
 
   it("unsubscribes when the room goes away", () => {
     const fake = fakeRoom();
-    const { unmount } = renderHook(() => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false }));
+    const { unmount } = renderHook(() =>
+      useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn: true }),
+    );
     unmount();
     expect(fake.unsubscribe).toHaveBeenCalled();
+  });
+});
+
+describe("chat refusals", () => {
+  it("asks guests to sign in and shows a muted player the refusal until a text goes through", () => {
+    const fake = fakeRoom();
+    const { result, rerender } = renderHook(
+      ({ signedIn }) => useMatchChat({ room: fake.room, viewerSeat: 0, spectating: false, signedIn }),
+      { initialProps: { signedIn: false } },
+    );
+    expect(result.current.refusal).toEqual({ reason: "sign_in_required" });
+    rerender({ signedIn: true });
+    expect(result.current.refusal).toBeUndefined();
+    const refusal: ChatRefusal = {
+      reason: "silenced",
+      sanction: { kind: "mute", reason: "Insults", createdAt: 1, expiresAt: null },
+    };
+    fake.receive(refusal, CHAT_REFUSAL_CHANNEL);
+    expect(result.current.refusal).toEqual(refusal);
+    fake.receive({ sender: player(0), message: { kind: "text", text: "back" } });
+    expect(result.current.refusal).toBeUndefined();
   });
 });
 
@@ -298,6 +335,26 @@ describe("MatchChatWindow", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(chat.send).toHaveBeenCalledWith({ kind: "text", text: "good game" });
+  });
+
+  it("lets a guest send Tamer commands but not write", () => {
+    const { chat } = renderWindow({ refusal: { reason: "sign_in_required" } });
+    expect(screen.getByRole("textbox", { name: "Message your opponent" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("status").textContent).toContain("Sign in to write");
+    openPicker();
+    fireEvent.click(screen.getByRole("button", { name: "Stay away!" }));
+    expect(chat.send).toHaveBeenCalledWith({ kind: "emote", emote: "stayAway" });
+  });
+
+  it.each([
+    [null, "You cannot write messages. Reason: Insults"],
+    [Date.UTC(2030, 0, 15), "2030"],
+  ])("tells a muted player why they cannot write when the mute ends at %s", (expiresAt, text) => {
+    renderWindow({
+      refusal: { reason: "silenced", sanction: { kind: "mute", reason: "Insults", createdAt: 1, expiresAt } },
+    });
+    expect(screen.getByRole("status").textContent).toContain(text);
+    expect(screen.getByRole("status").textContent).toContain("Insults");
   });
 
   it("disables the emotes during the cooldown", () => {
