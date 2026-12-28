@@ -1,0 +1,132 @@
+import type { CustomDecksResponse } from "@aegis/shared/customCards/CustomDeckContracts";
+import type { OwnCustomSet, OwnCustomSetsResponse } from "@aegis/shared/customCards/CustomSetContracts";
+import { expect, type Page } from "@playwright/test";
+import { RED_DECK } from "../../api/dist/engine/testDecks.js";
+import { customCardsTest as test } from "./customCards/customCardsTest";
+
+type CardParams = { page: Page; name: string; kind?: "Digi-Egg" };
+
+async function openNewCard({ page, name, kind }: CardParams) {
+  await page.getByRole("button", { name: "Add card", exact: true }).click();
+  await page.getByRole("textbox", { name: "Card name", exact: true }).fill(name);
+  if (kind) {
+    await page.getByRole("button", { name: kind, exact: true }).click();
+  }
+}
+
+async function saveCard(page: Page) {
+  await page.getByRole("button", { name: "Save card", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+}
+
+test("a player makes, publishes and shares a set, then builds a deck with it", async ({ api, signUp, openPage }) => {
+  const { page, account } = await signUp({ name: "Set Author" });
+  await page.goto("/community/custom");
+  await page.getByRole("button", { name: "New set", exact: true }).first().click();
+  await page.getByRole("textbox", { name: "Set name", exact: true }).fill("Harbor Lights");
+  await page.getByRole("button", { name: "Create set", exact: true }).last().click();
+  await expect(page.getByRole("heading", { name: "Harbor Lights", exact: true })).toBeVisible();
+
+  await openNewCard({ page, name: "Lanternmon" });
+  await saveCard(page);
+  await page.getByRole("link", { name: "Harbor Lights" }).click();
+
+  await openNewCard({ page, name: "Wickmon", kind: "Digi-Egg" });
+  await saveCard(page);
+  await page.getByRole("link", { name: "Harbor Lights" }).click();
+
+  await openNewCard({ page, name: "Beaconmon" });
+  await page.getByRole("navigation", { name: "Card steps" }).getByRole("button", { name: "Art" }).click();
+  await page.getByLabel("Image file", { exact: true }).setInputFiles({
+    name: "beacon.png",
+    mimeType: "image/png",
+    buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 600, height: 600 } }),
+  });
+  await expect(page.getByText("Image accepted")).toBeVisible();
+  await saveCard(page);
+  await page.getByRole("link", { name: "Harbor Lights" }).click();
+
+  const { sets } = await api.request<OwnCustomSetsResponse>({ account, path: "/account/custom-sets" });
+  const setId = sets[0]!.setId;
+  const draft = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+  expect(draft.publishBlockers).toEqual([]);
+  expect(draft.cards.map(({ facts }) => facts.name)).toEqual(["Lanternmon", "Wickmon", "Beaconmon"]);
+  expect(draft.cards[2]!.artImageHash).not.toBeNull();
+
+  await page.getByRole("button", { name: "Publish v1", exact: true }).click();
+  const publish = page.getByRole("dialog");
+  await expect(publish.getByRole("heading", { name: "All checks passed" })).toBeVisible();
+  await publish.getByRole("button", { name: "Next", exact: true }).click();
+  await publish.getByRole("button", { name: "Publish v1", exact: true }).click();
+  await expect(publish.getByRole("heading", { name: "v1 published" })).toBeVisible();
+  const link = await publish.getByRole("textbox", { name: "Set link" }).inputValue();
+  await publish.getByRole("button", { name: "Back to set", exact: true }).click();
+  await expect(page.getByText("No changes since v1").first()).toBeVisible();
+
+  const { page: visitor } = await openPage();
+  await visitor.goto(link);
+  await expect(visitor.getByRole("heading", { name: "Harbor Lights", exact: true })).toBeVisible();
+  await expect(visitor.getByRole("button", { name: "View Lanternmon" })).toBeVisible();
+  await expect(visitor.getByText("Aegis runs the effects of every card in this set.")).toBeVisible();
+
+  await page.goto(`/decks/custom/new/${setId}`);
+  await page.getByRole("textbox", { name: "Deck name" }).fill("Harbor Watch");
+  for (const count of [0, 1, 2, 3]) {
+    await page.getByRole("button", { name: `Add Lanternmon, ${count} in deck`, exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Add Wickmon, 0 in deck", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search cards" }).fill("BT1-010");
+  await page
+    .getByRole("button", { name: /^Add Agumon, 0 in deck$/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
+  await expect(page.getByText("Add 45 more main deck cards to play.")).toBeVisible();
+
+  const { decks } = await api.request<CustomDecksResponse>({ account, path: "/account/custom-decks" });
+  const deck = decks[0]!;
+  expect(deck.mainDeck).toEqual(["#001", "#001", "#001", "#001", "BT1-010"]);
+  expect(deck.eggDeck).toEqual(["#002"]);
+  await api.request({
+    account,
+    method: "PUT",
+    path: `/account/custom-decks/${deck.deckId}`,
+    body: {
+      setId,
+      name: deck.name,
+      mainDeck: [...deck.mainDeck.slice(0, 4), ...RED_DECK.mainDeck.slice(4)],
+      eggDeck: deck.eggDeck,
+    },
+  });
+  await page.reload();
+  await page
+    .getByRole("region", { name: "Your deck", exact: true })
+    .getByRole("button", { name: "Play", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/play\/custom/);
+  await expect(page.getByRole("region", { name: "Custom deck" })).toContainText("Harbor Watch");
+  await expect(page.getByRole("button", { name: "Enter queue" })).toBeEnabled();
+});
+
+test("a card runs automatically once its author confirms the effect Aegis read", async ({ api, signUp }) => {
+  const { page, account } = await signUp({ name: "Effect Author" });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { setCode: "HRB", name: "Harbor Lights", description: "" },
+  });
+  await page.goto(`/community/custom/sets/${setId}/edit`);
+  await openNewCard({ page, name: "Signalmon" });
+  await page.getByRole("textbox", { name: "Effect", exact: true }).fill("[On Play] Gain 1 memory.");
+  await page.getByRole("navigation", { name: "Card steps" }).getByRole("button", { name: "Effects" }).click();
+  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  await saveCard(page);
+
+  const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+  expect(cards[0]!.scriptProblems).toEqual([]);
+  expect(JSON.parse(cards[0]!.script ?? "null")).toMatchObject({
+    effects: [{ trigger: "OnPlay", actions: [{ kind: "GainMemory" }] }],
+  });
+});
