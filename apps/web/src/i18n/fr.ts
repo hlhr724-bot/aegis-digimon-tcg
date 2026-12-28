@@ -462,6 +462,17 @@ const interfaceMessages = {
   "replay.playWithFriend": "Jouer avec un ami",
   "replay.playWithFriendHint":
     "Ouvrez un salon privé sur ce plateau et partagez le lien ou le code. Vous jouez le camp que vous regardez et votre ami joue l'autre. Le tour recommence depuis son début, les cartes cachées sont remélangées depuis les listes et les effets durables sont retirés. La partie ne compte pas dans vos statistiques.",
+  "replay.saveMoment": "Enregistrer le moment",
+  "replay.saveMomentHint":
+    "Enregistrez ce plateau pour le rejouer plus tard depuis votre profil. Il est enregistré uniquement dans ce navigateur.",
+  "replay.momentSaved": "Moment enregistré. Il se trouve dans votre profil.",
+  "replay.savedMoments.title": "Moments enregistrés",
+  "replay.savedMoments.hint":
+    "Plateaux que vous avez enregistrés depuis des replays. Ils sont enregistrés uniquement dans ce navigateur.",
+  "replay.savedMoments.name": "{player} vs {opponent}, tour {turn}",
+  "replay.savedMoments.full":
+    "Non enregistré : ce navigateur garde jusqu'à {count} moments. Supprimez-en d'abord un dans votre profil.",
+  "replay.savedMoments.failed": "Non enregistré : ce navigateur ne l'a pas permis.",
   "replay.log": "Historique des actions",
   "replay.copyLog": "Copier l’historique des actions",
   "replay.copyLogFailed": "La copie a échoué. Réessayez.",

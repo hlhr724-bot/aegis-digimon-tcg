@@ -20,6 +20,7 @@ import { CloudReplayLibrary } from "../replays/cloud/CloudReplayLibrary";
 import { CopyLinkButton } from "@/screens/CopyLinkButton";
 import { PublicProfileEditor } from "@/account/PublicProfileEditor";
 import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
+import { SavedReplayMoments } from "@/replays/practice/SavedReplayMoments";
 import "./profile.css";
 
 export function ProfileScreen({
@@ -120,6 +121,7 @@ export function ProfileScreen({
             openError={openError}
             onReplaysChange={refreshSummary}
           />
+          {onPlayFromHere ? <SavedReplayMoments onPlay={onPlayFromHere} /> : null}
           <PlaytestPanel />
         </>
       ) : (
@@ -140,6 +142,7 @@ export function ProfileScreen({
             <p className="profile-history__state">{t("replay.local")}</p>
             <CloudReplayLibrary onOpen={file.open} />
           </section>
+          {onPlayFromHere ? <SavedReplayMoments onPlay={onPlayFromHere} /> : null}
         </>
       )}
     </main>

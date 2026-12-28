@@ -1,0 +1,35 @@
+.saved-replay-moments ul {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.saved-replay-moments li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-sheet);
+}
+.saved-replay-moments__name {
+  display: grid;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+.saved-replay-moments__name strong {
+  overflow-wrap: anywhere;
+}
+.saved-replay-moments__name time {
+  font-size: var(--ds-text-sm);
+  color: var(--ds-text-2);
+}
+.saved-replay-moments__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}

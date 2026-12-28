@@ -454,6 +454,16 @@ const interfaceMessages = {
   "replay.playWithFriend": "Main dengan teman",
   "replay.playWithFriendHint":
     "Buka ruang privat di papan ini dan bagikan tautan atau kodenya. Anda memainkan sisi yang sedang Anda lihat dan teman Anda memainkan sisi lainnya. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+  "replay.saveMoment": "Simpan momen",
+  "replay.saveMomentHint":
+    "Simpan papan ini untuk dimainkan lagi nanti dari profil Anda. Papan ini hanya disimpan di browser ini.",
+  "replay.momentSaved": "Momen tersimpan. Lihat di profil Anda.",
+  "replay.savedMoments.title": "Momen tersimpan",
+  "replay.savedMoments.hint": "Papan yang Anda simpan dari replay. Hanya disimpan di browser ini.",
+  "replay.savedMoments.name": "{player} vs {opponent}, giliran {turn}",
+  "replay.savedMoments.full":
+    "Tidak tersimpan: browser ini menyimpan hingga {count} momen. Hapus satu di profil Anda terlebih dahulu.",
+  "replay.savedMoments.failed": "Tidak tersimpan: browser ini tidak mengizinkannya.",
   "replay.log": "Riwayat aksi",
   "replay.copyLog": "Salin riwayat aksi",
   "replay.copyLogFailed": "Penyalinan gagal. Coba lagi.",

@@ -455,6 +455,16 @@ const interfaceMessages = {
   "replay.playWithFriend": "친구와 플레이",
   "replay.playWithFriendHint":
     "이 보드로 비공개 방을 열고 링크나 코드를 공유합니다. 내가 보고 있는 쪽은 내가, 반대쪽은 친구가 플레이합니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
+  "replay.saveMoment": "장면 저장",
+  "replay.saveMomentHint":
+    "이 보드를 저장해 두고 나중에 프로필에서 다시 플레이할 수 있습니다. 이 브라우저에만 저장됩니다.",
+  "replay.momentSaved": "장면을 저장했습니다. 프로필에서 확인하세요.",
+  "replay.savedMoments.title": "저장한 장면",
+  "replay.savedMoments.hint": "리플레이에서 저장한 보드입니다. 이 브라우저에만 저장됩니다.",
+  "replay.savedMoments.name": "{player} vs {opponent}, {turn}턴",
+  "replay.savedMoments.full":
+    "저장하지 못했습니다. 이 브라우저에는 장면을 {count}개까지 저장할 수 있습니다. 먼저 프로필에서 하나를 삭제하세요.",
+  "replay.savedMoments.failed": "저장하지 못했습니다. 이 브라우저가 저장을 허용하지 않았습니다.",
   "replay.log": "행동 기록",
   "replay.copyLog": "행동 기록 복사",
   "replay.copyLogFailed": "복사하지 못했습니다. 다시 시도하세요.",

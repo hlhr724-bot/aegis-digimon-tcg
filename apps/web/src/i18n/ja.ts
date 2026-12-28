@@ -456,6 +456,16 @@ const interfaceMessages = {
   "replay.playWithFriend": "友達とプレイ",
   "replay.playWithFriendHint":
     "この盤面でプライベートルームを開き、リンクまたはコードを共有します。あなたは表示中の側を、友達はもう一方の側をプレイします。ターンは最初からやり直しになり、非公開のカードはデッキリストから再シャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
+  "replay.saveMoment": "この場面を保存",
+  "replay.saveMomentHint":
+    "この盤面を保存して、後でプロフィールからもう一度プレイできます。保存されるのはこのブラウザだけです。",
+  "replay.momentSaved": "場面を保存しました。プロフィールで確認できます。",
+  "replay.savedMoments.title": "保存した場面",
+  "replay.savedMoments.hint": "リプレイから保存した盤面です。このブラウザにのみ保存されます。",
+  "replay.savedMoments.name": "{player} vs {opponent}、ターン{turn}",
+  "replay.savedMoments.full":
+    "保存できませんでした。このブラウザに保存できる場面は{count}件までです。先にプロフィールで1件削除してください。",
+  "replay.savedMoments.failed": "保存できませんでした。このブラウザが保存を許可しませんでした。",
   "replay.log": "行動履歴",
   "replay.copyLog": "行動履歴をコピー",
   "replay.copyLogFailed": "コピーできませんでした。もう一度お試しください。",
