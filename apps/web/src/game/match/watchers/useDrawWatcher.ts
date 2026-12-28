@@ -67,8 +67,9 @@ export function useDrawWatcher({
     if (viewer === undefined || opponent === undefined) return;
     if (presentedSeatRef.current !== viewerSeat) {
       presentedSeatRef.current = viewerSeat;
-      handCountsRef.current = null;
-      eventDrawCountsRef.current = {};
+      const counts = handCountsRef.current;
+      handCountsRef.current = counts && { you: counts.opp, opp: counts.you };
+      eventDrawCountsRef.current = { you: eventDrawCountsRef.current.opp, opp: eventDrawCountsRef.current.you };
     }
     const heldSeat = drawPhaseWaitingRef.current?.seat ?? null;
     const heldSide: Side | undefined =

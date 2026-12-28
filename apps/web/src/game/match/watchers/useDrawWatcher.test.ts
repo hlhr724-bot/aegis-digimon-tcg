@@ -116,6 +116,13 @@ it("flies no draw when the board turns to the other seat", () => {
 
   expect(launchDrawFlight).not.toHaveBeenCalled();
   expect(props.handCountsRef.current).toEqual({ you: 9, opp: 11 });
+
+  state.players[1]!.handCount = 10;
+  rerender({ ...props, viewer: state.players[1], opponent: state.players[0], viewerSeat: 1 });
+  state.players[0]!.handCount = 12;
+  rerender(props);
+
+  expect(launchDrawFlight.mock.calls.map(([side]) => side)).toEqual([Side.Viewer, Side.Viewer]);
 });
 
 function handCard(instanceId: string, cardId: string) {
