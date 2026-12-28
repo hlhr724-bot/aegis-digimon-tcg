@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsEs } from "@/i18n/customCards.es";
 import { customCardsLabEs } from "@/i18n/customCardsLab.es";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorEs } from "@/i18n/customCardsEditor.es";
 import { customCardsDeckEs } from "@/i18n/customCardsDeck.es";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayEs } from "@/i18n/customCardsPlay.es";
 import { customCardsStaffEs } from "@/i18n/customCardsStaff.es";
 import { homeAboutEs } from "@/i18n/homeAbout.es";
 import { ideaForumEs } from "@/i18n/ideaForum.es";
@@ -130,9 +130,9 @@ export const es: Record<keyof typeof en, string> = {
   ...customCardsReadbackEn,
   ...customCardsEs,
   ...customCardsLabEs,
-  ...customCardsEditorEn,
+  ...customCardsEditorEs,
   ...customCardsDeckEs,
-  ...customCardsPlayEn,
+  ...customCardsPlayEs,
   ...customCardsStaffEs,
   ...lessonCatalogEs,
   ...rulesLayoutEs,

@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsKo } from "@/i18n/customCards.ko";
 import { customCardsLabKo } from "@/i18n/customCardsLab.ko";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorKo } from "@/i18n/customCardsEditor.ko";
 import { customCardsDeckKo } from "@/i18n/customCardsDeck.ko";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayKo } from "@/i18n/customCardsPlay.ko";
 import { customCardsStaffKo } from "@/i18n/customCardsStaff.ko";
 import { homeAboutKo } from "@/i18n/homeAbout.ko";
 import { ideaForumKo } from "@/i18n/ideaForum.ko";
@@ -167,9 +167,9 @@ const interfaceMessages = {
   ...customCardsReadbackEn,
   ...customCardsKo,
   ...customCardsLabKo,
-  ...customCardsEditorEn,
+  ...customCardsEditorKo,
   ...customCardsDeckKo,
-  ...customCardsPlayEn,
+  ...customCardsPlayKo,
   ...customCardsStaffKo,
   ...manualEn,
   "settings.arenaInput": "키보드 및 컨트롤러",

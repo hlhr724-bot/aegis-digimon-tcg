@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsPtBR } from "@/i18n/customCards.pt-BR";
 import { customCardsLabPtBR } from "@/i18n/customCardsLab.pt-BR";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorPtBR } from "@/i18n/customCardsEditor.pt-BR";
 import { customCardsDeckPtBR } from "@/i18n/customCardsDeck.pt-BR";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayPtBR } from "@/i18n/customCardsPlay.pt-BR";
 import { customCardsStaffPtBR } from "@/i18n/customCardsStaff.pt-BR";
 import { homeAboutPtBR } from "@/i18n/homeAbout.pt-BR";
 import { ideaForumPtBR } from "@/i18n/ideaForum.pt-BR";
@@ -135,9 +135,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...customCardsReadbackEn,
   ...customCardsPtBR,
   ...customCardsLabPtBR,
-  ...customCardsEditorEn,
+  ...customCardsEditorPtBR,
   ...customCardsDeckPtBR,
-  ...customCardsPlayEn,
+  ...customCardsPlayPtBR,
   ...customCardsStaffPtBR,
   ...lessonCatalogPtBR,
   ...rulesLayoutPtBR,

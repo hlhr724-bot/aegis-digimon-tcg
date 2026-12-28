@@ -9,15 +9,10 @@ const completeDictionaries = Object.fromEntries(
   await Promise.all(translatedLocales.map(async (locale) => [locale, await loadDictionary(locale)] as const)),
 ) as Record<Exclude<Locale, "en">, Dictionary>;
 
-const englishDictionary: Record<string, string> = en;
 const dictionaries = Object.fromEntries(
   Object.entries(completeDictionaries).map(([locale, dictionary]) => [
     locale,
-    Object.fromEntries(
-      Object.entries(dictionary).filter(
-        ([key, value]) => !(key.startsWith("customCards.") && value === englishDictionary[key]),
-      ),
-    ),
+    Object.fromEntries(Object.entries(dictionary).filter(([key]) => !key.startsWith("customCards.readback."))),
   ]),
 ) as Record<Exclude<Locale, "en">, Dictionary>;
 

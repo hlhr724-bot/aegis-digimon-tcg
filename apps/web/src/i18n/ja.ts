@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsJa } from "@/i18n/customCards.ja";
 import { customCardsLabJa } from "@/i18n/customCardsLab.ja";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorJa } from "@/i18n/customCardsEditor.ja";
 import { customCardsDeckJa } from "@/i18n/customCardsDeck.ja";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayJa } from "@/i18n/customCardsPlay.ja";
 import { customCardsStaffJa } from "@/i18n/customCardsStaff.ja";
 import { homeAboutJa } from "@/i18n/homeAbout.ja";
 import { ideaForumJa } from "@/i18n/ideaForum.ja";
@@ -168,9 +168,9 @@ const interfaceMessages = {
   ...customCardsReadbackEn,
   ...customCardsJa,
   ...customCardsLabJa,
-  ...customCardsEditorEn,
+  ...customCardsEditorJa,
   ...customCardsDeckJa,
-  ...customCardsPlayEn,
+  ...customCardsPlayJa,
   ...customCardsStaffJa,
   ...manualEn,
   "settings.arenaInput": "キーボードとコントローラー",

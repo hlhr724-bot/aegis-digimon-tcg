@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsZhCN } from "@/i18n/customCards.zh-CN";
 import { customCardsLabZhCN } from "@/i18n/customCardsLab.zh-CN";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorZhCN } from "@/i18n/customCardsEditor.zh-CN";
 import { customCardsDeckZhCN } from "@/i18n/customCardsDeck.zh-CN";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayZhCN } from "@/i18n/customCardsPlay.zh-CN";
 import { customCardsStaffZhCN } from "@/i18n/customCardsStaff.zh-CN";
 import { homeAboutZhCN } from "@/i18n/homeAbout.zh-CN";
 import { ideaForumZhCN } from "@/i18n/ideaForum.zh-CN";
@@ -168,9 +168,9 @@ const interfaceMessages = {
   ...customCardsReadbackEn,
   ...customCardsZhCN,
   ...customCardsLabZhCN,
-  ...customCardsEditorEn,
+  ...customCardsEditorZhCN,
   ...customCardsDeckZhCN,
-  ...customCardsPlayEn,
+  ...customCardsPlayZhCN,
   ...customCardsStaffZhCN,
   ...manualEn,
   "settings.arenaInput": "键盘与手柄",

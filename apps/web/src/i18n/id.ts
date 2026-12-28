@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsId } from "@/i18n/customCards.id";
 import { customCardsLabId } from "@/i18n/customCardsLab.id";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorId } from "@/i18n/customCardsEditor.id";
 import { customCardsDeckId } from "@/i18n/customCardsDeck.id";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayId } from "@/i18n/customCardsPlay.id";
 import { customCardsStaffId } from "@/i18n/customCardsStaff.id";
 import { homeAboutId } from "@/i18n/homeAbout.id";
 import { ideaForumId } from "@/i18n/ideaForum.id";
@@ -169,9 +169,9 @@ const interfaceMessages = {
   ...customCardsReadbackEn,
   ...customCardsId,
   ...customCardsLabId,
-  ...customCardsEditorEn,
+  ...customCardsEditorId,
   ...customCardsDeckId,
-  ...customCardsPlayEn,
+  ...customCardsPlayId,
   ...customCardsStaffId,
   ...manualEn,
   "settings.arenaInput": "Keyboard dan pengontrol",

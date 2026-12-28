@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsFr } from "@/i18n/customCards.fr";
 import { customCardsLabFr } from "@/i18n/customCardsLab.fr";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorFr } from "@/i18n/customCardsEditor.fr";
 import { customCardsDeckFr } from "@/i18n/customCardsDeck.fr";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayFr } from "@/i18n/customCardsPlay.fr";
 import { customCardsStaffFr } from "@/i18n/customCardsStaff.fr";
 import { homeAboutFr } from "@/i18n/homeAbout.fr";
 import { ideaForumFr } from "@/i18n/ideaForum.fr";
@@ -172,9 +172,9 @@ const interfaceMessages = {
   ...customCardsReadbackEn,
   ...customCardsFr,
   ...customCardsLabFr,
-  ...customCardsEditorEn,
+  ...customCardsEditorFr,
   ...customCardsDeckFr,
-  ...customCardsPlayEn,
+  ...customCardsPlayFr,
   ...customCardsStaffFr,
   ...manualEn,
   "settings.arenaInput": "Clavier et manette",

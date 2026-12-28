@@ -1,9 +1,9 @@
 import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
 import { customCardsIt } from "@/i18n/customCards.it";
 import { customCardsLabIt } from "@/i18n/customCardsLab.it";
-import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsEditorIt } from "@/i18n/customCardsEditor.it";
 import { customCardsDeckIt } from "@/i18n/customCardsDeck.it";
-import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsPlayIt } from "@/i18n/customCardsPlay.it";
 import { customCardsStaffIt } from "@/i18n/customCardsStaff.it";
 import { homeAboutIt } from "@/i18n/homeAbout.it";
 import { ideaForumIt } from "@/i18n/ideaForum.it";
@@ -159,9 +159,9 @@ const interfaceMessages = {
   ...customCardsReadbackEn,
   ...customCardsIt,
   ...customCardsLabIt,
-  ...customCardsEditorEn,
+  ...customCardsEditorIt,
   ...customCardsDeckIt,
-  ...customCardsPlayEn,
+  ...customCardsPlayIt,
   ...customCardsStaffIt,
   ...manualEn,
   "settings.arenaInput": "Tastiera e controller",
