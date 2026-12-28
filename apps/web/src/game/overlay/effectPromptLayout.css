@@ -1117,7 +1117,8 @@ body:has(.game-modal__panel[data-prompt-surface="center"]:not([hidden] *), .evo-
   max-width: 100%;
 }
 .decision-candidate-tile .decision-overlay__order-badge {
-  right: -6px;
+  top: 5px;
+  right: 5px;
   left: auto;
 }
 .decision-overlay__candidate-name {

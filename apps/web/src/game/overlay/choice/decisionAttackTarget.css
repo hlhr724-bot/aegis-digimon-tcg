@@ -101,7 +101,10 @@
   color: var(--ds-text-3) !important;
 }
 
-.game-modal__panel.effect-prompt-family.decision-overlay--attack-target[data-prompt-surface] .decision-overlay__grid {
+.game-modal__panel.effect-prompt-family.decision-overlay--attack-target:not(
+    .decision-overlay--multiple-targets
+  )[data-prompt-surface]
+  .decision-overlay__grid {
   padding: 0;
 }
 
@@ -163,9 +166,16 @@
     grid-template-areas: "header body" "effect body" "footer body";
   }
 
-  .game-modal__panel.decision-overlay.effect-prompt-family.decision-overlay--attack-target[data-prompt-surface]
-    .decision-overlay__zones--mixed {
-    grid-template-columns: 10rem minmax(0, 1fr);
+  .game-modal__panel.decision-overlay.decision-overlay--attack-target.decision-overlay--multiple-targets.effect-prompt-family[data-prompt-surface]:has(
+      > .decision-overlay__selection
+    ) {
+    grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+  }
+
+  .game-modal__panel.effect-prompt-family.decision-overlay--attack-target[data-prompt-surface]
+    > .decision-overlay__selection {
+    margin-inline-end: calc(-1 * var(--ds-space-2)) !important;
+    padding-inline-end: var(--ds-space-2);
   }
 
   .decision-overlay--attack-target > .attack-target__header {

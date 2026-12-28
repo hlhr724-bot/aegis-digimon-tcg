@@ -425,7 +425,7 @@ describe.each([
     expect(cascadedValue(panel, "width", viewport)).toBe("100vw");
   });
 
-  it("gives the Digimon targets the width that the single security target does not need", () => {
+  it("shows the security pile and the Digimon as one set of targets that gets most of the width", () => {
     const panel = renderDecision(
       {
         decisionId: "attack-security-or-digimon",
@@ -442,8 +442,9 @@ describe.each([
       },
       [{ instanceId: "player" }, { instanceId: "opponent-digimon", cardId: "BT1-010", zone: "opponentBattle" }],
     );
-    const zones = panel.querySelector<HTMLElement>(".decision-overlay__zones--mixed")!;
 
-    expect(cascadedValue(zones, "grid-template-columns", viewport)).toBe("10rem minmax(0, 1fr)");
+    expect(panel.querySelector(".decision-overlay__zones--mixed")).toBeNull();
+    expect(panel.querySelectorAll(".decision-overlay__grid .decision-overlay__pick-mark")).toHaveLength(2);
+    expect(cascadedValue(panel, "grid-template-columns", viewport)).toBe("minmax(16rem, 2fr) minmax(0, 3fr)");
   });
 });
