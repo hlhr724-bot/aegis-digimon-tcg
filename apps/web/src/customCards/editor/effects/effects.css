@@ -300,13 +300,6 @@
   gap: 4px;
 }
 
-.cc-confirm > button:disabled {
-  color: var(--ds-text-2);
-  border: 1px solid var(--ds-line-strong);
-  background: var(--ds-fill);
-  opacity: 1;
-}
-
 .cc-confirm small {
   color: var(--ds-text-2);
   font-size: var(--ds-text-sm);
@@ -548,9 +541,10 @@
 }
 
 .cc-value-token {
+  position: relative;
   display: inline;
   min-height: 32px;
-  padding: 3px 6px;
+  padding: 3px 0;
   color: var(--ds-text);
   font: inherit;
   font-weight: 600;
@@ -564,6 +558,12 @@
   background: var(--ds-accent-soft);
   box-decoration-break: clone;
   cursor: pointer;
+}
+
+.cc-value-token::after {
+  position: absolute;
+  inset: 0 -6px;
+  content: "";
 }
 
 .cc-value-token:hover {

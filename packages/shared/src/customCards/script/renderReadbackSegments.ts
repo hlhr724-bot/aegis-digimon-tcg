@@ -13,7 +13,8 @@ function splitIdentifier(name: string): string {
 }
 
 function getMessage({ key, messages }: { key: string; messages: Messages }): string {
-  return messages[key] ?? customScriptReadbackMessages[key] ?? key;
+  const message = messages[key] ?? customScriptReadbackMessages[key] ?? key;
+  return message.replaceAll("＜", "<").replaceAll("＞", ">");
 }
 
 function renderValue({ segment, messages }: { segment: ReadbackValueSegment; messages: Messages }): string {

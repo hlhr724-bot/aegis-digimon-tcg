@@ -155,7 +155,7 @@ describe("custom script readback", () => {
       },
     ],
     [
-      "Give this card ＜Security Attack +1＞ for the turn",
+      "Give this card <Security Attack +1> for the turn",
       {
         kind: "GainKeyword",
         target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
@@ -220,10 +220,10 @@ describe("custom script readback", () => {
     expect(readText({ ...cardFields, effects: [] })).toBe(sentence);
   });
 
-  it("reads keywords the way cards print them", () => {
+  it("reads keywords inside tight angle brackets", () => {
     const keywords = [{ keyword: "Blocker" }, { keyword: "SecurityAttack", amount: 1 }];
     expect(readText({ effects: [{ trigger: "Static", keywords, actions: [] }] })).toBe(
-      "Always active | Has ＜Blocker＞ and ＜Security Attack +1＞",
+      "Always active | Has <Blocker> and <Security Attack +1>",
     );
   });
 

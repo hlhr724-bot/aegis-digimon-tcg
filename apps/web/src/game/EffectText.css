@@ -4,6 +4,10 @@
   padding: 0 0.1875rem;
   border-radius: 0.125rem;
   color: #f4faff;
+  background: rgb(58 105 174);
+}
+
+.dark .card-effect-text mark {
   background: rgb(58 105 174 / 72%);
 }
 
