@@ -50,6 +50,7 @@ export class MatchClock {
   private running: { seat: Seat; mode: ClockMode } | undefined;
   private presentEnd: [number, number] = [0, 0];
   private lastTurn = 0;
+  private lastTurnSeat: Seat = 0;
   private bonusTurn = 0;
   private inactivityRemaining = MatchInactivity.decisionSeconds * 1000;
   private inactivityKey: string | undefined;
@@ -84,6 +85,7 @@ export class MatchClock {
     this.running = undefined;
     this.lastTime = now;
     this.lastTurn = state.turnCount;
+    this.lastTurnSeat = state.turnSeat;
     this.timedOutTurn = [-1, -1];
     for (const seat of [0, 1] as const) {
       if (this.remaining[seat] === 0) {
@@ -135,8 +137,10 @@ export class MatchClock {
         const opponent = (1 - owner) as Seat;
         this.addTime(owner, this.state.timerRefillSeconds * 1000);
         this.addTime(opponent, MATCH_TIMER_OPPONENT_REFILL_SECONDS * 1000);
+        this.forgiveTimeoutsAfterOwnTurnInTime();
       }
       this.lastTurn = this.state.turnCount;
+      this.lastTurnSeat = this.state.turnSeat;
     }
     if (inputSeat !== undefined && mode !== "mulligan" && this.isTimedOut(inputSeat)) {
       this.running = undefined;
@@ -177,6 +181,10 @@ export class MatchClock {
     this.forcedAnswers = 0;
     this.publish();
     return this.timeouts[seat] >= MATCH_TIMER_TIMEOUT_LIMIT ? { seat, clock: "match" } : undefined;
+  }
+
+  private forgiveTimeoutsAfterOwnTurnInTime(): void {
+    if (this.timedOutTurn[this.lastTurnSeat] !== this.lastTurn) this.timeouts[this.lastTurnSeat] = 0;
   }
 
   resetInactivity(): void {

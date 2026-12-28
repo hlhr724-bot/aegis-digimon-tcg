@@ -122,7 +122,7 @@ describe("match timer readouts", () => {
     rerender(view());
     expect(budgets("viewer-match-timer")).toEqual(["300", "2/3"]);
     expect(budgets("opponent-match-timer")).toEqual(["300"]);
-    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("Timeouts: 2 of 3");
+    expect(screen.getByTestId("viewer-match-timer").getAttribute("aria-label")).toContain("Timeouts in a row: 2 of 3");
   });
   it("warns only for the active seat while keeping both decision and match time visible", () => {
     const state = new GameState();
