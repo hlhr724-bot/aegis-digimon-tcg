@@ -1,4 +1,40 @@
 {
+  "releases.1.111.0-beta.summary": {
+    "en": "This update publishes the rules guide as pages you can open and share, turns the menu into real links, and makes the home page load faster.",
+    "pt-BR": "Esta atualização publica o guia de regras em páginas que você pode abrir e compartilhar, transforma o menu em links de verdade e faz a página inicial carregar mais rápido.",
+    "es": "Esta actualización publica la guía de reglas en páginas que puedes abrir y compartir, convierte el menú en enlaces de verdad y hace que la página de inicio cargue más rápido.",
+    "it": "Questo aggiornamento pubblica la guida alle regole in pagine che puoi aprire e condividere, trasforma il menu in veri link e fa caricare più velocemente la pagina iniziale."
+  },
+  "releases.1.111.0-beta.feature.rulesPages": {
+    "en": "Rules pages: each topic of the rules guide now has its own address, in English and Brazilian Portuguese, and opens without an account.",
+    "pt-BR": "Páginas de regras: cada tema do guia de regras agora tem o próprio endereço, em inglês e português do Brasil, e abre sem conta.",
+    "es": "Páginas de reglas: cada tema de la guía de reglas ahora tiene su propia dirección, en inglés y portugués de Brasil, y se abre sin cuenta.",
+    "it": "Pagine delle regole: ogni argomento della guida alle regole ora ha un proprio indirizzo, in inglese e portoghese brasiliano, e si apre senza account."
+  },
+  "releases.1.111.0-beta.feature.links": {
+    "en": "The main menu, community decks and deck authors are now links, so you can open them in a new tab.",
+    "pt-BR": "O menu principal, os decks da comunidade e os autores dos decks agora são links, então você pode abri-los em outra aba.",
+    "es": "El menú principal, los mazos de la comunidad y los autores de los mazos ahora son enlaces, así que puedes abrirlos en otra pestaña.",
+    "it": "Il menu principale, i mazzi della comunità e gli autori dei mazzi ora sono link, quindi puoi aprirli in un'altra scheda."
+  },
+  "releases.1.111.0-beta.feature.homeAbout": {
+    "en": "The home page now explains what Aegis is to visitors who are not signed in.",
+    "pt-BR": "A página inicial agora explica o que é o Aegis para quem não entrou na conta.",
+    "es": "La página de inicio ahora explica qué es Aegis a quienes no han iniciado sesión.",
+    "it": "La pagina iniziale ora spiega che cos'è Aegis a chi non ha effettuato l'accesso."
+  },
+  "releases.1.111.0-beta.fix.homeLoading": {
+    "en": "The home page loads less data, because the music downloads only after your first click or key press, and the cards no longer jump while they load.",
+    "pt-BR": "A página inicial baixa menos dados, porque a música só é baixada depois do seu primeiro clique ou tecla, e os cartões não pulam mais enquanto carregam.",
+    "es": "La página de inicio descarga menos datos, porque la música solo se descarga después de tu primer clic o tecla, y las tarjetas ya no saltan mientras cargan.",
+    "it": "La pagina iniziale scarica meno dati, perché la musica viene scaricata solo dopo il primo clic o tasto, e i riquadri non saltano più durante il caricamento."
+  },
+  "releases.1.111.0-beta.fix.narrowHome": {
+    "en": "On phones, the replay and bug forum cards no longer appear above your next match.",
+    "pt-BR": "No celular, os cartões de replay e do fórum de bugs não aparecem mais acima da sua próxima partida.",
+    "es": "En el móvil, las tarjetas de repeticiones y del foro de errores ya no aparecen encima de tu próxima partida.",
+    "it": "Sul telefono, i riquadri dei replay e del forum dei bug non compaiono più sopra la tua prossima partita."
+  },
   "releases.1.110.0-beta.summary": {
     "en": "This update adds a best-of-three ranked queue and the Pauper ranked format for Season 2, changes what happens when the match clock runs out, adds 23 Digimon Alysion cards, and brings more than 30 player ideas to the board, replays, decks and the booster lab.",
     "pt-BR": "Esta atualização adiciona a fila ranqueada MD3 e o formato ranqueado Pauper para a Temporada 2, muda o que acontece quando o relógio da partida zera, adiciona 23 cartas de Digimon Alysion e traz mais de 30 ideias de jogadores para o tabuleiro, os replays, os decks e o laboratório de boosters.",

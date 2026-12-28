@@ -1,5 +1,29 @@
 [
   {
+    "version": "1.111.0-beta",
+    "releasedAt": "2026-12-28",
+    "summaryKey": "releases.1.111.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.111.0-beta.feature.rulesPages"
+      },
+      {
+        "textKey": "releases.1.111.0-beta.feature.links"
+      },
+      {
+        "textKey": "releases.1.111.0-beta.feature.homeAbout"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.111.0-beta.fix.homeLoading"
+      },
+      {
+        "textKey": "releases.1.111.0-beta.fix.narrowHome"
+      }
+    ]
+  },
+  {
     "version": "1.110.0-beta",
     "releasedAt": "2026-12-28",
     "summaryKey": "releases.1.110.0-beta.summary",
