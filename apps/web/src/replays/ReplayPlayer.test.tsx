@@ -496,7 +496,10 @@ async function advanceRenderedPlayback() {
   }
 }
 
-it("stops playback at the end of an opened segment and continues past it on the next play", async () => {
+it.each([
+  ["Play", "Action 6 of 6"],
+  ["Next action", "Action 5 of 6"],
+])("stops playback at the end of an opened segment and continues past it with %s", async (control, position) => {
   vi.useFakeTimers();
   playback.idle = true;
   const segment = {
@@ -532,12 +535,14 @@ it("stops playback at the end of an opened segment and continues past it on the 
   expect(screen.getByText("Action 4 of 6")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Play" }).getAttribute("aria-pressed")).toBe("false");
 
-  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  fireEvent.click(screen.getByRole("button", { name: control }));
   await advanceRenderedPlayback();
-  expect(screen.getByText("Action 6 of 6")).toBeTruthy();
+  expect(screen.getByText(position)).toBeTruthy();
 });
 
-it.each(["effect", "board"])("cuts a linked attack when the next %s passes the opened segment", async (signal) => {
+async function playLinkedAttackPastSegment(
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void,
+) {
   vi.useFakeTimers();
   const segment = {
     id: "n1",
@@ -573,15 +578,24 @@ it.each(["effect", "board"])("cuts a linked attack when the next %s passes the o
   const frames = Array.from({ length: 6 }, (_, index) => ({
     ...first,
     atMs: index * 1000,
-    state: { ...first.state, stateVersion: index + 1 } as unknown as GameState,
+    state: { ...first.state, stateVersion: index + 1, memory: index } as unknown as GameState,
     events: attackEvents.filter((event) => event.seq === index),
   })) as unknown as MatchReplay["frames"];
-  renderPlayer({ ...replay, frames, frameCount: frames.length });
+  const deck = { deckName: "Starter", mainDeck: [], eggDeck: [] };
+  renderPlayer({ ...replay, frames, frameCount: frames.length, decks: [deck, deck] }, undefined, onPlayFromHere);
   await act(() => vi.advanceTimersByTimeAsync(0));
   fireEvent.click(screen.getByRole("button", { name: /Attack start/ }));
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(screen.getByText("Action 2 of 6")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  for (let step = 0; step < 100 && !screen.queryByText("Action 4 of 6"); step++) {
+    await act(() => vi.advanceTimersByTimeAsync(50));
+  }
+  playback.idle = false;
+}
 
+it.each(["effect", "board"])("cuts a linked attack when the next %s passes the opened segment", async (signal) => {
+  await playLinkedAttackPastSegment();
   const present = (stateVersion: number) => {
     if (signal === "effect") {
       playback.probe?.onStep?.({
@@ -596,11 +610,6 @@ it.each(["effect", "board"])("cuts a linked attack when the next %s passes the o
       displayed: { stateVersion },
     } as unknown as Parameters<NonNullable<PresentationProbe["onBoard"]>>[0]);
   };
-  fireEvent.click(screen.getByRole("button", { name: "Play" }));
-  for (let step = 0; step < 100 && !screen.queryByText("Action 4 of 6"); step++) {
-    await act(() => vi.advanceTimersByTimeAsync(50));
-  }
-  playback.idle = false;
   await act(() => vi.advanceTimersByTimeAsync(500));
   expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
   present(4);
@@ -609,5 +618,30 @@ it.each(["effect", "board"])("cuts a linked attack when the next %s passes the o
   present(5);
   await act(() => vi.advanceTimersByTimeAsync(100));
   expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+});
+
+it("starts practice and marks the history at the shown action of a paused linked attack", async () => {
+  const onPlayFromHere = vi.fn<(position: ReplayPosition, controlsBothSeats: boolean) => void>();
+  await playLinkedAttackPastSegment(onPlayFromHere);
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Play from here" }));
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ memory: 3 }), false);
+  fireEvent.click(screen.getByRole("button", { name: "Show action history" }));
+  const current = document.querySelector('.replay-history [aria-current="step"] .replay-history__number');
+  expect(current?.textContent).toBe("4");
+});
+
+it.each([
+  ["flipping the board", () => fireEvent.click(screen.getByRole("button", { name: "Flip board" }))],
+  [
+    "hiding the hands",
+    () => fireEvent.change(screen.getByRole("combobox", { name: "Recorded hand" }), { target: { value: "hide" } }),
+  ],
+])("keeps the shown action of a paused linked attack when %s", async (_change, apply) => {
+  await playLinkedAttackPastSegment();
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  apply();
   expect(screen.getByText("Action 4 of 6")).toBeTruthy();
 });

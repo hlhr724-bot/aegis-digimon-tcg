@@ -91,10 +91,6 @@ export function ReplayPlayer({
       }),
     [annotations.markers, annotations.notes],
   );
-  const practicePosition = useMemo(
-    () => (onPlayFromHere ? buildReplayPosition({ replay, index: cursor.index, seat: viewerSeat }) : undefined),
-    [onPlayFromHere, replay, cursor.index, viewerSeat],
-  );
   const [controlsVisible, setControlsVisible] = useState(true);
   const [controlsInset, setControlsInset] = useState(0);
   const [idle, setIdle] = useState(false);
@@ -129,6 +125,10 @@ export function ReplayPlayer({
   const atEnd = cursor.index === replay.frames.length - 1;
   const atSegmentEnd = segment !== undefined && cursor.index >= segment.end;
   const shownIndex = Math.min(cursor.index, segment?.end ?? cursor.index);
+  const practicePosition = useMemo(
+    () => (onPlayFromHere ? buildReplayPosition({ replay, index: shownIndex, seat: viewerSeat }) : undefined),
+    [onPlayFromHere, replay, shownIndex, viewerSeat],
+  );
   const resultVisible = atEnd && settled && !playing;
   const endingFinished = useReplayEnding({ visible: resultVisible });
   const result = useMemo(() => getReplayResult({ replay, viewerSeat }), [replay, viewerSeat]);
@@ -329,7 +329,7 @@ export function ReplayPlayer({
   useEffect(() => {
     if (!historyOpen) return;
     history.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({ block: "nearest" });
-  }, [historyOpen, cursor.index]);
+  }, [historyOpen, shownIndex]);
   useEffect(() => {
     if (!historyOpen) return;
     const escape = (event: KeyboardEvent) => {
@@ -396,6 +396,7 @@ export function ReplayPlayer({
     setPlaying(false);
     setSettled(true);
     clock.reset();
+    setSegment((current) => (current && target >= current.start && target <= current.end ? current : undefined));
     if (target === cursor.index + 1 && controls.current) {
       animateFrom(target);
       return;
@@ -552,7 +553,7 @@ export function ReplayPlayer({
                 <li key={index}>
                   <button
                     type="button"
-                    aria-current={index === cursor.index ? "step" : undefined}
+                    aria-current={index === shownIndex ? "step" : undefined}
                     onClick={() => jump(index)}
                   >
                     <span className="replay-history__number">{index + 1}</span>
@@ -561,7 +562,7 @@ export function ReplayPlayer({
                         {t("replay.turn")} {replay.frames[index]!.state.turnCount}
                       </small>
                       {decisionsByFrame[index]!.map((entry) => (
-                        <ReplayHistoryDecision key={entry.id} entry={entry} expanded={index === cursor.index} />
+                        <ReplayHistoryDecision key={entry.id} entry={entry} expanded={index === shownIndex} />
                       ))}
                       {logLines[index] || !decisionsByFrame[index]!.length || index === labels.length - 1 ? (
                         <span>{label}</span>
@@ -761,7 +762,7 @@ export function ReplayPlayer({
                         aria-label={t("replay.hands")}
                         value={showHand ? "show" : "hide"}
                         onChange={(event) => {
-                          seek(cursor.index);
+                          seek(shownIndex);
                           setShowHand(event.target.value === "show");
                         }}
                       >
@@ -775,7 +776,7 @@ export function ReplayPlayer({
                     variant="secondary"
                     icon={Icons.RotateCcw}
                     onClick={() => {
-                      seek(cursor.index);
+                      seek(shownIndex);
                       setViewerSeat((seat) => (1 - seat) as Seat);
                     }}
                   >
