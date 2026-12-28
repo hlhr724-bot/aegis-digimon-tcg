@@ -131,6 +131,7 @@ import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { intents } from "../net/intents";
 import { useRoom, type MatchMode, type SeriesGameTicket, type UseRoomResult } from "../net/useRoom";
 import { seriesView } from "./seriesModel";
+import { isSeriesRunning } from "../net/isSeriesRunning";
 import { createOrderedDeferral } from "@/net/createOrderedDeferral";
 import { getRematchView } from "@/game/getRematchView";
 import { singleServerBatch, type ServerBatch } from "../net/serverBatches";
@@ -466,11 +467,16 @@ function GameScreenSession({
   useEffect(() => {
     if (!nextSeriesRoomId || !seriesSeat) return;
     const hop = setTimeout(
-      () => onSeriesNextRef.current?.({ roomId: nextSeriesRoomId, ...seriesSeat }),
+      () =>
+        onSeriesNextRef.current?.({
+          roomId: nextSeriesRoomId,
+          ...seriesSeat,
+          seat: viewerSeatOf(state, sessionId),
+        }),
       SERIES_HOP_DELAY_MS,
     );
     return () => clearTimeout(hop);
-  }, [nextSeriesRoomId, seriesSeat]);
+  }, [nextSeriesRoomId, seriesSeat, state, sessionId]);
   const spectatedSeriesContinues =
     startMode === "spectator" &&
     !replayMode &&
@@ -502,12 +508,13 @@ function GameScreenSession({
   const matchChatEnabled = useMatchChatEnabled();
   const guestApproval = spectating ? undefined : getGuestApprovalView({ state, sessionId });
 
+  const gameRunning = !!state && bothSeated(state) && !state.gameOver;
   const leaveForfeits =
-    !demoConnection && !spectating && !!state && bothSeated(state) && !state.gameOver && !guestApproval;
+    !demoConnection && !spectating && !guestApproval && (gameRunning || isSeriesRunning(state?.series));
   useEffect(() => {
     if (!leaveForfeits || !onLeaveForfeitsChange) return;
     onLeaveForfeitsChange(() => {
-      if (connectedRoom) intents.surrender(connectedRoom);
+      if (connectedRoom && gameRunning) intents.surrender(connectedRoom);
     });
     return () => onLeaveForfeitsChange(undefined);
   }, [leaveForfeits, onLeaveForfeitsChange, connectedRoom]);
@@ -1189,15 +1196,26 @@ function GameScreenSession({
     (!spectating && !bothSeated(state)) ||
     guestApproval
   ) {
-    const pendingSeries = state && viewerSeat !== undefined ? seriesView(state.series, viewerSeat) : undefined;
+    const seated = state?.players[viewerSeat]?.sessionId === sessionId;
+    const noticeSeat = seated ? viewerSeat : (seriesGame?.seat ?? viewerSeat);
+    const pendingSeries = state ? seriesView(state.series, noticeSeat) : undefined;
+    const joiningNextGame = !!seriesGame || (!!pendingSeries && pendingSeries.gameNumber > 1);
     const notice =
       pendingSeries?.stage === "over"
         ? {
-            title: t(pendingSeries.outcome === "win" ? "overlay.series.won" : "overlay.series.drawn"),
+            title: t(
+              pendingSeries.outcome === "win"
+                ? "overlay.series.won"
+                : pendingSeries.outcome === "loss"
+                  ? "overlay.series.lost"
+                  : "overlay.series.drawn",
+            ),
             detail: t(
-              pendingSeries.endReason === "forfeit"
-                ? "overlay.series.reason.opponentLeft"
-                : "overlay.series.reason.aborted",
+              pendingSeries.endReason !== "forfeit"
+                ? "overlay.series.reason.aborted"
+                : pendingSeries.outcome === "win"
+                  ? "overlay.series.reason.opponentLeft"
+                  : "overlay.series.reason.youLeft",
               { name: t("game.opponent") },
             ),
             spinner: false,
@@ -1205,7 +1223,7 @@ function GameScreenSession({
             exitTo: "lobby" as const,
             roomCode: undefined,
           }
-        : seriesGame && (status === "connected" || status === "connecting")
+        : joiningNextGame && (status === "connected" || status === "connecting")
           ? { title: t("overlay.series.joining"), detail: "", spinner: true, roomCode: undefined }
           : pendingMatchNotice({
               status,

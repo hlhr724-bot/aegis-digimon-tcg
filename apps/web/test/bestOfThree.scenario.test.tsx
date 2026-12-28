@@ -39,6 +39,7 @@ scenario("best-of-three", () => {
       seed: 20260711,
     };
     const onSeriesNext = vi.fn<(ticket: SeriesGameTicket) => void>();
+    const onLeaveForfeitsChange = vi.fn<(concede: (() => void) | undefined) => void>();
 
     render(
       <GameScreen
@@ -47,6 +48,7 @@ scenario("best-of-three", () => {
         startMode="casual"
         onExit={() => {}}
         onSeriesNext={onSeriesNext}
+        onLeaveForfeitsChange={onLeaveForfeitsChange}
       />,
     );
 
@@ -75,6 +77,7 @@ scenario("best-of-three", () => {
     await screen.findByText("You choose for game 2");
     expect(screen.getByText("Game 1: lost")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Find rematch" })).toBeNull();
+    expect(onLeaveForfeitsChange.mock.lastCall?.[0]).toBeTypeOf("function");
 
     fireEvent.click(screen.getByRole("button", { name: "Go first" }));
     await screen.findByText("Game 2 · You go first", {}, { timeout: 5000 });
@@ -82,6 +85,9 @@ scenario("best-of-three", () => {
     const ticket = onSeriesNext.mock.calls[0]![0];
     expect(ticket.roomId).toBe(opponent.room.state.series.nextRoomId);
     expect(ticket.seatToken.length).toBeGreaterThan(20);
+    expect(ticket.seat).toBe(
+      [...opponent.room.state.players].findIndex((player) => player.displayName === "Protagonist"),
+    );
 
     await opponent.leave();
   }, 30_000);
