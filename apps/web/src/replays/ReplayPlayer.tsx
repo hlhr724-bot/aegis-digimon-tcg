@@ -116,12 +116,12 @@ export function ReplayPlayer({
   useEffect(() => {
     let frameId: number;
     const sync = () => {
-      painted.apply(speed, !playing && !jumping);
+      painted.apply(speed, !playing && !jumping && !settled);
       frameId = requestAnimationFrame(sync);
     };
     sync();
     return () => cancelAnimationFrame(frameId);
-  }, [painted, speed, playing, jumping]);
+  }, [painted, speed, playing, jumping, settled]);
   useEffect(() => () => painted.release(), [painted]);
   const speedRef = useRef(speed);
   speedRef.current = speed;

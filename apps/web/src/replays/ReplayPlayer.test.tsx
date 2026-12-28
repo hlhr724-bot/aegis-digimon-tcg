@@ -231,6 +231,26 @@ it("keeps the controls hidden after the viewer hides them until the viewer shows
   expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
 });
 
+it("lets the cards finish arriving while the replay is paused after a jump", () => {
+  vi.useFakeTimers();
+  renderPlayer(buildReplay());
+  const entrance = {
+    playState: "running",
+    playbackRate: 1,
+    updatePlaybackRate: vi.fn<(rate: number) => void>(),
+    pause: vi.fn<() => void>(),
+    play: vi.fn<() => void>(),
+  };
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [entrance] });
+  vi.stubGlobal("CSSAnimation", class {});
+  fireEvent.change(screen.getByRole("slider", { name: "Replay position" }), { target: { value: "1" } });
+  act(() => {
+    vi.advanceTimersByTime(200);
+  });
+  expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  expect(entrance.pause).not.toHaveBeenCalled();
+});
+
 it("toggles skip thinking time as a labelled switch", () => {
   renderPlayer(buildReplay());
   const skipThinking = screen.getByRole("switch", { name: "Skip thinking time" });
