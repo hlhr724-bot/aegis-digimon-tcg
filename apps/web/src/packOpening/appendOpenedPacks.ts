@@ -1,4 +1,6 @@
-import { BOOSTER_BOX_PACK_COUNT, type BoosterProgress } from "@/packOpening/BoosterProgress";
+import type { BoosterProgress } from "@/packOpening/BoosterProgress";
+import { countBoosterPackCards } from "@aegis/shared/packOpening/countBoosterPackCards";
+import { getBoosterBoxModel } from "@aegis/shared/packOpening/getBoosterBoxModel";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 
 type Params = {
@@ -10,8 +12,13 @@ type Params = {
 
 export function appendOpenedPacks({ progress, setId, packs, openedAt }: Params): BoosterProgress {
   const current = progress.activeBox?.setId === setId ? progress.activeBox : { setId, packs: [] };
-  const remaining = BOOSTER_BOX_PACK_COUNT - current.packs.length;
-  if (packs.length === 0 || packs.length > remaining || packs.some((pack) => pack.length !== 12)) {
+  const model = getBoosterBoxModel(current);
+  if (!model) {
+    return progress;
+  }
+  const remaining = model.packsPerBox - current.packs.length;
+  const cardsPerPack = countBoosterPackCards(model.layout);
+  if (packs.length === 0 || packs.length > remaining || packs.some((pack) => pack.length !== cardsPerPack)) {
     return progress;
   }
   const entries = packs.map((cards) => ({ openedAt, cards: cards.map(({ cardId, artId }) => ({ cardId, artId })) }));

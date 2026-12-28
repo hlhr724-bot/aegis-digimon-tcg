@@ -350,6 +350,23 @@
   font-weight: 400;
 }
 
+.booster-odds__note {
+  display: grid;
+  gap: 6px;
+  color: var(--ds-text-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.booster-odds__note p {
+  margin: 0;
+}
+
+.booster-odds__note a {
+  margin-right: 6px;
+  color: var(--ds-text-2);
+}
+
 @container page (max-width: 1180px) {
   .booster-tab {
     grid-template-columns: minmax(0, 1fr);

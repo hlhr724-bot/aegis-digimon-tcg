@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { appendOpenedPacks } from "@/packOpening/appendOpenedPacks";
-import { BOOSTER_BOX_PACK_COUNT, type BoosterBox, type BoosterProgress } from "@/packOpening/BoosterProgress";
+import type { BoosterBox, BoosterProgress } from "@/packOpening/BoosterProgress";
+import type { BoosterRegion } from "@aegis/shared/packOpening/BoosterRegion";
 import type { BoxHit } from "@aegis/shared/packOpening/BoxHit";
+import { getBoosterBoxModel } from "@aegis/shared/packOpening/getBoosterBoxModel";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 import { startBoosterBox } from "@/packOpening/startBoosterBox";
 import { readBoosterProgress } from "@/packOpening/readBoosterProgress";
@@ -9,7 +11,12 @@ import { saveBoosterProgress } from "@/packOpening/saveBoosterProgress";
 
 type PlanParams = {
   setId: string;
-  createHits: () => BoxHit[];
+  createHits: (box: BoosterBox) => BoxHit[];
+};
+
+type StartParams = {
+  setId: string;
+  region?: BoosterRegion;
 };
 
 type RecordParams = {
@@ -43,7 +50,7 @@ export function useBoosterProgress() {
     if (box.hits) {
       return box;
     }
-    const planned = { ...box, hits: createHits() };
+    const planned = { ...box, hits: createHits(box) };
     updateProgress({ version: 2, activeBox: planned });
     return planned;
   }
@@ -52,16 +59,16 @@ export function useBoosterProgress() {
     setSaveFailed(!saveBoosterProgress(current.current));
   }, []);
 
-  function startBox(setId: string) {
-    updateProgress(startBoosterBox(setId));
+  function startBox({ setId, region = current.current.activeBox?.region }: StartParams) {
+    updateProgress(startBoosterBox({ setId, region }));
   }
 
   function startNextBox(setId: string) {
     const entry = current.current.activeBox;
-    if (!entry || entry.setId !== setId || entry.packs.length !== BOOSTER_BOX_PACK_COUNT) {
+    if (!entry || entry.setId !== setId || entry.packs.length !== getBoosterBoxModel(entry)?.packsPerBox) {
       return;
     }
-    startBox(setId);
+    startBox({ setId });
   }
 
   return { progress, saveFailed, recordPacks, ensurePlannedBox, startBox, startNextBox };
