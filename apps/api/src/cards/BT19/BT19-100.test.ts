@@ -28,7 +28,7 @@ describe("BT19-100 D-Reaper Zone — catalog and IR", () => {
       colors: ["White"],
       kinds: ["Option"],
       playCost: 3,
-      forms: ["D-Reaper"],
+      types: ["D-Reaper"],
       maxCountInDeck: 4,
     });
     const definition = getCardDefinition("BT19-100")!;

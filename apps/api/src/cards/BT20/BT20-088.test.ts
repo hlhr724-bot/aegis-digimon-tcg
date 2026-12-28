@@ -31,8 +31,8 @@ describe("BT20-088 Violet Inboots", () => {
       playCost: 3,
       dp: 0,
       forms: ["-"],
-      attributes: ["LIBERATOR"],
-      types: ["-"],
+      attributes: ["-"],
+      types: ["LIBERATOR"],
       effectText: expect.stringContaining("If your opponent has a Digimon"),
       securityEffectText: "[Security] Play this card without paying the cost.",
     });
