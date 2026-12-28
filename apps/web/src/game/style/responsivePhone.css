@@ -127,6 +127,7 @@
   .game-board {
     min-height: 0;
     display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     flex: 1 1 auto !important;
     overflow: hidden;
