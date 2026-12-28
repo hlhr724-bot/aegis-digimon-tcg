@@ -77,6 +77,12 @@
   padding: 16px 20px 20px;
 }
 
+.home-card[aria-busy="true"] .home-card__content {
+  min-height: 500px;
+  color: var(--ds-text-3);
+  font-size: 13px;
+}
+
 .home-count-badge {
   display: inline-flex;
   height: 22px;
@@ -902,6 +908,14 @@
 }
 
 @container home (max-width: 640px) {
+  .home-card[aria-busy="true"] .home-card__content {
+    min-height: 240px;
+  }
+
+  .home-replays[aria-busy="true"] .home-card__content {
+    min-height: 900px;
+  }
+
   .home-wrap {
     gap: 14px;
     padding: 14px var(--ds-gutter-phone) var(--ds-space-6);
@@ -923,6 +937,7 @@
     order: 1;
   }
 
+  .home-forum,
   .home-booster {
     order: 2;
   }
@@ -931,7 +946,8 @@
     order: 3;
   }
 
-  .home-live {
+  .home-live,
+  .home-replays {
     order: 4;
   }
 

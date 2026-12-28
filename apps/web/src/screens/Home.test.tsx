@@ -132,6 +132,14 @@ function openBugReport(id: number, fields: Partial<ForumItem> = {}): ForumItem {
 }
 
 describe("the home screen", () => {
+  it("keeps the live match card busy instead of reporting no matches while it loads", async () => {
+    renderHome();
+    const card = screen.getByRole("heading", { name: "Live matches" }).closest("section")!;
+    expect(card.getAttribute("aria-busy")).toBe("true");
+    expect(within(card).queryByText("No live matches right now")).toBeNull();
+    await vi.waitFor(() => expect(card.getAttribute("aria-busy")).toBeNull());
+  });
+
   it("previews three open bug reports, waiting votes first, without the Aegis coin balance", async () => {
     bugForumSummary = { open: 5, awaitingVote: 3, aegisCoins: 12 };
     openBugReports = [

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icons } from "@/design/icons";
+import { useTranslation } from "@/i18n/useTranslation";
 
 type HomeCardParams = {
   title: ReactNode;
@@ -7,12 +8,14 @@ type HomeCardParams = {
   className: string;
   action?: { label: string; onClick: () => void };
   tools?: ReactNode;
+  loading?: boolean;
   children: ReactNode;
 };
 
-export function HomeCard({ title, description, className, action, tools, children }: HomeCardParams) {
+export function HomeCard({ title, description, className, action, tools, loading = false, children }: HomeCardParams) {
+  const { t } = useTranslation();
   return (
-    <section className={`home-card ${className}`}>
+    <section className={`home-card ${className}`} aria-busy={loading || undefined}>
       <header className="home-card__header">
         <div className="home-card__heading">
           <h2 className="home-card__title">{title}</h2>
@@ -26,7 +29,7 @@ export function HomeCard({ title, description, className, action, tools, childre
           </button>
         ) : null}
       </header>
-      <div className="home-card__content">{children}</div>
+      <div className="home-card__content">{loading ? <p role="status">{t("common.loading")}</p> : children}</div>
     </section>
   );
 }

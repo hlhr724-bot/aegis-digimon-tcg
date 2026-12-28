@@ -30,6 +30,7 @@ export function HomeTournamentsCard({ tournaments, onOpen, onViewAll, onCreate }
   return (
     <HomeCard
       className="home-events"
+      loading={!tournaments}
       title={t("home.tournaments.title")}
       description={t("home.tournaments.description")}
       action={{ label: t("home.viewAll"), onClick: onViewAll }}
