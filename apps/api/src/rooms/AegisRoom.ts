@@ -1500,9 +1500,6 @@ export class AegisRoom extends Room<{
           void this.lock().catch((error: unknown) =>
             this.debugError("[AegisRoom] failed to lock finished room", error),
           );
-          void this.recordRecentResults(event).catch((error) =>
-            this.debugError("[AegisRoom] failed to persist recent match", error),
-          );
           void this.recordAuthoritativeResult(event).catch((error) =>
             this.debugError("[AegisRoom] failed to persist match result", error),
           );
@@ -1514,6 +1511,9 @@ export class AegisRoom extends Room<{
           this.casualSeries?.recordGame(
             event.result.outcome === "draw" ? -1 : event.result.winnerSeat,
             this.departingSeat,
+          );
+          void this.recordRecentResults(event).catch((error) =>
+            this.debugError("[AegisRoom] failed to persist recent match", error),
           );
           if (!this.casualSeries || this.casualSeries.over) {
             this.rematchOffer?.open({
@@ -1954,7 +1954,7 @@ export class AegisRoom extends Room<{
       const opponentSeat = seat === 0 ? 1 : 0;
       const opponent = this.state.players[opponentSeat];
       const ownDeck = this.initialDeckBySeat.get(seat);
-      const opponentDeck = this.initialDeckBySeat.get(opponentSeat);
+      const opponentDeck = this.seriesHidesOpponentCards ? undefined : this.initialDeckBySeat.get(opponentSeat);
       const opponentDeckOwnerAccountId = this.deckOwnerBySeat.get(opponentSeat);
       return [
         {
@@ -4035,8 +4035,12 @@ export class AegisRoom extends Room<{
     this.atReplaySite("batchClose", () => this.broadcastPatch());
   }
 
+  private get seriesHidesOpponentCards(): boolean {
+    return this.casualSeries !== undefined && this.state.series.bestOf > 1 && !this.casualSeries.over;
+  }
+
   private async sendOpponentDeck(client: Client): Promise<void> {
-    if (this.privateSealedGameId) {
+    if (this.privateSealedGameId || this.seriesHidesOpponentCards) {
       return;
     }
     const seat = this.seatByClient.get(client.sessionId);
@@ -4114,10 +4118,11 @@ export class AegisRoom extends Room<{
 
   private async buildParticipantReplayDownload(seat: Seat): Promise<ReplayDownloadMessage> {
     const snapshots = structuredClone(this.initialDeckBySeat);
+    const ownCardsOnly = this.privateSealedGameId !== undefined || this.seriesHidesOpponentCards;
     const sharedSeats = await Promise.all(
       ([0, 1] as const).map(async (ownerSeat) => {
         const owner = this.deckOwnerBySeat.get(ownerSeat);
-        if (this.privateSealedGameId) {
+        if (ownCardsOnly) {
           return ownerSeat === seat;
         }
         if (ownerSeat === seat || !owner) {
@@ -4131,7 +4136,7 @@ export class AegisRoom extends Room<{
       }),
     );
     const decks = buildReplayDecks({ decks: snapshots, sharedSeats, viewerSeat: seat });
-    if (this.privateSealedGameId) {
+    if (ownCardsOnly) {
       const replay = this.replayRecording?.complete(this.replayMode());
       if (!replay) {
         return { kind: "unavailable", reason: "recording_limit" };
