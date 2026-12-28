@@ -109920,6 +109920,23 @@
     "imageId": "EX14-070"
   },
   {
+    "cardId": "EX14-071",
+    "set": "EX14",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "nameEn": "Tsukasa Kagura",
+    "nameJp": "神楽司",
+    "colors": ["Purple", "Yellow"],
+    "kinds": ["Tamer"],
+    "playCost": 4,
+    "dp": 0,
+    "evoCosts": [],
+    "types": ["Pride", "DATA SQUAD"],
+    "effectText": "When this card would be played, if you have a Digimon with [Lucemon] in its text on the field, reduce the cost by 2.\n[Your Turn] When one of your Digimon with [Lucemon] in its name attacks, by suspending this Tamer, 1 of your such Digimon may digivolve into such a Digimon card in the hand or trash with the cost reduced by 2.",
+    "securityEffectText": "[Security] Play this card without paying the cost.",
+    "imageId": "EX14-071"
+  },
+  {
     "cardId": "EX14-009",
     "set": "EX14",
     "rarity": "R",
@@ -114780,6 +114797,23 @@
     "imageId": "EX14-072"
   },
   {
+    "cardId": "EX14-073",
+    "set": "EX14",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "nameEn": "Masaki Nitta",
+    "nameJp": "新田正貴",
+    "colors": ["Purple"],
+    "kinds": ["Tamer"],
+    "playCost": 3,
+    "dp": 0,
+    "evoCosts": [],
+    "types": ["Wrath", "DATA SQUAD"],
+    "effectText": "[Start of Your Main Phase] If your opponent has a Digimon, gain 1 memory.\n[Your Turn] [Once Per Turn] When your opponent's deck is trashed from, 1 of your Digimon may digivolve into a [Creepymon] text or [Wrath] trait Digimon card in the trash with the cost reduced by 1. If their trash has 20 or more cards, instead this Tamer may digivolve into [Creepymon] in the trash for a digivolution cost of 4, ignoring digivolution requirements.",
+    "securityEffectText": "[Security] Play this card without paying the cost.",
+    "imageId": "EX14-073"
+  },
+  {
     "cardId": "EX14-013",
     "set": "EX14",
     "rarity": "R",
@@ -114903,6 +114937,23 @@
     "effectText": "[Start of Your Main Phase] [On Play] By placing 1 [TERMINAL] trait card from your hand face down under this Tamer, ＜Draw 1＞.\n[Your Turn] When effects trash cards from under this Tamer, by suspending it, 1 of your [TERMINAL] trait Digimon may digivolve into a [TERMINAL] trait Digimon card in the hand with the cost reduced by 2.",
     "securityEffectText": "[Security] Play this card without paying the cost.",
     "imageId": "EX14-067"
+  },
+  {
+    "cardId": "EX14-068",
+    "set": "EX14",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "nameEn": "Yuma Kagura",
+    "nameJp": "神楽由麻",
+    "colors": ["Yellow", "Purple"],
+    "kinds": ["Tamer"],
+    "playCost": 4,
+    "dp": 0,
+    "evoCosts": [],
+    "types": ["Lust", "DATA SQUAD"],
+    "effectText": "[Start of Your Main Phase] If your opponent has a Digimon, gain 1 memory.\n[On Play] You may play 1 level 3 [Lust] trait Digimon card from your hand without paying the cost.\n[Main] By returning this Tamer to the bottom of the deck, you may play 1 [Lilithmon] or [Lust] trait Digimon card from your trash with the cost reduced by 2.",
+    "securityEffectText": "[Security] Play this card without paying the cost.",
+    "imageId": "EX14-068"
   },
   {
     "cardId": "EX14-069",
