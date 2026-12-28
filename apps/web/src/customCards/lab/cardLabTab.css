@@ -1,0 +1,18 @@
+.cc-lab-tab {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: var(--ds-space-6);
+}
+
+.cc-lab-tab > :not(.cc-segmented) {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (width < 600px) {
+  .cc-lab-tab > .cc-segmented {
+    display: flex;
+    width: 100%;
+  }
+}

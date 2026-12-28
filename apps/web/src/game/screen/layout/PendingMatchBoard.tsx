@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../../../design/primitives";
 import { Icons } from "../../../design/icons";
 import { useTranslation } from "../../../i18n";
-import { roomInviteUrl } from "../../../roomInvite";
+import { customRoomInviteUrl, roomInviteUrl } from "../../../roomInvite";
 import { WaitingOverlay } from "../../overlay";
 import { BoardShell } from "./BoardShell";
 import { GuestApprovalPanel } from "@/game/screen/layout/GuestApprovalPanel";
@@ -20,6 +20,7 @@ export function PendingMatchBoard({
   spinner = true,
   actionLabel,
   roomCode,
+  customRoom = false,
   guestRequest,
   onAnswerGuest,
   status,
@@ -34,6 +35,7 @@ export function PendingMatchBoard({
   actionLabel?: string;
   /** The code a guest joins this private room with, when there is one to share. */
   roomCode?: string;
+  customRoom?: boolean;
   guestRequest?: GuestApprovalRequest;
   onAnswerGuest?: (accept: boolean) => void;
   status?: ReactNode;
@@ -63,7 +65,7 @@ export function PendingMatchBoard({
             status
           )
         }
-        aside={getAside({ roomCode, guestRequest, onAnswerGuest })}
+        aside={getAside({ roomCode, customRoom, guestRequest, onAnswerGuest })}
         cancelLabel={cancellable && onCancel ? t("game.cancelInvite") : undefined}
         onCancel={cancellable ? onCancel : undefined}
       />
@@ -73,21 +75,24 @@ export function PendingMatchBoard({
 
 type GetAsideParams = {
   roomCode?: string;
+  customRoom?: boolean;
   guestRequest?: GuestApprovalRequest;
   onAnswerGuest?: (accept: boolean) => void;
 };
 
-function getAside({ roomCode, guestRequest, onAnswerGuest }: GetAsideParams) {
+function getAside({ roomCode, customRoom, guestRequest, onAnswerGuest }: GetAsideParams) {
   if (guestRequest && onAnswerGuest) {
     return <GuestApprovalPanel guest={guestRequest} onAnswer={onAnswerGuest} />;
   }
   if (roomCode) {
-    return <RoomInvitePanel roomCode={roomCode} />;
+    return <RoomInvitePanel roomCode={roomCode} customRoom={customRoom} />;
   }
   return undefined;
 }
 
-function RoomInvitePanel({ roomCode }: { roomCode: string }) {
+type RoomInvitePanelProps = { roomCode: string; customRoom?: boolean };
+
+function RoomInvitePanel({ roomCode, customRoom }: RoomInvitePanelProps) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
   useEffect(() => {
@@ -95,7 +100,7 @@ function RoomInvitePanel({ roomCode }: { roomCode: string }) {
     const timer = window.setTimeout(() => setCopied(null), 1800);
     return () => window.clearTimeout(timer);
   }, [copied]);
-  const inviteUrl = roomInviteUrl(roomCode);
+  const inviteUrl = customRoom ? customRoomInviteUrl(roomCode) : roomInviteUrl(roomCode);
   const copy = (kind: "link" | "code", text: string) => {
     void navigator.clipboard
       ?.writeText(text)

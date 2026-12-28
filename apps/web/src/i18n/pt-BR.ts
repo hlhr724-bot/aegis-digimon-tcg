@@ -1,3 +1,10 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsEn } from "@/i18n/customCards.en";
+import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
 import { ideaForumPtBR } from "@/i18n/ideaForum.pt-BR";
 import { bugForumPtBR } from "@/i18n/bugForum.pt-BR";
 import { deckMatchupPtBR } from "@/i18n/deckMatchup.pt-BR";
@@ -122,6 +129,13 @@ export const ptBR: Record<keyof typeof en, string> = {
   "sealed.submit": "Pronto",
   "sealed.error": "Não foi possível salvar o deck. Atualize seu pool e tente novamente.",
 
+  ...customCardsReadbackEn,
+  ...customCardsEn,
+  ...customCardsLabEn,
+  ...customCardsEditorEn,
+  ...customCardsDeckEn,
+  ...customCardsPlayEn,
+  ...customCardsStaffEn,
   ...lessonCatalogPtBR,
   ...rulesLayoutPtBR,
   ...advancedBattlesPtBR,

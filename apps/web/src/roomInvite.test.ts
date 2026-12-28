@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { roomCodeFromSearch, roomInviteUrl, spectatorCodeFromSearch, spectatorInviteUrl } from "./roomInvite";
+import {
+  customRoomInviteUrl,
+  roomCodeFromSearch,
+  roomInviteUrl,
+  spectatorCodeFromSearch,
+  spectatorInviteUrl,
+} from "./roomInvite";
 
 describe("room invite links", () => {
   it("builds a lobby link carrying the code", () => {
     expect(roomInviteUrl("ab12cd", "https://aegis.example")).toBe("https://aegis.example/play?room=AB12CD");
+  });
+
+  it("sends the guest of a custom room to the custom play screen", () => {
+    expect(customRoomInviteUrl("ab12cd", "https://aegis.example")).toBe(
+      "https://aegis.example/play/custom/rooms/AB12CD",
+    );
   });
 
   it("reads the code back from the link and rejects junk", () => {

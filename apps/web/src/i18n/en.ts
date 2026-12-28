@@ -1,3 +1,10 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsEn } from "@/i18n/customCards.en";
+import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
 import { ideaForumEn } from "@/i18n/ideaForum.en";
 import { bugForumEn } from "@/i18n/bugForum.en";
 import { deckMatchupEn } from "@/i18n/deckMatchup.en";
@@ -119,6 +126,13 @@ export const en = {
   "sealed.submit": "Ready",
   "sealed.error": "Could not save your deck. Refresh your pool and try again.",
 
+  ...customCardsReadbackEn,
+  ...customCardsEn,
+  ...customCardsLabEn,
+  ...customCardsEditorEn,
+  ...customCardsDeckEn,
+  ...customCardsPlayEn,
+  ...customCardsStaffEn,
   ...lessonCatalogEn,
   ...rulesLayoutEn,
   ...advancedBattlesEn,

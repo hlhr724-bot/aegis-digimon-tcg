@@ -1,3 +1,10 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsEn } from "@/i18n/customCards.en";
+import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
 import { ideaForumJa } from "@/i18n/ideaForum.ja";
 import { bugForumJa } from "@/i18n/bugForum.ja";
 import { deckMatchupJa } from "@/i18n/deckMatchup.ja";
@@ -155,6 +162,13 @@ const interfaceMessages = {
   "replay.timeline.group": "アクション {action} 付近の {count} 件のイベント",
   "replay.timeline.seek": "アクション {action} へ移動",
 
+  ...customCardsReadbackEn,
+  ...customCardsEn,
+  ...customCardsLabEn,
+  ...customCardsEditorEn,
+  ...customCardsDeckEn,
+  ...customCardsPlayEn,
+  ...customCardsStaffEn,
   ...manualEn,
   "settings.arenaInput": "キーボードとコントローラー",
   "settings.arenaInputDesc": "矢印キーやコントローラーでカーソルを動かし、各操作のボタンを表示します。",

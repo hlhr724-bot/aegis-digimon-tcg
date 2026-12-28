@@ -65,6 +65,9 @@ export type Screen =
   | "bugForum"
   | "ideaForum"
   | "notifications"
+  | "customLab"
+  | "customDeck"
+  | "customPlay"
   | "game";
 
 export function Stage({ children }: { children: ReactNode }) {
@@ -587,6 +590,9 @@ const SCREEN_SECTIONS: Partial<Record<Screen, Screen>> = {
   bugForum: "community",
   ideaForum: "community",
   booster: "collection",
+  customLab: "collection",
+  customDeck: "deck",
+  customPlay: "lobby",
 };
 
 function getNavSection(screen: Screen): Screen {

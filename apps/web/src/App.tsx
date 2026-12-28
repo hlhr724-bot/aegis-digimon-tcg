@@ -85,6 +85,14 @@ import { clearReconnectSession, loadReconnectSession } from "./net/reconnectSess
 import { setRoomTicketAccount } from "./net/roomAccount";
 import { ClientErrorBoundary } from "@/clientErrors/ClientErrorBoundary";
 import { createLazyComponent } from "@/net/createLazyComponent";
+import { formatCustomBuildReference } from "@aegis/shared/customCards/formatCustomBuildReference";
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import { useCustomCardsConfiguration } from "@/customCards/configuration/useCustomCardsConfiguration";
+import { CustomCardsScreens } from "@/customCards/CustomCardsScreens";
+import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
+import { getLockedCustomCardsFallback } from "@/customCards/navigation/getLockedCustomCardsFallback";
+import type { CustomMatchRequest } from "@/customCards/play/CustomMatchRequest";
+import { getCustomMatchStartMode } from "@/customCards/play/getCustomMatchStartMode";
 
 const TournamentsScreen = createLazyComponent({
   load: () => import("@/tournaments/TournamentsScreen"),
@@ -270,6 +278,9 @@ const NAV_SCREENS: Screen[] = [
   "ideaForum",
   "notifications",
   "privacy",
+  "customLab",
+  "customDeck",
+  "customPlay",
 ];
 
 const NOTIFICATION_TAB_BY_SCREEN = {
@@ -665,6 +676,7 @@ function LoadedAegisClient({
   const [seriesGame, setSeriesGame] = useState<SeriesGameTicket>();
   const [awaitNextSeriesGame, setAwaitNextSeriesGame] = useState(false);
   const [tournamentGame, setTournamentGame] = useState<TournamentGameTicket>();
+  const [customMatch, setCustomMatch] = useState<CustomMatchRequest>();
   const [privateSealedGame, setPrivateSealedGame] = useState<PrivateSealedGameTicket>();
   const [spectatedTournamentMatch, setSpectatedTournamentMatch] = useState<TournamentSpectateTarget>();
   const [storyBattleId, setStoryBattleId] = useState<string>();
@@ -714,6 +726,18 @@ function LoadedAegisClient({
     if (!initialScreen) window.history.replaceState(null, "", pathForRoute({ screen: "lobby" }));
     setRoute({ screen: "lobby" });
   }, [screen, rankedConfig, initialScreen]);
+
+  const customCardsConfiguration = useCustomCardsConfiguration();
+  const lockedFallback = customCardsConfiguration?.canUse ? undefined : getLockedCustomCardsFallback(route);
+  useEffect(() => {
+    if (!customCardsConfiguration || !lockedFallback) {
+      return;
+    }
+    if (!initialScreen) {
+      window.history.replaceState(null, "", pathForRoute(lockedFallback));
+    }
+    setRoute(lockedFallback);
+  }, [customCardsConfiguration, lockedFallback, initialScreen]);
 
   useEffect(() => {
     if (initialScreen) return;
@@ -812,6 +836,7 @@ function LoadedAegisClient({
     setAwaitNextSeriesGame(false);
     setTournamentGame(undefined);
     setSpectatedTournamentMatch(undefined);
+    setCustomMatch(undefined);
     if (mode !== "private_host" && mode !== "private_guest") setPrivateRoom(undefined);
     setStoryBattleId(undefined);
     setStoryOwnDeck(false);
@@ -837,6 +862,7 @@ function LoadedAegisClient({
   const resumeMatchFromAnotherDevice = () => {
     setSeriesGame(undefined);
     setTournamentGame(undefined);
+    setCustomMatch(undefined);
     setSpectatedTournamentMatch(undefined);
     setStoryBattleId(undefined);
     setSpectatorFriendId(undefined);
@@ -844,6 +870,12 @@ function LoadedAegisClient({
     setStartMode("casual");
     setMatchNumber((current) => current + 1);
     navigateScreen("game");
+  };
+
+  const startCustomMatch = (request: CustomMatchRequest) => {
+    startMatch(getCustomMatchStartMode(request), request.room?.code);
+    setCustomMatch(request);
+    setMatchNumber((current) => current + 1);
   };
 
   const playFromReplay = (position: ReplayPosition) => {
@@ -874,10 +906,13 @@ function LoadedAegisClient({
     startMode === "bot" && botDeckId?.startsWith("mine:")
       ? decks.find((deck) => deck.id === botDeckId.slice(5))
       : undefined;
-  const effectiveGameMode =
+  const customGameMode =
+    customMatch?.mode === CustomPlayMode.PRIVATE_MANUAL.value ? GameMode.MANUAL.value : GameMode.AUTOMATIC.value;
+  const standardGameMode =
     startMode === "bot" || startMode === "ranked" || tournamentGame || privateSealedGame
       ? GameMode.AUTOMATIC.value
       : gameMode;
+  const effectiveGameMode = customMatch ? customGameMode : standardGameMode;
   const joinOptions = useMemo<AegisJoinOptions>(
     () => ({
       ...timerOptions,
@@ -916,8 +951,21 @@ function LoadedAegisClient({
         mainDeckArts: privateSealedGame ? undefined : matchDeck?.mainDeckArts,
         eggDeckArts: privateSealedGame ? undefined : matchDeck?.eggDeckArts,
       },
+      ...(customMatch && {
+        customBuild: formatCustomBuildReference(customMatch.customBuild),
+        bestOf: 1,
+        deckId: undefined,
+        deckName: customMatch.deck.name,
+        community: undefined,
+        deck: { mainDeck: customMatch.deck.mainDeck, eggDeck: customMatch.deck.eggDeck },
+        botDeck: customMatch.botDeck && {
+          mainDeck: customMatch.botDeck.mainDeck,
+          eggDeck: customMatch.botDeck.eggDeck,
+        },
+      }),
     }),
     [
+      customMatch,
       tournamentGame,
       privateSealedGame,
       storyBattleId,
@@ -1232,6 +1280,7 @@ function LoadedAegisClient({
                     }
                     sessionStorage.setItem("aegis:private-sealed-playing", "true");
                     setPrivateSealedGame(ticket);
+                    setCustomMatch(undefined);
                     setSpectatedTournamentMatch(undefined);
                     setSeriesGame(undefined);
                     setTournamentGame(undefined);
@@ -1359,6 +1408,7 @@ function LoadedAegisClient({
                     setSeriesGame(undefined);
                     setSpectatedTournamentMatch(undefined);
                     setTournamentGame(ticket);
+                    setCustomMatch(undefined);
                     setStoryBattleId(undefined);
                     setStartMode("casual");
                     setRoomCode(undefined);
@@ -1405,8 +1455,33 @@ function LoadedAegisClient({
                   tab={route.collectionTab ?? CollectionTab.CARDS.value}
                   onTabChange={(collectionTab) => navigate({ screen: "collection", collectionTab })}
                   onOpenBooster={() => navigateScreen("booster")}
+                  lab={
+                    customCardsConfiguration?.canUse
+                      ? {
+                          view: route.customCards?.kind === "mine" ? "mine" : "browse",
+                          signedIn: Boolean(account),
+                          onSignIn: () => navigateScreen("login"),
+                          navigate,
+                        }
+                      : undefined
+                  }
                 />
               )}
+
+              {(screen === "customLab" || screen === "customDeck" || screen === "customPlay") &&
+                (lockedFallback ? (
+                  <ScreenFallback />
+                ) : (
+                  <CustomCardsScreens
+                    route={route.customCards ?? { kind: "play" }}
+                    signedIn={Boolean(account)}
+                    onSignIn={() => navigateScreen("login")}
+                    navigate={navigate}
+                    rankedEnabled={rankedConfig?.enabled === true}
+                    onNav={navigateScreen}
+                    onStartMatch={startCustomMatch}
+                  />
+                ))}
 
               {screen === "replays" && route.replayId && (
                 <ReplaysScreen
@@ -1547,6 +1622,12 @@ function LoadedAegisClient({
                       });
                       return;
                     }
+                    if (customMatch && next === "lobby") {
+                      navigate(
+                        customCardsRoutes.play({ setId: customMatch.customBuild.setId, mode: customMatch.mode }),
+                      );
+                      return;
+                    }
                     void import("@/learn/getMatchExitScreen")
                       .then(({ getMatchExitScreen }) => navigateScreen(getMatchExitScreen({ storyBattleId, next })))
                       .catch(() => navigateScreen(next));
@@ -1571,6 +1652,17 @@ function LoadedAegisClient({
                     clearReconnectSession();
                     setSeriesGame(undefined);
                     setGameMode(roomGameMode ?? GameMode.AUTOMATIC.value);
+                    if (privateRoomCode && customMatch) {
+                      navigate(
+                        customCardsRoutes.play({
+                          setId: customMatch.customBuild.setId,
+                          mode: customMatch.mode,
+                          roomCode: privateRoomCode,
+                          hostsRoom: roomHost ?? startMode === "private_host",
+                        }),
+                      );
+                      return;
+                    }
                     if (privateRoomCode) {
                       setPrivateRoom({
                         code: privateRoomCode,

@@ -1,3 +1,10 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsEn } from "@/i18n/customCards.en";
+import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
 import { ideaForumZhCN } from "@/i18n/ideaForum.zh-CN";
 import { bugForumZhCN } from "@/i18n/bugForum.zh-CN";
 import { deckMatchupZhCN } from "@/i18n/deckMatchup.zh-CN";
@@ -155,6 +162,13 @@ const interfaceMessages = {
   "replay.timeline.group": "操作 {action} 附近的 {count} 个事件",
   "replay.timeline.seek": "跳转至操作 {action}",
 
+  ...customCardsReadbackEn,
+  ...customCardsEn,
+  ...customCardsLabEn,
+  ...customCardsEditorEn,
+  ...customCardsDeckEn,
+  ...customCardsPlayEn,
+  ...customCardsStaffEn,
   ...manualEn,
   "settings.arenaInput": "键盘与手柄",
   "settings.arenaInputDesc": "使用方向键或手柄移动光标，并显示每个操作的按键。",

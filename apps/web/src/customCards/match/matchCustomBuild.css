@@ -1,0 +1,20 @@
+.cc-match-build {
+  position: fixed;
+  z-index: var(--ds-z-notice);
+  top: calc(var(--ds-space-2) + env(safe-area-inset-top));
+  right: 0;
+  left: 0;
+  display: flex;
+  width: fit-content;
+  max-width: calc(100vw - var(--ds-space-8));
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin-inline: auto;
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
+  color: var(--ds-on-ink);
+  font-size: var(--ds-text-sm);
+  border: 1px solid color-mix(in srgb, var(--ds-on-ink) 16%, transparent);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-ink);
+  box-shadow: var(--ds-shadow-overlay);
+}

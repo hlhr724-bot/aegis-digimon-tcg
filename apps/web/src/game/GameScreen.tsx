@@ -182,6 +182,7 @@ import { useMatchCues } from "./useMatchCues";
 import { useAnimationSpeedReport } from "./useAnimationSpeedReport";
 import type { PresentationPacing, PresentationProbe } from "./presentationProbe";
 import { TIMINGS } from "./timings";
+import { MatchCustomBuild } from "@/customCards/match/MatchCustomBuild";
 import { loadReconnectSession } from "../net/reconnectSession";
 import { pendingFateBadges } from "./pendingFate";
 import { useEffectConfirmationHold } from "./effectConfirmationHold";
@@ -273,6 +274,7 @@ export function GameScreen(props: GameScreenProps) {
   }, [startMode, liveConnection.roomCode, onPrivateRoomReady]);
   return (
     <>
+      <MatchCustomBuild customBuild={state?.customBuild} />
       <GameScreenSession
         key={`${room?.roomId ?? "preview"}:${state?.rollbackRevision ?? 0}`}
         {...props}
@@ -1200,6 +1202,7 @@ function GameScreenSession({
             reconnectAttempt={"reconnectAttempt" in notice ? notice.reconnectAttempt : undefined}
             actionLabel={notice.actionLabel}
             roomCode={notice.roomCode}
+            customRoom={joinOptions.customBuild !== undefined}
             guestRequest={guestRequest}
             onAnswerGuest={
               guestRequest
@@ -1207,7 +1210,7 @@ function GameScreenSession({
                 : undefined
             }
             status={
-              "searchingQueue" in notice && notice.searchingQueue ? (
+              "searchingQueue" in notice && notice.searchingQueue && !joinOptions.customBuild ? (
                 <MatchQueueActivity
                   className="waiting-dialog__queue-activity"
                   viewerQueued
@@ -1538,6 +1541,7 @@ function GameScreenSession({
 
   const rematch = spectating ? undefined : getRematchView({ series: state.series, viewerSeat });
   const series = spectating || rematch?.stage === "accepted" ? undefined : seriesView(state.series, viewerSeat);
+  const resumedCustomMatch = !spectating && Boolean(state.customBuild) && !joinOptions.customBuild;
   const editableUsedDeckId =
     usedDeck?.deckId && ownDeckIds?.has(usedDeck.deckId) && (!series || series.stage === "over")
       ? usedDeck.deckId
@@ -2089,8 +2093,8 @@ function GameScreenSession({
       arenaDeckColors={arenaLook.deckColors}
       mulliganHeld={matchIntroVisible}
       onRematch={
-        spectating
-          ? () => onExit("lobby")
+        spectating || resumedCustomMatch
+          ? () => onExit(resumedCustomMatch ? "customPlay" : "lobby")
           : onRematch
             ? () =>
                 onRematch(

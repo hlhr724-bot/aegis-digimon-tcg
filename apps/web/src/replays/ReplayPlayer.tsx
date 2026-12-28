@@ -1,3 +1,4 @@
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { UsedDeckDialog } from "@/game/UsedDeckDialog";
 import { getReplayResult } from "@/replays/getReplayResult";
 import { useReplayEnding } from "@/replays/useReplayEnding";
@@ -206,7 +207,7 @@ export function ReplayPlayer({
             question,
             answer: choices.items
               .map(({ cardId, text, effect }) =>
-                [cardId ? `${text} (${cardId})` : text, effect].filter(Boolean).join(" — "),
+                [cardId ? `${text} (${getCardDisplayId(cardId)})` : text, effect].filter(Boolean).join(" — "),
               )
               .join(", "),
           }),

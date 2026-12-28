@@ -3,7 +3,14 @@ import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateT
 import { connectRankedMatch } from "@/ranked/connectRankedMatch";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
 import { GameMode } from "@aegis/shared/manual/GameMode";
-import { ROOM_TYPE_MANUAL, ROOM_TYPE_MANUAL_PRIVATE, ROOM_TYPE_TOURNAMENT } from "@aegis/shared/protocol/messages";
+import {
+  ROOM_TYPE_CUSTOM,
+  ROOM_TYPE_CUSTOM_BOT,
+  ROOM_TYPE_CUSTOM_PRIVATE,
+  ROOM_TYPE_MANUAL,
+  ROOM_TYPE_MANUAL_PRIVATE,
+  ROOM_TYPE_TOURNAMENT,
+} from "@aegis/shared/protocol/messages";
 import { Client, type Room } from "@colyseus/sdk";
 import {
   GameState,
@@ -106,6 +113,9 @@ function publicRoomType(options: AegisJoinOptions): string {
   if (options.tournamentGameId && options.tournamentGameToken) {
     return ROOM_TYPE_TOURNAMENT;
   }
+  if (options.customBuild) {
+    return ROOM_TYPE_CUSTOM;
+  }
   if (options.gameMode === GameMode.MANUAL.value) {
     return ROOM_TYPE_MANUAL;
   }
@@ -115,6 +125,17 @@ function publicRoomType(options: AegisJoinOptions): string {
   if (unlimited) return ROOM_TYPE_UNLIMITED;
   if (options.betaBattleMode && options.ranked) throw new Error("Beta battles cannot be ranked");
   return options.betaBattleMode ? ROOM_TYPE_BETA : options.ranked ? ROOM_TYPE_RANKED : ROOM_TYPE;
+}
+
+function privateRoomType({ customBuild, gameMode }: AegisJoinOptions): string {
+  if (customBuild) {
+    return ROOM_TYPE_CUSTOM_PRIVATE;
+  }
+  return gameMode === GameMode.MANUAL.value ? ROOM_TYPE_MANUAL_PRIVATE : ROOM_TYPE_PRIVATE;
+}
+
+function botRoomType({ customBuild }: AegisJoinOptions): string {
+  return customBuild ? ROOM_TYPE_CUSTOM_BOT : ROOM_TYPE_BOT;
 }
 
 /** Queues split on both settings, so each is always sent explicitly. */
@@ -203,13 +224,10 @@ export class AegisConnectionRouter {
 
   async createPrivate(options: AegisJoinOptions): Promise<AegisRoom> {
     const manifest = await this.dependencies.loadManifest();
-    const created = await this.client(manifest.active.slot).create(
-      options.gameMode === GameMode.MANUAL.value ? ROOM_TYPE_MANUAL_PRIVATE : ROOM_TYPE_PRIVATE,
-      {
-        ...(await this.withRoomTicket(withDeckRules(options), manifest.active.slot)),
-        private: true,
-      },
-    );
+    const created = await this.client(manifest.active.slot).create(privateRoomType(options), {
+      ...(await this.withRoomTicket(withDeckRules(options), manifest.active.slot)),
+      private: true,
+    });
     return this.remember(created, manifest.active.slot);
   }
 
@@ -233,7 +251,7 @@ export class AegisConnectionRouter {
     try {
       const created = await joinWithin(
         this.client(manifest.active.slot).create(
-          ROOM_TYPE_BOT,
+          botRoomType(options),
           await this.withRoomTicket(options, manifest.active.slot),
         ),
         BOT_JOIN_TIMEOUT_MS,
@@ -456,7 +474,8 @@ function fetchRoomRequest(input: RequestInfo | URL, init?: RequestInit): Promise
   const url = new URL(input instanceof Request ? input.url : input);
   if (
     !init?.signal &&
-    (LIMITED_SEAT_REQUEST.test(url.pathname) || url.pathname.endsWith(`/matchmake/create/${ROOM_TYPE_BOT}`))
+    (LIMITED_SEAT_REQUEST.test(url.pathname) ||
+      [ROOM_TYPE_BOT, ROOM_TYPE_CUSTOM_BOT].some((roomType) => url.pathname.endsWith(`/matchmake/create/${roomType}`)))
   ) {
     return fetch(input, { ...init, signal: AbortSignal.timeout(SEAT_REQUEST_TIMEOUT_MS) });
   }
@@ -596,7 +615,7 @@ async function seatedBotDeckId(response: Response): Promise<string | undefined> 
 export async function createBot(options: AegisJoinOptions): Promise<AegisRoom> {
   if (useProductionRouter()) return getProductionRouter().createBot(options);
   const created = await getLegacyClient().create<GameState>(
-    ROOM_TYPE_BOT,
+    botRoomType(options),
     await withLegacyRoomTicket(withDeckRules(options)),
   );
   return rememberLegacy(created);
@@ -605,17 +624,15 @@ export async function createBot(options: AegisJoinOptions): Promise<AegisRoom> {
 /** Create a private room on the active deployment. */
 export async function createPrivate(options: AegisJoinOptions): Promise<AegisRoom> {
   if (useProductionRouter()) return getProductionRouter().createPrivate(options);
-  const created = await getLegacyClient().create<GameState>(
-    options.gameMode === GameMode.MANUAL.value ? ROOM_TYPE_MANUAL_PRIVATE : ROOM_TYPE_PRIVATE,
-    {
-      ...(await withLegacyRoomTicket(withDeckRules(options))),
-      private: true,
-    },
-  );
+  const created = await getLegacyClient().create<GameState>(privateRoomType(options), {
+    ...(await withLegacyRoomTicket(withDeckRules(options))),
+    private: true,
+  });
   return rememberLegacy(created);
 }
 
 export interface PrivateRoomRules {
+  customBuild?: string;
   gameMode?: GameMode;
   roomId: string;
   unlimited: boolean;
@@ -631,10 +648,12 @@ function privateRoomRules(value: {
   gameMode?: GameMode;
   turnOrder?: unknown;
   spectatorsSeeHands?: boolean;
+  customBuild?: string;
 }): PrivateRoomRules {
   return {
     roomId: value.roomId,
     ...(value.gameMode === GameMode.MANUAL.value ? { gameMode: GameMode.MANUAL.value } : {}),
+    ...(value.customBuild ? { customBuild: value.customBuild } : {}),
     unlimited: value.unlimited === true,
     format: deckFormat(value.format, value.unlimited),
     turnOrder: getPrivateTurnOrderEntry({ turnOrder: value.turnOrder }).value,

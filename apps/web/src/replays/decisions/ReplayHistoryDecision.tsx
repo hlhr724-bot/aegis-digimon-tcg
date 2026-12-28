@@ -1,3 +1,4 @@
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { Icons } from "@/design/icons";
 import type { LogList } from "@/game/log/LogEntry";
 import { LogCardThumbnail } from "@/game/log/LogCardThumbnail";
@@ -43,7 +44,7 @@ function ChoiceList({ items, ordered, chosen }: ChoiceListProps) {
           {cardId ? <LogCardThumbnail cardId={cardId} /> : null}
           <span className="replay-history__choice-text">
             <strong>{text}</strong>
-            {cardId ? <code>{cardId}</code> : null}
+            {cardId ? <code>{getCardDisplayId(cardId)}</code> : null}
             {effect ? <span className="replay-history__choice-effect">{effect}</span> : null}
           </span>
           {chosen && !ordered ? <Icons.Check size={16} aria-hidden /> : null}

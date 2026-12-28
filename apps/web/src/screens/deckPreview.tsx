@@ -1,3 +1,4 @@
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
 import {
@@ -392,7 +393,7 @@ function DeckListRow({
               ) : null}
             </span>
           ) : null}
-          <span className="deck-list-row__id">{cardId}</span>
+          <span className="deck-list-row__id">{getCardDisplayId(cardId)}</span>
         </span>
       </button>
       <DeckStepper

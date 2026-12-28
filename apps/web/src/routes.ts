@@ -3,6 +3,9 @@ import { isTournamentTab } from "@/tournaments/isTournamentTab";
 import { TournamentTab } from "@/tournaments/TournamentTab";
 import type { LobbyMode } from "@/screens/LobbyMode";
 import { CollectionTab } from "@/screens/CollectionTab";
+import type { CustomCardsRoute } from "@/customCards/navigation/CustomCardsRoute";
+import { getCustomCardsPath } from "@/customCards/navigation/getCustomCardsPath";
+import { parseCustomCardsPath } from "@/customCards/navigation/parseCustomCardsPath";
 
 export type TournamentRoute =
   | { kind: "catalog" }
@@ -33,6 +36,7 @@ export interface AppRoute {
   rankedQueue?: boolean;
   lobbyMode?: LobbyMode;
   collectionTab?: CollectionTab;
+  customCards?: CustomCardsRoute;
 }
 
 export const SCREEN_PATHS: Record<Screen, string> = {
@@ -60,6 +64,9 @@ export const SCREEN_PATHS: Record<Screen, string> = {
   releases: "/whats-new",
   replays: "/replays",
   privacy: "/privacy",
+  customLab: "/collection/lab",
+  customDeck: "/decks",
+  customPlay: "/play/custom",
   game: "/play/game",
 };
 
@@ -141,10 +148,13 @@ export function routeFromPathname(pathname: string): AppRoute | undefined {
   if (normalized === "/settings") return { screen: "settings" };
   if (normalized === "/whats-new") return { screen: "releases" };
   if (normalized === "/privacy") return { screen: "privacy" };
-  return undefined;
+  return parseCustomCardsPath(normalized);
 }
 
 export function pathForRoute(route: AppRoute): string {
+  if (route.customCards) {
+    return getCustomCardsPath(route.customCards);
+  }
   if (route.screen === "lobby" && route.rankedQueue) return "/play/ranked";
   if (route.screen === "settings" && route.profile) return "/profile";
   if (route.screen === "replays" && route.publicReplays) return "/replays/public";
@@ -157,6 +167,9 @@ export function pathForRoute(route: AppRoute): string {
     return `/community/players/${encodeURIComponent(route.communityPlayerId)}`;
   if (route.screen === "collection" && route.collectionTab === CollectionTab.BOOSTERS.value) {
     return "/collection/boosters";
+  }
+  if (route.screen === "collection" && route.collectionTab === CollectionTab.LAB.value) {
+    return SCREEN_PATHS.customLab;
   }
   if (route.screen === "community" && route.communityMeta) {
     return "/community/meta";

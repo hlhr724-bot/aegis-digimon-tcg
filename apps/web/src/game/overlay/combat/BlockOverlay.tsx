@@ -1,3 +1,4 @@
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { Button } from "../../../design/primitives";
 import { Icons } from "../../../design/icons";
@@ -70,7 +71,7 @@ export function BlockOverlay({
               >
                 <CardArt cardId={blocker.cardId} width={112} />
                 <strong>{getCardName(blocker.cardId)}</strong>
-                <span className="counter-overlay__card-id">{blocker.cardId}</span>
+                <span className="counter-overlay__card-id">{getCardDisplayId(blocker.cardId)}</span>
                 <span className="block-overlay__dp">{blocker.currentDP.toLocaleString()} DP</span>
                 <span>{sourceLabel}</span>
                 <span className="counter-overlay__card-id">
