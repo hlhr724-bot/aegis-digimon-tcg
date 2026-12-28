@@ -34,7 +34,11 @@ function totalOf(entries: { count: number }[]): number {
   return entries.reduce((sum, entry) => sum + entry.count, 0);
 }
 
-export function deckSections(deck: DeckListing, t: Translate, includeSideDeck = false): DeckSection[] {
+export function deckSections(
+  deck: Pick<DeckListing, "mainDeck" | "eggDeck" | "sideDeck">,
+  t: Translate,
+  includeSideDeck = false,
+): DeckSection[] {
   const mainCounts = countCopies(deck.mainDeck);
   const eggCounts = countCopies(deck.eggDeck);
   const byLevel = new Map<number, string[]>();
