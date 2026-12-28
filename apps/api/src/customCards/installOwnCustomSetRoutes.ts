@@ -5,12 +5,14 @@ import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import type { SuggestCustomScriptRequest } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type {
   CreateCustomSetRequest,
   CustomSetCardInput,
   UpdateCustomSetRequest,
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { isCustomCardNumber } from "@aegis/shared/customCards/isCustomCardNumber";
 import { isCustomImageHash } from "@aegis/shared/customCards/isCustomImageHash";
 import { isCustomSetCode } from "@aegis/shared/customCards/isCustomSetCode";
@@ -30,6 +32,9 @@ import { parseCustomDeckContents } from "#api/customCards/parseCustomDeckContent
 import { parseCustomRequestBody } from "#api/customCards/parseCustomRequestBody";
 import { parseCustomText } from "#api/customCards/parseCustomText";
 import { readCustomImageBody } from "#api/customCards/readCustomImageBody";
+import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
+import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
+import { suggestScript } from "#api/customCards/suggestion/suggestScript";
 import { tokenBucketLimiter } from "#api/http/rateLimit";
 
 type Params = { router: CustomCardRouter; accounts: AccountStore };
@@ -44,6 +49,7 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
   const limitWrite = tokenBucketLimiter({ capacity: 120, refillMs: 500 });
   const limitImage = tokenBucketLimiter({ capacity: 300, refillMs: 2_000 });
   const limitCreateSet = tokenBucketLimiter({ capacity: 10, refillMs: 60_000 });
+  const limitSuggestion = tokenBucketLimiter({ capacity: 30, refillMs: 1_000 });
   const limitBuild = tokenBucketLimiter({ capacity: 10, refillMs: 15_000 });
 
   installAccountRoute({
@@ -115,6 +121,16 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
         cardNumber: getCardNumberParameter(req),
       });
       return null;
+    },
+  });
+  installAccountRoute({
+    name: "suggestScript",
+    limiter: limitSuggestion,
+    handler: async ({ req, viewer }) => {
+      const setId = getCustomSetIdParameter(req);
+      await requireOwnCustomSet({ database: accounts.pool, accountId: viewer.id, setId });
+      const request = parseSuggestScript(req.body);
+      return suggestScript({ index: await getSuggestionIndex(), request });
     },
   });
   installAccountRoute({
@@ -271,6 +287,18 @@ function parseScript(value: unknown): string | null {
     throw new CustomCardsFailure(CustomCardsError.SCRIPT_TOO_LARGE.value);
   }
   return value.trim() === "" ? null : value;
+}
+
+function parseSuggestScript(body: unknown): SuggestCustomScriptRequest {
+  const fields = parseCustomRequestBody(body);
+  const request: SuggestCustomScriptRequest = {};
+  for (const { textKey } of Object.values(CustomTextSection)) {
+    const value = fields[textKey];
+    if (value !== undefined) {
+      request[textKey] = parseCustomText({ value, maxLength: customCardLimits.cardTextMaxLength });
+    }
+  }
+  return request;
 }
 
 function parseCreateBuild(body: unknown): CreateCustomBuildRequest {

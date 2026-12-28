@@ -78,6 +78,8 @@ export const customCardsApi = {
   putCard: ({ setId, cardNumber, request }: WithRequest<"putCard", CardParams>) =>
     send({ name: "putCard", parameters: { setId, cardNumber }, request }),
   deleteCard: ({ setId, cardNumber }: CardParams) => send({ name: "deleteCard", parameters: { setId, cardNumber } }),
+  suggestScript: ({ setId, request }: WithRequest<"suggestScript", SetParams>) =>
+    send({ name: "suggestScript", parameters: { setId }, request }),
   uploadImage: ({ setId, request }: WithRequest<"uploadImage", SetParams>) =>
     send({ name: "uploadImage", parameters: { setId }, request }),
   putShowcaseDeck: ({ setId, deckId, request }: WithRequest<"putShowcaseDeck", ShowcaseDeckParams>) =>

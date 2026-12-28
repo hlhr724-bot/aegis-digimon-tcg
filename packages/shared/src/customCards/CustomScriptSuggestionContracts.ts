@@ -1,0 +1,27 @@
+import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
+import type { CustomClauseMatch } from "#shared/customCards/CustomClauseMatch";
+import type { CustomTextSection } from "#shared/customCards/CustomTextSection";
+
+export type SuggestCustomScriptRequest = Pick<
+  CustomCardFacts,
+  "effectText" | "inheritedEffectText" | "securityEffectText"
+>;
+
+export interface SimilarOfficialClause {
+  text: string;
+  cardIds: string[];
+}
+
+export interface SuggestedClause {
+  section: CustomTextSection;
+  text: string;
+  match: CustomClauseMatch;
+  cardIds: string[];
+  similar: SimilarOfficialClause[];
+}
+
+export interface CustomScriptSuggestion {
+  script: string | null;
+  clauses: SuggestedClause[];
+  isComplete: boolean;
+}

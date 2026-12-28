@@ -19,6 +19,10 @@ import type {
   ResolveCustomReportsRequest,
 } from "#shared/customCards/CustomModerationContracts";
 import type {
+  CustomScriptSuggestion,
+  SuggestCustomScriptRequest,
+} from "#shared/customCards/CustomScriptSuggestionContracts";
+import type {
   CreateCustomSetRequest,
   CustomCardsConfiguration,
   CustomImageUploadResponse,
@@ -50,6 +54,7 @@ export type CustomCardRouteContracts = RouteContracts<{
   deleteSet: { request: null; response: null };
   putCard: { request: CustomSetCardInput; response: CustomSetCard };
   deleteCard: { request: null; response: null };
+  suggestScript: { request: SuggestCustomScriptRequest; response: CustomScriptSuggestion };
   uploadImage: { request: Uint8Array; response: CustomImageUploadResponse };
   putShowcaseDeck: { request: CustomDeckContents; response: CustomShowcaseDeck };
   deleteShowcaseDeck: { request: null; response: null };

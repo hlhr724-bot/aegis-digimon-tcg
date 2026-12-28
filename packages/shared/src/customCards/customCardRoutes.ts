@@ -9,6 +9,7 @@ export const customCardRoutes = {
   deleteSet: { method: "DELETE", path: "/account/custom-sets/:setId" },
   putCard: { method: "PUT", path: "/account/custom-sets/:setId/cards/:cardNumber" },
   deleteCard: { method: "DELETE", path: "/account/custom-sets/:setId/cards/:cardNumber" },
+  suggestScript: { method: "POST", path: "/account/custom-sets/:setId/script-suggestions" },
   uploadImage: { method: "POST", path: "/account/custom-sets/:setId/images" },
   putShowcaseDeck: { method: "PUT", path: "/account/custom-sets/:setId/showcase-decks/:deckId" },
   deleteShowcaseDeck: { method: "DELETE", path: "/account/custom-sets/:setId/showcase-decks/:deckId" },

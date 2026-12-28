@@ -25,6 +25,16 @@ describe("the custom cards client", () => {
     expect(init).toMatchObject({ method: "PATCH", credentials: "include", body: '{"name":"Tide"}' });
   });
 
+  it("sends the typed card text to get a script suggestion", async () => {
+    const suggestion = { script: null, clauses: [], isComplete: false };
+    const fetchStub = stubResponse(() => new Response(JSON.stringify(suggestion)));
+    const request = { effectText: "[On Play] Draw 1 card." };
+    await expect(customCardsApi.suggestScript({ setId: "K7M4Q2XP", request })).resolves.toEqual(suggestion);
+    const [url, init] = fetchStub.mock.calls[0]!;
+    expect(url).toMatch(/\/account\/custom-sets\/K7M4Q2XP\/script-suggestions$/);
+    expect(init).toMatchObject({ method: "POST", credentials: "include", body: JSON.stringify(request) });
+  });
+
   it("sends an image as bytes and a search as a query", async () => {
     const fetchStub = stubResponse(() => new Response("{}"));
     await customCardsApi.uploadImage({ setId: "K7M4Q2XP", request: new Uint8Array([1, 2]) });

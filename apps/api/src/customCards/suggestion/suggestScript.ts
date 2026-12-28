@@ -1,0 +1,73 @@
+import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
+import type {
+  CustomScriptSuggestion,
+  SuggestCustomScriptRequest,
+  SuggestedClause,
+} from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
+import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
+import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
+import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
+import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
+import { splitCardText } from "#api/customCards/suggestion/splitCardText";
+import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
+import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
+
+type Params = { index: SuggestionIndex; request: SuggestCustomScriptRequest };
+type ScriptedClause = { clause: SuggestedClause; piece?: ScriptPiece };
+
+export function suggestScript({ index, request }: Params): CustomScriptSuggestion {
+  const scripted = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) =>
+    splitCardText(request[textKey] ?? "").map(({ text }) => suggestClause({ index, section, text })),
+  );
+  const pieces = scripted.flatMap(({ piece }) => piece ?? []);
+  const keptPieces = new Set(pieces.slice(0, countPiecesThatFit(pieces)));
+  const clauses = scripted.map(({ clause, piece }) =>
+    piece === undefined || keptPieces.has(piece) ? clause : withoutScript(clause),
+  );
+  return {
+    script: keptPieces.size > 0 ? formatCustomScript(combineScriptPieces([...keptPieces])) : null,
+    clauses,
+    isComplete: scripted.length > 0 && keptPieces.size === scripted.length,
+  };
+}
+
+function suggestClause({
+  index,
+  section,
+  text,
+}: Pick<Params, "index"> & Pick<SuggestedClause, "section" | "text">): ScriptedClause {
+  const found = findClauseScript({ index, section, text });
+  if (found !== undefined) {
+    const { match, piece } = found;
+    const clause = { section, text, match, cardIds: found.cardIds.slice(0, suggestionLimits.cardIdsMax), similar: [] };
+    return canCombine([piece]) ? { clause, piece } : { clause: withoutScript(clause) };
+  }
+  const similar = findSimilarClauses({ index, text });
+  const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
+  return { clause: { section, text, match, cardIds: [], similar } };
+}
+
+function withoutScript(clause: SuggestedClause): SuggestedClause {
+  return { ...clause, match: CustomClauseMatch.NONE.value, cardIds: [] };
+}
+
+function canCombine(pieces: readonly ScriptPiece[]): boolean {
+  return validateCustomScript(combineScriptPieces(pieces)).isValid;
+}
+
+function countPiecesThatFit(pieces: readonly ScriptPiece[]): number {
+  let fitting = 0;
+  let tooMany = pieces.length + 1;
+  while (tooMany - fitting > 1) {
+    const middle = tooMany === pieces.length + 1 ? pieces.length : Math.floor((fitting + tooMany) / 2);
+    if (canCombine(pieces.slice(0, middle))) {
+      fitting = middle;
+    } else {
+      tooMany = middle;
+    }
+  }
+  return fitting;
+}
