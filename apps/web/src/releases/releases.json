@@ -1,5 +1,44 @@
 [
   {
+    "version": "1.108.0-beta",
+    "releasedAt": "2026-12-27",
+    "summaryKey": "releases.1.108.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.108.0-beta.feature.handPick"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.feature.phoneHand"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.feature.dialogs"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.feature.securityBattles"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.feature.cardNotices"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.108.0-beta.fix.piercing"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.fix.allyBattle"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.fix.requiredPlays"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.fix.satellamon"
+      },
+      {
+        "textKey": "releases.1.108.0-beta.fix.introAndChat"
+      }
+    ]
+  },
+  {
     "version": "1.107.1-beta",
     "releasedAt": "2026-12-27",
     "summaryKey": "releases.1.107.1-beta.summary",
