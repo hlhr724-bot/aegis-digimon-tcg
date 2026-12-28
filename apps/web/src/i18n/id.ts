@@ -1201,6 +1201,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "Racikan baru.",
   "settings.eyebrow": "Pengaturan",
   "settings.title": "Preferensi",
+  "settings.search": "Cari pengaturan",
+  "settings.searchEmpty": "Tidak ada pengaturan yang cocok dengan pencarian Anda.",
   "settings.local": "Lokal",
   "settings.usernameUpdated": "Nama pengguna diperbarui!",
   "settings.sectionAppearance": "Tampilan",

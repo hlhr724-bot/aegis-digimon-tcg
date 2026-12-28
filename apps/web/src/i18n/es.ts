@@ -929,6 +929,8 @@ export const es: Record<keyof typeof en, string> = {
   "deck.newDeckBlurb": "Una construcción nueva.",
   "settings.eyebrow": "Configuración",
   "settings.title": "Preferencias",
+  "settings.search": "Buscar ajustes",
+  "settings.searchEmpty": "Ningún ajuste coincide con tu búsqueda.",
   "settings.local": "Local",
   "settings.usernameUpdated": "¡Nombre de usuario actualizado!",
   "settings.sectionAppearance": "Apariencia",

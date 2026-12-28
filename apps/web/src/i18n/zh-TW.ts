@@ -1154,6 +1154,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "全新組建。",
   "settings.eyebrow": "設定",
   "settings.title": "偏好設定",
+  "settings.search": "搜尋設定",
+  "settings.searchEmpty": "沒有符合搜尋條件的設定。",
   "settings.local": "本地",
   "settings.usernameUpdated": "使用者名稱已更新！",
   "settings.sectionAppearance": "外觀",

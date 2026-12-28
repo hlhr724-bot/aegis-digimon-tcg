@@ -1227,6 +1227,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "Ein frisches Deck.",
   "settings.eyebrow": "Einstellungen",
   "settings.title": "Einstellungen",
+  "settings.search": "Einstellungen durchsuchen",
+  "settings.searchEmpty": "Keine Einstellungen passen zu Ihrer Suche.",
   "settings.local": "Lokal",
   "settings.usernameUpdated": "Benutzername aktualisiert!",
   "settings.sectionAppearance": "Aussehen",

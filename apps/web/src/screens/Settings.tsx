@@ -7,6 +7,7 @@ import { cardConfirmationModeValues } from "@/game/cardConfirmation/cardConfirma
 import { cardConfirmationPreference } from "@/game/cardConfirmation/cardConfirmationPreference";
 import { BoardSettingGroups } from "@/screens/boardSettings/BoardSettingGroups";
 import { SettingsGroup } from "@/screens/settingsGroup/SettingsGroup";
+import { useSettingsSearch } from "@/screens/settingsSearch/useSettingsSearch";
 import { CardLanguageSettings } from "@/screens/cardLanguage/CardLanguageSettings";
 import type { DeckListing } from "@/game/decks";
 import { SpectatorIdentitySetting } from "@/account/SpectatorIdentitySetting";
@@ -18,7 +19,7 @@ import { CustomMusicPicker } from "../design/CustomMusicPicker";
 import { CustomMusicSlot } from "../design/CustomMusicSlot";
 import { MusicCredits } from "../design/MusicCredits";
 import { InterfaceThemeDialog } from "../design/InterfaceThemePicker";
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Button, Eyebrow, Switch, type PlayerIdentity } from "../design/primitives";
 import { Panel, SectionHeading } from "../design/surfaces";
 import { BoardStyleSettings } from "@/game/arena3d/boardStyle/BoardStyleSettings";
@@ -300,6 +301,9 @@ export function Settings({
   const { t, locale, setLocale } = useTranslation();
   const textScale = useTextScale();
   const [page, setPage] = useState<HTMLElement | null>(null);
+  const [content, setContent] = useState<HTMLElement | null>(null);
+  const [query, setQuery] = useState("");
+  const { hiddenSectionIds, empty } = useSettingsSearch({ content, query });
   const [themeOpen, setThemeOpen] = useState(false);
   const installAvailability = installPrompt.useAvailability();
   const musicOn = useMusicEnabled();
@@ -338,9 +342,11 @@ export function Settings({
     () =>
       SECTIONS.filter(
         (section) =>
-          (hasCloudReplays || section.id !== REPLAYS_SECTION_ID) && (signedIn || section.id !== PROFILE_SECTION_ID),
+          (hasCloudReplays || section.id !== REPLAYS_SECTION_ID) &&
+          (signedIn || section.id !== PROFILE_SECTION_ID) &&
+          !hiddenSectionIds.includes(section.id),
       ),
-    [hasCloudReplays, signedIn],
+    [hasCloudReplays, signedIn, hiddenSectionIds],
   );
   useEffect(() => {
     const section = initialSectionId ? document.getElementById(initialSectionId) : null;
@@ -349,6 +355,16 @@ export function Settings({
     }
     scrollToSection({ root: page, section, behavior: "auto" });
   }, [page, initialSectionId]);
+
+  function search(event: ChangeEvent<HTMLInputElement>) {
+    const field = event.target.closest(".settings-search");
+    if (page && content && field) {
+      const contentAboveField = field.getBoundingClientRect().top - content.getBoundingClientRect().top;
+      page.scrollTop -= Math.max(0, contentAboveField);
+    }
+    setQuery(event.target.value);
+  }
+
   const accountStatus = account ? t("account.connected") : account === null ? t("redesign.settings.guest") : null;
 
   return (
@@ -373,9 +389,28 @@ export function Settings({
         </Panel>
 
         <div className="settings-layout">
-          <SettingsNav sections={sections} root={page} />
+          <div className="settings-sidebar">
+            <label className="settings-search">
+              <Icons.Search size={16} aria-hidden="true" />
+              <span className="aegis-sr-only">{t("settings.search")}</span>
+              <input
+                type="search"
+                name="settingsSearch"
+                autoComplete="off"
+                value={query}
+                placeholder={t("settings.search")}
+                onChange={search}
+              />
+            </label>
+            {sections.length > 0 ? <SettingsNav sections={sections} root={page} /> : null}
+            {empty ? (
+              <p className="settings-search__empty" role="status">
+                {t("settings.searchEmpty")}
+              </p>
+            ) : null}
+          </div>
 
-          <div className="settings-content">
+          <div className="settings-content" ref={setContent}>
             <SettingsCard id="settings-appearance" title={t("settings.sectionAppearance")}>
               <div className="settings-row">
                 <Switch

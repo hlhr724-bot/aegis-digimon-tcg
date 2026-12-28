@@ -1220,6 +1220,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "Une nouvelle construction.",
   "settings.eyebrow": "Paramètres",
   "settings.title": "Préférences",
+  "settings.search": "Rechercher un réglage",
+  "settings.searchEmpty": "Aucun réglage ne correspond à votre recherche.",
   "settings.local": "Local",
   "settings.usernameUpdated": "Nom d'utilisateur mis à jour !",
   "settings.sectionAppearance": "Apparence",

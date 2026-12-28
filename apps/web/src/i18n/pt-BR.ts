@@ -938,6 +938,8 @@ export const ptBR: Record<keyof typeof en, string> = {
 
   "settings.eyebrow": "Ajustes",
   "settings.title": "Preferências",
+  "settings.search": "Buscar configurações",
+  "settings.searchEmpty": "Nenhuma configuração corresponde à busca.",
   "settings.local": "Local",
   "settings.usernameUpdated": "Nome de usuário atualizado!",
   "settings.sectionAppearance": "Aparência",
