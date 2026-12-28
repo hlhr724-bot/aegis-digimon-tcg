@@ -125,10 +125,10 @@ export const ANIMATION_TIMINGS = {
   showcaseHold: 160,
   /** Two equal beats: narrow/stretch, then move upward. */
   showcaseOut: 140,
-  grandEntranceRise: 280,
-  grandEntranceReveal: 320,
-  grandEntranceHold: 540,
-  grandEntranceLand: 310,
+  grandEntranceRise: 200,
+  grandEntranceReveal: 240,
+  grandEntranceHold: 220,
+  grandEntranceLand: 240,
   grandEntranceImpact: 420,
   grandEntranceCalm: 1100,
   /** Multi-card reveals retain their own reading and entrance/exit budgets. */
