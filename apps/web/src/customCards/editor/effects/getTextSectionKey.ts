@@ -6,6 +6,7 @@ const SECTION_KEYS: Record<CustomTextSection, TranslationKey> = {
   inherited: "customCards.editor.text.inherited",
   security: "customCards.editor.text.security",
   option: "customCards.editor.text.option",
+  link: "library.linkEffect",
 };
 
 export function getTextSectionKey(section: CustomTextSection): TranslationKey {

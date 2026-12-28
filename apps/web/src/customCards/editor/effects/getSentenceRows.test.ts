@@ -42,7 +42,7 @@ function readRows(effects: CardEffect[]) {
 
 describe("placing effects next to their sentences", () => {
   it("follows the effect counts of an unchanged suggestion", () => {
-    expect(readRows([DRAW, MEMORY, JAMMING])).toEqual([[[0], [], [], [1], []], [[2], []], [[]], [[]]]);
+    expect(readRows([DRAW, MEMORY, JAMMING])).toEqual([[[0], [], [], [1], []], [[2], []], [[]], [[]], [[]]]);
   });
 
   it("puts a built effect next to the sentence it was written for", () => {
@@ -96,6 +96,24 @@ describe("placing effects next to their sentences", () => {
       ["option", 1],
     ]);
     expect(readSections(false)).toEqual([["effect", 0], ["option"]]);
+  });
+
+  it("puts a linked effect next to its link sentence", () => {
+    const linked: CardEffect = { ...MEMORY, isLinked: true };
+    const linkSuggestion: CustomScriptSuggestion = {
+      script: JSON.stringify({ effects: [DRAW, linked] }),
+      isComplete: true,
+      clauses: [createClause({ text: "Draw" }), createClause({ text: "Memory", section: "link" })],
+    };
+    const script: CompiledCard = { coverage: "full", residual: [], effects: [DRAW, linked] };
+    expect(
+      getSentenceRows({ suggestion: linkSuggestion, script }).flatMap(({ section, rows }) =>
+        rows.map(({ effectIndexes }) => [section, ...effectIndexes]),
+      ),
+    ).toEqual([
+      ["effect", 0],
+      ["link", 1],
+    ]);
   });
 
   it("lists effects that fit no sentence apart", () => {

@@ -62,6 +62,12 @@ const optionSide: Partial<CustomCardFacts> = {
   optionColors: [CardColor.Blue],
 };
 const ace: Partial<CustomCardFacts> = { overflowMemory: 3 };
+const link: Partial<CustomCardFacts> = {
+  inheritedEffectText: undefined,
+  linkDp: 2000,
+  linkRequirementText: "[Link] [Appmon] trait: Cost 1",
+  linkEffectText: "[When Linking] ＜Draw 2＞.",
+};
 const threeColors = [CardColor.Blue, CardColor.Red, CardColor.Green];
 
 describe("template card face", () => {
@@ -266,6 +272,60 @@ describe("template card face", () => {
     const { overflows, texts } = layout({ ...ace, inheritedEffectText: longText(1000) });
     expect(overflows).toEqual([CustomCardTextBlock.INHERITED_EFFECT.value]);
     expect(Math.max(...texts.map((command) => command.y))).toBeLessThan(customCardLimits.faceHeight);
+  });
+
+  it.each([
+    { kind: CardKind.Digimon, layer: "background-digimon" },
+    { kind: CardKind.Option, layer: "background-option" },
+  ])("prints the link box of a $kind in place of the inherited box", ({ kind, layer }) => {
+    const { texts, layerNames, overflows } = layout({ ...link, kind });
+    const words = texts.map(({ text }) => text);
+    expect(words).toEqual(expect.arrayContaining(["LINK", "+2000", "Link", "When Linking", "Draw 2", "Draw 1"]));
+    expect(words.join(" ")).toContain("trait: Cost 1");
+    expect(layerNames).toContain(layer);
+    expect(layerNames.filter((name) => /^(inherited|security)-/.test(name))).toEqual([]);
+    const effectY = texts.find(({ text }) => text === "Draw 1")?.y ?? 0;
+    const linkY = texts.find(({ text }) => text === "Draw 2")?.y ?? 0;
+    expect(linkY).toBeGreaterThan(effectY);
+    expect(overflows).toEqual([]);
+  });
+
+  it("uses only stored layers for a Link card of any color and cost", () => {
+    const missing = [CardKind.Digimon, CardKind.Option]
+      .flatMap((kind) =>
+        COLORS.flatMap((color) =>
+          [undefined, 5].flatMap((playCost) =>
+            [3, 6].flatMap((level) => layout({ ...link, kind, colors: [color], playCost, level }).layerNames),
+          ),
+        ),
+      )
+      .filter((name) => !existsSync(join(FRAME_DIRECTORY, `${name}.webp`)));
+    expect(missing).toEqual([]);
+  });
+
+  it("reports a link effect that does not fit in the link box", () => {
+    const { overflows, texts } = layout({ ...link, linkEffectText: longText(1000) });
+    expect(overflows).toEqual([CustomCardTextBlock.LINK_EFFECT.value]);
+    expect(Math.max(...texts.map((command) => command.y))).toBeLessThan(customCardLimits.faceHeight);
+  });
+
+  it("keeps the link facts when the frame layers are missing", () => {
+    const words = layout(link, undefined, false)
+      .texts.map(({ text }) => text)
+      .join(" ");
+    expect(words).toContain("LINK EFFECT");
+    expect(words).toContain("+2000 DP");
+    expect(words).toContain("trait: Cost 1");
+    expect(words).toContain("Draw 2");
+  });
+
+  it("leaves the colored first row of the inherited layer out", () => {
+    const { layers } = layout({ colors: [CardColor.Black, CardColor.Red] });
+    const boxes = layers.filter((command) => command.layer.startsWith("inherited-"));
+    expect(boxes).toHaveLength(2);
+    for (const { source } of boxes) {
+      expect(source?.y).toBeCloseTo(1 / 179);
+    }
   });
 
   it("splits the colored layers of a three-color card in thirds", () => {

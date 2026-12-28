@@ -23,7 +23,8 @@ export function checkCustomBuild(payload: CustomBuildPayload): CheckedCustomBuil
     if (definitions.has(cardId)) {
       return { isLoaded: false, reason: CustomBuildRefusalReason.DUPLICATE_CARD.value, cardId };
     }
-    const texts = { ...definition, optionEffectText: definition.optionEffect };
+    const { optionEffect: optionEffectText, linkEffect: linkEffectText } = definition;
+    const texts = { ...definition, optionEffectText, linkEffectText };
     if (definition.custom.isScripted !== hasCustomScriptForTexts({ texts, script: compiled })) {
       return { isLoaded: false, reason: CustomBuildRefusalReason.SCRIPT_MISMATCH.value, cardId };
     }

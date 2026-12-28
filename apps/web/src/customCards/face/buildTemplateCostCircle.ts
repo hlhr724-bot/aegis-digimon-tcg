@@ -17,11 +17,13 @@ const NUMBER = { centerX: 372, centerY: 362, size: 72 };
 const CIRCLE_LAYERS: Record<CustomCardTemplateShape, string> = {
   digimon: "cost-play",
   "digimon-tall": "cost-play",
+  "digimon-link": "cost-play",
   ace: "cost-play",
   dual: "cost-dual",
   egg: "cost-egg",
   tamer: "cost-play",
   option: "cost-use",
+  "option-link": "cost-use",
 };
 
 export function buildTemplateCostCircle({ facts: { playCost }, shape, colors }: Params): CustomCardFaceCommand[] {

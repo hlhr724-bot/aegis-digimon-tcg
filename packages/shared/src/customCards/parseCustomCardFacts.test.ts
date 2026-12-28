@@ -26,6 +26,7 @@ const identity = {
   faceImageHash: "a".repeat(64),
 };
 const { level: _level, ...digimonWithoutLevel } = { ...digimon, evoCosts: [] };
+const linkSide = { linkDp: 2000, linkRequirementText: "[Link] [Appmon] trait: Cost 1", linkEffectText: "＜Raid＞." };
 const optionSide = { optionName: "Tidal Crash", optionEffectText: "[Main] Draw 2.", optionColors: ["Blue"] };
 
 describe("accepted facts", () => {
@@ -151,6 +152,34 @@ describe("special card types", () => {
     expect(build(kind === "Digimon" ? { ...facts, dp: 1000 } : facts)?.colors).toEqual(colors);
   });
 
+  it.each(["Digimon", "Option"])("builds a Link %s with the official definition fields", (kind) => {
+    const option = { name: "Plug", kind, colors: ["Blue"], playCost: 3, evoCosts: [], attributes: [], types: [] };
+    const definition = build({ ...(kind === "Digimon" ? digimon : option), ...linkSide });
+    expect(definition).toMatchObject({
+      kinds: [kind],
+      linkDp: 2000,
+      linkRequirement: "[Link] [Appmon] trait: Cost 1",
+      linkEffect: "＜Raid＞.",
+    });
+    expect(definition).not.toHaveProperty("linkRequirementText");
+    expect(definition).not.toHaveProperty("linkEffectText");
+  });
+
+  it.each([1000, 7000, 10_000])("accepts a link DP of %i and no link effect", (linkDp) => {
+    const { linkEffectText: _linkEffectText, ...withoutEffect } = linkSide;
+    const definition = build({ ...digimon, ...withoutEffect, linkDp });
+    expect(definition).toMatchObject({ linkDp });
+    expect(definition).not.toHaveProperty("linkEffect");
+  });
+
+  it("accepts the printed link requirement of every official Link card", () => {
+    const requirements = allCards().flatMap(({ linkRequirement }) => linkRequirement ?? []);
+    expect(requirements.length).toBeGreaterThanOrEqual(77);
+    for (const linkRequirementText of requirements) {
+      expect(parseCustomCardFacts({ ...digimon, ...linkSide, linkRequirementText })).toMatchObject({ ok: true });
+    }
+  });
+
   it("leaves the level key out of a Digimon and a Digi-Egg without a level", () => {
     const egg = { name: "Core", kind: "DigiEgg", colors: ["White"], evoCosts: [], attributes: [], types: [] };
     expect(build(digimonWithoutLevel)).not.toHaveProperty("level");
@@ -216,6 +245,21 @@ describe("rejected facts", () => {
     [{ ...optionSide, optionColors: ["Blue", "Blue"] }, ["optionColors", 1], "duplicate"],
     [{ ...optionSide, inheritedEffectText: "Draw 1." }, ["inheritedEffectText"], "not_applicable"],
     [{ ...optionSide, securityEffectText: "Draw 1." }, ["securityEffectText"], "not_applicable"],
+    [{ ...linkSide, linkDp: undefined }, ["linkDp"], "required"],
+    [{ ...linkSide, linkDp: 0 }, ["linkDp"], "out_of_range"],
+    [{ ...linkSide, linkDp: 11_000 }, ["linkDp"], "out_of_range"],
+    [{ ...linkSide, linkDp: 1500 }, ["linkDp"], "invalid_value"],
+    [{ ...linkSide, linkRequirementText: " " }, ["linkRequirementText"], "required"],
+    [{ ...linkSide, linkRequirementText: "[Link] [Appmon] trait" }, ["linkRequirementText"], "invalid_value"],
+    [{ ...linkSide, linkRequirementText: "[Link] Appmon: Cost 1" }, ["linkRequirementText"], "invalid_value"],
+    [{ ...linkSide, linkRequirementText: "[Link] [A]/[B] trait: Cost 1" }, ["linkRequirementText"], "invalid_value"],
+    [{ ...linkSide, linkRequirementText: "[Link] [Cost 0] trait: Cost 9" }, ["linkRequirementText"], "invalid_value"],
+    [{ ...linkSide, linkRequirementText: `[Link] [${"x".repeat(90)}]: Cost 1` }, ["linkRequirementText"], "too_long"],
+    [{ ...linkSide, linkEffectText: "x".repeat(1001) }, ["linkEffectText"], "too_long"],
+    [{ ...linkSide, inheritedEffectText: "Draw 1." }, ["inheritedEffectText"], "not_applicable"],
+    [{ ...linkSide, securityEffectText: "Draw 1." }, ["securityEffectText"], "not_applicable"],
+    [{ linkDp: 2000, ...optionSide }, ["linkDp"], "not_applicable"],
+    [{ linkDp: 2000, overflowMemory: 3 }, ["linkDp"], "not_applicable"],
   ])("reports %j at %j as %s", (change, path, code) => {
     expect(parseCustomCardFacts({ ...digimon, ...change })).toEqual({ ok: false, problems: [{ path, code }] });
   });
@@ -243,6 +287,14 @@ describe("rejected facts", () => {
     expect(parseCustomCardFacts(tamer)).toEqual({
       ok: false,
       problems: Object.keys(optionSide).map((field) => ({ path: [field], code: "not_applicable" })),
+    });
+  });
+
+  it.each(["Tamer", "DigiEgg"])("refuses a link side on a %s", (kind) => {
+    const facts = { name: "Maren", kind, colors: ["Blue"], ...(kind === "Tamer" && { playCost: 3 }), ...linkSide };
+    expect(parseCustomCardFacts(facts)).toEqual({
+      ok: false,
+      problems: Object.keys(linkSide).map((field) => ({ path: [field], code: "not_applicable" })),
     });
   });
 

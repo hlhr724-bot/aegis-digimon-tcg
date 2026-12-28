@@ -26,6 +26,7 @@ const LABELS: Partial<Record<CustomCardTextBlock, string>> = {
   [CustomCardTextBlock.INHERITED_EFFECT.value]: "INHERITED EFFECT",
   [CustomCardTextBlock.SECURITY_EFFECT.value]: "SECURITY EFFECT",
   [CustomCardTextBlock.OPTION_EFFECT.value]: "OPTION EFFECT",
+  [CustomCardTextBlock.LINK_EFFECT.value]: "LINK EFFECT",
 };
 const LABEL_FONT_SIZE = 20;
 const LABEL_RISE = 3;

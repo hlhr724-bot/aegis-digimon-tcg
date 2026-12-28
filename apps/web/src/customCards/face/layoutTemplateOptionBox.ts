@@ -1,10 +1,10 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
-import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
-import { buildFacePath } from "@/customCards/face/buildFacePath";
 import { buildFaceText } from "@/customCards/face/buildFaceText";
 import { buildSectionTextCommands } from "@/customCards/face/buildSectionTextCommands";
+import { buildTemplatePart } from "@/customCards/face/buildTemplatePart";
+import { buildTemplateTintedPart } from "@/customCards/face/buildTemplateTintedPart";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
-import type { CustomCardFaceCommand, FaceBox } from "@/customCards/face/CustomCardFaceCommand";
+import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
 import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
 import { customCardFrameFills } from "@/customCards/face/customCardFrameFills";
@@ -13,7 +13,6 @@ import { customCardTemplateTextType } from "@/customCards/face/customCardTemplat
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { fitCustomCardSections } from "@/customCards/face/fitCustomCardSections";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
-import { getTemplateBox } from "@/customCards/face/getTemplateBox";
 import { getTemplateFont } from "@/customCards/face/getTemplateFont";
 import { getTemplateTextTheme } from "@/customCards/face/getTemplateTextTheme";
 import { getTemplateX } from "@/customCards/face/getTemplateX";
@@ -26,9 +25,6 @@ type Params = {
   measure: FaceTextMeasurer;
 };
 type Result = { commands: CustomCardFaceCommand[]; cutBlocks: CustomCardTextBlock[] };
-type Corners = { topLeft?: number; topRight?: number; bottomRight?: number; bottomLeft?: number };
-type PartParams = { box: FaceBox; fill: string; corners?: Corners };
-type TintedPartParams = Omit<PartParams, "fill"> & { colors: readonly CustomCardFrameColor[] };
 
 const { bandLeft, bandWidth, textLeft, textRight, shapes } = customCardTemplateMetrics;
 const { footTop, footHeight } = shapes.dual;
@@ -51,32 +47,10 @@ const NAME = {
   sizes: { max: 34, twoLineMax: 18, min: 13 },
 };
 
-function buildPart({ box, fill, corners }: PartParams): CustomCardFaceCommand {
-  return buildFacePath({ path: buildChamferedPath({ ...getTemplateBox(box), ...corners }), fill });
-}
-
-function buildTintedPart({ box, colors, corners = {} }: TintedPartParams): CustomCardFaceCommand[] {
-  const width = box.width / colors.length;
-  return colors.map((color, index) => {
-    const isFirst = index === 0;
-    const isLast = index === colors.length - 1;
-    return buildPart({
-      box: { ...box, x: box.x + index * width, width },
-      fill: customCardFrameFills[color],
-      corners: {
-        topLeft: isFirst ? corners.topLeft : 0,
-        bottomLeft: isFirst ? corners.bottomLeft : 0,
-        topRight: isLast ? corners.topRight : 0,
-        bottomRight: isLast ? corners.bottomRight : 0,
-      },
-    });
-  });
-}
-
 function buildUseCost(playCost: number | undefined): CustomCardFaceCommand[] {
   const baseline = (size: number) => getCenteredBaseline({ centerY: getTemplateY(NAME_CENTER_Y), size });
   return [
-    buildPart({
+    buildTemplatePart({
       box: { x: bandLeft, y: footTop, width: USE.width, height: NAME_BAND_HEIGHT },
       fill: "#d3d3d3",
       corners: { topLeft: CORNER },
@@ -88,7 +62,7 @@ function buildUseCost(playCost: number | undefined): CustomCardFaceCommand[] {
       font: getTemplateFont({ family: "text", size: USE.labelSize }),
       fill: customCardFacePalette.ink,
     }),
-    buildPart({
+    buildTemplatePart({
       box: { x: bandLeft + USE.costX, y: footTop, width: USE.costWidth, height: NAME_BAND_HEIGHT },
       fill: customCardFacePalette.ink,
       corners: { topLeft: USE.corner, topRight: USE.corner, bottomRight: USE.corner, bottomLeft: USE.corner },
@@ -109,13 +83,13 @@ function buildUseCost(playCost: number | undefined): CustomCardFaceCommand[] {
 function buildColorRequirement(colors: readonly CustomCardFrameColor[]): CustomCardFaceCommand[] {
   const { width, firstBar, barStep, barWidth, barInset, unlitFill } = COLOR_PANEL;
   return [
-    buildPart({
+    buildTemplatePart({
       box: { x: RIGHT - width, y: footTop, width, height: NAME_BAND_HEIGHT },
       fill: customCardFacePalette.ink,
       corners: { topRight: CORNER },
     }),
     ...COLOR_BARS.map((color, index) =>
-      buildPart({
+      buildTemplatePart({
         box: {
           x: RIGHT - width + firstBar + index * barStep,
           y: footTop + barInset,
@@ -146,17 +120,17 @@ export function layoutTemplateOptionBox({ facts, colors, measure }: Params): Res
   });
   return {
     commands: [
-      buildPart({
+      buildTemplatePart({
         box: { x: bandLeft - EDGE, y: footTop - EDGE, width: bandWidth + 2 * EDGE, height: footHeight + 2 * EDGE },
         fill: customCardFacePalette.ink,
         corners: { topLeft: CORNER, topRight: CORNER, bottomRight: CORNER, bottomLeft: CORNER },
       }),
-      ...buildTintedPart({
+      ...buildTemplateTintedPart({
         box: { x: bandLeft, y: footTop, width: bandWidth, height: NAME_BAND_HEIGHT },
         colors,
         corners: { topLeft: CORNER, topRight: CORNER },
       }),
-      ...buildTintedPart({
+      ...buildTemplateTintedPart({
         box: { x: bandLeft, y: textTop, width: bandWidth, height: footTop + footHeight - textTop },
         colors,
         corners: { bottomLeft: CORNER, bottomRight: CORNER },

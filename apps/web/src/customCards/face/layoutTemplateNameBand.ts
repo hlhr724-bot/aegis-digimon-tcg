@@ -1,4 +1,5 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { CardKind } from "@aegis/shared/schema/enums";
 import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
 import { buildFacePath } from "@/customCards/face/buildFacePath";
 import { buildFaceText } from "@/customCards/face/buildFaceText";
@@ -34,7 +35,7 @@ const ID = { right: 2745, size: 24, rarityRight: 2738, raritySize: 17, rarityPad
 export function layoutTemplateNameBand({ facts, displayId, shape, colors, measure }: Params): Result {
   const { bandLeft, bandWidth, shapes } = customCardTemplateMetrics;
   const { bandTop, bandHeight, bandCenterY } = shapes[shape];
-  const hasLevelBlock = shape !== CustomCardTemplateShape.TAMER.value && shape !== CustomCardTemplateShape.OPTION.value;
+  const hasLevelBlock = facts.kind === CardKind.Digimon || facts.kind === CardKind.DigiEgg;
   const centerY = getTemplateY(bandCenterY);
   const isAce = shape === CustomCardTemplateShape.ACE.value;
   const nameCenterX = isAce ? NAME.centerX - ACE_LOGO.width / 2 : NAME.centerX;

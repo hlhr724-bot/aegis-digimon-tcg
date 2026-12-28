@@ -12,6 +12,7 @@ export function createSectionEffect({ section, trigger, sentence }: Params): Car
     ...(isStorable && { description: sentence }),
     ...(section === CustomTextSection.INHERITED.value && { isInherited: true }),
     ...(section === CustomTextSection.SECURITY.value && { isSecurity: true }),
+    ...(section === CustomTextSection.LINK.value && { isLinked: true }),
     ...(trigger === null && { keywords: [{ keyword: "Blocker" as const }] }),
     actions: [],
   };

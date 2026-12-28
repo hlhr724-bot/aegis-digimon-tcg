@@ -72,8 +72,9 @@ beforeAll(async () => {
     }
     const visibleIndex = hideSentence(sentence);
     const section =
-      [CustomTextSection.SECURITY, CustomTextSection.OPTION].find(({ value }) => timing.startsWith(value))?.value ??
-      CustomTextSection.EFFECT.value;
+      [CustomTextSection.SECURITY, CustomTextSection.OPTION, CustomTextSection.LINK].find(({ value }) =>
+        timing.startsWith(value),
+      )?.value ?? CustomTextSection.EFFECT.value;
     const found = findCombinedScript({ index: visibleIndex, section, text: printSentence(sentence) });
     if (found === undefined || !validateCustomScript({ effects: found.piece.effects }).isValid) {
       return [];

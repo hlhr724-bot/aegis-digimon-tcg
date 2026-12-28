@@ -1,4 +1,5 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { CardKind } from "@aegis/shared/schema/enums";
 import { buildSectionTextCommands } from "@/customCards/face/buildSectionTextCommands";
 import { buildTemplateColorLayers } from "@/customCards/face/buildTemplateColorLayers";
 import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
@@ -6,7 +7,7 @@ import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
-import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
+import type { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
 import { customCardTemplateTextType } from "@/customCards/face/customCardTemplateTextType";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { fitCustomCardSections, type FittedSection } from "@/customCards/face/fitCustomCardSections";
@@ -82,7 +83,7 @@ function buildOptionPanel({ top, hasCost }: OptionPanelParams): CustomCardFaceCo
 export function layoutTemplateEffect({ facts, shape, colors, minTop, measure }: Params): Result {
   const { textLeft, textRight, shapes } = customCardTemplateMetrics;
   const { effectBottom, effectTextBottom } = shapes[shape];
-  const isOption = shape === CustomCardTemplateShape.OPTION.value;
+  const isOption = facts.kind === CardKind.Option;
   const effectText = facts.effectText?.trim() ?? "";
   const hasCost = facts.playCost !== undefined;
   if (effectText === "") {

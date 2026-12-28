@@ -19,6 +19,8 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     optionName,
     optionEffectText,
     optionColors,
+    linkRequirementText,
+    linkEffectText,
     maxCountInDeck = customCardLimits.copiesPerDeck,
     ...printedFacts
   } = facts;
@@ -38,6 +40,8 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
       optionEffect: optionEffectText,
       optionColorRequirements: optionColors,
     }),
+    ...(linkRequirementText !== undefined && { linkRequirement: linkRequirementText }),
+    ...(linkEffectText !== undefined && { linkEffect: linkEffectText }),
     maxCountInDeck,
     custom: identity,
   };

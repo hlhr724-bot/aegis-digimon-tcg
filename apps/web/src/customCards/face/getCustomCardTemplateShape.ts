@@ -11,13 +11,16 @@ export function getCustomCardTemplateShape(facts: CustomCardFacts): CustomCardTe
     case CardKind.Tamer:
       return CustomCardTemplateShape.TAMER.value;
     case CardKind.Option:
-      return CustomCardTemplateShape.OPTION.value;
+      return (facts.linkDp === undefined ? CustomCardTemplateShape.OPTION : CustomCardTemplateShape.OPTION_LINK).value;
     case CardKind.Digimon: {
       if (facts.optionName !== undefined) {
         return CustomCardTemplateShape.DUAL.value;
       }
       if (facts.overflowMemory !== undefined) {
         return CustomCardTemplateShape.ACE.value;
+      }
+      if (facts.linkDp !== undefined) {
+        return CustomCardTemplateShape.DIGIMON_LINK.value;
       }
       const hasFootText = Boolean(facts.inheritedEffectText?.trim() || facts.securityEffectText?.trim());
       const isTall = (facts.level ?? 0) >= TALL_LEVEL_MIN && !hasFootText;

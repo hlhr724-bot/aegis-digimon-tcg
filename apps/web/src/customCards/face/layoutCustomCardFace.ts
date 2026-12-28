@@ -45,6 +45,7 @@ const ID_PLATE = { width: 152, height: 44, chamfer: 16, fontSize: 23 };
 
 function getSections(facts: CustomCardFacts): CustomCardSection[] {
   const { effectText, inheritedEffectText, securityEffectText, optionName, optionEffectText, overflowMemory } = facts;
+  const { linkDp, linkRequirementText, linkEffectText } = facts;
   const overflowText =
     overflowMemory === undefined
       ? undefined
@@ -63,6 +64,12 @@ function getSections(facts: CustomCardFacts): CustomCardSection[] {
     {
       block: CustomCardTextBlock.OPTION_EFFECT.value,
       text: [optionName, optionEffectText].filter(Boolean).join("\n"),
+      fixedHeight: footHeight,
+    },
+    {
+      block: CustomCardTextBlock.LINK_EFFECT.value,
+      text:
+        linkDp === undefined ? "" : [`+${linkDp} DP`, linkRequirementText, linkEffectText].filter(Boolean).join("\n"),
       fixedHeight: footHeight,
     },
   ];

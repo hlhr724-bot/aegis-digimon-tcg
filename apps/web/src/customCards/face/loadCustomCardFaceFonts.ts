@@ -21,6 +21,8 @@ export async function loadCustomCardFaceFonts({ facts }: Pick<CustomCardFaceInpu
     facts.securityEffectText,
     optionName,
     facts.optionEffectText,
+    facts.linkRequirementText,
+    facts.linkEffectText,
   ].join("");
   await Promise.allSettled(
     Object.values(customCardFaceFonts).map((family) =>

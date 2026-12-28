@@ -3,7 +3,7 @@ import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceComm
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
 
 type Params = Pick<FaceTextCommand, "text" | "x" | "y" | "font"> &
-  Partial<Pick<FaceTextCommand, "fill" | "align" | "stroke" | "strokeWidth">>;
+  Partial<Pick<FaceTextCommand, "fill" | "align" | "stroke" | "strokeWidth" | "isSideways">>;
 
 export function buildFaceText({
   fill = customCardFacePalette.onInk,

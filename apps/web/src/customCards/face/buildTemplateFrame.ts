@@ -19,6 +19,10 @@ type OutlineParams = Omit<Params, "facts"> & { costSuffix: string };
 
 const OUTLINE = { x: 90, y: 70.5, width: 2717, height: 3950 };
 const TALL_SIDES = { top: 0.4, bottom: 0.7727, faceBottom: 3623 };
+const LINK_BACKGROUNDS: Partial<Record<CustomCardTemplateShape, CustomCardTemplateShape>> = {
+  "digimon-link": CustomCardTemplateShape.DIGIMON.value,
+  "option-link": CustomCardTemplateShape.OPTION.value,
+};
 const BORDER = { x: 166, width: 2632, height: 67, lift: 80 };
 
 function buildOutline({ shape, colors, optionColors, costSuffix }: OutlineParams): CustomCardFaceCommand[] {
@@ -26,7 +30,8 @@ function buildOutline({ shape, colors, optionColors, costSuffix }: OutlineParams
     return buildTemplateDualOutline({ colors, optionColors });
   }
   const isTall = shape === CustomCardTemplateShape.DIGIMON_TALL.value;
-  const isDigimon = isTall || shape === CustomCardTemplateShape.DIGIMON.value;
+  const isDigimon =
+    isTall || shape === CustomCardTemplateShape.DIGIMON.value || shape === CustomCardTemplateShape.DIGIMON_LINK.value;
   const getLayer = (color: CustomCardFrameColor) => `outline-${isDigimon ? "digimon" : "tamer"}-${color}${costSuffix}`;
   if (!isTall) {
     return buildTemplateColorLayers({ colors, getLayer, box: OUTLINE });
@@ -57,10 +62,10 @@ export function buildTemplateFrame({ facts, shape, colors, optionColors }: Param
   }
   const costSuffix = facts.playCost === undefined && !isEgg && !isDual ? "-no-cost" : "";
   const background = buildTemplateLayer({
-    layer: `background-${shape}${costSuffix}`,
+    layer: `background-${LINK_BACKGROUNDS[shape] ?? shape}${costSuffix}`,
     box: { x: 0, y: 0, width, height },
   });
-  if (shape === CustomCardTemplateShape.OPTION.value) {
+  if (facts.kind === CardKind.Option) {
     return [background];
   }
   const border =

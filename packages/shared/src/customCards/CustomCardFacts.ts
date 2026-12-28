@@ -21,6 +21,9 @@ export interface CustomCardFacts {
   optionName?: string;
   optionEffectText?: string;
   optionColors?: CardColor[];
+  linkDp?: number;
+  linkRequirementText?: string;
+  linkEffectText?: string;
   rarity?: PackRarity;
   maxCountInDeck?: number;
 }

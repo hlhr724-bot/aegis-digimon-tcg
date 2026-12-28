@@ -12,6 +12,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.overflow.optionName": "Le nom de l’Option est trop long pour la carte. Raccourcissez-le.",
   "customCards.editor.overflow.optionEffectText":
     "Le texte d’effet d’Option ne tient pas sur la carte. Raccourcissez-le.",
+  "customCards.editor.overflow.linkEffectText": "Le texte d’effet de Link ne tient pas sur la carte. Raccourcissez-le.",
   "customCards.editor.imageError.unsupportedType": "Choisissez une image PNG ou JPEG.",
   "customCards.editor.imageError.unreadable": "Aegis ne peut pas ouvrir cette image. Choisissez un autre fichier.",
   "customCards.editor.imageError.tooLarge":
@@ -109,6 +110,14 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.optionColors": "Couleurs requises pour l’Option",
   "customCards.editor.details.optionColorsHint":
     "Les joueurs ont besoin de ces couleurs de leur côté pour utiliser l’Option.",
+  "customCards.editor.details.link": "Link",
+  "customCards.editor.details.isLink": "Carte Link : les joueurs peuvent la lier à un Digimon",
+  "customCards.editor.details.isLinkHint":
+    "La carte affiche un cadre Link à la place des effets hérité et de sécurité.",
+  "customCards.editor.details.linkUnavailable": "Une carte Dual ou ACE ne peut pas être une carte Link.",
+  "customCards.editor.details.linkDp": "DP de Link",
+  "customCards.editor.details.linkRequirement": "Condition de Link",
+  "customCards.editor.details.linkRequirementHint": "Écrivez-la sous l’une de ces formes : {forms}",
   "customCards.editor.text.title": "Texte de la carte",
   "customCards.editor.text.note":
     "Rédigez le texte comme sur une carte officielle. Une carte sans texte d’effet fonctionne automatiquement.",

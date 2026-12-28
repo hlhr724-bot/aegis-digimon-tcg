@@ -3,7 +3,7 @@ import type {
   ReadbackSegment,
 } from "@aegis/shared/customCards/script/CustomScriptReadback";
 
-const SECTION_FIELDS: ReadonlySet<unknown> = new Set(["isInherited", "isSecurity"]);
+const SECTION_FIELDS: ReadonlySet<unknown> = new Set(["isInherited", "isSecurity", "isLinked"]);
 
 function isSectionMark(segments: readonly ReadbackSegment[]): boolean {
   const [segment] = segments;

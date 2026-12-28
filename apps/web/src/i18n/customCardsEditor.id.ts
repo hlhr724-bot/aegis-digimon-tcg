@@ -8,6 +8,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.overflow.securityEffectText": "Teks efek security tidak muat di kartu. Persingkat lagi.",
   "customCards.editor.overflow.optionName": "Nama Option terlalu panjang untuk kartu ini. Persingkat lagi.",
   "customCards.editor.overflow.optionEffectText": "Teks efek Option tidak muat di kartu. Persingkat lagi.",
+  "customCards.editor.overflow.linkEffectText": "Teks efek Link tidak muat di kartu. Persingkat lagi.",
   "customCards.editor.imageError.unsupportedType": "Pilih gambar PNG atau JPEG.",
   "customCards.editor.imageError.unreadable": "Aegis tidak bisa membuka gambar ini. Pilih file lain.",
   "customCards.editor.imageError.tooLarge":
@@ -104,6 +105,14 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.optionName": "Nama Option",
   "customCards.editor.details.optionColors": "Syarat warna Option",
   "customCards.editor.details.optionColorsHint": "Pemain memerlukan warna ini di sisinya untuk menggunakan Option.",
+  "customCards.editor.details.link": "Link",
+  "customCards.editor.details.isLink": "Kartu Link: pemain dapat me-Link kartu ini ke Digimon",
+  "customCards.editor.details.isLinkHint":
+    "Kartu ini menampilkan kotak Link sebagai ganti inherited effect dan efek security.",
+  "customCards.editor.details.linkUnavailable": "Kartu Dual atau ACE tidak bisa menjadi kartu Link.",
+  "customCards.editor.details.linkDp": "DP Link",
+  "customCards.editor.details.linkRequirement": "Syarat Link",
+  "customCards.editor.details.linkRequirementHint": "Tulis dalam salah satu bentuk ini: {forms}",
   "customCards.editor.text.title": "Teks kartu",
   "customCards.editor.text.note": "Tulis teks seperti kartu resmi. Kartu tanpa teks efek berjalan secara otomatis.",
   "customCards.editor.text.effect": "Efek",

@@ -8,6 +8,9 @@ export function getEffectSection({ effect, isDual }: Params): CustomTextSection 
   if (effect.isInherited) {
     return CustomTextSection.INHERITED.value;
   }
+  if (effect.isLinked) {
+    return CustomTextSection.LINK.value;
+  }
   if (effect.isSecurity || effect.trigger === "Security") {
     return CustomTextSection.SECURITY.value;
   }

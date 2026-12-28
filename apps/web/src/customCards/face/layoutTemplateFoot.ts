@@ -34,6 +34,7 @@ type LayerParams = Pick<Params, "shape"> & {
 const COLUMN_GAP = 20;
 const EMBLEM_SHARE = 0.2;
 const CORNER_SHARE = 0.03;
+const FIRST_LAYER_ROW = 1 / 179;
 const TEXT_LEFT = 505;
 const TEXT_MARGIN = 65;
 const TEXT_TOP = 38;
@@ -45,11 +46,13 @@ const COLUMN_TEXT_MARGIN = 19;
 const VISIBLE_BOTTOM = {
   digimon: { inherited: 4095, security: 4005 },
   "digimon-tall": { inherited: 0, security: 0 },
+  "digimon-link": { inherited: 0, security: 0 },
   ace: { inherited: 0, security: 0 },
   dual: { inherited: 0, security: 0 },
   egg: { inherited: 4020, security: 4010 },
   tamer: { inherited: 4095, security: 4010 },
   option: { inherited: 4095, security: 4010 },
+  "option-link": { inherited: 0, security: 0 },
 } as const satisfies Record<CustomCardTemplateShape, { inherited: number; security: number }>;
 
 function getBoxLayer({ block, shape, color, isColumn }: LayerParams): string {
@@ -96,7 +99,8 @@ function layoutBox({ block, text, index, count, shape, colors, setName, glyphCol
   const isInheritedColumn = isColumn && isInherited;
   const height = isInheritedColumn ? columnHeight / EGG_BOX.visibleShare : footHeight;
   const emblemScale = isInheritedColumn ? height / EGG_BOX.height : 1;
-  const box = { x, y: footTop, width, height };
+  const box = { x, y: footTop + height * FIRST_LAYER_ROW, width, height: height * (1 - FIRST_LAYER_ROW) };
+  const sourceRows = { y: FIRST_LAYER_ROW, height: 1 - FIRST_LAYER_ROW };
   const layer = getBoxLayer({ block, shape, color: columnColor, isColumn });
   const emblemWidth = bandWidth * EMBLEM_SHARE * emblemScale;
   const cornerWidth = bandWidth * CORNER_SHARE;
@@ -105,20 +109,25 @@ function layoutBox({ block, text, index, count, shape, colors, setName, glyphCol
         buildTemplateLayer({
           layer,
           box: { ...box, width: emblemWidth },
-          source: { x: 0, y: 0, width: EMBLEM_SHARE, height: 1 },
+          source: { x: 0, width: EMBLEM_SHARE, ...sourceRows },
         }),
         buildTemplateLayer({
           layer,
           box: { ...box, x: x + emblemWidth, width: width - emblemWidth - cornerWidth },
-          source: { x: EMBLEM_SHARE, y: 0, width: 1 - EMBLEM_SHARE - CORNER_SHARE, height: 1 },
+          source: { x: EMBLEM_SHARE, width: 1 - EMBLEM_SHARE - CORNER_SHARE, ...sourceRows },
         }),
         buildTemplateLayer({
           layer,
           box: { ...box, x: x + width - cornerWidth, width: cornerWidth },
-          source: { x: 1 - CORNER_SHARE, y: 0, width: CORNER_SHARE, height: 1 },
+          source: { x: 1 - CORNER_SHARE, width: CORNER_SHARE, ...sourceRows },
         }),
       ]
-    : buildTemplateColorLayers({ colors, getLayer: (color) => getBoxLayer({ block, shape, color, isColumn }), box });
+    : buildTemplateColorLayers({
+        colors,
+        getLayer: (color) => getBoxLayer({ block, shape, color, isColumn }),
+        box,
+        rows: { top: FIRST_LAYER_ROW, bottom: 1 },
+      });
   const windowY = isColumn || shape === CustomCardTemplateShape.DIGI_EGG.value ? EGG_WINDOW_Y : WINDOW.y;
   const emblem = isInherited
     ? buildTemplateSetEmblem({

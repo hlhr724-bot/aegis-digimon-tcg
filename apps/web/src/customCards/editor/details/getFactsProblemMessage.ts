@@ -27,6 +27,9 @@ function getMaxLength(field: string | number | undefined): number {
   if (field === "name" || field === "optionName") {
     return customCardLimits.cardNameMaxLength;
   }
+  if (field === "linkRequirementText") {
+    return customCardLimits.linkRequirementMaxLength;
+  }
   return String(field).endsWith("Text") ? customCardLimits.cardTextMaxLength : customCardLimits.traitMaxLength;
 }
 

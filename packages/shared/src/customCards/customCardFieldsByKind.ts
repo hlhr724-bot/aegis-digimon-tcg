@@ -14,7 +14,12 @@ type KindField = keyof Pick<
   | "optionName"
   | "optionEffectText"
   | "optionColors"
+  | "linkDp"
+  | "linkRequirementText"
+  | "linkEffectText"
 >;
+
+const linkFields = ["linkDp", "linkRequirementText", "linkEffectText"] as const;
 
 export const customCardFieldsByKind: Readonly<Record<CardKind, readonly KindField[]>> = {
   [CardKind.Digimon]: [
@@ -29,8 +34,9 @@ export const customCardFieldsByKind: Readonly<Record<CardKind, readonly KindFiel
     "optionName",
     "optionEffectText",
     "optionColors",
+    ...linkFields,
   ],
   [CardKind.DigiEgg]: ["level", "form", "secondForm", "attributes"],
   [CardKind.Tamer]: ["playCost"],
-  [CardKind.Option]: ["playCost"],
+  [CardKind.Option]: ["playCost", ...linkFields],
 };

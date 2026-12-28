@@ -4,6 +4,8 @@ import { customCardFieldsByKind } from "@aegis/shared/customCards/customCardFiel
 export function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
   const fields = customCardFieldsByKind[facts.kind];
   const isDual = fields.includes("optionName") && facts.optionName !== undefined;
+  const isLink =
+    fields.includes("linkDp") && facts.linkDp !== undefined && !isDual && facts.overflowMemory === undefined;
   return {
     ...facts,
     level: fields.includes("level") ? facts.level : undefined,
@@ -14,8 +16,8 @@ export function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
     form: fields.includes("form") ? facts.form : undefined,
     secondForm: fields.includes("secondForm") ? facts.secondForm : undefined,
     attributes: fields.includes("attributes") ? facts.attributes : [],
-    ...(isDual
-      ? { inheritedEffectText: undefined, securityEffectText: undefined }
-      : { optionName: undefined, optionEffectText: undefined, optionColors: undefined }),
+    ...((isDual || isLink) && { inheritedEffectText: undefined, securityEffectText: undefined }),
+    ...(!isDual && { optionName: undefined, optionEffectText: undefined, optionColors: undefined }),
+    ...(!isLink && { linkDp: undefined, linkRequirementText: undefined, linkEffectText: undefined }),
   };
 }

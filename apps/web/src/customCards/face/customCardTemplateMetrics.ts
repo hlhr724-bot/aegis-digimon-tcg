@@ -14,6 +14,7 @@ type ShapeMetrics = {
 
 const SMALL_FRAME = { windowBottom: 3022, effectBottom: 3070, effectTextBottom: 2935 };
 const PLAIN_BAND = { bandTop: 3095, bandHeight: 305, bandCenterY: 3222, traitsTop: 3347 };
+const LOW_BAND = { bandTop: 3685, bandHeight: 364, bandCenterY: 3836, traitsTop: 3958 };
 
 export const customCardTemplateMetrics = {
   width: 2977,
@@ -39,12 +40,17 @@ export const customCardTemplateMetrics = {
       windowBottom: 3660,
       effectBottom: 3690,
       effectTextBottom: 3545,
-      bandTop: 3685,
-      bandHeight: 364,
-      bandCenterY: 3836,
-      traitsTop: 3958,
+      ...LOW_BAND,
       footTop: 0,
       footHeight: 0,
+    },
+    "digimon-link": {
+      windowBottom: 3215,
+      effectBottom: 3190,
+      effectTextBottom: 3045,
+      ...LOW_BAND,
+      footTop: 3215,
+      footHeight: 455,
     },
     ace: {
       windowBottom: 3190,
@@ -79,5 +85,14 @@ export const customCardTemplateMetrics = {
     },
     tamer: { ...SMALL_FRAME, ...PLAIN_BAND, footTop: 3450, footHeight: 740 },
     option: { ...SMALL_FRAME, ...PLAIN_BAND, footTop: 3450, footHeight: 740 },
+    "option-link": {
+      ...SMALL_FRAME,
+      bandTop: 3685,
+      bandHeight: 305,
+      bandCenterY: 3812,
+      traitsTop: 3937,
+      footTop: 3095,
+      footHeight: 575,
+    },
   } satisfies Record<CustomCardTemplateShape, ShapeMetrics>,
 } as const;

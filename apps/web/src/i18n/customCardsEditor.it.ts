@@ -11,6 +11,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
     "Il testo dell'effetto di sicurezza non entra nella carta. Accorcialo.",
   "customCards.editor.overflow.optionName": "Il nome dell'Option è troppo lungo per la carta. Accorcialo.",
   "customCards.editor.overflow.optionEffectText": "Il testo dell'effetto Option non entra nella carta. Accorcialo.",
+  "customCards.editor.overflow.linkEffectText": "Il testo dell'effetto Link non entra nella carta. Accorcialo.",
   "customCards.editor.imageError.unsupportedType": "Scegli un'immagine PNG o JPEG.",
   "customCards.editor.imageError.unreadable": "Aegis non riesce ad aprire questa immagine. Scegli un altro file.",
   "customCards.editor.imageError.tooLarge":
@@ -107,6 +108,14 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.optionColors": "Requisito di colore dell'Option",
   "customCards.editor.details.optionColorsHint":
     "I giocatori hanno bisogno di questi colori dalla loro parte per usare l'Option.",
+  "customCards.editor.details.link": "Link",
+  "customCards.editor.details.isLink": "Carta Link: i giocatori possono collegarla a un Digimon",
+  "customCards.editor.details.isLinkHint":
+    "La carta mostra un riquadro Link al posto degli effetti ereditato e di sicurezza.",
+  "customCards.editor.details.linkUnavailable": "Una carta Dual o ACE non può essere una carta Link.",
+  "customCards.editor.details.linkDp": "DP Link",
+  "customCards.editor.details.linkRequirement": "Requisito Link",
+  "customCards.editor.details.linkRequirementHint": "Scrivilo in una di queste forme: {forms}",
   "customCards.editor.text.title": "Testo della carta",
   "customCards.editor.text.note":
     "Scrivi il testo come su una carta ufficiale. Una carta senza testo di effetto funziona automaticamente.",

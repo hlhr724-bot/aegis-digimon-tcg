@@ -298,6 +298,12 @@ function parseSuggestScript(body: unknown): SuggestCustomScriptRequest {
       request[textKey] = parseCustomText({ value, maxLength: customCardLimits.cardTextMaxLength });
     }
   }
+  if (fields.linkRequirementText !== undefined) {
+    request.linkRequirementText = parseCustomText({
+      value: fields.linkRequirementText,
+      maxLength: customCardLimits.linkRequirementMaxLength,
+    });
+  }
   return request;
 }
 

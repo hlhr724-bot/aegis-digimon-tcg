@@ -20,6 +20,7 @@ import { groupEvoCosts } from "@/customCards/face/groupEvoCosts";
 import { layoutTemplateAceFoot } from "@/customCards/face/layoutTemplateAceFoot";
 import { layoutTemplateEffect } from "@/customCards/face/layoutTemplateEffect";
 import { layoutTemplateFoot } from "@/customCards/face/layoutTemplateFoot";
+import { layoutTemplateLinkBox } from "@/customCards/face/layoutTemplateLinkBox";
 import { layoutTemplateNameBand } from "@/customCards/face/layoutTemplateNameBand";
 import { layoutTemplateOptionBox } from "@/customCards/face/layoutTemplateOptionBox";
 import { layoutTemplateTraits } from "@/customCards/face/layoutTemplateTraits";
@@ -51,6 +52,9 @@ function layoutFoot({ optionColors, ...params }: FootParams) {
   }
   if (shape === CustomCardTemplateShape.ACE.value && facts.overflowMemory !== undefined) {
     return layoutTemplateAceFoot({ ...params, overflowMemory: facts.overflowMemory });
+  }
+  if (facts.linkDp !== undefined) {
+    return layoutTemplateLinkBox({ ...params, linkDp: facts.linkDp });
   }
   return layoutTemplateFoot(params);
 }

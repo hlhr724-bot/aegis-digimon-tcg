@@ -12,7 +12,10 @@ import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 
 type Params = {
-  definition: Pick<CardDefinition, "effectText" | "inheritedEffectText" | "securityEffectText" | "optionEffect"> &
+  definition: Pick<
+    CardDefinition,
+    "effectText" | "inheritedEffectText" | "securityEffectText" | "optionEffect" | "linkEffect"
+  > &
     Partial<Pick<CardDefinition, "kinds" | "isDualCard">>;
   effects: readonly CardEffect[];
   digivolutionRequirement?: readonly DigivolutionRequirement[];
@@ -21,7 +24,7 @@ type AlignedClause = { section: CustomTextSection; text: string; piece: ScriptPi
 type SectionParams = { clauses: readonly CardTextClause[]; effects: readonly CardEffect[] };
 type Pairs = Map<CardTextClause, CardEffect[]>;
 
-const { EFFECT, INHERITED, SECURITY, OPTION } = CustomTextSection;
+const { EFFECT, INHERITED, SECURITY, OPTION, LINK } = CustomTextSection;
 const { TIMED, UNTIMED, KEYWORD, DIGIVOLUTION } = CardTextClauseKind;
 const placeFlags = [
   ["Hand", "isFromHand"],
@@ -40,6 +43,9 @@ export function alignOfficialCard({ definition, effects, digivolutionRequirement
     if (effect.isInherited) {
       return INHERITED.value;
     }
+    if (effect.isLinked) {
+      return LINK.value;
+    }
     if (definition.isDualCard && isOptionSideEffect(effect)) {
       return OPTION.value;
     }
@@ -51,10 +57,11 @@ export function alignOfficialCard({ definition, effects, digivolutionRequirement
     [INHERITED.value]: splitCardText(definition.inheritedEffectText ?? ""),
     [SECURITY.value]: securityClauses,
     [OPTION.value]: splitCardText(definition.optionEffect ?? ""),
+    [LINK.value]: splitCardText(definition.linkEffect ?? ""),
   };
   return Object.values(CustomTextSection).flatMap(({ value: section }) => {
     const clauses = clausesBySection[section];
-    const sectionEffects = effects.filter((effect) => !effect.isLinked && sectionOf(effect) === section);
+    const sectionEffects = effects.filter((effect) => sectionOf(effect) === section);
     const pieces = new Map<CardTextClause, ScriptPiece>();
     for (const [clause, paired] of pairSection({ clauses, effects: sectionEffects })) {
       pieces.set(clause, { effects: paired });

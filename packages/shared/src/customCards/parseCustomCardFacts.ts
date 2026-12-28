@@ -1,3 +1,4 @@
+import { parseLinkCategory } from "#shared/cards/parseLinkCategory";
 import type { EvoCost } from "#shared/cards/types";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "#shared/customCards/CustomCardFactsProblem";
@@ -18,6 +19,7 @@ type ListParams = FieldParams & { maxItems: number };
 type ChoiceParams<Choice extends string> = FieldParams & { choices: readonly Choice[] };
 type KindFieldParams = { record: UnknownRecord; kind: CardKind; problems: CustomCardFactsProblem[] };
 type FilledFieldParams = Omit<KindFieldParams, "kind"> & { fields: readonly (keyof CustomCardFacts)[] };
+type LinkSideParams = Omit<KindFieldParams, "kind">;
 type UnknownFieldParams = Omit<FieldParams, "value"> & { record: UnknownRecord; fields: readonly string[] };
 
 const factFields: readonly (keyof CustomCardFacts)[] = [
@@ -39,10 +41,16 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
   "optionName",
   "optionEffectText",
   "optionColors",
+  "linkDp",
+  "linkRequirementText",
+  "linkEffectText",
   "rarity",
   "maxCountInDeck",
 ];
 const optionFields = ["optionName", "optionEffectText", "optionColors"] as const;
+const linkFields = ["linkDp", "linkRequirementText", "linkEffectText"] as const;
+const printedCosts = /\bCost\s+\d+/gi;
+const lastPrintedCost = /:\s*Cost\s+\d{1,2}$/i;
 const evoCostFields: readonly (keyof EvoCost)[] = ["color", "level", "memoryCost"];
 const printedColors = Object.values(CardColor).filter((color) => color !== CardColor.None);
 const rarities = Object.values(PackRarity).map((entry) => entry.value);
@@ -160,6 +168,15 @@ export function parseCustomCardFacts(input: unknown): Result {
           max: customCardLimits.aceOverflowMax,
         })
       : undefined;
+  const isLink = kind !== undefined && hasLinkFields({ record: input, kind });
+  if (isLink) {
+    reportFilledFields({
+      record: input,
+      fields: isDual || isAce ? linkFields : ["inheritedEffectText", "securityEffectText"],
+      problems,
+    });
+  }
+  const linkSide = isLink && !isDual && !isAce ? readLinkSide({ record: input, problems }) : {};
   const rarity = readChoice({ value: input.rarity, path: ["rarity"], problems, choices: rarities });
   const maxCountInDeck = readNumber({
     value: input.maxCountInDeck,
@@ -191,6 +208,7 @@ export function parseCustomCardFacts(input: unknown): Result {
       ...(inheritedEffectText && { inheritedEffectText }),
       ...(securityEffectText && { securityEffectText }),
       ...optionSide,
+      ...linkSide,
       ...(rarity !== undefined && { rarity }),
       ...(maxCountInDeck !== undefined && { maxCountInDeck }),
     },
@@ -234,6 +252,42 @@ function reportKindFields({ record, kind, problems }: KindFieldParams): void {
       problems.push({ path: [field], code: CustomCardFactsProblemCode.REQUIRED.value });
     }
   }
+}
+
+function hasLinkFields({ record, kind }: Omit<KindFieldParams, "problems">): boolean {
+  return customCardFieldsByKind[kind].includes("linkDp") && linkFields.some((field) => !isEmptyField(record[field]));
+}
+
+function readLinkSide({ record, problems }: LinkSideParams): Pick<CustomCardFacts, (typeof linkFields)[number]> {
+  const linkDp = readRequiredNumber({
+    value: record.linkDp,
+    path: ["linkDp"],
+    problems,
+    min: customCardLimits.linkDpMin,
+    max: customCardLimits.linkDpMax,
+    step: customCardLimits.dpStep,
+  });
+  const linkRequirementText = readRequiredText({
+    value: record.linkRequirementText,
+    path: ["linkRequirementText"],
+    problems,
+    maxLength: customCardLimits.linkRequirementMaxLength,
+  });
+  if (linkRequirementText && !isLinkRequirement(linkRequirementText)) {
+    problems.push({ path: ["linkRequirementText"], code: CustomCardFactsProblemCode.INVALID_VALUE.value });
+  }
+  const linkEffectText = readText({
+    value: record.linkEffectText,
+    path: ["linkEffectText"],
+    problems,
+    maxLength: customCardLimits.cardTextMaxLength,
+    isMultiline: true,
+  });
+  return { linkDp, linkRequirementText, ...(linkEffectText && { linkEffectText }) };
+}
+
+function isLinkRequirement(text: string): boolean {
+  return parseLinkCategory(text) !== undefined && text.match(printedCosts)?.length === 1 && lastPrintedCost.test(text);
 }
 
 function readNumber({ value, path, problems, min, max, step = 1 }: NumberParams): number | undefined {

@@ -96,8 +96,11 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
   return { reminders, officialNames, templates, timingFrames, bodyTemplates, wordings, wordingsByWord };
 }
 
-function listTexts({ effectText, inheritedEffectText, securityEffectText, optionEffect }: CardDefinition): string[] {
-  return [effectText, inheritedEffectText, securityEffectText, optionEffect].filter((text) => text !== undefined);
+function listTexts(card: CardDefinition): string[] {
+  const { effectText, inheritedEffectText, securityEffectText, optionEffect, linkEffect } = card;
+  return [effectText, inheritedEffectText, securityEffectText, optionEffect, linkEffect].filter(
+    (text) => text !== undefined,
+  );
 }
 
 function createSlicedRunner() {

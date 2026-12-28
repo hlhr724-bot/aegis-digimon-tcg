@@ -13,6 +13,7 @@ import { EvoCostRows } from "@/customCards/editor/details/EvoCostRows";
 import { FormSection } from "@/customCards/editor/details/FormSection";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
+import { LinkFields } from "@/customCards/editor/details/LinkFields";
 import { listOfficialTraits } from "@/customCards/editor/details/listOfficialTraits";
 import { OptionSideFields } from "@/customCards/editor/details/OptionSideFields";
 import { Stepper } from "@/customCards/editor/details/Stepper";
@@ -262,6 +263,14 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
       </FormSection>
       {fields.includes("optionName") ? (
         <OptionSideFields facts={facts} problems={problems} onChange={onChange} />
+      ) : null}
+      {fields.includes("linkDp") ? (
+        <LinkFields
+          facts={printedFacts}
+          isUnavailable={isDual || overflowMemory !== undefined}
+          problems={problems}
+          onChange={onChange}
+        />
       ) : null}
       <FormSection title={t("customCards.editor.text.title")}>
         <p className="cc-section-note">{t("customCards.editor.text.note")}</p>

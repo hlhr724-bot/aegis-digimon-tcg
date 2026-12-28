@@ -7,6 +7,7 @@ export const customCardsEditorEn = {
   "customCards.editor.overflow.securityEffectText": "The security effect text does not fit on the card. Shorten it.",
   "customCards.editor.overflow.optionName": "The Option name is too long for the card. Shorten it.",
   "customCards.editor.overflow.optionEffectText": "The Option effect text does not fit on the card. Shorten it.",
+  "customCards.editor.overflow.linkEffectText": "The link effect text does not fit on the card. Shorten it.",
   "customCards.editor.imageError.unsupportedType": "Choose a PNG or JPEG image.",
   "customCards.editor.imageError.unreadable": "Aegis cannot open this image. Choose another file.",
   "customCards.editor.imageError.tooLarge":
@@ -101,6 +102,13 @@ export const customCardsEditorEn = {
   "customCards.editor.details.optionName": "Option name",
   "customCards.editor.details.optionColors": "Option color requirement",
   "customCards.editor.details.optionColorsHint": "Players need these colors on their side to use the Option.",
+  "customCards.editor.details.link": "Link",
+  "customCards.editor.details.isLink": "Link card: players can link it to a Digimon",
+  "customCards.editor.details.isLinkHint": "The card prints a link box in place of the inherited and security effects.",
+  "customCards.editor.details.linkUnavailable": "A Dual Card or an ACE cannot be a Link card.",
+  "customCards.editor.details.linkDp": "Link DP",
+  "customCards.editor.details.linkRequirement": "Link requirement",
+  "customCards.editor.details.linkRequirementHint": "Write it in one of these forms: {forms}",
   "customCards.editor.text.title": "Card text",
   "customCards.editor.text.note":
     "Write the text as an official card would. A card with no effect text plays automatically.",

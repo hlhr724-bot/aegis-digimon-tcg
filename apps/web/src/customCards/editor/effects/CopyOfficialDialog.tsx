@@ -19,7 +19,7 @@ import { EffectText } from "@/game/EffectText";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
-type PrintedTexts = SuggestCustomScriptRequest & Pick<CustomCardFacts, "optionName" | "optionColors">;
+type PrintedTexts = SuggestCustomScriptRequest & Pick<CustomCardFacts, "optionName" | "optionColors" | "linkDp">;
 
 type Props = {
   hasScript: boolean;
@@ -33,6 +33,9 @@ function getPrintedTexts(card: CardDefinition): PrintedTexts {
     effectText,
     inheritedEffectText,
     securityEffectText,
+    linkDp: card.linkDp,
+    linkRequirementText: card.linkRequirement,
+    linkEffectText: card.linkEffect,
     optionName: card.isDualCard ? dualEffect : undefined,
     optionEffectText: card.isDualCard ? optionEffect : undefined,
     optionColors: card.isDualCard ? (card.optionColorRequirements ?? card.colors) : undefined,
@@ -65,6 +68,7 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
                 result.inheritedEffectText,
                 result.securityEffectText,
                 result.optionEffect,
+                result.linkEffect,
               ].some((text) => text?.toLowerCase().includes(words)),
           )
           .sort((first, second) => Number(isNamed(second)) - Number(isNamed(first)))

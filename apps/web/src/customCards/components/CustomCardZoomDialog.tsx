@@ -28,6 +28,7 @@ const PRINTED_TEXTS = [
   { field: CardTextField.OPTION.value, labelKey: "library.optionEffect" },
   { field: CardTextField.INHERITED.value, labelKey: "library.inheritedEffect" },
   { field: CardTextField.SECURITY.value, labelKey: "library.securityEffect" },
+  { field: CardTextField.LINK.value, labelKey: "library.linkEffect" },
 ] as const satisfies readonly { field: CardTextField; labelKey: TranslationKey }[];
 
 function getSetName(definition: CardDefinition): string | undefined {
@@ -36,7 +37,7 @@ function getSetName(definition: CardDefinition): string | undefined {
 
 export function CustomCardZoomDialog({ cardId, onClose, onReport, onOpenSet }: Props) {
   useCustomBuildVersion();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const getCardName = useTranslatedCardName();
   const definition = getCardDefinition(cardId);
   if (!definition) {
@@ -94,6 +95,14 @@ export function CustomCardZoomDialog({ cardId, onClose, onReport, onOpenSet }: P
               </section>
             ) : null;
           })}
+          {definition.linkDp && definition.linkRequirement ? (
+            <section>
+              <h3>{t("overlay.linkDp", { dp: definition.linkDp.toLocaleString(locale) })}</h3>
+              <p className="cc-zoom__text">
+                <EffectText text={definition.linkRequirement} />
+              </p>
+            </section>
+          ) : null}
           {custom ? <FanMadeNotice /> : null}
         </div>
       </div>

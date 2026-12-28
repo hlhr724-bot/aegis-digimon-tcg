@@ -44,6 +44,7 @@ const COMMON: Record<CustomTextSection, readonly string[]> = {
   inherited: ["[When Attacking]", "[Your Turn]", "[All Turns]", "[Once Per Turn]", "＜Jamming＞", "＜Draw 1＞"],
   security: ["[Security]", "＜Draw 1＞"],
   option: ["[Main]", "＜Draw 1＞", "＜Recovery +1 (Deck)＞", "＜De-Digivolve 1＞"],
+  link: ["[When Linking]", "[When Attacking]", "[Your Turn]", "[All Turns]", "[Once Per Turn]", "＜Draw 1＞"],
 };
 
 function formatKeyword(keyword: Keyword): string {

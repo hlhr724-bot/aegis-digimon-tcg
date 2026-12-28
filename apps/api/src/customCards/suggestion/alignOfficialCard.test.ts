@@ -70,6 +70,15 @@ describe("aligning an official card with its effects", () => {
     ]);
   });
 
+  it("pairs the link effect of a Link card apart from its own effects", () => {
+    expect(listPairs("BT21-018").filter(({ section }) => section === "link")).toEqual([
+      { section: "link", text: "[When Linking] This Digi", triggers: ["WhenLinking"], costs: [] },
+    ]);
+    expect(listPairs("BT21-009").filter(({ section }) => section === "link")).toEqual([
+      { section: "link", text: "＜Raid＞.", triggers: ["Static"], costs: [] },
+    ]);
+  });
+
   it("offers the Main text of an Option card to the Option side, unless the card stays in play", () => {
     expect(listPairs("ST1-16").map(({ section, triggers }) => [section, triggers])).toEqual([
       ["effect", ["Main"]],
