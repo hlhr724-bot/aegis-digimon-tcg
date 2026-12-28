@@ -426,7 +426,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
         inspectedIndex !== undefined ||
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLAnchorElement ||
-        (event.target instanceof Element && event.target.closest("summary") !== null)
+        (event.target instanceof Element && event.target.closest('summary, [role="dialog"]') !== null)
       ) {
         return;
       }
