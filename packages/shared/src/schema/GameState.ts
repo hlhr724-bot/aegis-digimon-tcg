@@ -199,4 +199,6 @@ export class GameState extends Schema {
   @type("boolean") practiceContinuation = false;
   @type("string") rulesPolicy: GameRulesPolicy = GameRulesPolicy.CONSTRUCTED.value;
   @type("string") customBuild = "";
+  @type("string") customFailureReason = "";
+  @type("string") customFailureCardId = "";
 }

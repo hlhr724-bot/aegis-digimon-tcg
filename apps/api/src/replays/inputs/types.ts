@@ -44,6 +44,7 @@ export interface ReplayRules {
   smoothLevel3Opening?: true;
   smoothOpeningHands?: true;
   securityStackSizes?: [number, number];
+  customBuild?: string;
 }
 
 export interface ReplayDeck {

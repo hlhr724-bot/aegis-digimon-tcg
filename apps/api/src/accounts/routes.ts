@@ -1,5 +1,6 @@
 import type { TournamentOverview } from "@aegis/shared/tournaments/SealedTournamentContracts";
 import { installCustomCardRoutes } from "#api/customCards/installCustomCardRoutes";
+import { createCustomQueueWaitingReader } from "#api/rooms/customMatch/createCustomQueueWaitingReader";
 import { installSealedRoutes } from "#api/tournaments/sealed/installSealedRoutes";
 import { installDeckSimulationRoutes } from "#api/deckSimulation/installDeckSimulationRoutes";
 import { DeckMatchupResultStore } from "#api/deckSimulation/DeckMatchupResultStore";
@@ -246,7 +247,12 @@ export function installAccountRoutes(
     commentStore: new DeckCommentStore(store),
     reports: deckReports,
   });
-  installCustomCardRoutes({ app, accounts: store, session: sessionFromRequest });
+  installCustomCardRoutes({
+    app,
+    accounts: store,
+    session: sessionFromRequest,
+    getQueueWaiting: createCustomQueueWaitingReader(),
+  });
   installTournamentReportRoutes({
     app,
     accounts: store,

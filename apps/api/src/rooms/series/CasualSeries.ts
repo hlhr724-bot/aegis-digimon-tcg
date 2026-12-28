@@ -45,6 +45,7 @@ export interface SeriesSettings {
   timerStartSeconds: number;
   unlimited?: boolean;
   format?: import("@aegis/shared").DeckFormat;
+  customBuild?: string;
   roomCode?: string;
   spectatorCode?: string;
 }
@@ -340,6 +341,7 @@ export class CasualSeries {
       timerStartSeconds: this.settings.timerStartSeconds,
       unlimited: this.settings.unlimited === true,
       format: this.settings.format,
+      ...(this.settings.customBuild ? { customBuild: this.settings.customBuild } : {}),
       ...(this.settings.roomCode ? { roomCode: this.settings.roomCode } : {}),
       ...(this.settings.spectatorCode ? { spectatorCode: this.settings.spectatorCode } : {}),
       results: [...this.results],

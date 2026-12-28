@@ -101,6 +101,9 @@ export async function exportPlayerReplay(
 
 /** The room's `replayMode()` for the rules a record carries; room kinds it does not carry play as casual. */
 function replayMode(rules: ReplayRules): ReplaySummary["mode"] {
+  if (rules.customBuild) {
+    return "custom";
+  }
   if (rules.gameMode === GameMode.MANUAL.value) {
     return GameMode.MANUAL.value;
   }

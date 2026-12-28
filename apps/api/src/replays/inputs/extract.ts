@@ -297,6 +297,7 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
       ...(header.smoothLevel3Opening === true ? { smoothLevel3Opening: true as const } : {}),
       ...(header.smoothOpeningHands === true ? { smoothOpeningHands: true as const } : {}),
       ...(isSecurityStackSizes(header.securityStackSizes) ? { securityStackSizes: header.securityStackSizes } : {}),
+      ...(typeof header.customBuild === "string" ? { customBuild: header.customBuild } : {}),
     },
     seats: [seats[0]!, seats[1]!],
     inputs,

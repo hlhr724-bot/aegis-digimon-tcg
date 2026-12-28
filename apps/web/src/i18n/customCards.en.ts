@@ -9,6 +9,7 @@ export const customCardsEn = {
   "customCards.name.official": "Official",
   "customCards.name.unnamedCard": "Unnamed card",
   "customCards.play.tab": "Custom",
+  "replay.mode.custom": "Custom",
   "customCards.mark.custom": "Custom",
   "customCards.mode.scripted": "Scripted",
   "customCards.mode.manual": "Manual",
