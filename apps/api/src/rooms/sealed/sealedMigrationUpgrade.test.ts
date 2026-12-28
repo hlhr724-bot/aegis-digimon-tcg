@@ -71,7 +71,8 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "083-ranked-pairs-heartbeat-index",
         "084-ranked-report-game",
         "085-account-replays-match-index",
-        "086-custom-cards",
+        "086-account-sanctions",
+        "087-custom-cards",
       ]);
       expect(
         (

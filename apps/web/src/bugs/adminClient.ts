@@ -5,6 +5,7 @@ import type {
   PlaytestMember,
   PlaytestStudy,
 } from "@aegis/shared";
+import type { AbuseEvidence } from "@aegis/shared/moderation/AbuseEvidence";
 import { accountApi } from "../account/client";
 import { BugReportApiError, type BugReportDraft, type FeedbackKind } from "./client";
 
@@ -17,7 +18,9 @@ export type FeedbackRecord = {
     serverRevision?: string;
     publicVersion?: string;
     tournamentId?: string;
+    abuse?: AbuseEvidence;
   };
+  accountNames: Record<string, string>;
   createdAt: number;
   githubStatus: "pending" | "sent" | "failed" | "disabled";
   githubNumber: number | null;

@@ -117,6 +117,10 @@ import { installTournamentReportRoutes } from "#api/tournaments/reports/installT
 import { installOfficialTournamentRequestRoutes } from "#api/tournaments/officialRequests/installOfficialTournamentRequestRoutes";
 import { installAccountRoleRoutes } from "#api/accounts/roles/installAccountRoleRoutes";
 import { AccountRoleStore } from "#api/accounts/roles/AccountRoleStore";
+import { AccountSanctionStore } from "#api/accounts/sanctions/AccountSanctionStore";
+import { installAccountSanctionRoutes } from "#api/accounts/sanctions/installAccountSanctionRoutes";
+import { installSilencedAccountGuard } from "#api/accounts/sanctions/installSilencedAccountGuard";
+import { refuseSuspended } from "#api/accounts/sanctions/refuseSuspended";
 import { OfficialTournamentRequestStore } from "#api/tournaments/officialRequests/OfficialTournamentRequestStore";
 import { TournamentReportStore } from "#api/tournaments/reports/TournamentReportStore";
 import { startTournament } from "#api/tournaments/lifecycle/startTournament";
@@ -166,6 +170,7 @@ export function installAccountRoutes(
   humanVerifier?: HumanVerifier,
 ): void {
   const sessionFromRequest = (req: Request) => store.session(cookie(req, SESSION_COOKIE));
+  installSilencedAccountGuard({ app, accounts: store, session: sessionFromRequest });
   const replayCapture = ReplayCapturer.fromEnvironment();
   installRankedRoutes({ app, accounts: store, session: sessionFromRequest, replayCapture });
   installAchievementRoutes({ app, accounts: store, session: sessionFromRequest });
@@ -267,6 +272,7 @@ export function installAccountRoutes(
     session: sessionFromRequest,
   });
   installAccountRoleRoutes({ app, store: new AccountRoleStore(store), session: sessionFromRequest });
+  installAccountSanctionRoutes({ app, store: new AccountSanctionStore(store), session: sessionFromRequest });
   installTournamentResultRoutes({ app, accounts: store, session: sessionFromRequest });
   installTournamentSpectatorRoutes({ app, accounts: store, series, session: sessionFromRequest });
   const tournamentSpectators = new TournamentSpectatorStore(store);
@@ -380,6 +386,9 @@ export function installAccountRoutes(
           .send(magicLinkPage({ kind: "unavailable", homeUrl: webUrl() }));
         return;
       }
+      if (await refuseSuspended({ store, account, homeUrl: webUrl(), res })) {
+        return;
+      }
       setSession(res, await store.issueSession(account));
       res.redirect(303, webUrl());
     }),
@@ -422,6 +431,9 @@ export function installAccountRoutes(
         user.global_name ?? user.username,
         discordAvatarUrl(user.id, user.avatar),
       );
+      if (await refuseSuspended({ store, account, homeUrl: webUrl(), res })) {
+        return;
+      }
       setSession(res, await store.issueSession(account));
       res.redirect(process.env.AEGIS_WEB_URL ?? "/");
     } catch {

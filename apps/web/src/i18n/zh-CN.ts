@@ -20,6 +20,7 @@ import { matchQueueZhCN } from "@/i18n/matchQueue.zh-CN";
 import { matchIntroZhCN } from "@/i18n/matchIntro.zh-CN";
 import { connectionSignalZhCN } from "@/i18n/connectionSignal.zh-CN";
 import { staffRolesZhCN } from "@/i18n/staffRoles.zh-CN";
+import { moderationZhCN } from "@/i18n/moderation.zh-CN";
 import { tournamentDetailZhCN } from "@/i18n/tournamentDetail.zh-CN";
 import { tournamentSpectatorsZhCN } from "@/i18n/tournamentSpectators.zh-CN";
 import { publicReplaysZhCN } from "@/i18n/publicReplays.zh-CN";
@@ -3253,6 +3254,7 @@ const interfaceMessages = {
   ...matchIntroZhCN,
   ...connectionSignalZhCN,
   ...staffRolesZhCN,
+  ...moderationZhCN,
   ...achievementsZhCn,
   ...publicProfileZhCn,
   "profile.filter.deck": "卡组",

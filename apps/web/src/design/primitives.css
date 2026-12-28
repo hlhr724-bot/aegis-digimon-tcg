@@ -124,6 +124,12 @@
   font-family: system-ui, sans-serif;
 }
 
+@media (scripting: enabled) {
+  .public-page-shell {
+    display: none;
+  }
+}
+
 .public-page-shell h1 {
   margin: 0;
   font:

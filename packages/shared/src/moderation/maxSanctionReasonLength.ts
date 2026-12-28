@@ -1,0 +1,1 @@
+export const MAX_SANCTION_REASON_LENGTH = 300;

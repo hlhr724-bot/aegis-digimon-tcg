@@ -23,6 +23,7 @@ import {
   type FeedbackPage,
   type FeedbackRecord,
 } from "@/bugs/adminClient";
+import { AbuseReportPanel } from "@/bugs/AbuseReportPanel";
 import { FEEDBACK_STATUS_TONE } from "@/bugs/feedbackStatus";
 import { AccountRolesPanel } from "@/account/roles/AccountRolesPanel";
 import { ForumDiscussion } from "@/bugs/ForumDiscussion";
@@ -336,7 +337,11 @@ function FeedbackRow({ item, selected, onSelect }: { item: FeedbackRecord; selec
       </span>
       <span className="feedback-row__summary">{report.summary}</span>
       <span className="feedback-row__footer">
-        <span className="feedback-row__cards">{report.cardIds.slice(0, 3).join(" · ")}</span>
+        <span className="feedback-row__cards">
+          {report.abuse
+            ? Object.values(item.accountNames).join(" · ") || t("feedback.abuse.guest")
+            : report.cardIds.slice(0, 3).join(" · ")}
+        </span>
         <span>
           {report.reporterName ?? t("feedback.anonymous")} ·{" "}
           <time dateTime={new Date(item.createdAt).toISOString()}>{relativeTime({ at: item.createdAt, locale })}</time>
@@ -423,7 +428,11 @@ function FeedbackDetailPanel({
           </a>
         ) : null}
       </header>
-      <p className="feedback-detail__description">{report.description}</p>
+      {report.abuse ? (
+        <AbuseReportPanel abuse={report.abuse} accountNames={detail.accountNames} feedbackId={detail.id} />
+      ) : (
+        <p className="feedback-detail__description">{report.description}</p>
+      )}
       {detail.hasReplay && report.kind === "bug" ? (
         <ReplayFileButton
           load={() => forumApi(ForumBoard.BUGS.value).replay(detail.id)}

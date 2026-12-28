@@ -1,7 +1,7 @@
 import type { Migration } from "#api/db/migrator";
 
 export const customCards: Migration = {
-  id: "086-custom-cards",
+  id: "087-custom-cards",
   up: `CREATE TABLE custom_images (
     hash text PRIMARY KEY,
     content_type text NOT NULL,

@@ -4,6 +4,7 @@ import { AccountStore, type Account } from "#api/accounts/AccountStore";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import { AegisRoom } from "#api/rooms/AegisRoom";
 import { CHAT_COOLDOWN_MS } from "@aegis/shared/protocol/chat";
+import type { AbuseEvidence } from "@aegis/shared/moderation/AbuseEvidence";
 import { CHAT_REPORT_CHANNEL, type ChatReportUpdate } from "@aegis/shared/chat/ChatReportUpdate";
 
 const EMPTY_DECK = { mainDeck: [], eggDeck: [] };
@@ -13,26 +14,19 @@ type RoomInternals = {
   accountByClient: Map<string, string>;
   spectatorClients: Set<string>;
   spectatorIdentities: Map<string, { id: string; displayName: string }>;
-  handleChat: (client: Client, payload: unknown) => void;
+  handleChat: (client: Client, payload: unknown) => Promise<void>;
   handleChatReport: (client: Client) => void;
-};
-type Evidence = {
-  roomId: string;
-  matchId: string;
-  reporterId: string;
-  reportedId: string | null;
-  reportedAt: number;
-  messages: { senderId: string | null; text: string; sentAt: number }[];
 };
 type ReportRow = {
   reporter_account_id: string;
   github_status: string;
-  report: { summary: string; kind: string; matchId: string; description: string };
+  report: { summary: string; kind: string; matchId: string; description: string; abuse: AbuseEvidence };
 };
 
 let accounts: AccountStore;
 let reporter: Account;
 let offender: Account;
+let opponent: Account;
 let room: AegisRoom;
 let clock: number;
 
@@ -79,9 +73,9 @@ function joinSeat(sessionId: string, accountId?: string) {
   return joined;
 }
 
-function say(client: Client, text: string): void {
+async function say(client: Client, text: string): Promise<void> {
   clock += CHAT_COOLDOWN_MS;
-  internals().handleChat(client, { kind: "text", text });
+  await internals().handleChat(client, { kind: "text", text });
 }
 
 async function listReports(): Promise<ReportRow[]> {
@@ -93,6 +87,7 @@ beforeEach(async () => {
   accounts = new AccountStore(createMemoryPool());
   reporter = await accounts.accountForIdentity("email", "reporter@test.invalid", "Reporter");
   offender = await accounts.accountForIdentity("email", "offender@test.invalid", "Offender");
+  opponent = await accounts.accountForIdentity("email", "opponent@test.invalid", "Opponent");
   clock = 1_000_000;
   vi.spyOn(Date, "now").mockImplementation(() => clock);
   room = createRoom({ seed: 1 });
@@ -108,9 +103,9 @@ describe("match chat abuse report", () => {
   it("stores the opponent's relayed messages, assembled by the server, in the private feedback inbox", async () => {
     const mine = joinSeat("reporter", reporter.id);
     const theirs = joinSeat("offender", offender.id);
-    say(mine.client, "hello");
-    say(theirs.client, "you are a fuck");
-    say(theirs.client, "leave");
+    await say(mine.client, "hello");
+    await say(theirs.client, "you are a fuck");
+    await say(theirs.client, "leave");
     expect(mine.updates).toEqual([{ status: "available" }, { status: "available" }]);
     expect(theirs.updates).toEqual([{ status: "available" }]);
 
@@ -124,15 +119,16 @@ describe("match chat abuse report", () => {
       github_status: "disabled",
       report: { kind: "other", matchId: room.state.matchLogId },
     });
-    const evidence = JSON.parse(row!.report.description) as Evidence;
-    expect(evidence).toEqual({
-      roomId: room.roomId,
-      matchId: room.state.matchLogId,
-      reporterId: reporter.id,
-      reportedId: offender.id,
-      reportedAt: clock,
+    expect(row!.report.description).toBe("Opponent: you are a ****\nOpponent: leave");
+    expect(row!.report.abuse).toEqual({
+      source: "match_chat",
       messages: [
-        { senderId: offender.id, text: "you are a ****", sentAt: clock - CHAT_COOLDOWN_MS },
+        {
+          senderId: offender.id,
+          text: "you are a ****",
+          original: "you are a fuck",
+          sentAt: clock - CHAT_COOLDOWN_MS,
+        },
         { senderId: offender.id, text: "leave", sentAt: clock },
       ],
     });
@@ -142,11 +138,11 @@ describe("match chat abuse report", () => {
   it("answers a repeated report with the same confirmation without a second row", async () => {
     const mine = joinSeat("reporter", reporter.id);
     const theirs = joinSeat("offender", offender.id);
-    say(theirs.client, "first");
+    await say(theirs.client, "first");
     internals().handleChatReport(mine.client);
     internals().handleChatReport(mine.client);
     await vi.waitFor(() => expect(mine.updates.slice(-2)).toEqual([{ status: "reported" }, { status: "reported" }]));
-    say(theirs.client, "second");
+    await say(theirs.client, "second");
     internals().handleChatReport(mine.client);
     await vi.waitFor(() => expect(mine.updates.slice(-3).every(({ status }) => status === "reported")).toBe(true));
     expect(await listReports()).toHaveLength(1);
@@ -155,8 +151,8 @@ describe("match chat abuse report", () => {
   it("refuses a report while the opponent has written nothing", async () => {
     const mine = joinSeat("reporter", reporter.id);
     const theirs = joinSeat("offender", offender.id);
-    say(mine.client, "anyone there?");
-    internals().handleChat(theirs.client, { kind: "emote", emote: "scold" });
+    await say(mine.client, "anyone there?");
+    await internals().handleChat(theirs.client, { kind: "emote", emote: "scold" });
     internals().handleChatReport(mine.client);
     await vi.waitFor(() => expect(mine.updates).toEqual([{ status: "failed" }]));
     expect(await listReports()).toEqual([]);
@@ -168,7 +164,7 @@ describe("match chat abuse report", () => {
     const spectator = joinClient("spectator");
     internals().spectatorClients.add("spectator");
     internals().accountByClient.set("spectator", reporter.id);
-    say(theirs.client, "rude");
+    await say(theirs.client, "rude");
     internals().handleChatReport(guest.client);
     internals().handleChatReport(spectator.client);
     await accounts.ensureReady();
@@ -181,13 +177,12 @@ describe("match chat abuse report", () => {
     const mine = joinSeat("reporter", reporter.id);
     const theirs = joinSeat("offender", offender.id);
     for (let index = 1; index <= 25; index += 1) {
-      say(theirs.client, `message ${index}`);
+      await say(theirs.client, `message ${index}`);
     }
     internals().handleChatReport(mine.client);
     await vi.waitFor(() => expect(mine.updates.at(-1)).toEqual({ status: "reported" }));
     const [row] = await listReports();
-    const evidence = JSON.parse(row!.report.description) as Evidence;
-    expect(evidence.messages.map(({ text }) => text)).toEqual(
+    expect(row!.report.abuse.messages.map(({ text }) => text)).toEqual(
       Array.from({ length: 20 }, (_, index) => `message ${index + 6}`),
     );
 
@@ -201,20 +196,18 @@ describe("match chat abuse report", () => {
     room.onDispose();
     room = createRoom({ seed: 1, private: true, spectatorsCanChat: shared });
     const mine = joinSeat("reporter", reporter.id);
-    const theirs = joinSeat("opponent");
+    const theirs = joinSeat("opponent", opponent.id);
     const spectator = joinClient("spectator");
     internals().spectatorClients.add("spectator");
     internals().spectatorIdentities.set("spectator", { id: offender.id, displayName: "Offender" });
-    say(spectator.client, "you play badly");
+    await say(spectator.client, "you play badly");
     expect(mine.updates).toEqual(shared ? [{ status: "available" }] : []);
-    say(theirs.client, "ignore them");
+    await say(theirs.client, "ignore them");
     internals().handleChatReport(mine.client);
     await vi.waitFor(() => expect(mine.updates.at(-1)).toEqual({ status: "reported" }));
     const [row] = await listReports();
-    const evidence = JSON.parse(row!.report.description) as Evidence;
-    const opponentMessage = { senderId: null, text: "ignore them", sentAt: clock };
-    expect(evidence.reportedId).toBeNull();
-    expect(evidence.messages).toEqual(
+    const opponentMessage = { senderId: opponent.id, text: "ignore them", sentAt: clock };
+    expect(row!.report.abuse.messages).toEqual(
       shared
         ? [
             {

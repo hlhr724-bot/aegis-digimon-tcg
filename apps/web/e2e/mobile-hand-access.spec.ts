@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectViewerPilesCovered } from "@e2e/expectViewerPilesCovered";
 import { expectViewerPilesReachable } from "@e2e/expectViewerPilesReachable";
+import { viewerPiles } from "@e2e/viewerPiles";
 
 // Uses the production GameScreen/CSS without starting a second server. The
 // coordinator also checks the actual Cool Boy transaction in the live arena.
@@ -131,6 +132,21 @@ async function pointerPick(page: Page, card: Locator) {
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
 }
 
+async function expectClearOfViewerPiles(page: Page, rail: Locator) {
+  await expect(async () => {
+    const panel = (await rail.boundingBox())!;
+    for (const pile of viewerPiles) {
+      const bounds = (await page.locator(pile).boundingBox())!;
+      const overlaps =
+        panel.x < bounds.x + bounds.width &&
+        bounds.x < panel.x + panel.width &&
+        panel.y < bounds.y + bounds.height &&
+        bounds.y < panel.y + panel.height;
+      expect(overlaps, pile).toBe(false);
+    }
+  }).toPass({ timeout: 3000 });
+}
+
 for (const viewport of [
   { width: 902, height: 550 },
   { width: 844, height: 390 },
@@ -208,3 +224,70 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     await expectHandAccess(rail, card);
   });
 }
+
+for (const viewport of [
+  { width: 932, height: 430 },
+  { width: 844, height: 390 },
+  { width: 844, height: 340 },
+  { width: 667, height: 331 },
+]) {
+  for (const specimen of ["select-hand", "choose-targets-hand", "select-cost-budget"]) {
+    test(`${specimen} keeps the viewer piles in reach at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addInitScript(() => localStorage.setItem("aegis:locale", "en"));
+      await page.goto(`/dev/effect-prompts?case=${specimen}&controls=0`);
+      const rail = page.locator('.board-prompt[data-variant="selection"]');
+      await expect(rail).toBeVisible();
+      await expectClearOfViewerPiles(page, rail);
+      await expectViewerPilesReachable(page);
+
+      const id = await page
+        .locator(".game-hand-card--pickable[data-hand-instance-id]")
+        .first()
+        .getAttribute("data-hand-instance-id");
+      const card = page.locator(`[data-hand-instance-id="${id}"]`);
+      await pointerPick(page, card);
+      await expect(card).toHaveAttribute("aria-pressed", "true");
+      await expectClearOfViewerPiles(page, rail);
+      await expect(rail.locator(".board-prompt__text")).toBeInViewport({ ratio: 1 });
+      await expect(rail.locator(".board-prompt__detail").first()).toBeInViewport({ ratio: 1 });
+      await expect(rail.getByRole("button", { name: "View board", exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(rail.getByRole("button", { name: "End Selection", exact: true })).toBeInViewport({ ratio: 1 });
+    });
+  }
+}
+
+test("turning the phone on its side moves the hand pick off the viewer piles", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("aegis:locale", "en"));
+  await page.goto("/dev/effect-prompts?case=select-hand&controls=0");
+  const rail = page.locator('.board-prompt[data-variant="selection"]');
+  await expect(rail).toBeVisible();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expectClearOfViewerPiles(page, rail);
+  await expectViewerPilesReachable(page);
+});
+
+test("a hand pick on its side follows the drag handle", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("aegis:locale", "en"));
+  await page.goto("/dev/effect-prompts?case=select-hand&controls=0");
+  const rail = page.locator('.board-prompt[data-variant="selection"]');
+  await expect(rail).toBeVisible();
+  await expectClearOfViewerPiles(page, rail);
+  const before = (await rail.boundingBox())!;
+  const handle = (await rail.locator(".board-prompt__move-handle").boundingBox())!;
+  const grip = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+  await page.mouse.move(grip.x, grip.y);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 200, grip.y + 40, { steps: 5 });
+  await page.mouse.up();
+  await expect(async () => {
+    const after = (await rail.boundingBox())!;
+    expect(after.x).toBeCloseTo(before.x - 200, 0);
+    expect(after.y).toBeCloseTo(before.y + 40, 0);
+    expect(after.height).toBeCloseTo(before.height, 0);
+  }).toPass({ timeout: 3000 });
+});

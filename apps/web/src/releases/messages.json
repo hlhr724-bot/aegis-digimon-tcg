@@ -1,4 +1,46 @@
 {
+  "releases.1.113.0-beta.summary": {
+    "en": "This update gives moderators tools to handle chat abuse, makes blocks apply to matchmaking and match chat, and fixes two display issues.",
+    "pt-BR": "Esta atualização dá aos moderadores ferramentas contra abusos no chat, faz os bloqueios funcionarem no pareamento e no chat das partidas e corrige dois problemas visuais.",
+    "es": "Esta actualización da a los moderadores herramientas contra el abuso en el chat, hace que los bloqueos funcionen en el emparejamiento y en el chat de partida, y corrige dos problemas visuales.",
+    "it": "Questo aggiornamento fornisce ai moderatori strumenti contro gli abusi in chat, fa funzionare i blocchi nel matchmaking e nella chat di partita e corregge due problemi di visualizzazione."
+  },
+  "releases.1.113.0-beta.feature.moderation": {
+    "en": "Moderation: the team can now mute or suspend accounts reported by players for abuse. Muted players see the reason in match chat.",
+    "pt-BR": "Moderação: a equipe agora pode silenciar ou suspender contas denunciadas por abuso pelos jogadores. Jogadores silenciados veem o motivo no chat da partida.",
+    "es": "Moderación: el equipo ahora puede silenciar o suspender cuentas que los jugadores reporten por abuso. Los jugadores silenciados ven el motivo en el chat de la partida.",
+    "it": "Moderazione: il team ora può silenziare o sospendere gli account segnalati dai giocatori per abuso. I giocatori silenziati vedono il motivo nella chat della partita."
+  },
+  "releases.1.113.0-beta.feature.blocks": {
+    "en": "Blocks: quick, manual, and ranked matches no longer pair you with players you blocked or who blocked you. You also won't see each other's match chat.",
+    "pt-BR": "Bloqueios: partidas rápidas, manuais e ranqueadas não pareiam mais você com quem você bloqueou ou com quem bloqueou você. Vocês também não veem o chat de partida um do outro.",
+    "es": "Bloqueos: las partidas rápidas, manuales y clasificatorias ya no te emparejan con alguien a quien bloqueaste ni con quien te bloqueó. Además, ninguno verá el chat de partida del otro.",
+    "it": "Blocchi: le partite rapide, manuali e classificate non ti abbinano più a chi hai bloccato o a chi ti ha bloccato. Inoltre non vedrete i rispettivi messaggi nella chat della partita."
+  },
+  "releases.1.113.0-beta.feature.guestChat": {
+    "en": "Match chat: you now need to sign in to write text messages. Guests can still send Tamer commands.",
+    "pt-BR": "Chat da partida: agora você precisa entrar na sua conta para escrever mensagens de texto. Visitantes ainda podem enviar comandos de Tamer.",
+    "es": "Chat de la partida: ahora necesitas iniciar sesión para escribir texto. Los invitados todavía pueden enviar comandos de Tamer.",
+    "it": "Chat della partita: ora devi accedere per scrivere messaggi di testo. Gli ospiti possono comunque inviare comandi Tamer."
+  },
+  "releases.1.113.0-beta.feature.wordFilter": {
+    "en": "The word filter now catches more threats and slurs in Portuguese, Spanish, and English.",
+    "pt-BR": "O filtro de palavras agora detecta mais ameaças e insultos em português, espanhol e inglês.",
+    "es": "El filtro de palabras ahora detecta más amenazas e insultos en portugués, español e inglés.",
+    "it": "Il filtro parole ora rileva più minacce e insulti in portoghese, spagnolo e inglese."
+  },
+  "releases.1.113.0-beta.fix.opponentSleeve": {
+    "en": "Your opponent's cards no longer show your sleeve in the 3D card view or on the Arena 3D board.",
+    "pt-BR": "As cartas do oponente não exibem mais o seu sleeve na visualização 3D de cartas nem no tabuleiro da Arena 3D.",
+    "es": "Las cartas del rival ya no muestran tu funda en la vista 3D de cartas ni en el tablero de Arena 3D.",
+    "it": "Le carte dell'avversario non mostrano più la tua bustina nella vista 3D delle carte né sul campo di Arena 3D."
+  },
+  "releases.1.113.0-beta.fix.landscapePiles": {
+    "en": "On phones held sideways, the card selection panel no longer covers your deck and trash.",
+    "pt-BR": "Em celulares na horizontal, o painel de seleção de cartas não cobre mais o seu deck e o seu lixo.",
+    "es": "En teléfonos en horizontal, el panel de selección de cartas ya no tapa tu mazo ni tu descarte.",
+    "it": "Sui telefoni tenuti in orizzontale, il pannello di selezione delle carte non copre più il tuo mazzo e gli scarti."
+  },
   "releases.1.112.0-beta.summary": {
     "en": "This update releases BT5 and the BD-05 cards in Digimon Alysion, forgives match clock timeouts after a turn finished in time, adds a Boléro remix to the soundtrack, and brings the match settings to the Settings page, with a search box.",
     "pt-BR": "Esta atualização libera o BT5 e as cartas do BD-05 no Digimon Alysion, perdoa estouros do relógio depois de um turno terminado dentro do tempo, adiciona um remix do Boléro à trilha sonora e leva as configurações da partida para a página de Ajustes, com busca.",

@@ -508,6 +508,7 @@ function GameScreenSession({
     room: connectedRoom,
     viewerSeat,
     spectating,
+    signedIn,
     sharedWithSpectators: state?.spectatorsCanChat === true,
   });
   const matchChatEnabled = useMatchChatEnabled();
