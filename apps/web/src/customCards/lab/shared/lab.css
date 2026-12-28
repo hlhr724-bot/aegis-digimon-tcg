@@ -1,5 +1,8 @@
 .cc-lab-page .aegis-page__wrap {
+  flex: 1 0 auto;
   padding-top: var(--ds-space-2);
+  background: var(--ds-paper);
+  border-inline: 1px solid var(--ds-line);
 }
 
 .cc-lab-page .aegis-page__body {

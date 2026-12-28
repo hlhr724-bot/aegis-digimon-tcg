@@ -9,6 +9,8 @@
   flex-direction: column;
   gap: var(--ds-space-2);
   padding-block: var(--ds-space-3) var(--ds-space-4);
+  background: var(--ds-paper);
+  border-inline: 1px solid var(--ds-line);
 }
 
 .cc-deck-page__body {
