@@ -121,6 +121,7 @@ describe("deck formats", () => {
       "SD01-02",
       "SD02-04",
       "BD06-06",
+      "BD07-05",
     ])
       expect(formatCardViolation(id, "alysion")).toBeUndefined();
     for (const id of ["BT6-001", "ST7-01", "P-028", "P-029", "EX1-001", "BT27-006"])

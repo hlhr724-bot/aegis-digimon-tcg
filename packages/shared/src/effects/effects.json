@@ -253728,6 +253728,618 @@
     "coverage": "full",
     "residual": []
   },
+  "BD07-01": {
+    "effects": [
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDigiBurstCardDiscarded",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [{ "kind": "Draw", "controller": "mine", "amount": 1 }],
+            "raw": "When ＜Digi-Burst＞ trashes this card, ＜Draw 1＞"
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-02": {
+    "effects": [
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "RevealAdd",
+            "revealCount": 3,
+            "add": [
+              {
+                "filter": {
+                  "controllerDefault": "mine",
+                  "nameOrTrait": [{ "tokens": ["Koga Kurusu"], "match": "nameExact" }]
+                },
+                "count": 1,
+                "to": "hand"
+              },
+              {
+                "filter": {
+                  "controllerDefault": "mine",
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["Mammal", "Beastkin", "Mysterious Beast"], "match": "trait" }]
+                },
+                "count": 1,
+                "to": "hand"
+              }
+            ],
+            "rest": "deckBottom"
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDigiBurstCardDiscarded",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [
+              {
+                "kind": "ModifyDP",
+                "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+                "amount": -2000,
+                "duration": "forTheTurn"
+              }
+            ],
+            "raw": "When ＜Digi-Burst＞ trashes this card, 1 of your opponent's Digimon gets -2000 DP for the turn"
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-03": {
+    "effects": [
+      {
+        "trigger": "Main",
+        "actions": [
+          {
+            "kind": "TrashDigivolution",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "amount": 2,
+            "choose": true,
+            "abortOnDecline": true,
+            "raw": "＜Digi-Burst 2＞"
+          },
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["Koga Kurusu"], "match": "nameExact" }] },
+              "count": 1
+            },
+            "from": ["hand"],
+            "payCost": false,
+            "condition": {
+              "kind": "youHaveNone",
+              "filter": {
+                "controllerDefault": "mine",
+                "nameOrTrait": [{ "tokens": ["Koga Kurusu"], "match": "nameExact" }]
+              },
+              "raw": "you don't have [Koga Kurusu]"
+            },
+            "optional": true
+          }
+        ],
+        "keywords": [{ "keyword": "DigiBurst", "amount": 2, "raw": "＜Digi-Burst 2＞" }]
+      },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDigiBurstCardDiscarded",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [
+              {
+                "kind": "ModifyDP",
+                "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+                "amount": -2000,
+                "duration": "forTheTurn"
+              }
+            ],
+            "raw": "When ＜Digi-Burst＞ trashes this card, 1 of your opponent's Digimon gets -2000 DP for the turn"
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-04": {
+    "effects": [
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "effectTextPart": "[When Digivolving] If the number of this Digimon's digivolution cards is 1, you may place up to 2 level 4 or lower yellow Digimon cards from your hand as this Digimon's bottom digivolution cards.",
+            "kind": "PlaceUnder",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "kind": ["Digimon"],
+                "colors": ["Yellow"],
+                "levelComparison": { "op": "lte", "value": 4 }
+              },
+              "from": ["hand"],
+              "count": 2,
+              "upTo": true
+            },
+            "underFilter": { "isSelfRef": true },
+            "position": "bottom",
+            "order": "any",
+            "optional": true,
+            "trackCount": "stefilmonPlaced",
+            "condition": { "kind": "selfDigivolutionCountExactly", "value": 1 }
+          },
+          {
+            "effectTextPart": "Then, to 1 of your opponent's Digimon, give -3000 DP for the turn for each placed Digimon card.",
+            "kind": "ModifyDP",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "amount": -3000,
+            "duration": "forTheTurn",
+            "scaling": { "per": 1, "unit": "namedCount", "countSource": "stefilmonPlaced" },
+            "condition": { "kind": "namedCountAtLeast", "countSource": "stefilmonPlaced", "count": 1 }
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDigiBurstCardDiscarded",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [
+              {
+                "kind": "GainKeyword",
+                "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+                "keyword": { "keyword": "SecurityAttack", "amount": 1, "raw": "＜Security A. +1＞" },
+                "duration": "forTheTurn"
+              }
+            ],
+            "raw": "When ＜Digi-Burst＞ trashes this card, 1 of your Digimon gains ＜Security A. +1＞ for the turn"
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-05": {
+    "effects": [
+      {
+        "trigger": "Main",
+        "actions": [
+          {
+            "kind": "TrashDigivolution",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "amount": 2,
+            "choose": true,
+            "abortOnDecline": true,
+            "raw": "＜Digi-Burst 2＞"
+          },
+          {
+            "kind": "ModifyDP",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "amount": -3000,
+            "duration": "forTheTurn"
+          },
+          { "kind": "ModifySecurityDP", "controller": "opponent", "amount": -3000, "duration": "forTheTurn" }
+        ],
+        "keywords": [{ "keyword": "DigiBurst", "amount": 2, "raw": "＜Digi-Burst 2＞" }]
+      },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldBeDeleted",
+            "mode": "prevent",
+            "leaveCause": "byOpponentEffect",
+            "sourceFilter": { "isSelfRef": true },
+            "cost": { "kind": "trashSecurityTop", "raw": "by trashing your top security card" },
+            "optional": true,
+            "raw": "When your opponent's effect would delete this Digimon, by trashing your top security card, it isn't deleted"
+          }
+        ],
+        "frequency": "OncePerTurn"
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-06": {
+    "effects": [
+      { "trigger": "Static", "actions": [], "keywords": [{ "keyword": "Blocker", "raw": "＜Blocker＞" }] },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Unsuspend",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "allowCostWithoutTarget": true,
+            "cost": {
+              "kind": "place",
+              "target": {
+                "filter": {
+                  "controller": "mine",
+                  "nameOrTrait": [{ "tokens": ["SkullKnightmon", "DeadlyAxemon"], "match": "nameExact" }]
+                },
+                "count": 1,
+                "from": ["hand", "trash"]
+              },
+              "raw": "By placing 1 [SkullKnightmon] or [DeadlyAxemon] from your hand or trash as this Digimon's bottom digivolution card",
+              "destination": "digivolutionStack",
+              "position": "bottom",
+              "host": "self"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "Rule",
+        "actions": [
+          {
+            "kind": "GrantStatic",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "grant": "name",
+            "tokens": ["SkullKnightmon", "DeadlyAxemon"]
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "actions": [
+          {
+            "kind": "Aura",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "effect": { "kind": "keyword", "keyword": { "keyword": "Blocker", "raw": "＜Blocker＞" } },
+            "while": {
+              "kind": "selfHasNameContaining",
+              "names": ["Knightmon", "Bagramon"],
+              "raw": "this Digimon with [Knightmon] or [Bagramon] in its name"
+            }
+          }
+        ],
+        "isInherited": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-07": {
+    "effects": [
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "DeDigivolve",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "amount": 1,
+            "stopAtLevel": 3,
+            "condition": {
+              "kind": "anyOf",
+              "conditions": [
+                {
+                  "kind": "youHave",
+                  "filter": {
+                    "controllerDefault": "mine",
+                    "nameOrTrait": [{ "tokens": ["Kota Domoto"], "match": "nameExact" }]
+                  }
+                },
+                {
+                  "kind": "selfDigivolutionStackCountAtLeast",
+                  "count": 2,
+                  "filter": { "nameOrTrait": [{ "tokens": ["X Antibody"], "match": "trait" }] }
+                }
+              ],
+              "raw": "you have [Kota Domoto] or this Digimon has 2 or more digivolution cards with the [X Antibody] trait"
+            }
+          }
+        ]
+      },
+      {
+        "trigger": "EndOfYourTurn",
+        "actions": [
+          {
+            "kind": "Attack",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "mandatory": true,
+            "cost": {
+              "kind": "place",
+              "target": {
+                "filter": {
+                  "controller": "mine",
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["X Antibody"], "match": "trait" }]
+                },
+                "count": 1,
+                "from": ["hand"]
+              },
+              "raw": "by placing 1 Digimon card with the [X Antibody] trait from your hand as its bottom digivolution card",
+              "destination": "digivolutionStack",
+              "position": "bottom",
+              "host": "self"
+            },
+            "optional": true,
+            "abortOnDecline": true,
+            "condition": {
+              "kind": "selfHasTrait",
+              "filter": { "nameOrTrait": [{ "tokens": ["X Antibody"], "match": "trait" }] },
+              "raw": "this Digimon has the [X Antibody] trait"
+            }
+          }
+        ],
+        "isInherited": true,
+        "frequency": "OncePerTurn"
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-08": {
+    "effects": [
+      {
+        "trigger": "StartOfYourMainPhase",
+        "actions": [
+          {
+            "kind": "GainMemory",
+            "amount": 1,
+            "condition": {
+              "kind": "youHave",
+              "filter": {
+                "controllerDefault": "mine",
+                "kind": ["Digimon"],
+                "nameOrTrait": [{ "tokens": ["Mammal", "Beastkin", "Mysterious Beast"], "match": "trait" }]
+              },
+              "raw": "you have a Digimon with the [Mammal], [Beastkin] or [Mysterious Beast] trait"
+            }
+          }
+        ]
+      },
+      {
+        "trigger": "Main",
+        "actions": [
+          {
+            "kind": "PlaceUnder",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "kind": ["Digimon"],
+                "colors": ["Yellow"],
+                "levelComparison": { "op": "lte", "value": 4 }
+              },
+              "count": 1,
+              "from": ["hand"]
+            },
+            "underFilter": {
+              "controller": "mine",
+              "kind": ["Digimon"],
+              "colors": ["Yellow"],
+              "nameOrTrait": [{ "tokens": ["Digi-Burst"], "match": "text" }]
+            },
+            "position": "bottom",
+            "cost": {
+              "kind": "suspend",
+              "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+              "raw": "By suspending this Tamer"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ],
+        "frequency": "OncePerTurn"
+      },
+      {
+        "trigger": "Security",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "payCost": false
+          }
+        ],
+        "isSecurity": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-09": {
+    "effects": [
+      {
+        "trigger": "Main",
+        "actions": [
+          {
+            "effectTextPart": "[Main] 1 of your [Lopmon] may digivolve into [Cherubimon] in the trash, ignoring digivolution requirements and without paying the cost.",
+            "kind": "Digivolve",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "kind": ["Digimon"],
+                "nameOrTrait": [{ "tokens": ["Lopmon"], "match": "nameExact" }]
+              },
+              "count": 1
+            },
+            "into": {
+              "controllerDefault": "mine",
+              "nameOrTrait": [{ "tokens": ["Cherubimon"], "match": "nameExact" }]
+            },
+            "payCost": false,
+            "from": ["trash"],
+            "ignoreRequirements": true,
+            "optional": true,
+            "bindResultAs": "bd0709Cherubimon"
+          },
+          {
+            "effectTextPart": "The Digimon this effect digivolved gains ＜Blocker＞ until your opponent's turn ends.",
+            "kind": "GainKeyword",
+            "target": { "filter": { "boundRef": "bd0709Cherubimon" }, "count": 1 },
+            "keyword": { "keyword": "Blocker", "raw": "＜Blocker＞" },
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "Security",
+        "actions": [
+          {
+            "effectTextPart": "[Security] You may play 1 [Lopmon] from your hand or trash without paying the cost.",
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["Lopmon"], "match": "nameExact" }] },
+              "count": 1
+            },
+            "from": ["hand", "trash"],
+            "payCost": false,
+            "optional": true
+          },
+          { "kind": "AddToHandSelf" }
+        ],
+        "isSecurity": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "BD07-10": {
+    "effects": [
+      {
+        "trigger": "Static",
+        "actions": [
+          {
+            "kind": "CostModifier",
+            "costType": "play",
+            "mode": "set",
+            "amount": 0,
+            "handResident": true,
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "duration": "permanent",
+            "scaling": { "per": 1, "unit": "security", "filter": { "controller": "mine" } }
+          }
+        ]
+      },
+      {
+        "trigger": "Main",
+        "actions": [
+          {
+            "kind": "CostGatedBlock",
+            "cost": {
+              "kind": "compound",
+              "orderPlacedCards": true,
+              "costs": [
+                {
+                  "kind": "place",
+                  "target": {
+                    "filter": {
+                      "zone": "trash",
+                      "controller": "mine",
+                      "nameOrTrait": [{ "tokens": ["Filmon"], "match": "nameExact" }]
+                    },
+                    "count": 1,
+                    "from": ["trash"]
+                  },
+                  "underFilter": {
+                    "controller": "mine",
+                    "kind": ["Digimon"],
+                    "nameOrTrait": [{ "tokens": ["Herissmon"], "match": "nameExact" }]
+                  },
+                  "destination": "digivolutionStack",
+                  "position": "bottom",
+                  "host": "target",
+                  "bindHostAs": "bd0710Herissmon",
+                  "raw": "By placing 1 [Filmon] and 1 [Stefilmon] from your trash as 1 of your [Herissmon]'s bottom digivolution cards"
+                },
+                {
+                  "kind": "place",
+                  "target": {
+                    "filter": {
+                      "zone": "trash",
+                      "controller": "mine",
+                      "nameOrTrait": [{ "tokens": ["Stefilmon"], "match": "nameExact" }]
+                    },
+                    "count": 1,
+                    "from": ["trash"]
+                  },
+                  "underFilter": {
+                    "controller": "mine",
+                    "kind": ["Digimon"],
+                    "nameOrTrait": [{ "tokens": ["Herissmon"], "match": "nameExact" }]
+                  },
+                  "destination": "digivolutionStack",
+                  "position": "bottom",
+                  "host": { "filter": { "boundRef": "bd0710Herissmon" }, "count": 1 }
+                }
+              ]
+            },
+            "actions": [
+              {
+                "kind": "Digivolve",
+                "target": {
+                  "filter": {
+                    "controller": "mine",
+                    "kind": ["Digimon"],
+                    "nameOrTrait": [{ "tokens": ["Herissmon"], "match": "nameExact" }]
+                  },
+                  "count": 1,
+                  "fromSelectionRef": "bd0710Herissmon"
+                },
+                "into": {
+                  "controllerDefault": "mine",
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["Rasenmon"], "match": "name" }]
+                },
+                "payCost": true,
+                "from": ["hand"],
+                "ignoreLevelRequirement": true,
+                "optional": true
+              }
+            ],
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "Security",
+        "actions": [
+          {
+            "effectTextPart": "[Security] You may play 1 [Herissmon] from your hand or trash without paying the cost.",
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["Herissmon"], "match": "nameExact" }] },
+              "count": 1
+            },
+            "from": ["hand", "trash"],
+            "payCost": false,
+            "optional": true
+          },
+          { "kind": "AddToHandSelf" }
+        ],
+        "isSecurity": true
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
   "SD01-01": {
     "effects": [
       {

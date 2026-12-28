@@ -16,7 +16,7 @@ describe("isUnreleasedInFormat", () => {
   });
 
   it("keeps unannounced Alysion sets unreleased in every format", () => {
-    for (const cardId of ["BD05-08", "BD06-06", "SD03-05"])
+    for (const cardId of ["BD05-08", "BD06-06", "BD07-05", "SD03-05"])
       expect(isUnreleasedInFormat(card(cardId), "alysion", "2026-11-30")).toBe(true);
   });
 
