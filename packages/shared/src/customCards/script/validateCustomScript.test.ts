@@ -24,6 +24,13 @@ function buildNestedCondition(depth: number): unknown {
 }
 
 const draw = { kind: "Draw", controller: "mine", amount: 1 };
+const ownPlayCostReduction = {
+  kind: "Replacement",
+  event: "wouldBePlayed",
+  mode: "reduceCost",
+  amount: 2,
+  sourceFilter: { isSelfRef: true },
+};
 const actionPath = ["effects", 0, "actions", 0];
 
 type RejectedAction = [
@@ -197,6 +204,41 @@ describe("custom script validation", () => {
       "not_available_for_custom_cards",
     );
     expect(validateCustomScript(buildScript({ action: digivolution, trigger: "YourTurn" })).isValid).toBe(true);
+  });
+
+  it.each<[description: string, changes: object]>([
+    ["a condition", { condition: { kind: "isYourTurn" } }],
+    ["scaling", { scaling: { per: 1, unit: "cards", filter: { controller: "opponent", kind: ["Digimon"] } } }],
+    ["a cost", { cost: { kind: "suspend", target: { count: 1, filter: { controller: "mine", kind: ["Digimon"] } } } }],
+  ])("lets a card reduce its own play cost with %s", (_, changes) => {
+    const action = { ...ownPlayCostReduction, ...changes };
+    expect(validateCustomScript(buildScript({ action, trigger: "Static" }))).toMatchObject({ isValid: true });
+  });
+
+  const suspendCost = { kind: "suspend", target: { count: 1, filter: { controller: "mine", kind: ["Digimon"] } } };
+  const whileYourTurn = { condition: { kind: "isYourTurn" } };
+  const playedCardFilter = { sourceFilter: { isSelfRef: true, controllerDefault: "mine" } };
+
+  it.each<[description: string, action: object, effect: object]>([
+    ["no cost, condition or scaling", {}, {}],
+    ["both a cost and a condition", { ...whileYourTurn, cost: suspendCost }, {}],
+    ["a cost the engine cannot take here", { cost: { ...suspendCost, kind: "place" } }, {}],
+    ["a wider filter", { ...whileYourTurn, ...playedCardFilter }, {}],
+    ["a choice that the engine would skip", { ...whileYourTurn, optional: true }, {}],
+    ["nested actions", { ...whileYourTurn, actions: [draw] }, {}],
+    ["a condition on the effect", whileYourTurn, whileYourTurn],
+    ["a cost on the effect", whileYourTurn, { cost: suspendCost }],
+    ["an inherited effect", whileYourTurn, { isInherited: true }],
+    ["another trigger", whileYourTurn, { trigger: "AllTurns" }],
+    ["another action beside it", whileYourTurn, { actions: [{ ...ownPlayCostReduction, ...whileYourTurn }, draw] }],
+  ])("refuses an own play cost reduction with %s", (_, action, effect) => {
+    const script = {
+      effects: [{ trigger: "Static", actions: [{ ...ownPlayCostReduction, ...action }], ...effect }],
+    };
+    expect(getProblems(validateCustomScript(script))).toContainEqual({
+      code: "not_available_for_custom_cards",
+      path: actionPath,
+    });
   });
 
   it("reports combinations that the rules engine does not run", () => {
