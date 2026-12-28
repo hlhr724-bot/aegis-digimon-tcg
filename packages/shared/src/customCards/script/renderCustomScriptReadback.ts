@@ -8,10 +8,7 @@ export function renderCustomScriptReadback({ readback, messages = customScriptRe
   function renderSentence(segments: readonly ReadbackSegment[]): string {
     const text = renderReadbackSegments({ segments, messages })
       .map((piece) => piece.text)
-      .join("")
-      .replace(/\s+/g, " ")
-      .replace(/ ([),.:;])/g, "$1")
-      .trim();
+      .join("");
     return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
   }
 

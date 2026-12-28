@@ -10,25 +10,26 @@ import { SegmentedControl } from "@/customCards/components/SegmentedControl";
 import { CardTextFields } from "@/customCards/editor/details/CardTextFields";
 import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
-import { getConfirmationKey } from "@/customCards/editor/draft/getConfirmationKey";
 import type { ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { undoScriptChange } from "@/customCards/editor/draft/undoScriptChange";
-import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
+import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
+import { getSentenceRows } from "@/customCards/editor/effects/getSentenceRows";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
-import { PrintedSection } from "@/customCards/editor/effects/PrintedSection";
 import { replaceClauseText } from "@/customCards/editor/effects/replaceClauseText";
-import { ScriptDecision } from "@/customCards/editor/effects/ScriptDecision";
+import { ScriptBanner } from "@/customCards/editor/effects/ScriptBanner";
 import { ScriptJsonEditor } from "@/customCards/editor/effects/ScriptJsonEditor";
-import { ScriptStatusLine } from "@/customCards/editor/effects/ScriptStatusLine";
-import { SectionEffects } from "@/customCards/editor/effects/SectionEffects";
+import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
+import { SentenceItem } from "@/customCards/editor/effects/SentenceItem";
 import { SuggestionStatus } from "@/customCards/editor/effects/SuggestionStatus";
 import { useReadbackMessages } from "@/customCards/editor/effects/useReadbackMessages";
 import type { UsedScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { Icons } from "@/design/icons";
 import { Alert, Button } from "@/design/primitives";
+import { EffectText } from "@/game/EffectText";
+import { useMediaQuery } from "@/design/useMediaQuery";
 import { useTranslation } from "@/i18n/useTranslation";
 import { createLazyComponent } from "@/net/createLazyComponent";
 import "@/customCards/editor/effects/effects.css";
@@ -42,7 +43,10 @@ type Props = {
   onFactsChange: (change: Partial<CustomCardFacts>) => void;
   onScriptChange: (script: ScriptDraft) => void;
   onAddText: () => void;
+  onConfirm: () => void;
 };
+
+const EMPTY_SCRIPT: CompiledCard = { coverage: "full", effects: [], residual: [] };
 
 const CopyOfficialDialog = createLazyComponent({
   load: () => import("@/customCards/editor/effects/CopyOfficialDialog"),
@@ -58,9 +62,11 @@ export function EffectsStep({
   onFactsChange,
   onScriptChange,
   onAddText,
+  onConfirm,
 }: Props) {
   const { t } = useTranslation();
   const messages = useReadbackMessages();
+  const isWide = useMediaQuery("(width >= 960px)");
   const [isEditingText, setIsEditingText] = useState(false);
   const [view, setView] = useState<"words" | "json">("words");
   const [isCopying, setIsCopying] = useState(false);
@@ -74,15 +80,19 @@ export function EffectsStep({
   const partialText = script.text === "" && !script.isKeptManual ? suggestion?.script : undefined;
   const partial = partialText ? validateCustomScriptText(partialText) : undefined;
   const partialScript = partial?.isValid ? partial.script : undefined;
-  const shownScript = validScript ?? (script.text === "" ? partialScript : script.lastValidScript);
+  const isInvalid = status === ScriptStatus.INVALID.value;
+  const shownScript = validScript ?? (script.text === "" ? partialScript : script.lastValidScript) ?? EMPTY_SCRIPT;
   const isStale = suggestionStatus !== SuggestionStatus.READY.value;
   const canUseSuggestion =
-    script.text !== "" &&
+    status === ScriptStatus.UNCONFIRMED.value &&
     !isStale &&
     suggestion?.isComplete === true &&
     suggestion.script !== null &&
     suggestion.script.trim() !== script.text.trim() &&
-    status !== ScriptStatus.AUTOMATIC.value;
+    !script.previousTexts.includes(suggestion.script);
+  const sectionRows = getSentenceRows({ suggestion, script: shownScript });
+  const allRows = sectionRows.flatMap(({ rows }) => rows);
+  const cardDetailRow = allRows.find((row) => row.isUnderstood && row.clause.effectCount === 0);
 
   function changeByAuthor(text: string) {
     onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value }));
@@ -103,7 +113,14 @@ export function EffectsStep({
     return (
       <div className="cc-effects">
         <h2 className="cc-step-title">{t("customCards.editor.step.effects")}</h2>
-        <ScriptStatusLine status={status} problemCount={0} suggestionStatus={SuggestionStatus.IDLE.value} />
+        <ScriptBanner
+          status={status}
+          isKeptManual={false}
+          hasBehavior={false}
+          problemCount={0}
+          rows={[]}
+          suggestionStatus={SuggestionStatus.IDLE.value}
+        />
         <p>{t("customCards.editor.effects.noTextBody")}</p>
         {script.text === "" ? null : <Alert tone="warning">{t("customCards.editor.effects.unusedScript")}</Alert>}
         <Button variant="secondary" icon={Icons.Pencil} onClick={onAddText}>
@@ -113,15 +130,45 @@ export function EffectsStep({
     );
   }
 
-  const sections = Object.values(CustomTextSection).filter(
-    ({ value, textKey }) =>
-      facts[textKey]?.trim() || shownScript?.effects.some((effect) => getEffectSection(effect) === value),
-  );
+  const sections = Object.values(CustomTextSection).flatMap(({ value, textKey }) => {
+    const text = facts[textKey] ?? "";
+    const { rows = [], otherEffectIndexes = [] } = sectionRows.find(({ section }) => section === value) ?? {};
+    return text.trim() === "" && otherEffectIndexes.length === 0
+      ? []
+      : [{ section: value, textKey, text, rows: text.trim() === "" ? [] : rows, otherEffectIndexes }];
+  });
+  const onEdited =
+    isInvalid || script.isKeptManual ? undefined : (edited: CompiledCard) => changeByAuthor(formatCustomScript(edited));
 
   return (
     <div className="cc-effects">
       <h2 className="cc-step-title">{t("customCards.editor.step.effects")}</h2>
-      <ScriptStatusLine status={status} problemCount={scriptProblems.length} suggestionStatus={suggestionStatus}>
+      <ScriptBanner
+        status={status}
+        isKeptManual={script.isKeptManual}
+        hasBehavior={hasScriptBehavior(shownScript)}
+        problemCount={scriptProblems.length}
+        rows={allRows}
+        suggestionStatus={suggestionStatus}
+      >
+        {status === ScriptStatus.UNCONFIRMED.value && isWide ? (
+          <ConfirmScriptButton script={shownScript} suggestion={suggestion} onConfirm={onConfirm} />
+        ) : null}
+        {script.isKeptManual ? (
+          <Button variant="secondary" size="sm" onClick={makeAutomatic}>
+            {t("customCards.editor.manual.undo")}
+          </Button>
+        ) : null}
+        {suggestionStatus === SuggestionStatus.FAILED.value ? (
+          <Button variant="secondary" size="sm" icon={Icons.RotateCcw} onClick={retry}>
+            {t("customCards.action.retry")}
+          </Button>
+        ) : null}
+        {isInvalid && view === "words" ? (
+          <Button variant="secondary" size="sm" onClick={() => setView("json")}>
+            {t("customCards.editor.json.open")}
+          </Button>
+        ) : null}
         {script.previousTexts.length > 0 ? (
           <Button
             variant="ghost"
@@ -132,14 +179,7 @@ export function EffectsStep({
             {t("customCards.action.undo")}
           </Button>
         ) : null}
-      </ScriptStatusLine>
-      {suggestionStatus === SuggestionStatus.FAILED.value ? (
-        <Alert tone="warning" title={t("customCards.editor.suggestion.failed")}>
-          <Button variant="secondary" size="sm" icon={Icons.RotateCcw} onClick={retry}>
-            {t("customCards.action.retry")}
-          </Button>
-        </Alert>
-      ) : null}
+      </ScriptBanner>
       {canUseSuggestion ? (
         <Alert tone="info" title={t("customCards.editor.suggestion.different")}>
           <Button variant="secondary" size="sm" onClick={() => changeByAuthor(suggestion.script ?? "")}>
@@ -157,14 +197,14 @@ export function EffectsStep({
         >
           {t(isTextOpen ? "customCards.editor.effects.closeText" : "customCards.editor.effects.editText")}
         </Button>
-        <Button variant="ghost" size="sm" icon={Icons.Copy} onClick={() => setIsCopying(true)}>
-          {t("customCards.editor.copy.title")}
-        </Button>
-        {script.text === "" ? null : (
+        {script.isKeptManual ? null : (
           <Button variant="ghost" size="sm" icon={Icons.Hand} onClick={keepManual}>
             {t("customCards.editor.decision.manual")}
           </Button>
         )}
+        <Button variant="ghost" size="sm" icon={Icons.Copy} onClick={() => setIsCopying(true)}>
+          {t("customCards.editor.copy.title")}
+        </Button>
         <SegmentedControl
           label={t("customCards.editor.json.view")}
           options={[
@@ -175,51 +215,86 @@ export function EffectsStep({
           onChange={setView}
         />
       </div>
-      {isTextOpen ? <CardTextFields facts={facts} problems={problems} onChange={onFactsChange} /> : null}
+      {isTextOpen ? (
+        <div className="cc-effects-text">
+          <p>{t("customCards.editor.text.howTo")}</p>
+          <CardTextFields facts={facts} problems={problems} onChange={onFactsChange} />
+        </div>
+      ) : null}
       <div className="cc-effects-body" data-view={view}>
         <div className="cc-effects-sections">
-          {status === ScriptStatus.INVALID.value ? (
-            <Alert tone="warning">
-              {t(shownScript ? "customCards.editor.json.showingLast" : "customCards.editor.json.showingNothing")}
-            </Alert>
-          ) : null}
-          {sections.map(({ value: section, textKey }) => (
-            <section key={section} className="cc-effects-section" aria-label={t(getTextSectionKey(section))}>
+          {sections.map(({ section, textKey, text, rows, otherEffectIndexes }) => (
+            <section
+              key={section}
+              className="cc-effects-section"
+              aria-label={t(getTextSectionKey(section))}
+              data-dimmed={isInvalid || undefined}
+            >
               <h3>{t(getTextSectionKey(section))}</h3>
-              <div>
-                <h4>{t("customCards.editor.effects.printed")}</h4>
-                <PrintedSection
-                  text={facts[textKey] ?? ""}
-                  clauses={suggestion?.clauses.filter((clause) => clause.section === section) ?? []}
-                  isStale={isStale}
-                  onOpenCard={setOpenCardId}
-                  onReplaceClause={(change) => {
-                    const text = replaceClauseText({ text: facts[textKey] ?? "", ...change });
-                    if (text !== undefined) {
-                      onFactsChange({ [textKey]: text });
-                    }
-                  }}
-                />
+              <div className="cc-sentence-heads" aria-hidden="true">
+                <span>{t("customCards.editor.effects.printed")}</span>
+                <span>{t("customCards.editor.effects.does")}</span>
               </div>
-              <div
-                data-dimmed={status === ScriptStatus.INVALID.value || undefined}
-                data-readback
-                aria-disabled={status === ScriptStatus.INVALID.value || undefined}
-              >
-                <h4>
-                  {t(script.text === "" ? "customCards.editor.effects.understood" : "customCards.editor.effects.does")}
-                </h4>
-                {shownScript ? (
-                  <SectionEffects
-                    script={shownScript}
-                    section={section}
-                    messages={messages}
-                    onEdited={validScript && ((edited: CompiledCard) => changeByAuthor(formatCustomScript(edited)))}
-                  />
-                ) : (
-                  <p className="cc-section-empty">{t("customCards.editor.effect.empty")}</p>
-                )}
-              </div>
+              <ol className="cc-sentences" data-stale={isStale || undefined} aria-busy={isStale}>
+                {rows.map((row, index) => (
+                  <SentenceItem
+                    key={`${index}:${row.clause.text}`}
+                    row={row}
+                    isStale={isStale}
+                    isKeptManual={script.isKeptManual}
+                    hasScript={script.text !== ""}
+                    onOpenCard={setOpenCardId}
+                    onUseWording={(wording) => {
+                      const replaced = replaceClauseText({
+                        text,
+                        clause: row.clause.text,
+                        occurrence: rows.slice(0, index).filter(({ clause }) => clause.text === row.clause.text).length,
+                        wording,
+                      });
+                      if (replaced !== undefined) {
+                        onFactsChange({ [textKey]: replaced });
+                      }
+                    }}
+                  >
+                    {script.isKeptManual ? (
+                      <p className="cc-section-empty">{t("customCards.editor.manual.byHand")}</p>
+                    ) : (
+                      <SentenceEffects
+                        script={shownScript}
+                        section={section}
+                        effectIndexes={row.effectIndexes}
+                        sentence={row.clause.text}
+                        suggestedEffects={row.suggestedEffects}
+                        showsCardDetails={row === cardDetailRow}
+                        messages={messages}
+                        onEdited={onEdited}
+                      />
+                    )}
+                  </SentenceItem>
+                ))}
+                {otherEffectIndexes.length > 0 || rows.length === 0 ? (
+                  <li className="cc-sentence">
+                    <div className="cc-sentence-printed">
+                      <p>
+                        {rows.length === 0 && text.trim() !== "" ? (
+                          <EffectText text={text} />
+                        ) : (
+                          t("customCards.editor.effects.noPrintedText")
+                        )}
+                      </p>
+                    </div>
+                    <div className="cc-sentence-effect">
+                      <SentenceEffects
+                        script={shownScript}
+                        section={section}
+                        effectIndexes={otherEffectIndexes}
+                        messages={messages}
+                        onEdited={onEdited}
+                      />
+                    </div>
+                  </li>
+                ) : null}
+              </ol>
             </section>
           ))}
         </div>
@@ -227,44 +302,13 @@ export function EffectsStep({
           <ScriptJsonEditor
             text={script.text}
             problems={scriptProblems}
+            hasLastValidScript={script.lastValidScript !== undefined}
             onChange={({ text, isTyping }) =>
               onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value, isTyping }))
             }
           />
         ) : null}
       </div>
-      {status === ScriptStatus.UNCONFIRMED.value && validScript ? (
-        <section className="cc-script-confirm">
-          <h3>{t("customCards.editor.confirm.title")}</h3>
-          <p>{t("customCards.editor.confirm.body")}</p>
-          <Button
-            icon={Icons.Check}
-            disabled={!hasScriptBehavior(validScript)}
-            onClick={() =>
-              onScriptChange({ ...script, confirmedKey: getConfirmationKey({ facts, scriptText: script.text }) })
-            }
-          >
-            {t("customCards.editor.confirm.action")}
-          </Button>
-          <small>
-            {t(
-              hasScriptBehavior(validScript)
-                ? "customCards.editor.confirm.saveNote"
-                : "customCards.editor.confirm.nothing",
-            )}
-          </small>
-        </section>
-      ) : null}
-      {status === ScriptStatus.MANUAL.value && (script.isKeptManual || !isStale || suggestionStatus === "failed") ? (
-        <ScriptDecision
-          isKeptManual={script.isKeptManual}
-          onMakeAutomatic={makeAutomatic}
-          onEditText={() => setIsEditingText(true)}
-          onBuild={() => changeByAuthor(partialText || formatCustomScript({ effects: [] }))}
-          onCopy={() => setIsCopying(true)}
-          onKeepManual={keepManual}
-        />
-      ) : null}
       {isCopying ? (
         <Suspense fallback={null}>
           <CopyOfficialDialog

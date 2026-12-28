@@ -20,7 +20,7 @@ export function ChoiceList({ label, choices, selected, onChoose }: Props) {
   const [search, setSearch] = useState("");
   const words = search.toLowerCase().split(/\s+/);
   const found = choices.filter((choice) => {
-    const text = `${choice.value} ${choice.label}`.toLowerCase();
+    const text = `${choice.value} ${choice.label} ${choice.note ?? ""}`.toLowerCase();
     return words.every((word) => text.includes(word));
   });
   return (

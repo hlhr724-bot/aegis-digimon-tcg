@@ -115,10 +115,65 @@ describe("custom script readback", () => {
     expect(readText(script)).toBe(
       [
         "When this card is played | Once per turn",
-        "- You may: delete 1 Digimon of your opponent's.",
-        "- If it is your turn, you draw 2 cards.",
+        "- You may delete 1 of your opponent's Digimon.",
+        "- If it is your turn, draw 2 cards.",
       ].join("\n"),
     );
+  });
+
+  it.each<[sentence: string, action: object]>([
+    [
+      "Delete 1 Digimon of any player",
+      { kind: "Delete", target: { filter: { controller: "any", kind: ["Digimon"] }, count: 1 } },
+    ],
+    [
+      "Trash 2 cards in your hand",
+      { kind: "Trash", target: { filter: { controller: "mine", zone: "hand" }, count: 2 } },
+    ],
+    [
+      "Return all of your opponent's suspended Tamers to the hand",
+      {
+        kind: "Return",
+        target: { filter: { controller: "opponent", kind: ["Tamer"], suspended: true }, count: "all" },
+        to: "hand",
+      },
+    ],
+    [
+      "If your opponent has a Digimon, gain 1 memory",
+      {
+        kind: "GainMemory",
+        amount: 1,
+        condition: { kind: "opponentHas", filter: { controller: "opponent", kind: ["Digimon"] } },
+      },
+    ],
+    [
+      "If your security stack has at most 3 cards, gain 1 memory",
+      {
+        kind: "GainMemory",
+        amount: 1,
+        condition: { kind: "zoneCount", seat: "mine", zone: "security", op: "lte", value: 3 },
+      },
+    ],
+    [
+      "Give this card ＜Security Attack +1＞ for the turn",
+      {
+        kind: "GainKeyword",
+        target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+        keyword: { keyword: "SecurityAttack", amount: 1 },
+        duration: "forTheTurn",
+      },
+    ],
+    [
+      "You may: 1 of your Digimon can't attack",
+      {
+        kind: "Restrict",
+        optional: true,
+        target: { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 },
+        restriction: "attack",
+      },
+    ],
+  ])("reads an action as: %s", (sentence, action) => {
+    expect(readText({ effects: [{ trigger: "Main", actions: [action] }] })).toBe(`Main effect\n- ${sentence}.`);
   });
 
   it("keeps values that no sentence mentions", () => {

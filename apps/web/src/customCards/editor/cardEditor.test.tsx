@@ -88,7 +88,7 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     expect(await screen.findByText("Understood")).toBeTruthy();
-    expect(screen.getByText("Needs your confirmation")).toBeTruthy();
+    expect(screen.getByText("Does Aegis do what your card says?")).toBeTruthy();
     clickButton("Yes, both say the same");
     expect(screen.getByText("Runs automatically")).toBeTruthy();
     clickButton("Save card");
@@ -112,7 +112,7 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await screen.findByText("Needs your confirmation");
+    await screen.findByText("Does Aegis do what your card says?");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.script).toBeNull();
@@ -139,7 +139,7 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     fireEvent.click(await screen.findByRole("button", { name: /^Use this wording/ }));
-    expect(await screen.findByText("Needs your confirmation", {}, { timeout: 4_000 })).toBeTruthy();
+    expect(await screen.findByText("Does Aegis do what your card says?", {}, { timeout: 4_000 })).toBeTruthy();
     expect(texts).toEqual(["[On Play] Draw 1.", "[On Play] ＜Draw 1＞."]);
   });
 
@@ -153,7 +153,7 @@ describe("card effects", () => {
     openStep(/Effects/);
     fireEvent.click(await screen.findByRole("button", { name: "Keep it Manual" }));
     expect(screen.getByText(/only on a private manual table/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Build it myself" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Build this effect" })).toBeNull();
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.script).toBeNull();
@@ -167,7 +167,8 @@ describe("card effects", () => {
     openStep(/Effects/);
     expect(screen.getByText("Runs automatically")).toBeTruthy();
     clickButton("Change: 1");
-    clickButton("More: Number");
+    expect(screen.getByRole("dialog", { name: "Cards to draw" })).toBeTruthy();
+    clickButton("More: Cards to draw");
     clickButton("Use this value");
     expect(await screen.findByRole("button", { name: "Change: 2" })).toBeTruthy();
     clickButton("Yes, both say the same");
@@ -176,20 +177,50 @@ describe("card effects", () => {
     expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({ effects: [{ actions: [{ amount: 2 }] }] });
   });
 
-  it("builds an effect by hand", async () => {
-    openCardEditor({ set: createOwnSet(), cardNumber: 1, suggest: () => createSuggestion({}) });
+  it("builds an effect in the row of the sentence that Aegis does not understand", async () => {
+    openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      suggest: () =>
+        createSuggestion({
+          clause: { text: "[On Play] Everyone sings.", match: CustomClauseMatch.NONE.value, cardIds: [] },
+        }),
+    });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    fireEvent.click(await screen.findByRole("button", { name: "Build it myself" }));
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Yes, both say the same" }).disabled).toBe(true);
-    clickButton("Add an effect");
-    clickButton("When this card is played");
+    expect(await screen.findByText("Aegis does not understand this sentence")).toBeTruthy();
+    clickButton("Build this effect");
+    expect(screen.getByText("Aegis does nothing yet")).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Confirm without the rest" }).disabled).toBe(true);
     clickButton("Add a limit");
     clickButton("Add an action");
-    clickButton(/^You draw 1 card/);
-    const effect = screen.getByRole("article", { name: "Effect 1" });
-    expect(effect.textContent).toMatch(/When this card is played.*Once per turn.*You draw 1 card/i);
+    clickButton(/^Draw cards/);
+    const row = screen.getAllByRole("listitem").find((item) => item.textContent?.includes("Everyone sings"));
+    expect(row?.textContent).toMatch(/You built this effect.*When this card is played.*Once per turn.*Draw 1 card/i);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Yes, both say the same" }).disabled).toBe(false);
+  });
+
+  it("shows and keeps the effects of the understood sentences when another sentence is unknown", async () => {
+    openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      suggest: () => {
+        const { script, clauses } = createSuggestion({ script: DRAW_SCRIPT });
+        const unknown = createSuggestion({
+          clause: { text: "Everyone sings.", match: CustomClauseMatch.NONE.value, cardIds: [] },
+        });
+        return { script, isComplete: false, clauses: [...clauses, ...unknown.clauses] };
+      },
+    });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    expect(await screen.findByText("Aegis understands 1 of 2 sentences")).toBeTruthy();
+    clickButton("Change: 1");
+    clickButton("More: Cards to draw");
+    clickButton("Use this value");
+    expect(screen.getByText("1 of 2 sentences has no finished effect")).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toMatch(/Draw 2 cards/);
+    expect(screen.getByRole("button", { name: "Build this effect" })).toBeTruthy();
   });
 
   it("keeps the last valid readback while the JSON has a problem and offers the fix", async () => {
@@ -199,7 +230,7 @@ describe("card effects", () => {
     clickButton("JSON (advanced)");
     type("Script JSON", DRAW_SCRIPT.replace('"OnPlay"', '"OnPlya"'));
     expect(screen.getByText("1 problem in the script")).toBeTruthy();
-    expect(screen.getByText(/You see the last version that worked/)).toBeTruthy();
+    expect(screen.getByText(/show the last version that worked/)).toBeTruthy();
     expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toMatch(/When this card is played/);
     expect(screen.getByText(/does not know this value for “trigger”/)).toBeTruthy();
     clickButton("Did you mean “OnPlay”? Use it");

@@ -1,0 +1,92 @@
+import type {
+  CustomScriptSuggestion,
+  SuggestedClause,
+} from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
+import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
+import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
+import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
+import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
+
+export type SentenceRow = {
+  clause: SuggestedClause;
+  effectIndexes: number[];
+  suggestedEffects: readonly CardEffect[];
+  isUnderstood: boolean;
+  isUnfinished: boolean;
+};
+
+export type SectionRows = { section: CustomTextSection; rows: SentenceRow[]; otherEffectIndexes: number[] };
+
+type Params = { suggestion?: CustomScriptSuggestion; script?: CompiledCard };
+
+const UNDERSTOOD_MATCHES: ReadonlySet<CustomClauseMatch> = new Set([
+  CustomClauseMatch.EXACT.value,
+  CustomClauseMatch.ADAPTED.value,
+]);
+
+function getSuggestedEffects(suggestion: CustomScriptSuggestion | undefined): readonly CardEffect[] {
+  const validation = suggestion?.script ? validateCustomScriptText(suggestion.script) : undefined;
+  return validation?.isValid ? validation.script.effects : [];
+}
+
+function listRows(suggestion: CustomScriptSuggestion | undefined): SentenceRow[] {
+  const suggestedEffects = getSuggestedEffects(suggestion);
+  let firstIndex = 0;
+  return (suggestion?.clauses ?? []).map((clause) => {
+    const effects = suggestedEffects.slice(firstIndex, firstIndex + clause.effectCount);
+    firstIndex += clause.effectCount;
+    return {
+      clause,
+      effectIndexes: [],
+      suggestedEffects: effects,
+      isUnderstood: UNDERSTOOD_MATCHES.has(clause.match),
+      isUnfinished: false,
+    };
+  });
+}
+
+function isSameEffect(first: CardEffect | undefined, second: CardEffect): boolean {
+  return JSON.stringify(first) === JSON.stringify(second);
+}
+
+function findRowWithRoom(rows: readonly SentenceRow[]): SentenceRow | undefined {
+  return rows.find(({ effectIndexes, suggestedEffects, isUnderstood }) =>
+    isUnderstood ? effectIndexes.length < suggestedEffects.length : effectIndexes.length === 0,
+  );
+}
+
+export function getSentenceRows({ suggestion, script }: Params): SectionRows[] {
+  const allRows = listRows(suggestion);
+  const effects = script?.effects ?? [];
+  return Object.values(CustomTextSection).map(({ value: section }) => {
+    const rows = allRows.filter(({ clause }) => clause.section === section);
+    const indexes = effects.flatMap((effect, index) => (getEffectSection(effect) === section ? [index] : []));
+    const unusedSuggestions = rows.flatMap((row) => row.suggestedEffects.map((effect) => ({ row, effect })));
+    const unplaced = indexes.filter((index) => {
+      const effect = effects[index];
+      const writtenFor = rows.find(({ clause }) => clause.text === effect?.description);
+      const suggestionIndex = unusedSuggestions.findIndex((suggested) => isSameEffect(effect, suggested.effect));
+      const suggestedFor = writtenFor
+        ? undefined
+        : unusedSuggestions.splice(suggestionIndex, suggestionIndex < 0 ? 0 : 1);
+      const row = writtenFor ?? suggestedFor?.[0]?.row;
+      row?.effectIndexes.push(index);
+      return row === undefined;
+    });
+    const otherEffectIndexes = unplaced.filter((index) => {
+      const row = findRowWithRoom(rows);
+      row?.effectIndexes.push(index);
+      return row === undefined;
+    });
+    rows.forEach((row) => {
+      row.effectIndexes.sort((first, second) => first - second);
+      row.isUnfinished = row.effectIndexes.some((index) => {
+        const effect = effects[index];
+        return effect !== undefined && !hasScriptBehavior({ coverage: "full", residual: [], effects: [effect] });
+      });
+    });
+    return { section, rows, otherEffectIndexes };
+  });
+}

@@ -3,7 +3,7 @@ import type { ScriptObject } from "#shared/customCards/script/ScriptValue";
 
 const PREFIX = "customCards.readback.";
 
-interface ReadbackTemplate {
+export interface ReadbackTemplate {
   key: string;
   placeholders: string[];
 }
@@ -11,7 +11,7 @@ interface ReadbackTemplate {
 function buildTemplateIndex(): ReadonlyMap<string, ReadbackTemplate[]> {
   const index = new Map<string, ReadbackTemplate[]>();
   for (const [fullKey, message] of Object.entries(customScriptReadbackMessages)) {
-    const key = fullKey.slice(PREFIX.length).replace(/(?:One|Other|Negative)$/, "");
+    const key = fullKey.slice(PREFIX.length).replace(/(?:Negative|Positive)?(?:One|Other)?$/, "");
     const base = key.split(".with.")[0] ?? key;
     const placeholders = [...message.matchAll(/\{(\w+)\}/g)].map((match) => match[1] ?? "");
     const templates = index.get(base) ?? [];

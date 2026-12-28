@@ -20,6 +20,7 @@ import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { createCardFacts } from "@/customCards/editor/draft/createCardFacts";
 import { createScriptDraft } from "@/customCards/editor/draft/createScriptDraft";
 import { EditorStep } from "@/customCards/editor/draft/EditorStep";
+import { getConfirmationKey } from "@/customCards/editor/draft/getConfirmationKey";
 import { getDraftKey } from "@/customCards/editor/draft/getDraftKey";
 import { getNextCardNumber } from "@/customCards/editor/draft/getNextCardNumber";
 import { getPrintedFacts } from "@/customCards/editor/draft/getPrintedFacts";
@@ -32,6 +33,7 @@ import { scriptDraftStorage } from "@/customCards/editor/draft/scriptDraftStorag
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { EditorHeader } from "@/customCards/editor/EditorHeader";
+import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { EffectsStep } from "@/customCards/editor/effects/EffectsStep";
 import { useScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { getCardEditorErrorKey } from "@/customCards/editor/getCardEditorErrorKey";
@@ -114,11 +116,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const usedSuggestion = useScriptSuggestion({
     setId,
     facts: printedFacts,
-    isEnabled:
-      step === EditorStep.EFFECTS.value &&
-      hasCustomCardEffectText(printedFacts) &&
-      !hasTextProblem &&
-      status !== ScriptStatus.AUTOMATIC.value,
+    isEnabled: step === EditorStep.EFFECTS.value && hasCustomCardEffectText(printedFacts) && !hasTextProblem,
     onSuggestion: (suggestion) => setScript((current) => adoptSuggestion({ script: current, suggestion })),
   });
 
@@ -130,6 +128,13 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
 
   function changeFacts(change: Partial<CustomCardFacts>) {
     setFacts((current) => ({ ...current, ...change }));
+  }
+
+  function confirmScript() {
+    setScript((current) => ({
+      ...current,
+      confirmedKey: getConfirmationKey({ facts, scriptText: current.text }),
+    }));
   }
 
   function openStep(next: EditorStep) {
@@ -245,6 +250,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     overflows: shownArtMode === CustomCardArtMode.FULL.value ? [] : overflows,
     status,
   });
+  const needsConfirmation = step === EditorStep.EFFECTS.value && status === ScriptStatus.UNCONFIRMED.value;
   const stepIndex = STEPS.findIndex(({ value }) => value === step);
   const previousStep = STEPS[stepIndex - 1];
   const nextStep = STEPS[stepIndex + 1];
@@ -308,6 +314,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               onFactsChange={changeFacts}
               onScriptChange={setScript}
               onAddText={() => openStep(EditorStep.DETAILS.value)}
+              onConfirm={confirmScript}
             />
           ) : null}
           {step === EditorStep.CHECK.value ? (
@@ -367,7 +374,14 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           onOverflowsChange={setOverflows}
           onOpen={() => setIsPreviewOpen(true)}
         >
-          {nextStep ? (
+          {needsConfirmation ? (
+            <ConfirmScriptButton
+              script={script.lastValidScript}
+              suggestion={usedSuggestion.suggestion}
+              onConfirm={confirmScript}
+            />
+          ) : null}
+          {nextStep && !needsConfirmation ? (
             <Button variant="secondary" onClick={() => openStep(nextStep.value)}>
               {t("customCards.action.next")}
             </Button>

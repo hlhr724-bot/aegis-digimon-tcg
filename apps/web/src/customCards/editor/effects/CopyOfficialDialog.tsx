@@ -8,7 +8,8 @@ import { validateCustomScript } from "@aegis/shared/customCards/script/validateC
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
-import { SectionEffects } from "@/customCards/editor/effects/SectionEffects";
+import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
+import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
 import { useReadbackMessages } from "@/customCards/editor/effects/useReadbackMessages";
 import { SearchField } from "@/customCards/lab/shared/SearchField";
 import { Icons } from "@/design/icons";
@@ -108,7 +109,17 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
                   <p>
                     <EffectText text={card[textKey]} />
                   </p>
-                  {script ? <SectionEffects script={script} section={value} messages={messages} /> : null}
+                  {script ? (
+                    <SentenceEffects
+                      script={script}
+                      section={value}
+                      effectIndexes={script.effects.flatMap((effect, index) =>
+                        getEffectSection(effect) === value ? [index] : [],
+                      )}
+                      showsCardDetails={value === CustomTextSection.EFFECT.value}
+                      messages={messages}
+                    />
+                  ) : null}
                 </div>
               ) : null,
             )}

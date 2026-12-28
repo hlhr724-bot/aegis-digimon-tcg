@@ -4,7 +4,7 @@ import type {
   ReadbackSegment,
   ReadbackValueSegment,
 } from "#shared/customCards/script/CustomScriptReadback";
-import { findReadbackTemplate } from "#shared/customCards/script/findReadbackTemplate";
+import { findReadbackTemplate, type ReadbackTemplate } from "#shared/customCards/script/findReadbackTemplate";
 import { getOwnEntry } from "#shared/customCards/script/getOwnEntry";
 import { getReadbackMessageKey } from "#shared/customCards/script/getReadbackMessageKey";
 import { getScriptTextMaxLength } from "#shared/customCards/script/getScriptTextMaxLength";
@@ -54,6 +54,20 @@ const NAMED_DETAIL_KEYS: ReadonlySet<string> = new Set([
   "seat",
   "zone",
 ]);
+const OWNED_ZONES: ReadonlySet<unknown> = new Set(["deck", "hand", "security", "trash"]);
+const QUANTITY_KEYS: ReadonlySet<string> = new Set(["count", "countMax", "countMin", "value"]);
+const SUBJECT_FIRST_ACTIONS: ReadonlySet<string> = new Set([
+  "Aura",
+  "Battle",
+  "ConditionalBranch",
+  "CostModifier",
+  "GrantCanAttackUnsuspended",
+  "GrantImmunity",
+  "GrantStatic",
+  "Replacement",
+  "Restrict",
+  "SubTrigger",
+]);
 const ACTION_WRAPPERS = [
   "scaling",
   "duration",
@@ -64,6 +78,13 @@ const ACTION_WRAPPERS = [
   "condition",
 ] as const;
 
+interface Phrase {
+  isPlural?: boolean;
+  isCounted?: boolean;
+  isOwnedZone?: boolean;
+  impliedOwner?: "mine" | "opponent";
+}
+
 interface ReadbackNode {
   familyName: string;
   variantName: string;
@@ -72,11 +93,12 @@ interface ReadbackNode {
   value: ScriptObject;
   path: CustomScriptPath;
   consumed: Set<string>;
+  phrase: Phrase;
 }
 
-type FieldParams = { node: ReadbackNode; key: string; isPlural?: boolean };
+type FieldParams = { node: ReadbackNode; key: string; phrase?: Phrase };
 type ItemParams = FieldParams & { value: ScriptValue; shape: ScriptValueShape; path: CustomScriptPath };
-type NodeParams = { familyName: string; value: ScriptObject; path: CustomScriptPath };
+type NodeParams = { familyName: string; value: ScriptObject; path: CustomScriptPath; phrase?: Phrase };
 
 function buildText({
   name,
@@ -99,14 +121,14 @@ function joinParts({ parts, joiner }: { parts: ReadbackSegment[][]; joiner: stri
   });
 }
 
-function openNode({ familyName, value, path }: NodeParams): ReadbackNode {
+function openNode({ familyName, value, path, phrase = {} }: NodeParams): ReadbackNode {
   const family = getOwnEntry(officialScriptGrammar.families, familyName);
   const variantName = family === undefined ? "" : getScriptVariantName({ family, value });
   const variant = family === undefined ? undefined : getOwnEntry(family.variants, variantName);
   if (family === undefined || variant === undefined) {
     throw new Error(`The script part at ${path.join(".")} was not validated`);
   }
-  return { familyName, variantName, family, keys: variant.keys, value, path, consumed: new Set() };
+  return { familyName, variantName, family, keys: variant.keys, value, path, consumed: new Set(), phrase };
 }
 
 function getSwitchableKinds({
@@ -150,15 +172,11 @@ function getAllowedValues({
   };
 }
 
-function findLabelKey({
-  node,
-  key,
-  value,
-  isPlural = false,
-}: FieldParams & { value: ScriptValue }): string | undefined {
+function findLabelKey({ node, key, value, phrase = {} }: FieldParams & { value: ScriptValue }): string | undefined {
   const kind = node.variantName.split("/")[0] ?? "";
-  const scopes = [`${node.familyName}.${kind}.${key}`, `${node.familyName}.${key}`, key];
-  const plurality = isPlural ? "Other" : "One";
+  const isOwnedZone = phrase.isOwnedZone || (kind === "zoneCount" && key === "zone");
+  const scopes = isOwnedZone ? ["ownedZone"] : [`${node.familyName}.${kind}.${key}`, `${node.familyName}.${key}`, key];
+  const plurality = phrase.isPlural ? "Other" : "One";
   for (const scope of scopes) {
     const name = `value.${scope}.${String(value)}`;
     const labelKey = getReadbackMessageKey(name) ?? getReadbackMessageKey(`${name}${plurality}`);
@@ -175,9 +193,9 @@ function readPrimitive({
   value,
   shape,
   path,
-  isPlural,
+  phrase,
 }: ItemParams & { value: string | number | boolean | null }): ReadbackSegment[] {
-  const labelKey = findLabelKey({ node, key, value, isPlural });
+  const labelKey = findLabelKey({ node, key, value, phrase });
   const segment: ReadbackValueSegment = {
     type: "value",
     path,
@@ -213,19 +231,19 @@ function readItem(params: ItemParams): ReadbackSegment[] {
       : joinParts({ parts, joiner: getJoiner(params) });
   }
   if (isScriptObject(value)) {
-    return readScriptNode({ familyName: shape.family ?? "", value, path, isPlural: params.isPlural });
+    return readScriptNode({ familyName: shape.family ?? "", value, path, phrase: params.phrase });
   }
   return readPrimitive({ ...params, value });
 }
 
-function readField({ node, key, isPlural }: FieldParams): ReadbackSegment[] {
+function readField({ node, key, phrase }: FieldParams): ReadbackSegment[] {
   const value = getOwnEntry(node.value, key);
   const shape = getOwnEntry(node.keys, key);
   node.consumed.add(key);
   if (value === undefined || shape === undefined) {
     return [];
   }
-  return readItem({ node, key, isPlural, value, shape, path: [...node.path, key] });
+  return readItem({ node, key, phrase, value, shape, path: [...node.path, key] });
 }
 
 function readDetail({ node, key }: FieldParams): ReadbackSegment[] {
@@ -250,14 +268,50 @@ function readRemainingDetails(node: ReadbackNode): ReadbackSegment[][] {
     .map((key) => readDetail({ node, key }));
 }
 
-function getPluralSuffix({ node, placeholders }: { node: ReadbackNode; placeholders: readonly string[] }): string {
+function hasPluralTarget({ target }: ScriptObject): boolean {
+  return isScriptObject(target) && target.isSelf !== true && target.count !== undefined && target.count !== 1;
+}
+
+function isPluralNode({ node, placeholders }: { node: ReadbackNode; placeholders: readonly string[] }): boolean {
+  if (node.familyName === "AuraAction.effect") {
+    return node.phrase.isPlural === true;
+  }
+  if (node.variantName.startsWith("GrantStatic") || node.variantName === "GrantImmunity") {
+    return hasPluralTarget(node.value);
+  }
   const quantity = placeholders
     .map((key) => node.value[key])
     .find((value) => typeof value === "number" || value === "all");
-  if (typeof quantity === "number" && quantity < 0) {
-    return "Negative";
+  return quantity !== 1;
+}
+
+function getTemplateMessageName({ node, key, placeholders }: ReadbackTemplate & { node: ReadbackNode }): string {
+  const amount = placeholders.map((placeholder) => node.value[placeholder]).find((value) => typeof value === "number");
+  const sign = amount !== undefined && amount < 0 ? "Negative" : "Positive";
+  const plurality = isPluralNode({ node, placeholders }) ? "Other" : "One";
+  return (
+    [`${key}${sign}${plurality}`, `${key}${sign}`, `${key}${plurality}`].find(
+      (name) => getReadbackMessageKey(name) !== undefined,
+    ) ?? key
+  );
+}
+
+function getImpliedOwner({
+  node,
+  placeholder,
+  placeholders,
+}: {
+  node: ReadbackNode;
+  placeholder: string;
+  placeholders: readonly string[];
+}): Phrase["impliedOwner"] {
+  const { familyName, variantName } = node;
+  if (familyName === "Condition") {
+    return variantName.startsWith("opponent") ? "opponent" : "mine";
   }
-  return quantity === 1 ? "One" : "Other";
+  const isFromOwnCards = placeholders.includes("from") && variantName !== "Digivolve";
+  const isImplied = familyName === "RevealAddAction.add" || placeholder === "into" || isFromOwnCards;
+  return isImplied ? "mine" : undefined;
 }
 
 function readTemplate(node: ReadbackNode): ReadbackSegment[] {
@@ -276,13 +330,18 @@ function readTemplate(node: ReadbackNode): ReadbackSegment[] {
   if (refinement !== undefined && typeof node.value[refinement] === "string") {
     node.consumed.add(refinement);
   }
+  const isNone = node.variantName.endsWith("HasNone") || node.variantName.endsWith("HaveNone");
   const quantityKey = placeholders.find((placeholder) => typeof node.value[placeholder] === "number");
-  const isPlural = quantityKey !== undefined && node.value[quantityKey] !== 1;
+  const isPlural =
+    isNone || hasPluralTarget(node.value) || (quantityKey !== undefined && node.value[quantityKey] !== 1);
+  const isCounted = isNone || placeholders.some((placeholder) => QUANTITY_KEYS.has(placeholder));
   const params = Object.fromEntries(
-    placeholders.map((placeholder) => [placeholder, readField({ node, key: placeholder, isPlural })]),
+    placeholders.map((placeholder) => {
+      const impliedOwner = getImpliedOwner({ node, placeholder, placeholders });
+      return [placeholder, readField({ node, key: placeholder, phrase: { isPlural, isCounted, impliedOwner } })];
+    }),
   );
-  const suffixed = `${key}${getPluralSuffix({ node, placeholders })}`;
-  return [buildText({ name: getReadbackMessageKey(suffixed) === undefined ? key : suffixed, params })];
+  return [buildText({ name: getTemplateMessageName({ node, key, placeholders }), params })];
 }
 
 function withDetails({ node, sentence }: { node: ReadbackNode; sentence: ReadbackSegment[] }): ReadbackSegment[] {
@@ -299,18 +358,43 @@ function readFilterNoun({ node, isPlural }: { node: ReadbackNode; isPlural: bool
   }
   return node.value.kind === undefined
     ? [buildText({ name: `Filter.any${isPlural ? "Other" : "One"}` })]
-    : readField({ node, key: "kind", isPlural });
+    : readField({ node, key: "kind", phrase: { isPlural } });
 }
 
-function readFilter({ node, isPlural }: { node: ReadbackNode; isPlural: boolean }): ReadbackSegment[] {
-  const ownerKey = node.value.controller === undefined ? "controllerDefault" : "controller";
+function getArticle({ suspended, unsuspended, colors, kind }: ScriptObject): "a" | "an" {
+  const [firstKind] = Array.isArray(kind) ? kind : [];
+  const startsWithNoun = suspended === undefined && unsuspended === undefined && colors === undefined;
+  return suspended === false || (startsWithNoun && firstKind === "Option") ? "an" : "a";
+}
+
+function readFilter(node: ReadbackNode): ReadbackSegment[] {
+  const { value, phrase } = node;
+  const { isPlural = false, isCounted = false, impliedOwner } = phrase;
+  const ownerKey = value.controller === undefined ? "controllerDefault" : "controller";
+  const owner = value[ownerKey];
   const ownerField = readField({ node, key: ownerKey });
-  const owner = node.value.isSelfRef === true ? [] : ownerField;
+  const isThisCard = value.isSelfRef === true;
+  const hasOwner = !isThisCard && (owner === "mine" || owner === "opponent");
+  const isInOwnedZone = hasOwner && OWNED_ZONES.has(value.zone);
+  const isOwnerFirst = hasOwner && !isInOwnedZone && owner !== impliedOwner;
   const state = readField({ node, key: "suspended" });
   const colors = readField({ node, key: "colors" });
-  const noun = readFilterNoun({ node, isPlural });
+  const noun = readFilterNoun({ node, isPlural: isPlural || (isCounted && isOwnerFirst) });
+  const zone = isInOwnedZone ? readField({ node, key: "zone", phrase: { isOwnedZone: true } }) : [];
+  const place = isInOwnedZone ? [buildText({ name: "Filter.ownedZone", params: { owner: ownerField, zone } })] : [];
   const qualifiers = joinParts({ parts: readRemainingDetails(node), joiner: "space" });
-  return [buildText({ name: "Filter", params: { owner, state, colors, noun, qualifiers } })];
+  if (isOwnerFirst) {
+    const name = isCounted ? "Filter.ofOwner" : "Filter.ownerFirst";
+    return [buildText({ name, params: { owner: ownerField, state, colors, noun, qualifiers } })];
+  }
+  const needsArticle = !isThisCard && !isCounted && !isPlural && value.isSelfRef === undefined;
+  const ownerLast = hasOwner || isThisCard ? place : ownerField;
+  return [
+    buildText({
+      name: needsArticle ? `Filter.${getArticle(value)}` : "Filter",
+      params: { state, colors, noun, owner: ownerLast, qualifiers },
+    }),
+  ];
 }
 
 function readTarget(node: ReadbackNode): ReadbackSegment[] {
@@ -327,17 +411,30 @@ function readTarget(node: ReadbackNode): ReadbackSegment[] {
     }
     return withDetails({ node, sentence });
   }
-  const isPlural = value.count !== 1;
+  if (value.count === 1 && isScriptObject(value.filter) && value.filter.isSelfRef === true) {
+    node.consumed.add("count");
+    return withDetails({ node, sentence: readField({ node, key: "filter" }) });
+  }
+  const phrase = {
+    ...node.phrase,
+    isPlural: value.count !== undefined && value.count !== 1,
+    isCounted: value.count !== undefined,
+  };
   const template = findReadbackTemplate(node);
   const placeholders = template?.placeholders ?? ["count", "filter"];
-  const params = Object.fromEntries(placeholders.map((key) => [key, readField({ node, key, isPlural })]));
+  const params = Object.fromEntries(placeholders.map((key) => [key, readField({ node, key, phrase })]));
   return withDetails({ node, sentence: [buildText({ name: template?.key ?? "Target", params })] });
 }
 
 function wrapAction({ node, sentence }: { node: ReadbackNode; sentence: ReadbackSegment[] }): ReadbackSegment[] {
+  const isSubjectFirst =
+    SUBJECT_FIRST_ACTIONS.has(node.variantName.split("/")[0] ?? "") || node.value.controller === "opponent";
   return ACTION_WRAPPERS.filter((key) => node.value[key] !== undefined && !node.consumed.has(key)).reduce(
     (wrapped, key) => [
-      buildText({ name: `wrap.${key}`, params: { sentence: wrapped, value: readField({ node, key }) } }),
+      buildText({
+        name: key === "optional" && isSubjectFirst ? "wrap.optionalClause" : `wrap.${key}`,
+        params: { sentence: wrapped, value: readField({ node, key }) },
+      }),
     ],
     sentence,
   );
@@ -352,13 +449,13 @@ function readAction(node: ReadbackNode): ReadbackSegment[] {
   return wrapAction({ node, sentence: detailed });
 }
 
-function readScriptNode({ isPlural = false, ...params }: NodeParams & { isPlural?: boolean }): ReadbackSegment[] {
+function readScriptNode(params: NodeParams): ReadbackSegment[] {
   const node = openNode(params);
   switch (params.familyName) {
     case "Action":
       return readAction(node);
     case "Filter":
-      return readFilter({ node, isPlural });
+      return readFilter(node);
     case "Target":
     case "Target+includeRef":
       return readTarget(node);

@@ -42,16 +42,23 @@ function suggestClause({
   const found = findClauseScript({ index, section, text });
   if (found !== undefined) {
     const { match, piece } = found;
-    const clause = { section, text, match, cardIds: found.cardIds.slice(0, suggestionLimits.cardIdsMax), similar: [] };
+    const clause = {
+      section,
+      text,
+      match,
+      effectCount: piece.effects.length,
+      cardIds: found.cardIds.slice(0, suggestionLimits.cardIdsMax),
+      similar: [],
+    };
     return canCombine([piece]) ? { clause, piece } : { clause: withoutScript(clause) };
   }
   const similar = findSimilarClauses({ index, text });
   const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
-  return { clause: { section, text, match, cardIds: [], similar } };
+  return { clause: { section, text, match, effectCount: 0, cardIds: [], similar } };
 }
 
 function withoutScript(clause: SuggestedClause): SuggestedClause {
-  return { ...clause, match: CustomClauseMatch.NONE.value, cardIds: [] };
+  return { ...clause, match: CustomClauseMatch.NONE.value, effectCount: 0, cardIds: [] };
 }
 
 function canCombine(pieces: readonly ScriptPiece[]): boolean {

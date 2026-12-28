@@ -11,7 +11,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
 export type EffectEditing = {
-  onEditValue: (value: ReadbackValueSegment) => void;
+  onEditValue: (value: ReadbackValueSegment, token: HTMLElement) => void;
   onToggleLimit: (hasLimit: boolean) => void;
   onAddAction: () => void;
   onMoveAction: (indexes: { fromIndex: number; toIndex: number }) => void;
@@ -30,32 +30,36 @@ export function EffectBlock({ effect, number, messages, editing }: Props) {
   const { t } = useTranslation();
   const { trigger, frequency, optional, condition, cost, actions } = effect;
   const conditions = [optional, condition, cost].filter((segments) => segments !== undefined);
+  const effectDetails = getEffectDetails(effect);
+  const hasKeywords = effectDetails.length > 0;
   const onEditValue = editing?.onEditValue;
   return (
     <article className="cc-effect-block" aria-label={t("customCards.editor.effect.label", { number })}>
       <header>
-        <b>
-          <ReadbackSentence segments={trigger} messages={messages} onEditValue={onEditValue} />
-        </b>
-        {frequency ? (
-          <span className="cc-effect-limit">
-            <ReadbackSentence segments={frequency} messages={messages} onEditValue={onEditValue} />
-            {editing ? (
-              <button
-                type="button"
-                aria-label={t("customCards.editor.effect.removeLimit")}
-                onClick={() => editing.onToggleLimit(false)}
-              >
-                <Icons.X size={14} />
-              </button>
-            ) : null}
-          </span>
-        ) : null}
-        {editing && !frequency ? (
-          <button type="button" className="cc-text-action" onClick={() => editing.onToggleLimit(true)}>
-            {t("customCards.editor.effect.addLimit")}
-          </button>
-        ) : null}
+        <div>
+          <b>
+            <ReadbackSentence segments={trigger} messages={messages} onEditValue={onEditValue} />
+          </b>
+          {frequency ? (
+            <span className="cc-effect-limit">
+              <ReadbackSentence segments={frequency} messages={messages} onEditValue={onEditValue} />
+              {editing ? (
+                <button
+                  type="button"
+                  aria-label={t("customCards.editor.effect.removeLimit")}
+                  onClick={() => editing.onToggleLimit(false)}
+                >
+                  <Icons.X size={14} />
+                </button>
+              ) : null}
+            </span>
+          ) : null}
+          {editing && !frequency ? (
+            <button type="button" className="cc-text-action" onClick={() => editing.onToggleLimit(true)}>
+              {t("customCards.editor.effect.addLimit")}
+            </button>
+          ) : null}
+        </div>
         {editing ? (
           <IconButton
             variant="ghost"
@@ -67,15 +71,19 @@ export function EffectBlock({ effect, number, messages, editing }: Props) {
           </IconButton>
         ) : null}
       </header>
-      {[...conditions, ...getEffectDetails(effect)].map((segments, index) => (
+      {[...conditions, ...effectDetails].map((segments, index) => (
         <p key={index}>
           <ReadbackSentence segments={segments} messages={messages} onEditValue={onEditValue} />
         </p>
       ))}
+      {actions.length === 0 && !hasKeywords ? (
+        <p className="cc-section-empty">{t("customCards.editor.effect.noActions")}</p>
+      ) : null}
       {actions.length > 0 ? (
         <ol>
           {actions.map((action, index) => (
             <li key={index}>
+              <span className="cc-action-number">{index + 1}.</span>
               <ReadbackSentence segments={action.segments} messages={messages} onEditValue={onEditValue} />
               {editing ? (
                 <span className="cc-action-tools">
@@ -111,7 +119,7 @@ export function EffectBlock({ effect, number, messages, editing }: Props) {
         </ol>
       ) : null}
       {editing ? (
-        <Button variant="ghost" size="sm" icon={Icons.Plus} onClick={editing.onAddAction}>
+        <Button className="cc-add-action" variant="ghost" size="sm" icon={Icons.Plus} onClick={editing.onAddAction}>
           {t("customCards.editor.action.add")}
         </Button>
       ) : null}

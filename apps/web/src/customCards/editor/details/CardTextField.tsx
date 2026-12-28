@@ -1,7 +1,8 @@
-import { useId, useRef } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { FieldProblem } from "@/customCards/editor/details/FieldProblem";
+import { listInsertMarkers } from "@/customCards/editor/details/listInsertMarkers";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/details/details.css";
@@ -13,17 +14,13 @@ type Props = {
   onChange: (text: string) => void;
 };
 
-const INSERTS: Record<CustomTextSection, readonly string[]> = {
-  effect: ["[On Play]", "[When Digivolving]", "[When Attacking]", "[Main]", "[Once Per Turn]", "<Blocker>", "<Draw 1>"],
-  inherited: ["[When Attacking]", "[Your Turn]", "[Once Per Turn]", "<Jamming>", "<Draw 1>"],
-  security: ["[Security]", "<Draw 1>"],
-};
-
 export function CardTextField({ section, text, problem, onChange }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
   const label = t(getTextSectionKey(section));
+  const [showsAllMarkers, setShowsAllMarkers] = useState(false);
+  const { common, more } = useMemo(() => listInsertMarkers(section), [section]);
 
   function insert(marker: string) {
     const field = textRef.current;
@@ -47,8 +44,13 @@ export function CardTextField({ section, text, problem, onChange }: Props) {
       <output aria-hidden="true">
         {text.length}/{customCardLimits.cardTextMaxLength}
       </output>
-      <div className="cc-insert-bar" role="group" aria-label={t("customCards.editor.text.insertBar", { label })}>
-        {INSERTS[section].map((marker) => (
+      <div
+        className="cc-insert-bar"
+        data-open={showsAllMarkers || undefined}
+        role="group"
+        aria-label={t("customCards.editor.text.insertBar", { label })}
+      >
+        {[...common, ...(showsAllMarkers ? more : [])].map((marker) => (
           <button
             key={marker}
             type="button"
@@ -58,6 +60,17 @@ export function CardTextField({ section, text, problem, onChange }: Props) {
             {marker}
           </button>
         ))}
+        <button
+          type="button"
+          className="cc-insert-more"
+          aria-expanded={showsAllMarkers}
+          aria-label={t(showsAllMarkers ? "customCards.editor.text.fewerNamed" : "customCards.editor.text.moreNamed", {
+            label,
+          })}
+          onClick={() => setShowsAllMarkers(!showsAllMarkers)}
+        >
+          {t(showsAllMarkers ? "customCards.editor.text.fewer" : "customCards.editor.text.more")}
+        </button>
       </div>
       <textarea
         ref={textRef}

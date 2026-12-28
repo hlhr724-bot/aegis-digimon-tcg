@@ -64,12 +64,22 @@ describe("suggesting a script from card text", () => {
     expect(script?.effects).toHaveLength(1);
   });
 
+  it("counts the effects of each clause in script order", () => {
+    const { script, clauses } = suggest({
+      effectText: "[Digivolve] Lv.4 w/[Tidal Court] trait: Cost 6\n<Blocker>\n[Main] Shuffle your hand into the sun.",
+      inheritedEffectText: "[When Attacking] [Once Per Turn] <Draw 1>.",
+    });
+    expect(clauses.map(({ effectCount }) => effectCount)).toEqual([0, 1, 0, 1]);
+    expect(script?.effects.map(({ trigger }) => trigger)).toEqual(["Static", "WhenAttacking"]);
+  });
+
   it("reports the clauses that no longer fit in a valid script as having no script", () => {
     const { script, clauses, isComplete } = suggest({ effectText: "[On Play] <Draw 1>\n".repeat(150) });
     const kept = clauses.filter(({ match }) => match === "exact");
     expect(isComplete).toBe(false);
     expect(kept.length).toBeLessThan(150);
     expect(script?.effects).toHaveLength(kept.length);
+    expect(clauses.reduce((sum, { effectCount }) => sum + effectCount, 0)).toBe(kept.length);
   });
 
   it("returns no script for empty text", () => {

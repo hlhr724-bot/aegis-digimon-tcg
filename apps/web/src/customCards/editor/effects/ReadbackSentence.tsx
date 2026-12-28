@@ -9,7 +9,7 @@ import "@/customCards/editor/effects/effects.css";
 type Props = {
   segments: readonly ReadbackSegment[];
   messages: ReadbackMessages;
-  onEditValue?: (value: ReadbackValueSegment) => void;
+  onEditValue?: (value: ReadbackValueSegment, token: HTMLElement) => void;
 };
 
 export function ReadbackSentence({ segments, messages, onEditValue }: Props) {
@@ -26,7 +26,7 @@ export function ReadbackSentence({ segments, messages, onEditValue }: Props) {
             type="button"
             className="cc-value-token"
             aria-label={t("customCards.editor.value.change", { value: text })}
-            onClick={() => onEditValue(value)}
+            onClick={(event) => onEditValue(value, event.currentTarget)}
           >
             {text}
           </button>

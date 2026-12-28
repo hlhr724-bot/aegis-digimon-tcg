@@ -16,6 +16,7 @@ export interface SuggestedClause {
   section: CustomTextSection;
   text: string;
   match: CustomClauseMatch;
+  effectCount: number;
   cardIds: string[];
   similar: SimilarOfficialClause[];
 }

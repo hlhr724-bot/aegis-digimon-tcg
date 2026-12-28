@@ -7,14 +7,19 @@ import { Stepper } from "@/customCards/editor/details/Stepper";
 import { ChoiceList } from "@/customCards/editor/effects/ChoiceList";
 import { getReadbackText } from "@/customCards/editor/effects/getReadbackText";
 import { getValueLabel } from "@/customCards/editor/effects/getValueLabel";
+import { getValueName } from "@/customCards/editor/effects/getValueName";
+import { listTriggerChoices } from "@/customCards/editor/effects/listTriggerChoices";
 import type { ReadbackMessages } from "@/customCards/editor/effects/ReadbackMessages";
+import { ValuePopover } from "@/customCards/editor/effects/ValuePopover";
 import { Button, Field } from "@/design/primitives";
+import { useMediaQuery } from "@/design/useMediaQuery";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
 type Props = {
   script: CompiledCard;
   segment: ReadbackValueSegment;
+  anchor: HTMLElement;
   messages: ReadbackMessages;
   onChoose: (value: string | number | boolean) => void;
   onClose: () => void;
@@ -22,15 +27,19 @@ type Props = {
 
 const DP_STEP = 1_000;
 
-export function ValueDialog({ script, segment, messages, onChoose, onClose }: Props) {
-  const { t } = useTranslation();
+export function ValueDialog({ script, segment, anchor, messages, onChoose, onClose }: Props) {
+  const { t, locale } = useTranslation();
+  const isWide = useMediaQuery("(width >= 960px)");
   const { allowed, path, value } = segment;
   const { number: range, text: typed } = allowed;
   const [amount, setAmount] = useState(typeof value === "number" ? value : (range?.min ?? 0));
   const [text, setText] = useState(typeof value === "string" ? value : "");
   const choices = useMemo(
     () =>
-      [...(allowed.values ?? []), ...(allowed.booleans ?? [])]
+      (path.at(-1) === "trigger"
+        ? listTriggerChoices(messages).map((trigger) => trigger.value)
+        : [...(allowed.values ?? []), ...(allowed.booleans ?? [])]
+      )
         .filter((choice) => choice === value || setCustomScriptValue({ script, path, value: choice }).isValid)
         .map((choice) => ({
           choice,
@@ -40,16 +49,14 @@ export function ValueDialog({ script, segment, messages, onChoose, onClose }: Pr
     [allowed, messages, path, script, segment, value],
   );
   const isDpAmount = Math.abs(amount) >= DP_STEP && amount % DP_STEP === 0;
+  const formatNumber = (number: number) => number.toLocaleString(locale);
   const canType = typed !== undefined;
   const typedValue = text.trim();
 
-  return (
-    <SheetDialog
-      size="small"
-      eyebrow={t("customCards.editor.value.now", { value: getReadbackText({ segments: [segment], messages }) })}
-      title={t("customCards.editor.value.title")}
-      onClose={onClose}
-    >
+  const title = t(getValueName({ script, path }));
+  const eyebrow = t("customCards.editor.value.now", { value: getReadbackText({ segments: [segment], messages }) });
+  const form = (
+    <>
       {range ? (
         <form
           className="cc-value-form"
@@ -59,14 +66,16 @@ export function ValueDialog({ script, segment, messages, onChoose, onClose }: Pr
           }}
         >
           <Stepper
-            label={t("customCards.editor.value.number")}
+            label={title}
             value={amount}
             min={range.min}
             max={range.max}
             step={isDpAmount ? DP_STEP : 1}
             onChange={setAmount}
           />
-          <small>{t("customCards.editor.value.range", { min: range.min, max: range.max })}</small>
+          <small>
+            {t("customCards.editor.value.range", { min: formatNumber(range.min), max: formatNumber(range.max) })}
+          </small>
           <Button type="submit">{t("customCards.editor.value.use")}</Button>
         </form>
       ) : null}
@@ -81,7 +90,7 @@ export function ValueDialog({ script, segment, messages, onChoose, onClose }: Pr
           }}
         >
           <Field
-            label={t("customCards.editor.value.text")}
+            label={title}
             value={text}
             maxLength={typed.maxLength}
             autoComplete="off"
@@ -105,6 +114,15 @@ export function ValueDialog({ script, segment, messages, onChoose, onClose }: Pr
           }}
         />
       ) : null}
+    </>
+  );
+  return isWide ? (
+    <ValuePopover anchor={anchor} title={title} eyebrow={eyebrow} onClose={onClose}>
+      {form}
+    </ValuePopover>
+  ) : (
+    <SheetDialog size="small" title={title} eyebrow={eyebrow} onClose={onClose}>
+      {form}
     </SheetDialog>
   );
 }

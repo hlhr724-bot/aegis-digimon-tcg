@@ -46,9 +46,25 @@ function renderSegment({
     .filter((part) => part !== "")
     .flatMap((part) =>
       part.startsWith("{") && part.endsWith("}")
-        ? renderReadbackSegments({ segments: segment.params[part.slice(1, -1)] ?? [], messages })
+        ? (segment.params[part.slice(1, -1)] ?? []).flatMap((inner) => renderSegment({ segment: inner, messages }))
         : [{ text: part }],
     );
+}
+
+function tidySpaces(pieces: readonly RenderedReadbackPiece[]): RenderedReadbackPiece[] {
+  const tidy: RenderedReadbackPiece[] = [];
+  for (const piece of pieces) {
+    const previousText = tidy.at(-1)?.text ?? " ";
+    const text = /[\s(]$/.test(previousText) ? piece.text.trimStart() : piece.text;
+    if (/^[),.:;]/.test(text) && previousText.endsWith(" ")) {
+      tidy.splice(-1, 1, ...tidy.slice(-1).map((last) => ({ ...last, text: last.text.trimEnd() })));
+    }
+    if (text !== "") {
+      tidy.push({ ...piece, text });
+    }
+  }
+  const last = tidy.pop();
+  return [...tidy, ...(last ? [{ ...last, text: last.text.trimEnd() }] : [])].filter(({ text }) => text !== "");
 }
 
 type Params = { segments: readonly ReadbackSegment[]; messages?: Messages };
@@ -57,5 +73,5 @@ export function renderReadbackSegments({
   segments,
   messages = customScriptReadbackMessages,
 }: Params): RenderedReadbackPiece[] {
-  return segments.flatMap((segment) => renderSegment({ segment, messages }));
+  return tidySpaces(segments.flatMap((segment) => renderSegment({ segment, messages })));
 }

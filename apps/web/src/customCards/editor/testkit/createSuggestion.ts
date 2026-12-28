@@ -16,6 +16,7 @@ export function createSuggestion({ clause, script = null }: Params): CustomScrip
         section: CustomTextSection.EFFECT.value,
         text: "[On Play] Draw 1.",
         match: CustomClauseMatch.EXACT.value,
+        effectCount: script === null ? 0 : 1,
         cardIds: ["ST1-01"],
         similar: [],
         ...clause,

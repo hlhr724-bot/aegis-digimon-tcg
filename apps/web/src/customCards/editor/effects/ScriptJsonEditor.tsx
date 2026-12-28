@@ -13,6 +13,7 @@ import "@/customCards/editor/effects/effects.css";
 type Props = {
   text: string;
   problems: readonly CustomScriptProblem[];
+  hasLastValidScript: boolean;
   onChange: (change: { text: string; isTyping: boolean }) => void;
 };
 
@@ -28,7 +29,7 @@ function getCompactSize(text: string): number {
   }
 }
 
-export function ScriptJsonEditor({ text, problems, onChange }: Props) {
+export function ScriptJsonEditor({ text, problems, hasLastValidScript, onChange }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -46,6 +47,42 @@ export function ScriptJsonEditor({ text, problems, onChange }: Props) {
     <section className="cc-json-editor" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>{t("customCards.editor.json.title")}</h3>
       <p id={`${id}-note`}>{t("customCards.editor.json.note")}</p>
+      {problems.length > 0 ? (
+        <div className="cc-json-problem-box">
+          <ul id={`${id}-problems`} className="cc-json-problems" role="alert">
+            {problems.slice(0, LISTED_PROBLEMS_MAX).map((problem, index) => {
+              const { line, suggestion } = problem;
+              const fixedText = fixScriptProblem({ text, problem });
+              return (
+                <li key={index}>
+                  <Icons.CircleAlert size={16} />
+                  <span>{getScriptProblemMessage({ problem, t })}</span>
+                  {line === undefined ? null : (
+                    <button type="button" className="cc-text-action" onClick={() => goToLine(line)}>
+                      {t("customCards.editor.json.line", { line })}
+                    </button>
+                  )}
+                  {suggestion !== undefined && fixedText !== undefined ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onChange({ text: fixedText, isTyping: false })}
+                    >
+                      {t("customCards.editor.json.fix", { suggestion })}
+                    </Button>
+                  ) : null}
+                </li>
+              );
+            })}
+            {problems.length > LISTED_PROBLEMS_MAX ? (
+              <li>{t("customCards.editor.json.more", { count: problems.length - LISTED_PROBLEMS_MAX })}</li>
+            ) : null}
+          </ul>
+          <small>
+            {t(hasLastValidScript ? "customCards.editor.json.showingLast" : "customCards.editor.json.showingNothing")}
+          </small>
+        </div>
+      ) : null}
       <div className="cc-json-code">
         <ol aria-hidden="true">
           {Array.from({ length: Math.max(MIN_LINES, lines.length) }, (_, index) => (
@@ -68,33 +105,6 @@ export function ScriptJsonEditor({ text, problems, onChange }: Props) {
           onChange={(event) => onChange({ text: event.target.value, isTyping: true })}
         />
       </div>
-      {problems.length > 0 ? (
-        <ul id={`${id}-problems`} className="cc-json-problems" role="alert">
-          {problems.slice(0, LISTED_PROBLEMS_MAX).map((problem, index) => {
-            const { line, suggestion } = problem;
-            const fixedText = fixScriptProblem({ text, problem });
-            return (
-              <li key={index}>
-                <Icons.CircleAlert size={16} />
-                <span>{getScriptProblemMessage({ problem, t })}</span>
-                {line === undefined ? null : (
-                  <button type="button" className="cc-text-action" onClick={() => goToLine(line)}>
-                    {t("customCards.editor.json.line", { line })}
-                  </button>
-                )}
-                {suggestion !== undefined && fixedText !== undefined ? (
-                  <Button variant="secondary" size="sm" onClick={() => onChange({ text: fixedText, isTyping: false })}>
-                    {t("customCards.editor.json.fix", { suggestion })}
-                  </Button>
-                ) : null}
-              </li>
-            );
-          })}
-          {problems.length > LISTED_PROBLEMS_MAX ? (
-            <li>{t("customCards.editor.json.more", { count: problems.length - LISTED_PROBLEMS_MAX })}</li>
-          ) : null}
-        </ul>
-      ) : null}
       <LimitMeter
         label={t("customCards.editor.json.size")}
         value={Math.ceil((size / BYTES_PER_KB) * 10) / 10}
