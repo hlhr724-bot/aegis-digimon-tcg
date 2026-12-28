@@ -1234,6 +1234,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "Une nouvelle construction.",
   "settings.eyebrow": "Paramètres",
   "settings.title": "Préférences",
+  "settings.search": "Rechercher un réglage",
+  "settings.searchEmpty": "Aucun réglage ne correspond à votre recherche.",
   "settings.local": "Local",
   "settings.usernameUpdated": "Nom d'utilisateur mis à jour !",
   "settings.sectionAppearance": "Apparence",
@@ -1333,6 +1335,9 @@ const interfaceMessages = {
   "settings.crowdedRows": "Dédoubler les rangées pleines (plateau 3D)",
   "settings.crowdedRowsDesc":
     "Divise une rangée pleine en deux sur le plateau 3D. Désactivez cette option pour garder une seule rangée.",
+  "settings.fieldMoveButtons": "Boutons de déplacement à gauche et à droite",
+  "settings.fieldMoveButtonsDesc":
+    "Les affiche quand vous ouvrez un de vos Digimon. Sans eux, faites glisser les Digimon pour changer l'ordre.",
   "settings.grandEntrance": "Entrées spectaculaires",
   "settings.grandEntranceDesc": "Les Digimon de niveau 6 et plus ont une animation spéciale en entrant.",
   "settings.grandEntrancePixels": "Rendu en pixels",

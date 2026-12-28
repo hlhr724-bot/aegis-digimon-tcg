@@ -46,6 +46,21 @@ it("allows disabling identical Tamer grouping during a match and persists the ch
   setTamerGroupingEnabled(true);
 });
 
+it("keeps the move buttons off until the player turns them on and remembers the choice", () => {
+  localStorage.setItem("aegis.locale", "en");
+  render(
+    <I18nProvider>
+      <ArenaBoardSettings />
+    </I18nProvider>,
+  );
+  const toggle = screen.getByRole("switch", { name: /^Move left and Move right buttons/ });
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
+  expect(localStorage.getItem("aegis.field-order.move-buttons")).toBe("true");
+  fireEvent.click(toggle);
+});
+
 it("shares and resets card alignment, board scale and effect transparency", () => {
   arenaAppearancePreference.resetAppearance();
   render(

@@ -946,6 +946,8 @@ export const en = {
 
   "settings.eyebrow": "Settings",
   "settings.title": "Preferences",
+  "settings.search": "Search settings",
+  "settings.searchEmpty": "No settings match your search.",
   "settings.local": "Local",
   "settings.usernameUpdated": "Username updated!",
   "settings.sectionAppearance": "Appearance",
@@ -1037,6 +1039,9 @@ export const en = {
   "settings.sidewaysSecurityDesc": "Lay the security stack sideways on the 2D board, as on a playmat.",
   "settings.crowdedRows": "Wrap crowded rows (3D board)",
   "settings.crowdedRowsDesc": "Split a crowded row into two rows on the 3D board. Turn it off to keep a single row.",
+  "settings.fieldMoveButtons": "Move left and Move right buttons",
+  "settings.fieldMoveButtonsDesc":
+    "Show them when you open one of your Digimon. You can drag Digimon to reorder them without the buttons.",
   "settings.grandEntrance": "Grand entrances",
   "settings.grandEntranceDesc": "Level 6 and higher Digimon get a special animation when they enter.",
   "settings.grandEntrancePixels": "Pixel render",

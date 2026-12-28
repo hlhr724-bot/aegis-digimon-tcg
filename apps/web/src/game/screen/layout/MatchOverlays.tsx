@@ -30,6 +30,7 @@ import { FieldCardMenu } from "./FieldCardMenu";
 import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { PermanentStackView } from "./PermanentStackView";
 import { PileViewers } from "./PileViewers";
+import { fieldMoveButtonsPreference } from "@/game/fieldOrder/fieldMoveButtonsPreference";
 import { getFieldMove } from "@/game/fieldOrder/getFieldMove";
 import { useFieldOrder } from "@/game/fieldOrder/useFieldOrder";
 import { Side } from "../../side";
@@ -244,13 +245,16 @@ export function MatchOverlays({
   const { t } = useTranslation();
   const { cardMenu } = overlays;
   const fieldOrder = useFieldOrder(state.matchLogId);
+  const moveButtonsShown = fieldMoveButtonsPreference.useShown();
   const getMove = (permanentId: string) =>
-    getFieldMove({
-      matchId: state.matchLogId,
-      permanents: viewer.battleArea,
-      chosenIds: fieldOrder,
-      permanentId,
-    });
+    moveButtonsShown
+      ? getFieldMove({
+          matchId: state.matchLogId,
+          permanents: viewer.battleArea,
+          chosenIds: fieldOrder,
+          permanentId,
+        })
+      : undefined;
   const presentedCardMenuPermanent = cardMenuPermanent
     ? (actions.findPresentedPermanent(cardMenuPermanent.permanentId) ?? cardMenuPermanent)
     : undefined;

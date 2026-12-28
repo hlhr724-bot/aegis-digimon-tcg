@@ -1216,6 +1216,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "新しく組んだデッキ。",
   "settings.eyebrow": "設定",
   "settings.title": "設定",
+  "settings.search": "設定を検索",
+  "settings.searchEmpty": "検索に一致する設定はありません。",
   "settings.local": "ローカル",
   "settings.usernameUpdated": "ユーザー名を更新しました！",
   "settings.sectionAppearance": "外観",
@@ -1304,6 +1306,9 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "2D盤面のセキュリティを、プレイマットと同じように横向きに並べます。",
   "settings.crowdedRows": "混み合った列を2列に分ける（3D盤面）",
   "settings.crowdedRowsDesc": "3D盤面で、カードが多い列を2列に分けます。オフにすると、1列のまま並べます。",
+  "settings.fieldMoveButtons": "「左へ移動」「右へ移動」ボタン",
+  "settings.fieldMoveButtonsDesc":
+    "自分のデジモンを開いたときに表示します。ボタンがなくても、ドラッグで並べ替えできます。",
   "settings.grandEntrance": "豪華な登場演出",
   "settings.grandEntranceDesc": "レベル6以上のデジモンが登場するとき、特別な演出を表示します。",
   "settings.grandEntrancePixels": "ピクセル描画",

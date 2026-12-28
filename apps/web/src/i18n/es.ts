@@ -943,6 +943,8 @@ export const es: Record<keyof typeof en, string> = {
   "deck.newDeckBlurb": "Una construcción nueva.",
   "settings.eyebrow": "Configuración",
   "settings.title": "Preferencias",
+  "settings.search": "Buscar ajustes",
+  "settings.searchEmpty": "Ningún ajuste coincide con tu búsqueda.",
   "settings.local": "Local",
   "settings.usernameUpdated": "¡Nombre de usuario actualizado!",
   "settings.sectionAppearance": "Apariencia",
@@ -1038,6 +1040,9 @@ export const es: Record<keyof typeof en, string> = {
   "settings.sidewaysSecurityDesc": "Coloca la pila de seguridad de lado en el tablero 2D, como en un tapete.",
   "settings.crowdedRows": "Dividir filas llenas (tablero 3D)",
   "settings.crowdedRowsDesc": "Divide una fila llena en dos en el tablero 3D. Desactívalo para mantener una sola fila.",
+  "settings.fieldMoveButtons": "Botones para mover a la izquierda y a la derecha",
+  "settings.fieldMoveButtonsDesc":
+    "Los muestra al abrir uno de tus Digimon. Puedes arrastrar los Digimon para cambiar el orden sin los botones.",
   "settings.grandEntrance": "Entradas grandiosas",
   "settings.grandEntranceDesc": "Los Digimon de nivel 6 o más tienen una animación especial al entrar.",
   "settings.grandEntrancePixels": "Renderizado en píxeles",

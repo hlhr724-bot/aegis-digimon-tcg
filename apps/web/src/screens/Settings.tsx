@@ -1,14 +1,13 @@
 import { ArenaAppearanceControls } from "@/design/arenaAppearance/ArenaAppearanceControls";
-import { useTamerGrouping } from "@/design/tamerGrouping/useTamerGrouping";
-import { setTamerGroupingEnabled } from "@/design/tamerGrouping/setTamerGroupingEnabled";
-import { setOptionGroupingEnabled } from "@/design/optionGrouping/setOptionGroupingEnabled";
-import { useOptionGrouping } from "@/design/optionGrouping/useOptionGrouping";
 import { setSkipNothingToDoEnabled } from "@/game/skipNothingToDo/setSkipNothingToDoEnabled";
 import { useSkipNothingToDo } from "@/game/skipNothingToDo/useSkipNothingToDo";
 import { SpectatorAccessSetting } from "@/account/SpectatorAccessSetting";
 import { cardConfirmationModeLabelKey } from "@/game/cardConfirmation/cardConfirmationModeLabelKey";
 import { cardConfirmationModeValues } from "@/game/cardConfirmation/cardConfirmationModeValues";
 import { cardConfirmationPreference } from "@/game/cardConfirmation/cardConfirmationPreference";
+import { BoardSettingGroups } from "@/screens/boardSettings/BoardSettingGroups";
+import { SettingsGroup } from "@/screens/settingsGroup/SettingsGroup";
+import { useSettingsSearch } from "@/screens/settingsSearch/useSettingsSearch";
 import { CardLanguageSettings } from "@/screens/cardLanguage/CardLanguageSettings";
 import type { DeckListing } from "@/game/decks";
 import { SpectatorIdentitySetting } from "@/account/SpectatorIdentitySetting";
@@ -20,7 +19,7 @@ import { CustomMusicPicker } from "../design/CustomMusicPicker";
 import { CustomMusicSlot } from "../design/CustomMusicSlot";
 import { MusicCredits } from "../design/MusicCredits";
 import { InterfaceThemeDialog } from "../design/InterfaceThemePicker";
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Button, Eyebrow, Switch, type PlayerIdentity } from "../design/primitives";
 import { Panel, SectionHeading } from "../design/surfaces";
 import { BoardStyleSettings } from "@/game/arena3d/boardStyle/BoardStyleSettings";
@@ -48,13 +47,6 @@ import { finaleZoomPreference } from "../game/overlay/match/finaleZoomPreference
 import { isKeepAwakeEnabled, setKeepAwakeEnabled } from "../design/keepAwake";
 import { isDecisionPingEnabled, setDecisionPingEnabled } from "@/design/decisionPing";
 import { titleAlertPreference } from "@/design/titleAlertPreference";
-import { FieldLayout, setFieldLayout, useFieldLayout } from "../design/fieldLayout";
-import { setPileCountsShown, usePileCountsShown } from "../design/pileCounts";
-import { hoverZoomPreference } from "@/design/hoverZoomPreference";
-import { useHoverZoomPreference } from "@/design/useHoverZoomPreference";
-import { cardViewer3dPreference } from "@/game/overlay/viewer/cardViewer3d/cardViewer3dPreference";
-import { cardShinePreference } from "@/game/overlay/viewer/cardFoil/cardShinePreference";
-import { useCardViewer3dEnabled } from "@/game/overlay/viewer/cardViewer3d/useCardViewer3dEnabled";
 import { setChatSoundEnabled, useChatSoundEnabled } from "../game/chat/chatSound";
 import { setMatchChatEnabled } from "@/game/chat/matchChatEnabled/setMatchChatEnabled";
 import { useMatchChatEnabled } from "@/game/chat/matchChatEnabled/useMatchChatEnabled";
@@ -67,7 +59,9 @@ import {
   setEffectPromptPosition,
   useEffectPromptPosition,
 } from "../game/effectPromptPosition";
-import { setHandAutoSortEnabled, useHandAutoSort } from "../game/handAutoSort";
+import { setAutoHatchEnabled, useAutoHatch } from "@/game/autoHatch";
+import { arenaInputPreference } from "@/game/input/arenaInputPreference";
+import { useArenaInputEnabled } from "@/game/input/useArenaInputEnabled";
 import { NOTICE_DURATION_LABELS, NOTICE_DURATIONS, setNoticeDuration, useNoticeDuration } from "../game/noticeDuration";
 import { MatchLogDisplay } from "@/game/log/MatchLogDisplay";
 import { matchLogDisplayPreference } from "@/game/log/matchLogDisplayPreference";
@@ -113,6 +107,8 @@ const SECTIONS: readonly SettingsSection[] = [
   { id: REPLAYS_SECTION_ID, label: "replay.drive.settingsTitle", icon: Icons.Cloud },
   { id: SOUND_SETTINGS_SECTION_ID, label: "redesign.settings.sound", icon: Icons.Play },
   { id: PROFILE_SECTION_ID, label: "profile.title", icon: Icons.User },
+  { id: "settings-arena-accessibility", label: "redesign.arena.board.title", icon: Icons.LayoutDashboard },
+  { id: "settings-notices", label: "redesign.arena.settings.notices", icon: Icons.Bell },
   { id: "settings-gameplay", label: "settings.sectionGameplay", icon: Icons.Swords },
   { id: "settings-arena", label: "redesign.settings.arena", icon: Icons.Map },
 ];
@@ -201,11 +197,14 @@ function SettingsNav({ sections, root }: { sections: readonly SettingsSection[];
   );
 }
 
-function SettingsCard({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+type SettingsCardProps = { id: string; title: string; groups?: ReactNode; children: ReactNode };
+
+function SettingsCard({ id, title, groups, children }: SettingsCardProps) {
   return (
     <section id={id} className="settings-card" aria-labelledby={`${id}-title`} tabIndex={-1}>
       <SectionHeading id={`${id}-title`} title={title} />
       <div className="settings-list">{children}</div>
+      {groups}
     </section>
   );
 }
@@ -302,6 +301,9 @@ export function Settings({
   const { t, locale, setLocale } = useTranslation();
   const textScale = useTextScale();
   const [page, setPage] = useState<HTMLElement | null>(null);
+  const [content, setContent] = useState<HTMLElement | null>(null);
+  const [query, setQuery] = useState("");
+  const { hiddenSectionIds, empty } = useSettingsSearch({ content, query });
   const [themeOpen, setThemeOpen] = useState(false);
   const installAvailability = installPrompt.useAvailability();
   const musicOn = useMusicEnabled();
@@ -322,17 +324,11 @@ export function Settings({
     normal: t("settings.effectSpeedNormal"),
     fast: t("settings.effectSpeedFast"),
   };
-  const fieldLayout = useFieldLayout();
-  const groupIdenticalTamers = useTamerGrouping();
-  const groupIdenticalOptions = useOptionGrouping();
   const skipNothingToDo = useSkipNothingToDo();
-  const pileCountsShown = usePileCountsShown();
-  const hoverZoom = useHoverZoomPreference();
-  const cardViewer3d = useCardViewer3dEnabled();
-  const cardShineEnabled = cardShinePreference.useEnabled();
+  const autoHatch = useAutoHatch();
+  const arenaInputEnabled = useArenaInputEnabled();
   const chatSoundEnabled = useChatSoundEnabled();
   const matchChatEnabled = useMatchChatEnabled();
-  const handAutoSort = useHandAutoSort();
   const effectPromptPosition = useEffectPromptPosition();
   const noticeDuration = useNoticeDuration();
   const noticeSize = useNoticeSize();
@@ -346,9 +342,11 @@ export function Settings({
     () =>
       SECTIONS.filter(
         (section) =>
-          (hasCloudReplays || section.id !== REPLAYS_SECTION_ID) && (signedIn || section.id !== PROFILE_SECTION_ID),
+          (hasCloudReplays || section.id !== REPLAYS_SECTION_ID) &&
+          (signedIn || section.id !== PROFILE_SECTION_ID) &&
+          !hiddenSectionIds.includes(section.id),
       ),
-    [hasCloudReplays, signedIn],
+    [hasCloudReplays, signedIn, hiddenSectionIds],
   );
   useEffect(() => {
     const section = initialSectionId ? document.getElementById(initialSectionId) : null;
@@ -357,6 +355,16 @@ export function Settings({
     }
     scrollToSection({ root: page, section, behavior: "auto" });
   }, [page, initialSectionId]);
+
+  function search(event: ChangeEvent<HTMLInputElement>) {
+    const field = event.target.closest(".settings-search");
+    if (page && content && field) {
+      const contentAboveField = field.getBoundingClientRect().top - content.getBoundingClientRect().top;
+      page.scrollTop -= Math.max(0, contentAboveField);
+    }
+    setQuery(event.target.value);
+  }
+
   const accountStatus = account ? t("account.connected") : account === null ? t("redesign.settings.guest") : null;
 
   return (
@@ -381,9 +389,28 @@ export function Settings({
         </Panel>
 
         <div className="settings-layout">
-          <SettingsNav sections={sections} root={page} />
+          <div className="settings-sidebar">
+            <label className="settings-search">
+              <Icons.Search size={16} aria-hidden="true" />
+              <span className="aegis-sr-only">{t("settings.search")}</span>
+              <input
+                type="search"
+                name="settingsSearch"
+                autoComplete="off"
+                value={query}
+                placeholder={t("settings.search")}
+                onChange={search}
+              />
+            </label>
+            {sections.length > 0 ? <SettingsNav sections={sections} root={page} /> : null}
+            {empty ? (
+              <p className="settings-search__empty" role="status">
+                {t("settings.searchEmpty")}
+              </p>
+            ) : null}
+          </div>
 
-          <div className="settings-content">
+          <div className="settings-content" ref={setContent}>
             <SettingsCard id="settings-appearance" title={t("settings.sectionAppearance")}>
               <div className="settings-row">
                 <Switch
@@ -460,10 +487,6 @@ export function Settings({
                   onSelect={setTextScale}
                 />
               </SettingRow>
-            </SettingsCard>
-
-            <SettingsCard id="settings-arena-accessibility" title={t("redesign.arena.board.title")}>
-              <ArenaAppearanceControls />
             </SettingsCard>
 
             <SettingsCard id="settings-sleeves" title={t("settings.cardSleeve")}>
@@ -637,93 +660,71 @@ export function Settings({
               </SettingsCard>
             ) : null}
 
-            <SettingsCard id="settings-gameplay" title={t("settings.sectionGameplay")}>
-              <SettingRow
-                label={t("settings.cardConfirmation")}
-                labelId="settings-card-confirmation-label"
-                description={t("settings.cardConfirmationDesc")}
-              >
-                <OptionList
-                  options={cardConfirmationModeValues}
-                  selected={cardConfirmationMode}
-                  labelledBy="settings-card-confirmation-label"
-                  label={(mode) => t(cardConfirmationModeLabelKey(mode))}
-                  onSelect={cardConfirmationPreference.setMode}
-                />
-              </SettingRow>
-              <div className="settings-row">
-                <Switch
-                  checked={finaleZoomEnabled}
-                  label={t("settings.finaleZoom")}
-                  description={t("settings.finaleZoomDesc")}
-                  onChange={finaleZoomPreference.setEnabled}
-                />
-              </div>
-              <div className="settings-row">
-                <Switch
-                  checked={effectConfirmationHold}
-                  label={t("settings.effectConfirmationHold")}
-                  description={t("settings.effectConfirmationHoldDesc")}
-                  onChange={setEffectConfirmationHoldEnabled}
-                />
-              </div>
-              <div className="settings-row">
-                <Switch
-                  checked={keepAwakeOn}
-                  label={t("settings.keepAwake")}
-                  description={t("settings.keepAwakeDesc")}
-                  onChange={(next) => {
-                    setKeepAwakeEnabled(next);
-                    setKeepAwakeOn(next);
-                  }}
-                />
-              </div>
-              <SettingRow
-                label={t("settings.effectPromptPosition")}
-                labelId="settings-effect-position-label"
-                description={t("settings.effectPromptPositionDesc")}
-              >
-                <OptionList
-                  options={EFFECT_PROMPT_POSITIONS}
-                  selected={effectPromptPosition}
-                  labelledBy="settings-effect-position-label"
-                  label={(position) =>
-                    t(position === "center" ? "settings.effectPromptCenter" : "settings.effectPromptLeft")
-                  }
-                  onSelect={setEffectPromptPosition}
-                />
-              </SettingRow>
-              {SEQUENTIAL_PACING_ENABLED ? (
-                <SettingRow
-                  label={t("settings.effectSpeed")}
-                  labelId="settings-effect-speed-label"
-                  description={t("settings.effectSpeedDesc")}
-                >
-                  <OptionList
-                    options={EFFECT_SPEEDS}
-                    selected={effectSpeed}
-                    labelledBy="settings-effect-speed-label"
-                    label={(speed) => effectSpeedLabels[speed]}
-                    onSelect={(speed) => {
-                      setEffectSpeed(speed);
-                      setEffectSpeedChoice(speed);
-                    }}
-                  />
-                </SettingRow>
-              ) : null}
-              <SettingRow
-                label={t("settings.noticeDuration")}
-                labelId="settings-notice-duration-label"
-                description={t("settings.noticeDurationDesc")}
-              >
-                <OptionList
-                  options={NOTICE_DURATIONS}
-                  selected={noticeDuration}
-                  labelledBy="settings-notice-duration-label"
-                  label={(duration) => t(NOTICE_DURATION_LABELS[duration])}
-                  onSelect={setNoticeDuration}
-                />
-              </SettingRow>
+            <SettingsCard
+              id="settings-arena-accessibility"
+              title={t("redesign.arena.board.title")}
+              groups={<BoardSettingGroups />}
+            >
+              <ArenaAppearanceControls />
+            </SettingsCard>
+
+            <SettingsCard
+              id="settings-notices"
+              title={t("redesign.arena.settings.notices")}
+              groups={
+                <SettingsGroup title={t("redesign.arena.settings.effects")}>
+                  <SettingRow
+                    label={t("settings.effectPromptPosition")}
+                    labelId="settings-effect-position-label"
+                    description={t("settings.effectPromptPositionDesc")}
+                  >
+                    <OptionList
+                      options={EFFECT_PROMPT_POSITIONS}
+                      selected={effectPromptPosition}
+                      labelledBy="settings-effect-position-label"
+                      label={(position) =>
+                        t(position === "center" ? "settings.effectPromptCenter" : "settings.effectPromptLeft")
+                      }
+                      onSelect={setEffectPromptPosition}
+                    />
+                  </SettingRow>
+                  {SEQUENTIAL_PACING_ENABLED ? (
+                    <SettingRow
+                      label={t("settings.effectSpeed")}
+                      labelId="settings-effect-speed-label"
+                      description={t("settings.effectSpeedDesc")}
+                    >
+                      <OptionList
+                        options={EFFECT_SPEEDS}
+                        selected={effectSpeed}
+                        labelledBy="settings-effect-speed-label"
+                        label={(speed) => effectSpeedLabels[speed]}
+                        onSelect={(speed) => {
+                          setEffectSpeed(speed);
+                          setEffectSpeedChoice(speed);
+                        }}
+                      />
+                    </SettingRow>
+                  ) : null}
+                  <div className="settings-row">
+                    <Switch
+                      checked={effectConfirmationHold}
+                      label={t("settings.effectConfirmationHold")}
+                      description={t("settings.effectConfirmationHoldDesc")}
+                      onChange={setEffectConfirmationHoldEnabled}
+                    />
+                  </div>
+                  <div className="settings-row">
+                    <Switch
+                      checked={finaleZoomEnabled}
+                      label={t("settings.finaleZoom")}
+                      description={t("settings.finaleZoomDesc")}
+                      onChange={finaleZoomPreference.setEnabled}
+                    />
+                  </div>
+                </SettingsGroup>
+              }
+            >
               <SettingRow
                 label={t("settings.noticeSize")}
                 labelId="settings-notice-size-label"
@@ -735,6 +736,19 @@ export function Settings({
                   labelledBy="settings-notice-size-label"
                   label={(size) => t(getNoticeSizeEntry(size).labelKey)}
                   onSelect={noticeSizePreference.set}
+                />
+              </SettingRow>
+              <SettingRow
+                label={t("settings.noticeDuration")}
+                labelId="settings-notice-duration-label"
+                description={t("settings.noticeDurationDesc")}
+              >
+                <OptionList
+                  options={NOTICE_DURATIONS}
+                  selected={noticeDuration}
+                  labelledBy="settings-notice-duration-label"
+                  label={(duration) => t(NOTICE_DURATION_LABELS[duration])}
+                  onSelect={setNoticeDuration}
                 />
               </SettingRow>
               <div className="settings-row">
@@ -771,28 +785,39 @@ export function Settings({
                   onSelect={matchLogDisplayPreference.set}
                 />
               </SettingRow>
+            </SettingsCard>
+
+            <SettingsCard id="settings-gameplay" title={t("settings.sectionGameplay")}>
+              <SettingRow
+                label={t("settings.cardConfirmation")}
+                labelId="settings-card-confirmation-label"
+                description={t("settings.cardConfirmationDesc")}
+              >
+                <OptionList
+                  options={cardConfirmationModeValues}
+                  selected={cardConfirmationMode}
+                  labelledBy="settings-card-confirmation-label"
+                  label={(mode) => t(cardConfirmationModeLabelKey(mode))}
+                  onSelect={cardConfirmationPreference.setMode}
+                />
+              </SettingRow>
               <div className="settings-row">
                 <Switch
-                  checked={fieldLayout === FieldLayout.Organized}
-                  label={t("settings.organizedField")}
-                  description={t("settings.organizedFieldDesc")}
-                  onChange={(next) => setFieldLayout(next ? FieldLayout.Organized : FieldLayout.Classic)}
+                  checked={keepAwakeOn}
+                  label={t("settings.keepAwake")}
+                  description={t("settings.keepAwakeDesc")}
+                  onChange={(next) => {
+                    setKeepAwakeEnabled(next);
+                    setKeepAwakeOn(next);
+                  }}
                 />
               </div>
               <div className="settings-row">
                 <Switch
-                  checked={groupIdenticalTamers}
-                  label={t("settings.groupIdenticalTamers")}
-                  description={t("settings.groupIdenticalTamersDesc")}
-                  onChange={setTamerGroupingEnabled}
-                />
-              </div>
-              <div className="settings-row">
-                <Switch
-                  checked={groupIdenticalOptions}
-                  label={t("settings.groupIdenticalOptions")}
-                  description={t("settings.groupIdenticalOptionsDesc")}
-                  onChange={setOptionGroupingEnabled}
+                  checked={autoHatch}
+                  label={t("settings.autoHatch")}
+                  description={t("settings.autoHatchDesc")}
+                  onChange={setAutoHatchEnabled}
                 />
               </div>
               <div className="settings-row">
@@ -805,10 +830,10 @@ export function Settings({
               </div>
               <div className="settings-row">
                 <Switch
-                  checked={handAutoSort}
-                  label={t("settings.handAutoSort")}
-                  description={t("settings.handAutoSortDesc")}
-                  onChange={setHandAutoSortEnabled}
+                  checked={arenaInputEnabled}
+                  label={t("settings.arenaInput")}
+                  description={t("settings.arenaInputDesc")}
+                  onChange={arenaInputPreference.setEnabled}
                 />
               </div>
               <div className="settings-row">
@@ -817,38 +842,6 @@ export function Settings({
                   label={t("chat.enabled")}
                   description={t("chat.enabledDesc")}
                   onChange={setMatchChatEnabled}
-                />
-              </div>
-              <div className="settings-row">
-                <Switch
-                  checked={pileCountsShown}
-                  label={t("settings.pileCounts")}
-                  description={t("settings.pileCountsDesc")}
-                  onChange={setPileCountsShown}
-                />
-              </div>
-              <div className="settings-row">
-                <Switch
-                  checked={hoverZoom}
-                  label={t("settings.hoverZoom")}
-                  description={t("settings.hoverZoomDesc")}
-                  onChange={hoverZoomPreference.setEnabled}
-                />
-              </div>
-              <div className="settings-row">
-                <Switch
-                  checked={cardViewer3d}
-                  label={t("redesign.foundation.cardViewer3d.title")}
-                  description={t("redesign.foundation.cardViewer3d.description")}
-                  onChange={cardViewer3dPreference.setEnabled}
-                />
-              </div>
-              <div className="settings-row">
-                <Switch
-                  checked={cardShineEnabled}
-                  label={t("settings.cardShine")}
-                  description={t("settings.cardShineDesc")}
-                  onChange={cardShinePreference.setEnabled}
                 />
               </div>
             </SettingsCard>
