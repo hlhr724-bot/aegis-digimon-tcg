@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.113.0-beta",
+    "releasedAt": "2026-12-28",
+    "summaryKey": "releases.1.113.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.113.0-beta.feature.moderation"
+      },
+      {
+        "textKey": "releases.1.113.0-beta.feature.blocks"
+      },
+      {
+        "textKey": "releases.1.113.0-beta.feature.guestChat"
+      },
+      {
+        "textKey": "releases.1.113.0-beta.feature.wordFilter"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.113.0-beta.fix.opponentSleeve"
+      },
+      {
+        "textKey": "releases.1.113.0-beta.fix.landscapePiles"
+      }
+    ]
+  },
+  {
     "version": "1.112.0-beta",
     "releasedAt": "2026-12-28",
     "summaryKey": "releases.1.112.0-beta.summary",

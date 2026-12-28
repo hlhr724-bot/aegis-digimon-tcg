@@ -1,7 +1,7 @@
 import type { Locale } from "../i18n/locales";
 
 export const PRIVACY_CONTACT = "support@aegis-digi.online";
-export const PRIVACY_UPDATED = "2026-12-14";
+export const PRIVACY_UPDATED = "2026-12-28";
 
 export interface PrivacySection {
   id: string;
@@ -54,6 +54,17 @@ const en: PrivacyPolicy = {
         "When you upload a profile picture, our server sends the image to OpenAI's moderation service to check it for sexual or graphic violent content. Only the image is sent: no name, email, or account ID.",
         "If OpenAI cannot answer, our own server checks the picture instead. If no check works, the upload is refused and your previous picture stays.",
         "A refused picture is not stored. We keep only pictures that pass the check.",
+      ],
+    },
+    {
+      id: "messages",
+      heading: "Chat and messages",
+      paragraphs: [
+        "Match chat goes to the other player and, when the room allows it, to spectators. Our server logs also record match chat for a short time.",
+        "We keep direct messages between friends for 30 days and then delete them.",
+        "A filter replaces offensive words before other players see them. When the filter changes a direct message, we also keep the text you typed for the same 30 days.",
+        "When a player reports a conversation, we save the reported messages, who wrote them, and the text typed before the filter changed it. Only Aegis administrators can read these reports, and we do not copy them to GitHub. We keep these reports after the original messages are deleted so we can act on repeated abuse.",
+        "If we mute or suspend an account, we keep the type of sanction, the reason, and the dates.",
       ],
     },
     {
@@ -125,6 +136,17 @@ const ptBR: PrivacyPolicy = {
       ],
     },
     {
+      id: "messages",
+      heading: "Chat e mensagens",
+      paragraphs: [
+        "O chat da partida é exibido para o outro jogador e, quando a sala permite, para os espectadores. Os logs do nosso servidor também registram o chat da partida por um curto período.",
+        "Guardamos as mensagens diretas entre amigos por 30 dias e depois as excluímos.",
+        "Um filtro substitui palavras ofensivas antes que outros jogadores as vejam. Quando o filtro altera uma mensagem direta, também guardamos o texto que você digitou pelo mesmo prazo de 30 dias.",
+        "Quando um jogador denuncia uma conversa, salvamos as mensagens denunciadas, quem as escreveu e o texto digitado antes de o filtro alterá-lo. Apenas administradores do Aegis podem ler essas denúncias, e não as copiamos para o GitHub. Mantemos essas denúncias mesmo depois que as mensagens originais são excluídas, para que possamos agir em casos de abuso repetido.",
+        "Se silenciarmos ou suspendermos uma conta, guardamos o tipo de sanção, o motivo e as datas.",
+      ],
+    },
+    {
       id: "use",
       heading: "Como usamos",
       paragraphs: [
@@ -193,6 +215,17 @@ const es: PrivacyPolicy = {
       ],
     },
     {
+      id: "messages",
+      heading: "Chat y mensajes",
+      paragraphs: [
+        "El chat de la partida llega al otro jugador y, cuando la sala lo permite, a los espectadores. Los registros de nuestro servidor también guardan el chat de la partida durante poco tiempo.",
+        "Guardamos los mensajes directos entre amigos durante 30 días y luego los eliminamos.",
+        "Un filtro reemplaza las palabras ofensivas antes de que otros jugadores las vean. Cuando el filtro cambia un mensaje directo, también guardamos el texto que escribiste durante los mismos 30 días.",
+        "Cuando un jugador reporta una conversación, guardamos los mensajes reportados, quién los escribió y el texto escrito antes de que el filtro lo cambiara. Solo los administradores de Aegis pueden leer estos reportes y no los copiamos a GitHub. Los conservamos después de eliminar los mensajes originales para poder actuar ante abusos repetidos.",
+        "Si silenciamos o suspendemos una cuenta, guardamos el tipo de sanción, el motivo y las fechas.",
+      ],
+    },
+    {
       id: "use",
       heading: "Cómo lo usamos",
       paragraphs: [
@@ -258,6 +291,17 @@ const it: PrivacyPolicy = {
         "Quando carichi un’immagine del profilo, il nostro server invia l’immagine al servizio di moderazione di OpenAI per verificare se contiene contenuti sessuali o di violenza esplicita. Viene inviata solo l’immagine: nessun nome, email o ID dell’account.",
         "Se OpenAI non risponde, il nostro server controlla l’immagine. Se nessun controllo funziona, il caricamento viene rifiutato e l’immagine precedente resta.",
         "Un’immagine rifiutata non viene conservata. Conserviamo solo le immagini che superano il controllo.",
+      ],
+    },
+    {
+      id: "messages",
+      heading: "Chat e messaggi",
+      paragraphs: [
+        "La chat della partita arriva all’altro giocatore e, quando la stanza lo consente, agli spettatori. Anche i log del nostro server la registrano per un breve periodo.",
+        "Conserviamo i messaggi diretti tra amici per 30 giorni, poi li eliminiamo.",
+        "Un filtro sostituisce le parole offensive prima che gli altri giocatori le vedano. Quando il filtro modifica un messaggio diretto, conserviamo anche il testo che hai scritto per gli stessi 30 giorni.",
+        "Quando un giocatore segnala una conversazione, salviamo i messaggi segnalati, chi li ha scritti e il testo digitato prima che il filtro lo modificasse. Solo gli amministratori di Aegis possono leggere queste segnalazioni e non le copiamo su GitHub. Le conserviamo anche dopo l’eliminazione dei messaggi originali, così possiamo intervenire in caso di abusi ripetuti.",
+        "Se silenziamo o sospendiamo un account, conserviamo il tipo di sanzione, il motivo e le date.",
       ],
     },
     {
