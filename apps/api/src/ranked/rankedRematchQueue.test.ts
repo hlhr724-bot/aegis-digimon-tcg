@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
+import { BlockStore } from "#api/blocks/BlockStore";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import { RED_DECK } from "#api/engine/testDecks";
 import { RankedStore } from "#api/ranked/RankedStore";
@@ -43,6 +44,21 @@ async function playMatch() {
   expect(await queue.markPlaying(pairId, roomId, START)).toBe(true);
   await queue.voidStartedPair(pairId, roomId);
 }
+
+describe("ranked blocks", () => {
+  it.each([
+    [0, 1],
+    [1, 0],
+  ])("never pairs players when %i blocked %i, and pairs each with someone else", async (blocker, blocked) => {
+    await new BlockStore(accounts).block({
+      accountId: players[blocker]!.accountId,
+      otherId: players[blocked]!.accountId,
+    });
+    await joinQueue(0, START);
+    expect((await joinQueue(1, START)).status).toBe(RankedQueueStatus.WAITING.value);
+    expect((await joinQueue(2, START)).status).toBe(RankedQueueStatus.RESERVED.value);
+  });
+});
 
 describe("ranked rematch avoidance", () => {
   it("pairs two players alone in the queue again after a short wait", async () => {

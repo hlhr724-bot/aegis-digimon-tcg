@@ -18,6 +18,7 @@ import type { Seat } from "@aegis/shared/schema/enums";
 import { Side } from "../../side";
 import type { RevealedZoneView } from "../model/gameOutcome";
 import type { DnaMaterialSelection } from "../model/dnaMaterialSelection";
+import type { ZoomCard } from "@/game/screen/model/ZoomCard";
 import type {
   AppFusionChoice,
   AssemblyPick,
@@ -101,8 +102,7 @@ export function useOverlayState({
   const [decisionAsDialog, setDecisionAsDialog] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   // A card name clicked in the play log opens the card itself, without closing the log.
-  const [zoomCardId, setZoomCardId] = useState<string | null>(null);
-  const [zoomArtId, setZoomArtId] = useState<string | undefined>();
+  const [zoomCard, setZoomCard] = useState<ZoomCard | null>(null);
   const [bugReportOpen, setBugReportOpen] = useState(false);
   const [arenaLookOpen, setArenaLookOpen] = useState(false);
   const [surrenderConfirmOpen, setSurrenderConfirmOpen] = useState(false);
@@ -194,10 +194,8 @@ export function useOverlayState({
     setDecisionAsDialog,
     historyOpen,
     setHistoryOpen,
-    zoomCardId,
-    setZoomCardId,
-    zoomArtId,
-    setZoomArtId,
+    zoomCard,
+    setZoomCard,
     bugReportOpen,
     setBugReportOpen,
     arenaLookOpen,

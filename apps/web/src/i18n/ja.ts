@@ -12,6 +12,7 @@ import { matchQueueJa } from "@/i18n/matchQueue.ja";
 import { matchIntroJa } from "@/i18n/matchIntro.ja";
 import { connectionSignalJa } from "@/i18n/connectionSignal.ja";
 import { staffRolesJa } from "@/i18n/staffRoles.ja";
+import { moderationJa } from "@/i18n/moderation.ja";
 import { tournamentDetailJa } from "@/i18n/tournamentDetail.ja";
 import { tournamentSpectatorsJa } from "@/i18n/tournamentSpectators.ja";
 import { publicReplaysJa } from "@/i18n/publicReplays.ja";
@@ -3350,6 +3351,7 @@ const interfaceMessages = {
   ...matchIntroJa,
   ...connectionSignalJa,
   ...staffRolesJa,
+  ...moderationJa,
   ...achievementsJa,
   ...publicProfileJa,
   "profile.filter.deck": "デッキ",

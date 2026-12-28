@@ -1,5 +1,6 @@
 import { getCardDefinition, type FeedbackKind } from "@aegis/shared";
 import type { ClosedFeedbackStatus } from "@aegis/shared/feedback/FeedbackStatus";
+import type { AbuseEvidence } from "@aegis/shared/moderation/AbuseEvidence";
 
 export const MAX_BUG_REPORT_CARDS = 20;
 export const MAX_BUG_REPORT_SUMMARY = 120;
@@ -33,6 +34,7 @@ export type NewBugReport = {
   tournamentId?: string;
   clientRevision?: string;
   userAgent?: string;
+  abuse?: AbuseEvidence;
 };
 
 /** What the reporter gets back: the issue their report became. */

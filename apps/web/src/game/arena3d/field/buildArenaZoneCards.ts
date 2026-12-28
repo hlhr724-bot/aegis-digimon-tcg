@@ -17,6 +17,8 @@ type Params = {
   opponent: ArenaSideZones;
   backUrl: string;
   eggBackUrl: string;
+  opponentBackUrl: string;
+  opponentEggBackUrl: string;
 };
 
 const SLEEVE_TINT = "#ffffff";
@@ -87,9 +89,11 @@ export function buildArenaZoneCards({
   opponent,
   backUrl,
   eggBackUrl,
+  opponentBackUrl,
+  opponentEggBackUrl,
 }: Params): ReadonlyMap<string, ArenaZoneCard> {
   return new Map([
     ...buildSideZones(Side.Viewer, viewer, backUrl, eggBackUrl),
-    ...buildSideZones(Side.Opponent, opponent, backUrl, eggBackUrl),
+    ...buildSideZones(Side.Opponent, opponent, opponentBackUrl, opponentEggBackUrl),
   ]);
 }

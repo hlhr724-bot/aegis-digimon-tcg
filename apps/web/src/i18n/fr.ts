@@ -12,6 +12,7 @@ import { matchQueueFr } from "@/i18n/matchQueue.fr";
 import { matchIntroFr } from "@/i18n/matchIntro.fr";
 import { connectionSignalFr } from "@/i18n/connectionSignal.fr";
 import { staffRolesFr } from "@/i18n/staffRoles.fr";
+import { moderationFr } from "@/i18n/moderation.fr";
 import { tournamentDetailFr } from "@/i18n/tournamentDetail.fr";
 import { tournamentSpectatorsFr } from "@/i18n/tournamentSpectators.fr";
 import { publicReplaysFr } from "@/i18n/publicReplays.fr";
@@ -3437,6 +3438,7 @@ const interfaceMessages = {
   ...matchIntroFr,
   ...connectionSignalFr,
   ...staffRolesFr,
+  ...moderationFr,
   ...achievementsFr,
   ...publicProfileFr,
   "profile.filter.deck": "Deck",

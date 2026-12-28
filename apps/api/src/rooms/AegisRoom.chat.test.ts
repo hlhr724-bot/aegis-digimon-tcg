@@ -1,9 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Client } from "colyseus";
 import { CHAT_CHANNEL, CHAT_COOLDOWN_MS, type ChatBroadcast } from "@aegis/shared";
+import type { AccountStore } from "#api/accounts/AccountStore";
 import { AegisRoom } from "./AegisRoom.js";
 
 const EMPTY_DECK = { mainDeck: [], eggDeck: [] };
+
+class ChatRoom extends AegisRoom {
+  protected override accounts(): AccountStore {
+    return { pool: { query: async () => ({ rows: [] }) } } as unknown as AccountStore;
+  }
+}
 
 function fakeClient(sessionId: string, chats?: ChatBroadcast[]): Client {
   return {
@@ -18,7 +25,7 @@ function fakeClient(sessionId: string, chats?: ChatBroadcast[]): Client {
 }
 
 function makeRoom(options: Parameters<AegisRoom["onCreate"]>[0] = {}): { room: AegisRoom; chats: ChatBroadcast[] } {
-  const room = new AegisRoom();
+  const room = new ChatRoom();
   room.lock = vi.fn<() => Promise<void>>(async () => {});
   room.unlock = vi.fn<() => Promise<void>>(async () => {});
   room.setMatchmaking = vi.fn<() => Promise<void>>(async () => {});
@@ -38,11 +45,19 @@ function joinBothSeats(room: AegisRoom, chats?: ChatBroadcast[]): [Client, Clien
   room.onJoin(a, { displayName: "A", deck: EMPTY_DECK });
   room.clients.push(b);
   room.onJoin(b, { displayName: "B", deck: EMPTY_DECK });
+  const accountByClient = Reflect.get(room, "accountByClient") as Map<string, string>;
+  accountByClient.set(a.sessionId, "account-a");
+  accountByClient.set(b.sessionId, "account-b");
   return [a, b];
 }
 
-function chatSender(room: AegisRoom): (client: Client, payload: unknown) => void {
-  return (room as unknown as { handleChat: (c: Client, p: unknown) => void }).handleChat.bind(room);
+function chatSender(room: AegisRoom): (client: Client, payload: unknown) => Promise<void> {
+  return (room as unknown as { handleChat: (c: Client, p: unknown) => Promise<void> }).handleChat.bind(room);
+}
+
+function watch(room: AegisRoom, sessionId: string): void {
+  (Reflect.get(room, "spectatorClients") as Set<string>).add(sessionId);
+  (Reflect.get(room, "spectatorIdentities") as Map<string, { id: string }>).set(sessionId, { id: sessionId });
 }
 
 describe("AegisRoom chat", () => {
@@ -50,16 +65,16 @@ describe("AegisRoom chat", () => {
     vi.restoreAllMocks();
   });
 
-  it("broadcasts a seated player's emote and text with the sender's seat", () => {
+  it("broadcasts a seated player's emote and text with the sender's seat", async () => {
     const { room, chats } = makeRoom();
     try {
       const [a, b] = joinBothSeats(room, chats);
       const send = chatSender(room);
       const now = vi.spyOn(Date, "now").mockReturnValue(10_000);
-      send(a, { kind: "emote", emote: "offense" });
+      await send(a, { kind: "emote", emote: "offense" });
       now.mockReturnValue(10_000 + CHAT_COOLDOWN_MS);
-      send(a, { kind: "text", text: "  good   luck " });
-      send(b, { kind: "emote", emote: "praise" });
+      await send(a, { kind: "text", text: "  good   luck " });
+      await send(b, { kind: "emote", emote: "praise" });
       expect(chats).toEqual([
         { sender: { kind: "player", seat: 0 }, message: { kind: "emote", emote: "offense" } },
         { sender: { kind: "player", seat: 0 }, message: { kind: "text", text: "good luck" } },
@@ -70,52 +85,52 @@ describe("AegisRoom chat", () => {
     }
   });
 
-  it("masks blocked words before broadcasting text", () => {
+  it("masks blocked words before broadcasting text", async () => {
     const { room, chats } = makeRoom();
     try {
       const [a] = joinBothSeats(room, chats);
-      chatSender(room)(a, { kind: "text", text: "what the fuck" });
+      await chatSender(room)(a, { kind: "text", text: "what the fuck" });
       expect(chats.map((chat) => chat.message)).toEqual([{ kind: "text", text: "what the ****" }]);
     } finally {
       room.onDispose();
     }
   });
 
-  it("drops a second message from the same seat inside the cooldown", () => {
+  it("drops a second message from the same seat inside the cooldown", async () => {
     const { room, chats } = makeRoom();
     try {
       const [a] = joinBothSeats(room, chats);
       const send = chatSender(room);
       const now = vi.spyOn(Date, "now").mockReturnValue(10_000);
-      send(a, { kind: "emote", emote: "offense" });
+      await send(a, { kind: "emote", emote: "offense" });
       now.mockReturnValue(10_000 + CHAT_COOLDOWN_MS - 1);
-      send(a, { kind: "emote", emote: "defense" });
+      await send(a, { kind: "emote", emote: "defense" });
       expect(chats.map((chat) => chat.message)).toEqual([{ kind: "emote", emote: "offense" }]);
     } finally {
       room.onDispose();
     }
   });
 
-  it("names spectators by their cleaned join name, numbers them, and gives each its own cooldown", () => {
+  it("names spectators by their cleaned join name, numbers them, and gives each its own cooldown", async () => {
     const { room, chats } = makeRoom();
     try {
       joinBothSeats(room, chats);
-      const internals = room as unknown as { spectatorClients: Set<string>; spectatorJoinNames: Map<string, string> };
+      const internals = room as unknown as { spectatorJoinNames: Map<string, string> };
       for (const [sessionId, name] of [
         ["watcher-a", "  Gabumon \n Fan  "],
         ["watcher-b", "A"],
         ["watcher-c", "caralho"],
       ] as const) {
-        internals.spectatorClients.add(sessionId);
+        watch(room, sessionId);
         internals.spectatorJoinNames.set(sessionId, name);
       }
       room.clients.push(fakeClient("watcher-a", chats));
       const send = chatSender(room);
       vi.spyOn(Date, "now").mockReturnValue(10_000);
-      send(fakeClient("watcher-b"), { kind: "text", text: "nice play" });
-      send(fakeClient("watcher-a"), { kind: "emote", emote: "praise" });
-      send(fakeClient("watcher-c"), { kind: "emote", emote: "scold" });
-      send(fakeClient("watcher-b"), { kind: "text", text: "too soon" });
+      await send(fakeClient("watcher-b"), { kind: "text", text: "nice play" });
+      await send(fakeClient("watcher-a"), { kind: "emote", emote: "praise" });
+      await send(fakeClient("watcher-c"), { kind: "emote", emote: "scold" });
+      await send(fakeClient("watcher-b"), { kind: "text", text: "too soon" });
       expect(chats.map((chat) => chat.sender)).toEqual([
         // "A" is a player's name, and a spectator must not pass as a player.
         { kind: "spectator", sessionId: "watcher-b", number: 1 },
@@ -127,14 +142,14 @@ describe("AegisRoom chat", () => {
     }
   });
 
-  it("silently ignores clients that are neither seated nor watching, and invalid payloads", () => {
+  it("silently ignores clients that are neither seated nor watching, and invalid payloads", async () => {
     const { room, chats } = makeRoom();
     try {
       const [a] = joinBothSeats(room, chats);
       const send = chatSender(room);
-      send(fakeClient("stranger"), { kind: "emote", emote: "scold" });
-      send(a, { kind: "emote", emote: "digivolve" });
-      send(a, { kind: "text", text: "   " });
+      await send(fakeClient("stranger"), { kind: "emote", emote: "scold" });
+      await send(a, { kind: "emote", emote: "digivolve" });
+      await send(a, { kind: "text", text: "   " });
       expect(chats).toEqual([]);
       expect(a.send).not.toHaveBeenCalled();
     } finally {
@@ -143,25 +158,24 @@ describe("AegisRoom chat", () => {
   });
 });
 
-it("isolates player and spectator messages and emotes using server-owned roles", () => {
+it("isolates player and spectator messages and emotes using server-owned roles", async () => {
   const { room } = makeRoom();
   try {
     const players = joinBothSeats(room);
     const spectators = [fakeClient("watcher-one"), fakeClient("watcher-two")];
     const stranger = fakeClient("unseated");
-    const spectatorClients = Reflect.get(room, "spectatorClients") as Set<string>;
     for (const spectator of spectators) {
-      spectatorClients.add(spectator.sessionId);
+      watch(room, spectator.sessionId);
       room.clients.push(spectator);
     }
     room.clients.push(stranger);
     const send = chatSender(room);
     const now = vi.spyOn(Date, "now").mockReturnValue(10_000);
-    send(players[0], { kind: "text", text: "players only", sender: { kind: "spectator" } });
-    send(spectators[0]!, { kind: "text", text: "spectators only", sender: { kind: "player", seat: 0 } });
+    await send(players[0], { kind: "text", text: "players only", sender: { kind: "spectator" } });
+    await send(spectators[0]!, { kind: "text", text: "spectators only", sender: { kind: "player", seat: 0 } });
     now.mockReturnValue(10_000 + CHAT_COOLDOWN_MS);
-    send(players[1], { kind: "emote", emote: "praise" });
-    send(spectators[1]!, { kind: "emote", emote: "scold" });
+    await send(players[1], { kind: "emote", emote: "praise" });
+    await send(spectators[1]!, { kind: "emote", emote: "scold" });
     for (const player of players) {
       expect(player.send).toHaveBeenCalledWith(CHAT_CHANNEL, {
         sender: { kind: "player", seat: 0 },
@@ -200,23 +214,23 @@ function chatTexts(client: Client): string[] {
     .map(({ sender, message }) => `${sender.kind}: ${message.kind === "text" ? message.text : message.kind}`);
 }
 
-function exchangeMessages(room: AegisRoom) {
+async function exchangeMessages(room: AegisRoom) {
   const [player] = joinBothSeats(room);
   const spectator = fakeClient("watcher");
   const stranger = fakeClient("unseated");
-  (Reflect.get(room, "spectatorClients") as Set<string>).add(spectator.sessionId);
+  watch(room, spectator.sessionId);
   room.clients.push(spectator, stranger);
-  chatSender(room)(player, { kind: "text", text: "hello" });
-  chatSender(room)(spectator, { kind: "text", text: "nice play" });
+  await chatSender(room)(player, { kind: "text", text: "hello" });
+  await chatSender(room)(spectator, { kind: "text", text: "nice play" });
   return { player: chatTexts(player), spectator: chatTexts(spectator), stranger: chatTexts(stranger) };
 }
 
 describe("chat shared between players and spectators", () => {
-  it("delivers every message to both sides when the host of a private room turns it on", () => {
+  it("delivers every message to both sides when the host of a private room turns it on", async () => {
     const { room } = makeRoom({ private: true, spectatorsCanChat: true });
     try {
       expect(room.privateRoomInfo().spectatorsCanChat).toBe(true);
-      expect(exchangeMessages(room)).toEqual({
+      expect(await exchangeMessages(room)).toEqual({
         player: ["player: hello", "spectator: nice play"],
         spectator: ["player: hello", "spectator: nice play"],
         stranger: [],
@@ -233,11 +247,11 @@ describe("chat shared between players and spectators", () => {
     ["a public manual room", { manualRoom: true, spectatorsCanChat: true }],
     ["a ranked room", { rankedRoom: true, private: true, spectatorsCanChat: true }],
     ["a tournament room", { tournamentRoom: true, private: true, spectatorsCanChat: true }],
-  ])("keeps both sides apart in %s", (_name, options) => {
+  ])("keeps both sides apart in %s", async (_name, options) => {
     const { room } = makeRoom(options);
     try {
       expect(room.state.spectatorsCanChat).toBe(false);
-      expect(exchangeMessages(room)).toEqual({
+      expect(await exchangeMessages(room)).toEqual({
         player: ["player: hello"],
         spectator: ["spectator: nice play"],
         stranger: [],

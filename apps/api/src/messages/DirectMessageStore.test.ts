@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AccountStore, type Account } from "#api/accounts/AccountStore";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import { FriendStore } from "#api/friends/FriendStore";
+import { AccountSanctionStore } from "#api/accounts/sanctions/AccountSanctionStore";
 import { BlockStore } from "#api/blocks/BlockStore";
 import { DirectMessageStore } from "#api/messages/DirectMessageStore";
 import { CHAT_COOLDOWN_MS, CHAT_TEXT_MAX_LENGTH } from "@aegis/shared/protocol/chat";
@@ -97,13 +98,29 @@ describe("private friend conversations", () => {
     expect((await accounts.pool.query("SELECT * FROM direct_messages")).rows).toEqual([]);
   });
   it("preserves a private moderation report for the recipient even after blocking", async () => {
-    const message = await store.send({ accountId: sender.id, friendId: recipient.id, body: "Report me" });
+    const message = await store.send({ accountId: sender.id, friendId: recipient.id, body: "Report this shit" });
+    expect(JSON.stringify(await store.list({ accountId: recipient.id, friendId: sender.id }))).not.toContain("shit");
     expect(await store.report({ accountId: stranger.id, messageId: message!.id })).toBeUndefined();
     expect(await store.report({ accountId: sender.id, messageId: message!.id })).toBeUndefined();
     await new BlockStore(accounts).block({ accountId: recipient.id, otherId: sender.id });
     const reportId = await store.report({ accountId: recipient.id, messageId: message!.id });
     const report = (await accounts.pool.query("SELECT * FROM feedback_reports WHERE id=$1", [reportId])).rows[0];
     expect(report).toMatchObject({ reporter_account_id: recipient.id, github_status: "disabled" });
-    expect(JSON.parse(report.report.description)).toMatchObject({ messageId: message!.id, body: "Report me" });
+    expect(report.report.description).toBe("Report this ****");
+    expect(report.report.abuse).toEqual({
+      source: "direct_message",
+      messages: [
+        { senderId: sender.id, text: "Report this ****", original: "Report this shit", sentAt: message!.createdAt },
+      ],
+    });
+  });
+  it("refuses messages from a muted account until the mute is lifted", async () => {
+    const sanctions = new AccountSanctionStore(accounts);
+    const mute = { accountId: sender.id, kind: "mute", actorId: recipient.id } as const;
+    await sanctions.impose({ ...mute, reason: "Insults", days: null });
+    expect(await store.send({ accountId: sender.id, friendId: recipient.id, body: "Hi" })).toBeUndefined();
+    expect(await store.send({ accountId: recipient.id, friendId: sender.id, body: "Hi" })).toBeDefined();
+    await sanctions.lift(mute);
+    expect(await store.send({ accountId: sender.id, friendId: recipient.id, body: "Hi" })).toBeDefined();
   });
 });

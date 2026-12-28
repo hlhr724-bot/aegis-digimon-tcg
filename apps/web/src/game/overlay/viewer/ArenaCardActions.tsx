@@ -5,6 +5,7 @@ import { useTranslation } from "../../../i18n";
 import { ArenaPermanentInspector, type ArenaInspectionOptions } from "../../ArenaPermanentInspector";
 import { type PermanentDetail } from "../../permanentDetail";
 import { type PendingFateBadge } from "../../pendingFate";
+import { Side } from "@/game/side";
 import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import type { FieldMove } from "@/game/fieldOrder/FieldMove";
 import { FieldMoveButtons } from "@/game/fieldOrder/FieldMoveButtons";
@@ -112,7 +113,14 @@ export function ArenaCardActions({
           ) : undefined
         }
       />
-      {zoomed ? <CardZoomOverlay cardId={zoomed} artId={zoomedArtId} onClose={onZoomClose} /> : null}
+      {zoomed ? (
+        <CardZoomOverlay
+          cardId={zoomed}
+          artId={zoomedArtId}
+          useSelectedSleeve={arenaInspection.side === Side.Viewer}
+          onClose={onZoomClose}
+        />
+      ) : null}
     </>
   );
 }

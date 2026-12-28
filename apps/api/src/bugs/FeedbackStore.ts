@@ -50,6 +50,7 @@ export type FeedbackRecord = {
   hasReplay: boolean;
   replayInputs: number | null;
   hasReplayFile: boolean;
+  accountNames: Record<string, string>;
 };
 
 export type FeedbackStoreOptions = {
@@ -187,7 +188,9 @@ export class FeedbackStore {
       counts[tally.status] = Number(tally.count);
       reopenedCount += Number(tally.reopened);
     }
-    const items = rows.slice(0, PAGE_SIZE).map(toRecord);
+    const visible = rows.slice(0, PAGE_SIZE);
+    const names = await findAccountNames({ db: this.accounts.pool, rows: visible });
+    const items = visible.map((row) => toRecord({ row, names }));
     return { items, nextBefore: rows.length > PAGE_SIZE ? items.at(-1)!.id : null, counts, reopenedCount };
   }
 
@@ -415,7 +418,7 @@ export class FeedbackStore {
         ])
       : { rows: [] };
     return {
-      ...toRecord(row),
+      ...toRecord({ row, names: await findAccountNames({ db, rows: [row] }) }),
       reporterConfirmedBugs: row.reporter_account_id ? (points[0]?.confirmed_bug_reports ?? 0) : null,
       history: [
         {
@@ -587,10 +590,33 @@ class Conditions {
   }
 }
 
-function toRecord(row: FeedbackRecordRow): FeedbackRecord {
+type AccountNames = Record<string, string>;
+type FindAccountNamesParams = { db: Queryable; rows: readonly FeedbackRow[] };
+type ToRecordParams = { row: FeedbackRecordRow; names: AccountNames };
+
+function getSenderIds({ report }: FeedbackRow): string[] {
+  return (report.abuse?.messages ?? []).flatMap(({ senderId }) => senderId ?? []);
+}
+
+async function findAccountNames({ db, rows }: FindAccountNamesParams): Promise<AccountNames> {
+  const ids = [...new Set(rows.flatMap((row) => [row.reporter_account_id ?? [], getSenderIds(row)].flat()))];
+  if (!ids.length) {
+    return {};
+  }
+  const placeholders = ids.map((_, index) => `$${index + 1}`).join(",");
+  const accounts = await db.query<{ id: string; display_name: string }>(
+    `SELECT id, display_name FROM accounts WHERE id IN (${placeholders})`,
+    ids,
+  );
+  return Object.fromEntries(accounts.rows.map((account) => [account.id, account.display_name]));
+}
+
+function toRecord({ row, names }: ToRecordParams): FeedbackRecord {
+  const reporterName = row.report.reporterName ?? names[row.reporter_account_id ?? ""];
   return {
     id: row.id,
-    report: row.report,
+    report: reporterName === undefined ? row.report : { ...row.report, reporterName },
+    accountNames: Object.fromEntries(getSenderIds(row).flatMap((id) => (names[id] ? [[id, names[id]]] : []))),
     createdAt: Number(row.created_at),
     githubStatus: row.github_status,
     githubNumber: row.github_number,

@@ -7,6 +7,7 @@ import { ArenaPermanentInspector, type ArenaInspectionOptions } from "../../Aren
 import { type PendingFateBadge } from "../../pendingFate";
 import { type PermanentDetail } from "../../permanentDetail";
 import { type StackCard } from "../types";
+import { Side } from "@/game/side";
 import type { FieldMove } from "@/game/fieldOrder/FieldMove";
 import { FieldMoveButtons } from "@/game/fieldOrder/FieldMoveButtons";
 import { CardZoomOverlay } from "./CardZoomOverlay";
@@ -99,7 +100,14 @@ export function StackViewerOverlay({
             ) : undefined
           }
         />
-        {zoomed ? <CardZoomOverlay cardId={zoomed} artId={zoomedArtId} onClose={() => setZoomed(null)} /> : null}
+        {zoomed ? (
+          <CardZoomOverlay
+            cardId={zoomed}
+            artId={zoomedArtId}
+            useSelectedSleeve={arenaInspection.side === Side.Viewer}
+            onClose={() => setZoomed(null)}
+          />
+        ) : null}
       </>
     );
   }

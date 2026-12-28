@@ -1,3 +1,4 @@
+import { findActiveSanctions } from "#api/accounts/sanctions/findActiveSanctions";
 import { DirectMessageStore } from "#api/messages/DirectMessageStore";
 import { Room, ServerError, type Client } from "colyseus";
 import { accountStore } from "#api/accounts/runtime";
@@ -204,7 +205,12 @@ export class SocialRoom extends Room {
         }
         const message = await store.send({ accountId, friendId: intent.friendId, body: intent.body });
         if (!message) {
-          client.send("social", { kind: "error", error: "message_unavailable", requestId: intent.requestId });
+          const sanctions = await findActiveSanctions({ db: this.service.accounts.pool, accountId });
+          client.send("social", {
+            kind: "error",
+            error: sanctions.length > 0 ? "account_silenced" : "message_unavailable",
+            requestId: intent.requestId,
+          });
           return;
         }
         client.send("social", { kind: "messageSent", requestId: intent.requestId, message });

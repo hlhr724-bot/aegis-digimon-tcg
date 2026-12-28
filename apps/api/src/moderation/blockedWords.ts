@@ -50,6 +50,8 @@ const PORTUGUESE_PATTERNS: readonly ParsedPattern[] = [
   pattern`|bicha|`,
   pattern`estupr`,
   pattern`pedofil`,
+  pattern`vai se matar`,
+  pattern`|se suicid`,
 ];
 
 const SPANISH_PATTERNS: readonly ParsedPattern[] = [
@@ -62,9 +64,25 @@ const SPANISH_PATTERNS: readonly ParsedPattern[] = [
   pattern`chinga`,
   pattern`|joder`,
   pattern`gilipola`,
+  pattern`joteria`,
+  pattern`|joto|`,
+  pattern`por culo`,
+  pattern`suicidate`,
+  pattern`|matate|`,
 ];
 
-const OTHER_PATTERNS: readonly ParsedPattern[] = [pattern`nazi`, pattern`hitler`, pattern`|kkk|`];
+const OTHER_PATTERNS: readonly ParsedPattern[] = [
+  pattern`nazi`,
+  pattern`hitler`,
+  pattern`|kkk|`,
+  pattern`|kys|`,
+  pattern`kill yourself`,
+  pattern`kill your self`,
+  pattern`kill urself`,
+  pattern`kill you irl`,
+  pattern`|troon`,
+  pattern`|rtard`,
+];
 
 // Players name cards in deck names and in chat, and some cards hide a blocked word inside them
 // (Vulcanusmon). Every word of a card name or a famous archetype that the base filter flags is

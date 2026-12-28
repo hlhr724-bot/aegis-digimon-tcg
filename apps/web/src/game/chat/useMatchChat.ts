@@ -5,6 +5,8 @@ import type { AegisRoom } from "../../net/client";
 import { isChatSoundEnabled } from "./chatSound";
 import { isMatchChatEnabled } from "@/game/chat/matchChatEnabled/isMatchChatEnabled";
 import { useLiveReplayAnnotations, type LiveReplayAnnotations } from "@/replays/annotations/useLiveReplayAnnotations";
+import { CHAT_REFUSAL_CHANNEL, type ChatRefusal } from "@aegis/shared/chat/ChatRefusal";
+import { ChatRefusalReason } from "@aegis/shared/chat/ChatRefusalReason";
 import type { ChatReportStatus } from "@aegis/shared/chat/ChatReportStatus";
 import { CHAT_REPORT_CHANNEL, type ChatReportUpdate } from "@aegis/shared/chat/ChatReportUpdate";
 
@@ -33,6 +35,7 @@ export interface MatchChat {
   send: ((message: ChatMessage) => void) | undefined;
   /** True while the server would drop a new message from this sender. */
   coolingDown: boolean;
+  refusal?: ChatRefusal;
   replayAnnotations?: LiveReplayAnnotations;
   reportStatus?: ChatReportStatus;
   reportOpponent?: () => void;
@@ -46,11 +49,13 @@ export function useMatchChat({
   room,
   viewerSeat,
   spectating,
+  signedIn,
   sharedWithSpectators = false,
 }: {
   room: AegisRoom | undefined;
   viewerSeat: Seat;
   spectating: boolean;
+  signedIn: boolean;
   sharedWithSpectators?: boolean;
 }): MatchChat {
   const [entries, setEntries] = useState<readonly ChatEntry[]>([]);
@@ -58,6 +63,7 @@ export function useMatchChat({
   const [mutedSpectators, setMutedSpectators] = useState(false);
   const [coolingDown, setCoolingDown] = useState(false);
   const [reportStatus, setReportStatus] = useState<ChatReportStatus>();
+  const [refusal, setRefusal] = useState<ChatRefusal>();
   const nextIdRef = useRef(0);
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -69,12 +75,20 @@ export function useMatchChat({
         sender.kind === "player" ? !spectating && sender.seat === viewerSeat : sender.sessionId === room.sessionId;
       const entry = { ...broadcast, id: nextIdRef.current++, own };
       setEntries((previous) => [...previous.slice(1 - HISTORY_LIMIT), entry]);
+      if (own && broadcast.message.kind === "text") {
+        setRefusal(undefined);
+      }
       const viewer = { viewerSeat, spectating, sharedWithSpectators, mutedOpponent, mutedSpectators };
       if (!own && isMatchChatEnabled() && isChatSoundEnabled() && isEntryShown({ entry, viewer })) {
         playSound("prompt");
       }
     });
   }, [room, viewerSeat, spectating, sharedWithSpectators, mutedOpponent, mutedSpectators]);
+
+  useEffect(() => {
+    setRefusal(undefined);
+    return room?.onMessage<ChatRefusal>(CHAT_REFUSAL_CHANNEL, setRefusal);
+  }, [room]);
 
   useEffect(() => {
     setReportStatus(undefined);
@@ -122,6 +136,7 @@ export function useMatchChat({
     setMutedSpectators,
     send: room ? send : undefined,
     coolingDown,
+    refusal: signedIn ? refusal : { reason: ChatRefusalReason.SIGN_IN_REQUIRED.value },
     replayAnnotations,
     reportStatus,
     reportOpponent: reportStatus ? reportOpponent : undefined,
