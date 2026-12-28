@@ -1,5 +1,7 @@
 // Self-cost reducers a card applies to its own play or digivolve.
 
+import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
+import { isCustomPlayCostReducer } from "#api/engine/customCards/isCustomPlayCostReducer";
 import { splitPrintedClauses } from "@aegis/shared/effects/printedClauses";
 import type { EffectContext } from "../../EffectContext.js";
 import { evaluateCondition } from "../conditions.js";
@@ -49,7 +51,7 @@ export interface WouldBePlayedSelfReducer {
   whileInHand?: boolean;
 }
 
-const WOULD_BE_PLAYED_SELF_REDUCERS = new Map<string, WouldBePlayedSelfReducer[]>();
+const WOULD_BE_PLAYED_SELF_REDUCERS = trackPerCardRegistry(new Map<string, WouldBePlayedSelfReducer[]>());
 
 /** Register a card-local, hand-written pay-time reducer without serializing executable behavior as IR. */
 export function registerWouldBePlayedSelfReducer(cardId: string, reducer: WouldBePlayedSelfReducer): void {
@@ -279,9 +281,12 @@ function captureReducer(
 }
 
 export function collectWouldBePlayedSelfReducers(cardId: string, effects: readonly CardEffect[]): void {
-  if (!VERIFIED_SELF_REDUCER_CARDS.has(cardId)) return;
+  const isVerified = VERIFIED_SELF_REDUCER_CARDS.has(cardId);
   const out: WouldBePlayedSelfReducer[] = [];
   for (const effect of effects) {
+    if (!isVerified && !isCustomPlayCostReducer({ cardId, effect })) {
+      continue;
+    }
     for (const action of effect.actions ?? []) {
       const a = action as {
         kind?: string;
@@ -393,7 +398,7 @@ export interface WouldDigivolveSelfReducer {
   raw: string;
 }
 
-const WOULD_DIGIVOLVE_SELF_REDUCERS = new Map<string, WouldDigivolveSelfReducer[]>();
+const WOULD_DIGIVOLVE_SELF_REDUCERS = trackPerCardRegistry(new Map<string, WouldDigivolveSelfReducer[]>());
 
 const VERIFIED_DIGIVOLVE_SELF_REDUCER_CARDS = new Set([
   "BT21-020", // Agunimon/BurningGreymon in the source stack -> self digivolution cost -1 (Q4524)

@@ -1,5 +1,6 @@
 // Playing cards from hand, deck, trash, and security.
 
+import { findCustomMatchGuard } from "#api/engine/customCards/findCustomMatchGuard";
 import type { EffectContext } from "../../EffectContext.js";
 import { requireOpponentAsk } from "../../../decisions/decisionApi.js";
 import type { ActionScope } from "../dispatch.js";
@@ -806,7 +807,9 @@ export async function runPlayAction(ctx: EffectContext, action: Action, scope: A
       const placementSeat =
         action.placedAs === "opponentDigimon" ? ctx.game.opponentOf(ctx.source.ownerSeat) : ctx.source.ownerSeat;
       const playedTokenIds: string[] = [];
+      const customMatchGuard = findCustomMatchGuard(ctx);
       for (let i = 0; i < count; i++) {
+        customMatchGuard?.countStep();
         // A token already in play is a Digimon with that name (Q1033), so an effect carrying
         // `cannotPlaySameNameAsOwnDigimon` cannot create one whose name is already on the field
         // (BT23-013, issue #4894). Re-checked each pass: a token this action just played is

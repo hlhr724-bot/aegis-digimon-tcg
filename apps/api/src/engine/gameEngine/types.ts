@@ -1,3 +1,4 @@
+import type { CustomMatchOptions } from "#api/engine/customCards/CustomMatchOptions";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type {
   CardDefinition,
@@ -32,6 +33,7 @@ export interface GameEngineHooks {
   onActionSettled?: (seat: Seat, intentType: Intent["type"]) => void;
   deferHandAffordances?: boolean;
   keepTurnOpenWithoutActions?: boolean;
+  customMatch?: CustomMatchOptions;
 }
 
 /**

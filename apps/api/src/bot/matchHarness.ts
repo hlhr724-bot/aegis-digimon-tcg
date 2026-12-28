@@ -1,6 +1,7 @@
 import { GameState, Phase, type Intent, type Seat, type ServerEvent } from "@aegis/shared";
 import { Decoder, Encoder } from "@colyseus/schema";
 import type { LiveSearchFallbackCounts } from "#api/bot/search/LiveSearchFallback";
+import type { CustomMatchOptions } from "#api/engine/customCards/CustomMatchOptions";
 import { GameEngine } from "../engine/GameEngine.js";
 import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import type { ScenarioFixture } from "../engine/scenario/types.js";
@@ -58,6 +59,7 @@ export interface MatchOptions {
   /** Deck-legality options passed to `seatPlayer` for both seats. */
   deckRules?: ReplayDeckRules;
   fixture?: ScenarioFixture;
+  customMatch?: CustomMatchOptions;
 }
 
 export interface SeatStats {
@@ -173,6 +175,7 @@ export async function runBotMatch(options: MatchOptions): Promise<MatchResult> {
     omitHandAffordances: options.omitHandAffordances === true || options.headless === true,
     seed: options.seed,
     firstSeat: options.firstSeat,
+    customMatch: options.customMatch,
     requestDecision: (seat, request) => {
       bots[seat]?.onDecisionRequested(request);
     },

@@ -1,3 +1,4 @@
+import { containCustomMatchRejection } from "#api/engine/customCards/containCustomMatchRejection";
 import { Zone, CardInstance, type Seat } from "@aegis/shared";
 import { clearZone, extractCardAt, fillZone, insertCard, takeBottom, takeTop } from "../../state/access.js";
 
@@ -186,9 +187,12 @@ export function createSecurityStackVerbs(pc: PrimitivesContext) {
         });
         // Flipping in place increases face-up security just as adding a face-up card
         // does. The trigger bus parks this reaction until the enclosing effect ends.
-        void engine.fireSubTrigger?.("whenFaceUpCardsAddedToOpponentSecurity", {
-          addedToSecuritySeat: seat,
-          addedToSecurityInstanceIds: [card.instanceId],
+        containCustomMatchRejection({
+          state: engine.state,
+          settled: engine.fireSubTrigger?.("whenFaceUpCardsAddedToOpponentSecurity", {
+            addedToSecuritySeat: seat,
+            addedToSecurityInstanceIds: [card.instanceId],
+          }),
         });
         return true;
       }

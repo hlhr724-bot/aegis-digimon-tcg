@@ -1,5 +1,6 @@
 // Deriving keyword-driven behavior from a card's compiled effects at registration time.
 
+import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
 import { registerDigisorption, registerDigisorptionRedirector } from "../../../cards/digisorptionDigivolve.js";
 import { registerTamerOntoDigivolve } from "../../../cards/tamerOntoDigivolve.js";
 import type { Action, CardDefinition, CardEffect, CompiledCard, DigivolutionRequirement } from "@aegis/shared";
@@ -343,8 +344,8 @@ export function registerTamerOntoFromEffects(cardId: string, effects: readonly C
  * in `additionalEffects` — meaning when played via DigiXros after paying the cost, the
  * player's trash is also a valid material source. Populated by `registerIrCard`.
  */
-const ALLOW_DIGIXROS_FROM_TRASH = new Set<string>();
-const EXTRA_DIGIXROS_MATERIALS = new Set<string>();
+const ALLOW_DIGIXROS_FROM_TRASH = trackPerCardRegistry(new Set<string>());
+const EXTRA_DIGIXROS_MATERIALS = trackPerCardRegistry(new Set<string>());
 
 /** True when a card's IR declares that DigiXros materials may come from the player's trash. */
 export function allowsDigiXrosMaterialsFromTrash(cardId: string): boolean {
@@ -432,8 +433,8 @@ export function isIntrinsicDigisorptionMarker(effect: CardEffect): boolean {
 }
 
 /** Hand keyword registries: ordinary Blast and Blast DNA have distinct material procedures. */
-const BLAST_DIGIVOLVE_CARDS = new Set<string>();
-const BLAST_DNA_DIGIVOLVE_CARDS = new Set<string>();
+const BLAST_DIGIVOLVE_CARDS = trackPerCardRegistry(new Set<string>());
+const BLAST_DNA_DIGIVOLVE_CARDS = trackPerCardRegistry(new Set<string>());
 
 export function hasBlastDigivolveKeyword(cardId: string): boolean {
   return BLAST_DIGIVOLVE_CARDS.has(cardId);

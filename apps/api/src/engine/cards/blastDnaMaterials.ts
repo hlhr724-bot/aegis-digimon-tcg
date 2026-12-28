@@ -1,3 +1,4 @@
+import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
 import { getCardDefinition } from "@aegis/shared";
 
 /**
@@ -11,7 +12,7 @@ import { getCardDefinition } from "@aegis/shared";
  * Returns the names in printed order, or undefined when the card has no such keyword (or prints
  * it without a material list). Parsed once per card and memoised.
  */
-const cache = new Map<string, readonly string[] | undefined>();
+const cache = trackPerCardRegistry(new Map<string, readonly string[] | undefined>());
 
 const KEYWORD = /[<＜]\s*Blast\s+DNA\s+Digivolve\s*\(([^)]*)\)/i;
 const NAME = /\[([^\]]+)\]/g;

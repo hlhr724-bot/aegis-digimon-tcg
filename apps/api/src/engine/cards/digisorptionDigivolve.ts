@@ -1,3 +1,5 @@
+import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
+
 /**
  * Side registry for the ＜Digisorption -N＞ keyword (BT2-050, BT3-054, BT3-056, ...).
  *
@@ -15,7 +17,7 @@
  * is paid — NOT of the card being digivolved into (KB Q4703: you cannot use BT3-056's own
  * redirect when digivolving into it from hand). It is tracked separately on the field, not here.
  */
-const digisorptionAmounts = new Map<string, number>();
+const digisorptionAmounts = trackPerCardRegistry(new Map<string, number>());
 
 /** Record that digivolving into `cardId` from hand reduces the cost by `amount` per ＜Digisorption -amount＞. */
 export function registerDigisorption(cardId: string, amount: number): void {
@@ -27,7 +29,7 @@ export function digisorptionAmountFor(cardId: string): number | undefined {
   return digisorptionAmounts.get(cardId);
 }
 
-const digisorptionRedirectors = new Set<string>();
+const digisorptionRedirectors = trackPerCardRegistry(new Set<string>());
 
 /** Record that `cardId`, while on its controller's battle area, may redirect a ＜Digisorption＞ suspend to the opponent. */
 export function registerDigisorptionRedirector(cardId: string): void {

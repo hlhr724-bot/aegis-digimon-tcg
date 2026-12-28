@@ -1,3 +1,4 @@
+import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
 import type { CounterChoice } from "@aegis/shared/protocol/CounterChoice";
 import { EffectTiming, type CardInstance, type IntentResult, type Seat } from "@aegis/shared";
 import { effectiveNames } from "../../effects/continuous.js";
@@ -26,6 +27,8 @@ import {
 import type { GameEngine } from "../../GameEngine.js";
 import { buildEffectContext, cardSourceOf } from "../effectContext.js";
 import { checkTurnEndAfterVerb, isNewlyPlayedRushAttacker } from "./turnEnd.js";
+
+class CounterRefused extends Error {}
 
 /** Once memory has crossed, only a Rush attacker whose play crossed it may still attack. */
 export function handleAttack(engine: GameEngine, seat: Seat, intent: AttackIntent): IntentResult {
@@ -80,7 +83,7 @@ export function handleRespondCounter(engine: GameEngine, seat: Seat, intent: Res
         extraMaterialsOnBottom: choice.extraMaterialsOnBottom,
       })
       .then((result) => {
-        if (result === undefined) throw new Error("invalid-evolution");
+        if (result === undefined) throw new CounterRefused("invalid-evolution");
         engine.combat.resolveCounterActivated(seat);
         engine.hooks.emit({
           kind: "effectActivated",
@@ -91,6 +94,9 @@ export function handleRespondCounter(engine: GameEngine, seat: Seat, intent: Res
         });
       })
       .catch((err) => {
+        if (!(err instanceof CounterRefused) && containCustomMatchError({ state: engine.state, error: err })) {
+          return;
+        }
         logError("[engine] Blast DNA Digivolve apply failed:", err);
         engine.hooks.emit({
           kind: "actionRejected",
@@ -122,7 +128,7 @@ export function handleRespondCounter(engine: GameEngine, seat: Seat, intent: Res
     engine.counterResolutionInFlight = true;
     void applyDigivolve(engine.state, seat, blastIntent, deps)
       .then((outcome) => {
-        if (!outcome.ok) throw new Error(outcome.reason);
+        if (!outcome.ok) throw new CounterRefused(outcome.reason);
         engine.combat.resolveCounterActivated(seat);
         engine.hooks.emit({
           kind: "effectActivated",
@@ -133,6 +139,9 @@ export function handleRespondCounter(engine: GameEngine, seat: Seat, intent: Res
         });
       })
       .catch((err) => {
+        if (!(err instanceof CounterRefused) && containCustomMatchError({ state: engine.state, error: err })) {
+          return;
+        }
         logError("[engine] Blast Digivolve apply failed:", err);
         engine.hooks.emit({
           kind: "actionRejected",
@@ -164,6 +173,9 @@ export function handleRespondCounter(engine: GameEngine, seat: Seat, intent: Res
       }
     })
     .catch((err) => {
+      if (containCustomMatchError({ state: engine.state, error: err })) {
+        return;
+      }
       logError("[engine] respondCounter apply failed:", err);
       engine.hooks.emit({
         kind: "actionRejected",

@@ -1,3 +1,4 @@
+import { clearPerCardRegistries } from "#api/engine/cards/clearPerCardRegistries";
 import { compiledEffects } from "@aegis/shared/effects/data";
 import { runtimeCompiledNodeRegistry } from "#api/engine/effects/interpreter/snapshot/runtimeCompiledNodeRegistry";
 import { registeredCompiledCards, registeredIrModules } from "#api/engine/effects/interpreter/compiledCards";
@@ -9,4 +10,5 @@ export function unregisterIrCard(cardId: string): void {
   registeredIrModules.delete(cardId);
   runtimeCompiledNodeRegistry.resetCard(cardId);
   unregisterCard(cardId);
+  clearPerCardRegistries(cardId);
 }
