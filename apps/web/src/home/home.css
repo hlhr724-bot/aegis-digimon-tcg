@@ -812,6 +812,29 @@
   }
 }
 
+.home-about {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-5);
+}
+
+.home-about p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+.home-about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-5);
+}
+
+.home-about__links a {
+  color: var(--ds-accent-strong);
+  font-weight: 600;
+}
+
 .home-guides {
   display: flex;
   align-items: center;

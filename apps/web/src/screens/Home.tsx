@@ -4,6 +4,7 @@ import { Icons } from "@/design/icons";
 import { BetaBanner } from "@/design/BetaBanner";
 import { DISCORD_INVITE_URL, GITHUB_REPO_URL } from "@/community";
 import type { DeckListing } from "@/game/decks";
+import { HomeAbout } from "@/home/HomeAbout";
 import { HomeAgendaCard } from "@/home/HomeAgendaCard";
 import { HomeBoosterCard } from "@/home/HomeBoosterCard";
 import { HomeBugForumCard } from "@/home/HomeBugForumCard";
@@ -60,7 +61,7 @@ export function Home(params: HomeParams) {
   return (
     <main className="home-page">
       <div className="home-wrap">
-        <h1 className="aegis-sr-only">{t("nav.home")}</h1>
+        <h1 className="aegis-sr-only">{t("home.heading")}</h1>
 
         {signedIn && params.onResumeMatch ? <HomeResumeMatchCard onResume={params.onResumeMatch} /> : null}
 
@@ -132,6 +133,8 @@ export function Home(params: HomeParams) {
             <Icons.ArrowRight size={16} aria-hidden="true" />
           </a>
         ) : null}
+
+        {signedIn ? null : <HomeAbout />}
 
         <BetaBanner />
       </div>

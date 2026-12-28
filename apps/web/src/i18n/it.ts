@@ -1,3 +1,4 @@
+import { homeAboutIt } from "@/i18n/homeAbout.it";
 import { ideaForumIt } from "@/i18n/ideaForum.it";
 import { bugForumIt } from "@/i18n/bugForum.it";
 import { deckMatchupIt } from "@/i18n/deckMatchup.it";
@@ -3032,6 +3033,7 @@ const interfaceMessages = {
   ...publicProfileIt,
   ...bugForumIt,
   ...ideaForumIt,
+  ...homeAboutIt,
   "sealed.breedingHint": "Scegli un’azione di allevamento o termina l’allevamento.",
   "sealed.placeRookie": "Posiziona in allevamento",
 } satisfies Record<Exclude<keyof typeof en, `releases.${string}`>, string>;

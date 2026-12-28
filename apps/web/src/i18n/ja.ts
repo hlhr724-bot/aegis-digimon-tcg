@@ -1,3 +1,4 @@
+import { homeAboutJa } from "@/i18n/homeAbout.ja";
 import { ideaForumJa } from "@/i18n/ideaForum.ja";
 import { bugForumJa } from "@/i18n/bugForum.ja";
 import { deckMatchupJa } from "@/i18n/deckMatchup.ja";
@@ -3288,6 +3289,7 @@ const interfaceMessages = {
   "profile.deckRecords.record": "Wins {wins} · Losses {losses} · Draws {draws}",
   ...bugForumJa,
   ...ideaForumJa,
+  ...homeAboutJa,
   "sealed.breedingHint": "育成アクションを1つ選ぶか、育成フェイズを終了してください。",
   "sealed.placeRookie": "育成エリアに置く",
 } satisfies Record<keyof typeof en, string>;

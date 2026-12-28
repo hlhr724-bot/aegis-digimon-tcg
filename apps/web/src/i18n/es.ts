@@ -1,3 +1,4 @@
+import { homeAboutEs } from "@/i18n/homeAbout.es";
 import { ideaForumEs } from "@/i18n/ideaForum.es";
 import { bugForumEs } from "@/i18n/bugForum.es";
 import { deckMatchupEs } from "@/i18n/deckMatchup.es";
@@ -2716,6 +2717,7 @@ export const es: Record<keyof typeof en, string> = {
   ...battleLessonsEs,
   ...bugForumEs,
   ...ideaForumEs,
+  ...homeAboutEs,
   "sealed.breedingHint": "Elige una acción de crianza o termina la crianza.",
   "sealed.placeRookie": "Colocar en crianza",
 };

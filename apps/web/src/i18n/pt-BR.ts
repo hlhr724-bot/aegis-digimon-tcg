@@ -1,3 +1,4 @@
+import { homeAboutPtBR } from "@/i18n/homeAbout.pt-BR";
 import { ideaForumPtBR } from "@/i18n/ideaForum.pt-BR";
 import { bugForumPtBR } from "@/i18n/bugForum.pt-BR";
 import { deckMatchupPtBR } from "@/i18n/deckMatchup.pt-BR";
@@ -2496,6 +2497,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...newDrillsPtBR,
   ...bugForumPtBR,
   ...ideaForumPtBR,
+  ...homeAboutPtBR,
   "sealed.breedingHint": "Escolha uma ação de criação ou encerre a criação.",
   "sealed.placeRookie": "Colocar na criação",
 };

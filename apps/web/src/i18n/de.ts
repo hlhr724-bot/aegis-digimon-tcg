@@ -1,3 +1,4 @@
+import { homeAboutDe } from "@/i18n/homeAbout.de";
 import { ideaForumDe } from "@/i18n/ideaForum.de";
 import { bugForumDe } from "@/i18n/bugForum.de";
 import { deckMatchupDe } from "@/i18n/deckMatchup.de";
@@ -3380,6 +3381,7 @@ const interfaceMessages = {
   "profile.deckRecords.record": "Wins {wins} · Losses {losses} · Draws {draws}",
   ...bugForumDe,
   ...ideaForumDe,
+  ...homeAboutDe,
   "sealed.breedingHint": "Wählen Sie eine Aufzuchtaktion oder beenden Sie die Aufzucht.",
   "sealed.placeRookie": "In Aufzucht legen",
 } satisfies Record<keyof typeof en, string>;
