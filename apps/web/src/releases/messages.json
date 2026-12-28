@@ -1,4 +1,70 @@
 {
+  "releases.1.108.0-beta.summary": {
+    "en": "This update redesigns the match screen, asks one question instead of two when an effect uses a card from your hand, and fixes ＜Piercing＞ and three cards.",
+    "pt-BR": "Esta atualização redesenha a tela da partida, faz uma pergunta em vez de duas quando um efeito usa uma carta da sua mão e corrige o ＜Piercing＞ e três cartas.",
+    "es": "Esta actualización rediseña la pantalla de la partida, hace una pregunta en lugar de dos cuando un efecto usa una carta de tu mano y corrige ＜Piercing＞ y tres cartas.",
+    "it": "Questo aggiornamento ridisegna la schermata della partita, fa una domanda invece di due quando un effetto usa una carta della tua mano e corregge ＜Piercing＞ e tre carte."
+  },
+  "releases.1.108.0-beta.feature.handPick": {
+    "en": "Most optional effects that use a card from your hand now ask one question instead of two. Choose the card to use the effect, or choose nothing to decline. If no card in your hand fits, the game does not ask.",
+    "pt-BR": "A maioria dos efeitos opcionais que usam uma carta da sua mão agora faz uma pergunta em vez de duas. Escolha a carta para usar o efeito, ou não escolha nada para recusar. Se nenhuma carta da mão servir, o jogo não pergunta.",
+    "es": "La mayoría de los efectos opcionales que usan una carta de tu mano ahora hacen una pregunta en lugar de dos. Elige la carta para usar el efecto, o no elijas nada para rechazarlo. Si ninguna carta de tu mano sirve, el juego no pregunta.",
+    "it": "La maggior parte degli effetti opzionali che usano una carta della tua mano ora fa una domanda invece di due. Scegli la carta per usare l'effetto, o non scegliere nulla per rifiutare. Se nessuna carta della mano è valida, il gioco non chiede nulla."
+  },
+  "releases.1.108.0-beta.feature.phoneHand": {
+    "en": "On phones, your hand now starts small, so the cards on the field are larger. Tap the hand to enlarge it. To keep the large cards, turn off “Compact hand on phones” in the settings.",
+    "pt-BR": "No celular, sua mão agora começa pequena, e as cartas do campo ficam maiores. Toque na mão para ampliá-la. Para manter as cartas grandes, desative “Mão compacta no celular” nas configurações.",
+    "es": "En el móvil, tu mano ahora empieza pequeña y las cartas del campo son más grandes. Toca la mano para ampliarla. Para mantener las cartas grandes, desactiva “Mano compacta en el móvil” en los ajustes.",
+    "it": "Sul telefono, la tua mano ora parte piccola e le carte in campo sono più grandi. Tocca la mano per ingrandirla. Per tenere le carte grandi, disattiva “Mano compatta su telefono” nelle impostazioni."
+  },
+  "releases.1.108.0-beta.feature.dialogs": {
+    "en": "Match dialogs and buttons have a new look. On phones, dialogs open from the bottom of the screen. Match settings are now split into tabs.",
+    "pt-BR": "As janelas e os botões da partida têm um novo visual. No celular, as janelas abrem na parte de baixo da tela. As configurações da partida agora são divididas em abas.",
+    "es": "Las ventanas y los botones de la partida tienen un nuevo aspecto. En el móvil, las ventanas se abren desde la parte inferior de la pantalla. Los ajustes de partida ahora se dividen en pestañas.",
+    "it": "Le finestre e i pulsanti della partita hanno un nuovo aspetto. Sul telefono, le finestre si aprono dal basso dello schermo. Le impostazioni partita ora sono divise in schede."
+  },
+  "releases.1.108.0-beta.feature.securityBattles": {
+    "en": "Security battles now play on the field, without covering the whole screen.",
+    "pt-BR": "As batalhas de segurança agora acontecem no campo, sem cobrir a tela inteira.",
+    "es": "Los combates de seguridad ahora se muestran en el campo, sin cubrir toda la pantalla.",
+    "it": "Le battaglie di sicurezza ora si svolgono sul campo, senza coprire tutto lo schermo."
+  },
+  "releases.1.108.0-beta.feature.cardNotices": {
+    "en": "Match notices are smaller. The new “Card notices” setting hides the ones about played, discarded, deleted and moved cards. You see notices only when “Match log display” is set to “Popups” or “Both”.",
+    "pt-BR": "Os avisos da partida estão menores. A nova opção “Avisos de cartas” esconde os avisos de cartas jogadas, descartadas, deletadas e movidas. Os avisos só aparecem quando “Exibição do registro da partida” está em “Popups” ou “Ambos”.",
+    "es": "Los avisos de la partida son más pequeños. La nueva opción “Avisos de cartas” oculta los de cartas jugadas, descartadas, eliminadas y movidas. Los avisos solo aparecen cuando “Visualización del registro” está en “Avisos” o “Ambos”.",
+    "it": "Gli avvisi della partita sono più piccoli. La nuova opzione “Avvisi delle carte” nasconde quelli sulle carte giocate, scartate, eliminate e spostate. Gli avvisi appaiono solo quando “Visualizzazione del registro” è su “Avvisi” o “Entrambi”."
+  },
+  "releases.1.108.0-beta.fix.piercing": {
+    "en": "＜Piercing＞ now also works when an opponent's effect makes your attacking Digimon battle. If your Digimon deletes the opponent's Digimon, it checks security.",
+    "pt-BR": "＜Piercing＞ agora também funciona quando um efeito do oponente faz o seu Digimon atacante batalhar. Se o seu Digimon deletar o do oponente, ele checa a segurança.",
+    "es": "＜Piercing＞ ahora también funciona cuando un efecto del oponente hace combatir a tu Digimon atacante. Si tu Digimon elimina al del oponente, comprueba la seguridad.",
+    "it": "＜Piercing＞ ora funziona anche quando un effetto dell'avversario fa combattere il tuo Digimon attaccante. Se il tuo Digimon elimina quello dell'avversario, controlla la sicurezza."
+  },
+  "releases.1.108.0-beta.fix.allyBattle": {
+    "en": "Effects for deleting an opponent's Digimon in battle no longer trigger when the deleted Digimon is your own.",
+    "pt-BR": "Efeitos de deletar um Digimon do oponente em batalha não ativam mais quando o Digimon deletado é seu.",
+    "es": "Los efectos por eliminar a un Digimon del oponente en combate ya no se activan cuando el Digimon eliminado es tuyo.",
+    "it": "Gli effetti per l'eliminazione in battaglia di un Digimon dell'avversario non si attivano più quando il Digimon eliminato è tuo."
+  },
+  "releases.1.108.0-beta.fix.requiredPlays": {
+    "en": "Anubismon (EX5-062) and CresGarurumon (ST6-13) no longer let you decline the play from the trash that their text requires. You still choose which Digimon to play.",
+    "pt-BR": "Anubismon (EX5-062) e CresGarurumon (ST6-13) não deixam mais recusar a jogada do lixo que o texto da carta exige. Você ainda escolhe qual Digimon jogar.",
+    "es": "Anubismon (EX5-062) y CresGarurumon (ST6-13) ya no permiten rechazar la jugada desde el descarte que exige su texto. Sigues eligiendo qué Digimon jugar.",
+    "it": "Anubismon (EX5-062) e CresGarurumon (ST6-13) non permettono più di rifiutare la giocata dagli scarti richiesta dal loro testo. Scegli ancora quale Digimon giocare."
+  },
+  "releases.1.108.0-beta.fix.satellamon": {
+    "en": "Satellamon (BT21-074) now blocks only the opponent's ＜De-Digivolve＞ effects, not your own.",
+    "pt-BR": "Satellamon (BT21-074) agora bloqueia só os efeitos de ＜De-Digivolve＞ do oponente, e não os seus.",
+    "es": "Satellamon (BT21-074) ahora bloquea solo los efectos de ＜De-Digivolve＞ del oponente, no los tuyos.",
+    "it": "Satellamon (BT21-074) ora blocca solo gli effetti ＜De-Digivolve＞ dell'avversario, non i tuoi."
+  },
+  "releases.1.108.0-beta.fix.introAndChat": {
+    "en": "The match intro no longer plays twice, and chat bubbles no longer cover open match dialogs.",
+    "pt-BR": "A introdução da partida não aparece mais duas vezes, e os balões do chat não cobrem mais as janelas abertas da partida.",
+    "es": "La introducción de la partida ya no aparece dos veces, y los globos del chat ya no tapan las ventanas abiertas de la partida.",
+    "it": "L'introduzione della partita non appare più due volte e i fumetti della chat non coprono più le finestre aperte della partita."
+  },
   "releases.1.107.1-beta.summary": {
     "en": "This update fixes the order of end-of-turn effects, ＜Retaliation＞ and the effect details in replays.",
     "pt-BR": "Esta atualização corrige a ordem dos efeitos de fim de turno, o ＜Retaliation＞ e a identificação dos efeitos nos replays.",
