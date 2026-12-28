@@ -142,6 +142,15 @@ it.each([
   expect(send).not.toHaveBeenCalled();
 });
 
+it("keeps the other seat's order when a Digimon is dropped", () => {
+  fieldOrderStore.setIds({ matchId: "match", ids: ["y", "x"] });
+  const { cards } = mountField();
+  pointer({ target: cards[0]!, type: "pointerdown", x: 40, y: 380 });
+  pointer({ type: "pointermove", x: 290, y: 380 });
+  pointer({ type: "pointerup", x: 290, y: 380 });
+  expect(fieldOrderStore.getIds("match")).toEqual(["b", "c", "a", "y", "x"]);
+});
+
 it("still attacks when the drag ends on the opponent's security", () => {
   const { cards, getIds, send } = mountField({ attackerId: "a" });
   pointer({ target: cards[0]!, type: "pointerdown", x: 40, y: 380 });

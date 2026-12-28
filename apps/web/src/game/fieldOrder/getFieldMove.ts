@@ -1,7 +1,7 @@
 import type { Permanent } from "@aegis/shared/schema/Permanent";
 import type { FieldMove } from "@/game/fieldOrder/FieldMove";
-import { fieldOrderStore } from "@/game/fieldOrder/fieldOrderStore";
 import { getFieldDigimonIds } from "@/game/fieldOrder/getFieldDigimonIds";
+import { saveFieldOrder } from "@/game/fieldOrder/saveFieldOrder";
 
 type GetFieldMoveParams = {
   matchId: string;
@@ -30,7 +30,7 @@ export function getFieldMove({
       const ids = [...digimonIds];
       ids[target] = permanentId;
       ids[index] = neighbour;
-      fieldOrderStore.setIds({ matchId, ids });
+      saveFieldOrder({ matchId, ids });
     };
   };
   return { onMoveLeft: buildMove(index - 1), onMoveRight: buildMove(index + 1) };

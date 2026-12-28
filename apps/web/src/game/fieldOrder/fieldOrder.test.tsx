@@ -86,6 +86,23 @@ it("keeps the play order in another match", () => {
   expect(screen.getByRole("status").textContent).toBe("agumon first-tai gabumon second-tai biyomon");
 });
 
+it("keeps the other seat's row when the board turns between moves", () => {
+  const moveRight = (permanents: Permanent[], permanentId: string) =>
+    getFieldMove({
+      matchId: "match",
+      permanents,
+      chosenIds: fieldOrderStore.getIds("match"),
+      permanentId,
+    })?.onMoveRight?.();
+  moveRight([agumon, gabumon], "agumon");
+  const otherField = ["c", "d"].map((permanentId) => buildPermanent({ permanentId, cardId: "ST1-02" }));
+  moveRight(otherField, "c");
+
+  const chosenIds = fieldOrderStore.getIds("match");
+  expect(idsOf(orderFieldDigimon({ permanents: otherField, chosenIds }))).toEqual(["d", "c"]);
+  expect(idsOf(orderFieldDigimon({ permanents: [agumon, gabumon], chosenIds }))).toEqual(["gabumon", "agumon"]);
+});
+
 it("teaches the drag beside the move buttons", () => {
   render(<MoveMenu matchId="match" permanentId="agumon" />);
   expect(screen.getByText("Drag a Digimon along the row to reorder it")).toBeTruthy();

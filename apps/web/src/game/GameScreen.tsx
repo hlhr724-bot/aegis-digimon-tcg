@@ -166,6 +166,7 @@ import { type DropTarget } from "./dragIntents";
 import { fieldOrderStore } from "@/game/fieldOrder/fieldOrderStore";
 import { getDroppedFieldOrder } from "@/game/fieldOrder/getDroppedFieldOrder";
 import { getFieldDigimonIds } from "@/game/fieldOrder/getFieldDigimonIds";
+import { saveFieldOrder } from "@/game/fieldOrder/saveFieldOrder";
 import {
   bothSeated,
   canAttackPlayerWith,
@@ -1567,7 +1568,7 @@ function GameScreenSession({
     }
     const droppedFieldOrder = fieldOrderAt(candidate, hit);
     if (droppedFieldOrder) {
-      fieldOrderStore.setIds({ matchId: state.matchLogId, ids: droppedFieldOrder });
+      saveFieldOrder({ matchId: state.matchLogId, ids: droppedFieldOrder });
       return;
     }
     if (canDragGameAction(candidate)) handleDrop(candidate, x, y);
