@@ -68,6 +68,7 @@ async function findPrecompressedFile(file, acceptEncoding) {
 
 const IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
 const MEDIA_CACHE = "public, max-age=86400";
+const MISSING_CARD_IMAGE_CACHE = "public, max-age=3600";
 const MEDIA_EXTENSIONS = new Set([
   ".png",
   ".jpg",
@@ -105,8 +106,8 @@ function isNotModified(headers, entityTag, modified) {
   return !Number.isNaN(since) && Math.floor(modified.getTime() / 1000) * 1000 <= since;
 }
 
-function json(response, status, value) {
-  response.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
+function json(response, status, value, cacheControl = "no-store") {
+  response.writeHead(status, { "content-type": "application/json", "cache-control": cacheControl });
   response.end(JSON.stringify(value));
 }
 
@@ -415,6 +416,9 @@ export function createGateway({
       }
       if (!info.isFile()) throw new Error("Not a file");
     } catch {
+      if (pathname.startsWith("/assets/card-images/")) {
+        return json(response, 404, { error: "Not found" }, MISSING_CARD_IMAGE_CACHE);
+      }
       if (assets || extname(pathname) || /^\/strategy-guides(?:\/|$)/.test(pathname))
         return json(response, 404, { error: "Not found" });
       file = resolve(root, "index.html");
