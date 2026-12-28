@@ -897,7 +897,7 @@ export class AegisRoom extends Room<{
    */
   private async authorizeSeriesSeat(client: Client, options: AegisJoinOptions, record: SeriesRecord): Promise<boolean> {
     const seat = this.casualSeries?.seatForToken(options.seriesToken);
-    if (seat === undefined || [...this.seriesSeatByClient.values()].includes(seat)) return false;
+    if (seat === undefined) return false;
     const entry = record.seats[seat];
     if (entry.accountId && (getRankedConfig().enabled || this.rankedPairId)) {
       const claimRefusal = getAccountRoomClaimRefusal({
@@ -912,6 +912,14 @@ export class AegisRoom extends Room<{
         return refuseJoin({ roomId: this.roomId, reason: claimRefusal, accountId: entry.accountId });
       }
     }
+    const claimant = [...this.seriesSeatByClient].find(([, claimed]) => claimed === seat)?.[0];
+    if (claimant !== undefined) {
+      if (this.hasJoined(claimant) || this.casualSeries?.over) return false;
+      this.seriesSeatByClient.delete(claimant);
+      this.accountByClient.delete(claimant);
+      this.liveAvatarUrlByClient.delete(claimant);
+    }
+    this.seriesSeatByClient.set(client.sessionId, seat);
     options.displayName = entry.displayName;
     options.avatarId = entry.avatarId;
     if (entry.avatarUrl) this.liveAvatarUrlByClient.set(client.sessionId, entry.avatarUrl);
@@ -929,12 +937,15 @@ export class AegisRoom extends Room<{
     options.betaBattleMode = this.isBetaBattleRoom;
     options.unlimited = this.isUnlimitedRoom;
     options.format = this.state.format as DeckFormat;
-    this.seriesSeatByClient.set(client.sessionId, seat);
     if (entry.accountId) {
       this.accountByClient.set(client.sessionId, entry.accountId);
       await this.loadEquippedRankedTier(client.sessionId, entry.accountId);
     }
     return true;
+  }
+
+  private hasJoined(sessionId: string): boolean {
+    return this.rankedByClient.has(sessionId);
   }
 
   private async loadEquippedRankedTier(sessionId: string, accountId: string): Promise<void> {
@@ -1763,6 +1774,11 @@ export class AegisRoom extends Room<{
         await new RankedStore(this.accounts()).voidStartedPair(pairId, this.roomId);
         return;
       }
+      if (matchLogIds) {
+        await new RankedStore(this.accounts())
+          .saveMatchLogs(pairId, this.roomId, matchLogIds)
+          .catch((error: unknown) => this.debugError("[ranked] failed to save series match logs", error));
+      }
       await this.accounts().recordMatch({
         roomId: this.roomId,
         mode: "ranked",
@@ -1774,11 +1790,6 @@ export class AegisRoom extends Room<{
         reason: gameReason,
         deckSnapshots: [getSeriesDeckSnapshot(first), getSeriesDeckSnapshot(second)],
       });
-      if (matchLogIds) {
-        await new RankedStore(this.accounts())
-          .saveMatchLogs(pairId, this.roomId, matchLogIds)
-          .catch((error: unknown) => this.debugError("[ranked] failed to save series match logs", error));
-      }
     };
     void record().catch((error: unknown) => this.debugError("[ranked] failed to persist series result", error));
   }
@@ -2713,6 +2724,9 @@ export class AegisRoom extends Room<{
     }
     if (this.matchStartRequested || this.seatByClient.size + this.occupiedBotSeats().length >= 2) {
       throw new ServerError(403, "Player seats are full");
+    }
+    if (this.casualSeries?.continuation && !this.seriesSeatByClient.has(client.sessionId)) {
+      throw new ServerError(403, "Series seat denied");
     }
     this.storyOwnDeck =
       options.storyOwnDeck === true &&

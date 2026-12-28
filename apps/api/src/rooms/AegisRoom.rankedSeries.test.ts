@@ -425,6 +425,46 @@ describe("ranked best-of-three result", () => {
     await expectOneRatedSeries(0, second.room.roomId);
   });
 
+  it("lets a player join again when their connection closed before they entered the next game", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const room = await openNextRoom(first);
+    const closed = createClient("closed-before-join");
+    const closedOptions = createSeriesJoin(first, 0);
+    expect(await room.onAuth(closed, closedOptions)).toBe(true);
+
+    const joined = await joinNextRoom(first, room, 0);
+    expect(() => room.onJoin(closed, closedOptions)).toThrow("Series seat denied");
+    const game: Game = { room, clients: [joined, await joinNextRoom(first, room, 1)] };
+    await startGame(game);
+
+    expect(room.state.players[0]!.sessionId).toBe(game.clients[0].sessionId);
+    await expectNoRatingChangeYet();
+  });
+
+  it("refuses a second connection while the player who joined waits or reconnects", async () => {
+    const first = await openFirstGame();
+    winGame(first, 0);
+    const room = await openNextRoom(first);
+    const early = await joinNextRoom(first, room, 0);
+    expect(await room.onAuth(createClient("while-waiting"), createSeriesJoin(first, 0))).toBe(false);
+
+    const reconnection = Promise.withResolvers<Client>();
+    room.allowReconnection = vi.fn<() => Promise<Client>>(
+      () => reconnection.promise,
+    ) as unknown as AegisRoom["allowReconnection"];
+    const departure = drop(room, early);
+    expect(await room.onAuth(createClient("while-reconnecting"), createSeriesJoin(first, 0))).toBe(false);
+
+    const resumed = createClient(early.sessionId);
+    room.clients.push(resumed);
+    reconnection.resolve(resumed);
+    await departure;
+    const opponent = await joinNextRoom(first, room, 1);
+    await startGame({ room, clients: [resumed, opponent] });
+    expect(room.state.players[0]!.sessionId).toBe(early.sessionId);
+  });
+
   it("lets the first player to arrive resume after a connection drop", async () => {
     const first = await openFirstGame();
     winGame(first, 0);
