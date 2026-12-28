@@ -713,6 +713,24 @@ it("attaches an account ticket when a signed-in viewer reserves spectator access
   );
 });
 
+it("identifies a signed-in player in a private sealed game so they can write in its chat", async () => {
+  setRoomTicketAccount(true);
+  onTestFinished(() => setRoomTicketAccount(false));
+  const joinById = vi.fn<() => Promise<Room<GameState>>>(async () => room("private-sealed-game"));
+  const client = new AegisConnectionRouter({
+    loadManifest: async () => ({ version: 1, active: { slot: "green", revision: "new" }, draining: [] }),
+    endpointForSlot: () => ({ http: "https://example.test/api/green", websocket: "wss://example.test/api/green" }),
+    createClient: () => clientPort({ joinById }),
+    fetcher: async () => Response.json({ ticket: "account-ticket" }),
+  });
+  const privateSealedGame = { roomId: "private-sealed-game", gameId: "game", token: "seat", slot: "green" as const };
+  await client.joinSeriesGame(privateSealedGame.roomId, "green", { ...OPTIONS, privateSealedGame });
+  expect(joinById).toHaveBeenCalledWith(
+    privateSealedGame.roomId,
+    expect.objectContaining({ privateSealedGame, authTicket: "account-ticket" }),
+  );
+});
+
 it("keeps private sealed game authorization on the slot that owns its locked game", async () => {
   const sealedRoom = room("private-sealed-game");
   const blueJoin = vi.fn<() => Promise<Room<GameState>>>(async () => sealedRoom);

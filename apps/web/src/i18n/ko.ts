@@ -12,6 +12,7 @@ import { matchQueueKo } from "@/i18n/matchQueue.ko";
 import { matchIntroKo } from "@/i18n/matchIntro.ko";
 import { connectionSignalKo } from "@/i18n/connectionSignal.ko";
 import { staffRolesKo } from "@/i18n/staffRoles.ko";
+import { moderationKo } from "@/i18n/moderation.ko";
 import { tournamentDetailKo } from "@/i18n/tournamentDetail.ko";
 import { tournamentSpectatorsKo } from "@/i18n/tournamentSpectators.ko";
 import { publicReplaysKo } from "@/i18n/publicReplays.ko";
@@ -3321,6 +3322,7 @@ const interfaceMessages = {
   ...matchIntroKo,
   ...connectionSignalKo,
   ...staffRolesKo,
+  ...moderationKo,
   ...achievementsKo,
   ...publicProfileKo,
   "profile.filter.deck": "덱",

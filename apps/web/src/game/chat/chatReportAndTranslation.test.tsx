@@ -79,7 +79,7 @@ describe("match chat report", () => {
         return () => {};
       }),
     } as unknown as AegisRoom;
-    const { result } = renderHook(() => useMatchChat({ room, viewerSeat: 0, spectating: false }));
+    const { result } = renderHook(() => useMatchChat({ room, viewerSeat: 0, spectating: false, signedIn: true }));
     expect(result.current.reportOpponent).toBeUndefined();
     act(() => deliver?.({ status: "available" }));
     act(() => result.current.reportOpponent?.());

@@ -12,6 +12,7 @@ import { matchQueueIt } from "@/i18n/matchQueue.it";
 import { matchIntroIt } from "@/i18n/matchIntro.it";
 import { connectionSignalIt } from "@/i18n/connectionSignal.it";
 import { staffRolesIt } from "@/i18n/staffRoles.it";
+import { moderationIt } from "@/i18n/moderation.it";
 import { tournamentDetailIt } from "@/i18n/tournamentDetail.it";
 import { tournamentSpectatorsIt } from "@/i18n/tournamentSpectators.it";
 import { publicReplaysIt } from "@/i18n/publicReplays.it";
@@ -3120,6 +3121,7 @@ const interfaceMessages = {
   ...matchIntroIt,
   ...connectionSignalIt,
   ...staffRolesIt,
+  ...moderationIt,
   ...achievementsIt,
   ...publicProfileIt,
   ...bugForumIt,

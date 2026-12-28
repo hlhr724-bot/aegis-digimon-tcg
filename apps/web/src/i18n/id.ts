@@ -12,6 +12,7 @@ import { matchQueueId } from "@/i18n/matchQueue.id";
 import { matchIntroId } from "@/i18n/matchIntro.id";
 import { connectionSignalId } from "@/i18n/connectionSignal.id";
 import { staffRolesId } from "@/i18n/staffRoles.id";
+import { moderationId } from "@/i18n/moderation.id";
 import { tournamentDetailId } from "@/i18n/tournamentDetail.id";
 import { tournamentSpectatorsId } from "@/i18n/tournamentSpectators.id";
 import { publicReplaysId } from "@/i18n/publicReplays.id";
@@ -3381,6 +3382,7 @@ const interfaceMessages = {
   ...matchIntroId,
   ...connectionSignalId,
   ...staffRolesId,
+  ...moderationId,
   ...achievementsId,
   ...publicProfileId,
   "profile.filter.deck": "Deck",

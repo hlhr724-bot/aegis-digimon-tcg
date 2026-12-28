@@ -268,7 +268,8 @@ export class AegisConnectionRouter {
 
   /** The next game of a series lives in the slot of the game before it, draining or not. */
   async joinSeriesGame(roomId: string, slot: DeploymentSlot, options: AegisJoinOptions): Promise<AegisRoom> {
-    return this.remember(await this.client(slot).joinById(roomId, options), slot);
+    const seatOptions = options.privateSealedGame ? await this.withRoomTicket(options, slot) : options;
+    return this.remember(await this.client(slot).joinById(roomId, seatOptions), slot);
   }
 
   async spectate(target: SpectateTarget | TournamentSpectateTarget): Promise<AegisRoom> {
@@ -533,7 +534,8 @@ export async function joinOrCreate(options: AegisJoinOptions, signal?: AbortSign
 /** Take this player's seat in the next game of their series, in the slot that runs it. */
 export async function joinSeriesGame(roomId: string, slot: RoomSlot, options: AegisJoinOptions): Promise<AegisRoom> {
   if (slot !== "legacy") return getProductionRouter().joinSeriesGame(roomId, slot, options);
-  return rememberLegacy(await getLegacyClient().joinById<GameState>(roomId, options));
+  const seatOptions = options.privateSealedGame ? await withLegacyRoomTicket(options) : options;
+  return rememberLegacy(await getLegacyClient().joinById<GameState>(roomId, seatOptions));
 }
 
 /** Re-establish a dropped room through the slot that still owns it. */

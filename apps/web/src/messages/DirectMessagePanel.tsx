@@ -265,7 +265,11 @@ export function DirectMessagePanel({
         </IconButton>
       </header>
       {detailOpen ? <FriendDetailPanel accountId={friend.accountId} onClose={() => setDetailOpen(false)} /> : null}
-      {failed || social.error ? <Alert tone="danger">{t("friends.message.failed")}</Alert> : null}
+      {failed || social.error ? (
+        <Alert tone="danger">
+          {t(social.error === "account_silenced" ? "moderation.silenced" : "friends.message.failed")}
+        </Alert>
+      ) : null}
       {unavailable ? <Alert tone="warning">{t("friends.message.unavailable")}</Alert> : null}
       <ol ref={history} className="direct-messages-list" aria-label={t("friends.message.history")} aria-live="polite">
         {hasOlder ? (

@@ -29,6 +29,7 @@ const item: FeedbackRecord = {
   confirmedBug: false,
   hasReplay: false,
   hasReplayFile: false,
+  accountNames: {},
 };
 
 const counts = { new: 1, triaged: 0, in_progress: 0, resolved: 0, wont_fix: 0, duplicate: 0, withdrawn: 0 };
@@ -152,6 +153,40 @@ describe("administrator feedback inbox", () => {
     show({ selectedId: 42 });
     expect(await screen.findByRole("button", { name: "Watch replay" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Watch the attached match" })).toBeNull();
+  });
+
+  it("names the players of an abuse report and shows what was typed next to what was shown", async () => {
+    const abuse: FeedbackRecord = {
+      ...item,
+      accountNames: { "account-1": "Mika" },
+      report: {
+        ...item.report,
+        summary: "Match chat report",
+        abuse: {
+          source: "match_chat",
+          messages: [
+            { senderId: "account-1", text: "you ***", original: "you clown", sentAt: 1 },
+            { senderId: null, text: "please stop", sentAt: 2 },
+          ],
+        },
+      },
+    };
+    mockApi((url) => {
+      if (url.includes("/account/admin/sanctions/")) {
+        return [200, { sanctions: [] }];
+      }
+      return [200, url.includes("/admin/feedback/42") ? detail(abuse) : page([abuse])];
+    });
+    show({ selectedId: 42 });
+    const messages = await screen.findByRole("region", { name: "Reported messages" });
+    const [reported, reply] = within(messages).getAllByRole("listitem");
+    expect(reported!.textContent).toContain("Mika");
+    expect(reported!.textContent).toContain("you clown");
+    expect(within(reported!).getByText("Players saw: you ***")).toBeTruthy();
+    expect(reply!.textContent).toContain("Guest");
+    expect(reply!.textContent).not.toContain("Players saw");
+    expect(screen.getAllByRole("region", { name: /^Actions on/ })).toHaveLength(1);
+    expect(within(screen.getByRole("button", { name: /Match chat report/ })).getByText("Mika")).toBeTruthy();
   });
 
   it("sends status, kind and debounced search filters", async () => {
