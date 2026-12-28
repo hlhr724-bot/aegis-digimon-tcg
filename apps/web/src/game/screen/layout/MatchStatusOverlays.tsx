@@ -77,6 +77,7 @@ export function MatchStatusOverlays({
         chat?: PostGameChat;
         onContinueVsBot?: () => void;
         practice?: boolean;
+        notice?: ReactNode;
       })
     | undefined;
   onCloseHistory: () => void;
@@ -149,6 +150,7 @@ export function MatchStatusOverlays({
           chat={gameOver.chat}
           onContinueVsBot={gameOver.onContinueVsBot}
           practice={gameOver.practice}
+          notice={gameOver.notice}
         />
       ) : null}
     </>

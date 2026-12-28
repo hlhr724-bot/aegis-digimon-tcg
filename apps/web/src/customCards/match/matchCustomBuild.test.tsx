@@ -25,10 +25,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function openMatch({ build }: { build: number }) {
+type MatchParams = { build: number; customBuild?: string; hasFailed?: boolean };
+
+function openMatch({ build, customBuild = `K7M4Q2XP:${build}`, hasFailed = false }: MatchParams) {
   const state = new GameState();
   state.phase = Phase.Main;
-  state.customBuild = `K7M4Q2XP:${build}`;
+  state.customBuild = customBuild;
   for (const seat of [0, 1] as const) {
     const player = new PlayerState();
     player.seat = seat;
@@ -39,6 +41,12 @@ function openMatch({ build }: { build: number }) {
   card.instanceId = "custom";
   card.cardId = createCustomBuildPayload({ build }).cards[0]!.definition.cardId;
   state.players[0]!.hand.push(card);
+  if (hasFailed) {
+    state.gameOver = true;
+    state.winnerSeat = -1;
+    state.customFailureReason = "recursion_depth";
+    state.customFailureCardId = card.cardId;
+  }
   const room = {
     state,
     connection: { isOpen: true },
@@ -85,4 +93,25 @@ it("offers another try when the build does not load", async () => {
   fireEvent.click(retry);
   await waitFor(() => expect(countHandMarks()).toBe(1));
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+it("loads both sets of an open-queue match and names them", async () => {
+  const other = createCustomBuildPayload({ setId: "BBBBBBBB", build: 34, version: 7, name: "Ember Court" });
+  const fetchStub = stubCustomCardsFetch({
+    "/builds/33": createCustomBuildPayload({ build: 33 }),
+    "/builds/34": other,
+  });
+  openMatch({ build: 33, customBuild: "K7M4Q2XP:33,BBBBBBBB:34" });
+  await waitFor(() => expect(countHandMarks()).toBe(1));
+  expect(await screen.findByText("Ember Court")).toBeTruthy();
+  expect(screen.getByText("Tidebreak Rebellion")).toBeTruthy();
+  expect(screen.getByText("v7")).toBeTruthy();
+  expect(fetchStub.mock.calls.filter(([url]) => /\/builds\/3[34]$/.test(String(url)))).toHaveLength(2);
+});
+
+it("names the card that stopped the match on the result screen", async () => {
+  stubCustomCardsFetch({ "/builds/35": createCustomBuildPayload({ build: 35 }) });
+  openMatch({ build: 35, hasFailed: true });
+  expect(await screen.findByText("A custom card stopped this match")).toBeTruthy();
+  expect(await screen.findByText(/Tide Card 6 .* failed\. The effect kept triggering itself/)).toBeTruthy();
 });

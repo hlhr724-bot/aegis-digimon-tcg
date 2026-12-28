@@ -1,0 +1,119 @@
+.cc-play-intro {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.cc-play-intro p,
+.cc-play-invite p,
+.cc-waiting p,
+.lobby-content .lobby-setup > p {
+  margin: 0;
+}
+
+.cc-play-intro > p:last-child {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-play-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-space-3);
+}
+
+.cc-play-set .aegis-field {
+  flex: 1 1 240px;
+}
+
+.cc-play-decks {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.cc-play-decks legend {
+  margin-bottom: var(--ds-space-3);
+  padding: 0;
+  font-weight: 600;
+}
+
+.cc-play-deck {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  cursor: pointer;
+}
+
+.cc-play-deck:has(input:checked) {
+  border-color: var(--ds-accent);
+}
+
+.cc-play-deck:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.cc-play-deck > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: var(--ds-space-1);
+}
+
+.cc-play-deck strong {
+  overflow-wrap: anywhere;
+}
+
+.cc-play-deck small {
+  color: var(--ds-text-2);
+}
+
+.cc-play-join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-space-3);
+}
+
+.cc-play-join .aegis-field {
+  flex: 1 1 200px;
+}
+
+.cc-play-invite {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.cc-play-invite > header {
+  padding: var(--ds-space-5);
+  color: var(--ds-on-ink);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-ink);
+}
+
+.cc-play-invite h1 {
+  margin: 0;
+  font: 700 var(--ds-text-xl) / 1.2 var(--ds-font-display);
+}
+
+.cc-play-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+}
+
+.cc-waiting {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-3);
+  text-align: left;
+}

@@ -122,6 +122,7 @@ export function GameOverOverlay({
   chat,
   onContinueVsBot,
   practice = false,
+  notice,
 }: ReplaySaveProps & {
   spectatorResult?: string;
   opponentDeckDialog?: (onClose: () => void) => ReactNode;
@@ -147,6 +148,7 @@ export function GameOverOverlay({
   onContinueVsBot?: () => void;
   /** The game that just ended was unrated practice against a bot. */
   practice?: boolean;
+  notice?: ReactNode;
 }) {
   const { t } = useTranslation();
   const splash = gameOverSplash(result, reason);
@@ -240,6 +242,7 @@ export function GameOverOverlay({
         </h1>
         <p className="game-result__reason">{reasonText}</p>
         {practice ? <p className="game-result__reason">{t("overlay.practiceResult")}</p> : null}
+        {notice}
         {!spectatorResult && (usedDeckName || opponentDeckName) ? (
           <dl className="game-result__decks">
             {usedDeckName ? (

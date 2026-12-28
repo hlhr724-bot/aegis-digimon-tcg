@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
+import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
+import { CustomPlayHub } from "@/customCards/play/CustomPlayHub";
+import { createCustomBuildPayload } from "@/customCards/testkit/createCustomBuildPayload";
+import { stubCustomCardsFetch } from "@/customCards/testkit/stubCustomCardsFetch";
+import { I18nProvider } from "@/i18n/I18nProvider";
+
+const officialCopies = [
+  "BT1-010",
+  "BT1-011",
+  "BT1-012",
+  "BT1-013",
+  "BT1-014",
+  "BT1-015",
+  "BT1-016",
+  "BT1-017",
+  "BT1-018",
+];
+
+beforeEach(() => localStorage.setItem("aegis.locale", "en"));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+type HubParams = {
+  build: number;
+  isScripted?: boolean;
+  kind?: CustomBuildPayload["kind"];
+  target?: Partial<CustomPlayTarget>;
+};
+
+function openHub({ build, isScripted = true, kind = "published", target }: HubParams) {
+  const setId = "K7M4Q2XP";
+  const version = kind === "preview" ? null : 3;
+  const base = createCustomBuildPayload({ build, kind, version, cards: [{ cardNumber: 6, isScripted }] });
+  const customCardId = base.cards[0]!.definition.cardId;
+  const mainDeck = [
+    ...Array<string>(4).fill(customCardId),
+    ...officialCopies.flatMap((cardId) => Array<string>(4).fill(cardId)),
+    ...Array<string>(4).fill("BT1-019"),
+    ...Array<string>(4).fill("BT1-020"),
+    ...Array<string>(2).fill("BT1-021"),
+  ];
+  const showcase = { deckId: "tide", name: "High Tide", mainDeck, eggDeck: [] };
+  const summary = { setId, build, version, kind, notes: "", cardCount: 1, manualCount: 0, byteSize: 1, createdAt: 1 };
+  const profile = { setId, name: base.name, authorName: base.authorName, colors: [], latestBuild: summary };
+  stubCustomCardsFetch({
+    "/library": { sets: [{ set: profile, addedBuild: summary, addedAt: 1 }] },
+    "/account/custom-sets": { sets: [] },
+    "/custom-decks": { decks: [] },
+    "/queue": { anyWaitingCount: 2, sets: [{ setId, build, waitingCount: 1 }] },
+    [`/builds/${build}`]: { ...base, showcaseDecks: [showcase] },
+    [`/custom-sets/${setId}`]: { ...profile, builds: [summary], libraryBuild: build },
+    "/custom-sets": { sets: [], hasMore: false },
+  });
+  const onStartMatch = vi.fn<(...values: unknown[]) => void>();
+  render(
+    <I18nProvider>
+      <CustomPlayHub
+        signedIn
+        onSignIn={() => undefined}
+        navigate={() => undefined}
+        target={{ kind: "play", ...target }}
+        onStartMatch={onStartMatch}
+      />
+    </I18nProvider>,
+  );
+  return { onStartMatch, deck: { name: "High Tide", mainDeck, eggDeck: [] }, customBuild: { setId, build } };
+}
+
+it("enters the open queue unless the player limits the match to the same set and version", async () => {
+  const { onStartMatch, deck, customBuild } = openHub({ build: 41 });
+  const start = await screen.findByRole("button", { name: "Enter queue" });
+  expect(await screen.findByText("2 players are waiting now.")).toBeTruthy();
+  fireEvent.click(start);
+  expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "queue", deck, queueScope: "any_set" });
+  fireEvent.click(screen.getByRole("switch", { name: /Only players with this set and version/ }));
+  expect(await screen.findByText("1 player is waiting now.")).toBeTruthy();
+  fireEvent.click(start);
+  expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "queue", deck, queueScope: "same_build" });
+});
+
+it("starts a bot match with the chosen opponent deck and strength", async () => {
+  const { onStartMatch, deck, customBuild } = openHub({ build: 42 });
+  fireEvent.click(await screen.findByRole("button", { name: /Against the bot/ }));
+  expect(screen.queryByRole("button", { name: "Expert" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Beginner" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "bot", deck, botDifficulty: "beginner" });
+  fireEvent.change(screen.getByLabelText("Bot deck"), { target: { value: "mirror" } });
+  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith({
+    customBuild,
+    mode: "bot",
+    deck,
+    botDeck: deck,
+    botDifficulty: "beginner",
+  });
+});
+
+it("creates a private room with the chosen table", async () => {
+  const { onStartMatch, deck, customBuild } = openHub({ build: 43 });
+  fireEvent.click(await screen.findByRole("button", { name: /Private room/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "private_automatic", deck });
+  fireEvent.click(screen.getByRole("button", { name: "Manual table" }));
+  fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "private_manual", deck });
+});
+
+it("opens the same room again after a rematch", async () => {
+  const { onStartMatch } = openHub({
+    build: 44,
+    target: { setId: "K7M4Q2XP", build: 44, mode: "private_automatic", roomCode: "ABC234", hostsRoom: true },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Create room" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith(
+    expect.objectContaining({ mode: "private_automatic", room: { code: "ABC234", host: true } }),
+  );
+});
+
+it("offers only the manual table to a deck with Manual cards and names them", async () => {
+  const { onStartMatch } = openHub({ build: 45, isScripted: false });
+  const queue = await screen.findByRole("button", { name: /Custom queue/ });
+  const bot = screen.getByRole("button", { name: /Against the bot/ });
+  expect(queue).toHaveProperty("disabled", true);
+  expect(bot).toHaveProperty("disabled", true);
+  expect(queue.textContent).toContain("Tide Card 6");
+  expect(bot.textContent).toContain("Tide Card 6");
+  expect(screen.getByRole("button", { name: "Automatic table" })).toHaveProperty("disabled", true);
+  fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "private_manual" }));
+});
+
+it("plays a preview only against the bot", async () => {
+  openHub({ build: 46, kind: "preview" });
+  expect(await screen.findByRole("button", { name: /Custom queue/ })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: /Private room/ })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: "Play the bot" })).toHaveProperty("disabled", false);
+});
+
+it("sends a player without sets to the set browser", async () => {
+  stubCustomCardsFetch({
+    "/library": { sets: [] },
+    "/account/custom-sets": { sets: [] },
+    "/custom-sets": { sets: [], hasMore: false },
+  });
+  render(
+    <I18nProvider>
+      <CustomPlayHub
+        signedIn
+        onSignIn={() => undefined}
+        navigate={() => undefined}
+        target={{ kind: "play" }}
+        onStartMatch={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  expect(await screen.findByText("You have no sets yet")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Browse sets" }).getAttribute("href")).toBe("/collection/lab");
+});

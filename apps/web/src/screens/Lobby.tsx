@@ -249,6 +249,7 @@ export function Lobby({
   invitedRoomCode,
   privateRoom,
   onLeavePrivateRoom,
+  onOpenCustomRoom,
   timerOptions,
   onTimerOptionsChange,
   bestOf: initialBestOf,
@@ -324,6 +325,7 @@ export function Lobby({
   invitedRoomCode?: string;
   privateRoom?: PrivateRoom;
   onLeavePrivateRoom?: () => void;
+  onOpenCustomRoom?: (code: string) => void;
 }) {
   const [privateSealed, setPrivateSealed] = useState(() => {
     if (new URLSearchParams(location.search).has("privateSealed")) {
@@ -394,6 +396,8 @@ export function Lobby({
   }>();
   const [guestLookupFailed, setGuestLookupFailed] = useState(false);
   const guestCode = privateRoom?.code ?? roomCodeInput;
+  const onOpenCustomRoomRef = useRef(onOpenCustomRoom);
+  onOpenCustomRoomRef.current = onOpenCustomRoom;
   const privateGuest = mode === "private" && (privateRoom ? !privateRoom.host : privateSub === "join");
   useEffect(() => {
     if (!privateGuest || privateRoom) return;
@@ -403,15 +407,21 @@ export function Lobby({
     if (guestCode.length === 6) {
       void lookupPrivateRoom(guestCode)
         .then((rules) => {
-          if (!cancelled)
-            setGuestRules({
-              code: guestCode,
-              unlimited: rules.unlimited,
-              format: rules.format,
-              gameMode: rules.gameMode,
-              turnOrder: rules.turnOrder,
-              ...(rules.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
-            });
+          if (cancelled) {
+            return;
+          }
+          if (rules.customBuild && onOpenCustomRoomRef.current) {
+            onOpenCustomRoomRef.current(guestCode);
+            return;
+          }
+          setGuestRules({
+            code: guestCode,
+            unlimited: rules.unlimited,
+            format: rules.format,
+            gameMode: rules.gameMode,
+            turnOrder: rules.turnOrder,
+            ...(rules.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+          });
         })
         .catch(() => {
           if (!cancelled) setGuestLookupFailed(true);

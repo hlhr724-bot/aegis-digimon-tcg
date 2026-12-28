@@ -14,6 +14,7 @@ export interface AegisJoinOptions {
   tournamentGameToken?: string;
   gameMode?: GameMode;
   customBuild?: string;
+  customQueue?: string;
   storyBattleId?: string;
   storyOwnDeck?: boolean;
   replayPractice?: ReplayPosition;

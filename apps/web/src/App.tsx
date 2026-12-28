@@ -27,6 +27,7 @@ import { SocialInvites } from "@/social/SocialInvites";
 import type { Friend } from "@aegis/shared/friends/Friend";
 import { FriendsScreen } from "@/friends/FriendsScreen";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
+import { BotStyle } from "@aegis/shared/bot/BotStyle";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { PrivateTurnOrder } from "@aegis/shared/protocol/PrivateTurnOrder";
 import { getStoryGuestToken } from "@/story/getStoryGuestToken";
@@ -92,6 +93,7 @@ import { CustomCardsScreens } from "@/customCards/CustomCardsScreens";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { getLockedCustomCardsFallback } from "@/customCards/navigation/getLockedCustomCardsFallback";
 import type { CustomMatchRequest } from "@/customCards/play/CustomMatchRequest";
+import { getCustomQueueOption } from "@/customCards/play/getCustomQueueOption";
 import { getCustomMatchStartMode } from "@/customCards/play/getCustomMatchStartMode";
 
 const TournamentsScreen = createLazyComponent({
@@ -874,6 +876,10 @@ function LoadedAegisClient({
 
   const startCustomMatch = (request: CustomMatchRequest) => {
     startMatch(getCustomMatchStartMode(request), request.room?.code);
+    setBotSettings(
+      request.botDifficulty && { botDifficulty: request.botDifficulty, botStyle: BotStyle.BALANCED.value },
+    );
+    setChallengeTarget(undefined);
     setCustomMatch(request);
     setMatchNumber((current) => current + 1);
   };
@@ -953,6 +959,7 @@ function LoadedAegisClient({
       },
       ...(customMatch && {
         customBuild: formatCustomBuildReference(customMatch.customBuild),
+        customQueue: getCustomQueueOption(customMatch),
         bestOf: 1,
         deckId: undefined,
         deckName: customMatch.deck.name,
@@ -1274,6 +1281,10 @@ function LoadedAegisClient({
                   onCancelChallenge={() => setChallengeTarget(undefined)}
                   privateRoom={privateRoom}
                   onLeavePrivateRoom={() => setPrivateRoom(undefined)}
+                  onOpenCustomRoom={(code) => {
+                    setInvitedRoomCode(undefined);
+                    navigate(customCardsRoutes.play({ roomCode: code }));
+                  }}
                   onStartPrivateSealedGame={(ticket) => {
                     if (loadReconnectSession()?.roomId !== ticket.roomId) {
                       clearReconnectSession();
@@ -1575,7 +1586,10 @@ function LoadedAegisClient({
                   startMode={startMode}
                   roomCode={roomCode}
                   tournamentMatch={spectatedTournamentMatch}
-                  waitForHost={startMode === "private_guest" && privateRoom?.code === roomCode}
+                  waitForHost={
+                    startMode === "private_guest" &&
+                    (privateRoom?.code === roomCode || customMatch?.room?.waitForHost === true)
+                  }
                   botDeckId={botDeckId}
                   botSettings={botSettings}
                   betaBattleMode={betaBattleMode}
@@ -1655,7 +1669,7 @@ function LoadedAegisClient({
                     if (privateRoomCode && customMatch) {
                       navigate(
                         customCardsRoutes.play({
-                          setId: customMatch.customBuild.setId,
+                          ...customMatch.customBuild,
                           mode: customMatch.mode,
                           roomCode: privateRoomCode,
                           hostsRoom: roomHost ?? startMode === "private_host",

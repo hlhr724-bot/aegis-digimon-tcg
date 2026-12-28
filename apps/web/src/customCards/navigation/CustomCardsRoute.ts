@@ -8,6 +8,7 @@ export type CustomDeckTarget =
 export type CustomPlayTarget = {
   kind: "play";
   setId?: string;
+  build?: number;
   deckId?: string;
   mode?: CustomPlayMode;
   roomCode?: string;

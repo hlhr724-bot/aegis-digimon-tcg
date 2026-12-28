@@ -18,3 +18,55 @@
   background: var(--ds-ink);
   box-shadow: var(--ds-shadow-overlay);
 }
+
+.cc-match-build__sets {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+
+.cc-match-build__sets > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.cc-match-build__sets b {
+  overflow-wrap: anywhere;
+}
+
+.cc-match-build .aegis-icon-action {
+  color: inherit;
+}
+
+.cc-match-failure {
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-2);
+  margin-block: var(--ds-space-3);
+  padding: var(--ds-space-3);
+  font-size: var(--ds-text-sm);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+}
+
+.cc-match-failure p {
+  margin: 0;
+}
+
+.cc-replay-build {
+  display: grid;
+  max-width: 420px;
+  justify-items: start;
+  gap: var(--ds-space-3);
+  margin: 15vh auto 0;
+  padding: var(--ds-space-5);
+}
+
+.cc-replay-build__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}

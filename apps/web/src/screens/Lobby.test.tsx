@@ -27,6 +27,7 @@ const lookupPrivateRoom = vi.hoisted(() =>
       roomId: string;
       unlimited: boolean;
       format?: import("@aegis/shared").DeckFormat;
+      customBuild?: string;
       turnOrder?: import("@aegis/shared/protocol/PrivateTurnOrder").PrivateTurnOrder;
     }>
   >(async () => ({
@@ -800,7 +801,14 @@ describe("bot and private Unlimited selection", () => {
     deck.mainDeck.splice(0, 4, "BT5-109", "BT5-109", "ST2-13", "ST2-13");
     return deck;
   }
-  function setup(options: { invitedRoomCode?: string; printedOverflow?: boolean; beta?: boolean } = {}) {
+  function setup(
+    options: {
+      invitedRoomCode?: string;
+      printedOverflow?: boolean;
+      beta?: boolean;
+      onOpenCustomRoom?: (code: string) => void;
+    } = {},
+  ) {
     const deck = bannedDeck();
     if (options.printedOverflow) deck.mainDeck.splice(0, 5, ...Array<string>(5).fill("BT5-109"));
     if (options.beta) deck.mainDeck[5] = "EX13-007";
@@ -816,6 +824,7 @@ describe("bot and private Unlimited selection", () => {
           onNav={() => undefined}
           onStart={onStart}
           invitedRoomCode={options.invitedRoomCode}
+          onOpenCustomRoom={options.onOpenCustomRoom}
         />
       </I18nProvider>,
     );
@@ -896,6 +905,14 @@ describe("bot and private Unlimited selection", () => {
     expect(onStart).toHaveBeenCalledWith("private_guest", "ABC234", undefined, undefined, undefined, true);
     fireEvent.change(screen.getByLabelText("Enter room code"), { target: { value: "NEW234" } });
     expect(screen.getByRole("button", { name: "Join Room" })).toHaveProperty("disabled", true);
+  });
+
+  it("opens the custom room screen when the code belongs to a custom room", async () => {
+    lookupPrivateRoom.mockResolvedValue({ roomId: "custom-room", unlimited: true, customBuild: "K7M4Q2XP:3" });
+    const onOpenCustomRoom = vi.fn<(code: string) => void>();
+    const { onStart } = setup({ invitedRoomCode: "ABC234", onOpenCustomRoom });
+    await waitFor(() => expect(onOpenCustomRoom).toHaveBeenCalledExactlyOnceWith("ABC234"));
+    expect(onStart).not.toHaveBeenCalled();
   });
 
   it("keeps a banned guest deck disabled under the host's current banlist", async () => {
