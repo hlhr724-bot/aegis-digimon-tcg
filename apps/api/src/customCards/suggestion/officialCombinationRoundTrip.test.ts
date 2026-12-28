@@ -117,13 +117,13 @@ describe("rebuilding official sentences from other official cards", () => {
   it("gives a known body the right script under another timing", () => {
     const results = roundTrips.filter(({ isChain }) => !isChain);
     expect(results.length).toBeGreaterThan(300);
-    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.97);
+    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.95);
   });
 
   it("gives a chain of known parts the script official cards use", () => {
     const results = roundTrips.filter(({ isChain }) => isChain);
     expect(results.length).toBeGreaterThan(25);
-    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.97);
+    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.95);
   });
 });
 

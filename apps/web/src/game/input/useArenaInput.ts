@@ -112,7 +112,7 @@ export function useArenaInput({ root, onCancel }: Params) {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["hidden", "aria-hidden", "aria-disabled", "disabled"],
+      attributeFilter: ["hidden", "aria-hidden", "aria-disabled", "disabled", "data-arena-suggested"],
     });
     function tick(now: number) {
       if (!suspended) {

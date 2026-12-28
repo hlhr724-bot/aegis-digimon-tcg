@@ -302,6 +302,15 @@ export class DecisionManager {
     }
   }
 
+  expire(): boolean {
+    const open = this.open;
+    if (open === undefined) {
+      return false;
+    }
+    this.resolveOpen(open.decisionId, getLegalDefault(open));
+    return true;
+  }
+
   private resolveOpen(decisionId: string, response: DecisionResponse): void {
     const open = this.open;
     if (open === undefined || open.decisionId !== decisionId) return;
@@ -310,6 +319,42 @@ export class DecisionManager {
     this.state.pendingDecision = undefined;
     open.resolve(response);
   }
+}
+
+function getLegalDefault(open: OpenDecision): DecisionResponse {
+  const candidates = open.candidateInstanceIds ?? [];
+  switch (open.kind) {
+    case "chooseTargets":
+    case "selectCards":
+      return { kind: open.kind, instanceIds: getDefaultSelection(open, candidates) };
+    case "orderCards":
+      return { kind: "orderCards", order: [...candidates] };
+    case "orderTriggers":
+      return { kind: "orderTriggers", order: (open.triggerKeys ?? []).slice(0, 1) };
+    default:
+      return safeDefault(open.kind, open.declineIndex);
+  }
+}
+
+function getDefaultSelection(open: OpenDecision, candidates: readonly string[]): string[] {
+  const required = Math.min(open.min ?? 0, candidates.length);
+  if (required <= 0 || open.backsOutOnlyWhenEmpty) {
+    return [];
+  }
+  if (open.allowedTargetCombinations !== undefined) {
+    return [...(open.allowedTargetCombinations.find((combination) => combination.length >= required) ?? [])];
+  }
+  const selection: string[] = [];
+  for (const instanceId of candidates) {
+    if (selection.length === required) {
+      break;
+    }
+    const response: DecisionResponse = { kind: "selectCards", instanceIds: [...selection, instanceId] };
+    if (satisfiesDistinctCardIds(open, response) && satisfiesDistinctNames(open, response)) {
+      selection.push(instanceId);
+    }
+  }
+  return selection;
 }
 
 function hasValidResponseShape(response: DecisionResponse): boolean {

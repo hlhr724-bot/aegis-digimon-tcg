@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createArenaInputController } from "@/game/input/createArenaInputController";
 
+type Controller = ReturnType<typeof createArenaInputController>;
+
 function getRect({ x = 0, y = 0 }: { x?: number; y?: number } = {}) {
   return { x, y, left: x, top: y, width: 60, height: 80, right: x + 60, bottom: y + 80, toJSON: () => ({}) } as DOMRect;
 }
@@ -207,4 +209,92 @@ it("moves the cursor to a newly suggested action and stops the first press there
   breeding.append(raising);
   controller.refresh();
   expect(document.activeElement).toBe(raising);
+});
+
+function mountLegalTargets({ controller, closed }: { controller: Controller; closed: HTMLElement }) {
+  document.querySelector(".game-board")!.insertAdjacentHTML(
+    "beforeend",
+    `<div data-arena-region="opponentField">
+      <button data-permanent-id="blocked" data-test-x="70" data-test-y="100">Blocked</button>
+      <button data-permanent-id="first-target" data-test-x="140" data-test-y="100" data-arena-suggested="true">First</button>
+    </div>
+    <div data-arena-region="piles">
+      <button data-arena-input-id="security" data-test-x="300" data-test-y="100" data-arena-suggested="true">Security</button>
+    </div>`,
+  );
+  closed.remove();
+  controller.refresh();
+}
+
+function openCardMenu(controller: Controller) {
+  controller.handle("nextRegion");
+  const menu = document.createElement("section");
+  menu.setAttribute("role", "dialog");
+  menu.innerHTML = "<button>Attack</button>";
+  document.body.append(menu);
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Attack");
+  return menu;
+}
+
+it("moves to the first legal target when the menu that asked for it closes", () => {
+  const { controller } = mountBoard();
+  const menu = openCardMenu(controller);
+  mountLegalTargets({ controller, closed: menu });
+  expect(document.activeElement?.textContent).toBe("First");
+});
+
+it("walks between legal targets across regions and skips the other cards", () => {
+  const { controller } = mountBoard();
+  mountLegalTargets({ controller, closed: openCardMenu(controller) });
+  controller.handle("right");
+  expect(document.activeElement?.textContent).toBe("Security");
+  controller.handle("left");
+  controller.handle("left");
+  expect(document.activeElement?.textContent).toBe("First");
+});
+
+it("returns to the card when a menu closes over a suggestion that was already there", () => {
+  const { controller, hand } = mountBoard();
+  document
+    .querySelector(".game-board")!
+    .insertAdjacentHTML(
+      "beforeend",
+      '<div data-arena-region="breeding"><button data-arena-suggested="true">Hatch</button></div>',
+    );
+  controller.handle("right");
+  expect(document.activeElement?.textContent).toBe("Hatch");
+  hand[1]!.focus();
+  controller.refresh();
+  const menu = document.createElement("section");
+  menu.setAttribute("role", "dialog");
+  menu.innerHTML = "<button>Play</button>";
+  document.body.append(menu);
+  controller.refresh();
+  menu.remove();
+  controller.refresh();
+  expect(document.activeElement).toBe(hand[1]);
+});
+
+it("keeps the chosen target when another target card is drawn again", () => {
+  const { controller } = mountBoard();
+  mountLegalTargets({ controller, closed: openCardMenu(controller) });
+  controller.handle("right");
+  const first = document.querySelector<HTMLElement>('[data-permanent-id="first-target"]')!;
+  first.replaceWith(first.cloneNode(true));
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Security");
+});
+
+it("stays on a deselected target when the other targets become available again", () => {
+  const { controller } = mountBoard();
+  mountLegalTargets({ controller, closed: openCardMenu(controller) });
+  controller.handle("right");
+  const first = document.querySelector<HTMLElement>('[data-permanent-id="first-target"]')!;
+  first.removeAttribute("data-arena-suggested");
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Security");
+  first.setAttribute("data-arena-suggested", "true");
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Security");
 });

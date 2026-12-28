@@ -41,6 +41,7 @@ export function PlayerDock({
   minExposure,
   cardGap,
   edgeRoom,
+  fieldOrderHint,
   handSize,
   cards,
   selectedInstanceId,
@@ -93,6 +94,7 @@ export function PlayerDock({
   minExposure?: number;
   cardGap?: number;
   edgeRoom?: number;
+  fieldOrderHint?: ReactNode;
   handSize?: HandSizeControl;
   cards: HandEntry[];
   selectedInstanceId?: string;
@@ -204,6 +206,7 @@ export function PlayerDock({
               onSort={onSortHand}
             />
           ) : null}
+          {fieldOrderHint}
           {handSize ? <HandSizeToggle {...handSize} dockRef={handDockRef} hasCards={cards.length > 0} /> : null}
         </div>
       </div>

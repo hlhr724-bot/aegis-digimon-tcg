@@ -16,6 +16,7 @@ type Params = {
   onPlay: () => void;
   onSelect: () => void;
   onTest: () => void;
+  onDuplicate: () => void;
   onDelete: () => void;
   onMoveToFolder?: () => void;
   children: ReactNode;
@@ -31,6 +32,7 @@ export function DeckPerformanceActions({
   onPlay,
   onSelect,
   onTest,
+  onDuplicate,
   onDelete,
   onMoveToFolder,
   children,
@@ -96,6 +98,10 @@ export function DeckPerformanceActions({
                 {deck.folder ? t("deck.folderMove") : t("deck.folderAdd")}
               </DropdownMenu.Item>
             ) : null}
+            <DropdownMenu.Item onSelect={onDuplicate}>
+              <Icons.Copy size={16} />
+              {t("deck.duplicate")}
+            </DropdownMenu.Item>
             <DeckImageButton deck={deck} menuItem label={t("common.export")} />
             <DropdownMenu.Separator />
             <DropdownMenu.Item className="deck-performance-menu__delete" onSelect={onDelete}>

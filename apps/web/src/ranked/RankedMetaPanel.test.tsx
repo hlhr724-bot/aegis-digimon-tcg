@@ -18,7 +18,7 @@ function renderPanel(rows: unknown[]) {
   return render(
     <I18nProvider>
       <RankedMetaPanel
-        season={{ id: 1, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"] }}
+        season={{ id: 1, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"], bestOf: [1] }}
         format="standard"
       />
     </I18nProvider>,

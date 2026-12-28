@@ -61,7 +61,7 @@ export function BreedingSlot({
       style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: compact ? 2 : 5 }}
     >
       <div
-        data-arena-suggested={(suggested && !!onClick) || undefined}
+        data-arena-suggested={((suggested || candidate) && !!onClick) || undefined}
         data-candidate={candidate || undefined}
         data-inspectable={!!onInspect || undefined}
         onContextMenu={

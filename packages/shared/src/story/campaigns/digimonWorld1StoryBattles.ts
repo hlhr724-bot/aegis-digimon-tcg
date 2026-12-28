@@ -46,6 +46,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "B1 · Drill Tunnel, residential area",
     title: "Partner vs. Drimogemon",
     playerDeckRefs: ["WMD17"],
+    opponentCoverCardId: "BT26-040",
     opponentDeckRef: "WMD11",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/ps1/games/digimonworld/fullplaythrough/recruitabledigimon/drilltunnel/",
@@ -56,6 +57,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "B1 · Lava Cave",
     title: "Partner vs. Meramon",
     playerDeckRefs: ["WMD17"],
+    opponentCoverCardId: "BT22-010",
     opponentDeckRef: "WMD23",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/ps1/games/digimonworld/fullplaythrough/recruitabledigimon/drilltunnel/",
@@ -76,6 +78,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "C1 · Speedy Zone, hidden passage",
     title: "Partner vs. Meteormon",
     playerDeckRefs: ["WMD17"],
+    opponentCoverCardId: "BT4-070",
     opponentDeckRef: "WMD11",
     sourceUrl: "https://gamefaqs.gamespot.com/ps/913684-digimon-world/faqs/71504",
   },
@@ -132,6 +135,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "E1 · Geko Swamp",
     title: "Partner vs. Otamamon",
     playerDeckRefs: ["WMD61"],
+    opponentCoverCardId: "EX7-015",
     opponentDeckRef: "WMD08",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/GekoSwamp/",
@@ -142,6 +146,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "E2 · Misty Trees, statues",
     title: "Partner vs. Kokatorimon",
     playerDeckRefs: ["WMD61"],
+    opponentCoverCardId: "BT24-047",
     opponentDeckRef: "WMD17",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/MistyTrees/",
@@ -152,7 +157,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "E2 · Misty Trees, cliff",
     title: "Partner vs. Gabumon",
     playerDeckRefs: ["WMD61"],
-    opponentDeckRef: "WMD17",
+    opponentDeckRef: "WMD74",
     sourceUrl: "https://gamefaqs.gamespot.com/ps/913684-digimon-world/faqs/73895",
   },
   {
@@ -171,6 +176,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "F1 · Secret Lab, cell access",
     title: "Partner vs. Tekkamon",
     playerDeckRefs: ["WMD90"],
+    opponentCoverCardId: "BT11-066",
     opponentDeckRef: "WMD06",
     sourceUrl: "https://gamefaqs.gamespot.com/ps/913684-digimon-world/faqs/71504",
   },
@@ -180,6 +186,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "F1 · Secret Lab, final room",
     title: "Partner vs. SkullGreymon",
     playerDeckRefs: ["WMD90"],
+    opponentCoverCardId: "EX9-062",
     opponentDeckRef: "WMD68",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/Overdell/",
@@ -190,6 +197,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "G1 · Factorial Town, factory",
     title: "Partner vs. Giromon",
     playerDeckRefs: ["WMD04"],
+    opponentCoverCardId: "BT26-055",
     opponentDeckRef: "WMD06",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/FactorialTown/",
@@ -210,7 +218,8 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "H1 · Freezeland",
     title: "Partner vs. Garurumon, first fight",
     playerDeckRefs: ["WMD25"],
-    opponentDeckRef: "WMD17",
+    opponentCoverCardId: "EX12-024",
+    opponentDeckRef: "WMD74",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/Freezeland/",
   },
@@ -220,7 +229,8 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "H1 · Freezeland",
     title: "Partner vs. Garurumon, rematch",
     playerDeckRefs: ["WMD25"],
-    opponentDeckRef: "WMD17",
+    opponentCoverCardId: "EX12-024",
+    opponentDeckRef: "WMD74",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/Freezeland/",
   },
@@ -230,6 +240,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "H2 · File City",
     title: "Partner vs. Airdramon",
     playerDeckRefs: ["WMD25"],
+    opponentCoverCardId: "EX9-025",
     opponentDeckRef: "WMD68",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/MountInfinity/",
@@ -279,7 +290,8 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "I1 · Gear Savanna",
     title: "Partner vs. Patamon, fight 1",
     playerDeckRefs: ["WMD74"],
-    opponentDeckRef: "WMD14",
+    opponentCoverCardId: "BT25-031",
+    opponentDeckRef: "WMD77",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/GearSavanna/",
   },
@@ -289,7 +301,8 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "I1 · Gear Savanna",
     title: "Partner vs. Patamon, fight 2",
     playerDeckRefs: ["WMD74"],
-    opponentDeckRef: "WMD14",
+    opponentCoverCardId: "BT25-031",
+    opponentDeckRef: "WMD77",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/GearSavanna/",
   },
@@ -299,7 +312,8 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "I1 · Gear Savanna",
     title: "Partner vs. Patamon, fight 3",
     playerDeckRefs: ["WMD74"],
-    opponentDeckRef: "WMD14",
+    opponentCoverCardId: "BT25-031",
+    opponentDeckRef: "WMD77",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/GearSavanna/",
   },
@@ -309,6 +323,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "I2 · Tropical Jungle, beach",
     title: "Partner vs. Piximon",
     playerDeckRefs: ["WMD74"],
+    opponentCoverCardId: "BT26-043",
     opponentDeckRef: "WMD14",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/TropicalJungle/",
@@ -349,6 +364,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "I3 · Digimon Bridge",
     title: "Partner vs. Ninjamon",
     playerDeckRefs: ["WMD74"],
+    opponentCoverCardId: "BT11-050",
     opponentDeckRef: "WMD12",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/NativeForest/",
@@ -359,6 +375,7 @@ export const digimonWorld1StoryBattles: readonly StoryCatalogBattle[] = [
     chapter: "J1 · Mount Infinity, final room",
     title: "Partner vs. Digitamamon",
     playerDeckRefs: ["WMD17"],
+    opponentCoverCardId: "EX9-063",
     opponentDeckRef: "WMD08",
     sourceUrl:
       "https://almarsguides.com/retro/walkthroughs/PS1/Games/DigimonWorld/FullPlaythrough/RecruitableDigimon/MountInfinity/",

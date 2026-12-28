@@ -10,6 +10,7 @@ import { createInterface } from "node:readline";
 import type { DeckFormat, Intent, Seat } from "@aegis/shared";
 import type { ScenarioFixture } from "../../engine/scenario/types.js";
 import { REPLAY_LINE_NAMES } from "#api/replays/inputs/replayLineNames";
+import { isOpeningHands } from "#api/replays/inputs/isOpeningHands";
 import { isSecurityStackSizes } from "#api/replays/inputs/isSecurityStackSizes";
 import {
   REPLAY_FORMAT,
@@ -108,6 +109,7 @@ const ROOM_INPUT_KINDS = new Set([
   "clearReady",
   "expireRankedRound",
   "expireMatchTimer",
+  "expireTurnClock",
   "expireMulliganWindow",
   "expireCombatWindow",
 ]);
@@ -297,10 +299,12 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
       betaBattle: header.betaBattle === true,
       ...(typeof header.devScenario === "string" ? { devScenario: header.devScenario as string } : {}),
       ...(header.keepTurnOpenWithoutActions === true ? { keepTurnOpenWithoutActions: true as const } : {}),
+      ...(header.breedingHonorsMoveProhibition === true ? { breedingHonorsMoveProhibition: true as const } : {}),
       ...(header.smoothLevel3Opening === true ? { smoothLevel3Opening: true as const } : {}),
       ...(header.smoothOpeningHands === true ? { smoothOpeningHands: true as const } : {}),
       ...(isSecurityStackSizes(header.securityStackSizes) ? { securityStackSizes: header.securityStackSizes } : {}),
       ...(customBuild ? { customBuild } : {}),
+      ...(isOpeningHands(header.openingHands) ? { openingHands: header.openingHands } : {}),
     },
     seats: [seats[0]!, seats[1]!],
     inputs,
@@ -336,6 +340,7 @@ function roomInputOf(
     case "reconnect":
     case "clearReady":
     case "expireMatchTimer":
+    case "expireTurnClock":
     case "expireMulliganWindow":
       return seat === undefined ? undefined : { kind, seat, ...placed };
     default:

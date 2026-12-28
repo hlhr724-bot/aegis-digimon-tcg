@@ -5,6 +5,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { matchMaker } from "colyseus";
 import type { AccountStore, AuthSession } from "#api/accounts/AccountStore";
 import { RankedStore } from "#api/ranked/RankedStore";
+import { RankedCardUsageStore } from "#api/ranked/RankedCardUsageStore";
 import { RankedMetaStore } from "#api/ranked/RankedMetaStore";
 import { RankedSeasonStore } from "#api/ranked/RankedSeasonStore";
 import { RankedRewardStore } from "#api/ranked/RankedRewardStore";
@@ -34,8 +35,8 @@ export function installRankedRoutes({
   session,
   queue = new RankedStore(
     accounts,
-    async ({ pairId, format }) =>
-      (await matchMaker.createRoom(ROOM_TYPE_RANKED, { rankedPairId: pairId, format })).roomId,
+    async ({ pairId, format, bestOf }) =>
+      (await matchMaker.createRoom(ROOM_TYPE_RANKED, { rankedPairId: pairId, format, bestOf })).roomId,
   ),
   reports = new RankedReportStore(accounts),
   replayCapture,
@@ -55,6 +56,10 @@ export function installRankedRoutes({
       } catch (error) {
         if (error instanceof Error && error.message === "ranked_report_not_found") {
           res.status(404).json({ error: error.message });
+          return;
+        }
+        if (error instanceof Error && error.message === "ranked_invalid_report") {
+          res.status(400).json({ error: error.message });
           return;
         }
         if (error instanceof Error && error.message.startsWith("ranked_")) {
@@ -129,7 +134,7 @@ export function installRankedRoutes({
       if (!auth) {
         return;
       }
-      const { pairId, turn } = req.body ?? {};
+      const { pairId, turn, game } = req.body ?? {};
       const description = typeof req.body?.description === "string" ? req.body.description.trim() : "";
       if (
         typeof pairId !== "string" ||
@@ -138,12 +143,13 @@ export function installRankedRoutes({
         description.length > MAX_RANKED_REPORT_DESCRIPTION ||
         !Number.isSafeInteger(turn) ||
         turn < 0 ||
-        turn > MAX_RANKED_REPORT_TURN
+        turn > MAX_RANKED_REPORT_TURN ||
+        (game !== undefined && !Number.isSafeInteger(game))
       ) {
         res.status(400).json({ error: "ranked_invalid_report" });
         return;
       }
-      const id = await reports.fileReport({ accountId: auth.account.id, pairId, description, turn });
+      const id = await reports.fileReport({ accountId: auth.account.id, pairId, description, turn, game });
       const replaySaved = replayCapture ? await reports.attachReplay({ reportId: id, capturer: replayCapture }) : false;
       res.status(201).json({ id, replaySaved });
     }),
@@ -249,6 +255,30 @@ export function installRankedRoutes({
           seasonId: season.id,
         }),
       );
+    }),
+  );
+  app.get(
+    "/ranked/meta/cards",
+    handle(async (req, res) => {
+      const format = req.query.format ?? "standard";
+      const seasonId = Number(req.query.season);
+      const archetype = req.query.archetype;
+      if (
+        !isDeckFormat(format) ||
+        typeof archetype !== "string" ||
+        !archetype ||
+        archetype.length > 200 ||
+        archetype.includes("\0")
+      ) {
+        res.status(400).json({ error: "ranked_invalid_filter" });
+        return;
+      }
+      const season = (await seasons.getSeasons()).find((entry) => entry.id === seasonId);
+      if (!season || !season.formats.includes(format)) {
+        res.status(400).json({ error: "ranked_invalid_filter" });
+        return;
+      }
+      res.json(await new RankedCardUsageStore(accounts).getCardUsage({ archetype, format, seasonId: season.id }));
     }),
   );
   app.get(
@@ -361,11 +391,13 @@ export function installRankedRoutes({
         } else {
           const config = getRankedConfig();
           const { deckId, format, region } = req.body ?? {};
+          const bestOf = config.bestOf.find((offered) => offered === (req.body?.bestOf ?? 1));
           if (
             typeof deckId !== "string" ||
             deckId.length > 200 ||
             !isDeckFormat(format) ||
             !config.formats.includes(format) ||
+            bestOf === undefined ||
             (region !== undefined && !isRegion(region))
           ) {
             res.status(400).json({ error: "ranked_invalid_queue" });
@@ -382,6 +414,7 @@ export function installRankedRoutes({
               deckId,
               format,
               region,
+              bestOf,
               slot: process.env.AEGIS_DEPLOYMENT_SLOT ?? "legacy",
               searchId: searchId as string | undefined,
             }),

@@ -64,7 +64,14 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "076-sealed-tournaments",
         "077-public-profile-customization",
         "078-feedback-replay-playback",
-        "079-custom-cards",
+        "079-ranked-best-of",
+        "080-ranked-best-of-three-record",
+        "081-replay-note-segments",
+        "082-replay-comments",
+        "083-ranked-pairs-heartbeat-index",
+        "084-ranked-report-game",
+        "085-account-replays-match-index",
+        "086-custom-cards",
       ]);
       expect(
         (

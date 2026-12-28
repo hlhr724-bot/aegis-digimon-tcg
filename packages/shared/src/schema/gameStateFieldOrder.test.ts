@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { $numFields } from "@colyseus/schema";
 import { GameState } from "#shared/schema/GameState";
 
-it("preserves every existing synchronized GameState field ordinal before appending the sealed policy", () => {
+it("preserves every existing synchronized GameState field ordinal before appending new ones", () => {
   const metadata = (GameState as unknown as Record<symbol, Record<PropertyKey, unknown>>)[Symbol.metadata]!;
   const last = metadata[$numFields as unknown as PropertyKey] as number;
   const names = Array.from({ length: last + 1 }, (_, index) => metadata[index]);
@@ -155,7 +155,25 @@ it("preserves every existing synchronized GameState field ordinal before appendi
       name: "rulesPolicy",
     },
     {
+      name: "spectatorsCanChat",
+    },
+    {
+      name: "timerTimeouts0",
+    },
+    {
+      name: "timerTimeouts1",
+    },
+    {
+      name: "controlsBothSeats",
+    },
+    {
       name: "customBuild",
+    },
+    {
+      name: "customFailureReason",
+    },
+    {
+      name: "customFailureCardId",
     },
   ]);
 });

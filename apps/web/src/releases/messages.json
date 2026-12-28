@@ -1,4 +1,178 @@
 {
+  "releases.1.110.0-beta.summary": {
+    "en": "This update adds a best-of-three ranked queue and the Pauper ranked format for Season 2, changes what happens when the match clock runs out, adds 23 Digimon Alysion cards, and brings more than 30 player ideas to the board, replays, decks and the booster lab.",
+    "pt-BR": "Esta atualização adiciona a fila ranqueada MD3 e o formato ranqueado Pauper para a Temporada 2, muda o que acontece quando o relógio da partida zera, adiciona 23 cartas de Digimon Alysion e traz mais de 30 ideias de jogadores para o tabuleiro, os replays, os decks e o laboratório de boosters.",
+    "es": "Esta actualización añade la cola clasificatoria al mejor de 3 y el formato clasificatorio Pauper para la Temporada 2, cambia lo que ocurre cuando el reloj de la partida llega a cero, añade 23 cartas de Digimon Alysion y trae más de 30 ideas de jugadores para el tablero, las repeticiones, los mazos y el laboratorio de sobres.",
+    "it": "Questo aggiornamento aggiunge la coda classificata al meglio di 3 e il formato classificato Pauper per la Stagione 2, cambia ciò che accade quando l'orologio della partita arriva a zero, aggiunge 23 carte di Digimon Alysion e porta più di 30 idee dei giocatori nel campo, nei replay, nei mazzi e nel laboratorio bustine."
+  },
+  "releases.1.110.0-beta.feature.rankedBestOfThree": {
+    "en": "Ranked gets a best-of-three queue when Season 2 starts. A series changes your rating once, at the end. The loser of a game chooses who goes first in the next one. Surrendering loses only that game; leaving the room loses the series.",
+    "pt-BR": "A ranqueada ganha uma fila MD3 quando a Temporada 2 começar. A série muda seu rating uma vez, no fim. Quem perde um jogo escolhe quem começa o próximo. Desistir perde só aquele jogo; sair da sala perde a série.",
+    "es": "La clasificatoria tendrá una cola al mejor de 3 cuando empiece la Temporada 2. La serie cambia tu rating una sola vez, al final. Quien pierde una partida elige quién empieza la siguiente. Rendirse pierde solo esa partida; salir de la sala pierde la serie.",
+    "it": "La classificata avrà una coda al meglio di 3 quando inizierà la Stagione 2. La serie cambia il tuo rating una sola volta, alla fine. Chi perde una partita sceglie chi inizia la successiva. Arrendersi fa perdere solo quella partita; uscire dalla stanza fa perdere la serie."
+  },
+  "releases.1.110.0-beta.feature.rankedPauper": {
+    "en": "Season 2 keeps Standard and adds the Pauper ranked format. The ranked page and your profile show your record per format and per match length, best-of-one or best-of-three.",
+    "pt-BR": "A Temporada 2 mantém o Standard e adiciona o formato ranqueado Pauper. A página da ranqueada e o seu perfil mostram seu histórico por formato e por tipo de partida, MD1 ou MD3.",
+    "es": "La Temporada 2 mantiene Standard y añade el formato clasificatorio Pauper. La página de la clasificatoria y tu perfil muestran tu historial por formato y por tipo de partida, mejor de 1 o mejor de 3.",
+    "it": "La Stagione 2 mantiene Standard e aggiunge il formato classificato Pauper. La pagina della classificata e il tuo profilo mostrano i tuoi risultati per formato e per tipo di partita, meglio di 1 o meglio di 3."
+  },
+  "releases.1.110.0-beta.feature.matchClock": {
+    "en": "Match clock: attacks now add the 3-second action bonus, and the bonus limit rises from 30 to 60 seconds per turn. When your clock reaches zero, the game ends your turn and tells both players. The third timeout in a game loses that game.",
+    "pt-BR": "Relógio da partida: ataques agora somam o bônus de 3 segundos por ação, e o limite do bônus sobe de 30 para 60 segundos por turno. Quando o seu relógio zera, o jogo encerra o seu turno e avisa os dois jogadores. O terceiro estouro de tempo em um jogo perde esse jogo.",
+    "es": "Reloj de la partida: los ataques ahora suman la bonificación de 3 segundos por acción, y el límite de la bonificación sube de 30 a 60 segundos por turno. Cuando tu reloj llega a cero, el juego termina tu turno y avisa a ambos jugadores. La tercera vez que se te acaba el tiempo en una partida, pierdes esa partida.",
+    "it": "Orologio della partita: gli attacchi ora aggiungono il bonus di 3 secondi per azione, e il limite del bonus sale da 30 a 60 secondi per turno. Quando il tuo orologio arriva a zero, il gioco termina il tuo turno e avvisa entrambi i giocatori. La terza volta che finisci il tempo in una partita, perdi quella partita."
+  },
+  "releases.1.110.0-beta.feature.repeatOpponents": {
+    "en": "Quick match avoids your last three opponents. Ranked waits 15 seconds before it pairs you again with your last ranked opponent, if that game was in the last 30 minutes.",
+    "pt-BR": "A partida rápida evita seus três últimos oponentes. A ranqueada espera 15 segundos antes de parear você de novo com seu último oponente ranqueado, se esse jogo foi nos últimos 30 minutos.",
+    "es": "La partida rápida evita a tus tres últimos oponentes. La clasificatoria espera 15 segundos antes de emparejarte de nuevo con tu último oponente clasificatorio, si esa partida fue en los últimos 30 minutos.",
+    "it": "La partita rapida evita i tuoi ultimi tre avversari. La classificata aspetta 15 secondi prima di abbinarti di nuovo al tuo ultimo avversario classificato, se quella partita è stata negli ultimi 30 minuti."
+  },
+  "releases.1.110.0-beta.feature.boardComfort": {
+    "en": "Board: a new 85% board size, a setting to lay the 2D security stack sideways, and attack targets shown as one set. You can select a card on the board from its details panel, and star cards in the trash viewer to set them aside.",
+    "pt-BR": "Tabuleiro: novo tamanho de 85%, uma configuração para deitar a pilha de segurança no 2D e alvos de ataque mostrados como um só conjunto. Você pode selecionar uma carta do campo pelo painel de detalhes dela e marcar cartas com estrela no visor do lixo para separá-las.",
+    "es": "Tablero: nuevo tamaño del 85 %, un ajuste para poner de lado la pila de seguridad en 2D y los objetivos de ataque mostrados como un solo conjunto. Puedes seleccionar una carta del campo desde su panel de detalles y marcar cartas con una estrella en el visor del descarte para apartarlas.",
+    "it": "Campo: nuova dimensione all'85%, un'impostazione per mettere di lato la pila della sicurezza in 2D e i bersagli d'attacco mostrati come un unico insieme. Puoi selezionare una carta in campo dal suo pannello dei dettagli e segnare con una stella le carte nel visore degli scarti per metterle da parte."
+  },
+  "releases.1.110.0-beta.feature.battleRowOrder": {
+    "en": "You can reorder your Digimon in the battle area: drag them, or use the Move left and Move right buttons. Crowded rows on the 3D board wrap to a second row; a board setting turns this off.",
+    "pt-BR": "Você pode reordenar seus Digimon na área de batalha: arraste-os ou use os botões Mover para a esquerda e Mover para a direita. Fileiras cheias no tabuleiro 3D quebram para uma segunda fileira; uma configuração do tabuleiro desliga isso.",
+    "es": "Puedes reordenar tus Digimon en el área de batalla: arrástralos o usa los botones Mover a la izquierda y Mover a la derecha. Las filas llenas del tablero 3D pasan a una segunda fila; un ajuste del tablero lo desactiva.",
+    "it": "Puoi riordinare i tuoi Digimon nell'area di battaglia: trascinali o usa i pulsanti Sposta a sinistra e Sposta a destra. Le file affollate del campo 3D vanno a capo su una seconda fila; un'impostazione del campo lo disattiva."
+  },
+  "releases.1.110.0-beta.feature.grandEntrance": {
+    "en": "Digimon of level 6 and above get a new entrance: the card is drawn in lines and then rendered into the picture. Any click, tap or key lands the card at once. Two board settings, Grand entrances and Pixel render, turn off the entrance or only its line and pixel effect.",
+    "pt-BR": "Digimon de nível 6 ou mais ganham uma nova entrada: a carta é desenhada em linhas e depois renderizada na imagem. Qualquer clique, toque ou tecla pousa a carta na hora. Duas configurações do tabuleiro, Entradas grandiosas e Renderização em pixels, desligam a entrada ou só o efeito de linhas e pixels.",
+    "es": "Los Digimon de nivel 6 o superior tienen una nueva entrada: la carta se dibuja en líneas y después se renderiza en la imagen. Cualquier clic, toque o tecla coloca la carta al instante. Dos ajustes del tablero, Entradas grandiosas y Renderizado en píxeles, desactivan la entrada o solo su efecto de líneas y píxeles.",
+    "it": "I Digimon di livello 6 o superiore hanno una nuova entrata: la carta viene disegnata a linee e poi renderizzata nell'immagine. Qualsiasi clic, tocco o tasto fa atterrare subito la carta. Due impostazioni del campo, Entrate spettacolari e Rendering a pixel, disattivano l'entrata o solo il suo effetto di linee e pixel."
+  },
+  "releases.1.110.0-beta.feature.focusAndTabTitle": {
+    "en": "With keyboard or controller, focus now moves to the first legal target. The browser tab title flashes when it is your move and the tab is in the background.",
+    "pt-BR": "Com teclado ou controle, o foco agora vai para o primeiro alvo válido. O título da aba do navegador pisca quando é a sua vez e a aba está em segundo plano.",
+    "es": "Con teclado o mando, el foco ahora pasa al primer objetivo válido. El título de la pestaña del navegador parpadea cuando te toca y la pestaña está en segundo plano.",
+    "it": "Con tastiera o controller, il focus ora passa al primo bersaglio valido. Il titolo della scheda del browser lampeggia quando tocca a te e la scheda è in secondo piano."
+  },
+  "releases.1.110.0-beta.feature.replayNotes": {
+    "en": "Replays: notes have categories, text search and named segments. You can comment on a replay moment, and your opponent can read the comments and add their own. Fullscreen is available in phone replays.",
+    "pt-BR": "Replays: as notas têm categorias, busca por texto e trechos com nome. Você pode comentar um momento do replay, e seu oponente pode ler os comentários e adicionar os dele. A tela cheia está disponível nos replays no celular.",
+    "es": "Repeticiones: las notas tienen categorías, búsqueda de texto y tramos con nombre. Puedes comentar un momento de la repetición, y tu oponente puede leer los comentarios y añadir los suyos. La pantalla completa está disponible en las repeticiones en el móvil.",
+    "it": "Replay: le note hanno categorie, ricerca testuale e segmenti con nome. Puoi commentare un momento del replay, e il tuo avversario può leggere i commenti e aggiungere i suoi. Lo schermo intero è disponibile nei replay sul telefono."
+  },
+  "releases.1.110.0-beta.feature.playBothSides": {
+    "en": "From any replay moment, you can start a solo practice where you control both seats. It has no match clock and changes no rating, history or stats.",
+    "pt-BR": "A partir de qualquer momento de um replay, você pode iniciar um treino solo em que controla os dois lados. Ele não tem relógio da partida e não altera rating, histórico nem estatísticas.",
+    "es": "Desde cualquier momento de una repetición, puedes iniciar una práctica en solitario en la que controlas los dos lados. No tiene reloj de la partida y no cambia rating, historial ni estadísticas.",
+    "it": "Da qualsiasi momento di un replay puoi avviare un allenamento in solitaria in cui controlli entrambi i lati. Non ha orologio della partita e non cambia rating, cronologia né statistiche."
+  },
+  "releases.1.110.0-beta.feature.spectatorChat": {
+    "en": "Hosts of private rooms can let spectators chat with the players.",
+    "pt-BR": "Anfitriões de salas privadas podem permitir que os espectadores conversem com os jogadores.",
+    "es": "Los anfitriones de salas privadas pueden permitir que los espectadores chateen con los jugadores.",
+    "it": "Gli host delle stanze private possono permettere agli spettatori di chattare con i giocatori."
+  },
+  "releases.1.110.0-beta.feature.deckTools": {
+    "en": "Decks: duplicate a saved deck, change the art or the card language of a whole deck from the Deck options button, and export a list in the Liga Digimon text format.",
+    "pt-BR": "Decks: duplique um deck salvo, troque a arte ou o idioma das cartas do deck inteiro pelo botão Opções do deck e exporte a lista no formato de texto da Liga Digimon.",
+    "es": "Mazos: duplica un mazo guardado, cambia la ilustración o el idioma de las cartas de todo el mazo desde el botón Opciones del deck y exporta la lista en el formato de texto de Liga Digimon.",
+    "it": "Mazzi: duplica un mazzo salvato, cambia l'illustrazione o la lingua delle carte di tutto il mazzo dal pulsante Opzioni del mazzo ed esporta la lista nel formato di testo di Liga Digimon."
+  },
+  "releases.1.110.0-beta.feature.alysionCards": {
+    "en": "Digimon Alysion: BT5 joins the beta pool, along with 23 new cards from BD05, BD06, BD07 and ED01. They are playable only in beta battle mode. The text of the new BD06, BD07 and ED01 cards comes from datamined images and may change.",
+    "pt-BR": "Digimon Alysion: o BT5 entra no conjunto beta, junto com 23 cartas novas de BD05, BD06, BD07 e ED01. Elas só podem ser usadas no modo de batalha beta. O texto das cartas novas de BD06, BD07 e ED01 vem de imagens extraídas dos dados do jogo e pode mudar.",
+    "es": "Digimon Alysion: BT5 entra en el grupo beta, junto con 23 cartas nuevas de BD05, BD06, BD07 y ED01. Solo se pueden usar en el modo de batalla beta. El texto de las cartas nuevas de BD06, BD07 y ED01 procede de imágenes extraídas de los datos del juego y puede cambiar.",
+    "it": "Digimon Alysion: BT5 entra nel gruppo beta, insieme a 23 nuove carte di BD05, BD06, BD07 ed ED01. Sono utilizzabili solo nella modalità di gioco beta. Il testo delle nuove carte di BD06, BD07 ed ED01 proviene da immagini estratte dai dati del gioco e può cambiare."
+  },
+  "releases.1.110.0-beta.feature.boosterLab": {
+    "en": "Booster lab: save the cards you open in named binders, and open English, Japanese or Simplified Chinese boxes. Pack size, box size and contents follow the region. The contents of Japanese and Chinese boxes are estimates.",
+    "pt-BR": "Laboratório de boosters: guarde as cartas que você abre em fichários com nome e abra caixas em inglês, japonês ou chinês simplificado. O tamanho do pacote, o tamanho da caixa e o conteúdo seguem a região. O conteúdo das caixas japonesas e chinesas é uma estimativa.",
+    "es": "Laboratorio de sobres: guarda las cartas que abres en carpetas con nombre y abre cajas en inglés, japonés o chino simplificado. El tamaño del sobre, el de la caja y el contenido siguen la región. El contenido de las cajas japonesas y chinas es una estimación.",
+    "it": "Laboratorio bustine: salva le carte che apri in raccoglitori con nome e apri box in inglese, giapponese o cinese semplificato. La dimensione della busta, quella del box e il contenuto seguono la regione. Il contenuto dei box giapponesi e cinesi è una stima."
+  },
+  "releases.1.110.0-beta.feature.rankedMetaCards": {
+    "en": "The ranked meta table shows card usage per archetype.",
+    "pt-BR": "A tabela do meta ranqueado mostra o uso de cartas por arquétipo.",
+    "es": "La tabla del meta clasificatorio muestra el uso de cartas por arquetipo.",
+    "it": "La tabella del meta classificato mostra l'uso delle carte per archetipo."
+  },
+  "releases.1.110.0-beta.feature.storyAndPractice": {
+    "en": "Story: in 23 Digimon World battles the opponent now plays a deck built around the Digimon of that battle, and story bosses have strategy tips. You can also practice against the bot with a starting hand you choose.",
+    "pt-BR": "História: em 23 batalhas do Digimon World, o oponente agora joga com um deck montado em torno do Digimon daquela batalha, e os chefes da história têm dicas de estratégia. Você também pode treinar contra o bot com uma mão inicial escolhida por você.",
+    "es": "Historia: en 23 batallas de Digimon World, el oponente ahora juega con un mazo construido en torno al Digimon de esa batalla, y los jefes de la historia tienen consejos de estrategia. También puedes practicar contra el bot con una mano inicial elegida por ti.",
+    "it": "Storia: in 23 battaglie di Digimon World l'avversario ora gioca con un mazzo costruito attorno al Digimon di quella battaglia, e i boss della storia hanno consigli di strategia. Puoi anche allenarti contro il bot con una mano iniziale scelta da te."
+  },
+  "releases.1.110.0-beta.feature.music": {
+    "en": "Music: a random soundtrack option that picks one track per match, an optional climax track that fades in when a player has no security left, and the game now remembers your own music file.",
+    "pt-BR": "Música: uma opção de trilha aleatória que escolhe uma faixa por partida, uma faixa de clímax opcional que entra quando um jogador fica sem segurança, e o jogo agora lembra o seu arquivo de música.",
+    "es": "Música: una opción de banda sonora aleatoria que elige una pista por partida, una pista de clímax opcional que entra cuando un jugador se queda sin seguridad, y el juego ahora recuerda tu archivo de música.",
+    "it": "Musica: un'opzione di colonna sonora casuale che sceglie una traccia per partita, una traccia di climax opzionale che entra quando un giocatore resta senza sicurezza, e il gioco ora ricorda il tuo file musicale."
+  },
+  "releases.1.110.0-beta.feature.installApp": {
+    "en": "An Install app button in the settings, with steps for iPhone and iPad.",
+    "pt-BR": "Um botão Instalar aplicativo nas configurações, com o passo a passo para iPhone e iPad.",
+    "es": "Un botón Instalar aplicación en los ajustes, con los pasos para iPhone y iPad.",
+    "it": "Un pulsante Installa app nelle impostazioni, con i passaggi per iPhone e iPad."
+  },
+  "releases.1.110.0-beta.fix.botBreedingStall": {
+    "en": "The bot no longer stalls its turn in the breeding phase after the game refuses one of its actions.",
+    "pt-BR": "O bot não trava mais o turno na fase de criação depois que o jogo recusa uma ação dele.",
+    "es": "El bot ya no se queda bloqueado en la fase de crianza después de que el juego rechaza una de sus acciones.",
+    "it": "Il bot non si blocca più nella fase di allevamento dopo che il gioco rifiuta una sua azione."
+  },
+  "releases.1.110.0-beta.fix.botRematch": {
+    "en": "After a match against the bot, the result screen offers a rematch against the same bot deck.",
+    "pt-BR": "Depois de uma partida contra o bot, a tela de resultado oferece revanche contra o mesmo deck do bot.",
+    "es": "Después de una partida contra el bot, la pantalla de resultado ofrece la revancha contra el mismo mazo del bot.",
+    "it": "Dopo una partita contro il bot, la schermata del risultato offre la rivincita contro lo stesso mazzo del bot."
+  },
+  "releases.1.110.0-beta.fix.replayPractice": {
+    "en": "Starting a practice match from a replay moment works again.",
+    "pt-BR": "Iniciar uma partida de treino a partir de um momento do replay voltou a funcionar.",
+    "es": "Iniciar una partida de práctica desde un momento de la repetición vuelve a funcionar.",
+    "it": "Avviare una partita di allenamento da un momento del replay funziona di nuovo."
+  },
+  "releases.1.110.0-beta.fix.digivolutionCostZone": {
+    "en": "A digivolution cost reduction that names the hand or the trash now applies only to a digivolution from that zone. This changes ED01-04, EX2-033, ST13-04, BT3-111, BT7-025, BT7-051, BT21-020 and BT9-077.",
+    "pt-BR": "Uma redução de custo de digievolução que cita a mão ou o lixo agora vale só para a digievolução a partir dessa zona. Isso muda ED01-04, EX2-033, ST13-04, BT3-111, BT7-025, BT7-051, BT21-020 e BT9-077.",
+    "es": "Una reducción del coste de digievolución que nombra la mano o el descarte ahora solo se aplica a una digievolución desde esa zona. Esto cambia ED01-04, EX2-033, ST13-04, BT3-111, BT7-025, BT7-051, BT21-020 y BT9-077.",
+    "it": "Una riduzione del costo di digievoluzione che nomina la mano o gli scarti ora vale solo per una digievoluzione da quella zona. Questo cambia ED01-04, EX2-033, ST13-04, BT3-111, BT7-025, BT7-051, BT21-020 e BT9-077."
+  },
+  "releases.1.110.0-beta.fix.layout": {
+    "en": "Layout fixes: the keyboard help bar no longer covers the hand or wraps to two rows, a large hand on phones scrolls, and phone replay buttons no longer cover the opponent's bar.",
+    "pt-BR": "Correções de layout: a barra de atalhos do teclado não cobre mais a mão nem quebra em duas linhas, uma mão grande no celular rola, e os botões do replay no celular não cobrem mais a barra do oponente.",
+    "es": "Correcciones de diseño: la barra de ayuda del teclado ya no tapa la mano ni se parte en dos filas, una mano grande en el móvil se desplaza, y los botones de la repetición en el móvil ya no tapan la barra del oponente.",
+    "it": "Correzioni di layout: la barra di aiuto della tastiera non copre più la mano e non va a capo su due righe, una mano grande sul telefono scorre, e i pulsanti del replay sul telefono non coprono più la barra dell'avversario."
+  },
+  "releases.1.109.0-beta.summary": {
+    "en": "This update adds three DATA SQUAD Tamers from EX14 and lets you choose the order of cards that return from the hand or trash to a deck.",
+    "pt-BR": "Esta atualização adiciona três Tamers DATA SQUAD do EX14 e permite escolher a ordem das cartas que voltam da mão ou do lixo para um deck.",
+    "es": "Esta actualización añade tres Tamers DATA SQUAD de EX14 y te permite elegir el orden de las cartas que vuelven de la mano o del descarte a un mazo.",
+    "it": "Questo aggiornamento aggiunge tre Tamer DATA SQUAD di EX14 e ti permette di scegliere l'ordine delle carte che tornano dalla mano o dagli scarti in un mazzo."
+  },
+  "releases.1.109.0-beta.feature.dataSquadTamers": {
+    "en": "Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) and Masaki Nitta (EX14-073) are now playable. Yuma and Tsukasa have English and Japanese artwork. Masaki has English artwork only.",
+    "pt-BR": "Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) e Masaki Nitta (EX14-073) já estão disponíveis para jogar. Yuma e Tsukasa têm artes em inglês e japonês. Masaki tem arte só em inglês.",
+    "es": "Ya puedes jugar a Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) y Masaki Nitta (EX14-073). Yuma y Tsukasa tienen ilustraciones en inglés y japonés. Masaki solo tiene ilustración en inglés.",
+    "it": "Yuma Kagura (EX14-068), Tsukasa Kagura (EX14-071) e Masaki Nitta (EX14-073) sono ora disponibili. Yuma e Tsukasa hanno illustrazioni in inglese e giapponese. Masaki ha solo l'illustrazione in inglese."
+  },
+  "releases.1.109.0-beta.feature.kuzuhamonArt": {
+    "en": "A new alternate art is available for Kuzuhamon: Maid Mode (EX14-024).",
+    "pt-BR": "Há uma nova arte alternativa para Kuzuhamon: Maid Mode (EX14-024).",
+    "es": "Hay una nueva ilustración alternativa para Kuzuhamon: Maid Mode (EX14-024).",
+    "it": "È disponibile una nuova illustrazione alternativa per Kuzuhamon: Maid Mode (EX14-024)."
+  },
+  "releases.1.109.0-beta.fix.deckReturnOrder": {
+    "en": "When your effect returns two or more cards from the hand or trash to a deck, you now choose their order. This includes Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) and Phoenixmon (BT23-015).",
+    "pt-BR": "Quando um efeito seu devolve duas ou mais cartas da mão ou do lixo para um deck, agora você escolhe a ordem delas. Isso inclui Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) e Phoenixmon (BT23-015).",
+    "es": "Cuando un efecto tuyo devuelve dos o más cartas de la mano o del descarte a un mazo, ahora eliges su orden. Esto incluye a Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) y Phoenixmon (BT23-015).",
+    "it": "Quando un tuo effetto rimette due o più carte dalla mano o dagli scarti in un mazzo, ora ne scegli l'ordine. Questo vale anche per Imperialdramon: Paladin Mode ACE (BT17-077), CatchMamemon (BT8-065), Thundermon (EX13-053) e Phoenixmon (BT23-015)."
+  },
+  "releases.1.109.0-beta.fix.printedTraits": {
+    "en": "Nine cards now show the traits printed on the card. For example, Mojyamon (BT6-024) now has [Rare Animal] and Kakkinmon (EX6-005) has [Armor].",
+    "pt-BR": "Nove cartas agora mostram os traços impressos na carta. Por exemplo, Mojyamon (BT6-024) agora tem [Rare Animal] e Kakkinmon (EX6-005) tem [Armor].",
+    "es": "Nueve cartas ahora muestran los rasgos impresos en la carta. Por ejemplo, Mojyamon (BT6-024) ahora tiene [Rare Animal] y Kakkinmon (EX6-005) tiene [Armor].",
+    "it": "Nove carte ora mostrano i tratti stampati sulla carta. Per esempio, Mojyamon (BT6-024) ora ha [Rare Animal] e Kakkinmon (EX6-005) ha [Armor]."
+  },
   "releases.1.108.0-beta.summary": {
     "en": "This update redesigns the match screen, asks one question instead of two when an effect uses a card from your hand, and fixes ＜Piercing＞ and three cards.",
     "pt-BR": "Esta atualização redesenha a tela da partida, faz uma pergunta em vez de duas quando um efeito usa uma carta da sua mão e corrige o ＜Piercing＞ e três cartas.",

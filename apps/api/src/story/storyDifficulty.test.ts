@@ -11,7 +11,7 @@ import { getStoryScenario } from "#api/story/getStoryScenario";
 import { getStoryScenarioDeck } from "#api/story/getStoryScenarioDeck";
 import { getStorySeatDeck } from "#api/story/getStorySeatDeck";
 import { shuffleStoryDecks } from "#api/story/shuffleStoryDecks";
-import { seitenGokuumonStoryDeck } from "#api/story/decks/seitenGokuumonStoryDeck";
+import { handBuiltStoryOpponentDecks } from "#api/story/handBuiltStoryOpponentDecks";
 
 const playableBattles = catalogStoryBattles.filter((battle) => battle.playable);
 
@@ -65,14 +65,17 @@ describe("story difficulty", () => {
       [1, battle.opponentDeckRef!],
     ] as const) {
       const deck = getStorySeatDeck({ fixture, seat });
-      const source = battleId === "bb13" && seat === 1 ? seitenGokuumonStoryDeck : getStoryScenarioDeck({ ref });
+      const handBuilt = seat === 1 ? handBuiltStoryOpponentDecks.get(battleId) : undefined;
+      const source = handBuilt ?? getStoryScenarioDeck({ ref });
       expect([...deck.mainDeck, ...deck.eggDeck].sort()).toEqual(getSourceCards(source));
     }
     expect(player.battleArea).toEqual([]);
     const permanents = opponent.battleArea as PermanentSpec[];
     const canBuildPermanent =
       difficulty.opponentLevel !== null &&
-      getSourceCards(getStoryScenarioDeck({ ref: battle.opponentDeckRef! })).some((card) => {
+      getSourceCards(
+        handBuiltStoryOpponentDecks.get(battleId) ?? getStoryScenarioDeck({ ref: battle.opponentDeckRef! }),
+      ).some((card) => {
         const level = getCardDefinition(card)?.level ?? 0;
         return level >= 3 && level <= difficulty.opponentLevel!;
       });

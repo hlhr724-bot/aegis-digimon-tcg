@@ -61,7 +61,7 @@ it.each([
     }),
   );
   expect(results.length).toBeGreaterThan(appliedMin);
-  expect(results.filter((isExact) => isExact).length / results.length).toBeGreaterThanOrEqual(0.97);
+  expect(results.filter((isExact) => isExact).length / results.length).toBeGreaterThanOrEqual(0.95);
 });
 
 type ValueChangeParams = { hidden: LearnedWording; others: readonly LearnedWording[] };

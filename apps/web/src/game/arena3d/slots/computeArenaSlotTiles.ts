@@ -93,18 +93,24 @@ function placeLaneTiles(params: LaneParams): ArenaSlotTile[] {
   return placePackedTiles(params);
 }
 
-function listLaneDepths(lanes: ArenaLaneLayout): number[] {
-  return lanes.count === BattleLanes.One ? [lanes.digimonDepth] : [lanes.digimonDepth, lanes.supportDepth];
+function isAtDepth(slot: ArenaRowSlot, depth: number): boolean {
+  return Math.abs(Math.abs(slot.z) - depth) < LANE_TOLERANCE;
+}
+
+function listRowDepths(slots: readonly ArenaRowSlot[], lanes: ArenaLaneLayout): number[] {
+  const laneDepths = lanes.count === BattleLanes.One ? [lanes.digimonDepth] : [lanes.digimonDepth, lanes.supportDepth];
+  const isWrapped = slots.some((slot) => !laneDepths.some((depth) => isAtDepth(slot, depth)));
+  return isWrapped ? [...new Set(slots.map((slot) => Math.abs(slot.z)))] : laneDepths;
 }
 
 export function computeArenaSlotTiles({ rows, lanes }: Params): ArenaSlotTile[] {
   return [Side.Viewer, Side.Opponent].flatMap((side) =>
-    listLaneDepths(lanes).flatMap((depth) =>
+    listRowDepths(rows[side], lanes).flatMap((depth) =>
       placeLaneTiles({
         lanes,
         depth,
         side,
-        slots: rows[side].filter((slot) => Math.abs(Math.abs(slot.z) - depth) < LANE_TOLERANCE),
+        slots: rows[side].filter((slot) => isAtDepth(slot, depth)),
       }),
     ),
   );

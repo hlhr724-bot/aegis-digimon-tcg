@@ -569,7 +569,7 @@
 .ranked-podium__stats {
   display: grid;
   grid-area: stats;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 0.7fr);
   align-items: end;
   gap: var(--ds-space-3);
   margin: 0;
@@ -1054,7 +1054,7 @@
     text-align: center;
   }
   .ranked-podium__stats {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 0.7fr);
     padding-top: var(--ds-space-2);
   }
   .ranked-podium__rating {
@@ -1935,4 +1935,18 @@
 }
 .ranked-matchup-grid td[data-empty="true"] {
   background: var(--ds-fill);
+}
+
+.ranked-record-split {
+  display: block;
+  color: var(--aegis-panel-muted);
+  font-size: 0.75em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.ranked-record-split > span {
+  white-space: nowrap;
+}
+.ranked-podium__stats .ranked-record-split {
+  white-space: normal;
 }

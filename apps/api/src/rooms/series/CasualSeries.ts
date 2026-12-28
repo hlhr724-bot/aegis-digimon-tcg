@@ -36,11 +36,22 @@ export interface SeriesRoomPort {
   sendToSeat(seat: Seat, message: SeriesSeatMessage): void;
   createNextRoom(options: SeriesContinuationOptions): Promise<string>;
   logError(...data: unknown[]): void;
+  seriesFinished?(outcome: SeriesOutcome): void;
 }
+
+export interface SeriesOutcome {
+  winnerSeat: Seat | -1;
+  reason: SeriesEndReason;
+  seats: [SeriesOutcomeSeat | undefined, SeriesOutcomeSeat | undefined];
+  matchLogIds?: string[];
+}
+
+export type SeriesOutcomeSeat = Omit<SeriesSeat, "token">;
 
 export interface SeriesSettings {
   bestOf: MatchBestOf;
   allowRollback?: boolean;
+  spectatorsCanChat?: boolean;
   matchTimer: boolean;
   timerStartSeconds: number;
   unlimited?: boolean;
@@ -48,6 +59,7 @@ export interface SeriesSettings {
   customBuild?: string;
   roomCode?: string;
   spectatorCode?: string;
+  rankedPairId?: string;
 }
 
 export type SeriesSeatDeck = Pick<SeriesSeat, "deck" | "deckId" | "deckName" | "community">;
@@ -76,6 +88,7 @@ export class CasualSeries {
   /** Who went first in this room's game; the seed decides it in game 1. */
   private firstSeat: Seat | undefined;
   private continued = false;
+  private readonly matchLogIds: string[];
 
   private constructor(
     private readonly port: SeriesRoomPort,
@@ -84,6 +97,7 @@ export class CasualSeries {
     private readonly settings: SeriesSettings,
     private readonly results: GameResult[],
   ) {
+    this.matchLogIds = [...(record?.matchLogIds ?? [])];
     const series = port.state.series;
     series.bestOf = settings.bestOf;
     series.gameNumber = results.length + 1;
@@ -170,6 +184,10 @@ export class CasualSeries {
     }
   }
 
+  forgetArrival(seat: Seat): void {
+    this.arrived.delete(seat);
+  }
+
   /** Re-sends the seat's token to a client that reconnected between games. */
   resendSeat(seat: Seat): void {
     const token = this.record?.seats[seat].token;
@@ -183,6 +201,7 @@ export class CasualSeries {
   recordGame(result: GameResult, departedSeat: Seat | undefined): void {
     if (this.over) return;
     this.results.push(result);
+    this.matchLogIds.push(this.port.state.matchLogId);
     const series = this.port.state.series;
     series.results.push(result);
     series.wins0 = winsOf(this.results, 0);
@@ -301,7 +320,13 @@ export class CasualSeries {
     series.chooserSeat = -1;
     series.choiceSecondsLeft = 0;
     series.nextFirstSeat = firstSeat ?? -1;
-    this.record = { ...this.record, results: [...this.results], firstSeat, nonce: randomUUID() };
+    this.record = {
+      ...this.record,
+      results: [...this.results],
+      matchLogIds: [...this.matchLogIds],
+      firstSeat,
+      nonce: randomUUID(),
+    };
     void this.openNextRoom(this.record);
   }
 
@@ -337,6 +362,7 @@ export class CasualSeries {
       roomName: this.port.roomName,
       bestOf: this.settings.bestOf,
       allowRollback: this.settings.allowRollback === true,
+      spectatorsCanChat: this.settings.spectatorsCanChat === true,
       matchTimer: this.settings.matchTimer,
       timerStartSeconds: this.settings.timerStartSeconds,
       unlimited: this.settings.unlimited === true,
@@ -344,6 +370,7 @@ export class CasualSeries {
       ...(this.settings.customBuild ? { customBuild: this.settings.customBuild } : {}),
       ...(this.settings.roomCode ? { roomCode: this.settings.roomCode } : {}),
       ...(this.settings.spectatorCode ? { spectatorCode: this.settings.spectatorCode } : {}),
+      ...(this.settings.rankedPairId ? { rankedPairId: this.settings.rankedPairId } : {}),
       results: [...this.results],
       seats: [
         { ...seats[0], token: token() },
@@ -361,12 +388,24 @@ export class CasualSeries {
     series.phase = "over";
     series.chooserSeat = -1;
     series.choiceSecondsLeft = 0;
-    series.winnerSeat = verdict.kind === "won" ? verdict.winnerSeat : -1;
+    const winnerSeat = verdict.kind === "won" ? verdict.winnerSeat : -1;
+    series.winnerSeat = winnerSeat;
     series.endReason = reason;
+    const knowsEveryLog = this.matchLogIds.length === this.results.length;
+    this.port.seriesFinished?.({
+      winnerSeat,
+      reason,
+      seats: [this.outcomeSeat(0), this.outcomeSeat(1)],
+      ...(knowsEveryLog ? { matchLogIds: [...this.matchLogIds] } : {}),
+    });
     if (this.record)
       void seriesDirectory()
         .remove(this.id)
         .catch((error: unknown) => this.port.logError("[CasualSeries] could not forget a finished series", error));
+  }
+
+  private outcomeSeat(seat: Seat): SeriesOutcomeSeat | undefined {
+    return this.record?.seats[seat] ?? this.port.seatSnapshot(seat);
   }
 
   private clearChoice(): void {

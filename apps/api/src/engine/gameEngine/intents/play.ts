@@ -325,8 +325,10 @@ export function validateAppFusion(
       : appFusionCostFor(result.cardId, { topNames, linkedNames: [linkedName] });
   if (printedCost === undefined || resultDefinition === undefined) return { ok: false, reason: "illegal-target" };
   const passiveCost =
-    deps.adjustedDigivolveCost?.(engine.state, source, printedCost, resultDefinition, { consumeOnce: false }) ??
-    printedCost;
+    deps.adjustedDigivolveCost?.(engine.state, source, printedCost, resultDefinition, {
+      consumeOnce: false,
+      originZone: "hand",
+    }) ?? printedCost;
   const potentialReduction =
     deps.potentialInteractiveDigivolveReduction?.(engine.state, seat, source, resultDefinition) ?? 0;
   const projectedCost = Math.max(0, passiveCost - potentialReduction);
@@ -365,8 +367,10 @@ export function handleAppFusion(
       await deps.prepareDigivolveCost?.(engine.state, seat, source, result, resultDefinition);
       if (!samePublicAppFusionSnapshot()) return undefined;
       const adjusted =
-        deps.adjustedDigivolveCost?.(engine.state, source, printedCost, resultDefinition, { consumeOnce: true }) ??
-        printedCost;
+        deps.adjustedDigivolveCost?.(engine.state, source, printedCost, resultDefinition, {
+          consumeOnce: true,
+          originZone: "hand",
+        }) ?? printedCost;
       const interactiveReduction =
         (await deps.activateInteractiveDigivolveReduction?.(
           engine.state,

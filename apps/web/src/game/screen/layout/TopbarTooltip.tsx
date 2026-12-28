@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
+import { type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { useAnchoredTooltip } from "../../useAnchoredTooltip";
 
 export type TopbarTooltipId =
@@ -15,7 +15,6 @@ export type TopbarTooltipId =
 
 export function useTopbarTooltip() {
   const tooltip = useAnchoredTooltip<TopbarTooltipId>({ preferAbove: false });
-  const focusCameFromPointer = useRef(false);
   function describe(
     id: TopbarTooltipId,
     text: string,
@@ -26,22 +25,15 @@ export function useTopbarTooltip() {
       "aria-describedby": tooltip.open?.id === id ? tooltip.tooltipId : undefined,
       onMouseEnter: (event) => tooltip.show(id, event.currentTarget),
       onMouseLeave: tooltip.closeSoon,
-      onPointerDown: () => {
-        focusCameFromPointer.current = true;
-      },
       onClick: (event) => {
-        focusCameFromPointer.current = false;
         tooltip.close();
         onActivate?.(event);
       },
       onFocus: (event) => {
-        if (focusCameFromPointer.current) return;
+        if (!event.currentTarget.matches(":focus-visible")) return;
         tooltip.show(id, event.currentTarget);
       },
-      onBlur: () => {
-        focusCameFromPointer.current = false;
-        tooltip.closeSoon();
-      },
+      onBlur: tooltip.closeSoon,
     };
   }
   return { ...tooltip, describe };

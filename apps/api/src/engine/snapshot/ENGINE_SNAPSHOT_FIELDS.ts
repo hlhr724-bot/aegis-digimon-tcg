@@ -100,6 +100,7 @@ export const ENGINE_SNAPSHOT_FIELDS = new Set([
   "ruleTriggerPool",
   "securityCheckDepth",
   "declinedAttackArts",
+  "announcedTimeoutTurns",
   "visibilityNotify",
   "state",
   "hooks",

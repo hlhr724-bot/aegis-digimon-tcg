@@ -1,5 +1,6 @@
 import { FriendReplayStore } from "#api/replays/FriendReplayStore";
 import { ReplayAnnotationStore } from "#api/replays/annotations/ReplayAnnotationStore";
+import { ReplayCommentStore } from "#api/replays/comments/ReplayCommentStore";
 import { ReplayVisibility } from "@aegis/shared/replays/ReplayVisibility";
 import { isDeckFormat, type DeckFormat } from "@aegis/shared/deckFormat";
 import {
@@ -116,6 +117,7 @@ export interface DriveAccess {
 export class ReplayLibrary {
   readonly friendFiles: FriendReplayStore;
   readonly annotations: ReplayAnnotationStore;
+  readonly comments: ReplayCommentStore;
   private readonly apiKey?: string;
   private readonly fetch: typeof fetch;
 
@@ -125,6 +127,7 @@ export class ReplayLibrary {
   ) {
     this.friendFiles = new FriendReplayStore(accounts);
     this.annotations = new ReplayAnnotationStore(accounts, this);
+    this.comments = new ReplayCommentStore(accounts, this);
     this.apiKey = drive.apiKey || undefined;
     this.fetch = drive.fetch ?? fetch;
   }

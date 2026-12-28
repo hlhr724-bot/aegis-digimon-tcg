@@ -267,7 +267,8 @@
   align-items: start;
 }
 
-.match-notice[data-variant="rejection"] {
+.match-notice[data-variant="rejection"],
+.match-notice[data-variant="timeout"] {
   --notice-rgb: 255 122 107;
 }
 

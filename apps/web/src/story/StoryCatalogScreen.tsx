@@ -5,11 +5,13 @@ import { storyCampaignArtwork } from "@/story/storyCampaignArtwork";
 import type { StoryCampaignProgress } from "@aegis/shared/story/StoryCampaignProgress";
 import { canStartStoryBattle } from "@aegis/shared/story/canStartStoryBattle";
 import { request } from "@/account/client";
+import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import { getTranslatedStoryText } from "@/i18n/getTranslatedStoryText";
 import { getStoryGuestToken } from "@/story/getStoryGuestToken";
 import { getStoryCampaignBattleIds } from "@/story/getStoryCampaignBattleIds";
+import { getStoryTipKey } from "@/story/getStoryTipKey";
 import { useStoryCampaignBattles } from "@/story/useStoryCampaignBattles";
 
 type StoryDeckOption = { id: string; name: string };
@@ -85,6 +87,7 @@ export function StoryCatalogScreen({ campaignId, signedIn, decks, onStart }: Par
           const won = progress?.completed.includes(battle.id) === true;
           const unlocked = canStartStoryBattle({ battle, completed: progress?.completed ?? [] });
           const difficulty = difficulties.get(battle.id);
+          const tipKey = getStoryTipKey(battle.id);
           return (
             <li key={battle.id} data-completed={won || undefined}>
               <div className="story-catalog-list__art">
@@ -97,6 +100,14 @@ export function StoryCatalogScreen({ campaignId, signedIn, decks, onStart }: Par
                   {battle.isOptional && <> · {t("story.optionalChallenge")}</>}
                 </p>
                 <h3>{getTranslatedStoryText({ text: battle.title, locale })}</h3>
+                {tipKey && (
+                  <p className="story-catalog-list__tip">
+                    <Icons.Lightbulb size={16} />
+                    <span>
+                      <strong>{t("story.tipLabel")}:</strong> {t(tipKey)}
+                    </span>
+                  </p>
+                )}
               </div>
               <div className="story-catalog-list__action">
                 <span>{unlocked ? t(won ? "story.completed" : "story.ready") : t("story.locked")}</span>

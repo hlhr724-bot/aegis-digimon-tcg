@@ -38,6 +38,7 @@ export function MatchStatusOverlays({
   onCloseBugReport,
   onMenu,
   onRematch,
+  onRematchSameBotDeck,
   onLeaveDropped,
   returnsToRoom,
 }: {
@@ -86,6 +87,7 @@ export function MatchStatusOverlays({
   onCloseBugReport: () => void;
   onMenu: () => void;
   onRematch: () => void;
+  onRematchSameBotDeck?: () => void;
   /** Asks to leave the match while the opponent is gone; leaving counts as a surrender. */
   onLeaveDropped: () => void;
   returnsToRoom?: boolean;
@@ -143,6 +145,7 @@ export function MatchStatusOverlays({
           cardsRevealed={gameOver.cardsRevealed}
           onMenu={onMenu}
           onRematch={onRematch}
+          onRematchSameBotDeck={onRematchSameBotDeck}
           returnsToRoom={returnsToRoom}
           series={gameOver.series}
           rematch={gameOver.rematch}

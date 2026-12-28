@@ -33,7 +33,7 @@ export function ProfileScreen({
   avatarMenuRequest,
 }: {
   onCopyDeck?: (deck: DeckListing) => void;
-  onPlayFromHere?: (position: ReplayPosition) => void;
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
   account: RemoteAccount | null | undefined;
   onAccountChange?: (account: RemoteAccount) => void;
   player: PlayerIdentity;
@@ -106,12 +106,12 @@ export function ProfileScreen({
             </div>
             <CopyLinkButton route={{ screen: "community", communityPlayerId: account.id }} size="sm" />
           </section>
-          <PublicProfileEditor key={account.id} accountId={account.id} />
-          <ProfileRankedSection key={account.id} />
+          <PublicProfileEditor key={`editor:${account.id}`} accountId={account.id} />
+          <ProfileRankedSection key={`ranked:${account.id}`} />
           {trophiesShown ? <TrophyCabinet accountId={account.id} /> : null}
           <DriveConnectCard signedIn />
           <MatchHistory
-            key={account.id}
+            key={`history:${account.id}`}
             onCopyDeck={onCopyDeck}
             onWinRateChange={updateRate}
             onOpenFile={(blob) => void file.open(blob)}

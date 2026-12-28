@@ -1,5 +1,6 @@
 import { RankedRoundTimer } from "@/ranked/RankedRoundTimer";
 import { MatchInactivity } from "@aegis/shared/MatchInactivity";
+import { MATCH_TIMER_TIMEOUT_LIMIT } from "@aegis/shared/matchTimer";
 import { createPortal } from "react-dom";
 import type { GameState, Seat } from "@aegis/shared";
 import { useTranslation } from "../i18n";
@@ -42,6 +43,9 @@ export function MatchTimer({
     ? t("game.timer.decisionAndMatch", { decision: state.inactivityRemainingSeconds, match: remaining })
     : "";
   const warning = inactivity ? t("game.timer.inactivityWarning", { seconds: state.inactivityRemainingSeconds }) : "";
+  const timeouts = seat === 0 ? state.timerTimeouts0 : state.timerTimeouts1;
+  const timeoutInfo =
+    timeouts > 0 ? t("game.timer.timeoutInfo", { count: timeouts, limit: MATCH_TIMER_TIMEOUT_LIMIT }) : "";
   const owner = t(opponent ? "game.timer.opponent" : "game.timer.you");
   const label = mulligan ? `${owner} (${t("game.timer.mulligan")})` : owner;
   return (
@@ -58,7 +62,7 @@ export function MatchTimer({
         docked && opponent ? "docked-opponent-match-timer" : opponent ? "opponent-match-timer" : "viewer-match-timer"
       }
       role="timer"
-      aria-label={`${label}: ${formatMatchTime(remaining)}. ${t(active ? "game.playing" : "game.timer.paused")}${decisionInfo ? `. ${decisionInfo}` : ""}${warning ? ` ${warning}` : ""}`}
+      aria-label={`${label}: ${formatMatchTime(remaining)}. ${t(active ? "game.playing" : "game.timer.paused")}${decisionInfo ? `. ${decisionInfo}` : ""}${warning ? ` ${warning}` : ""}${timeoutInfo ? `. ${timeoutInfo}` : ""}`}
     >
       {opponent || docked ? (
         <span className="match-timer__owner" aria-hidden="true">
@@ -91,6 +95,12 @@ export function MatchTimer({
           </span>
         </>
       )}
+      {timeouts > 0 ? (
+        <span className="match-timer__budget" data-budget="timeouts" data-low aria-hidden="true">
+          <span className="match-timer__caption">{t("game.timer.timeouts")}</span>
+          <strong className="match-timer__value">{`${timeouts}/${MATCH_TIMER_TIMEOUT_LIMIT}`}</strong>
+        </span>
+      ) : null}
       {!opponent ? <RankedRoundTimer state={state} /> : null}
     </div>
   );

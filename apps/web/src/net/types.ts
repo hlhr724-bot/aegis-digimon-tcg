@@ -18,10 +18,12 @@ export interface AegisJoinOptions {
   storyBattleId?: string;
   storyOwnDeck?: boolean;
   replayPractice?: ReplayPosition;
+  controlsBothSeats?: boolean;
   storyGuestToken?: string;
   allowRollback?: boolean;
   requireApproval?: boolean;
   spectatorsSeeHands?: boolean;
+  spectatorsCanChat?: boolean;
   turnOrder?: import("@aegis/shared/protocol/PrivateTurnOrder").PrivateTurnOrder;
   spectator?: boolean;
   displayName: string;
@@ -45,6 +47,7 @@ export interface AegisJoinOptions {
   format?: import("@aegis/shared").DeckFormat;
   botDeck?: AegisJoinOptions["deck"];
   botHandicap?: import("@aegis/shared/bot/BotHandicap").BotHandicap;
+  openingHand?: readonly string[];
   authTicket?: string;
   /** How this client paces a chain of triggered effects; a bot opponent follows `sequential` pacing. */
   presentationPacing?: "current" | "sequential";

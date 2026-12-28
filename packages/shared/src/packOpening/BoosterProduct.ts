@@ -1,3 +1,4 @@
+import type { BoosterRegion } from "#shared/packOpening/BoosterRegion";
 import type { BoosterProductUnavailableReason } from "#shared/packOpening/BoosterProductUnavailableReason";
 
 export type BoosterPrinting = {
@@ -11,7 +12,7 @@ export type BoosterProduct = {
   value: string;
   label: string;
   coverUrl: string;
-  region: "English/world";
+  region: typeof BoosterRegion.WORLD.value;
   releaseDate: string;
   cardsPerPack: number;
   packsPerBox: number;

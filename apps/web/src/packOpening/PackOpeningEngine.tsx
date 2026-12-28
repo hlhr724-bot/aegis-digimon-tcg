@@ -1,8 +1,9 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 import type { PackOpeningSource } from "@/packOpening/PackOpeningSource";
 import { CardDetailDrawer } from "@/screens/CardDetailDrawer";
 import { PackOpeningResults } from "@/packOpening/PackOpeningResults";
+import { PACK_SIZE } from "@/packOpening/results/packSize";
 import { getNextBatchFrame } from "@/packOpening/getNextBatchFrame";
 import { PackOpeningProgress } from "@/packOpening/PackOpeningProgress";
 import { listPackAlternateArts } from "@aegis/shared/packOpening/listPackAlternateArts";
@@ -46,9 +47,10 @@ type PackOpeningParams = {
   source: PackOpeningSource;
   onBack?: () => void;
   backLabel?: string;
+  children?: ReactNode;
 };
 
-export function PackOpeningEngine({ source, onBack, backLabel }: PackOpeningParams) {
+export function PackOpeningEngine({ source, onBack, backLabel, children }: PackOpeningParams) {
   const { t } = useTranslation();
   const { progress, saveFailed, drawPacks, startBox, startNextBox, sets, totalPacks, allocation } = source;
   const restored = source.presentation;
@@ -390,7 +392,7 @@ export function PackOpeningEngine({ source, onBack, backLabel }: PackOpeningPara
   }
 
   function inspectCard(index: number) {
-    setSummaryPage(Math.floor(index / (allocation?.[0]?.length || 12)));
+    setSummaryPage(Math.floor(index / (allocation?.[0]?.length || source.cardsPerPack || PACK_SIZE)));
     setInspectedIndex(index);
     stage.current?.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
   }
@@ -424,7 +426,7 @@ export function PackOpeningEngine({ source, onBack, backLabel }: PackOpeningPara
         inspectedIndex !== undefined ||
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLAnchorElement ||
-        (event.target instanceof Element && event.target.closest("summary") !== null)
+        (event.target instanceof Element && event.target.closest('summary, [role="dialog"]') !== null)
       ) {
         return;
       }
@@ -447,7 +449,7 @@ export function PackOpeningEngine({ source, onBack, backLabel }: PackOpeningPara
     return () => window.removeEventListener("keydown", handleKey);
   }, [phase, revealNext, rotateBy, openFrontPack, inspectedIndex, immersive]);
 
-  const pageSize = allocation?.[0]?.length || 12;
+  const pageSize = allocation?.[0]?.length || source.cardsPerPack || PACK_SIZE;
   const summaryOffset = phase === PackOpeningPhase.SUMMARY.value ? summaryPage * pageSize : 0;
   const sceneCards = useMemo(
     () => (phase === PackOpeningPhase.SUMMARY.value ? cards.slice(summaryOffset, summaryOffset + pageSize) : cards),
@@ -810,6 +812,7 @@ export function PackOpeningEngine({ source, onBack, backLabel }: PackOpeningPara
           setPhase(PackOpeningPhase.SUMMARY.value);
         }}
       />
+      {children}
       {allocation ? null : (
         <div className="pack-opening-page__note">
           <p>Practice opening · Cards are not added to your collection</p>

@@ -74,6 +74,7 @@ export interface SetupEngineOptions {
   fixtureIds?: boolean;
   keepTurnOpenWithoutActions?: boolean;
   customMatch?: GameEngineHooks["customMatch"];
+  breedingHonorsMoveProhibition?: boolean;
   autoAcceptOptional?: boolean;
   /**
    * Answer every "use this effect?" prompt with no — the declined branch. Also answers a
@@ -200,6 +201,7 @@ export function setupEngine(boardOrOpts?: BoardSpec | SetupEngineOptions, maybeO
     seed: 1,
     ...(opts?.keepTurnOpenWithoutActions === true ? { keepTurnOpenWithoutActions: true } : {}),
     customMatch: opts?.customMatch,
+    ...(opts?.breedingHonorsMoveProhibition === true ? { breedingHonorsMoveProhibition: true } : {}),
     requestDecision: (seat, req) => {
       decisions.push({ seat, req });
       const promptRefused =

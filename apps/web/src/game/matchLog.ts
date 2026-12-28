@@ -73,6 +73,12 @@ export function describeEvent({
       return { text: t("log.matchStarted", { player: seatNames[event.firstSeat] }), kind: "sys" };
     case "phaseChanged":
       return null;
+    case "turnClockExpired":
+      return {
+        text: t("log.turnClockExpired", { player: seatNames[event.seat] }),
+        kind: mine(event.seat),
+        actorSeat: event.seat,
+      };
     case "turnEnded":
       return {
         text: t("log.turnEnded", { player: seatNames[event.endingSeat], nextPlayer: seatNames[event.nextSeat] }),

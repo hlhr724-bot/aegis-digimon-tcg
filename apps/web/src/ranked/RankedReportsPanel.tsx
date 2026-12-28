@@ -114,6 +114,9 @@ export function RankedReportsPanel({ signedIn, canJudge }: Props) {
 function RankedReportForm({ game, onDone }: FormProps) {
   const { t } = useTranslation();
   const descriptionId = useId();
+  const gameId = useId();
+  const choosesGame = game.gamesPlayed > 1;
+  const [gameNumber, setGameNumber] = useState(game.gamesPlayed);
   const [turn, setTurn] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
@@ -124,7 +127,12 @@ function RankedReportForm({ game, onDone }: FormProps) {
     try {
       await request("/ranked/reports", {
         method: "POST",
-        body: JSON.stringify({ pairId: game.pairId, turn: Number(turn), description: description.trim() }),
+        body: JSON.stringify({
+          pairId: game.pairId,
+          turn: Number(turn),
+          description: description.trim(),
+          ...(choosesGame ? { game: gameNumber } : {}),
+        }),
       });
       onDone(true);
     } catch (error) {
@@ -148,6 +156,25 @@ function RankedReportForm({ game, onDone }: FormProps) {
         void submitReport();
       }}
     >
+      {choosesGame ? (
+        <div className="aegis-field">
+          <label className="aegis-field__label" htmlFor={gameId}>
+            {t("ranked.report.gameChoice")}
+          </label>
+          <select
+            id={gameId}
+            className="aegis-field__control"
+            value={gameNumber}
+            onChange={(event) => setGameNumber(Number(event.target.value))}
+          >
+            {Array.from({ length: game.gamesPlayed }, (_, index) => index + 1).map((number) => (
+              <option key={number} value={number}>
+                {t("ranked.report.gameNumber", { game: number })}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       <Field
         label={t("ranked.report.turn")}
         hint={t("ranked.report.turnHint")}

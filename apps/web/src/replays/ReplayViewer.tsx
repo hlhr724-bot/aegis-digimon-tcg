@@ -26,7 +26,7 @@ type ReplayViewerProps = {
   initialIndex?: number;
   shareId?: string;
   onCopyDeck?: (deck: DeckListing) => void;
-  onPlayFromHere?: (position: ReplayPosition) => void;
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
 };
 
 export function ReplayViewer({

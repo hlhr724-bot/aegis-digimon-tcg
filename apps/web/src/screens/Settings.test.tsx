@@ -11,6 +11,7 @@ import { isKeepAwakeEnabled, setKeepAwakeEnabled } from "../design/keepAwake";
 import { areProfileStatsShown, setProfileStatsShown } from "../account/profileStats";
 import type { RemoteAccount } from "../account/client";
 import { setSoundEnabled } from "../design/sound";
+import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { isChatSoundEnabled, setChatSoundEnabled } from "../game/chat/chatSound";
 import { isMatchChatEnabled } from "@/game/chat/matchChatEnabled/isMatchChatEnabled";
 import { setMatchChatEnabled } from "@/game/chat/matchChatEnabled/setMatchChatEnabled";
@@ -345,4 +346,24 @@ describe("spectator identity privacy", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
     expect(toggle.getAttribute("aria-checked")).toBe("true");
   });
+});
+
+it("turns the tab title alert off even while sound is muted", () => {
+  setSoundEnabled(false);
+  render(
+    <I18nProvider>
+      <Settings player={player} account={null} dark={false} onToggleDark={() => undefined} />
+    </I18nProvider>,
+  );
+
+  const titleAlert = screen.getByRole<HTMLButtonElement>("switch", { name: /Tab title alert/ });
+  expect(titleAlert.getAttribute("aria-checked")).toBe("true");
+  expect(titleAlert.disabled).toBe(false);
+  fireEvent.click(titleAlert);
+
+  expect(titleAlertPreference.isEnabled()).toBe(false);
+  expect(localStorage.getItem("aegis.title-alert.enabled")).toBe("false");
+  titleAlertPreference.setEnabled(true);
+  setSoundEnabled(true);
+  cleanup();
 });

@@ -1,3 +1,4 @@
+import { actingSeatOf } from "@/game/actingSeatOf";
 import { IntentReceipts } from "@/net/IntentReceipts";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { connectRankedMatch } from "@/ranked/connectRankedMatch";
@@ -639,6 +640,7 @@ export interface PrivateRoomRules {
   format: DeckFormat;
   turnOrder: PrivateTurnOrder;
   spectatorsSeeHands?: boolean;
+  spectatorsCanChat?: boolean;
 }
 
 function privateRoomRules(value: {
@@ -649,6 +651,7 @@ function privateRoomRules(value: {
   turnOrder?: unknown;
   spectatorsSeeHands?: boolean;
   customBuild?: string;
+  spectatorsCanChat?: boolean;
 }): PrivateRoomRules {
   return {
     roomId: value.roomId,
@@ -658,6 +661,7 @@ function privateRoomRules(value: {
     format: deckFormat(value.format, value.unlimited),
     turnOrder: getPrivateTurnOrderEntry({ turnOrder: value.turnOrder }).value,
     ...(value.spectatorsSeeHands === true ? { spectatorsSeeHands: true } : {}),
+    ...(value.spectatorsCanChat === true ? { spectatorsCanChat: true } : {}),
   };
 }
 
@@ -722,7 +726,11 @@ const pendingIntents: { type: string; payload: Record<string, unknown> }[] = [];
 
 export function sendIntent(room: AegisRoom, intent: Intent): void {
   const { type, ...fields } = intent;
-  const payload = { ...fields, rollbackRevision: room.state.rollbackRevision ?? 0 };
+  const payload = {
+    ...fields,
+    rollbackRevision: room.state.rollbackRevision ?? 0,
+    ...(room.state.controlsBothSeats ? { actingSeat: actingSeatOf(room.state) } : {}),
+  };
   const receiptId = IntentReceipts.track({ room, type });
   if (room.connection?.isOpen) {
     room.send(type, receiptId === undefined ? payload : { ...payload, receiptId });

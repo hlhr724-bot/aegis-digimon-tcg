@@ -3,6 +3,7 @@ import { Decoder, Encoder } from "@colyseus/schema";
 import type { LiveSearchFallbackCounts } from "#api/bot/search/LiveSearchFallback";
 import type { CustomMatchOptions } from "#api/engine/customCards/CustomMatchOptions";
 import { GameEngine } from "../engine/GameEngine.js";
+import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
 import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import type { ScenarioFixture } from "../engine/scenario/types.js";
 import { BLUE_DECK, RED_DECK, type Decklist } from "../engine/testDecks.js";
@@ -171,6 +172,7 @@ export async function runBotMatch(options: MatchOptions): Promise<MatchResult> {
     : undefined;
 
   const engine = new GameEngine(state, {
+    ...BREEDING_PHASE_RULES,
     ...OPENING_HAND_RULES,
     omitHandAffordances: options.omitHandAffordances === true || options.headless === true,
     seed: options.seed,

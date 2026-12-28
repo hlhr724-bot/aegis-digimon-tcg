@@ -323,7 +323,10 @@ export class BotPlayer {
   private declareBlitzAttack(): void {
     const view = this.view();
     const attack = view === undefined ? undefined : attackCandidates(view)[0];
-    if (attack !== undefined) this.act(attack.intent);
+    const result = attack === undefined ? undefined : this.act(attack.intent);
+    if (attack === undefined || (result !== undefined && result.ok === false)) {
+      this.act({ type: "endPhase" });
+    }
   }
 
   /** Resume only after the engine's asynchronous combat continuation has settled. */
@@ -610,14 +613,9 @@ export class BotPlayer {
   }
 
   private async runBreedingPhase(): Promise<void> {
-    if (
-      this.disposed ||
-      this.state.gameOver ||
-      this.state.turnSeat !== this.seat ||
-      this.state.phase !== Phase.Breeding ||
-      this.state.pendingDecision !== undefined
-    )
+    if (!this.isMyOpenBreedingPhase()) {
       return;
+    }
     if (this.breedingActionTurn === this.state.turnCount) return;
     const view = this.view();
     if (view === undefined) {
@@ -629,13 +627,7 @@ export class BotPlayer {
     const turn = this.state.turnCount;
     const revision = this.eventRevision;
     const current = () =>
-      !this.disposed &&
-      !this.state.gameOver &&
-      this.state.turnCount === turn &&
-      this.state.turnSeat === this.seat &&
-      this.state.phase === Phase.Breeding &&
-      this.state.pendingDecision === undefined &&
-      this.eventRevision === revision;
+      this.isMyOpenBreedingPhase() && this.state.turnCount === turn && this.eventRevision === revision;
     const answer = this.resolvePolicyIntent(
       (signal) => this.policy.chooseBreedingAction(view, signal),
       () => this.fallbackPolicy.chooseBreedingAction(view),
@@ -648,7 +640,24 @@ export class BotPlayer {
       return;
     }
     const result = this.act(intent);
-    if (result !== undefined && result.ok === false) this.breedingActionTurn = -1;
+    if (result === undefined || result.ok !== false) {
+      return;
+    }
+    const skipped =
+      intent.type !== "endPhase" && this.isMyOpenBreedingPhase() ? this.act({ type: "endPhase" }) : result;
+    if (skipped !== undefined && skipped.ok === false) {
+      this.breedingActionTurn = -1;
+    }
+  }
+
+  private isMyOpenBreedingPhase(): boolean {
+    return (
+      !this.disposed &&
+      !this.state.gameOver &&
+      this.state.turnSeat === this.seat &&
+      this.state.phase === Phase.Breeding &&
+      this.state.pendingDecision === undefined
+    );
   }
 
   private async runMainPhaseLoop(): Promise<void> {

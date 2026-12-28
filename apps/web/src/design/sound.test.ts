@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { customMusicStore } from "./customMusicStore";
 import * as sound from "./sound";
 import { AUDIO_CUES } from "./audioBank";
 import { MUSIC_TRACK_URLS } from "./musicTracks";
@@ -82,7 +83,7 @@ beforeEach(async () => {
   sound.setSoundVolume(0.7);
   sound.setMusicEnabled(true);
   sound.setMusicVolume(0.25);
-  sound.setMusicTrack("digitalBattle");
+  sound.setMusicChoice("digitalBattle");
   await sound.prepareAudio();
 });
 afterEach(() => {
@@ -246,7 +247,7 @@ describe("prepared original AudioBuffer mixer", () => {
     sound.startMusic();
     const ctx = await ready();
     expect(ctx.sources).toHaveLength(1);
-    sound.setMusicTrack("warmDrive");
+    sound.setMusicChoice("warmDrive");
     expect(ctx.sources[0]!.stop).toHaveBeenCalledWith(1.12);
     await sound.prepareAudio();
     expect(ctx.sources).toHaveLength(2);
@@ -255,8 +256,25 @@ describe("prepared original AudioBuffer mixer", () => {
     expect(fetch).toHaveBeenCalledWith(MUSIC_TRACK_URLS.warmDrive);
     expect(sound.getMusicTrack()).toBe("warmDrive");
     expect(localStorage.getItem("aegis.music.track")).toBe("warmDrive");
-    sound.setMusicTrack("warmDrive");
+    sound.setMusicChoice("warmDrive");
     expect(ctx.sources).toHaveLength(2);
+  });
+  it("plays a different built-in track each match and keeps it when the same match opens again", () => {
+    sound.setMusicChoice("random");
+    const played: string[] = [];
+    for (let match = 0; match < 12; match++) {
+      sound.startMusic(`match-${match}`);
+      const track = sound.getMusicTrack();
+      sound.stopMusic();
+      sound.startMusic();
+      sound.startMusic(`match-${match}`);
+      expect(sound.getMusicTrack()).toBe(track);
+      sound.stopMusic();
+      played.push(track);
+    }
+    expect(played.every((track, match) => track !== played[match - 1])).toBe(true);
+    expect(sound.getMusicChoice()).toBe("random");
+    expect(localStorage.getItem("aegis.music.track")).toBe("random");
   });
   it("GitHub #5208: plays a local file, releases replaced URLs and restores the built-in track", async () => {
     const create = vi.fn<(file: Blob) => string>().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second");
@@ -274,12 +292,67 @@ describe("prepared original AudioBuffer mixer", () => {
     expect(revoke).toHaveBeenCalledWith("blob:first");
     expect(sound.setCustomMusicFile(new File(["bad"], "document.txt", { type: "text/plain" }))).toBe(false);
     expect(sound.getCustomMusicName()).toBe("second.mp3");
-    sound.setMusicTrack(sound.getMusicTrack());
+    sound.setMusicChoice(sound.getMusicTrack());
     await sound.prepareAudio();
     expect(revoke).toHaveBeenCalledWith("blob:second");
     expect(sound.getCustomMusicName()).toBeUndefined();
     expect(ctx.sources).toHaveLength(4);
     expect(sound.getMusicTrack()).toBe("digitalBattle");
+  });
+  it("remembers the local file for the next visit and forgets it when built-in music returns", async () => {
+    const save = vi.spyOn(customMusicStore, "save").mockReturnValue();
+    const remove = vi.spyOn(customMusicStore, "remove").mockReturnValue();
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:kept", revokeObjectURL: () => undefined });
+    const file = new File(["music"], "score.mp3", { type: "audio/mpeg" });
+    sound.setCustomMusicFile(file);
+    expect(save).toHaveBeenCalledExactlyOnceWith("match", file);
+    sound.clearCustomMusic();
+    expect(remove).toHaveBeenCalledExactlyOnceWith("match");
+  });
+  it("crossfades to the climax file and back without cutting the match music", async () => {
+    let created = 0;
+    vi.stubGlobal("URL", { createObjectURL: () => `blob:${++created}`, revokeObjectURL: () => undefined });
+    sound.startMusic();
+    const ctx = await ready();
+    expect(sound.setCustomMusicFile(new File(["m"], "climax.mp3", { type: "audio/mpeg" }), "climax")).toBe(true);
+    await sound.prepareAudio();
+    expect(sound.getCustomMusicName("climax")).toBe("climax.mp3");
+    expect(sound.getCustomMusicName()).toBeUndefined();
+    expect(ctx.sources).toHaveLength(1);
+    sound.setMusicClimax(true);
+    expect(ctx.sources[0]!.stop).not.toHaveBeenCalled();
+    await sound.prepareAudio();
+    expect(ctx.sources).toHaveLength(2);
+    expect(ctx.sources[0]!.stop).toHaveBeenCalledWith(4);
+    expect(ctx.gains.at(-1)!.gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, 4.02);
+    sound.setMusicClimax(false);
+    await sound.prepareAudio();
+    expect(ctx.sources).toHaveLength(3);
+    expect(ctx.sources[1]!.stop).toHaveBeenCalledWith(4);
+    sound.clearCustomMusic("climax");
+    sound.setMusicClimax(true);
+    expect(ctx.sources[2]!.stop).not.toHaveBeenCalled();
+    sound.setMusicClimax(false);
+  });
+  it.each([
+    { name: "plays the remembered file after a reload", chooses: undefined, expected: "kept.mp3" },
+    { name: "keeps a built-in track chosen while the file loads", chooses: "cipher" as const, expected: undefined },
+  ])("$name", async ({ chooses, expected }) => {
+    vi.resetModules();
+    const { customMusicStore: store } = await import("./customMusicStore");
+    const reloaded = await import("./sound");
+    vi.spyOn(store, "load").mockImplementation(async (slot) =>
+      slot === "match" ? new File(["music"], "kept.mp3", { type: "audio/mpeg" }) : undefined,
+    );
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:kept", revokeObjectURL: () => undefined });
+    const cleanup = reloaded.installAudioLifecycle();
+    if (chooses) {
+      reloaded.setMusicChoice(chooses);
+    }
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith(expected ? "blob:kept" : MUSIC_TRACK_URLS.cipher));
+    expect(reloaded.getCustomMusicName()).toBe(expected);
+    reloaded.clearCustomMusic();
+    cleanup();
   });
   it("keeps one steady score at the persisted volume and resumes phase using actual decoded duration", async () => {
     sound.startMusic();

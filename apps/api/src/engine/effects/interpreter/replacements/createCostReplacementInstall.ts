@@ -12,6 +12,7 @@ import { definitionMatches } from "#api/engine/effects/interpreter/matching/defi
 import { permanentMatchesFilter } from "#api/engine/effects/interpreter/matching/permanent";
 import { candidatePermanents } from "#api/engine/effects/interpreter/targeting/permanents";
 import { getCostReductionSummary } from "#api/engine/effects/interpreter/replacements/getCostReductionSummary";
+import { isOriginZoneAllowed } from "#api/engine/effects/interpreter/replacements/isOriginZoneAllowed";
 
 export function createCostReplacementInstall({
   ctx,
@@ -51,8 +52,9 @@ export function createCostReplacementInstall({
       );
     };
   } else if (replacementSourceFilter !== undefined) {
-    appliesTo = (target) =>
+    appliesTo = (target, originZone) =>
       isResidentReductionActive() &&
+      (event !== "wouldDigivolve" || isOriginZoneAllowed({ filter: intoFilter, originZone })) &&
       (!target.inBreeding || isBreedingFilter(replacementSourceFilter)) &&
       permanentMatchesFilter(ctx, target, replacementSourceFilter, ctx.source);
   }
@@ -224,21 +226,6 @@ function isBreedingFilter(filter: Filter): boolean {
     return true;
   }
   return isOriginZoneAllowed({ filter: { zone: filter.zone ?? [] }, originZone: "breeding" });
-}
-
-type OriginZoneParams = { filter: Filter | undefined; originZone: ZoneRef | undefined };
-
-function isOriginZoneAllowed({ filter, originZone }: OriginZoneParams): boolean {
-  if (filter?.zone === undefined) {
-    return true;
-  }
-  if (originZone === undefined) {
-    return false;
-  }
-  if (Array.isArray(filter.zone)) {
-    return filter.zone.includes(originZone);
-  }
-  return filter.zone === originZone;
 }
 
 type TargetParams = {

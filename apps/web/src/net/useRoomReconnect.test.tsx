@@ -23,8 +23,10 @@ const joinOrCreate = vi.fn();
 const spectate = vi.fn<(...args: unknown[]) => Promise<AegisRoom>>();
 const createBot = vi.fn<(...args: unknown[]) => Promise<AegisRoom>>();
 const reconnect = vi.fn();
+const joinSeriesGame = vi.fn<(...args: unknown[]) => Promise<AegisRoom>>();
 
 vi.mock("./client", () => ({
+  joinSeriesGame: (...args: unknown[]) => joinSeriesGame(...args),
   spectate: (...args: unknown[]) => spectate(...args),
   joinOrCreate: (...args: unknown[]) => joinOrCreate(...args),
   createBot: (...args: unknown[]) => createBot(...args),
@@ -45,6 +47,10 @@ const { saveReconnectSession, loadReconnectSession } = await import("./reconnect
 
 const STORAGE_KEY = "aegis:matchSession";
 const OPTIONS = { displayName: "Tamer", deck: { mainDeck: [], eggDeck: [] } };
+const SERIES_MATCH = {
+  mode: "series",
+  seriesGame: { roomId: "room-2", slot: "legacy", seatToken: "seat-token" },
+} as const;
 
 interface FakeRoom {
   room: AegisRoom;
@@ -523,6 +529,38 @@ describe("useRoom reconnection token persistence", () => {
 
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
   });
+
+  it("keeps the session between two games of a series and forgets it when the series ends", async () => {
+    const joined = fakeRoom("room-1");
+    joinOrCreate.mockResolvedValue(joined.room);
+    const { result } = renderHook(() => useRoom(OPTIONS));
+    await waitFor(() => expect(result.current.status).toBe("connected"));
+    const betweenGames = { gameOver: true, players: [], series: { bestOf: 3, phase: "choosing" } };
+
+    joined.emitState(betweenGames as unknown as Partial<GameState>);
+
+    expect(loadReconnectSession()).toMatchObject({ roomId: "room-1" });
+
+    joined.emitState({ ...betweenGames, series: { bestOf: 3, phase: "over" } } as unknown as Partial<GameState>);
+
+    expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("tries the next series game again after a join that failed in transit", async () => {
+    const next = fakeRoom("room-2");
+    joinSeriesGame.mockReset();
+    joinSeriesGame.mockRejectedValueOnce(new Error("gateway unavailable")).mockResolvedValueOnce(next.room);
+
+    const { result } = renderHook(() => useRoom(OPTIONS, SERIES_MATCH));
+
+    await waitFor(() => expect(result.current.status).toBe("connected"), { timeout: 2_500 });
+    expect(joinSeriesGame).toHaveBeenCalledTimes(2);
+    expect(joinSeriesGame).toHaveBeenLastCalledWith(
+      "room-2",
+      "legacy",
+      expect.objectContaining({ seriesToken: "seat-token" }),
+    );
+  }, 3_000);
 
   it("forgets the session when the player leaves on purpose", async () => {
     const joined = fakeRoom("room-1");

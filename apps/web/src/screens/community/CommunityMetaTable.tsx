@@ -1,12 +1,15 @@
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { RankedSeason } from "@aegis/shared/ranked/RankedContracts";
 import type { RankedDeckStats } from "@aegis/shared/ranked/RankedDeckStats";
-import type { ReactNode } from "react";
+import { MIN_CARD_USAGE_PLAYERS } from "@aegis/shared/ranked/rankedCardUsageLimits";
+import { Fragment, useState, type ReactNode } from "react";
 import { CommunityCard } from "@/community/CommunityCard";
+import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import { formatRankedWinrate } from "@/ranked/formatRankedWinrate";
 import { useRankedRequest } from "@/ranked/useRankedRequest";
+import { CommunityCardUsage } from "@/screens/community/CommunityCardUsage";
 import { getArchetypeName } from "@/screens/community/getArchetypeName";
 import { getWinrateTone } from "@/screens/community/getWinrateTone";
 
@@ -18,6 +21,7 @@ type CommunityMetaTableParams = {
 
 export function CommunityMetaTable({ season, format, tools }: CommunityMetaTableParams) {
   const { t, locale } = useTranslation();
+  const [openArchetype, setOpenArchetype] = useState<string | null>(null);
   const query = new URLSearchParams({ season: String(season.id), format });
   const { data, error, refresh } = useRankedRequest<RankedDeckStats[]>(`/ranked/meta?${query}`);
   const rows = [...(data ?? [])].sort((first, second) => second.games - first.games);
@@ -56,28 +60,55 @@ export function CommunityMetaTable({ season, format, tools }: CommunityMetaTable
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.archetype}>
-                <th scope="row">
-                  {getArchetypeName({ name: row.archetype, locale, unknownLabel: t("ranked.season.unknown") })}
-                </th>
-                <td className="community-meta-table__presence">
-                  <span className="community-bar" aria-hidden="true">
-                    <span style={{ width: `${mostPlayed ? (row.games / mostPlayed) * 100 : 0}%` }} />
-                  </span>
-                </td>
-                <td className="community-meta-table__number">
-                  {formatRankedWinrate({ value: appearances ? row.games / appearances : 0, locale })}
-                </td>
-                <td
-                  className="community-meta-table__number community-winrate"
-                  data-tone={getWinrateTone(row.winrate)}
-                  title={row.winrate === null ? t("ranked.season.insufficient") : undefined}
-                >
-                  {formatRankedWinrate({ value: row.winrate, locale })}
-                </td>
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const name = getArchetypeName({ name: row.archetype, locale, unknownLabel: t("ranked.season.unknown") });
+              const open = row.archetype === openArchetype;
+              return (
+                <Fragment key={row.archetype}>
+                  <tr>
+                    <th scope="row">
+                      {row.archetype !== "unknown" && row.players >= MIN_CARD_USAGE_PLAYERS ? (
+                        <button
+                          type="button"
+                          className="community-meta-table__toggle"
+                          aria-expanded={open}
+                          title={t("community.meta.cards")}
+                          onClick={() => setOpenArchetype(open ? null : row.archetype)}
+                        >
+                          {open ? <Icons.ChevronDown size={16} /> : <Icons.ChevronRight size={16} />}
+                          <span>{name}</span>
+                        </button>
+                      ) : (
+                        name
+                      )}
+                    </th>
+                    <td className="community-meta-table__presence">
+                      <span className="community-bar" aria-hidden="true">
+                        <span style={{ width: `${mostPlayed ? (row.games / mostPlayed) * 100 : 0}%` }} />
+                      </span>
+                    </td>
+                    <td className="community-meta-table__number">
+                      {formatRankedWinrate({ value: appearances ? row.games / appearances : 0, locale })}
+                    </td>
+                    <td
+                      className="community-meta-table__number community-winrate"
+                      data-tone={getWinrateTone(row.winrate)}
+                      title={row.winrate === null ? t("ranked.season.insufficient") : undefined}
+                    >
+                      {formatRankedWinrate({ value: row.winrate, locale })}
+                    </td>
+                  </tr>
+                  {open ? (
+                    <tr>
+                      <td colSpan={4} className="community-meta-table__cards">
+                        <h3>{t("community.meta.cards")}</h3>
+                        <CommunityCardUsage seasonId={season.id} format={format} archetype={row.archetype} />
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       ) : null}

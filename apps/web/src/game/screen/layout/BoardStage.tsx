@@ -5,6 +5,7 @@ import { Arena3dLayer } from "@/game/arena3d/field/Arena3dLayer";
 import { Arena3dUnavailableNotice } from "@/game/arena3d/fallback/Arena3dUnavailableNotice";
 import { createArenaFieldStore } from "@/game/arena3d/field/createArenaFieldStore";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
+import { useSidewaysSecurity } from "@/game/sidewaysSecurity/useSidewaysSecurity";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { useBattleLanePreference } from "@/design/battleLanes";
 import { FieldLayout, useFieldLayout } from "@/design/fieldLayout";
@@ -110,6 +111,9 @@ import { RightPileColumn } from "./RightPileColumn";
 import { Sidebar } from "./Sidebar";
 import { TurnBanner } from "./TurnBanner";
 import { ViewerBattleRow } from "./ViewerBattleRow";
+import { FieldOrderHint } from "@/game/fieldOrder/FieldOrderHint";
+import { orderFieldDigimon } from "@/game/fieldOrder/orderFieldDigimon";
+import { useFieldOrder } from "@/game/fieldOrder/useFieldOrder";
 import { ViewerPiles } from "./ViewerPiles";
 import { EffectConfirmButton } from "../../EffectConfirmButton";
 import { useBreedingTransferOrigins } from "../../breedingTransfer";
@@ -295,6 +299,9 @@ export function BoardStage({
     cardId: string | undefined;
     /** What releasing here would do, or nothing while the pointer is over no drop area. */
     hoveredIntent: DragIntent | undefined;
+    canReorderField: (permanentId: string) => boolean;
+    reorderBeforeDigimonId: string | null | undefined;
+    teachesFieldOrder: boolean;
   };
   /** The raising area, which a portrait screen and the 3D board put in the field instead of the dock. */
   breedingDock: ReactNode;
@@ -328,6 +335,7 @@ export function BoardStage({
       : undefined;
   const arenaInputEnabled = useArenaInputEnabled();
   const battleLanes = useBattleLanePreference();
+  const sidewaysSecurity = useSidewaysSecurity();
   const compactHand = useCompactHand();
   const arena3d = boardStyle === BoardStyle.ARENA_3D.value;
   const organizedField = useFieldLayout() === FieldLayout.Organized && !arena3d;
@@ -370,6 +378,7 @@ export function BoardStage({
   // A spectator watches from one player's seat but is not that player.
   const viewerName = spectating ? viewer.displayName || t("log.player", { n: viewer.seat + 1 }) : t("chat.you");
   const { shownViewer, shownOpponent, breedingViewer, breedingOpponent } = seats;
+  const fieldOrder = useFieldOrder(state.matchLogId);
   const viewerSecurityCount =
     cues.securityDealCounts.get(viewerSeat) ??
     shieldSecurityCount(shownViewer.securityCount, cues.heldSecurityCounts.get(viewerSeat));
@@ -408,7 +417,11 @@ export function BoardStage({
   const opponentBreeding = opponent.breeding;
   const resultShown = state.gameOver && !cues.resultPending;
   const finaleTone = cues.finale
-    ? resolveMatchFinaleTone({ winnerSeat: cues.finale.winnerSeat, viewerSeat, spectating })
+    ? resolveMatchFinaleTone({
+        winnerSeat: cues.finale.winnerSeat,
+        viewerSeat,
+        spectating: spectating || state.controlsBothSeats,
+      })
     : undefined;
   let opponentStatus = opponentStatusKey(state, viewerSeat, { replaying: replayMode });
   if (
@@ -511,7 +524,7 @@ export function BoardStage({
   );
   const viewerBattleRow = (
     <ViewerBattleRow
-      permanents={shownViewer.battleArea}
+      permanents={orderFieldDigimon({ permanents: shownViewer.battleArea, chosenIds: fieldOrder })}
       chrome={{
         ...chrome.permanentChrome,
         suspendDelayMs: chrome.unsuspendStagger,
@@ -521,6 +534,8 @@ export function BoardStage({
       isBasePermanent={targeting.isBasePermanent}
       isDecisionCandidate={targeting.isDecisionCandidate}
       draggable={(perm) => !guards.mainActionBlocked && !selection.handSel && !selection.linkSel && canAttackWith(perm)}
+      reorderable={(perm) => drag.canReorderField(perm.permanentId)}
+      reorderBeforeId={drag.reorderBeforeDigimonId}
       dropIntentAttrs={chrome.dropIntentAttrs}
       baseDropIntentAttrs={chrome.baseDropIntentAttrs}
       onPermanentClick={actions.onYourPerm}
@@ -671,23 +686,18 @@ export function BoardStage({
           spectating={spectating}
           selectedHand={selection.handSel}
         />
-        {arenaInputEnabled ? (
-          <ArenaInput
-            root={anchors.board}
-            cancelable={!!(selection.handSel || selection.handPreview || selection.selPerm || selection.linkSel)}
-            onCancel={selection.clearSel}
-          />
-        ) : null}
         <div
           className="game-board aegis-arena-surface"
           ref={anchors.board}
           data-arena-enlarged={scaleFactor > 1 || undefined}
+          data-arena-reduced={scaleFactor < 1 || undefined}
           data-art={look.hasArt || undefined}
           data-board-style={boardStyle}
           data-organized-field={organizedField || undefined}
           data-breeding-mode={guards.breedingActionsOpen || undefined}
           data-source-pick={chrome.pickingSource || undefined}
           data-battle-lanes={battleLanes}
+          data-sideways-security={(sidewaysSecurity && !arena3d) || undefined}
           data-compact-hand={compactHand || undefined}
           data-hand-enlarged={handSize.enlarged || undefined}
           data-aiming={drag.aiming || undefined}
@@ -707,6 +717,13 @@ export function BoardStage({
             flexDirection: "column",
           }}
         >
+          {arenaInputEnabled ? (
+            <ArenaInput
+              root={anchors.board}
+              cancelable={!!(selection.handSel || selection.handPreview || selection.selPerm || selection.linkSel)}
+              onCancel={selection.clearSel}
+            />
+          ) : null}
           {chrome.pickingSource ? <div className="game-source-pick-shade" aria-hidden="true" /> : null}
           {arena3d ? null : <Arena3dUnavailableNotice />}
           {arena3d ? (
@@ -785,7 +802,8 @@ export function BoardStage({
             handCount={seats.shownOpponentHandCount}
             revealedHand={
               seats.revealed?.opponent.hand ??
-              ((replayMode || (spectating && state.spectatorsSeeHands)) && opponent.hand.length > 0
+              ((replayMode || state.controlsBothSeats || (spectating && state.spectatorsSeeHands)) &&
+              opponent.hand.length > 0
                 ? Array.from(opponent.hand)
                 : undefined)
             }
@@ -964,6 +982,7 @@ export function BoardStage({
             minExposure={handSize.minExposure}
             cardGap={compactHand && layout.portraitArena ? PORTRAIT_HAND_GAP : undefined}
             edgeRoom={handSize.enlarged ? OPEN_HAND_EDGE_ROOM : undefined}
+            fieldOrderHint={drag.teachesFieldOrder ? <FieldOrderHint matchId={state.matchLogId} /> : undefined}
             handSize={handSize.control}
             cards={seats.shownHandEntries}
             selectedInstanceId={selection.handSel ?? undefined}

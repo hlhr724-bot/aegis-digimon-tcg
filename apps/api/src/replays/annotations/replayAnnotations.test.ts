@@ -4,11 +4,14 @@ import express from "express";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ReplayDownloadMessage } from "@aegis/shared";
 import { ReplayMarkerEmoji } from "@aegis/shared/replays/annotations/ReplayMarkerEmoji";
+import type { ReplayNote } from "@aegis/shared/replays/annotations/ReplayNote";
+import { ReplayNoteCategory } from "@aegis/shared/replays/annotations/ReplayNoteCategory";
 import {
   MAX_REPLAY_FRAME_INDEX,
   MAX_REPLAY_MARKERS_PER_MATCH,
   MAX_REPLAY_NOTES_PER_MATCH,
   REPLAY_NOTE_MAX_LENGTH,
+  REPLAY_NOTE_TITLE_MAX_LENGTH,
 } from "@aegis/shared/replays/annotations/replayAnnotationLimits";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
@@ -16,6 +19,7 @@ import { ANNOTATION_GRACE_MS } from "#api/replays/annotations/ReplayAnnotationSt
 import { installReplayAnnotationRoutes } from "#api/replays/annotations/installReplayAnnotationRoutes";
 import { ReplayLibrary } from "#api/replays/ReplayLibrary";
 
+const plainNote = { title: null, category: null, endFrameIndex: null };
 const FILE_ID = "1AbCdEfGhIjKlMnOp_-";
 const accountsToClose: AccountStore[] = [];
 const servers: Server[] = [];
@@ -158,10 +162,17 @@ describe("replay notes", () => {
     }
     expect(added.note).toMatchObject({ frameIndex: 3, turn: 2, text: "Too greedy", createdAt: 5, updatedAt: 5 });
     expect(
-      await store.updateNote({ authorId: viewer.id, matchId, noteId: added.note.id, text: "Hijack" }),
+      await store.updateNote({ authorId: viewer.id, matchId, noteId: added.note.id, text: "Hijack", ...plainNote }),
     ).toBeUndefined();
     expect(
-      await store.updateNote({ authorId: owner.id, matchId, noteId: added.note.id, text: "Fine", now: 9 }),
+      await store.updateNote({
+        authorId: owner.id,
+        matchId,
+        noteId: added.note.id,
+        text: "Fine",
+        ...plainNote,
+        now: 9,
+      }),
     ).toMatchObject({ text: "Fine", createdAt: 5, updatedAt: 9 });
     expect(await store.removeNote({ authorId: viewer.id, matchId, id: added.note.id })).toBe(false);
     for (let index = 1; index < MAX_REPLAY_NOTES_PER_MATCH; index++) {
@@ -228,6 +239,42 @@ describe("replay note routes", () => {
       throw new Error("Expected replay annotations with a notes array");
     }
     expect(annotations.notes).toEqual([]);
+  });
+});
+
+describe("replay note segments", () => {
+  it("saves a category, title and end frame, validates them and keeps what an edit leaves out", async () => {
+    const { accounts, owner, library, matchId } = await setup();
+    const call = await serve(accounts, library);
+    const session = (await accounts.issueSession(owner)).id;
+    const notes = `/replays/annotations/${matchId}/notes`;
+    const valid = {
+      frameIndex: 4,
+      turn: 2,
+      text: "Three attacks",
+      title: "Finisher",
+      category: ReplayNoteCategory.COMBO.value,
+      endFrameIndex: 9,
+    };
+    const post = (body: unknown) => call(notes, { method: "POST", session, body: JSON.stringify(body) });
+    for (const invalid of [
+      { ...valid, category: "other" },
+      { ...valid, title: "a".repeat(REPLAY_NOTE_TITLE_MAX_LENGTH + 1) },
+      { ...valid, endFrameIndex: 4 },
+      { ...valid, endFrameIndex: MAX_REPLAY_FRAME_INDEX + 1 },
+    ]) {
+      expect((await post(invalid)).status).toBe(400);
+    }
+    const created = await post(valid);
+    expect(created.status).toBe(201);
+    const note = (await created.json()) as ReplayNote;
+    expect(note).toMatchObject(valid);
+
+    const patch = (body: unknown) =>
+      call(`${notes}/${note.id}`, { method: "PATCH", session, body: JSON.stringify(body) });
+    expect((await patch({ text: "Edited", endFrameIndex: 3 })).status).toBe(400);
+    expect(await (await patch({ text: "Edited" })).json()).toMatchObject({ ...valid, text: "Edited" });
+    expect(await (await patch({ text: "Edited", ...plainNote })).json()).toMatchObject(plainNote);
   });
 });
 

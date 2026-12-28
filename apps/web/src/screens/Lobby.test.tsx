@@ -29,6 +29,7 @@ const lookupPrivateRoom = vi.hoisted(() =>
       format?: import("@aegis/shared").DeckFormat;
       customBuild?: string;
       turnOrder?: import("@aegis/shared/protocol/PrivateTurnOrder").PrivateTurnOrder;
+      spectatorsCanChat?: boolean;
     }>
   >(async () => ({
     roomId: "private-room",
@@ -728,6 +729,11 @@ describe("optional match timer configuration", () => {
     expect(screen.getByText("+60s")).toBeTruthy();
     expect(screen.getByText("+30s")).toBeTruthy();
     expect(screen.getByText("Maximum 300s · Counts while you decide")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Each play, digivolution, attack and effect choice adds 3s, up to 60s per turn. If your time runs out, the server ends your turn. Timeout number 3 loses the match.",
+      ),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Private Match/ }));
     fireEvent.change(screen.getByRole("combobox", { name: "Starting time" }), { target: { value: "60" } });
     expect(screen.queryByRole("combobox", { name: "Per-turn refill" })).toBeNull();
@@ -1141,6 +1147,11 @@ describe("independent historical card pool and match rules", () => {
       randomDeckPool([pauperDeck, rareDeck, laterDeck], "mine", false, true, "BT13:unlimited").map((deck) => deck.id),
     ).toEqual([pauperDeck.id, rareDeck.id]);
   });
+  it("tells a private guest that spectators can chat with players", async () => {
+    lookupPrivateRoom.mockResolvedValue({ roomId: "private-room", unlimited: false, spectatorsCanChat: true });
+    setup(undefined, "ABC234");
+    expect(await screen.findByText("Spectators can chat with both players in this room.")).toBeTruthy();
+  });
   it("shows fixed pool and rules to a returning private guest", () => {
     const onStart = setup({ code: "ABC234", host: false, format: "BT13:unlimited", unlimited: true });
     expect(screen.getByRole("combobox", { name: "Cards through" })).toHaveProperty("disabled", true);
@@ -1526,7 +1537,7 @@ describe("quick match launch", () => {
 
 describe("queue button while a ranked season is open", () => {
   beforeEach(() => {
-    rankedConfig.current = { enabled: true, formats: ["standard"] };
+    rankedConfig.current = { enabled: true, formats: ["standard"], bestOf: [1] };
     vi.spyOn(accountApi, "me").mockResolvedValue({
       id: "signed-in-player",
       displayName: "Ranked Player",
@@ -1593,6 +1604,42 @@ describe("queue button while a ranked season is open", () => {
     expect(screen.getByRole("button", { name: "Sign in to enable ranked" })).toBeTruthy();
   });
 
+  it("lets the player choose among the season's ranked formats and queues with the chosen one", async () => {
+    rankedConfig.current = { ...rankedConfig.current!, formats: ["standard", "pauper"] };
+    const commonDeck = {
+      ...DECKS[0]!,
+      id: "commons",
+      mainDeck: Array<string>(50).fill("BT6-085"),
+      eggDeck: ["BT1-002"],
+    };
+    const { onStart, deckBar } = renderRankedLobby({
+      decks: [commonDeck],
+      activeDeckId: commonDeck.id,
+      initialRanked: true,
+    });
+
+    const choice = screen.getByRole("radiogroup", { name: "Ranked · Format" });
+    expect(within(choice).getAllByRole("radio")).toHaveLength(2);
+    expect(within(choice).getByRole("radio", { name: "Standard" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(choice).getByRole("radio", { name: "Pauper · C / U" }));
+
+    expect(within(choice).getByRole("radio", { name: "Pauper · C / U" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(deckBar).getByRole("button", { name: "Enter ranked queue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
+    expect(onStart.mock.calls[0]![0]).toBe("ranked");
+    expect(onStart.mock.calls[0]![6]).toBe("pauper");
+  });
+
+  it("shows the format as fixed when the season has one ranked format or Casual is selected", () => {
+    renderRankedLobby({ initialRanked: true });
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Format" })).toBeNull();
+    cleanup();
+
+    rankedConfig.current = { ...rankedConfig.current!, formats: ["standard", "pauper"] };
+    renderRankedLobby();
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Format" })).toBeNull();
+  });
+
   it("switches Alysion back to the Digimon Card Game when Ranked is chosen and locks Alysion", async () => {
     const { onStart, deckBar } = renderRankedLobby();
     const setup = screen.getByRole("region", { name: "Match setup" });
@@ -1616,6 +1663,35 @@ describe("queue button while a ranked season is open", () => {
     const { deckBar } = renderRankedLobby({ initialRanked: true });
 
     expect(within(deckBar).getByRole("button", { name: "Enter ranked queue" })).toBeTruthy();
+  });
+
+  it("lets the player choose best of 1 or best of 3 for Ranked when the season offers both", () => {
+    rankedConfig.current = { enabled: true, formats: ["standard"], bestOf: [1, 3] };
+    const onRankedBestOfChange = vi.fn<NonNullable<ComponentProps<typeof Lobby>["onRankedBestOfChange"]>>();
+    renderRankedLobby({ initialRanked: true, onRankedBestOfChange });
+
+    const choice = screen.getByRole("radiogroup", { name: "Ranked · Games per match" });
+    expect(within(choice).getByRole("radio", { name: "Best of 1" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText(/^BO1 · 48 minutes/)).toBeTruthy();
+    fireEvent.click(within(choice).getByRole("radio", { name: "Best of 3" }));
+
+    expect(onRankedBestOfChange).toHaveBeenCalledWith(3);
+    expect(within(choice).getByRole("radio", { name: "Best of 3" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText(/^BO3 · 48 minutes per game/)).toBeTruthy();
+  });
+
+  it("keeps Ranked on best of 1 without a choice when the season does not offer best of three", () => {
+    renderRankedLobby({ initialRanked: true, rankedBestOf: 3 });
+
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Games per match" })).toBeNull();
+    expect(screen.getByText(/^BO1 · 48 minutes/)).toBeTruthy();
+  });
+
+  it("offers the best-of choice only while Ranked is selected", () => {
+    rankedConfig.current = { enabled: true, formats: ["standard"], bestOf: [1, 3] };
+    renderRankedLobby();
+
+    expect(screen.queryByRole("radiogroup", { name: "Ranked · Games per match" })).toBeNull();
   });
 });
 
@@ -1698,4 +1774,48 @@ describe("battle deck strip", () => {
     const cover = container.querySelector(".lobby-active-strip__thumb img");
     expect(cover?.getAttribute("src")).toContain(artId);
   });
+});
+
+it("sends a chosen starting hand when starting practice and drops it for a random one", () => {
+  const onStart = vi.fn();
+  const deck = DECKS[0]!;
+  renderConfiguredLobby(
+    <I18nProvider>
+      <Lobby
+        player={{ name: "Tamer", color: "Blue", shards: 0 }}
+        decks={DECKS}
+        activeDeckId={deck.id}
+        onSelectDeck={() => undefined}
+        onCopyDeck={() => undefined}
+        onNav={() => undefined}
+        onStart={onStart}
+      />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Practice vs AI/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Your starting hand Random" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Choose your starting hand" }));
+  const confirm = dialog.getByRole("button", { name: "Confirm" });
+  const hand: string[] = [];
+  for (const cardId of new Set(deck.mainDeck)) {
+    const add = dialog.getByRole("button", { name: new RegExp(`^Add .*${cardId}$`) });
+    while (hand.length < 5 && !(add as HTMLButtonElement).disabled) {
+      expect(confirm).toHaveProperty("disabled", true);
+      fireEvent.click(add);
+      hand.push(cardId);
+    }
+  }
+  expect(dialog.getByRole("status").textContent).toBe("5 of 5 cards");
+  fireEvent.click(confirm);
+  expect(hand.filter((cardId) => cardId === hand[0])).toHaveLength(
+    Math.min(5, deck.mainDeck.filter((cardId) => cardId === hand[0]).length),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Play vs Bot" }));
+  expect(onStart.mock.lastCall?.[7]).toMatchObject({ openingHand: hand });
+  expect(localStorage.getItem("aegis.botSettings")).not.toContain("openingHand");
+
+  fireEvent.click(screen.getByRole("button", { name: "Your starting hand 5 chosen cards" }));
+  fireEvent.click(screen.getByRole("button", { name: "Use a random hand" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play vs Bot" }));
+  expect(onStart.mock.lastCall?.[7]).not.toHaveProperty("openingHand");
 });

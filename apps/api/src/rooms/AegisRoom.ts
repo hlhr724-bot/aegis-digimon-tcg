@@ -52,6 +52,8 @@ import type { BotStyle } from "@aegis/shared/bot/BotStyle";
 import { isBotDifficulty } from "@aegis/shared/bot/isBotDifficulty";
 import { isBotStyle } from "@aegis/shared/bot/isBotStyle";
 import { isBotHandicap } from "@aegis/shared/bot/isBotHandicap";
+import { isOpeningHand } from "@aegis/shared/decks/openingHand/isOpeningHand";
+import { isOpeningHandInDeck } from "@aegis/shared/decks/openingHand/isOpeningHandInDeck";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { createLevelBotOptions } from "#api/bot/levels/createLevelBotOptions";
 import { defaultStyleForDeck } from "#api/bot/levels/defaultStyleForDeck";
@@ -92,6 +94,7 @@ import { CloseCode, Room, Client, ServerError, matchMaker, type Delayed } from "
 import { canCreateRoom, deploymentDrainStartedAt } from "../deployment/admission.js";
 import { tokenBucketLimiter, type TokenBucketOptions } from "../http/rateLimit.js";
 import { getRoomRandomness } from "#api/rooms/getRoomRandomness";
+import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
 import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import { randomBytes, randomUUID } from "node:crypto";
 import { ReplayRecording } from "../replays/recording.js";
@@ -173,6 +176,8 @@ import {
   CasualSeries,
   type RematchOpening,
   type SeriesContinuationOptions,
+  type SeriesOutcome,
+  type SeriesOutcomeSeat,
   type SeriesRoomPort,
   type SeriesSeatDeck,
 } from "./series/CasualSeries.js";
@@ -229,6 +234,8 @@ const WAITING_ROOM_TIMEOUT_SECONDS = positiveSeconds(process.env.AEGIS_WAITING_R
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 
+const SECOND_SEAT_SESSION_ID = "second-seat";
+
 function generateRoomCode(length = 6): string {
   const bytes = randomBytes(length);
   let code = "";
@@ -254,11 +261,13 @@ export interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   private?: boolean;
   requireApproval?: boolean;
   spectatorsSeeHands?: boolean;
+  spectatorsCanChat?: boolean;
   turnOrder?: unknown;
   /** Reopens a private room under the code of the one that just finished. */
   roomCode?: unknown;
   botRoom?: boolean;
   botHandicap?: unknown;
+  openingHand?: unknown;
   rankedRoom?: boolean;
   manualRoom?: boolean;
   betaBattleRoom?: boolean;
@@ -275,6 +284,7 @@ export interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   devScenario?: unknown;
   storyBattleId?: unknown;
   replayPractice?: unknown;
+  controlsBothSeats?: unknown;
 }
 
 function isRoomCode(value: unknown): value is string {
@@ -437,6 +447,7 @@ type ConnectionDropParams = {
 
 type ReconnectDeadline = { protectedByIncident?: boolean; expiresAt: number; timer: Delayed; expire: () => void };
 
+type SeriesArrival = { client: Client; options: AegisJoinOptions };
 type HoldSeatParams = { client: Client; graceSeconds: number; seat: Seat; eligibleDropAt?: number };
 type HeldReconnection = { tokens: string[]; deadline: ReconnectDeadline; stopWatching?: () => void };
 
@@ -549,6 +560,7 @@ export class AegisRoom extends Room<{
   private storyOwnDeck = false;
   private replayPractice = false;
   private botHandicapped = false;
+  private openingHand: readonly string[] | undefined;
   private storyAccountId: string | undefined;
   private storyGuestHash: string | undefined;
   private readonly BOT_SEAT = 1 as Seat;
@@ -596,14 +608,14 @@ export class AegisRoom extends Room<{
   private lastPlayerActionAt: number | undefined;
   private readonly seatsThatActed = new Set<Seat>();
   private rankedResultVoided = false;
-  /** How many games this room's match runs to; only casual and private rooms play more than one. */
+  private finishedGameReason: Extract<ServerEvent, { kind: "gameOver" }>["reason"] | undefined;
   private bestOf: MatchBestOf = 1;
   private casualSeries: CasualSeries | undefined;
   private rematchOffer: RematchOffer | undefined;
   /** Seats claimed by series token in onAuth, for onJoin to honour. */
   private seriesSeatByClient = new Map<string, Seat>();
   /** Series seats that arrived before their opponent, waiting to be seated together. */
-  private seriesArrivals = new Map<Seat, { client: Client; options: AegisJoinOptions }>();
+  private seriesArrivals = new Map<Seat, SeriesArrival>();
   /** Waiting series clients that already sent `ready`, which is sent only once per join. */
   private seriesEarlyReady = new Set<string>();
   /** Set while a departure is being turned into a concession, so the series can tell it from a surrender. */
@@ -833,14 +845,21 @@ export class AegisRoom extends Room<{
     ) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
-    if ((options.unlimited === true) !== this.isUnlimitedRoom) {
+    if (!this.replayPractice && (options.unlimited === true) !== this.isUnlimitedRoom) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
     if (options.format !== undefined && !isDeckFormat(options.format)) return false;
-    if (!this.isPrivate && deckFormat(options.format, options.unlimited) !== this.state.format) {
+    if (
+      !this.isPrivate &&
+      !this.replayPractice &&
+      deckFormat(options.format, options.unlimited) !== this.state.format
+    ) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
     if (options.botDeck && (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck, this.BOT_SEAT))) return false;
+    if (this.openingHand && !isOpeningHandInDeck({ hand: this.openingHand, mainDeck: options.deck.mainDeck })) {
+      return false;
+    }
     // A guest of a private room plays whatever the host set; a public joiner must have asked for it.
     if (
       !this.isPrivate &&
@@ -931,16 +950,30 @@ export class AegisRoom extends Room<{
    */
   private async authorizeSeriesSeat(client: Client, options: AegisJoinOptions, record: SeriesRecord): Promise<boolean> {
     const seat = this.casualSeries?.seatForToken(options.seriesToken);
-    if (seat === undefined || [...this.seriesSeatByClient.values()].includes(seat)) return false;
+    if (seat === undefined || this.casualSeries?.over) return false;
     const entry = record.seats[seat];
-    if (entry.accountId && getRankedConfig().enabled) {
+    if (entry.accountId && (getRankedConfig().enabled || this.rankedPairId)) {
       const claimRefusal = getAccountRoomClaimRefusal({
-        claim: await claimAccountRoom({ accounts: this.accounts(), accountId: entry.accountId, roomId: this.roomId }),
+        claim: await claimAccountRoom({
+          accounts: this.accounts(),
+          accountId: entry.accountId,
+          roomId: this.roomId,
+          rankedPairId: this.rankedPairId,
+        }),
       });
       if (claimRefusal) {
         return refuseJoin({ roomId: this.roomId, reason: claimRefusal, accountId: entry.accountId });
       }
     }
+    const claimant = [...this.seriesSeatByClient].find(([, claimed]) => claimed === seat)?.[0];
+    if (this.casualSeries?.over) return false;
+    if (claimant !== undefined) {
+      if (this.hasJoined(claimant)) return false;
+      this.seriesSeatByClient.delete(claimant);
+      this.accountByClient.delete(claimant);
+      this.liveAvatarUrlByClient.delete(claimant);
+    }
+    this.seriesSeatByClient.set(client.sessionId, seat);
     options.displayName = entry.displayName;
     options.avatarId = entry.avatarId;
     if (entry.avatarUrl) this.liveAvatarUrlByClient.set(client.sessionId, entry.avatarUrl);
@@ -954,18 +987,21 @@ export class AegisRoom extends Room<{
     options.deckName = entry.deckName;
     options.community = entry.community;
     options.presentationPacing = entry.presentationPacing;
-    options.ranked = false;
+    options.ranked = this.rankedPairId !== undefined;
     options.betaBattleMode = this.isBetaBattleRoom;
     options.unlimited = this.isUnlimitedRoom;
     options.format = this.state.format as DeckFormat;
     const customBuild = this.customMatch?.getSeatBuild(seat);
     options.customBuild = customBuild && formatCustomBuildReference(customBuild);
-    this.seriesSeatByClient.set(client.sessionId, seat);
     if (entry.accountId) {
       this.accountByClient.set(client.sessionId, entry.accountId);
       await this.loadEquippedRankedTier(client.sessionId, entry.accountId);
     }
     return true;
+  }
+
+  private hasJoined(sessionId: string): boolean {
+    return this.rankedByClient.has(sessionId);
   }
 
   private async loadEquippedRankedTier(sessionId: string, accountId: string): Promise<void> {
@@ -1012,7 +1048,7 @@ export class AegisRoom extends Room<{
       };
       const store = new RankedStore(this.accounts());
       const entry = await store.claimSeat({ ...params, consume: false });
-      if (!entry) {
+      if (!entry || entry.bestOf !== this.bestOf) {
         return undefined;
       }
       this.rankedRules = { format: entry.format, banlistCards: entry.banlist };
@@ -1199,6 +1235,8 @@ export class AegisRoom extends Room<{
   private async continueSeries(options: RoomCreateOptions): Promise<void> {
     const record = await CasualSeries.loadContinuation(this.roomName, options);
     if (!record) throw new ServerError(403, "This series cannot continue here.");
+    if (record.rankedPairId && !options.rankedRoom) throw new ServerError(403, "This series cannot continue here.");
+    this.rankedPairId = record.rankedPairId;
     const settings: RoomCreateOptions = {
       private: options.private,
       botRoom: options.botRoom,
@@ -1208,9 +1246,10 @@ export class AegisRoom extends Room<{
       allowUnlimitedSelection: options.allowUnlimitedSelection,
       unlimited: record.unlimited === true,
       format: record.format,
-      allowFormatSelection: options.allowFormatSelection,
+      allowFormatSelection: options.allowFormatSelection === true || this.rankedPairId !== undefined,
       tournamentRoom: options.tournamentRoom,
       allowRollback: record.allowRollback === true,
+      spectatorsCanChat: record.spectatorsCanChat === true,
       matchTimer: record.matchTimer,
       timerStartSeconds: record.timerStartSeconds,
       bestOf: record.bestOf,
@@ -1222,6 +1261,15 @@ export class AegisRoom extends Room<{
     await this.publishRoomRules();
     // Reachable only by the room id the series hands its two seats, never through matchmaking.
     await this.setPrivate(true);
+    if (record.rankedPairId) {
+      const rules = await new RankedStore(this.accounts()).continueSeries({
+        pairId: record.rankedPairId,
+        roomId: this.roomId,
+      });
+      if (!rules) throw new ServerError(403, "This series cannot continue here.");
+      this.rankedRules = { format: rules.format, banlistCards: rules.banlist };
+    }
+    this.autoDispose = false;
   }
 
   private initialize(options: RoomCreateOptions, reopenedCode?: string, continuation?: SeriesRecord): void {
@@ -1314,6 +1362,25 @@ export class AegisRoom extends Room<{
       this.scenarioFixture = battle.fixture;
       options.allowRollback = false;
     }
+    if (options.controlsBothSeats !== undefined) {
+      if (options.controlsBothSeats !== true || !this.replayPractice) {
+        throw new ServerError(400, "Invalid replay practice room");
+      }
+      this.state.controlsBothSeats = true;
+    }
+    if (options.openingHand !== undefined) {
+      if (
+        !isOpeningHand(options.openingHand) ||
+        !this.isBotRoom ||
+        options.rankedRoom ||
+        options.tournamentRoom ||
+        options.private ||
+        this.scenarioFixture !== undefined
+      ) {
+        throw new ServerError(400, "Invalid starting hand room");
+      }
+      this.openingHand = options.openingHand;
+    }
     this.isRankedRoom = options.rankedRoom === true;
     this.isBetaBattleRoom = options.betaBattleRoom === true || this.replayPractice;
     this.isUnlimitedRoom =
@@ -1326,7 +1393,7 @@ export class AegisRoom extends Room<{
             options.unlimited === true)));
     if (options.format !== undefined && !isDeckFormat(options.format))
       throw new ServerError(400, "Unknown deck format");
-    const format = deckFormat(options.format, this.isUnlimitedRoom);
+    const format: DeckFormat = this.replayPractice ? "unlimited" : deckFormat(options.format, this.isUnlimitedRoom);
     if (
       ((options.rankedRoom && !this.rankedPairId) ||
         (options.tournamentRoom && this.tournamentRules === undefined) ||
@@ -1352,6 +1419,7 @@ export class AegisRoom extends Room<{
       }
       if (!this.isBotRoom && !this.isRankedRoom && !this.isTournamentRoom) {
         this.state.spectatorsSeeHands = options.spectatorsSeeHands === true;
+        this.state.spectatorsCanChat = options.spectatorsCanChat === true;
       }
     }
     if (!this.isBotRoom && !this.isRankedRoom && !this.isTournamentRoom) {
@@ -1363,7 +1431,7 @@ export class AegisRoom extends Room<{
         if (!this.matchStartRequested) void this.disconnect();
       }, WAITING_ROOM_TIMEOUT_SECONDS * 1000);
     }
-    if (this.offersSeries()) {
+    if (this.offersSeries() || this.rankedPairId !== undefined) {
       this.bestOf = matchBestOf(options.bestOf);
       if (continuation) this.casualSeries = CasualSeries.continueFrom(this.seriesPort(), continuation);
       else if (this.bestOf > 1)
@@ -1372,12 +1440,16 @@ export class AegisRoom extends Room<{
           unlimited: this.isUnlimitedRoom,
           format: this.state.format as DeckFormat,
           allowRollback: options.allowRollback === true,
+          spectatorsCanChat: this.state.spectatorsCanChat,
           matchTimer: options.matchTimer === true,
           timerStartSeconds: options.timerStartSeconds ?? MATCH_TIMER_START_SECONDS,
           customBuild: this.customMatch?.reference,
           ...(this.isPrivate ? { roomCode: this.state.roomCode } : {}),
           ...(this.state.spectatorCode ? { spectatorCode: this.state.spectatorCode } : {}),
+          ...(this.rankedPairId ? { rankedPairId: this.rankedPairId } : {}),
         });
+    }
+    if (this.offersSeries()) {
       this.rematchOffer = new RematchOffer({
         readState: () => this.state,
         startSeries: (opening) => this.startRematchSeries(opening),
@@ -1400,8 +1472,16 @@ export class AegisRoom extends Room<{
         ? options.botHandicap
         : undefined;
     this.botHandicapped = botHandicap !== undefined;
-    const matchRules: Pick<ReplayRules, "keepTurnOpenWithoutActions" | "smoothOpeningHands" | "securityStackSizes"> = {
+    const matchRules: Pick<
+      ReplayRules,
+      | "keepTurnOpenWithoutActions"
+      | "breedingHonorsMoveProhibition"
+      | "smoothOpeningHands"
+      | "securityStackSizes"
+      | "openingHands"
+    > = {
       keepTurnOpenWithoutActions: true,
+      ...BREEDING_PHASE_RULES,
       ...OPENING_HAND_RULES,
       ...(botHandicap
         ? {
@@ -1411,6 +1491,7 @@ export class AegisRoom extends Room<{
                 : [botHandicap.botSecurity, botHandicap.playerSecurity],
           }
         : {}),
+      ...(this.openingHand ? { openingHands: [this.openingHand, null] } : {}),
     };
     const customRules: Pick<ReplayRules, "customBuild"> = this.customMatch
       ? { customBuild: this.customMatch.reference }
@@ -1469,7 +1550,13 @@ export class AegisRoom extends Room<{
         this.bots[seat]?.onActionSettled(intentType);
       },
       emit: (event) => {
-        if (event.kind === "cardPlayed" || event.kind === "digivolved") this.matchClock?.grantCardBonus(event.seat);
+        if (
+          event.kind === "cardPlayed" ||
+          event.kind === "digivolved" ||
+          (event.kind === "attackDeclared" && event.redirected !== true)
+        ) {
+          this.matchClock?.grantActionBonus(event.seat);
+        }
         this.engineEvents += 1;
         this.refreshRollbackAvailability();
         if (event.kind === "matchStarted") {
@@ -1508,9 +1595,6 @@ export class AegisRoom extends Room<{
           void this.lock().catch((error: unknown) =>
             this.debugError("[AegisRoom] failed to lock finished room", error),
           );
-          void this.recordRecentResults(event).catch((error) =>
-            this.debugError("[AegisRoom] failed to persist recent match", error),
-          );
           void this.recordAuthoritativeResult(event).catch((error) =>
             this.debugError("[AegisRoom] failed to persist match result", error),
           );
@@ -1518,9 +1602,13 @@ export class AegisRoom extends Room<{
           if (this.state.roomCode) roomCodes.release(this.state.roomCode, this.roomId);
           if (this.state.spectatorCode && !this.isPrivate) roomCodes.release(this.state.spectatorCode, this.roomId);
           this.refreshLiveListing();
+          this.finishedGameReason = event.reason;
           this.casualSeries?.recordGame(
             event.result.outcome === "draw" ? -1 : event.result.winnerSeat,
             this.departingSeat,
+          );
+          void this.recordRecentResults(event).catch((error) =>
+            this.debugError("[AegisRoom] failed to persist recent match", error),
           );
           if (!this.casualSeries || this.casualSeries.over) {
             this.rematchOffer?.open({
@@ -1540,9 +1628,7 @@ export class AegisRoom extends Room<{
           for (const client of this.clients) {
             client.send(
               EVENT_CHANNEL,
-              this.seatByClient.get(client.sessionId) === event.defendingSeat
-                ? stamped
-                : { ...stamped, eligibleCounters: [] },
+              this.holdsSeat(client, event.defendingSeat) ? stamped : { ...stamped, eligibleCounters: [] },
             );
           }
         } else if (event.kind === "cardsMoved" && event.ownerOnlyCardIds !== undefined) {
@@ -1550,7 +1636,7 @@ export class AegisRoom extends Room<{
           const stamped = this.stamp(shared);
           const ownerView = { ...stamped, cardIds: ownerOnlyCardIds };
           for (const client of this.clients) {
-            client.send(EVENT_CHANNEL, this.seatByClient.get(client.sessionId) === event.seat ? ownerView : stamped);
+            client.send(EVENT_CHANNEL, this.holdsSeat(client, event.seat) ? ownerView : stamped);
           }
         } else {
           this.broadcast(EVENT_CHANNEL, this.stamp(event));
@@ -1728,8 +1814,8 @@ export class AegisRoom extends Room<{
         (payload as { rollbackRevision?: unknown })?.rollbackRevision !== this.state.rollbackRevision
       )
         return;
-      const { receiptId, ...fields } = (payload ?? {}) as { receiptId?: unknown };
-      this.handleIntent(client, { ...fields, type } as Intent);
+      const { receiptId, actingSeat, ...fields } = (payload ?? {}) as { receiptId?: unknown; actingSeat?: unknown };
+      this.handleIntent(client, { ...fields, type } as Intent, actingSeat);
       if (typeof receiptId === "number" && Number.isSafeInteger(receiptId) && receiptId > 0) {
         client.send(INTENT_RECEIPT_CHANNEL, receiptId);
       }
@@ -1755,11 +1841,12 @@ export class AegisRoom extends Room<{
       !this.isPrivate && !this.isBotRoom && !this.isTournamentRoom && this.state.gameMode !== GameMode.MANUAL.value,
     );
     if (this.state.matchTimer) {
-      this.matchClockInterval = this.clock.setInterval(() => this.syncMatchClock(), 100);
+      this.matchClockInterval = this.clock.setInterval(() => this.tickMatchClock(), 100);
     }
     this.matchLimitInterval = this.clock.setInterval(() => {
       this.enforceMatchLimits();
       this.publishActiveMatches();
+      if (this.casualSeries && !this.casualSeries.over) this.sendRankedHeartbeat(Date.now());
       if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId) && !this.state.gameOver) {
         void this.accounts()
           .pool.query("UPDATE account_active_rooms SET expires_at=$2 WHERE room_id=$1", [
@@ -1772,7 +1859,55 @@ export class AegisRoom extends Room<{
     roomRegistry.set(this.roomId, this);
   }
 
-  /** Bot, ranked, tournament and hand-laid rooms always play a single game. */
+  private recordRankedSeriesResult({ winnerSeat, reason, seats, matchLogIds }: SeriesOutcome): void {
+    const pairId = this.rankedPairId;
+    if (!pairId) {
+      return;
+    }
+    const [first, second] = seats;
+    const gameReason = reason === "forfeit" ? "surrender" : (this.finishedGameReason ?? "surrender");
+    const record = async () => {
+      if (this.rankedResultVoided || reason === "aborted" || !first?.accountId || !second?.accountId) {
+        await new RankedStore(this.accounts()).voidStartedPair(pairId, this.roomId);
+        return;
+      }
+      if (matchLogIds) {
+        await new RankedStore(this.accounts())
+          .saveMatchLogs(pairId, this.roomId, matchLogIds)
+          .catch((error: unknown) => this.debugError("[ranked] failed to save series match logs", error));
+      }
+      await this.accounts().recordMatch({
+        roomId: this.roomId,
+        mode: "ranked",
+        rankedPairId: pairId,
+        matchLogId: this.state.matchLogId || undefined,
+        format: this.state.format as DeckFormat,
+        playerAccountIds: [first.accountId, second.accountId],
+        winnerAccountId: winnerSeat === -1 ? undefined : seats[winnerSeat]?.accountId,
+        reason: gameReason,
+        deckSnapshots: [getSeriesDeckSnapshot(first), getSeriesDeckSnapshot(second)],
+      });
+    };
+    void record().catch((error: unknown) => this.debugError("[ranked] failed to persist series result", error));
+  }
+
+  private sendRankedHeartbeat(now: number): void {
+    if (!this.rankedPairId || now - this.rankedHeartbeatAt < 15_000) {
+      return;
+    }
+    this.rankedHeartbeatAt = now;
+    void new RankedStore(this.accounts())
+      .heartbeat(this.rankedPairId, this.roomId, now)
+      .catch((error: unknown) => this.debugError("[ranked] heartbeat failed", error));
+  }
+
+  private startRankedGame(): void {
+    this.rankedRoundClock = new RankedRoundClock(Date.now());
+    this.state.rankedDeadlineAt = this.rankedRoundClock.getDeadline();
+    this.state.rankedRemainingSeconds = 48 * 60;
+    this.startAuthorizedMatch();
+  }
+
   private offersSeries(): boolean {
     return (
       this.state.gameMode !== GameMode.MANUAL.value &&
@@ -1796,6 +1931,7 @@ export class AegisRoom extends Room<{
         unlimited: this.isUnlimitedRoom,
         format: this.state.format as DeckFormat,
         allowRollback: this.state.allowRollback,
+        spectatorsCanChat: this.state.spectatorsCanChat,
         matchTimer: this.state.matchTimer,
         timerStartSeconds: this.state.timerStartSeconds,
         customBuild: this.customMatch?.reference,
@@ -1842,6 +1978,10 @@ export class AegisRoom extends Room<{
         this.clients.find((client) => this.seatByClient.get(client.sessionId) === seat)?.send(SERIES_CHANNEL, message),
       createNextRoom: async (options) => (await matchMaker.createRoom(this.roomName, options)).roomId,
       logError: (...data) => this.debugError(...data),
+      seriesFinished: (outcome) => {
+        this.autoDispose = true;
+        this.recordRankedSeriesResult(outcome);
+      },
     };
   }
 
@@ -1864,6 +2004,7 @@ export class AegisRoom extends Room<{
       this.replayPractice ||
       this.botHandicapped ||
       this.customMatch ||
+      this.openingHand ||
       this.state.gameMode === GameMode.MANUAL.value
     )
       return;
@@ -1911,7 +2052,7 @@ export class AegisRoom extends Room<{
       const opponentSeat = seat === 0 ? 1 : 0;
       const opponent = this.state.players[opponentSeat];
       const ownDeck = this.initialDeckBySeat.get(seat);
-      const opponentDeck = this.initialDeckBySeat.get(opponentSeat);
+      const opponentDeck = this.seriesHidesOpponentCards ? undefined : this.initialDeckBySeat.get(opponentSeat);
       const opponentDeckOwnerAccountId = this.deckOwnerBySeat.get(opponentSeat);
       return [
         {
@@ -1984,7 +2125,7 @@ export class AegisRoom extends Room<{
       await this.accounts().ensureReady();
       await this.accounts().pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId]);
     }
-    if (this.customMatch || this.state.gameMode === GameMode.MANUAL.value) {
+    if (this.customMatch || this.state.gameMode === GameMode.MANUAL.value || this.replayPractice) {
       return;
     }
     // The Tournament Game path comes first and does not require two Accounts: a seat driven by a
@@ -2044,7 +2185,7 @@ export class AegisRoom extends Room<{
       );
       return;
     }
-    if (!ranked) return;
+    if (!ranked || (this.rankedPairId && this.casualSeries)) return;
     if (this.rankedResultVoided && this.rankedPairId) {
       await new RankedStore(this.accounts()).voidStartedPair(this.rankedPairId, this.roomId);
       return;
@@ -2540,6 +2681,7 @@ export class AegisRoom extends Room<{
     turnOrder: PrivateTurnOrder;
     spectatorsSeeHands?: boolean;
     customBuild?: string;
+    spectatorsCanChat?: boolean;
     hostAccountId?: string;
     waiting: boolean;
   } {
@@ -2547,6 +2689,7 @@ export class AegisRoom extends Room<{
       turnOrder: this.turnOrder,
       ...(this.state.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
       ...(this.customMatch ? { customBuild: this.customMatch.reference } : {}),
+      ...(this.state.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       hostAccountId: this.deckOwnerBySeat.get(0),
       waiting: !this.matchStartRequested && !this.state.gameOver && this.seatByClient.size === 1,
       unlimited: this.isUnlimitedRoom,
@@ -2684,6 +2827,9 @@ export class AegisRoom extends Room<{
     if (this.matchStartRequested || this.seatByClient.size + this.occupiedBotSeats().length >= 2) {
       throw new ServerError(403, "Player seats are full");
     }
+    if (this.casualSeries?.continuation && (this.casualSeries.over || !this.seriesSeatByClient.has(client.sessionId))) {
+      throw new ServerError(403, "Series seat denied");
+    }
     this.storyOwnDeck =
       options.storyOwnDeck === true &&
       this.storyShuffle !== undefined &&
@@ -2741,16 +2887,7 @@ export class AegisRoom extends Room<{
     // fill in order, so whoever arrives first waits for the other before either is seated.
     const seriesSeat = this.seriesSeatByClient.get(client.sessionId);
     if (seriesSeat !== undefined) {
-      this.casualSeries?.noteArrival(seriesSeat);
-      this.seriesArrivals.set(seriesSeat, { client, options });
-      if (this.seriesArrivals.size < 2) return;
-      const arrivals = [...this.seriesArrivals].sort(([a], [b]) => a - b);
-      this.seriesArrivals.clear();
-      for (const [arrivedSeat, arrival] of arrivals) this.seatClient(arrival.client, arrivedSeat, arrival.options);
-      for (const [arrivedSeat, arrival] of arrivals)
-        if (this.seriesEarlyReady.delete(arrival.client.sessionId))
-          this.applyLoggedIntent(arrivedSeat, { type: "ready" });
-      this.armReadyTimeoutIfSeated();
+      this.placeSeriesArrival(seriesSeat, { client, options });
       return;
     }
     // Assign the first free seat instead of using clients.length - 1, which
@@ -2769,6 +2906,37 @@ export class AegisRoom extends Room<{
     // mulligan window. Arm a fallback so a stuck/never-readying client can't hang the
     // room forever.
     this.armReadyTimeoutIfSeated();
+  }
+
+  private placeSeriesArrival(seat: Seat, arrival: SeriesArrival): void {
+    this.casualSeries?.noteArrival(seat);
+    this.seriesArrivals.set(seat, arrival);
+    if (this.seriesArrivals.size < 2) return;
+    this.autoDispose = true;
+    const arrivals = [...this.seriesArrivals].sort(([a], [b]) => a - b);
+    this.seriesArrivals.clear();
+    for (const [arrivedSeat, { client, options }] of arrivals) this.seatClient(client, arrivedSeat, options);
+    for (const [arrivedSeat, { client }] of arrivals)
+      if (this.seriesEarlyReady.delete(client.sessionId)) this.applyLoggedIntent(arrivedSeat, { type: "ready" });
+    this.armReadyTimeoutIfSeated();
+  }
+
+  private async resumeSeriesArrival(seat: Seat, { client, options }: SeriesArrival): Promise<boolean> {
+    const series = this.casualSeries;
+    if (!series?.continuation || series.over) {
+      return false;
+    }
+    series.forgetArrival(seat);
+    let reconnected: Client;
+    try {
+      reconnected = await this.allowReconnection(client, this.RECONNECT_GRACE_SECONDS);
+    } catch {
+      return false;
+    }
+    if (!series.over) {
+      this.placeSeriesArrival(seat, { client: reconnected, options });
+    }
+    return true;
   }
 
   private seatClient(client: Client, seat: Seat, options: AegisJoinOptions): void {
@@ -2854,6 +3022,10 @@ export class AegisRoom extends Room<{
   /** Idempotent: only the first caller (ready-gate or timeout) actually starts the match. */
   private startMatchNow(): void {
     if (this.matchStartRequested || this.rankedStartPending || this.guestApproval?.blocksMatchStart()) return;
+    if (this.rankedPairId && this.casualSeries?.continuation) {
+      this.startRankedGame();
+      return;
+    }
     if (this.rankedPairId) {
       this.rankedStartPending = true;
       void new RankedStore(this.accounts())
@@ -2868,10 +3040,7 @@ export class AegisRoom extends Room<{
             this.closeReservedRoom();
             return;
           }
-          this.rankedRoundClock = new RankedRoundClock(Date.now());
-          this.state.rankedDeadlineAt = this.rankedRoundClock.getDeadline();
-          this.state.rankedRemainingSeconds = 48 * 60;
-          this.startAuthorizedMatch();
+          this.startRankedGame();
         })
         .catch((error: unknown) => {
           this.debugError("[ranked] failed to start reserved game", error);
@@ -2986,11 +3155,17 @@ export class AegisRoom extends Room<{
       this.customMatch?.releasePlayer(client.sessionId);
       this.privateSealedSeats.delete(client.sessionId);
       const seriesSeat = this.seriesSeatByClient.get(client.sessionId);
-      if (seriesSeat !== undefined && this.seriesArrivals.get(seriesSeat)?.client === client) {
+      const arrival = seriesSeat === undefined ? undefined : this.seriesArrivals.get(seriesSeat);
+      if (seriesSeat !== undefined && arrival?.client === client) {
         this.seriesArrivals.delete(seriesSeat);
+        if (!consented && (await this.resumeSeriesArrival(seriesSeat, arrival))) {
+          return;
+        }
         this.seriesSeatByClient.delete(client.sessionId);
         this.seriesEarlyReady.delete(client.sessionId);
-        this.casualSeries?.departed(seriesSeat, false);
+        if (consented) {
+          this.casualSeries?.departed(seriesSeat, false);
+        }
       }
       this.accountByClient.delete(client.sessionId);
       await this.releaseAccountRoom(accountId);
@@ -3015,7 +3190,9 @@ export class AegisRoom extends Room<{
         await this.unlock();
       }
       this.seatByClient.delete(client.sessionId);
-      if (countsAsDodge && !this.seatsThatActed.has(seat)) this.rankedResultVoided = true;
+      if (countsAsDodge && !this.seatsThatActed.has(seat) && !this.casualSeries?.continuation) {
+        this.rankedResultVoided = true;
+      }
       this.concede(seat);
       this.settleGuestApprovalDeparture(client.sessionId);
       this.releaseActiveMatch(accountId);
@@ -3096,7 +3273,7 @@ export class AegisRoom extends Room<{
       // missed every card that reached the hand while the seat was offline, so the fresh view
       // must go on the new Client; assigning it to `client` left the socket on the stale one.
       this.assignView(reconnectedClient, seat);
-      this.resendOpenPrompts(reconnectedClient, seat);
+      this.resendOpenPrompts(reconnectedClient);
       if (this.replayFinished) this.sendReplayDownload(reconnectedClient);
       this.casualSeries?.resendSeat(seat);
     } catch {
@@ -3122,7 +3299,9 @@ export class AegisRoom extends Room<{
       this.setCustomSeatBuild({ seat });
       this.readyTimeout?.clear();
       this.readyTimeout = undefined;
-      if (countsAsDodge && !this.seatsThatActed.has(seat)) this.rankedResultVoided = true;
+      if (countsAsDodge && !this.seatsThatActed.has(seat) && !this.casualSeries?.continuation) {
+        this.rankedResultVoided = true;
+      }
       const incidentProtected = this.incidentProtectedDropSessions.delete(client.sessionId);
       const abandonEligible =
         accountId !== undefined &&
@@ -3536,7 +3715,8 @@ export class AegisRoom extends Room<{
       this.storyBattleId ||
       this.replayPractice ||
       this.customMatch ||
-      this.botHandicapped
+      this.botHandicapped ||
+      this.openingHand
     ) {
       return undefined;
     }
@@ -3589,6 +3769,8 @@ export class AegisRoom extends Room<{
       this.clients.length !== 1
     )
       return false;
+
+    if (this.state.controlsBothSeats) return this.seatSecondSeat();
 
     // Reloads and reconnections can repeat /bot/join for the same match.
     // Acknowledge the existing bot without replacing it or restarting the engine.
@@ -3728,6 +3910,34 @@ export class AegisRoom extends Room<{
     if (this.scenarioFixture !== undefined) this.startScenarioNow();
     else this.startMatchNow();
     return true;
+  }
+
+  private seatSecondSeat(): boolean {
+    if (this.matchStartRequested) return true;
+    const deck = this.customBotDeck;
+    if (!deck || !this.soloBattle) return false;
+    const deckRules = {
+      betaBattleMode: this.isBetaBattleRoom,
+      unlimited: this.isUnlimitedRoom,
+      format: this.state.format as DeckFormat,
+    };
+    const displayName = this.soloBattle.opponentName;
+    try {
+      this.withBatch(() =>
+        this.engine.seatPlayer(this.BOT_SEAT, SECOND_SEAT_SESSION_ID, { displayName, deck, ...deckRules }),
+      );
+    } catch (error) {
+      logError("[AegisRoom] failed to seat the second seat of a replay practice", error);
+      return false;
+    }
+    this.recordReplaySeat(this.BOT_SEAT, deck, deckRules);
+    this.startScenarioNow();
+    return true;
+  }
+
+  private holdsSeat(client: Client, seat: Seat | undefined): boolean {
+    const ownSeat = this.seatByClient.get(client.sessionId);
+    return this.state.controlsBothSeats ? ownSeat !== undefined : ownSeat === seat;
   }
 
   /**
@@ -3948,8 +4158,12 @@ export class AegisRoom extends Room<{
     this.atReplaySite("batchClose", () => this.broadcastPatch());
   }
 
+  private get seriesHidesOpponentCards(): boolean {
+    return this.casualSeries !== undefined && this.state.series.bestOf > 1 && !this.casualSeries.over;
+  }
+
   private async sendOpponentDeck(client: Client): Promise<void> {
-    if (this.privateSealedGameId) {
+    if (this.privateSealedGameId || this.seriesHidesOpponentCards) {
       return;
     }
     const seat = this.seatByClient.get(client.sessionId);
@@ -4030,10 +4244,11 @@ export class AegisRoom extends Room<{
 
   private async buildParticipantReplayDownload(seat: Seat): Promise<ReplayDownloadMessage> {
     const snapshots = structuredClone(this.initialDeckBySeat);
+    const ownCardsOnly = this.privateSealedGameId !== undefined || this.seriesHidesOpponentCards;
     const sharedSeats = await Promise.all(
       ([0, 1] as const).map(async (ownerSeat) => {
         const owner = this.deckOwnerBySeat.get(ownerSeat);
-        if (this.privateSealedGameId) {
+        if (ownCardsOnly) {
           return ownerSeat === seat;
         }
         if (ownerSeat === seat || !owner) {
@@ -4047,7 +4262,7 @@ export class AegisRoom extends Room<{
       }),
     );
     const decks = buildReplayDecks({ decks: snapshots, sharedSeats, viewerSeat: seat });
-    if (this.privateSealedGameId) {
+    if (ownCardsOnly) {
       const replay = this.replayRecording?.complete(this.replayMode());
       if (!replay) {
         return { kind: "unavailable", reason: "recording_limit" };
@@ -4106,7 +4321,7 @@ export class AegisRoom extends Room<{
     );
     const hiddenIdentities = preferences.map((entry) => entry.hideIdentityFromSpectators === true);
     const sharedSeats = preferences.map(
-      (entry, seat) => entry.shareDeckAfterMatch !== false && !hiddenIdentities[seat],
+      (entry, seat) => !this.seriesHidesOpponentCards && entry.shareDeckAfterMatch !== false && !hiddenIdentities[seat],
     );
     const key = [...hiddenIdentities, ...sharedSeats].join(":");
     let pending = this.spectatorReplayDownloads.get(key);
@@ -4174,10 +4389,10 @@ export class AegisRoom extends Room<{
    * prompt, and the security check it may have reconnected into. Their richer channel messages
    * were sent while this socket was down and are never redelivered.
    */
-  private resendOpenPrompts(client: Client, seat: Seat): void {
+  private resendOpenPrompts(client: Client): void {
     const pending = this.state.pendingDecision;
     const request = this.pendingDecisionRequest;
-    if (pending && pending.seat === seat && request?.decisionId === pending.decisionId) {
+    if (pending && this.holdsSeat(client, pending.seat) && request?.decisionId === pending.decisionId) {
       client.send(DECISION_CHANNEL, { ...request, stateVersion: this.state.stateVersion });
     }
     // Not gated on the seat: a check is a scene both sides watch, and the attacker's client
@@ -4189,7 +4404,7 @@ export class AegisRoom extends Room<{
         for (const ended of this.matchEndEvents) client.send(EVENT_CHANNEL, this.stamp(ended));
       }, client);
     const window = this.state.combatWindow;
-    if (!window || window.seat !== seat) return;
+    if (!window || !this.holdsSeat(client, window.seat)) return;
     const event = combatWindowEvent(window);
     if (event) this.withBatch(() => client.send(EVENT_CHANNEL, this.stamp(event)), client);
   }
@@ -4201,7 +4416,7 @@ export class AegisRoom extends Room<{
    */
   private syncCombatWindowTimeout(): void {
     const window = this.state.combatWindow;
-    const key = window && !this.state.gameOver ? combatWindowKey(window) : undefined;
+    const key = window && !this.state.gameOver && !this.state.controlsBothSeats ? combatWindowKey(window) : undefined;
     if (key === this.combatWindowTimeoutKey) return;
     this.combatWindowTimeout?.clear();
     this.combatWindowTimeout = undefined;
@@ -4500,9 +4715,12 @@ export class AegisRoom extends Room<{
     this.lastChatAtBySender.set(cooldownKey, now);
     this.debug("client.chat", { sender, sessionId: client.sessionId, ...message });
     const broadcast: ChatBroadcast = { sender, message };
+    const shared = this.state.spectatorsCanChat;
     for (const recipient of this.clients) {
-      const receivesPlayerChat = this.seatByClient.has(recipient.sessionId);
-      const receivesSpectatorChat = this.spectatorClients.has(recipient.sessionId) && !receivesPlayerChat;
+      const isPlayer = this.seatByClient.has(recipient.sessionId);
+      const isSpectator = this.spectatorClients.has(recipient.sessionId) && !isPlayer;
+      const receivesPlayerChat = isPlayer || (shared && isSpectator);
+      const receivesSpectatorChat = isSpectator || (shared && isPlayer);
       if ((sender.kind === "player" && receivesPlayerChat) || (sender.kind === "spectator" && receivesSpectatorChat)) {
         recipient.send(CHAT_CHANNEL, broadcast);
       }
@@ -4515,9 +4733,17 @@ export class AegisRoom extends Room<{
       });
       this.offerChatReport(sender.seat);
     }
+    if (sender.kind === "spectator" && message.kind === "text" && shared) {
+      this.chatReports.recordSpectator({
+        accountId: this.spectatorIdentities.get(client.sessionId)?.id,
+        text: message.text,
+        spectator: { number: sender.number, name: sender.name },
+      });
+      this.offerChatReport();
+    }
   }
 
-  private offerChatReport(senderSeat: Seat): void {
+  private offerChatReport(senderSeat?: Seat): void {
     const update: ChatReportUpdate = { status: ChatReportStatus.AVAILABLE.value };
     for (const recipient of this.clients) {
       const seat = this.seatByClient.get(recipient.sessionId);
@@ -4674,15 +4900,33 @@ export class AegisRoom extends Room<{
     return `${seat}:${this.state.turnCount}:${this.state.phase}`;
   }
 
+  private tickMatchClock(): void {
+    this.syncMatchClock();
+    const seat = this.matchStartRequested ? this.engine.inputSeat : undefined;
+    if (this.state.rollbackBusy || seat === undefined) {
+      return;
+    }
+    if (this.clockMode(seat) !== "match" || !this.matchClock?.isTimedOut(seat)) {
+      return;
+    }
+    this.invalidateRollbackRequest();
+    if (this.matchClock.countForcedAnswer(seat) !== undefined) {
+      this.loseOnTime(seat);
+      return;
+    }
+    this.recordReplayInput({ kind: "expireTurnClock", seat });
+    this.withBatch(() => this.engine.expireTurnClock(seat));
+  }
+
+  private loseOnTime(seat: Seat): void {
+    this.recordReplayInput({ kind: "expireMatchTimer", seat });
+    this.withBatch(() => this.engine.expireMatchTimer(seat));
+  }
+
   private syncMatchClock(): void {
     if (this.rankedRoundClock && !this.state.gameOver) {
       const now = Date.now();
-      if (this.rankedPairId && now - this.rankedHeartbeatAt >= 15_000) {
-        this.rankedHeartbeatAt = now;
-        void new RankedStore(this.accounts())
-          .heartbeat(this.rankedPairId, this.roomId, now)
-          .catch((error: unknown) => this.debugError("[ranked] heartbeat failed", error));
-      }
+      this.sendRankedHeartbeat(now);
       const safe = this.engine.inputSeat !== undefined && !this.state.pendingDecision && !this.state.combatWindow;
       if (this.rankedRoundClock.shouldDraw({ now, turn: this.state.turnCount, safe })) {
         this.recordReplayInput({ kind: "expireRankedRound" });
@@ -4703,8 +4947,7 @@ export class AegisRoom extends Room<{
         this.recordReplayInput({ kind: "expireMulliganWindow", seat: expired.seat });
         this.withBatch(() => this.engine.applyIntent(expired.seat, { type: "mulligan", keep: true }));
       } else {
-        this.recordReplayInput({ kind: "expireMatchTimer", seat: expired.seat });
-        this.withBatch(() => this.engine.expireMatchTimer(expired.seat));
+        this.loseOnTime(expired.seat);
       }
     }
     if (this.state.gameOver) {
@@ -4735,6 +4978,14 @@ export class AegisRoom extends Room<{
       this.syncMatchClock();
       if (this.state.rollbackBusy || this.rollbackPending)
         return { ok: false as const, reason: "wrong-phase" as const };
+      if (
+        this.matchClock?.isTimedOut(seat) &&
+        this.engine.inputSeat === seat &&
+        intent.type !== "surrender" &&
+        intent.type !== "showNothingToDoPrompts"
+      ) {
+        return { ok: false as const, reason: "wrong-phase" as const };
+      }
       const actionIndex = this.rollbackHistory?.inputs.length;
       const recorded: ReplayInput = { kind: "intent", seat, intent, ...this.rollbackPlacement() };
       const continuationIndex = intent.type === "surrender" ? this.markBotContinuationCheckpoint() : undefined;
@@ -4960,6 +5211,8 @@ export class AegisRoom extends Room<{
     this.state.continueVsBotSeat = -1;
     this.rematchOffer?.close();
     this.state.practiceContinuation = true;
+    const matchTimer = this.state.matchTimer;
+    this.state.matchTimer = false;
     const resumed = await this.rebuildEngine(
       { index: continuation.index },
       {
@@ -4992,6 +5245,7 @@ export class AegisRoom extends Room<{
     );
     if (!resumed) {
       this.state.practiceContinuation = false;
+      this.state.matchTimer = matchTimer;
       this.botContinuation = continuation;
       this.refreshBotContinuationOffer();
     }
@@ -5040,6 +5294,8 @@ export class AegisRoom extends Room<{
       restored.roomCode = previous.roomCode;
       restored.spectatorCode = previous.spectatorCode;
       restored.spectatorsSeeHands = previous.spectatorsSeeHands;
+      restored.spectatorsCanChat = previous.spectatorsCanChat;
+      restored.controlsBothSeats = previous.controlsBothSeats;
       restored.series.assign(previous.series.toJSON());
       restored.guestApproval = previous.guestApproval;
       restored.allowRollback = previous.allowRollback;
@@ -5112,9 +5368,9 @@ export class AegisRoom extends Room<{
     return { ok: false, reason: "malformed-intent" };
   }
 
-  private handleIntent(client: Client, intent: Intent): void {
-    const seat = this.seatByClient.get(client.sessionId);
-    if (seat === undefined) {
+  private handleIntent(client: Client, intent: Intent, actingSeat?: unknown): void {
+    const ownSeat = this.seatByClient.get(client.sessionId);
+    if (ownSeat === undefined) {
       if (intent.type === "ready" && this.seriesSeatByClient.has(client.sessionId))
         this.seriesEarlyReady.add(client.sessionId);
       return;
@@ -5122,30 +5378,42 @@ export class AegisRoom extends Room<{
     if (intent.type === "ready" && this.guestApproval?.deferReady(client.sessionId)) {
       return;
     }
+    const seat = this.intentSeat(ownSeat, actingSeat);
     const engine = this.engine;
     const isDeferred =
       intent.type !== "surrender" &&
       this.yieldedIntents.defer(() => {
         if (engine === this.engine) {
-          this.settleIntent({ client, seat, intent });
+          this.settleIntent({ client, ownSeat, seat, intent });
         }
       });
     if (!isDeferred) {
-      this.settleIntent({ client, seat, intent });
+      this.settleIntent({ client, ownSeat, seat, intent });
     }
   }
 
-  private settleIntent({ client, seat, intent }: { client: Client; seat: Seat; intent: Intent }): void {
+  private settleIntent({
+    client,
+    ownSeat,
+    seat,
+    intent,
+  }: {
+    client: Client;
+    ownSeat: Seat;
+    seat: Seat | undefined;
+    intent: Intent;
+  }): void {
     const decisionId =
       intent.type === "respondDecision"
         ? intent.decisionId
         : intent.type === "mulligan"
           ? this.state.pendingDecision?.decisionId
           : undefined;
-    const result: IntentResult = isWellFormedIntent(intent)
-      ? this.applyLoggedIntent(seat, intent)
-      : this.rejectMalformedIntent(seat, intent);
-    if (result.ok && intent.type !== "showNothingToDoPrompts") {
+    const result: IntentResult =
+      seat !== undefined && isWellFormedIntent(intent)
+        ? this.applyLoggedIntent(seat, intent)
+        : this.rejectMalformedIntent(ownSeat, intent);
+    if (result.ok && seat !== undefined && intent.type !== "showNothingToDoPrompts") {
       this.lastPlayerActionAt = Date.now();
       if (intent.type !== "ready") this.seatsThatActed.add(seat);
     }
@@ -5168,6 +5436,13 @@ export class AegisRoom extends Room<{
     }
   }
 
+  private intentSeat(ownSeat: Seat, actingSeat: unknown): Seat | undefined {
+    if (actingSeat === undefined || actingSeat === ownSeat) return ownSeat;
+    if (this.state.controlsBothSeats && (actingSeat === 0 || actingSeat === 1)) return actingSeat;
+    log("intent.foreignSeat", { seat: ownSeat, actingSeat });
+    return undefined;
+  }
+
   /**
    * The revision the board will be at when the decision is asked. A decision is raised
    * inside the batch that produced it and `stateVersion` is bumped when that batch closes,
@@ -5188,7 +5463,7 @@ export class AegisRoom extends Room<{
       bot.onDecisionRequested(req);
       return;
     }
-    const client = this.clients.find((c) => this.seatByClient.get(c.sessionId) === seat);
+    const client = this.clients.find((c) => this.holdsSeat(c, seat));
     const handSize = this.state.players[seat]?.hand?.length ?? "?";
     if (!client) {
       this.debug(
@@ -5204,9 +5479,16 @@ export class AegisRoom extends Room<{
     // and useRoom correctly treats that stale `pendingDecision = undefined` as the
     // decision having closed, making a real modal disappear before it can be used.
     this.atReplaySite("decisionRequest", () => this.broadcastPatch());
+    if (this.state.pendingDecision?.decisionId !== req.decisionId) {
+      return;
+    }
     // The engine awaits the matching "respondDecision" intent (correlated by decisionId).
     client?.send(DECISION_CHANNEL, { ...req, stateVersion: this.decisionStateVersion() });
   }
+}
+
+function getSeriesDeckSnapshot(seat: SeriesOutcomeSeat): DeckSnapshot {
+  return { ...seat.deck, deckId: seat.deckId ?? null, deckName: seat.deckName ?? "" };
 }
 
 function isOptionalCardList(value: unknown): value is string[] | undefined {

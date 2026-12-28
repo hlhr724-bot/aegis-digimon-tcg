@@ -77,6 +77,7 @@ function PermanentViewBody({
   onClick,
   drop,
   onPointerDown,
+  reorderEdge,
   onKeyboardActivate,
   onInspect,
   showInspect = false,
@@ -138,6 +139,7 @@ function PermanentViewBody({
   onClick?: () => void;
   drop?: DropAttrs;
   onPointerDown?: (e: React.PointerEvent) => void;
+  reorderEdge?: "before" | "after";
   /** Keyboard fallback for drag-only interactions (select to play or attack). */
   onKeyboardActivate?: () => void;
   /** Read the permanent without declaring an action or changing a pending choice. */
@@ -295,11 +297,12 @@ function PermanentViewBody({
       {...(drop ?? {})}
       data-stationary-departure={stationaryDeparture || undefined}
       data-suspended={isVisuallySuspended || undefined}
-      data-tap-target={candidate || highlight || !!onPointerDown || undefined}
+      data-tap-target={candidate || highlight || (!!onPointerDown && !onClick) || undefined}
       data-combat-impact={(shake && claw) || undefined}
       data-permanent-id={perm.permanentId}
       data-new-option={newOption || undefined}
       data-inspectable={!!onInspect || undefined}
+      data-arena-suggested={(candidate && interactive) || undefined}
       data-inspect-shown={(!!onInspect && showInspect) || undefined}
       style={{
         // The badges size themselves from the card, so a phone's smaller card gets smaller badges.
@@ -370,7 +373,7 @@ function PermanentViewBody({
       <div
         key={arrivalKey}
         ref={landingRef}
-        className={`game-card-enter${quietedEntrance.current.quiet || quietMove || (!landingBurst && entranceBurst.current !== undefined) ? " game-card-enter--quiet" : ""}${landingBurst ? " game-card-landing" : ""}`}
+        className={`game-card-enter${quietedEntrance.current.quiet || quietMove || (!landingBurst && entranceBurst.current !== undefined) ? " game-card-enter--quiet" : ""}${landingBurst ? " game-card-landing" : ""}${landingBurst?.grandLanding ? " game-card-landing--grand" : ""}`}
         data-testid={landingBurst?.variant === "play" ? "confirmed-play-landing" : undefined}
         data-card-id={landingBurst?.variant === "play" ? topId : undefined}
         data-permanent-id={landingBurst?.variant === "play" ? perm.permanentId : undefined}
@@ -460,6 +463,7 @@ function PermanentViewBody({
           grantedEffectTexts={[...perm.grantedEffectTexts]}
         />
       ) : null}
+      {reorderEdge ? <span aria-hidden="true" className="game-hand-reorder-marker" data-edge={reorderEdge} /> : null}
       {onInspect && showInspect ? (
         <button
           type="button"

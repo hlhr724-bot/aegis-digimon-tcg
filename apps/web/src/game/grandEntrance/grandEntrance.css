@@ -1,0 +1,422 @@
+.grand-entrance {
+  --grand-card: min(300px, 62vw, 42dvh);
+  --grand-rest: var(--t-grand-rise);
+  --grand-done: calc(var(--t-grand-rise) + var(--t-grand-reveal));
+  position: absolute;
+  z-index: calc(var(--ds-z-dialog) - 1);
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.grand-entrance__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(color-mix(in srgb, var(--grand-light) 12%, transparent) 0 1px, transparent 1px 6px),
+    radial-gradient(circle at 50% 44%, rgb(4 8 18 / 62%), rgb(4 8 18 / 90%) 70%);
+  animation:
+    grand-entrance-appear var(--t-grand-rise) ease-out both,
+    grand-entrance-vanish var(--t-grand-land) ease-in var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance[data-stage="landed"] .grand-entrance__shade {
+  display: none;
+}
+
+.grand-entrance__anchor {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+}
+
+.grand-entrance__anchor > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.grand-entrance__grid {
+  width: min(150vmax, 1300px);
+  aspect-ratio: 1;
+  margin: calc(min(150vmax, 1300px) / -2);
+  mask-image: radial-gradient(circle, transparent 2%, #000 9%, #000 40%, transparent 70%);
+  animation:
+    grand-entrance-appear var(--t-grand-rise) ease-out both,
+    grand-entrance-vanish var(--t-grand-land) ease-out var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance__grid svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--grand-light);
+  stroke-width: 2;
+  opacity: 0.75;
+  animation: grand-entrance-tunnel 320ms linear infinite;
+}
+
+.grand-entrance__grid rect {
+  vector-effect: non-scaling-stroke;
+}
+
+.grand-entrance__bits {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  color: var(--grand-light);
+  box-shadow:
+    -236px 150px 0 2px currentcolor,
+    -214px -40px #fff,
+    -196px 232px currentcolor,
+    -188px 60px 0 1px #fff,
+    -176px -150px currentcolor,
+    -168px 190px 0 3px currentcolor,
+    172px 214px 0 2px currentcolor,
+    178px -96px #fff,
+    186px 120px currentcolor,
+    198px 20px 0 3px currentcolor,
+    210px 250px #fff,
+    224px -170px 0 1px currentcolor,
+    240px 96px 0 2px #fff,
+    -110px 250px 0 1px #fff,
+    96px 262px currentcolor,
+    -30px 272px 0 2px currentcolor;
+  animation: grand-entrance-bits calc(var(--grand-done) + var(--t-grand-land)) steps(12, end) both;
+}
+
+.grand-entrance__ring {
+  width: var(--grand-card);
+  aspect-ratio: 5 / 7;
+  margin: calc(var(--grand-card) * -0.7) calc(var(--grand-card) * -0.5);
+  border: 4px solid var(--grand-light);
+  border-radius: 10px;
+  animation: grand-entrance-ring calc(var(--t-grand-reveal) * 1.1) steps(7, end) var(--grand-done) both;
+}
+
+.grand-entrance__streak {
+  width: 130vw;
+  height: 6px;
+  margin: -3px -65vw;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--grand-light) 30%,
+    #fff 50%,
+    var(--grand-light) 70%,
+    transparent
+  );
+  box-shadow: 0 0 28px 4px color-mix(in srgb, var(--grand-light) 60%, transparent);
+  animation: grand-entrance-streak calc(var(--t-grand-reveal) * 1.1) steps(7, end) var(--grand-done) both;
+}
+
+.grand-entrance__flight {
+  width: var(--grand-card);
+  aspect-ratio: 5 / 7;
+  margin: calc(var(--grand-card) * -0.7) calc(var(--grand-card) * -0.5);
+  animation: grand-entrance-land var(--t-grand-land) linear var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance__rise {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: grand-entrance-boot calc(var(--t-grand-rise) * 0.5) steps(3, end) both;
+}
+
+.grand-entrance__glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--grand-light) 85%, #fff),
+    0 0 36px 8px var(--grand-light),
+    0 0 110px 26px color-mix(in srgb, var(--grand-light) 55%, transparent);
+  animation: grand-entrance-glow var(--t-grand-reveal) ease-out var(--grand-done) both;
+}
+
+.grand-entrance__art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.grand-entrance__art > div {
+  width: 100% !important;
+  height: 100% !important;
+  animation: grand-entrance-push calc(var(--t-grand-land-at) - var(--t-grand-rise)) linear var(--grand-rest) both;
+}
+
+.grand-entrance__art::after {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  content: "";
+  animation: grand-entrance-resolve calc(var(--t-grand-reveal) * 0.6) steps(5, end) var(--grand-done) forwards;
+}
+
+.grand-entrance[data-pixels="on"][data-stage="arriving"] .grand-entrance__art > div:first-child {
+  clip-path: inset(0 0 calc(100% - var(--grand-rendered, 0%)) 0);
+}
+
+.grand-entrance__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.grand-entrance__wire {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(var(--grand-line, 100%) 0 0 0);
+}
+
+.grand-entrance__wire > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.grand-entrance__pixels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  animation: grand-entrance-vanish 1ms linear var(--grand-done) forwards;
+}
+
+.grand-entrance__plate {
+  display: grid;
+  width: min(92vw, 900px);
+  margin: calc(var(--grand-card) * 0.7 + clamp(10px, 2.4dvh, 26px)) calc(min(92vw, 900px) / -2) 0;
+  justify-items: center;
+  gap: 0.35rem;
+  color: #fff;
+  text-align: center;
+  animation:
+    grand-entrance-plate var(--t-grand-reveal) cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--t-grand-rise) + var(--t-grand-reveal) * 0.45) both,
+    grand-entrance-vanish calc(var(--t-grand-land) * 0.4) linear var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance__level {
+  padding: 0.15rem 0.7rem;
+  color: #0a1020;
+  font: 800 clamp(0.8rem, 1.5vw, 1.05rem) / 1.3 var(--ds-font-display);
+  border-radius: 999px;
+  background: var(--grand-light);
+}
+
+.grand-entrance__name {
+  font-family: var(--ds-font-body);
+  font-size: clamp(1.5rem, min(5vw, 7dvh), 3.4rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.05;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 6px rgb(4 8 18 / 90%),
+    0 0 26px var(--grand-light);
+}
+
+.grand-entrance__flash,
+.grand-entrance__shock {
+  --size: calc(var(--grand-slot, 80px) * 2.4);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border-radius: 50%;
+  translate: var(--grand-x, 0) var(--grand-y, 0);
+}
+
+.grand-entrance__flash {
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 70%),
+    color-mix(in srgb, var(--grand-light) 45%, transparent) 40%,
+    transparent 68%
+  );
+  animation: grand-entrance-flash calc(var(--t-grand-impact) * 0.6) ease-out both;
+}
+
+.grand-entrance__shock {
+  border: 5px solid color-mix(in srgb, var(--grand-light) 70%, #fff);
+  box-shadow:
+    0 0 24px var(--grand-light),
+    inset 0 0 24px var(--grand-light);
+  animation: grand-entrance-shock var(--t-grand-impact) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes grand-entrance-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grand-entrance-vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes grand-entrance-boot {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes grand-entrance-resolve {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes grand-entrance-glow {
+  from {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes grand-entrance-push {
+  to {
+    scale: 1.05;
+  }
+}
+
+@keyframes grand-entrance-tunnel {
+  to {
+    scale: var(--grand-tunnel-step);
+  }
+}
+
+@keyframes grand-entrance-bits {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-200px);
+  }
+}
+
+@keyframes grand-entrance-streak {
+  from {
+    opacity: 1;
+    scale: 0 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1 0.4;
+  }
+}
+
+@keyframes grand-entrance-ring {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes grand-entrance-plate {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(1.25);
+  }
+}
+
+@keyframes grand-entrance-land {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  28% {
+    transform: translate(0, 0) rotate(0deg) scale(1.08);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(var(--grand-x, 0), var(--grand-y, 0)) rotate(var(--grand-turn, 0deg))
+      scale(var(--grand-scale, 0.3));
+  }
+}
+
+@keyframes grand-entrance-shock {
+  from {
+    opacity: 1;
+    scale: 0.5;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes grand-entrance-flash {
+  from {
+    opacity: 1;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+@keyframes grand-entrance-calm {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  80% {
+    opacity: 1;
+  }
+}
+
+.grand-entrance[data-stage="calm"] {
+  animation: grand-entrance-calm var(--t-grand-calm) linear both;
+  animation-duration: var(--t-grand-calm) !important;
+}
+
+.grand-entrance[data-stage="calm"]
+  :is(.grand-entrance__grid, .grand-entrance__bits, .grand-entrance__ring, .grand-entrance__streak),
+.grand-entrance[data-stage="calm"] .grand-entrance__art::after,
+.grand-entrance[data-pixels="off"] :is(.grand-entrance__grid, .grand-entrance__bits),
+.grand-entrance[data-pixels="off"] .grand-entrance__art::after {
+  display: none;
+}
+
+.grand-entrance[data-stage="calm"] *,
+.grand-entrance[data-stage="calm"] .grand-entrance__art > div {
+  animation: none;
+}

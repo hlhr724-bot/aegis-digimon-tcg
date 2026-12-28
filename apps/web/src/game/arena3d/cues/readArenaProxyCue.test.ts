@@ -64,6 +64,15 @@ describe("reading a field proxy's cue", () => {
     expect(cue).toMatchObject({ shaking: true, landing: true, offered: true, channel: undefined });
   });
 
+  it("does not rebuild a card that already flew into its slot", () => {
+    const cue = readArenaProxyCue({
+      element: buildElement({ children: ["game-card-landing", "game-card-landing--grand"] }),
+      offered: false,
+    });
+
+    expect(cue.landing).toBe(false);
+  });
+
   it("reads the summoning ring a card wears while it cannot attack", () => {
     const sick = readArenaProxyCue({ element: buildElement({ children: ["game-summoning-ring"] }), offered: false });
     const ready = readArenaProxyCue({ element: buildElement({}), offered: false });

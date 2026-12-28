@@ -1,4 +1,4 @@
-import { appOnlySets } from "#shared/cards/appOnlySets";
+import { appOnlySets, unreleasedAppOnlyCardIds } from "#shared/cards/appOnlySets";
 import type { CardDefinition } from "#shared/cards/types";
 
 const partlyPrintedSets: ReadonlySet<string> = new Set(["BD01", "BD02", "SD01", "SD02"]);
@@ -21,5 +21,9 @@ const paperPrintedCardIds: ReadonlySet<string> = new Set([
 ]);
 
 export function isAlysionAppOnlyCard(card: Readonly<Pick<CardDefinition, "cardId" | "set">>): boolean {
-  return appOnlySets.includes(card.set) || (partlyPrintedSets.has(card.set) && !paperPrintedCardIds.has(card.cardId));
+  return (
+    appOnlySets.includes(card.set) ||
+    unreleasedAppOnlyCardIds.includes(card.cardId) ||
+    (partlyPrintedSets.has(card.set) && !paperPrintedCardIds.has(card.cardId))
+  );
 }

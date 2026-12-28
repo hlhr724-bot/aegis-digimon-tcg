@@ -131,6 +131,7 @@ export async function runMatch(engine: GameEngine): Promise<void> {
     randomKey: engine.hooks.randomKey,
     smoothLevel3Opening: engine.hooks.smoothLevel3Opening,
     smoothOpeningHands: engine.hooks.smoothOpeningHands,
+    openingHands: engine.hooks.openingHands,
     onShuffled: (seat, deck) => engine.hooks.emit({ kind: "deckShuffled", seat, deck }),
   });
   engine.rngForSeat = setup.rngForSeat;
@@ -335,7 +336,8 @@ export function exposeCardToView(
   card: CardInstance,
 ): void {
   if (view === undefined) return;
-  exposeCardInZone(view, viewerSeat, ownerSeat, zone, card, engine.state.spectatorsSeeHands);
+  const seat = viewerSeat !== undefined && engine.state.controlsBothSeats ? ownerSeat : viewerSeat;
+  exposeCardInZone(view, seat, ownerSeat, zone, card, engine.state.spectatorsSeeHands);
 }
 
 /**

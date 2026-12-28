@@ -89,6 +89,7 @@ import { minimumDeferredPlayCost } from "./timing/playAffordability.js";
 import { holdCostTriggers } from "#api/engine/gameEngine/holdCostTriggers";
 import { presentsAsInherited } from "#api/engine/effects/presentsAsInherited";
 import { looseZoneOfInstance } from "../effects/verbs/looseInstances.js";
+import { isOriginZoneAllowed } from "#api/engine/effects/interpreter/replacements/isOriginZoneAllowed";
 
 /**
  * Engine-side dependencies for the stack resolver. `listCandidate` defaults to the
@@ -309,11 +310,17 @@ export function digivolveDeps(engine: GameEngine): DigivolveDeps {
       if (adj !== undefined) {
         cost = "fixed" in adj ? adj.fixed : cost + adj.delta;
       }
-      const replReduction = engine.subTriggers.costReductionFor("wouldDigivolve", target, into, {
-        consume: opts?.consumeOnce === true,
-        hasFired: (key) => engine.tracker.count(key, "replacement") > 0,
-        markFired: (key) => engine.tracker.register(key, "replacement"),
-      });
+      const replReduction = engine.subTriggers.costReductionFor(
+        "wouldDigivolve",
+        target,
+        into,
+        {
+          consume: opts?.consumeOnce === true,
+          hasFired: (key) => engine.tracker.count(key, "replacement") > 0,
+          markFired: (key) => engine.tracker.register(key, "replacement"),
+        },
+        opts?.originZone,
+      );
       // The shared intrinsic projection is a fallback, not a second copy of a live IR reduction.
       const intrinsicReduction = intrinsicAlreadyApplied ? 0 : intrinsicDigivolutionCostReduction(into, target);
       return Math.max(0, cost - (reductionsBlocked ? 0 : replReduction + intrinsicReduction));
@@ -367,6 +374,7 @@ export function digivolveDeps(engine: GameEngine): DigivolveDeps {
       remainingCost,
     ) => {
       if (engine.continuous.blocksCostReduction(seat, "digivolve")) return 0;
+      const originZone = looseZoneOfInstance(engine.state, evolvingInstanceId);
       const liveReduction = await engine.subTriggers.activateInteractiveReductionsFor(
         "wouldDigivolve",
         seat,
@@ -388,7 +396,7 @@ export function digivolveDeps(engine: GameEngine): DigivolveDeps {
           markFired: (key) => engine.tracker.register(key, "replacement"),
         },
         undefined,
-        looseZoneOfInstance(engine.state, evolvingInstanceId),
+        originZone,
         baseAsDigimon,
         remainingCost,
       );
@@ -399,6 +407,7 @@ export function digivolveDeps(engine: GameEngine): DigivolveDeps {
       ctx.activeEffectText = ctx.source.definition.effectText;
       let intrinsicReduction = 0;
       for (const reducer of wouldDigivolveSelfReducersFor(into.cardId)) {
+        if (!isOriginZoneAllowed({ filter: reducer.into, originZone })) continue;
         intrinsicReduction += await applyWouldDigivolveSelfReducer(ctx, reducer, target);
       }
       return liveReduction + intrinsicReduction;
@@ -1067,7 +1076,7 @@ export function dnaDigivolveDeps(engine: GameEngine): DnaDigivolveDeps {
           cost = "fixed" in adjustment ? adjustment.fixed : cost + adjustment.delta;
         }
       }
-      return Math.max(0, cost - engine.subTriggers.dnaCostReductionFor(materials, definition));
+      return Math.max(0, cost - engine.subTriggers.dnaCostReductionFor(materials, definition, "hand"));
     },
     potentialInteractiveDnaDigivolveReduction: (_state, seat, materials, definition) => {
       const target = materials[0];

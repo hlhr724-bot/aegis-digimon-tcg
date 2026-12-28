@@ -90,6 +90,26 @@ describe("BT3-111 Imperialdramon: Dragon Mode", () => {
     );
   });
 
+  it.each([
+    ["hand", 3],
+    ["trash", 5],
+  ] as const)("pays a %s-origin effect digivolution with %i memory", async (zone, cost) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT3-027", as: "base" }],
+        [zone]: [{ card: "BT3-111", as: "evolution" }],
+        deck: ["BT1-009"],
+      },
+    });
+    s.state.memory = 10;
+    await s.ready();
+    await advance(s.engine).verb.digivolveFromInstance(s.perm("base").permanentId, s.inst("evolution").instanceId, {
+      payCost: true,
+    });
+    expect(s.perm("base").topCard.cardId).toBe("BT3-111");
+    expect(10 - s.state.memory).toBe(cost);
+  });
+
   it("reduces its cost over Paildramon and unsuspends after deleting in battle", async () => {
     const s = setupEngine({
       0: {
