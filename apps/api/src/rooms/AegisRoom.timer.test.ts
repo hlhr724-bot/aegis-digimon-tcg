@@ -7,6 +7,7 @@ import fixtureArena from "../engine/scenarios/arena.fixture.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CombatWindow,
+  DECISION_CHANNEL,
   EFFECT_UNIT_MS,
   EVENT_CHANNEL,
   MATCH_TIMER_DECISION_BONUS_MAX_SECONDS_PER_TURN,
@@ -671,6 +672,45 @@ describe("turns that end when a player's clock runs out", () => {
     expect(engine(game).mainPhase.isOpen).toBe(false);
     expect(game.state.gameOver).toBe(false);
     expect(game.state.timerTimeouts0).toBe(1);
+  });
+
+  it("ends the turn and drops an unanswered undo request", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const game = room();
+    begin(game, 0);
+    tick(game);
+    Reflect.set(game, "rollbackPending", { id: "rollback-1", seat: 0, target: { index: 0 } });
+    game.state.rollbackRequestId = "rollback-1";
+    game.state.rollbackRequesterSeat = 0;
+    now.mockReturnValue(60_000);
+
+    tick(game);
+
+    expect(engine(game).mainPhase.isOpen).toBe(false);
+    expect(game.state.gameOver).toBe(false);
+    expect(game.state.rollbackRequestId).toBe("");
+    expect(game.state.rollbackRequesterSeat).toBe(-1);
+  });
+
+  it("does not ask a timed-out player a decision the clock already answered", async () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const game = room();
+    const client = { sessionId: "seat-0", send: vi.fn<Client["send"]>() } as unknown as Client;
+    game.clients.push(client);
+    Reflect.get(game, "seatByClient").set(client.sessionId, 0);
+    begin(game, 0);
+    sync(game);
+    now.mockReturnValue(60_000);
+    sync(game);
+    expect(game.state.timerTimeouts0).toBe(1);
+    const roomTime = Date.now() + 1_000;
+    vi.spyOn(Date, "now").mockReturnValue(roomTime);
+    game.clock.now = () => roomTime;
+
+    const answer = engine(game).decisions.request({ seat: 0, kind: "optional", promptText: "Activate?" });
+
+    await expect(answer).resolves.toEqual({ kind: "optional", accept: false });
+    expect(client.send).not.toHaveBeenCalledWith(DECISION_CHANNEL, expect.anything());
   });
 
   it("still lets a timed-out player surrender", () => {

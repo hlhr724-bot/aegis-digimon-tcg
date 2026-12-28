@@ -3,7 +3,7 @@ import type { Client } from "colyseus";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DECISION_CHANNEL, EVENT_CHANNEL, type Seat } from "@aegis/shared";
 import type { ReplayPosition, ReplayPositionSeat } from "@aegis/shared/replays/practice/ReplayPosition";
-import { CombatWindow, GameState } from "@aegis/shared/schema/GameState";
+import { CombatWindow, GameState, PendingDecision } from "@aegis/shared/schema/GameState";
 import { BLUE_DECK, RED_DECK } from "#api/engine/testDecks";
 import { AegisRoom, MATCH_INACTIVITY_LIMIT_MS } from "#api/rooms/AegisRoom";
 import { consumePrivateSealedRoomGrant } from "#api/rooms/sealed/consumePrivateSealedRoomGrant";
@@ -220,6 +220,7 @@ describe("one player controlling both seats", () => {
   it("asks the one session for the second seat's decisions", () => {
     const { room, human } = startBothSeats();
     const request = { decisionId: "second-seat-decision", kind: "optional", seat: 1, promptText: "" };
+    room.state.pendingDecision = Object.assign(new PendingDecision(), request);
 
     Reflect.get(room, "requestDecision").call(room, 1, request);
 

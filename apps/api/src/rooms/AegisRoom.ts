@@ -4716,7 +4716,7 @@ export class AegisRoom extends Room<{
   private tickMatchClock(): void {
     this.syncMatchClock();
     const seat = this.matchStartRequested ? this.engine.inputSeat : undefined;
-    if (this.state.rollbackBusy || this.rollbackPending || seat === undefined) {
+    if (this.state.rollbackBusy || seat === undefined) {
       return;
     }
     if (this.clockMode(seat) !== "match" || !this.matchClock?.isTimedOut(seat)) {
@@ -4757,6 +4757,7 @@ export class AegisRoom extends Room<{
     if (expired !== undefined && !this.state.gameOver) {
       if (expired.clock === "mulligan") {
         this.recordReplayInput({ kind: "expireMulliganWindow", seat: expired.seat });
+    this.invalidateRollbackRequest();
         this.withBatch(() => this.engine.applyIntent(expired.seat, { type: "mulligan", keep: true }));
       } else {
         this.loseOnTime(expired.seat);
@@ -5285,3 +5286,6 @@ function validCommunityAttribution(value: AegisJoinOptions["community"]): AegisJ
     return undefined;
   return { id: value.id, author: { id: value.author.id, displayName: value.author.displayName } };
 }
+    if (this.state.pendingDecision?.decisionId !== req.decisionId) {
+      return;
+    }
