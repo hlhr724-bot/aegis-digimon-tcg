@@ -45,7 +45,10 @@ export function ReplayAnnotationTools({ replay, annotations, entries, index, ski
         startLabel: t("replayAnnotations.chapterStart", { first: replay.players[0], second: replay.players[1] }),
         describe: (entry) => {
           if (entry.kind === "note") {
-            return t("replayAnnotations.chapterNote", { turn: entry.turn, text: shortenNote(entry.note.text) });
+            return t("replayAnnotations.chapterNote", {
+              turn: entry.turn,
+              text: shortenNote(entry.note.title ?? entry.note.text),
+            });
           }
           const definition = Object.values(ReplayMarkerEmoji).find((option) => option.value === entry.marker.emoji);
           if (!definition) {

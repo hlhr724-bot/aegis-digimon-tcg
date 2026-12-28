@@ -11,6 +11,7 @@ type Params = {
 const DP_LOSS_SELECTOR = ".game-dp-pulse--debuff, .game-dp-pulse--debuffFatal";
 const DP_CHANGE_SELECTOR = ".game-dp-pulse";
 const LANDING_SELECTOR = ".game-card-landing";
+const GRAND_LANDING_SELECTOR = ".game-card-landing--grand";
 const SUMMONING_SELECTOR = ".game-summoning-ring";
 
 function readChannel(element: ArenaCueElement): ArenaCardChannelEntry | undefined {
@@ -47,7 +48,7 @@ export function readArenaProxyCue({ element, offered }: Params): ArenaCardCue {
     channel: readChannel(element),
     tint: readTint(element),
     shaking: element.classList.contains("game-permanent-shake"),
-    landing: Boolean(element.querySelector(LANDING_SELECTOR)),
+    landing: Boolean(element.querySelector(LANDING_SELECTOR)) && !element.querySelector(GRAND_LANDING_SELECTOR),
     offered,
     summoning: Boolean(element.querySelector(SUMMONING_SELECTOR)),
   };

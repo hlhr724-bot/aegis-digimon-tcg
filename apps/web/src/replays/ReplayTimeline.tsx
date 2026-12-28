@@ -14,7 +14,7 @@ type Props = {
   index: number;
   annotations?: readonly ReplayAnnotationEntry[];
   onSeek: (index: number) => void;
-  onJump: (index: number) => void;
+  onJump: (index: number, endIndex?: number) => void;
 };
 type Segment = { event: ReplayTimelineEvent; start: number; end: number };
 type Group = { position: number; events: ReplayTimelineEvent[] };
@@ -149,9 +149,19 @@ export function ReplayTimeline({ replay, logLines, index: committedIndex, annota
 
   function getAnnotationLabel(entry: ReplayAnnotationEntry, target: number) {
     if (entry.kind === "note") {
-      return t("replayAnnotations.timelineNote", { turn: entry.turn, action: target + 1, text: entry.note.text });
+      return t("replayAnnotations.timelineNote", {
+        turn: entry.turn,
+        action: target + 1,
+        text: entry.note.title ?? entry.note.text,
+      });
     }
     return t("replayAnnotations.timelineMarker", { emoji: entry.marker.emoji, turn: entry.turn, action: target + 1 });
+  }
+
+  function openAnnotations(target: number, entries: readonly ReplayAnnotationEntry[]) {
+    const segment = entries.find((entry) => entry.kind === "note" && entry.note.endFrameIndex !== null);
+    setSelectedIndex(undefined);
+    onJump(target, segment?.kind === "note" ? (segment.note.endFrameIndex ?? undefined) : undefined);
   }
 
   function describeEvent(event: ReplayTimelineEvent) {
@@ -249,10 +259,7 @@ export function ReplayTimeline({ replay, logLines, index: committedIndex, annota
                   title={label}
                   aria-label={label}
                   aria-current={target === index ? "step" : undefined}
-                  onClick={() => {
-                    setSelectedIndex(undefined);
-                    onJump(target);
-                  }}
+                  onClick={() => openAnnotations(target, entries)}
                 >
                   {marker?.kind === "marker" ? (
                     <span aria-hidden="true">{marker.marker.emoji}</span>

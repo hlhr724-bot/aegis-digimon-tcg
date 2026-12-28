@@ -29,7 +29,7 @@ export function ReplaysScreen({
   onCopyDeck,
   onPlayFromHere,
 }: {
-  onPlayFromHere?: (position: ReplayPosition) => void;
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
   onViewingChange?: (viewing: boolean) => void;
   replayId: string;
   tournamentReplay?: boolean;

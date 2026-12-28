@@ -73,6 +73,26 @@ describe("BT7-051 RhinoKabuterimon", () => {
     expect(s.state.memory).toBe(3);
   });
 
+  it.each([
+    ["hand", 1],
+    ["trash", 3],
+  ] as const)("pays a %s-origin effect digivolution with %i memory", async (zone, cost) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT7-046", as: "base", under: ["BT7-089"] }],
+        [zone]: [{ card: "BT7-051", as: "evolution" }],
+        deck: ["BT1-009"],
+      },
+    });
+    s.state.memory = 10;
+    await s.ready();
+    await advance(s.engine).verb.digivolveFromInstance(s.perm("base").permanentId, s.inst("evolution").instanceId, {
+      payCost: true,
+    });
+    expect(s.perm("base").topCard.cardId).toBe("BT7-051");
+    expect(10 - s.state.memory).toBe(cost);
+  });
+
   it("digivolves into an Insectoid or Ten Warriors card for 3 memory when attacking with a qualifying source", async () => {
     const s = setupEngine(
       {

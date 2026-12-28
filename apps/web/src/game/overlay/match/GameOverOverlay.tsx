@@ -54,6 +54,19 @@ const BAR_DENSITIES: readonly BarDensity[] = ["full", "brief", "compact"];
 
 type ResultView = "splash" | "board" | "usedDeck";
 
+type RematchActionParams = { spectatorResult?: string; returnsToRoom: boolean; offersSameBotDeck: boolean };
+
+function getRematchAction({ spectatorResult, returnsToRoom, offersSameBotDeck }: RematchActionParams) {
+  if (offersSameBotDeck) {
+    return { labelKey: "overlay.rematchNewBotDeck", icon: Icons.Dices } as const;
+  }
+  const icon = returnsToRoom ? Icons.Link2 : Icons.Swords;
+  if (spectatorResult) {
+    return { labelKey: "spectator.back", icon } as const;
+  }
+  return { labelKey: returnsToRoom ? "overlay.backToRoom" : "overlay.findRematch", icon } as const;
+}
+
 interface BarPlacement {
   density: BarDensity;
   style?: CSSProperties;
@@ -115,6 +128,7 @@ export function GameOverOverlay({
   cardsRevealed = false,
   onMenu,
   onRematch,
+  onRematchSameBotDeck,
   returnsToRoom = false,
   series,
   rematch,
@@ -136,6 +150,7 @@ export function GameOverOverlay({
   cardsRevealed?: boolean;
   onMenu: () => void;
   onRematch: () => void;
+  onRematchSameBotDeck?: () => void;
   /** A private match goes back to its room, where both players can switch decks. */
   returnsToRoom?: boolean;
   /** Set in a best-of-three: the splash shows the series and, between games, the next one. */
@@ -182,6 +197,8 @@ export function GameOverOverlay({
       ? t("overlay.series.complete")
       : t("overlay.series.gameComplete", { game: series.view.gameNumber, bestOf: series.view.bestOf });
   const reasonText = spectatorResult ?? (series && seriesOutcome ? seriesReason(t, series) : t(splash.reasonKey));
+  const offersSameBotDeck = onRematchSameBotDeck !== undefined;
+  const rematchAction = getRematchAction({ spectatorResult, returnsToRoom, offersSameBotDeck });
 
   const choosingDeck = rematch?.view.series?.stage === "deckSelection" && !rematch.view.series.viewerDeckReady;
   if (deckPickerOpen && choosingDeck && rematch?.deckPicker) {
@@ -289,13 +306,19 @@ export function GameOverOverlay({
         ) : null}
         {keepsMatchOpen ? null : (
           <div className="game-actions-row">
+            {offersSameBotDeck ? (
+              <Button full icon={Icons.Swords} onClick={onRematchSameBotDeck}>
+                {t("overlay.rematchSameBotDeck")}
+              </Button>
+            ) : null}
             <Button
               full
+              variant={offersSameBotDeck ? "secondary" : "primary"}
               autoFocus={returnsToRoom || spectatorResult !== undefined}
-              icon={returnsToRoom ? Icons.Link2 : Icons.Swords}
+              icon={rematchAction.icon}
               onClick={onRematch}
             >
-              {t(spectatorResult ? "spectator.back" : returnsToRoom ? "overlay.backToRoom" : "overlay.findRematch")}
+              {t(rematchAction.labelKey)}
             </Button>
             <Button full variant="secondary" icon={Icons.LayoutDashboard} onClick={onMenu}>
               {t("overlay.mainMenu")}

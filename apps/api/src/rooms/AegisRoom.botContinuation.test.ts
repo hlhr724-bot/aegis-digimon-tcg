@@ -192,6 +192,37 @@ describe("continuing against a bot after the opponent leaves", () => {
     expect(bots(room)[1]).toBeDefined();
   });
 
+  it("lets the player keep acting past the match clock's starting time", async () => {
+    const { room, clients, receive } = await start({ private: true, matchTimer: true, timerStartSeconds: 60 });
+    await playOneCard(room);
+    await leave(room, clients[1]!);
+    await receive(clients[0]!, CONTINUE_VS_BOT_CHANNEL);
+    expect(room.state.gameOver).toBe(false);
+    const resumedAt = performance.now();
+    const now = vi.spyOn(performance, "now");
+    try {
+      Reflect.get(room, "syncMatchClock").call(room);
+      now.mockReturnValue(resumedAt + 3_600_000);
+      expect(send(room, 0, { type: "endPhase" })).toEqual({ ok: true });
+    } finally {
+      now.mockRestore();
+    }
+    expect(room.state.matchTimer).toBe(false);
+  });
+
+  it("keeps the finished match's timer setting when the board cannot be resumed", async () => {
+    const { room, clients, receive } = await start({ private: true, matchTimer: true, timerStartSeconds: 60 });
+    await playOneCard(room);
+    await leave(room, clients[1]!);
+    vi.spyOn(Reflect.get(room, "rollbackHistory"), "rebuild").mockRejectedValueOnce(new Error("divergent board"));
+
+    await receive(clients[0]!, CONTINUE_VS_BOT_CHANNEL);
+
+    expect(room.state.gameOver).toBe(true);
+    expect(room.state.continueVsBotSeat).toBe(0);
+    expect(room.state.matchTimer).toBe(true);
+  });
+
   it("ignores the request from the player who left", async () => {
     const { room, clients, receive } = await start();
     await playOneCard(room);

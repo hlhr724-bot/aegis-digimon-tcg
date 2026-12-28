@@ -28,7 +28,7 @@ for (const width of [390, 1440]) {
       await page.locator(".game-utility-slot--you-trash").click();
       const sort = page.getByRole("combobox", { name: "Sort trash" });
       await expect(sort).toBeVisible();
-      const cards = page.locator(".trash-viewer__card, .trash-sheet__row > button");
+      const cards = page.locator(".trash-viewer__card, .trash-sheet__card");
       await expect(cards).toHaveCount(3);
       await expect(cards.nth(0)).toContainText("copy 2 of 2");
       await expect(cards.nth(2)).toContainText("copy 1 of 2");

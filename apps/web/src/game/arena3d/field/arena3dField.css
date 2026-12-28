@@ -700,14 +700,23 @@
 }
 
 .game-board[data-board-style="arena3d"]
-  .arena-3d-field[data-arena-layout="tall"]
-  [data-arena-3d-row="you"]
+  .arena-3d-field
+  :is([data-arena-layout="tall"] [data-arena-3d-row="you"], [data-arena-3d-wrapped])
   .game-permanent
   .game-keyword-badges {
   top: 3px;
   bottom: auto;
   left: 45%;
   right: 3px;
+}
+
+.game-board[data-board-style="arena3d"]
+  .arena-3d-field:not([data-arena-layout="wide"])
+  [data-arena-3d-wrapped]
+  .game-permanent
+  .game-blocker-badge
+  ~ .game-keyword-badges {
+  right: calc(var(--badge-status-size) - 5px);
 }
 
 @media (max-height: 760px) {

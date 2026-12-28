@@ -10,6 +10,28 @@ import { buildBotView } from "#api/bot/view";
 import { createFixtureBotPolicy } from "#api/engine/scenario/botPolicy";
 
 describe("collision drill", () => {
+  it("blocks with an eligible Digimon when the defending player's clock runs out", async () => {
+    const s = setupScenario(fixture);
+    await s.ready();
+    const loop = s.engine.startTurnLoop();
+    try {
+      await advance(s.engine).waitForMainPhase(0);
+      const attackerPermanentId = s.perm("proganomon").permanentId;
+      s.engine.applyIntent(0, { type: "attack", attackerPermanentId, target: { kind: "player" } });
+      await settle(() => s.state.combatWindow?.kind === "block");
+      const [blockerPermanentId] = s.state.combatWindow!.eligiblePermanentIds;
+
+      s.engine.expireTurnClock(1);
+
+      expect(s.state.combatWindow).toBeUndefined();
+      await settle(() => s.events.some((event) => event.kind === "attackEnded"));
+      expect(s.events).toContainEqual(expect.objectContaining({ kind: "blocked", blockerPermanentId }));
+      expect(s.events.some((event) => event.kind === "attackEnded")).toBe(true);
+    } finally {
+      await finishTurnLoop({ setup: s, loop });
+    }
+  });
+
   it("forces a nonblocker to block Proganomon and pierces security before the winning hit", async () => {
     const s = setupScenario(fixture);
     await s.ready();

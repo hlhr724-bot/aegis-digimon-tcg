@@ -142,6 +142,28 @@ describe("the desktop toolbar's trailing group", () => {
     expect(screen.getByRole("tooltip").textContent).toBe("Match settings");
   });
 
+  it("stays closed when a dialog opened by mouse gives focus back", () => {
+    renderBar(false);
+    const leave = screen.getByRole("button", { name: "Surrender" });
+    const matches = vi.spyOn(leave, "matches").mockReturnValue(false);
+    act(() => leave.focus());
+    expect(matches).toHaveBeenCalledWith(":focus-visible");
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("closes the tooltip of the focused button when the match ends", () => {
+    const bar = (gameOver: boolean) => (
+      <I18nProvider>
+        <OpponentBar {...props({ gameOver })} />
+      </I18nProvider>
+    );
+    const view = render(bar(false));
+    act(() => screen.getByRole("button", { name: "Surrender" }).focus());
+    expect(screen.getByRole("tooltip").textContent).toBe("Surrender");
+    view.rerender(bar(true));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("still runs each button's action when it is clicked", () => {
     const callbacks = {
       onOpenLog: vi.fn<() => void>(),

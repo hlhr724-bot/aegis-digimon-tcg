@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { advance } from "../../engine/testkit/advance.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { runtimeCompiledCard, wouldDigivolveSelfReducersFor } from "../../engine/effects/interpreter.js";
 import "./BT7-025.js";
@@ -35,6 +36,26 @@ describe("BT7-025 Beowolfmon", () => {
     await settle(() => s.perm("base").topCard.instanceId === s.inst("beowolfInHand").instanceId);
 
     expect(s.state.memory).toBe(3);
+  });
+
+  it.each([
+    ["hand", 1],
+    ["trash", 3],
+  ] as const)("pays a %s-origin effect digivolution with %i memory", async (zone, cost) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT7-021", as: "base", under: ["BT7-086"] }],
+        [zone]: [{ card: "BT7-025", as: "evolution" }],
+        deck: ["BT1-009"],
+      },
+    });
+    s.state.memory = 10;
+    await s.ready();
+    await advance(s.engine).verb.digivolveFromInstance(s.perm("base").permanentId, s.inst("evolution").instanceId, {
+      payCost: true,
+    });
+    expect(s.perm("base").topCard.cardId).toBe("BT7-025");
+    expect(10 - s.state.memory).toBe(cost);
   });
 
   it("returns a Hybrid source as its attack cost, trashes the target's sources, and returns it to hand", async () => {

@@ -287,7 +287,7 @@ describe("trash bottom sheet", () => {
 
   it("enlarges a trashed card when it is tapped", () => {
     renderTrash(["BT1-009"]);
-    fireEvent.click(document.querySelector(".trash-sheet__row > button")!);
+    fireEvent.click(document.querySelector(".trash-sheet__card")!);
     expect(document.querySelector(".card-zoom")).toBeTruthy();
   });
 

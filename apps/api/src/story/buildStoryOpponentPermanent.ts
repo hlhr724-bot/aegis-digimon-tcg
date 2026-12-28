@@ -45,22 +45,36 @@ function findStack({ top, pool }: ChainParams): string[] {
   return longest;
 }
 
-function sortCandidates(candidates: CardDefinition[], opponent: string): CardDefinition[] {
+type LineParams = { base: CardDefinition; digimon: readonly CardDefinition[]; named: string };
+
+function leadsToNamedDigimon({ base, digimon, named }: LineParams): boolean {
+  return digimon.some(
+    (top) =>
+      top.level === (base.level ?? 0) + 1 &&
+      canDigivolveOnto(top, base) &&
+      (named.includes(top.nameEn.toLowerCase()) || leadsToNamedDigimon({ base: top, digimon, named })),
+  );
+}
+
+type SortParams = { candidates: CardDefinition[]; digimon: readonly CardDefinition[]; opponent: string };
+
+function sortCandidates({ candidates, digimon, opponent }: SortParams): CardDefinition[] {
   const named = opponent.toLowerCase();
+  const inLine = (card: CardDefinition) => Number(leadsToNamedDigimon({ base: card, digimon, named }));
   return candidates.sort(
     (left, right) =>
       Number(named.includes(right.nameEn.toLowerCase())) - Number(named.includes(left.nameEn.toLowerCase())) ||
+      inLine(right) - inLine(left) ||
       right.dp - left.dp ||
       left.cardId.localeCompare(right.cardId),
   );
 }
 
 export function buildStoryOpponentPermanent({ cards, level, opponent }: Params): Result | undefined {
+  const digimon = [...new Set(cards)].map(getDigimon).filter((card): card is CardDefinition => card !== undefined);
   for (let target = level; target >= rookieLevel; target--) {
-    const candidates = [...new Set(cards)]
-      .map(getDigimon)
-      .filter((card): card is CardDefinition => card?.level === target);
-    const top = sortCandidates(candidates, opponent)[0];
+    const candidates = digimon.filter((card) => card.level === target);
+    const top = sortCandidates({ candidates, digimon, opponent })[0];
     if (top) {
       const pool = removeCards(cards, [top.cardId]);
       const under = findStack({ top, pool });

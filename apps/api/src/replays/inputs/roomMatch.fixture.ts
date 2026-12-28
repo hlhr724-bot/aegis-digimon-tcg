@@ -248,6 +248,8 @@ export function comparableState(state: GameState): unknown {
     "timerActiveSeat",
     "mulliganTimerRemaining0",
     "mulliganTimerRemaining1",
+    "timerTimeouts0",
+    "timerTimeouts1",
     "durationSeconds",
     "series",
   ])

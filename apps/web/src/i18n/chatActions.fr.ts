@@ -1,5 +1,6 @@
 export const chatActionsFr = {
   "chat.report": "Signaler l'adversaire",
+  "chat.reportShared": "Signaler le chat",
   "chat.reported": "Signalement envoyé à la modération.",
   "chat.reportFailed": "Le signalement n'a pas pu être envoyé. Réessayez plus tard.",
   "chat.translate": "Traduire",

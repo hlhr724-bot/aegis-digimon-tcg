@@ -1,3 +1,4 @@
+import type { OpeningHands } from "#api/engine/random/OpeningHands";
 import type { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type { GameMode } from "@aegis/shared/manual/GameMode";
@@ -41,9 +42,11 @@ export interface ReplayRules {
   betaBattle: boolean;
   devScenario?: string;
   keepTurnOpenWithoutActions?: true;
+  breedingHonorsMoveProhibition?: true;
   smoothLevel3Opening?: true;
   smoothOpeningHands?: true;
   securityStackSizes?: [number, number];
+  openingHands?: OpeningHands;
 }
 
 export interface ReplayDeck {
@@ -99,6 +102,7 @@ export type ReplayRoomInput =
   | { kind: "clearReady"; seat: Seat }
   | { kind: "expireRankedRound" }
   | { kind: "expireMatchTimer"; seat: Seat }
+  | { kind: "expireTurnClock"; seat: Seat }
   /** The mulligan window ran out: the room keeps the seat's hand (`mulligan` with `keep: true`). */
   | { kind: "expireMulliganWindow"; seat: Seat }
   | { kind: "expireCombatWindow" };

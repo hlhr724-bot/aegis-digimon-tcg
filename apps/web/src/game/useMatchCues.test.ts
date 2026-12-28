@@ -434,7 +434,7 @@ it.each([false, true])(
         kind: "digivolved",
         seat: 0,
         permanentId: "effect-evo",
-        cardId: "EX12-036",
+        cardId: "ST1-09",
         mechanic: "normal",
       },
       {

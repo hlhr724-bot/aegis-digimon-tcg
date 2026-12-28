@@ -2,6 +2,7 @@ import type { PrivateSealedGameTicket } from "@aegis/shared/sealed/private/Priva
 import { ConnectionSignal } from "@/design/ConnectionSignal";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
 import { deckLegality } from "@aegis/shared/decks/legality";
+import { RANDOM_SET_BOT_DECK_PREFIX } from "@aegis/shared/decks/randomSetBotDeckPrefix";
 import { enqueueDeckMutation } from "@/account/decks/enqueueDeckMutation";
 import { getDeletedDecks } from "@/account/decks/getDeletedDecks";
 import { getSyncedDeckIds } from "@/account/decks/getSyncedDeckIds";
@@ -14,6 +15,7 @@ import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateT
 import { RankedScreen } from "@/ranked/RankedScreen";
 import { HomeMatchQueue } from "@/home/HomeMatchQueue";
 import { LobbyMode } from "@/screens/LobbyMode";
+import type { MatchBestOf } from "@aegis/shared/matchFormat";
 import type { MatchQueueSelection } from "@aegis/shared/matchmaking/MatchQueueSelection";
 import { useRankedConfig } from "@/ranked/useRankedConfig";
 import type { TournamentGameTicket } from "@aegis/shared/tournaments/TournamentGameTicket";
@@ -27,6 +29,7 @@ import { SocialInvites } from "@/social/SocialInvites";
 import type { Friend } from "@aegis/shared/friends/Friend";
 import { FriendsScreen } from "@/friends/FriendsScreen";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
+import { isOpeningHandInDeck } from "@aegis/shared/decks/openingHand/isOpeningHandInDeck";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { PrivateTurnOrder } from "@aegis/shared/protocol/PrivateTurnOrder";
 import { getStoryGuestToken } from "@/story/getStoryGuestToken";
@@ -660,8 +663,10 @@ function LoadedAegisClient({
   const [allowRollback, setAllowRollback] = useState(false);
   const [requireGuestApproval, setRequireGuestApproval] = useState(false);
   const [spectatorsSeeHands, setSpectatorsSeeHands] = useState(false);
+  const [spectatorsCanChat, setSpectatorsCanChat] = useState(false);
   const [turnOrder, setTurnOrder] = useState<PrivateTurnOrder>(PrivateTurnOrder.RANDOM.value);
   const [bestOf, setBestOf] = useState(loadMatchFormatPreference);
+  const [rankedBestOf, setRankedBestOf] = useState<MatchBestOf>(1);
   /** Set between the games of a best-of-three: the next GameScreen takes this seat. */
   const [seriesGame, setSeriesGame] = useState<SeriesGameTicket>();
   const [awaitNextSeriesGame, setAwaitNextSeriesGame] = useState(false);
@@ -670,7 +675,7 @@ function LoadedAegisClient({
   const [spectatedTournamentMatch, setSpectatedTournamentMatch] = useState<TournamentSpectateTarget>();
   const [storyBattleId, setStoryBattleId] = useState<string>();
   const [storyOwnDeck, setStoryOwnDeck] = useState(false);
-  const [replayPractice, setReplayPractice] = useState<ReplayPosition>();
+  const [replayPractice, setReplayPractice] = useState<{ position: ReplayPosition; controlsBothSeats: boolean }>();
   const [startMode, setStartMode] = useState<StartMode>("casual");
   const [editingDeck, setEditingDeck] = useState<DeckListing | null>(null);
   // A community deck picked to play with. It lives for this session only and is never saved.
@@ -681,6 +686,7 @@ function LoadedAegisClient({
   const [queueChallenge, setQueueChallenge] = useState<MatchQueueSelection>();
   const [privateRoom, setPrivateRoom] = useState<PrivateRoom>();
   const [botDeckId, setBotDeckId] = useState<string>();
+  const [rematchBotDeckId, setRematchBotDeckId] = useState<string>();
   const [botSettings, setBotSettings] = useState<BotSettings>();
   const [unlimited, setUnlimited] = useState(false);
   const [deckFormat, setDeckFormat] = useState<import("@aegis/shared").DeckFormat>("standard");
@@ -831,6 +837,7 @@ function LoadedAegisClient({
     }
     setRoomCode(code);
     setBotDeckId(requestedBotDeckId);
+    setRematchBotDeckId(undefined);
     setBotSettings(requestedBotSettings);
     setBetaBattleMode(requestedBetaBattleMode === true);
     setUnlimited(requestedUnlimited === true);
@@ -854,9 +861,9 @@ function LoadedAegisClient({
     navigateScreen("game");
   };
 
-  const playFromReplay = (position: ReplayPosition) => {
+  const playFromReplay = (position: ReplayPosition, controlsBothSeats: boolean) => {
     startMatch("bot");
-    setReplayPractice(position);
+    setReplayPractice({ position, controlsBothSeats });
     setMatchNumber((current) => current + 1);
   };
 
@@ -882,10 +889,16 @@ function LoadedAegisClient({
     startMode === "bot" && botDeckId?.startsWith("mine:")
       ? decks.find((deck) => deck.id === botDeckId.slice(5))
       : undefined;
+  const drawsRandomBotDeck =
+    startMode === "bot" &&
+    !storyBattleId &&
+    !replayPractice &&
+    (botDeckId === undefined || botDeckId.startsWith(RANDOM_SET_BOT_DECK_PREFIX));
   const effectiveGameMode =
     startMode === "bot" || startMode === "ranked" || tournamentGame || privateSealedGame
       ? GameMode.AUTOMATIC.value
       : gameMode;
+  const joinBestOf = startMode === "ranked" ? rankedBestOf : bestOf;
   const joinOptions = useMemo<AegisJoinOptions>(
     () => ({
       ...timerOptions,
@@ -896,13 +909,15 @@ function LoadedAegisClient({
       storyBattleId,
       storyGuestToken: storyBattleId ? getStoryGuestToken() : undefined,
       ...(storyBattleId && storyOwnDeck ? { storyOwnDeck: true } : {}),
-      ...(startMode === "bot" && replayPractice ? { replayPractice } : {}),
+      ...(startMode === "bot" && replayPractice ? { replayPractice: replayPractice.position } : {}),
+      ...(startMode === "bot" && replayPractice?.controlsBothSeats ? { controlsBothSeats: true } : {}),
       gameMode: effectiveGameMode,
       allowRollback: effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
       ...(startMode === "private_host" && requireGuestApproval ? { requireApproval: true } : {}),
       ...(startMode === "private_host" && spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+      ...(startMode === "private_host" && spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       ...(startMode === "private_host" && effectiveGameMode !== GameMode.MANUAL.value ? { turnOrder } : {}),
-      bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : bestOf,
+      bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : joinBestOf,
       format: deckFormat,
       displayName: effectivePlayer.name,
       avatarId: effectivePlayer.avatarId ?? undefined,
@@ -910,6 +925,13 @@ function LoadedAegisClient({
       deckName: matchDeck?.name,
       community: matchDeck?.community,
       ...(startMode === "bot" && botSettings?.handicap ? { botHandicap: botSettings.handicap } : {}),
+      ...(startMode === "bot" &&
+      !storyBattleId &&
+      !replayPractice &&
+      botSettings?.openingHand &&
+      isOpeningHandInDeck({ hand: botSettings.openingHand, mainDeck: matchDeck?.mainDeck ?? [] })
+        ? { openingHand: botSettings.openingHand }
+        : {}),
       botDeck: customBotDeck
         ? {
             mainDeck: customBotDeck.mainDeck,
@@ -936,13 +958,14 @@ function LoadedAegisClient({
       effectivePlayer.avatarId,
       matchDeck,
       timerOptions,
-      bestOf,
+      joinBestOf,
       customBotDeck,
       botSettings,
       deckFormat,
       allowRollback,
       requireGuestApproval,
       spectatorsSeeHands,
+      spectatorsCanChat,
       turnOrder,
       effectiveGameMode,
     ],
@@ -1204,7 +1227,7 @@ function LoadedAegisClient({
                   activeDeckId={activeDeckId}
                   onSelectDeck={setActiveDeckId}
                   onCopyDeck={(preset) => {
-                    const copy = copyDeckPreset(preset, decks);
+                    const copy = copyDeckPreset(preset, decks, t("deck.copyName", { name: preset.name }));
                     saveDeck(copy, true);
                     navigateScreen("deck");
                   }}
@@ -1223,11 +1246,15 @@ function LoadedAegisClient({
                   onRequireGuestApprovalChange={setRequireGuestApproval}
                   spectatorsSeeHands={spectatorsSeeHands}
                   onSpectatorsSeeHandsChange={setSpectatorsSeeHands}
+                  spectatorsCanChat={spectatorsCanChat}
+                  onSpectatorsCanChatChange={setSpectatorsCanChat}
                   matchmakingCooldownUntil={account?.matchmakingCooldownUntil ?? null}
                   turnOrder={turnOrder}
                   onTurnOrderChange={setTurnOrder}
                   bestOf={bestOf}
                   onBestOfChange={setBestOf}
+                  rankedBestOf={rankedBestOf}
+                  onRankedBestOfChange={setRankedBestOf}
                   invitedRoomCode={invitedRoomCode}
                   key={challengeTarget?.accountId ?? invitedRoomCode ?? "lobby"}
                   challengeFriendName={challengeTarget?.displayName}
@@ -1325,7 +1352,7 @@ function LoadedAegisClient({
                   onCopy={(deck) => {
                     saveDeck(
                       {
-                        ...copyDeckPreset(communityDeckListing(deck), decks),
+                        ...copyDeckPreset(communityDeckListing(deck), decks, t("deck.copyName", { name: deck.name })),
                         blurb: t("community.byAuthor", { name: deck.author.displayName }),
                       },
                       false,
@@ -1420,7 +1447,9 @@ function LoadedAegisClient({
                 <ReplaysScreen
                   key={route.replayId}
                   replayId={route.replayId}
-                  onCopyDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                  onCopyDeck={(deck) =>
+                    saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                  }
                   onPlayFromHere={playFromReplay}
                   tournamentReplay={route.tournamentReplay}
                   onCloseLink={() => {
@@ -1438,7 +1467,9 @@ function LoadedAegisClient({
 
               {screen === "settings" && route.profile && (
                 <ProfileScreen
-                  onCopyDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                  onCopyDeck={(deck) =>
+                    saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                  }
                   onPlayFromHere={playFromReplay}
                   account={account}
                   player={effectivePlayer}
@@ -1471,7 +1502,9 @@ function LoadedAegisClient({
 
               {screen === "game" && (
                 <GameScreen
-                  onCopyUsedDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                  onCopyUsedDeck={(deck) =>
+                    saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                  }
                   ownDeckIds={ownDeckIds}
                   onEditUsedDeck={(deckId) => {
                     const deck = decks.find((entry) => entry.id === deckId);
@@ -1487,7 +1520,9 @@ function LoadedAegisClient({
                       decks={decks}
                       activeDeckId={matchDeck?.id ?? ""}
                       accountId={account?.id}
-                      onCopyDeck={(deck) => saveDeck(copyDeckPreset(deck, decks), false)}
+                      onCopyDeck={(deck) =>
+                        saveDeck(copyDeckPreset(deck, decks, t("deck.copyName", { name: deck.name })), false)
+                      }
                       onChoose={(deck) => {
                         params.onChoose(deck);
                         if (!availableDecks.some((entry) => entry.id === deck.id)) {
@@ -1509,7 +1544,8 @@ function LoadedAegisClient({
                   roomCode={roomCode}
                   tournamentMatch={spectatedTournamentMatch}
                   waitForHost={startMode === "private_guest" && privateRoom?.code === roomCode}
-                  botDeckId={botDeckId}
+                  botDeckId={rematchBotDeckId ?? botDeckId}
+                  offersSameBotDeckRematch={drawsRandomBotDeck}
                   botSettings={botSettings}
                   betaBattleMode={betaBattleMode}
                   unlimited={unlimited}
@@ -1559,7 +1595,15 @@ function LoadedAegisClient({
                       .then(({ getMatchExitScreen }) => navigateScreen(getMatchExitScreen({ storyBattleId, next })))
                       .catch(() => navigateScreen(next));
                   }}
-                  onRematch={(privateRoomCode, roomUnlimited, roomHost, roomFormat, roomGameMode, roomStartMode) => {
+                  onRematch={(
+                    privateRoomCode,
+                    roomUnlimited,
+                    roomHost,
+                    roomFormat,
+                    roomGameMode,
+                    roomStartMode,
+                    sameBotDeckId,
+                  ) => {
                     if (privateSealedGame) {
                       setPrivateSealedGame(undefined);
                       sessionStorage.removeItem("aegis:private-sealed-playing");
@@ -1595,6 +1639,7 @@ function LoadedAegisClient({
                       setDeckFormat(roomFormat ?? deckFormat);
                       setUnlimited(roomUnlimited ?? unlimited);
                     }
+                    setRematchBotDeckId(sameBotDeckId);
                     setMatchNumber((current) => current + 1);
                   }}
                 />

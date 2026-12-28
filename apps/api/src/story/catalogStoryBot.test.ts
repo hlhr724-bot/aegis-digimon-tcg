@@ -1,12 +1,21 @@
 import { expect, it } from "vitest";
 import { catalogStoryBattles } from "@aegis/shared/story/catalogStoryBattles";
+import type { StoryBattle } from "@aegis/shared/story/StoryBattle";
 import { runBotMatch } from "#api/bot/matchHarness";
 import { getStoryScenario } from "#api/story/getStoryScenario";
 import { getStorySeatDeck } from "#api/story/getStorySeatDeck";
+import { handBuiltStoryOpponentDecks } from "#api/story/handBuiltStoryOpponentDecks";
+
+const handBuiltDecks = [...new Set(handBuiltStoryOpponentDecks.values())];
+
+function getOpponentDeckKey(battle: StoryBattle): string {
+  const handBuilt = handBuiltStoryOpponentDecks.get(battle.id);
+  return handBuilt ? `hand-built-${handBuiltDecks.indexOf(handBuilt)}` : `${battle.opponentDeckRef}`;
+}
 
 const matchups = [
   ...new Map(
-    catalogStoryBattles.map((battle) => [`${battle.playerDeckRef}:${battle.opponentDeckRef}`, battle.id]),
+    catalogStoryBattles.map((battle) => [`${battle.playerDeckRef}:${getOpponentDeckKey(battle)}`, battle.id]),
   ).values(),
 ];
 

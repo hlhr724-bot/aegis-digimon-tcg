@@ -69,7 +69,7 @@ beforeEach(() => {
   publicReplayPage = { replays: [] };
   requestedUrls.length = 0;
   rankedLeaderboard = {
-    season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"] },
+    season: { id: 2, startsAt: 0, endsAt: 1, finalized: false, formats: ["standard"], bestOf: [1, 3] },
     entries: [],
     mine: null,
     page: 1,

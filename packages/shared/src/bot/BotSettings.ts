@@ -6,4 +6,5 @@ export type BotSettings = {
   botDifficulty: BotDifficulty;
   botStyle: BotStyle;
   handicap?: BotHandicap;
+  openingHand?: readonly string[];
 };

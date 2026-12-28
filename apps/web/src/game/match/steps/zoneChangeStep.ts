@@ -10,6 +10,13 @@ import { waitForDeckReturnLanding, type RemovalLink } from "../removalChain";
 import { runBreedingTransfer } from "../../breedingTransfer";
 import { waitForPaintedAnimation } from "../../paintedAnimationClock";
 import { showcaseExtraHoldMs } from "../../pacing";
+import { motionPreference } from "@/design/motion/motionPreference";
+import { getGrandEntranceTimings } from "@/game/grandEntrance/getGrandEntranceTimings";
+import { grandEntrancePreference } from "@/game/grandEntrance/grandEntrancePreference";
+import { GrandEntranceStage } from "@/game/grandEntrance/GrandEntranceStage";
+import { isGrandEntrance } from "@/game/grandEntrance/isGrandEntrance";
+import { waitForBoardPress } from "@/game/grandEntrance/waitForBoardPress";
+import { documentHidden } from "@/game/match/environment";
 
 /** Reveal the public card, then light its destination. Every exit returns held cards. */
 export function zoneChangeStep({
@@ -51,6 +58,34 @@ export function zoneChangeStep({
     ...presentationBatchRef.current,
     phaseOrder: enqueuePhaseOrderRef.current,
   };
+  const clearShowcase = () => setZoneShowcase((current) => (current?.key === key ? null : current));
+  function enqueueGrandStage(stage: GrandEntranceStage, durationMs: number, stageTrack: string) {
+    queue.enqueue({
+      id: `grand-entrance-${stage}-${key}`,
+      origin,
+      track: stageTrack,
+      mode: "live",
+      holdsBoard: false,
+      blocksDecision: false,
+      async run(context) {
+        const dismissal = new AbortController();
+        const calm = stage === GrandEntranceStage.CALM.value;
+        try {
+          setZoneShowcase((current) => (showcase && (calm || current?.key === key) ? { ...showcase, stage } : current));
+          const finished = context.wait(durationMs);
+          await (calm
+            ? Promise.race([
+                finished,
+                waitForBoardPress({ signal: dismissal.signal, isPaused: () => context.paused === true }),
+              ])
+            : finished);
+        } finally {
+          dismissal.abort();
+          clearShowcase();
+        }
+      },
+    });
+  }
   return {
     id: `zone-change-${key}`,
     ...(origin ? { origin } : {}),
@@ -63,8 +98,14 @@ export function zoneChangeStep({
     },
     async run(context) {
       let landingQueued = false;
+      let grandLanding = false;
       try {
-        if (context.mode !== "live") return;
+        const grand = showcase !== null && grandEntrancePreference.isEnabled() && isGrandEntrance(showcase.cardId);
+        if (context.mode !== "live") {
+          if (grand && context.mode === "drain" && motionPreference.isReduced() && !documentHidden())
+            enqueueGrandStage(GrandEntranceStage.CALM.value, TIMINGS.grandEntranceCalm, CueTrack.CardReveal);
+          return;
+        }
         await waitForGate(waitFor, context, CONSEQUENCE_GATE_MAX_MS, "zoneChange/costClause");
         await waitForDeckReturnLanding(deckReturn, context);
         if (leadInMs > 0) await context.wait(leadInMs);
@@ -72,25 +113,33 @@ export function zoneChangeStep({
         if (context.cancelled) return;
         if (showcase) {
           if (burst) setPendingPermanentIds((held) => new Set(held).add(burst.permanentId));
+          const grandTimings = grand ? getGrandEntranceTimings(showcase) : undefined;
           await runCardReveal({
             queue,
             context,
             id: `card-reveal-${key}`,
             origin,
-            duration: SHOWCASE_TOTAL_MS + showcaseExtraHoldMs(showcase),
+            duration: grandTimings?.total ?? SHOWCASE_TOTAL_MS + showcaseExtraHoldMs(showcase),
+            ...(grand ? { waitForPress: waitForBoardPress } : {}),
             waitForPaintedExit: (revealContext) =>
               waitForPaintedAnimation(
                 () =>
                   typeof document === "undefined"
                     ? null
                     : document.querySelector(`[data-showcase-key="${showcase.key}"]`),
-                "battle-showcase-exit",
-                TIMINGS.showcaseOut,
+                grand ? "grand-entrance-land" : "battle-showcase-exit",
+                grandTimings?.land ?? TIMINGS.showcaseOut,
                 revealContext,
               ),
-            show: () => setZoneShowcase(showcase),
-            clear: () => setZoneShowcase((current) => (current?.key === showcase.key ? null : current)),
+            show: () => setZoneShowcase(grand ? { ...showcase, stage: GrandEntranceStage.ARRIVING.value } : showcase),
+            clear: () => {
+              if (!grand || context.cancelled) clearShowcase();
+            },
           });
+          if (grand && burst && !context.cancelled && !context.skipping) {
+            grandLanding = true;
+            enqueueGrandStage(GrandEntranceStage.LANDED.value, TIMINGS.grandEntranceImpact, `grandImpact-${key}`);
+          } else clearShowcase();
         }
         presentation?.revealed.release();
         if (context.cancelled || !burst) return;
@@ -105,6 +154,7 @@ export function zoneChangeStep({
         // The card appears where it belongs; no synthetic centre-to-field travel.
         setPendingPermanentIds((held) => withoutId(held, burst.permanentId));
         landingQueued = true;
+        const landing: PermanentBurst = grandLanding ? { ...burst, grandLanding } : burst;
         queue.enqueue({
           id: `burst-${burst.key}`,
           origin,
@@ -124,7 +174,7 @@ export function zoneChangeStep({
               });
             try {
               if (burstContext.mode !== "live") return;
-              setPermanentBursts((bursts) => new Map(bursts).set(burst.permanentId, burst));
+              setPermanentBursts((bursts) => new Map(bursts).set(burst.permanentId, landing));
               await burstContext.wait(CARD_BURST_PEAK_MS);
               await waitForPaintedAnimation(
                 () =>

@@ -7,7 +7,7 @@ import {
   getMusicTrack,
   isMusicEnabled,
   setMusicEnabled,
-  setMusicTrack,
+  setMusicChoice,
   useMusicEnabled,
   useMusicTrack,
 } from "@/design/sound";
@@ -40,7 +40,7 @@ beforeEach(() => {
   URL.createObjectURL ??= () => "blob:music";
   URL.revokeObjectURL ??= () => undefined;
   clearCustomMusic();
-  setMusicTrack("digitalBattle");
+  setMusicChoice("digitalBattle");
   setMusicEnabled(true);
 });
 
@@ -64,6 +64,7 @@ describe("header music menu", () => {
       "Electric",
       "Out There",
       "Cipher",
+      "Random",
     ]);
   });
 
@@ -85,7 +86,7 @@ describe("header music menu", () => {
     fireEvent.click(screen.getByRole("switch", { name: /Background ambience/ }));
     act(() => {
       setMusicEnabled(true);
-      setMusicTrack("cipher");
+      setMusicChoice("cipher");
     });
     expect((screen.getByRole("radio", { name: "Cipher" }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByRole("switch", { name: /Background ambience/ }).getAttribute("aria-checked")).toBe("true");

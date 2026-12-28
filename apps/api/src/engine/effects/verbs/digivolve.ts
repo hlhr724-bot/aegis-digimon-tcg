@@ -235,7 +235,7 @@ export function createDigivolveVerbs(pc: PrimitivesContext) {
               asDigimon,
               allowedDelta,
             )
-          : adjustedEvoCost(seat, permanent, baseCost, definition, allowedDelta);
+          : adjustedEvoCost(seat, permanent, baseCost, definition, allowedDelta, sourceZone);
       const deferredReduction = reductionBlocked ? 0 : (opts.deferredCostReduction?.() ?? 0);
       const cost = Math.max(0, finalizedCost - deferredReduction);
       await engine.fireWouldDigivolve?.(seat, permanent, definition);

@@ -11,6 +11,8 @@ describe("measureArenaSlotGrid", () => {
       supportDepth: 3,
       columnPitch: 1.5,
       halfWidth: 4,
+      backHalfWidth: 4,
+      wrapHalfDepth: 2,
     });
 
     expect(grid.halfWidth).toBeCloseTo(3.6);

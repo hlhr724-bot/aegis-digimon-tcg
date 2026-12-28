@@ -4,7 +4,7 @@ export const publicProfileId = {
   "publicProfile.copies": "Salinan",
   "publicProfile.statsTitle": "Statistik",
   "publicProfile.statsScope": "Pertandingan dan kemenangan mencakup {limit} permainan terakhir serta replay tersimpan.",
-  "publicProfile.ranked": "Peringkat (M–K–S)",
+  "publicProfile.ranked": "Ranked (M–K–S)",
   "publicProfile.tournamentsWon": "Turnamen dimenangkan",
   "publicProfile.showcase": "Deck unggulan",
   "publicProfile.bannerAlt": "Kartu banner",

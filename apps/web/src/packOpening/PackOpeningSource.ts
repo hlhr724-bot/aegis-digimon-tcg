@@ -20,6 +20,7 @@ export type PackOpeningSource = {
   progress: BoosterProgress;
   saveFailed: boolean;
   totalPacks: number;
+  cardsPerPack?: number;
   allocation?: readonly (readonly PackCard[])[];
   completedAllocation?: readonly (readonly PackCard[])[];
   remainingPacks?: number;

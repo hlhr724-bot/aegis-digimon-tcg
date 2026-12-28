@@ -25,7 +25,15 @@ describe("ranked queue lifecycle", () => {
     expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
       deckId: "saved-one",
       format: "BT10",
+      bestOf: 1,
     });
+  });
+  it("asks the server for the chosen best-of", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(JSON.stringify({ status: "reserved", roomId: "room-one", token: "seat-token" })));
+    await waitForRankedReservation({ http: "https://aegis.test", options: { ...options, bestOf: 3 }, fetcher });
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toMatchObject({ bestOf: 3 });
   });
   it("cancels its server queue when a search is aborted", async () => {
     const controller = new AbortController();

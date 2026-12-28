@@ -1,6 +1,7 @@
 import {
   appOnlyReleaseDate,
   appOnlySets,
+  unreleasedAppOnlyCardIds,
   unreleasedAppOnlyDate,
   unreleasedAppOnlySets,
 } from "#shared/cards/appOnlySets";
@@ -213,7 +214,7 @@ export function releaseDateForCard(card: CardReference): ReleaseDate | undefined
   if (card.set === "P") {
     return PROMO_RELEASE_DATES[card.cardId];
   }
-  if (unreleasedAppOnlySets.includes(card.set)) {
+  if (unreleasedAppOnlySets.includes(card.set) || unreleasedAppOnlyCardIds.includes(card.cardId)) {
     return unreleasedAppOnlyDate;
   }
   if (appOnlySets.includes(card.set)) {

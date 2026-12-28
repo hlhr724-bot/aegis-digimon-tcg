@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import type { AccountStore, Deck } from "#api/accounts/AccountStore";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import { deckFormatSettings, formatIsUnlimited } from "@aegis/shared/deckFormat";
+import { matchBestOf, type MatchBestOf } from "@aegis/shared/matchFormat";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type { RankedQueueView } from "@aegis/shared/ranked/RankedContracts";
 import type { RankedRegion } from "@aegis/shared/ranked/RankedRegion";
@@ -11,6 +12,7 @@ import { validateCompetitiveDeck } from "#api/tournaments/participants/deckLegal
 import { resolveBanlistPolicy } from "#api/tournaments/rules/banlistPolicy";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 import { canPairRankedPlayers } from "#api/ranked/canPairRankedPlayers";
+import { getLastRankedOpponents } from "#api/ranked/getLastRankedOpponents";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
 
 type Entry = {
@@ -18,6 +20,7 @@ type Entry = {
   search_id: string;
   format: DeckFormat;
   region: RankedRegion | null;
+  best_of: number;
   slot: string;
   rating: number;
   deck: Deck;
@@ -32,22 +35,27 @@ type Pair = {
   id: string;
   room_id: string | null;
   format: DeckFormat;
+  best_of: number;
   status: string;
   slot: string;
   created_at: string;
   reservation_expires_at: string;
   started_at: string | null;
 };
-type CreateRoom = (params: { pairId: string; format: DeckFormat }) => Promise<string>;
+type CreateRoom = (params: { pairId: string; format: DeckFormat; bestOf: MatchBestOf }) => Promise<string>;
+type SeatClaim = { deck: Deck; banlist: TournamentBanlistCard[]; format: DeckFormat; bestOf: MatchBestOf };
 type JoinParams = {
   accountId: string;
   deckId: string;
   format: DeckFormat;
   region?: RankedRegion;
+  bestOf?: MatchBestOf;
   slot: string;
   searchId?: string;
   now?: number;
 };
+type ContinueSeriesParams = { pairId: string; roomId: string; now?: number };
+type SeriesRules = { format: DeckFormat; banlist: TournamentBanlistCard[] };
 type ClaimParams = {
   accountId: string;
   pairId: string;
@@ -68,6 +76,7 @@ export class RankedStore {
     deckId,
     format,
     region,
+    bestOf = 1,
     slot,
     now = Date.now(),
     searchId = randomUUID(),
@@ -113,7 +122,7 @@ export class RankedStore {
             ])
           ).rows[0]?.rating ?? 1000;
         await db.query(
-          "INSERT INTO ranked_queue (account_id,format,region,slot,rating,deck,banlist,queued_at,heartbeat_at,token,search_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8,$9,$10)",
+          "INSERT INTO ranked_queue (account_id,format,region,slot,rating,deck,banlist,queued_at,heartbeat_at,token,search_id,best_of) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8,$9,$10,$11)",
           [
             accountId,
             format,
@@ -125,6 +134,7 @@ export class RankedStore {
             now,
             randomBytes(32).toString("hex"),
             searchId,
+            bestOf,
           ],
         );
         return this.getView(db, accountId, now);
@@ -171,7 +181,7 @@ export class RankedStore {
     roomId,
     now = Date.now(),
     consume = true,
-  }: ClaimParams): Promise<{ deck: Deck; banlist: TournamentBanlistCard[]; format: DeckFormat } | undefined> {
+  }: ClaimParams): Promise<SeatClaim | undefined> {
     return runRankedTransaction({
       accounts: this.accounts,
       work: async (db) => {
@@ -199,7 +209,7 @@ export class RankedStore {
             await db.query("UPDATE ranked_pairs SET reservation_expires_at=$2 WHERE id=$1", [pairId, now + 90_000]);
           }
         }
-        return { deck: entry.deck, banlist: entry.banlist, format: entry.format };
+        return { deck: entry.deck, banlist: entry.banlist, format: entry.format, bestOf: matchBestOf(pair.best_of) };
       },
     });
   }
@@ -248,6 +258,23 @@ export class RankedStore {
     });
   }
 
+  async continueSeries({ pairId, roomId, now = Date.now() }: ContinueSeriesParams): Promise<SeriesRules | undefined> {
+    return runRankedTransaction({
+      accounts: this.accounts,
+      work: async (db) => {
+        const moved = await db.query(
+          "UPDATE ranked_pairs SET room_id=$2,heartbeat_at=$3 WHERE id=$1 AND status=$4 AND best_of>1",
+          [pairId, roomId, now, RankedQueueStatus.PLAYING.value],
+        );
+        const entry = (await db.query<Entry>("SELECT * FROM ranked_queue WHERE pair_id=$1 LIMIT 1", [pairId])).rows[0];
+        if (!moved.rowCount || !entry) {
+          return undefined;
+        }
+        return { format: entry.format, banlist: entry.banlist };
+      },
+    });
+  }
+
   async heartbeat(pairId: string, roomId: string, now = Date.now()): Promise<void> {
     await this.accounts.ensureReady();
     await this.accounts.pool.query("UPDATE ranked_pairs SET heartbeat_at=$3 WHERE id=$1 AND room_id=$2 AND status=$4", [
@@ -256,6 +283,14 @@ export class RankedStore {
       now,
       RankedQueueStatus.PLAYING.value,
     ]);
+  }
+
+  async saveMatchLogs(pairId: string, roomId: string, matchLogIds: string[]): Promise<void> {
+    await this.accounts.ensureReady();
+    await this.accounts.pool.query(
+      "UPDATE ranked_pairs SET match_log_ids=$3 WHERE id=$1 AND room_id=$2 AND status=$4",
+      [pairId, roomId, JSON.stringify(matchLogIds), RankedQueueStatus.PLAYING.value],
+    );
   }
 
   private async releaseEntry(db: PoolClient, entry: Entry, now: number): Promise<void> {
@@ -322,8 +357,8 @@ export class RankedStore {
     if (!entry.pair_id && this.createRoom) {
       const candidates = (
         await db.query<Entry>(
-          "SELECT * FROM ranked_queue WHERE pair_id IS NULL AND account_id<>$1 AND format=$2 AND slot=$3 ORDER BY queued_at",
-          [accountId, entry.format, entry.slot],
+          "SELECT * FROM ranked_queue WHERE pair_id IS NULL AND account_id<>$1 AND format=$2 AND slot=$3 AND best_of=$4 ORDER BY queued_at",
+          [accountId, entry.format, entry.slot, entry.best_of],
         )
       ).rows;
       const first = {
@@ -332,19 +367,29 @@ export class RankedStore {
         format: entry.format,
         region: entry.region,
         slot: entry.slot,
+        bestOf: entry.best_of,
       };
-      const candidate = candidates.find(
+      const lastOpponents = candidates.length ? await getLastRankedOpponents({ db, now }) : new Map<string, string>();
+      const isRematch = (second: Entry) =>
+        lastOpponents.get(accountId) === second.account_id || lastOpponents.get(second.account_id) === accountId;
+      const pairable = candidates.filter(
         (second) =>
           JSON.stringify(second.banlist) === JSON.stringify(entry.banlist) &&
-          canPairRankedPlayers({ first, second: { ...second, queuedAt: Number(second.queued_at) }, now }),
+          canPairRankedPlayers({
+            first,
+            second: { ...second, queuedAt: Number(second.queued_at), bestOf: second.best_of },
+            now,
+            isRematch: isRematch(second),
+          }),
       );
+      const candidate = pairable.find((second) => !isRematch(second)) ?? pairable[0];
       if (candidate) {
         const pairId = randomUUID();
         await db.query(
-          "INSERT INTO ranked_pairs (id,format,slot,status,created_at,heartbeat_at,reservation_expires_at) VALUES ($1,$2,$3,$4,$5,$5,$6)",
-          [pairId, entry.format, entry.slot, RankedQueueStatus.RESERVED.value, now, now + 60_000],
+          "INSERT INTO ranked_pairs (id,format,slot,status,created_at,heartbeat_at,reservation_expires_at,best_of) VALUES ($1,$2,$3,$4,$5,$5,$6,$7)",
+          [pairId, entry.format, entry.slot, RankedQueueStatus.RESERVED.value, now, now + 60_000, entry.best_of],
         );
-        const roomId = await this.createRoom({ pairId, format: entry.format });
+        const roomId = await this.createRoom({ pairId, format: entry.format, bestOf: matchBestOf(entry.best_of) });
         await db.query("UPDATE ranked_pairs SET room_id=$2 WHERE id=$1", [pairId, roomId]);
         for (const [seat, player] of [candidate, entry].entries()) {
           await db.query("UPDATE ranked_queue SET pair_id=$2 WHERE account_id=$1", [player.account_id, pairId]);
@@ -362,6 +407,7 @@ export class RankedStore {
       searchId: entry.search_id,
       format: entry.format,
       region: entry.region ?? undefined,
+      bestOf: matchBestOf(entry.best_of),
       rating: entry.rating,
       queuedAt: Number(entry.queued_at),
     };

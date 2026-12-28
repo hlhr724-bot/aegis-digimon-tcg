@@ -77,6 +77,13 @@ import { tournamentTiebreakValues } from "#api/db/migrations/054-tournament-tieb
 import { replayMarkers } from "#api/db/migrations/055-replay-markers";
 import { replayNotes } from "#api/db/migrations/056-replay-notes";
 import { feedbackReplayPlayback } from "#api/db/migrations/078-feedback-replay-playback";
+import { rankedBestOf } from "#api/db/migrations/079-ranked-best-of";
+import { rankedBestOfThreeRecord } from "#api/db/migrations/080-ranked-best-of-three-record";
+import { replayNoteSegments } from "#api/db/migrations/081-replay-note-segments";
+import { replayComments } from "#api/db/migrations/082-replay-comments";
+import { rankedPairsHeartbeatIndex } from "#api/db/migrations/083-ranked-pairs-heartbeat-index";
+import { rankedReportGame } from "#api/db/migrations/084-ranked-report-game";
+import { accountReplaysMatchIndex } from "#api/db/migrations/085-account-replays-match-index";
 import { matchAbandonCooldowns } from "#api/db/migrations/070-match-abandon-cooldowns";
 import { deckFolder } from "#api/db/migrations/071-deck-folder";
 import { communityDeckComments } from "#api/db/migrations/072-community-deck-comments";
@@ -161,4 +168,11 @@ export const migrations: readonly Migration[] = [
   sealedTournaments,
   publicProfileCustomization,
   feedbackReplayPlayback,
+  rankedBestOf,
+  rankedBestOfThreeRecord,
+  replayNoteSegments,
+  replayComments,
+  rankedPairsHeartbeatIndex,
+  rankedReportGame,
+  accountReplaysMatchIndex,
 ];

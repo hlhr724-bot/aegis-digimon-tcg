@@ -520,6 +520,7 @@ export type ServerEvent =
       baseDP: number;
       currentDP: number;
     }
+  | { kind: "turnClockExpired"; seat: Seat }
   | { kind: "turnEnded"; endingSeat: Seat; nextSeat: Seat; turnCount: number } // turn transition overlay
   | {
       kind: "actionRejected";
@@ -632,6 +633,7 @@ export const SERVER_EVENT_KINDS = [
   "gameOver",
   "finalReveal",
   "batchClosed",
+  "turnClockExpired",
 ] as const satisfies readonly ServerEventKind[];
 
 type _ServerEventKindsComplete =

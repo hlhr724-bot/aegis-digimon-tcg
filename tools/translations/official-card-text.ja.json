@@ -97,6 +97,56 @@
       "reason": "unavailable-source-field"
     },
     {
+      "cardId": "ED01-03",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-04",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-04",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-05",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-06",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-06",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-07",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-07",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-08",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "ED01-08",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
       "cardId": "EX13-002",
       "field": "effectText",
       "reason": "unavailable-source-field"
@@ -587,6 +637,36 @@
       "reason": "unavailable-source-card"
     },
     {
+      "cardId": "BD05-01",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD05-02",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD05-02",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD05-03",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD05-03",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD05-04",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
       "cardId": "BD05-05",
       "field": "effectText",
       "reason": "unavailable-source-card"
@@ -642,6 +722,16 @@
       "reason": "unavailable-source-card"
     },
     {
+      "cardId": "BD06-02",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD06-02",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
       "cardId": "BD06-03",
       "field": "effectText",
       "reason": "unavailable-source-card"
@@ -677,6 +767,21 @@
       "reason": "unavailable-source-card"
     },
     {
+      "cardId": "BD06-07",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD06-07",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-card"
+    },
+    {
+      "cardId": "BD06-08",
+      "field": "effectText",
+      "reason": "unavailable-source-card"
+    },
+    {
       "cardId": "BD06-09",
       "field": "effectText",
       "reason": "unavailable-source-card"
@@ -686,6 +791,24 @@
       "field": "securityEffectText",
       "reason": "unavailable-source-card"
     },
+    { "cardId": "BD07-01", "field": "inheritedEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-02", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-02", "field": "inheritedEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-03", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-03", "field": "inheritedEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-04", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-04", "field": "inheritedEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-05", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-06", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-06", "field": "inheritedEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-07", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-07", "field": "inheritedEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-08", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-08", "field": "securityEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-09", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-09", "field": "securityEffectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-10", "field": "effectText", "reason": "unavailable-source-card" },
+    { "cardId": "BD07-10", "field": "securityEffectText", "reason": "unavailable-source-card" },
     {
       "cardId": "SD01-01",
       "field": "inheritedEffectText",

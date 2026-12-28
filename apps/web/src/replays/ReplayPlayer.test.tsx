@@ -9,11 +9,15 @@ import { validateReplay } from "@/replays/validation";
 import type { PresentationProbe } from "@/game/presentationProbe";
 import type { DeckListing } from "@/game/decks";
 
-const playback = vi.hoisted(() => ({ idle: true }));
+const playback = vi.hoisted(() => ({
+  idle: true,
+  probe: undefined as PresentationProbe | undefined,
+}));
 vi.mock("../game/GameScreen", () => ({
   GameScreen: ({ devProbe, demoConnection }: { devProbe: PresentationProbe; demoConnection: { state: GameState } }) => {
     useEffect(() => {
       playback.idle = !demoConnection.state.gameOver;
+      playback.probe = devProbe;
       devProbe.onQueue?.({
         queue: {
           isIdle: () => playback.idle,
@@ -188,7 +192,7 @@ it.each([
 function renderPlayer(
   replay: MatchReplay,
   onCopyDeck?: (deck: DeckListing) => void,
-  onPlayFromHere?: (position: ReplayPosition) => void,
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void,
 ) {
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => undefined });
@@ -225,6 +229,26 @@ it("keeps the controls hidden after the viewer hides them until the viewer shows
   expect(show.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(show);
   expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+});
+
+it("lets the cards finish arriving while the replay is paused after a jump", () => {
+  vi.useFakeTimers();
+  renderPlayer(buildReplay());
+  const entrance = {
+    playState: "running",
+    playbackRate: 1,
+    updatePlaybackRate: vi.fn<(rate: number) => void>(),
+    pause: vi.fn<() => void>(),
+    play: vi.fn<() => void>(),
+  };
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [entrance] });
+  vi.stubGlobal("CSSAnimation", class {});
+  fireEvent.change(screen.getByRole("slider", { name: "Replay position" }), { target: { value: "1" } });
+  act(() => {
+    vi.advanceTimersByTime(200);
+  });
+  expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  expect(entrance.pause).not.toHaveBeenCalled();
 });
 
 it("toggles skip thinking time as a labelled switch", () => {
@@ -273,15 +297,18 @@ it("offers no deck copy when the replay is opened without a deck library", () =>
 });
 
 it("offers to play from the current position only when both decklists are known", () => {
-  const onPlayFromHere = vi.fn<(position: ReplayPosition) => void>();
+  const onPlayFromHere = vi.fn<(position: ReplayPosition, controlsBothSeats: boolean) => void>();
   const deck = { deckName: "Starter", mainDeck: ["BT1-010"], eggDeck: [] };
   renderPlayer({ ...buildReplay(), decks: [deck, null] }, undefined, onPlayFromHere);
   expect(screen.queryByRole("button", { name: "Play from here" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Play both sides" })).toBeNull();
   cleanup();
 
   renderPlayer({ ...buildReplay(), decks: [deck, deck] }, undefined, onPlayFromHere);
   fireEvent.click(screen.getByRole("button", { name: "Play from here" }));
-  expect(onPlayFromHere).toHaveBeenCalledWith(expect.objectContaining({ seats: expect.any(Array) }));
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), false);
+  fireEvent.click(screen.getByRole("button", { name: "Play both sides" }));
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ seats: expect.any(Array) }), true);
 });
 
 it("copies the action history as plain text", async () => {
@@ -438,4 +465,207 @@ it("explains a replay stopped by a rules change instead of announcing a result",
   expect(screen.queryByText("Victory")).toBeNull();
   expect(screen.queryByText("Your opponent surrendered.")).toBeNull();
   expect(screen.queryByText("Winner: Player 0")).toBeNull();
+});
+
+it("offers fullscreen in the playback options only where the browser supports it", () => {
+  const requestFullscreen = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+  Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
+  Object.defineProperty(document.documentElement, "requestFullscreen", {
+    configurable: true,
+    value: requestFullscreen,
+  });
+  try {
+    renderPlayer(buildReplay());
+    expect(screen.queryByRole("button", { name: "Full screen" })).toBeNull();
+    cleanup();
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
+    renderPlayer(buildReplay());
+    fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+    expect(requestFullscreen).toHaveBeenCalledOnce();
+  } finally {
+    Reflect.deleteProperty(document, "fullscreenElement");
+    Reflect.deleteProperty(document, "fullscreenEnabled");
+    Reflect.deleteProperty(document.documentElement, "requestFullscreen");
+  }
+});
+
+async function advanceRenderedPlayback() {
+  for (let step = 0; step < 200; step++) {
+    await act(() => vi.advanceTimersByTimeAsync(50));
+  }
+}
+
+it.each([
+  ["Play", "Action 6 of 6"],
+  ["Next action", "Action 5 of 6"],
+])("stops playback at the end of an opened segment and continues past it with %s", async (control, position) => {
+  vi.useFakeTimers();
+  playback.idle = true;
+  const segment = {
+    id: "n1",
+    matchId: "ending",
+    frameIndex: 1,
+    turn: 0,
+    text: "Three attacks",
+    title: "Finisher",
+    category: "combo",
+    endFrameIndex: 3,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () =>
+      Response.json({ markers: [], notes: [segment], canAnnotate: true, ownReplayIds: [] }),
+    ),
+  );
+  const replay = buildReplay();
+  const first = replay.frames[0]!;
+  const frames = Array.from({ length: 6 }, (_, index) => ({ ...first, atMs: index * 1000 }));
+  renderPlayer({ ...replay, frames, frameCount: frames.length });
+  await act(() => vi.advanceTimersByTimeAsync(0));
+
+  fireEvent.click(screen.getByRole("button", { name: /Finisher/ }));
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(screen.getByText("Action 2 of 6")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  await advanceRenderedPlayback();
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Play" }).getAttribute("aria-pressed")).toBe("false");
+
+  fireEvent.click(screen.getByRole("button", { name: control }));
+  await advanceRenderedPlayback();
+  expect(screen.getByText(position)).toBeTruthy();
+});
+
+async function playLinkedAttackPastSegment(
+  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void,
+) {
+  vi.useFakeTimers();
+  const segment = {
+    id: "n1",
+    matchId: "ending",
+    frameIndex: 1,
+    turn: 0,
+    text: "Attack line",
+    title: "Attack start",
+    category: "combo",
+    endFrameIndex: 3,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () =>
+      Response.json({ markers: [], notes: [segment], canAnnotate: true, ownReplayIds: [] }),
+    ),
+  );
+  const replay = buildReplay();
+  const first = replay.frames[0]!;
+  const attack = {
+    seat: 0,
+    attackerPermanentId: "attacker",
+    target: { kind: "player" },
+    batch: "attack",
+    stateVersion: 1,
+  };
+  const attackEvents = [
+    { ...attack, kind: "attackDeclared", seq: 2 },
+    { ...attack, kind: "attackEnded", seq: 5 },
+  ];
+  const frames = Array.from({ length: 6 }, (_, index) => ({
+    ...first,
+    atMs: index * 1000,
+    state: {
+      ...first.state,
+      stateVersion: index + 1,
+      memory: index,
+      turnCount: index < 4 ? 1 : 2,
+    } as unknown as GameState,
+    events: attackEvents.filter((event) => event.seq === index),
+  })) as unknown as MatchReplay["frames"];
+  const deck = { deckName: "Starter", mainDeck: [], eggDeck: [] };
+  renderPlayer({ ...replay, frames, frameCount: frames.length, decks: [deck, deck] }, undefined, onPlayFromHere);
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  fireEvent.click(screen.getByRole("button", { name: /Attack start/ }));
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(screen.getByText("Action 2 of 6")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  for (let step = 0; step < 100 && !screen.queryByText("Action 4 of 6"); step++) {
+    await act(() => vi.advanceTimersByTimeAsync(50));
+  }
+  playback.idle = false;
+}
+
+it.each(["effect", "board"])("cuts a linked attack when the next %s passes the opened segment", async (signal) => {
+  await playLinkedAttackPastSegment();
+  const present = (stateVersion: number) => {
+    if (signal === "effect") {
+      playback.probe?.onStep?.({
+        phase: "started",
+        step: { id: "beat", track: "effectUnit" },
+        batch: { batchId: "attack", stateVersion },
+      } as unknown as Parameters<NonNullable<PresentationProbe["onStep"]>>[0]);
+      return;
+    }
+    playback.probe?.onBoard?.({
+      live: { stateVersion: 6 },
+      displayed: { stateVersion },
+    } as unknown as Parameters<NonNullable<PresentationProbe["onBoard"]>>[0]);
+  };
+  await act(() => vi.advanceTimersByTimeAsync(500));
+  expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+  present(4);
+  await act(() => vi.advanceTimersByTimeAsync(100));
+  expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+  present(5);
+  await act(() => vi.advanceTimersByTimeAsync(100));
+  expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+});
+
+it("starts practice and marks the history at the shown action of a paused linked attack", async () => {
+  const onPlayFromHere = vi.fn<(position: ReplayPosition, controlsBothSeats: boolean) => void>();
+  await playLinkedAttackPastSegment(onPlayFromHere);
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Play from here" }));
+  expect(onPlayFromHere).toHaveBeenLastCalledWith(expect.objectContaining({ memory: 3 }), false);
+  fireEvent.click(screen.getByRole("button", { name: "Show action history" }));
+  const current = document.querySelector('.replay-history [aria-current="step"] .replay-history__number');
+  expect(current?.textContent).toBe("4");
+});
+
+it.each([
+  ["flipping the board", () => fireEvent.click(screen.getByRole("button", { name: "Flip board" }))],
+  [
+    "hiding the hands",
+    () => fireEvent.change(screen.getByRole("combobox", { name: "Recorded hand" }), { target: { value: "hide" } }),
+  ],
+])("keeps the shown action of a paused linked attack when %s", async (_change, apply) => {
+  await playLinkedAttackPastSegment();
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  apply();
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+});
+
+it.each([
+  ["Next action", "Action 5 of 6"],
+  ["Go to end", "Action 6 of 6"],
+])("continues a paused linked attack loaded through the last action with %s", async (control, position) => {
+  await playLinkedAttackPastSegment();
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: control }));
+  await act(() => vi.advanceTimersByTimeAsync(500));
+  expect(screen.getByText(position)).toBeTruthy();
+});
+
+it("selects the turn of the shown action of a paused linked attack", async () => {
+  await playLinkedAttackPastSegment();
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  expect(screen.getByText("Action 4 of 6")).toBeTruthy();
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Turn" }).value).toBe("0");
 });

@@ -167,6 +167,23 @@ describe("organized battle lanes", () => {
     );
   });
 
+  it("draws height-fitted cards at 85% of their standard size at the small scale", () => {
+    mockViewport({ phone: false });
+    const drawnWidth = (layoutWidth: number) => {
+      const { container, unmount } = render(view([permanent("tamer")], false, layoutWidth));
+      const width = Number.parseFloat(container.querySelector<HTMLElement>('[data-field-key="digimon"]')!.style.width);
+      const { heightFitted } = renderHook(useFieldCardWidth).result.current!;
+      unmount();
+      return { width, heightFitted };
+    };
+    const standard = drawnWidth(200);
+    arenaAppearancePreference.setAppearance({ ...arenaAppearancePreference.getAppearance(), scale: "small" });
+    const small = drawnWidth(170);
+    expect(standard.width).toBeLessThan(200);
+    expect(small.width).toBeCloseTo(Math.round(standard.width * 0.85));
+    expect(small.heightFitted).toBe(standard.heightFitted);
+  });
+
   it("draws the chosen lanes on a phone", () => {
     mockViewport({ phone: true });
     const { container } = render(view([permanent("tamer")]));

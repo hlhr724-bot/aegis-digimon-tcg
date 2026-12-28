@@ -1,4 +1,4 @@
-import { useEffect, type MutableRefObject } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 import type { PlayerState, Seat } from "@aegis/shared";
 import { otherSeat } from "../../boardModel";
 import { securityGainNotice, type MatchNotice } from "../../notices";
@@ -55,8 +55,14 @@ export function useSecurityCountWatcher({
   launchSecurityGainFlight: (seat: Seat) => void;
   narrate: (notices: readonly MatchNotice[], panels: readonly SidePanel[], batchId: string) => void;
 }) {
+  const presentedSeatRef = useRef(viewerSeat);
   useEffect(() => {
     if (viewer === undefined || opponent === undefined) return;
+    if (presentedSeatRef.current !== viewerSeat) {
+      presentedSeatRef.current = viewerSeat;
+      const counts = securityCountsRef.current;
+      securityCountsRef.current = counts && { you: counts.opp, opp: counts.you };
+    }
     const previous = securityCountsRef.current;
     securityCountsRef.current = { you: viewer.securityCount, opp: opponent.securityCount };
     if (!previous || mulliganOpen) return;

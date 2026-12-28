@@ -1,14 +1,13 @@
 import type { Express, NextFunction, Request, Response } from "express";
 import type { AuthSession } from "#api/accounts/AccountStore";
 import { tokenBucketLimiter } from "#api/http/rateLimit";
+import { parseReplayMoment } from "#api/replays/annotations/parseReplayMoment";
 import type { ReplayAnnotationStore } from "#api/replays/annotations/ReplayAnnotationStore";
 import { UUID } from "#api/replays/ReplayLibrary";
 import { isReplayMarkerEmoji } from "@aegis/shared/replays/annotations/isReplayMarkerEmoji";
 import { isReplayMatchId } from "@aegis/shared/replays/annotations/isReplayMatchId";
+import { parseReplayNoteDetails } from "@aegis/shared/replays/annotations/parseReplayNoteDetails";
 import { parseReplayNoteText } from "@aegis/shared/replays/annotations/parseReplayNoteText";
-import { MAX_REPLAY_FRAME_INDEX } from "@aegis/shared/replays/annotations/replayAnnotationLimits";
-
-const MAX_TURN = 10_000;
 
 type Params = {
   app: Express;
@@ -16,20 +15,6 @@ type Params = {
   session: (req: Request) => Promise<AuthSession | undefined>;
 };
 type WriteContext = { req: Request; res: Response; authorId: string; matchId: string };
-
-type Moment = { frameIndex: number; turn: number };
-
-function isIntegerBetween(value: unknown, max: number): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max;
-}
-
-function parseMoment(body: Record<string, unknown>): Moment | undefined {
-  const { frameIndex, turn } = body;
-  if (!isIntegerBetween(frameIndex, MAX_REPLAY_FRAME_INDEX) || !isIntegerBetween(turn, MAX_TURN)) {
-    return undefined;
-  }
-  return { frameIndex, turn };
-}
 
 function getBody(req: Request): Record<string, unknown> {
   const body: unknown = req.body;
@@ -87,7 +72,7 @@ export function installReplayAnnotationRoutes({ app, store, session }: Params): 
     "/replays/annotations/:matchId/markers",
     write(async ({ req, res, authorId, matchId }) => {
       const body = getBody(req);
-      const moment = parseMoment(body);
+      const moment = parseReplayMoment(body);
       if (!moment) {
         res.status(400).json({ error: "invalid_moment" });
         return;
@@ -125,7 +110,7 @@ export function installReplayAnnotationRoutes({ app, store, session }: Params): 
     "/replays/annotations/:matchId/notes",
     write(async ({ req, res, authorId, matchId }) => {
       const body = getBody(req);
-      const moment = parseMoment(body);
+      const moment = parseReplayMoment(body);
       if (!moment) {
         res.status(400).json({ error: "invalid_moment" });
         return;
@@ -135,11 +120,16 @@ export function installReplayAnnotationRoutes({ app, store, session }: Params): 
         res.status(400).json({ error: "invalid_text" });
         return;
       }
+      const details = parseReplayNoteDetails({ input: body, frameIndex: moment.frameIndex });
+      if (!details) {
+        res.status(400).json({ error: "invalid_details" });
+        return;
+      }
       if (!(await store.canAnnotate({ accountId: authorId, matchId }))) {
         res.status(403).json({ error: "not_allowed" });
         return;
       }
-      const result = await store.addNote({ authorId, matchId, ...moment, text });
+      const result = await store.addNote({ authorId, matchId, ...moment, text, ...details });
       if (result.kind === "limit_reached") {
         res.status(409).json({ error: "limit_reached" });
         return;
@@ -152,12 +142,23 @@ export function installReplayAnnotationRoutes({ app, store, session }: Params): 
     "/replays/annotations/:matchId/notes/:id",
     write(async ({ req, res, authorId, matchId }) => {
       const id = String(req.params.id ?? "");
-      const text = parseReplayNoteText(getBody(req).text);
+      const body = getBody(req);
+      const text = parseReplayNoteText(body.text);
       if (text === undefined) {
         res.status(400).json({ error: "invalid_text" });
         return;
       }
-      const note = UUID.test(id) ? await store.updateNote({ authorId, matchId, noteId: id, text }) : undefined;
+      const current = UUID.test(id) ? await store.findNote({ authorId, matchId, noteId: id }) : undefined;
+      if (!current) {
+        res.sendStatus(404);
+        return;
+      }
+      const details = parseReplayNoteDetails({ input: body, frameIndex: current.frameIndex, current });
+      if (!details) {
+        res.status(400).json({ error: "invalid_details" });
+        return;
+      }
+      const note = await store.updateNote({ authorId, matchId, noteId: id, text, ...details });
       if (!note) {
         res.sendStatus(404);
         return;

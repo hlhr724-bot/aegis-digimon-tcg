@@ -3,6 +3,8 @@ import type { ArenaInspectionOptions } from "../../ArenaPermanentInspector";
 import type { PermanentDetail } from "../../permanentDetail";
 import type { PendingFateBadge } from "../../pendingFate";
 import type { StackCard } from "../types";
+import type { FieldMove } from "@/game/fieldOrder/FieldMove";
+import type { PermanentPick } from "@/game/screen/model/PermanentPick";
 import { ArenaCardActions } from "./ArenaCardActions";
 import { CardActionSheetPanel } from "./CardActionSheetPanel";
 import { CardActionPopupMenu } from "./CardActionPopupMenu";
@@ -22,6 +24,8 @@ export function CardActionMenu({
   keywords,
   stackCards,
   suspended,
+  pick,
+  move,
   promote,
   effects,
   link,
@@ -49,6 +53,8 @@ export function CardActionMenu({
   keywords?: readonly string[];
   stackCards?: StackCard[];
   suspended?: boolean;
+  pick?: PermanentPick;
+  move?: FieldMove;
   promote?: CardActionPromote;
   effects?: CardActionEffect[];
   link?: CardActionLink;
@@ -90,6 +96,8 @@ export function CardActionMenu({
         onVortex={onVortex}
         link={link}
         effects={effects}
+        pick={pick}
+        move={move}
         promote={promote}
       />
     );
