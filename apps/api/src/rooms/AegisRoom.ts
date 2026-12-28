@@ -5049,6 +5049,8 @@ export class AegisRoom extends Room<{
       this.refreshBotContinuationOffer();
     }
   }
+    const matchTimer = this.state.matchTimer;
+    this.state.matchTimer = false;
 
   private async performRollback(target: { index: number; turn?: number }): Promise<void> {
     await this.rebuildEngine(target, { resumesFinishedMatch: false });
@@ -5081,6 +5083,7 @@ export class AegisRoom extends Room<{
       source.decisions.cancel();
       source.combat.cancel();
       source.mainPhase.abort();
+      this.state.matchTimer = matchTimer;
       source.breeding.abort();
       this.combatWindowTimeout?.clear();
       this.combatWindowTimeout = undefined;
