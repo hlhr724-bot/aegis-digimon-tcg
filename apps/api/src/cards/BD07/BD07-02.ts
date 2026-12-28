@@ -14,6 +14,7 @@ export const compiled: CompiledCard = {
               filter: { controllerDefault: "mine", nameOrTrait: [{ tokens: ["Koga Kurusu"], match: "nameExact" }] },
               count: 1,
               to: "hand",
+              effectTextPart: "Add 1 [Koga Kurusu]",
             },
             {
               filter: {
@@ -23,6 +24,8 @@ export const compiled: CompiledCard = {
               },
               count: 1,
               to: "hand",
+              effectTextPart:
+                "and 1 Digimon card with the [Mammal], [Beastkin] or [Mysterious Beast] trait among them to the hand.",
             },
           ],
           rest: "deckBottom",

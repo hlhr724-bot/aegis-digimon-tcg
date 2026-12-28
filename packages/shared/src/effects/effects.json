@@ -254229,7 +254229,8 @@
                   "nameOrTrait": [{ "tokens": ["Koga Kurusu"], "match": "nameExact" }]
                 },
                 "count": 1,
-                "to": "hand"
+                "to": "hand",
+                "effectTextPart": "Add 1 [Koga Kurusu]"
               },
               {
                 "filter": {
@@ -254238,7 +254239,8 @@
                   "nameOrTrait": [{ "tokens": ["Mammal", "Beastkin", "Mysterious Beast"], "match": "trait" }]
                 },
                 "count": 1,
-                "to": "hand"
+                "to": "hand",
+                "effectTextPart": "and 1 Digimon card with the [Mammal], [Beastkin] or [Mysterious Beast] trait among them to the hand."
               }
             ],
             "rest": "deckBottom"
