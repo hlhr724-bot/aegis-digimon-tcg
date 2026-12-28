@@ -4,12 +4,7 @@ import type { CustomTextSection } from "#shared/customCards/CustomTextSection";
 
 export type SuggestCustomScriptRequest = Pick<
   CustomCardFacts,
-  | "effectText"
-  | "inheritedEffectText"
-  | "securityEffectText"
-  | "optionEffectText"
-  | "linkEffectText"
-  | "linkRequirementText"
+  "effectText" | "inheritedEffectText" | "securityEffectText" | "optionEffectText" | "linkEffectText"
 >;
 
 export interface SimilarOfficialClause {

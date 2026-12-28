@@ -39,10 +39,6 @@ function getSuggestionRequest(facts: CustomCardFacts): SuggestCustomScriptReques
       request[textKey] = text;
     }
   }
-  const linkRequirementText = facts.linkRequirementText?.trim();
-  if (linkRequirementText) {
-    request.linkRequirementText = linkRequirementText;
-  }
   return request;
 }
 

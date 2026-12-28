@@ -180,11 +180,10 @@ describe("suggesting a script from card text", () => {
     },
   );
 
-  it("marks link effects and adds the link requirement", () => {
+  it("marks link effects", () => {
     const { script, clauses, isComplete } = suggest({
       effectText: "[On Play] <Draw 1>.",
       linkEffectText: "<Raid>\n[When Linking] Delete 1 of your opponent's Digimon with 4000 DP or less.",
-      linkRequirementText: "[Link] [Tidal Court] trait: Cost 2",
     });
     expect(clauses.map(({ section, match }) => [section, match])).toEqual([
       ["effect", "exact"],
@@ -198,7 +197,6 @@ describe("suggesting a script from card text", () => {
         { trigger: "Static", isLinked: true, keywords: [{ keyword: "Raid" }] },
         { trigger: "WhenLinking", isLinked: true, actions: [{ kind: "Delete" }] },
       ],
-      linkRequirement: [{ traits: ["Tidal Court"], cost: 2 }],
     });
     expect(script?.effects[0]).not.toHaveProperty("isLinked");
   });
@@ -210,15 +208,6 @@ describe("suggesting a script from card text", () => {
     expect(matches).toEqual(["combined"]);
     expect(script?.effects).toMatchObject([{ trigger: "WhenLinking", isLinked: true, actions: [{ kind: "Return" }] }]);
   });
-
-  it.each(["[Link] [Maquinamon] in text: Cost 2", "[Link] Lv.3 or higher: Cost 2", "[Link] [Appmon] trait: Cost 9"])(
-    "leaves out a link requirement that a script cannot hold: %s",
-    (linkRequirementText) => {
-      const { script, isComplete } = suggest({ linkEffectText: "<Raid>", linkRequirementText });
-      expect(isComplete).toBe(true);
-      expect(script).not.toHaveProperty("linkRequirement");
-    },
-  );
 
   it("returns no script for empty text", () => {
     expect(suggest({ effectText: "  " })).toMatchObject({ script: undefined, clauses: [], isComplete: false });

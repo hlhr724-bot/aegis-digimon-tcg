@@ -7,7 +7,6 @@ import type {
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
-import { addLinkRequirement } from "#api/customCards/suggestion/addLinkRequirement";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
@@ -39,12 +38,8 @@ export function suggestScript({ index, request }: Params): CustomScriptSuggestio
   const clauses = scripted.map(({ clause, piece }) =>
     piece === undefined || keptPieces.has(piece) ? clause : withoutScript(clause),
   );
-  const script = addLinkRequirement({
-    script: combineScriptPieces([...keptPieces]),
-    text: request.linkRequirementText,
-  });
   return {
-    script: keptPieces.size > 0 ? formatCustomScript(script) : null,
+    script: keptPieces.size > 0 ? formatCustomScript(combineScriptPieces([...keptPieces])) : null,
     clauses,
     isComplete: scripted.length > 0 && keptPieces.size === scripted.length,
   };

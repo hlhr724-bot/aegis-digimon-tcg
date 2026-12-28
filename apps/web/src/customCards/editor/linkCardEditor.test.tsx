@@ -131,7 +131,7 @@ describe("Link cards in the card editor", () => {
     openEffects();
     expect(await screen.findByText("Does Aegis do what your card says?")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Link effect" })).toBeTruthy();
-    expect(requests).toEqual([{ linkEffectText: LINK_TEXT, linkRequirementText: REQUIREMENT }]);
+    expect(requests).toEqual([{ linkEffectText: LINK_TEXT }]);
     clickButton("Yes, both say the same");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));

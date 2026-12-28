@@ -55,17 +55,16 @@ describe("script suggestions", () => {
     expect(suggestion.script).toContain("Jamming");
   });
 
-  it("reads the link effect and the link requirement of a Link card", async () => {
+  it("reads the link effect of a Link card", async () => {
     const suggestion = await server.read<CustomScriptSuggestion>({
       method: "POST",
       path,
       user: author,
-      body: { linkEffectText: "[When Linking] <Draw 1>.", linkRequirementText: "[Link] [Appmon] trait: Cost 1" },
+      body: { linkEffectText: "[When Linking] <Draw 1>." },
     });
     expect(suggestion).toMatchObject({ isComplete: true, clauses: [{ section: "link", match: "exact" }] });
     expect(JSON.parse(suggestion.script ?? "")).toMatchObject({
       effects: [{ trigger: "WhenLinking", isLinked: true }],
-      linkRequirement: [{ traits: ["Appmon"], cost: 1 }],
     });
   });
 
@@ -81,13 +80,7 @@ describe("script suggestions", () => {
 
   it("rejects text that is too long or not text", async () => {
     const tooLong = "a".repeat(customCardLimits.cardTextMaxLength + 1);
-    const tooLongRequirement = "a".repeat(customCardLimits.linkRequirementMaxLength + 1);
-    for (const body of [
-      { effectText: tooLong },
-      { inheritedEffectText: 5 },
-      { securityEffectText: null },
-      { linkRequirementText: tooLongRequirement },
-    ]) {
+    for (const body of [{ effectText: tooLong }, { inheritedEffectText: 5 }, { securityEffectText: null }]) {
       expect((await server.getFailure({ method: "POST", path, user: author, body })).status).toBe(400);
     }
   });
