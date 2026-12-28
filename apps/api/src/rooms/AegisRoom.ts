@@ -4195,7 +4195,7 @@ export class AegisRoom extends Room<{
     );
     const hiddenIdentities = preferences.map((entry) => entry.hideIdentityFromSpectators === true);
     const sharedSeats = preferences.map(
-      (entry, seat) => entry.shareDeckAfterMatch !== false && !hiddenIdentities[seat],
+      (entry, seat) => !this.seriesHidesOpponentCards && entry.shareDeckAfterMatch !== false && !hiddenIdentities[seat],
     );
     const key = [...hiddenIdentities, ...sharedSeats].join(":");
     let pending = this.spectatorReplayDownloads.get(key);

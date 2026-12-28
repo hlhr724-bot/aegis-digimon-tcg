@@ -230,10 +230,18 @@ describe("room replay delivery", () => {
     signIn(room, viewer, "owner-zero");
     signIn(room, opponent, "owner-one");
     const record = vi.fn<AccountStore["recordRecentMatch"]>(async () => {});
-    Reflect.set(room, "accounts", () => ({ recordRecentMatch: record, pool: { query: async () => ({ rows: [] }) } }));
+    Reflect.set(room, "accounts", () => ({
+      recordRecentMatch: record,
+      preferences: async () => ({}),
+      pool: { query: async () => ({ rows: [] }) },
+    }));
+    const spectator = addSpectator({ room });
     expect(room.state.players[1]!.hand.length).toBeGreaterThan(0);
     send(opponent, "surrender");
     await vi.waitFor(() => expect(replayOf(viewer)).toBeDefined());
+    await vi.waitFor(() => expect(replayOf(spectator)).toBeDefined());
+    expect(replayOf(spectator)!.visibleHandSeats).toEqual([]);
+    expect(replayOf(spectator)!.decks).toEqual([null, null]);
     const replay = replayOf(viewer)!;
     expect(room.state.series.phase).toBe("choosing");
     expect(replay.visibleHandSeats).toEqual([0]);
