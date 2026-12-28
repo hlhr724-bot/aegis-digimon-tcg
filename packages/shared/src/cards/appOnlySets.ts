@@ -13,6 +13,6 @@ export const unreleasedAppOnlyCardIds: readonly string[] = [
   "ED01-08",
 ];
 
-export const unreleasedAlysionSets: readonly string[] = [...unreleasedAppOnlySets, "BT5"];
+export const unreleasedAlysionSets: readonly string[] = [...unreleasedAppOnlySets, "BT5", "ED01"];
 
 export const unreleasedAppOnlyDate = "9999-12-31";

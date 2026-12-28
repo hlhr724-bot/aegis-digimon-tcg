@@ -21,6 +21,13 @@ describe("isUnreleasedInFormat", () => {
         expect(isUnreleasedInFormat(card(cardId), format, "2026-12-27")).toBe(true);
   });
 
+  it("gates the ED cards printed on paper behind the beta only in Alysion", () => {
+    for (const cardId of ["ED01-01", "ED01-10"]) {
+      expect(isUnreleasedInFormat(card(cardId), "alysion", "2026-12-27")).toBe(true);
+      expect(isUnreleasedInFormat(card(cardId), "standard", "2026-12-27")).toBe(false);
+    }
+  });
+
   it("gates BT5 behind the beta only in Alysion", () => {
     expect(isUnreleasedInFormat(card("BT5-001"), "alysion", "2026-11-30")).toBe(true);
     expect(isUnreleasedInFormat(card("BT5-001"), "alysion:unlimited", "2026-11-30")).toBe(true);

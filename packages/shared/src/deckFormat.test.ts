@@ -147,6 +147,10 @@ describe("deck formats", () => {
         expect(formatCardViolation(id, format)).toContain("Alysion format only");
     for (const id of ["BD02-01", "SD02-07", "ED01-05"]) expect(formatCardViolation(id, "alysion")).toBeUndefined();
   });
+  it("keeps the ED cards printed on paper inside the Alysion pool", () => {
+    for (const id of ["ED01-01", "ED01-02", "ED01-09", "ED01-10"])
+      expect(formatCardViolation(id, "alysion")).toBeUndefined();
+  });
   it("set Unlimited lifts bans while retaining the historical pool and printed limits", () => {
     expect(formatCopyLimit("BT5-109", "BT13:unlimited")).toBe(4);
     expect(formatCardViolation("BT5-109", "BT13:unlimited")).toBeUndefined();
