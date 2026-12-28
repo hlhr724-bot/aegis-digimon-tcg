@@ -1289,6 +1289,8 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "2D盤面のセキュリティを、プレイマットと同じように横向きに並べます。",
   "settings.crowdedRows": "混み合った列を2列に分ける（3D盤面）",
   "settings.crowdedRowsDesc": "3D盤面で、カードが多い列を2列に分けます。オフにすると、1列のまま並べます。",
+  "settings.grandEntrance": "豪華な登場演出",
+  "settings.grandEntranceDesc": "レベル6以上のデジモンが登場するとき、特別な演出を表示します。",
   "settings.motion": "アニメーション",
   "settings.motionDesc": "端末の設定に従うか、Aegis でのみ「動きを減らす」設定を上書きします",
   "settings.motionSystem": "端末に従う",

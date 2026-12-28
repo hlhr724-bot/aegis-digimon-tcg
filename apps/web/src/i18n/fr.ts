@@ -1318,6 +1318,8 @@ const interfaceMessages = {
   "settings.crowdedRows": "Dédoubler les rangées pleines (plateau 3D)",
   "settings.crowdedRowsDesc":
     "Divise une rangée pleine en deux sur le plateau 3D. Désactivez cette option pour garder une seule rangée.",
+  "settings.grandEntrance": "Entrées spectaculaires",
+  "settings.grandEntranceDesc": "Les Digimon de niveau 6 et plus ont une animation spéciale en entrant.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Suivre l'appareil ou remplacer son réglage de réduction des animations pour Aegis uniquement",
   "settings.motionSystem": "Suivre l'appareil",

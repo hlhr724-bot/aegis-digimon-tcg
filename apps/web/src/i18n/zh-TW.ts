@@ -1240,6 +1240,8 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "在2D棋盤上將安防區卡牌橫置，與實體牌墊一致。",
   "settings.crowdedRows": "擁擠時分成兩排（3D棋盤）",
   "settings.crowdedRowsDesc": "在3D棋盤上將擁擠的一排卡牌分成兩排。關閉後維持一排。",
+  "settings.grandEntrance": "華麗登場",
+  "settings.grandEntranceDesc": "等級6以上的數碼寶貝登場時播放特別動畫。",
   "settings.motion": "動畫",
   "settings.motionDesc": "跟隨裝置設定，或僅在 Aegis 中覆寫減少動態效果設定",
   "settings.motionSystem": "跟隨裝置",

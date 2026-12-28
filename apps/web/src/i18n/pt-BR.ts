@@ -1030,6 +1030,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.sidewaysSecurityDesc": "Coloca a pilha de segurança na horizontal no tabuleiro 2D, como em um playmat.",
   "settings.crowdedRows": "Quebrar fileiras cheias (tabuleiro 3D)",
   "settings.crowdedRowsDesc": "Divide uma fileira cheia em duas no tabuleiro 3D. Desative para manter uma só fileira.",
+  "settings.grandEntrance": "Entradas grandiosas",
+  "settings.grandEntranceDesc": "Digimon de nível 6 ou mais ganham uma animação especial ao entrar em campo.",
   "settings.motion": "Animações",
   "settings.motionDesc": "Siga o dispositivo ou substitua a configuração de movimento reduzido só no Aegis",
   "settings.motionSystem": "Seguir dispositivo",

@@ -15,6 +15,7 @@
 import type { Seat, ServerEvent } from "@aegis/shared";
 import { getCardDefinition } from "@aegis/shared";
 import { colorKey, type ColorName } from "../design/theme";
+import type { GrandEntranceStage } from "@/game/grandEntrance/GrandEntranceStage";
 
 export interface ZoneShowcase {
   key: number;
@@ -26,6 +27,8 @@ export interface ZoneShowcase {
   kind: "play" | "digivolve";
   /** Card colour, so the halo behind the card matches the card. */
   color: ColorName;
+  permanentId?: string;
+  stage?: GrandEntranceStage;
 }
 
 /** The looks the shared burst component can wear. */
@@ -41,6 +44,7 @@ export interface PermanentBurst {
   inBreeding: boolean;
   /** A raised stack travels to the battle area without the play burst. */
   moveFromBreeding?: true;
+  grandLanding?: true;
 }
 
 /** The palette key a card's burst is drawn in. */
@@ -64,6 +68,7 @@ export function zoneShowcaseFromEvent(event: ServerEvent, viewerSeat: Seat, key:
     mine: event.seat === viewerSeat,
     kind: event.kind === "digivolved" ? "digivolve" : "play",
     color: burstColorFor(event.cardId),
+    ...(event.permanentId ? { permanentId: event.permanentId } : {}),
   };
 }
 

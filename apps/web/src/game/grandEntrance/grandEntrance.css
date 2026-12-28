@@ -1,0 +1,363 @@
+.grand-entrance {
+  --grand-card: min(300px, 62vw, 42dvh);
+  --grand-from: 30dvh;
+  --grand-rest: var(--t-grand-rise);
+  position: absolute;
+  z-index: calc(var(--ds-z-dialog) - 1);
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.grand-entrance[data-side="opp"] {
+  --grand-from: -30dvh;
+}
+
+.grand-entrance__shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgb(4 8 18 / 45%), rgb(4 8 18 / 86%) 70%);
+  animation:
+    grand-entrance-appear var(--t-grand-rise) ease-out both,
+    grand-entrance-vanish var(--t-grand-land) ease-in var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance[data-stage="landed"] .grand-entrance__shade {
+  display: none;
+}
+
+.grand-entrance__anchor {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+}
+
+.grand-entrance__anchor > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.grand-entrance__rays {
+  width: min(150vmax, 1300px);
+  aspect-ratio: 1;
+  margin: calc(min(150vmax, 1300px) / -2);
+  background: repeating-conic-gradient(
+    from 4deg,
+    transparent 0deg 8deg,
+    color-mix(in srgb, var(--grand-light) 70%, transparent) 12deg 14deg,
+    transparent 18deg 26deg,
+    rgb(255 255 255 / 30%) 28deg,
+    transparent 30deg 45deg
+  );
+  mask-image: radial-gradient(circle, #000 12%, transparent 62%);
+  animation:
+    grand-entrance-rays calc(var(--t-grand-land-at) + var(--t-grand-land)) cubic-bezier(0.16, 1, 0.3, 1)
+      var(--grand-rest) both,
+    grand-entrance-vanish var(--t-grand-land) ease-out var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance__ring {
+  width: 320px;
+  height: 320px;
+  margin: -160px;
+  border: 6px solid var(--grand-light);
+  border-radius: 50%;
+  animation: grand-entrance-ring calc(var(--t-grand-reveal) * 1.6) cubic-bezier(0.16, 1, 0.3, 1) var(--grand-rest) both;
+}
+
+.grand-entrance__streak {
+  width: 130vw;
+  height: 5px;
+  margin: -2.5px -65vw;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--grand-light) 30%,
+    #fff 50%,
+    var(--grand-light) 70%,
+    transparent
+  );
+  box-shadow: 0 0 28px 4px color-mix(in srgb, var(--grand-light) 60%, transparent);
+  animation: grand-entrance-streak calc(var(--t-grand-reveal) * 1.4) cubic-bezier(0.16, 1, 0.3, 1) var(--grand-rest)
+    both;
+}
+
+.grand-entrance__flight {
+  width: var(--grand-card);
+  aspect-ratio: 5 / 7;
+  margin: calc(var(--grand-card) * -0.7) calc(var(--grand-card) * -0.5);
+  animation: grand-entrance-land var(--t-grand-land) linear var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance__rise {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: grand-entrance-rise var(--t-grand-rise) cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+
+.grand-entrance__glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--grand-light) 85%, #fff),
+    0 0 36px 8px var(--grand-light),
+    0 0 110px 26px color-mix(in srgb, var(--grand-light) 55%, transparent);
+  animation: grand-entrance-glow var(--t-grand-reveal) ease-out var(--grand-rest) both;
+}
+
+.grand-entrance__art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.grand-entrance__art > div {
+  width: 100% !important;
+  height: 100% !important;
+  animation: grand-entrance-push calc(var(--t-grand-land-at) - var(--t-grand-rise)) linear var(--grand-rest) both;
+}
+
+.grand-entrance__veil {
+  position: absolute;
+  top: -30%;
+  right: -75%;
+  bottom: -30%;
+  left: -105%;
+  background: linear-gradient(
+    100deg,
+    transparent 0 18%,
+    rgb(255 255 255 / 55%) 24%,
+    #fff 30%,
+    color-mix(in srgb, var(--grand-light) 80%, #fff) 36%,
+    color-mix(in srgb, var(--grand-light) 55%, #0a1020) 56%
+  );
+  animation: grand-entrance-veil var(--t-grand-reveal) cubic-bezier(0.45, 0, 0.3, 1) var(--grand-rest) both;
+}
+
+.grand-entrance__plate {
+  display: grid;
+  width: min(92vw, 900px);
+  margin: calc(var(--grand-card) * 0.7 + clamp(10px, 2.4dvh, 26px)) calc(min(92vw, 900px) / -2) 0;
+  justify-items: center;
+  gap: 0.35rem;
+  color: #fff;
+  text-align: center;
+  animation:
+    grand-entrance-plate var(--t-grand-reveal) cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--t-grand-rise) + var(--t-grand-reveal) * 0.45) both,
+    grand-entrance-vanish calc(var(--t-grand-land) * 0.4) linear var(--t-grand-land-at) forwards;
+}
+
+.grand-entrance__level {
+  padding: 0.15rem 0.7rem;
+  color: #0a1020;
+  font: 800 clamp(0.8rem, 1.5vw, 1.05rem) / 1.3 var(--ds-font-display);
+  border-radius: 999px;
+  background: var(--grand-light);
+}
+
+.grand-entrance__name {
+  font-family: var(--ds-font-body);
+  font-size: clamp(1.5rem, min(5vw, 7dvh), 3.4rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.05;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 6px rgb(4 8 18 / 90%),
+    0 0 26px var(--grand-light);
+}
+
+.grand-entrance__flash,
+.grand-entrance__shock {
+  --size: calc(var(--grand-slot, 80px) * 2.4);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border-radius: 50%;
+  translate: var(--grand-x, 0) var(--grand-y, 0);
+}
+
+.grand-entrance__flash {
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 70%),
+    color-mix(in srgb, var(--grand-light) 45%, transparent) 40%,
+    transparent 68%
+  );
+  animation: grand-entrance-flash calc(var(--t-grand-impact) * 0.6) ease-out both;
+}
+
+.grand-entrance__shock {
+  border: 5px solid color-mix(in srgb, var(--grand-light) 70%, #fff);
+  box-shadow:
+    0 0 24px var(--grand-light),
+    inset 0 0 24px var(--grand-light);
+  animation: grand-entrance-shock var(--t-grand-impact) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes grand-entrance-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grand-entrance-vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes grand-entrance-rise {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(var(--grand-from)) rotateX(38deg) rotateY(-50deg) scale(0.35);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(900px) translateY(0) rotateX(0) rotateY(0) scale(1);
+  }
+}
+
+@keyframes grand-entrance-veil {
+  to {
+    transform: translateX(72%);
+  }
+}
+
+@keyframes grand-entrance-glow {
+  from {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes grand-entrance-push {
+  to {
+    scale: 1.05;
+  }
+}
+
+@keyframes grand-entrance-rays {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(16deg) scale(1);
+  }
+}
+
+@keyframes grand-entrance-streak {
+  from {
+    opacity: 1;
+    scale: 0 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1 0.4;
+  }
+}
+
+@keyframes grand-entrance-ring {
+  from {
+    opacity: 1;
+    scale: 0.35;
+  }
+  to {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+
+@keyframes grand-entrance-plate {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(1.25);
+  }
+}
+
+@keyframes grand-entrance-land {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  28% {
+    transform: translate(0, 0) rotate(0deg) scale(1.08);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(var(--grand-x, 0), var(--grand-y, 0)) rotate(var(--grand-turn, 0deg))
+      scale(var(--grand-scale, 0.3));
+  }
+}
+
+@keyframes grand-entrance-shock {
+  from {
+    opacity: 1;
+    scale: 0.5;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes grand-entrance-flash {
+  from {
+    opacity: 1;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+@keyframes grand-entrance-calm {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  80% {
+    opacity: 1;
+  }
+}
+
+.grand-entrance[data-stage="calm"] {
+  animation: grand-entrance-calm var(--t-grand-calm) linear both;
+  animation-duration: var(--t-grand-calm) !important;
+}
+
+.grand-entrance[data-stage="calm"]
+  :is(.grand-entrance__veil, .grand-entrance__rays, .grand-entrance__ring, .grand-entrance__streak) {
+  display: none;
+}
+
+.grand-entrance[data-stage="calm"] *,
+.grand-entrance[data-stage="calm"] .grand-entrance__art > div {
+  animation: none;
+}

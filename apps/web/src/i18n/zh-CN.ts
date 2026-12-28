@@ -1236,6 +1236,8 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "在2D棋盘上将安防区卡牌横置，与实体牌垫一致。",
   "settings.crowdedRows": "拥挤时分成两排（3D棋盘）",
   "settings.crowdedRowsDesc": "在3D棋盘上将拥挤的一排卡牌分成两排。关闭后保持一排。",
+  "settings.grandEntrance": "华丽登场",
+  "settings.grandEntranceDesc": "等级6及以上的数码宝贝登场时播放特别动画。",
   "settings.motion": "动画",
   "settings.motionDesc": "跟随设备设置，或仅在 Aegis 中覆盖减少动态效果设置",
   "settings.motionSystem": "跟随设备",

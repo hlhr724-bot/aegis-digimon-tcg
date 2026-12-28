@@ -371,7 +371,7 @@ function PermanentViewBody({
       <div
         key={arrivalKey}
         ref={landingRef}
-        className={`game-card-enter${quietedEntrance.current.quiet || quietMove || (!landingBurst && entranceBurst.current !== undefined) ? " game-card-enter--quiet" : ""}${landingBurst ? " game-card-landing" : ""}`}
+        className={`game-card-enter${quietedEntrance.current.quiet || quietMove || (!landingBurst && entranceBurst.current !== undefined) ? " game-card-enter--quiet" : ""}${landingBurst ? " game-card-landing" : ""}${landingBurst?.grandLanding ? " game-card-landing--grand" : ""}`}
         data-testid={landingBurst?.variant === "play" ? "confirmed-play-landing" : undefined}
         data-card-id={landingBurst?.variant === "play" ? topId : undefined}
         data-permanent-id={landingBurst?.variant === "play" ? perm.permanentId : undefined}

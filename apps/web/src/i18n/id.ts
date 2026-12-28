@@ -1294,6 +1294,8 @@ const interfaceMessages = {
   "settings.sidewaysSecurityDesc": "Letakkan tumpukan security menyamping di papan 2D, seperti di playmat.",
   "settings.crowdedRows": "Bagi baris yang penuh (papan 3D)",
   "settings.crowdedRowsDesc": "Bagi baris yang penuh menjadi dua baris di papan 3D. Matikan untuk tetap satu baris.",
+  "settings.grandEntrance": "Kemunculan megah",
+  "settings.grandEntranceDesc": "Digimon level 6 ke atas mendapat animasi khusus saat masuk ke arena.",
   "settings.motion": "Animasi",
   "settings.motionDesc": "Ikuti perangkat, atau timpa pengaturan kurangi gerakan khusus untuk Aegis",
   "settings.motionSystem": "Ikuti perangkat",

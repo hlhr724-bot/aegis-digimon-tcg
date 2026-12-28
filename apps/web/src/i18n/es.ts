@@ -1023,6 +1023,8 @@ export const es: Record<keyof typeof en, string> = {
   "settings.sidewaysSecurityDesc": "Coloca la pila de seguridad de lado en el tablero 2D, como en un tapete.",
   "settings.crowdedRows": "Dividir filas llenas (tablero 3D)",
   "settings.crowdedRowsDesc": "Divide una fila llena en dos en el tablero 3D. Desactívalo para mantener una sola fila.",
+  "settings.grandEntrance": "Entradas grandiosas",
+  "settings.grandEntranceDesc": "Los Digimon de nivel 6 o más tienen una animación especial al entrar.",
   "settings.motion": "Animaciones",
   "settings.motionDesc": "Sigue tu dispositivo o ignora su ajuste de movimiento reducido solo en Aegis",
   "settings.motionSystem": "Seguir el dispositivo",
