@@ -45,7 +45,7 @@ Each player also has a match clock, which ranked rooms always turn on:
 
 - It starts at 300 seconds. Each later turn adds 60 seconds to the turn owner and 30 seconds to the opponent, up to 300 seconds.
 - Each play, digivolution, attack and effect decision adds 3 seconds, up to 60 seconds per player per turn.
-- When a player's clock reaches zero, the server ends that player's turn with safe default answers. The third timeout of one player in a game loses that game.
+- When a player's clock reaches zero, the server ends that player's turn with safe default answers. Three timeouts in a row by one player lose that game. The count returns to zero when that player finishes a turn of their own without a timeout.
 - A player who does not act for 90 seconds loses the game at once.
 
 [The API contract](API-CONTRACT.md) describes the match clock in full.
@@ -70,7 +70,7 @@ A series is one ranked result. It keeps one `ranked_pairs` row (`best_of` is 3, 
 
 **Leaving**
 
-- A surrender, or a third timeout, loses only that game.
+- A surrender, or a third timeout in a row, loses only that game.
 - Leaving the room loses the series. So does a disconnect that outlasts the reconnection window.
 - A series is void, and changes no rating, when a player leaves the first game before acting, when neither player reaches the next game, or when the next room cannot be opened.
 

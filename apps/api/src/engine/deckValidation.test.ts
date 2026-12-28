@@ -238,10 +238,14 @@ describe("Alysion format release", () => {
   });
 
   it("keeps unannounced Alysion sets in beta battle mode", () => {
-    expect(validateDecklist(alysionDeckWith("BD05-07"), { format: "alysion" }).ok).toBe(false);
-    expect(validateDecklist(alysionDeckWith("BD05-07"), { format: "alysion", betaBattleMode: true })).toEqual({
+    expect(validateDecklist(alysionDeckWith("BD06-06"), { format: "alysion" }).ok).toBe(false);
+    expect(validateDecklist(alysionDeckWith("BD06-06"), { format: "alysion", betaBattleMode: true })).toEqual({
       ok: true,
     });
+  });
+
+  it.each(["BT5-010", "BD05-07"])("accepts %s in Alysion outside beta battle mode", (cardId) => {
+    expect(validateDecklist(alysionDeckWith(cardId), { format: "alysion" })).toEqual({ ok: true });
   });
 });
 

@@ -108,6 +108,29 @@
         "peak": 0.043932604425404885,
         "rms": 0.006371855230413984
       }
+    },
+    "bolero": {
+      "id": "bolero",
+      "file": "bolero.mp3",
+      "title": "Boléro (Aegis remix)",
+      "artist": "Maurice Ravel",
+      "sourceUrl": "https://imslp.org/wiki/Bol%C3%A9ro_(Ravel,_Maurice)",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "url": "/audio/music/bolero.mp3?v=27a7339e2aca",
+      "generator": "tools/diagnostics/render-bolero-remix.mjs",
+      "sha256": "27a7339e2aca6e0f7df41f7b87928b275d6cdf5f9219cebe4de830ab819b241a",
+      "bytes": 4154533,
+      "modifications": "Arranged and synthesized in code from the public-domain score; no recording or sample used",
+      "metrics": {
+        "seconds": 259.594898,
+        "sampleRate": 44100,
+        "channels": 2,
+        "peakDbFS": -24.247107,
+        "rmsDbFS": -40.904363,
+        "peak": 0.06132600159972333,
+        "rms": 0.009011183840858517
+      }
     }
   }
 }
