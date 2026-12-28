@@ -4,6 +4,7 @@ import { Button } from "../../../design/primitives";
 import { Icons } from "../../../design/icons";
 import { useTranslation } from "../../../i18n";
 import { useDraggableWindow, type WindowPosition } from "../../chat/useDraggableWindow";
+import { boardView } from "@/game/overlay/choice/boardView";
 import { takeViewBoardOrigin } from "@/game/overlay/choice/takeViewBoardOrigin";
 import { readDecisionReturnPosition } from "@/game/overlay/choice/readDecisionReturnPosition";
 import { saveDecisionReturnPosition } from "@/game/overlay/choice/saveDecisionReturnPosition";
@@ -41,6 +42,8 @@ export function DecisionBoardReturn({
   const [dock, setDock] = useState<WindowPosition>();
   const drag = useDraggableWindow(returnControlRef, { viewportGutter: VIEWPORT_MARGIN_PX });
   const previousDragPosition = useRef(drag.position);
+
+  useLayoutEffect(() => boardView.open(), []);
 
   useEffect(() => {
     if (drag.position) saveDecisionReturnPosition(drag.position);

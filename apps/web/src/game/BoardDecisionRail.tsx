@@ -17,6 +17,7 @@ import { useCardOpener } from "./cardLinks";
 import { DecisionBoardReturn } from "./overlay/choice/DecisionBoardReturn";
 import { DecisionActionBar } from "@/game/overlay/choice/DecisionActionBar";
 import { recordViewBoardOrigin } from "@/game/overlay/choice/recordViewBoardOrigin";
+import { useIsViewingBoard } from "@/game/overlay/choice/useIsViewingBoard";
 import { useEffectPromptFocus } from "./overlay/choice/useEffectPromptFocus";
 import "./overlay/fieldDecisionRail.css";
 import { usePromptHandSpace, type PromptHandSpace } from "./overlay/choice/usePromptHandSpace";
@@ -278,11 +279,12 @@ export function BoardSelectionRail({
 }) {
   const { t } = useTranslation();
   const [isViewingBoard, setIsViewingBoard] = useState(false);
+  const isBoardViewOpen = useIsViewingBoard();
   const [handClearance, setHandClearance] = useState<number>();
   const returnControlRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (fieldSelection || attackSelection || isViewingBoard) return;
+    if (fieldSelection || attackSelection || isBoardViewOpen) return;
     const hand = document.querySelector<HTMLElement>(".game-hand-dock");
     if (!hand) return;
     const update = () => {
@@ -298,7 +300,7 @@ export function BoardSelectionRail({
     return () => {
       window.removeEventListener("resize", update);
     };
-  }, [fieldSelection, attackSelection, isViewingBoard]);
+  }, [fieldSelection, attackSelection, isBoardViewOpen]);
 
   useEffect(() => {
     if (fieldSelection || attackSelection || isViewingBoard) return;
