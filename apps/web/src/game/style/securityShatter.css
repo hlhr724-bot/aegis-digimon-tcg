@@ -262,6 +262,19 @@
 .trash-sheet__slot > .trash-viewer__set-aside {
   padding: 4px 4px 0 0;
 }
+@media (hover: hover) and (pointer: fine) {
+  .trash-viewer__set-aside {
+    top: 4px;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+    padding: 4px 4px 0 0;
+  }
+  .trash-sheet__slot > .trash-viewer__set-aside {
+    top: 0;
+    right: 0;
+  }
+}
 .trash-viewer__card:has(+ .trash-viewer__set-aside[aria-pressed="true"]) img,
 .trash-sheet__card:has(+ .trash-viewer__set-aside[aria-pressed="true"]) img {
   outline: 2px solid var(--ds-accent);
