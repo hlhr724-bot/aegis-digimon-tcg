@@ -4,20 +4,42 @@ import { buildArenaCardUrls } from "@/game/arena3d/field/buildArenaCardUrls";
 import { buildArenaZoneCards, type ArenaSideZones } from "@/game/arena3d/field/buildArenaZoneCards";
 import { Side } from "@/game/side";
 
-const BACK_URL = "/sleeve.png";
+const VIEWER_BACK_URL = "/viewer-sleeve.png";
+const VIEWER_EGG_BACK_URL = "/viewer-egg-sleeve.png";
+const OPPONENT_BACK_URL = "/opponent-sleeve.png";
+const OPPONENT_EGG_BACK_URL = "/opponent-egg-sleeve.png";
 
 function sideZones(security: ArenaSideZones["security"]): ArenaSideZones {
   return { deckCount: 20, trash: [], eggCount: 4, securityCount: 6, security };
 }
 
-function opponentSecurity(security: ArenaSideZones["security"]) {
+function buildZones(security?: ArenaSideZones["security"]) {
   return buildArenaZoneCards({
     viewer: sideZones(undefined),
     opponent: sideZones(security),
-    backUrl: BACK_URL,
-    eggBackUrl: BACK_URL,
-  }).get(`${Side.Opponent}:${ArenaZone.SECURITY.value}`);
+    backUrl: VIEWER_BACK_URL,
+    eggBackUrl: VIEWER_EGG_BACK_URL,
+    opponentBackUrl: OPPONENT_BACK_URL,
+    opponentEggBackUrl: OPPONENT_EGG_BACK_URL,
+  });
 }
+
+function opponentSecurity(security: ArenaSideZones["security"]) {
+  return buildZones(security).get(`${Side.Opponent}:${ArenaZone.SECURITY.value}`);
+}
+
+describe("buildArenaZoneCards card backs", () => {
+  it.each([
+    { side: Side.Viewer, backUrl: VIEWER_BACK_URL, eggBackUrl: VIEWER_EGG_BACK_URL },
+    { side: Side.Opponent, backUrl: OPPONENT_BACK_URL, eggBackUrl: OPPONENT_EGG_BACK_URL },
+  ])("draws the $side piles with that side's sleeves", ({ side, backUrl, eggBackUrl }) => {
+    const zones = buildZones();
+    expect(zones.get(`${side}:${ArenaZone.DECK.value}`)?.topUrls).toEqual([backUrl]);
+    expect(zones.get(`${side}:${ArenaZone.TRASH.value}`)?.layerUrls).toEqual([backUrl]);
+    expect(zones.get(`${side}:${ArenaZone.SECURITY.value}`)?.topUrls).toEqual([backUrl]);
+    expect(zones.get(`${side}:${ArenaZone.EGGS.value}`)?.topUrls).toEqual([eggBackUrl]);
+  });
+});
 
 describe("buildArenaZoneCards security faces", () => {
   it("shows a face-up bottom security card in the 3D pile", () => {
@@ -31,10 +53,10 @@ describe("buildArenaZoneCards security faces", () => {
       { cardId: "BT26-082", artId: "", faceUp: true },
     ]);
 
-    expect(zone?.topUrls).toEqual([BACK_URL]);
+    expect(zone?.topUrls).toEqual([OPPONENT_BACK_URL]);
     expect(zone?.facesFromTop?.slice(0, 5)).toEqual([undefined, undefined, undefined, undefined, undefined]);
     expect(zone?.facesFromTop?.[5]?.urls).toEqual(
-      buildArenaCardUrls({ cardId: "BT26-082", artId: "", faceUp: true, backUrl: BACK_URL }),
+      buildArenaCardUrls({ cardId: "BT26-082", artId: "", faceUp: true, backUrl: OPPONENT_BACK_URL }),
     );
     expect(zone?.facesFromTop?.[5]?.tint).toBe("#ffffff");
   });
