@@ -46,9 +46,9 @@ describe("match settings board section", () => {
         <ArenaLookDialog deckColors={{}} onClose={() => undefined} />
       </I18nProvider>,
     );
-    const board = screen.getByRole("region", { name: "Board" });
+    const field = screen.getByRole("region", { name: "Field" });
     const toggle = screen.getByRole("switch", { name: /Show pile counts/ });
-    expect(board.contains(toggle)).toBe(true);
+    expect(field.contains(toggle)).toBe(true);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByRole("group", { name: "You" })).toBeNull();
 
@@ -62,6 +62,21 @@ describe("match settings board section", () => {
     fireEvent.click(toggle);
 
     expect(screen.queryByRole("group", { name: "You" })).toBeNull();
+  });
+
+  it("splits the board tab into titled groups", () => {
+    render(
+      <I18nProvider>
+        <ArenaLookDialog deckColors={{}} onClose={() => undefined} />
+      </I18nProvider>,
+    );
+    expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      "Board",
+      "Field",
+      "Hand",
+      "Cards",
+      "Animations",
+    ]);
   });
 });
 

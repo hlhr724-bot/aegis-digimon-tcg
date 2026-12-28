@@ -296,13 +296,13 @@ describe("NoticeStack", () => {
   it("tells the viewer the server finishes the turn and warns before the losing timeout", () => {
     renderNotice(notice({ side: Side.Viewer, body: { variant: "timeout", count: 1, playerName: "Tai" } }));
     const shown = () => screen.getByTestId("match-notice").textContent;
-    expect(shown()).toContain("Timeouts: 1 of 3");
+    expect(shown()).toContain("Timeouts in a row: 1 of 3");
     expect(shown()).toContain("The server is finishing this turn for you.");
     expect(shown()).not.toContain("you lose the match");
     cleanup();
 
     renderNotice(notice({ side: Side.Viewer, body: { variant: "timeout", count: 2, playerName: "Tai" } }));
-    expect(shown()).toContain("One more timeout and you lose the match.");
+    expect(shown()).toContain("One more timeout in a row and you lose the match.");
     cleanup();
 
     renderNotice(notice({ side: Side.Opponent, body: { variant: "timeout", count: 2, playerName: "Matt" } }));

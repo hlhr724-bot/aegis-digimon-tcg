@@ -1,5 +1,41 @@
 [
   {
+    "version": "1.112.0-beta",
+    "releasedAt": "2026-12-28",
+    "summaryKey": "releases.1.112.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.112.0-beta.feature.alysionBt5"
+      },
+      {
+        "textKey": "releases.1.112.0-beta.feature.timeoutsInARow"
+      },
+      {
+        "textKey": "releases.1.112.0-beta.feature.boleroTrack"
+      },
+      {
+        "textKey": "releases.1.112.0-beta.feature.settingsPage"
+      },
+      {
+        "textKey": "releases.1.112.0-beta.feature.moveButtons"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.112.0-beta.fix.themeButtons"
+      },
+      {
+        "textKey": "releases.1.112.0-beta.fix.viewBoardPiles"
+      },
+      {
+        "textKey": "releases.1.112.0-beta.fix.communityCardDetail"
+      },
+      {
+        "textKey": "releases.1.112.0-beta.fix.whenDigivolvingBadge"
+      }
+    ]
+  },
+  {
     "version": "1.111.0-beta",
     "releasedAt": "2026-12-28",
     "summaryKey": "releases.1.111.0-beta.summary",

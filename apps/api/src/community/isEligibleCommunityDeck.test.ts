@@ -17,13 +17,20 @@ describe("isEligibleCommunityDeck", () => {
     ).toBe(false);
   });
 
-  it("keeps BT5 out of public Alysion decks until beta cards are allowed", () => {
+  function alysionDeckWith(cardId: string) {
     const ids = ["010", "011", "013", "016", "017", "019", "020", "022", "085", "086", "089", "090"];
-    const deck = {
-      mainDeck: [...ids.flatMap((id) => Array<string>(4).fill(`BT1-${id}`)), "BT5-010", "BT5-010"],
-      eggDeck: [],
-    };
+    return { mainDeck: [...ids.flatMap((id) => Array<string>(4).fill(`BT1-${id}`)), cardId, cardId], eggDeck: [] };
+  }
+
+  it("keeps unreleased Alysion sets out of public Alysion decks until beta cards are allowed", () => {
+    const deck = alysionDeckWith("BD06-06");
     expect(isEligibleCommunityDeck({ deck, format: "alysion", betaAllowed: false })).toBe(false);
     expect(isEligibleCommunityDeck({ deck, format: "alysion", betaAllowed: true })).toBe(true);
+  });
+
+  it.each(["BT5-010", "BD05-07"])("accepts %s in public Alysion decks", (cardId) => {
+    expect(isEligibleCommunityDeck({ deck: alysionDeckWith(cardId), format: "alysion", betaAllowed: false })).toBe(
+      true,
+    );
   });
 });

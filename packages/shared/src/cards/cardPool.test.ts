@@ -76,7 +76,12 @@ describe("release dates", () => {
     expect(isBetaOnlyCard(card(cardId), "2026-12-04")).toBe(false);
   });
 
-  it.each(["BD05-08", "BD06-06", "BD07-05"])("keeps unannounced app-only %s in beta indefinitely", (cardId) => {
+  it("releases the app-only BD05 cards with the Alysion app pool", () => {
+    expect(releaseDateForCard(card("BD05-08"))).toBe("2026-11-25");
+    expect(isBetaOnlyCard(card("BD05-08"), "2026-12-23")).toBe(false);
+  });
+
+  it.each(["BD06-06", "BD07-05"])("keeps unannounced app-only %s in beta indefinitely", (cardId) => {
     expect(releaseDateForSet(cardId.slice(0, 4))).toBeUndefined();
     expect(isBetaOnlyCard(card(cardId), "2026-11-25")).toBe(true);
     expect(isBetaOnlyCard(card(cardId), "9999-12-30")).toBe(true);

@@ -85,12 +85,12 @@ export function StackViewerOverlay({
             canAttack || (canVortex && onVortex) || move ? (
               <>
                 {canAttack ? (
-                  <Button size="sm" variant="danger" icon={Icons.Swords} onClick={onAttack}>
+                  <Button size="sm" icon={Icons.Swords} onClick={onAttack}>
                     {t("overlay.attack")}
                   </Button>
                 ) : null}
                 {canVortex && onVortex ? (
-                  <Button size="sm" variant="danger" icon={Icons.Swords} onClick={onVortex}>
+                  <Button size="sm" icon={Icons.Swords} onClick={onVortex}>
                     {t("overlay.vortexAttack")}
                   </Button>
                 ) : null}

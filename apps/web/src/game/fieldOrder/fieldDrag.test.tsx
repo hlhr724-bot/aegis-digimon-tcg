@@ -7,6 +7,7 @@ import { Permanent } from "@aegis/shared/schema/Permanent";
 import { PlayerState } from "@aegis/shared/schema/PlayerState";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { fieldMoveButtonsPreference } from "@/game/fieldOrder/fieldMoveButtonsPreference";
 import { fieldOrderStore } from "@/game/fieldOrder/fieldOrderStore";
 import { getDroppedFieldOrder } from "@/game/fieldOrder/getDroppedFieldOrder";
 import { GameScreen } from "@/game/GameScreen";
@@ -19,6 +20,7 @@ beforeEach(() => {
   localStorage.clear();
   localStorage.setItem("aegis.locale", "en");
   fieldOrderStore.setIds({ matchId: "", ids: [] });
+  fieldMoveButtonsPreference.setShown(false);
 });
 afterEach(cleanup);
 
@@ -170,9 +172,14 @@ it("keeps the order while a decision is pending", () => {
   expect(getIds()).toEqual(["a", "b", "c"]);
 });
 
-it("opens the card's sheet when a Digimon that cannot attack is tapped", () => {
+it("opens the card's sheet with move buttons only when the player turns them on", () => {
   const { cards } = mountField();
   pointer({ target: cards[0]!, type: "pointerdown", x: 40, y: 380 });
   pointer({ type: "pointerup", x: 40, y: 380 });
+  expect(document.querySelector(".arena-permanent-inspector")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Move right" })).toBeNull();
+  expect(screen.queryByText("Drag a Digimon along the row to reorder it", { selector: "p" })).toBeNull();
+
+  act(() => fieldMoveButtonsPreference.setShown(true));
   expect(screen.getByRole("button", { name: "Move right" })).toBeTruthy();
 });

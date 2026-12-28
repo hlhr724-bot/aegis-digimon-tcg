@@ -151,7 +151,7 @@
   .trigger-chooser__scroll-cue {
     margin-block: calc(-1 * var(--ds-space-1));
     color: var(--ds-text);
-    background: #30477a;
+    background: var(--ds-game-ink-raised, #30477a);
   }
   .decision-overlay__content-cue {
     position: sticky;
@@ -163,10 +163,10 @@
     height: 40px;
     margin: -40px 0 0 auto;
     padding: 0;
-    color: #fff;
+    color: var(--ds-game-on-ink, #fff);
     border: 1px solid var(--ds-line-strong);
     border-radius: 50%;
-    background: #30477a;
+    background: var(--ds-game-ink-raised, #30477a);
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
   }
   .decision-overlay__order-list > .decision-overlay__content-cue {

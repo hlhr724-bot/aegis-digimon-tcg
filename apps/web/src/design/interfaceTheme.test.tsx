@@ -85,7 +85,11 @@ describe("interface palettes", () => {
         }
       }
       for (const background of ["accent", "accent-strong"]) {
-        expect(contrastRatio(tokens["--ds-on-accent"]!, tokens[`--ds-${background}`]!)).toBeGreaterThanOrEqual(4.5);
+        for (const prefix of ["--ds-", "--ds-game-"]) {
+          expect(
+            contrastRatio(tokens[`${prefix}on-accent`]!, tokens[`${prefix}${background}`]!),
+          ).toBeGreaterThanOrEqual(4.5);
+        }
       }
       for (const ground of ["accent-soft", "accent-active"]) {
         for (const text of ["text", "accent"]) {

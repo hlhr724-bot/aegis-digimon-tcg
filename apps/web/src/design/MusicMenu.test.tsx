@@ -64,6 +64,7 @@ describe("header music menu", () => {
       "Electric",
       "Out There",
       "Cipher",
+      "Boléro",
       "Random",
     ]);
   });

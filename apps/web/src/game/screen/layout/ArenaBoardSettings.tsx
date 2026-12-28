@@ -11,6 +11,7 @@ import { useHoverZoomPreference } from "@/design/useHoverZoomPreference";
 import { crowdedRowsPreference } from "@/game/arena3d/crowdedRows/crowdedRowsPreference";
 import { useCrowdedRowsWrapped } from "@/game/arena3d/crowdedRows/useCrowdedRowsWrapped";
 import { CompactHandSetting } from "@/game/compactHand/CompactHandSetting";
+import { fieldMoveButtonsPreference } from "@/game/fieldOrder/fieldMoveButtonsPreference";
 import { fieldScrollArrowsPreference } from "@/game/fieldScrollArrows/fieldScrollArrowsPreference";
 import { useFieldScrollArrows } from "@/game/fieldScrollArrows/useFieldScrollArrows";
 import { setHandAutoSortEnabled, useHandAutoSort } from "@/game/handAutoSort";
@@ -37,6 +38,7 @@ export function ArenaBoardSettings() {
   const pileCountsShown = usePileCountsShown();
   const hoverZoom = useHoverZoomPreference();
   const fieldScrollArrows = useFieldScrollArrows();
+  const moveButtonsShown = fieldMoveButtonsPreference.useShown();
   const sidewaysSecurity = useSidewaysSecurity();
   const grandEntrance = grandEntrancePreference.useEnabled();
   const grandEntrancePixels = grandEntrancePixelsPreference.useEnabled();
@@ -57,6 +59,8 @@ export function ArenaBoardSettings() {
           options={TEXT_SCALES.map((scale) => ({ value: scale, label: t(TEXT_SCALE_LABELS[scale]) }))}
           onChange={setTextScale}
         />
+      </MatchSettingsGroup>
+      <MatchSettingsGroup title={t("overlay.counterZoneField")}>
         <Switch
           checked={pileCountsShown}
           label={t("settings.pileCounts")}
@@ -68,6 +72,12 @@ export function ArenaBoardSettings() {
           label={t("settings.fieldScrollArrows")}
           description={t("settings.fieldScrollArrowsDesc")}
           onChange={fieldScrollArrowsPreference.setShown}
+        />
+        <Switch
+          checked={moveButtonsShown}
+          label={t("settings.fieldMoveButtons")}
+          description={t("settings.fieldMoveButtonsDesc")}
+          onChange={fieldMoveButtonsPreference.setShown}
         />
         <Switch
           checked={sidewaysSecurity}
@@ -82,22 +92,6 @@ export function ArenaBoardSettings() {
           onChange={crowdedRowsPreference.setWrapped}
         />
         <Switch
-          checked={grandEntrance}
-          label={t("settings.grandEntrance")}
-          description={t("settings.grandEntranceDesc")}
-          onChange={grandEntrancePreference.setEnabled}
-        />
-        {grandEntrance ? (
-          <Switch
-            checked={grandEntrancePixels}
-            label={t("settings.grandEntrancePixels")}
-            description={t("settings.grandEntrancePixelsDesc")}
-            onChange={grandEntrancePixelsPreference.setEnabled}
-          />
-        ) : null}
-      </MatchSettingsGroup>
-      <MatchSettingsGroup title={t("redesign.collection.tabCards")}>
-        <Switch
           checked={groupIdenticalTamers}
           label={t("settings.groupIdenticalTamers")}
           description={t("settings.groupIdenticalTamersDesc")}
@@ -109,6 +103,8 @@ export function ArenaBoardSettings() {
           description={t("settings.groupIdenticalOptionsDesc")}
           onChange={setOptionGroupingEnabled}
         />
+      </MatchSettingsGroup>
+      <MatchSettingsGroup title={t("overlay.counterZoneHand")}>
         <CompactHandSetting />
         <Switch
           checked={handAutoSort}
@@ -116,6 +112,8 @@ export function ArenaBoardSettings() {
           description={t("settings.handAutoSortDesc")}
           onChange={setHandAutoSortEnabled}
         />
+      </MatchSettingsGroup>
+      <MatchSettingsGroup title={t("redesign.collection.tabCards")}>
         <Switch checked={hoverZoom} label={t("settings.hoverZoom")} onChange={hoverZoomPreference.setEnabled} />
         <Switch
           checked={cardViewer3d}
@@ -129,6 +127,22 @@ export function ArenaBoardSettings() {
           description={t("settings.cardShineDesc")}
           onChange={cardShinePreference.setEnabled}
         />
+      </MatchSettingsGroup>
+      <MatchSettingsGroup title={t("settings.motion")}>
+        <Switch
+          checked={grandEntrance}
+          label={t("settings.grandEntrance")}
+          description={t("settings.grandEntranceDesc")}
+          onChange={grandEntrancePreference.setEnabled}
+        />
+        {grandEntrance ? (
+          <Switch
+            checked={grandEntrancePixels}
+            label={t("settings.grandEntrancePixels")}
+            description={t("settings.grandEntrancePixelsDesc")}
+            onChange={grandEntrancePixelsPreference.setEnabled}
+          />
+        ) : null}
       </MatchSettingsGroup>
     </>
   );

@@ -471,8 +471,8 @@ body:has(.decision-overlay--selection) .narration-slot {
   border-left: 0;
 }
 .trigger-chooser__preset-option[aria-pressed="true"] {
-  color: #fff;
-  background: #c92b7e;
+  color: var(--ds-game-on-accent, #fff);
+  background: var(--ds-game-accent, #c92b7e);
 }
 .trigger-chooser__preset-option:focus-visible {
   outline: 2px solid var(--ds-focus);

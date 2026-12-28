@@ -16,7 +16,7 @@ describe("isUnreleasedInFormat", () => {
   });
 
   it("keeps unannounced Alysion sets unreleased in every format", () => {
-    for (const cardId of ["BD05-08", "BD06-06", "BD07-05", "SD03-05", "ED01-05"])
+    for (const cardId of ["BD06-06", "BD07-05", "SD03-05", "ED01-05"])
       for (const format of ["alysion", "standard"] as const)
         expect(isUnreleasedInFormat(card(cardId), format, "2026-12-27")).toBe(true);
   });
@@ -28,9 +28,10 @@ describe("isUnreleasedInFormat", () => {
     }
   });
 
-  it("gates BT5 behind the beta only in Alysion", () => {
-    expect(isUnreleasedInFormat(card("BT5-001"), "alysion", "2026-11-30")).toBe(true);
-    expect(isUnreleasedInFormat(card("BT5-001"), "alysion:unlimited", "2026-11-30")).toBe(true);
-    expect(isUnreleasedInFormat(card("BT5-001"), "standard", "2026-11-30")).toBe(false);
+  it("releases BT5 and its app-only BD05 cards in Alysion", () => {
+    for (const cardId of ["BT5-001", "BD05-08"])
+      for (const format of ["alysion", "alysion:unlimited"] as const)
+        expect(isUnreleasedInFormat(card(cardId), format, "2026-12-23")).toBe(false);
+    expect(isUnreleasedInFormat(card("BT5-001"), "standard", "2026-12-23")).toBe(false);
   });
 });

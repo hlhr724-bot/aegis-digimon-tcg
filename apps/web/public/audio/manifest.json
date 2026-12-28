@@ -82,7 +82,7 @@
     "original": false,
     "originalScore": false,
     "selectedId": "digitalBattle",
-    "alternativeIds": ["digitalAscent", "warmDrive", "cipher"],
+    "alternativeIds": ["digitalAscent", "warmDrive", "cipher", "bolero"],
     "sourceProvenance": "music/manifest.json",
     "seconds": 289.458322,
     "sampleRate": 44100,
