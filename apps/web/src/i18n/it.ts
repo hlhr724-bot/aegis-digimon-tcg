@@ -1097,6 +1097,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "Un nuovo progetto.",
   "settings.eyebrow": "Impostazioni",
   "settings.title": "Preferenze",
+  "settings.search": "Cerca impostazioni",
+  "settings.searchEmpty": "Nessuna impostazione corrisponde alla ricerca.",
   "settings.local": "Locale",
   "settings.usernameUpdated": "Nome utente aggiornato!",
   "settings.sectionAppearance": "Aspetto",

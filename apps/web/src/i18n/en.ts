@@ -932,6 +932,8 @@ export const en = {
 
   "settings.eyebrow": "Settings",
   "settings.title": "Preferences",
+  "settings.search": "Search settings",
+  "settings.searchEmpty": "No settings match your search.",
   "settings.local": "Local",
   "settings.usernameUpdated": "Username updated!",
   "settings.sectionAppearance": "Appearance",

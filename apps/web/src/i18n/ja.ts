@@ -1202,6 +1202,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "新しく組んだデッキ。",
   "settings.eyebrow": "設定",
   "settings.title": "設定",
+  "settings.search": "設定を検索",
+  "settings.searchEmpty": "検索に一致する設定はありません。",
   "settings.local": "ローカル",
   "settings.usernameUpdated": "ユーザー名を更新しました！",
   "settings.sectionAppearance": "外観",

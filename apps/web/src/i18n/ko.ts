@@ -1190,6 +1190,8 @@ const interfaceMessages = {
   "deck.newDeckBlurb": "새로 만든 덱입니다.",
   "settings.eyebrow": "설정",
   "settings.title": "환경설정",
+  "settings.search": "설정 검색",
+  "settings.searchEmpty": "검색과 일치하는 설정이 없습니다.",
   "settings.local": "로컬",
   "settings.usernameUpdated": "사용자 이름을 변경했습니다!",
   "settings.sectionAppearance": "화면",

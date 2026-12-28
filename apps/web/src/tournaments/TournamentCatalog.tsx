@@ -22,6 +22,7 @@ import { TournamentCategoryHelp } from "@/tournaments/TournamentCategoryHelp";
 import { TournamentFeaturedCard } from "@/tournaments/TournamentFeaturedCard";
 import { TournamentNextAction } from "@/tournaments/TournamentNextAction";
 import type { TournamentListing } from "@/tournaments/types";
+import { normalizeSearchText } from "@/lib/normalizeSearchText";
 import { CircuitCatalogSection } from "@/tournaments/circuits/CircuitCatalogSection";
 
 type TournamentCatalogParams = {
@@ -171,12 +172,12 @@ function ExplorePanel({ tournaments, agenda, signedIn, nextAction, onOpen, onCre
   const statuses: readonly string[] =
     Object.values(TournamentCatalogFilter).find((entry) => entry.value === filter)?.statuses ?? [];
   const formats = [...new Set(tournaments?.map((event) => event.format ?? "standard"))];
-  const search = normalizeSearch(query);
+  const search = normalizeSearchText(query.trim());
   const filtered = tournaments?.filter(
     (event) =>
       statuses.includes(event.status) &&
       (!format || (event.format ?? "standard") === format) &&
-      normalizeSearch(`${event.name} ${event.description ?? ""}`).includes(search),
+      normalizeSearchText(`${event.name} ${event.description ?? ""}`).includes(search),
   );
   const featured =
     filter === TournamentCatalogFilter.FINISHED.value ? undefined : getFeaturedTournament(tournaments ?? []);
@@ -426,14 +427,6 @@ function getFeaturedRank(event: TournamentListing): number {
   const official = event.category === TournamentCategory.OFFICIAL.value ? 0 : 2;
   const open = event.status === "registration" ? 0 : 1;
   return official + open;
-}
-
-function normalizeSearch(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
 }
 
 function canCheckIn(event: TournamentListing, now: number): boolean {
