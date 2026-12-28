@@ -1032,6 +1032,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.crowdedRowsDesc": "Divide uma fileira cheia em duas no tabuleiro 3D. Desative para manter uma só fileira.",
   "settings.grandEntrance": "Entradas grandiosas",
   "settings.grandEntranceDesc": "Digimon de nível 6 ou mais ganham uma animação especial ao entrar em campo.",
+  "settings.grandEntrancePixels": "Renderização em pixels",
+  "settings.grandEntrancePixelsDesc": "Na entrada grandiosa, a carta se forma a partir de blocos de pixels.",
   "settings.motion": "Animações",
   "settings.motionDesc": "Siga o dispositivo ou substitua a configuração de movimento reduzido só no Aegis",
   "settings.motionSystem": "Seguir dispositivo",

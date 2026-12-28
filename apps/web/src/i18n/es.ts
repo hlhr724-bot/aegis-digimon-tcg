@@ -1025,6 +1025,8 @@ export const es: Record<keyof typeof en, string> = {
   "settings.crowdedRowsDesc": "Divide una fila llena en dos en el tablero 3D. Desactívalo para mantener una sola fila.",
   "settings.grandEntrance": "Entradas grandiosas",
   "settings.grandEntranceDesc": "Los Digimon de nivel 6 o más tienen una animación especial al entrar.",
+  "settings.grandEntrancePixels": "Renderizado en píxeles",
+  "settings.grandEntrancePixelsDesc": "En una entrada grandiosa, la carta se forma a partir de bloques de píxeles.",
   "settings.motion": "Animaciones",
   "settings.motionDesc": "Sigue tu dispositivo o ignora su ajuste de movimiento reducido solo en Aegis",
   "settings.motionSystem": "Seguir el dispositivo",

@@ -5,6 +5,7 @@ import type { SetStateAction } from "react";
 import { eventAnimationMs } from "@aegis/shared/protocol/animationPause";
 import { createAnimationQueue, type AnimationQueueMode } from "@/game/animationQueue";
 import { getGrandEntranceTimings } from "@/game/grandEntrance/getGrandEntranceTimings";
+import { grandEntrancePixelsPreference } from "@/game/grandEntrance/grandEntrancePixelsPreference";
 import { grandEntrancePreference } from "@/game/grandEntrance/grandEntrancePreference";
 import { GrandEntranceStage } from "@/game/grandEntrance/GrandEntranceStage";
 import { isGrandEntrance } from "@/game/grandEntrance/isGrandEntrance";
@@ -68,6 +69,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   grandEntrancePreference.setEnabled(true);
+  grandEntrancePixelsPreference.setEnabled(true);
   setEffectSpeed("normal");
   motionPreference.setMode(MotionMode.SYSTEM.value);
   document.body.replaceChildren();
@@ -171,6 +173,27 @@ describe("arrival of a level 6 Digimon", () => {
     expect(entrance.read()).toEqual(WARGREYMON);
     await vi.advanceTimersByTimeAsync(1);
     expect(entrance.read()).toBeNull();
+  });
+
+  it("offers the pixel render only with grand entrances on, and plays without pixels when it is off", () => {
+    const settings = render(
+      <I18nProvider>
+        <ArenaBoardSettings />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByRole("switch", { name: /^Pixel render/, checked: true }));
+    expect(localStorage.getItem("aegis.grand-entrance.pixels")).toBe("false");
+    fireEvent.click(screen.getByRole("switch", { name: /^Grand entrances/, checked: true }));
+    expect(screen.queryByRole("switch", { name: /^Pixel render/ })).toBeNull();
+    settings.unmount();
+
+    const { container } = render(
+      <I18nProvider>
+        <ZoneShowcase showcase={{ ...WARGREYMON, stage: GrandEntranceStage.ARRIVING.value }} />
+      </I18nProvider>,
+    );
+    expect(container.querySelector('[data-pixels="off"]')).toBeTruthy();
+    expect(container.querySelector("canvas")).toBeNull();
   });
 
   it("dismisses the still card when the player presses the board", async () => {

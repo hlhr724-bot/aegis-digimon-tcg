@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState, type AnimationEvent, type CSSPropert
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { CardFull } from "@/design/cards";
 import { getGrandEntranceTimings } from "@/game/grandEntrance/getGrandEntranceTimings";
+import { GrandEntrancePixels } from "@/game/grandEntrance/GrandEntrancePixels";
+import { grandEntrancePixelsPreference } from "@/game/grandEntrance/grandEntrancePixelsPreference";
 import { GrandEntranceStage } from "@/game/grandEntrance/GrandEntranceStage";
 import { measureGrandEntranceLanding } from "@/game/grandEntrance/measureGrandEntranceLanding";
 import { burstPalette, type ZoneShowcase } from "@/game/showcases";
@@ -22,6 +24,8 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
   const anchor = useRef<HTMLDivElement>(null);
   const [timings] = useState(() => getGrandEntranceTimings(showcase));
   const { cardId, artId, permanentId, stage } = showcase;
+  const light = burstPalette("evolve", showcase.color).edge;
+  const pixels = grandEntrancePixelsPreference.useEnabled();
 
   function aim() {
     const landing = anchor.current && measureGrandEntranceLanding({ anchor: anchor.current, permanentId });
@@ -54,12 +58,13 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
       data-card-id={cardId}
       data-showcase-key={showcase.key}
       data-stage={stage}
+      data-pixels={pixels ? "on" : "off"}
       data-side={showcase.mine ? "you" : "opp"}
       role="status"
       onAnimationStart={handleAnimationStart}
       style={
         {
-          "--grand-light": burstPalette("evolve", showcase.color).edge,
+          "--grand-light": light,
           "--t-grand-rise": `${timings.rise}ms`,
           "--t-grand-reveal": `${timings.reveal}ms`,
           "--t-grand-land-at": `${timings.landAt}ms`,
@@ -79,7 +84,8 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
           </>
         ) : (
           <>
-            <span className="grand-entrance__rays" />
+            <span className="grand-entrance__grid" />
+            <span className="grand-entrance__bits" />
             <span className="grand-entrance__ring" />
             <span className="grand-entrance__streak" />
             <div className="grand-entrance__flight">
@@ -87,7 +93,9 @@ export function GrandEntrance({ showcase, name, caption }: GrandEntranceProps) {
                 <span className="grand-entrance__glow" />
                 <div className="grand-entrance__art">
                   <CardFull cardId={cardId} artId={artId} width={CARD_WIDTH} zoomOnHover={false} />
-                  <span className="grand-entrance__veil" />
+                  {pixels && stage === GrandEntranceStage.ARRIVING.value ? (
+                    <GrandEntrancePixels build={timings.rise} resolve={timings.reveal} light={light} />
+                  ) : null}
                 </div>
               </div>
             </div>

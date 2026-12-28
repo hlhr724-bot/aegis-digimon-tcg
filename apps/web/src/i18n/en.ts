@@ -1024,6 +1024,8 @@ export const en = {
   "settings.crowdedRowsDesc": "Split a crowded row into two rows on the 3D board. Turn it off to keep a single row.",
   "settings.grandEntrance": "Grand entrances",
   "settings.grandEntranceDesc": "Level 6 and higher Digimon get a special animation when they enter.",
+  "settings.grandEntrancePixels": "Pixel render",
+  "settings.grandEntrancePixelsDesc": "In a grand entrance, the card builds up from pixel blocks.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Follow your device, or override its reduced-motion setting for Aegis only",
   "settings.motionSystem": "Follow device",

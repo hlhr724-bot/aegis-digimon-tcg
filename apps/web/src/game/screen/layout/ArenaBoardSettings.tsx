@@ -14,6 +14,7 @@ import { CompactHandSetting } from "@/game/compactHand/CompactHandSetting";
 import { fieldScrollArrowsPreference } from "@/game/fieldScrollArrows/fieldScrollArrowsPreference";
 import { useFieldScrollArrows } from "@/game/fieldScrollArrows/useFieldScrollArrows";
 import { setHandAutoSortEnabled, useHandAutoSort } from "@/game/handAutoSort";
+import { grandEntrancePixelsPreference } from "@/game/grandEntrance/grandEntrancePixelsPreference";
 import { grandEntrancePreference } from "@/game/grandEntrance/grandEntrancePreference";
 import { sidewaysSecurityPreference } from "@/game/sidewaysSecurity/sidewaysSecurityPreference";
 import { useSidewaysSecurity } from "@/game/sidewaysSecurity/useSidewaysSecurity";
@@ -38,6 +39,7 @@ export function ArenaBoardSettings() {
   const fieldScrollArrows = useFieldScrollArrows();
   const sidewaysSecurity = useSidewaysSecurity();
   const grandEntrance = grandEntrancePreference.useEnabled();
+  const grandEntrancePixels = grandEntrancePixelsPreference.useEnabled();
   const crowdedRowsWrapped = useCrowdedRowsWrapped();
   const cardViewer3d = useCardViewer3dEnabled();
   const cardShineEnabled = cardShinePreference.useEnabled();
@@ -85,6 +87,14 @@ export function ArenaBoardSettings() {
           description={t("settings.grandEntranceDesc")}
           onChange={grandEntrancePreference.setEnabled}
         />
+        {grandEntrance ? (
+          <Switch
+            checked={grandEntrancePixels}
+            label={t("settings.grandEntrancePixels")}
+            description={t("settings.grandEntrancePixelsDesc")}
+            onChange={grandEntrancePixelsPreference.setEnabled}
+          />
+        ) : null}
       </MatchSettingsGroup>
       <MatchSettingsGroup title={t("redesign.collection.tabCards")}>
         <Switch
