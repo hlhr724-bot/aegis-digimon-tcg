@@ -9,7 +9,7 @@ import { getCustomDeckStatus } from "@aegis/shared/customCards/getCustomDeckStat
 import { registerCustomCardDefinitions } from "@aegis/shared/customCards/registerCustomCardDefinitions";
 import { releaseCustomCardDefinitions } from "@aegis/shared/customCards/releaseCustomCardDefinitions";
 import { resolveCustomDeck } from "@aegis/shared/customCards/resolveCustomDeck";
-import { buildCustomCardDefinitions } from "#api/customCards/buildCustomCardDefinitions";
+import { buildCustomCardDefinitions } from "@aegis/shared/customCards/buildCustomCardDefinitions";
 import { getNextCustomBuild } from "#api/customCards/getNextCustomBuild";
 
 type DraftSet = Omit<OwnCustomSet, "publishBlockers">;

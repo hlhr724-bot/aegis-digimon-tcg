@@ -8,7 +8,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../../../design/primitives";
 import { Icons } from "../../../design/icons";
 import { useTranslation } from "../../../i18n";
-import { customRoomInviteUrl, roomInviteUrl } from "../../../roomInvite";
+import { getCustomRoomInviteUrl } from "@/getCustomRoomInviteUrl";
+import { roomInviteUrl } from "@/roomInvite";
 import { WaitingOverlay } from "../../overlay";
 import { BoardShell } from "./BoardShell";
 import { GuestApprovalPanel } from "@/game/screen/layout/GuestApprovalPanel";
@@ -100,7 +101,7 @@ function RoomInvitePanel({ roomCode, customRoom }: RoomInvitePanelProps) {
     const timer = window.setTimeout(() => setCopied(null), 1800);
     return () => window.clearTimeout(timer);
   }, [copied]);
-  const inviteUrl = customRoom ? customRoomInviteUrl(roomCode) : roomInviteUrl(roomCode);
+  const inviteUrl = customRoom ? getCustomRoomInviteUrl({ roomCode }) : roomInviteUrl(roomCode);
   const copy = (kind: "link" | "code", text: string) => {
     void navigator.clipboard
       ?.writeText(text)

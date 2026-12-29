@@ -10,8 +10,8 @@ export function HalfScriptedList({ sentences }: Props) {
     <section className="cc-half-scripted">
       <strong>{t("customCards.halfScripted.printedOnly")}</strong>
       <ul>
-        {sentences.printedOnly.map((sentence) => (
-          <li key={sentence}>{sentence}</li>
+        {sentences.printedOnly.map((sentence, index) => (
+          <li key={`${sentence}-${index}`}>{sentence}</li>
         ))}
       </ul>
     </section>

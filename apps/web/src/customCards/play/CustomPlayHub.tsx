@@ -55,7 +55,14 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
     target.mode === CustomPlayMode.PRIVATE_AUTOMATIC.value || target.mode === CustomPlayMode.PRIVATE_MANUAL.value;
   const hasMore = library && library.sets.length > limit;
   const noSets = library?.sets.length === 0;
-  const buildSetId = initialTarget.setId ?? library?.sets[0]?.setId;
+  const deckSet = library?.sets[0];
+  const isTestingOwnSet =
+    deckSet?.isOwn && initialTarget.setId === deckSet.setId && initialTarget.mode === CustomPlayMode.BOT.value;
+  function getDeckRoute(setId: string) {
+    return deckSet?.isDraft || isTestingOwnSet
+      ? customCardsRoutes.showcaseDeck({ setId })
+      : customCardsRoutes.newDeck({ setId });
+  }
   const failed = error || choices.error || choices.value?.failed;
   return (
     <>
@@ -99,8 +106,8 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
             )}
             actions={
               <>
-                {signedIn && buildSetId ? (
-                  <LabLink route={customCardsRoutes.newDeck({ setId: buildSetId })} navigate={navigate}>
+                {signedIn && deckSet ? (
+                  <LabLink route={getDeckRoute(deckSet.setId)} navigate={navigate}>
                     {t("customCards.action.buildDeck")}
                   </LabLink>
                 ) : null}

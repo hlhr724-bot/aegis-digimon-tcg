@@ -8,5 +8,5 @@ it.each([
   ["a set at the highest card number", [999], 0],
   ["a full set", Array.from({ length: 121 }, (_, index) => index + 1), 0],
 ])("counts the cards that still fit in %s", (_, cardNumbers, count) => {
-  expect(countFreeCustomCardSlots(cardNumbers)).toBe(count);
+  expect(countFreeCustomCardSlots({ cardNumbers })).toBe(count);
 });

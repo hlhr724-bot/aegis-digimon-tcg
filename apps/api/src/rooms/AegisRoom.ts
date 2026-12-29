@@ -3202,7 +3202,10 @@ export class AegisRoom extends Room<{
     }
 
     if (consented) {
-      this.setCustomSeatBuild({ seat });
+      if (!this.matchStartRequested) {
+        this.customMatch?.releasePlayer(client.sessionId);
+        this.setCustomSeatBuild({ seat });
+      }
       this.privateSealedSeats.delete(client.sessionId);
       if (!this.matchStartRequested) {
         this.readyTimeout?.clear();
@@ -3321,7 +3324,10 @@ export class AegisRoom extends Room<{
       this.privateSealedSeats.delete(client.sessionId);
       this.resolveConnectionDrop(drop, ConnectionDropOutcome.EXPIRED.value);
       this.seatByClient.delete(client.sessionId);
-      this.setCustomSeatBuild({ seat });
+      if (!this.matchStartRequested) {
+        this.customMatch?.releasePlayer(client.sessionId);
+        this.setCustomSeatBuild({ seat });
+      }
       this.readyTimeout?.clear();
       this.readyTimeout = undefined;
       if (countsAsDodge && !this.seatsThatActed.has(seat) && !this.casualSeries?.continuation) {

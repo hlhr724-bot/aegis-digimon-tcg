@@ -1,6 +1,6 @@
 import { customScriptGrammar } from "@aegis/shared/customCards/script/customScriptGrammar";
 import type { ScriptNumberRange } from "@aegis/shared/customCards/script/ScriptGrammar";
-import { scriptRequirementKeys } from "#api/customCards/suggestion/ScriptRequirementKey";
+import { scriptRequirementKeys } from "@aegis/shared/customCards/ScriptRequirementKey";
 import { addPrintedDigivolutionCost } from "@aegis/shared/customCards/addPrintedDigivolutionCost";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type {
@@ -64,7 +64,12 @@ function suggestClause({ index, section, text, labels }: ClauseParams): Scripted
     findValidCombination({ index, section, text });
   if (found !== undefined) {
     const { match, piece } = found;
+    const requirements = scriptRequirementKeys.flatMap((key) => {
+      const count = piece[key]?.length;
+      return count ? [[key, count]] : [];
+    });
     const clause = {
+      ...(requirements.length > 0 && { requirementCounts: Object.fromEntries(requirements) }),
       section,
       text,
       match,
@@ -119,7 +124,14 @@ function findValidCombination(params: Omit<ClauseParams, "labels">): ClauseScrip
 }
 
 function withoutScript(clause: SuggestedClause): SuggestedClause {
-  return { ...clause, match: CustomClauseMatch.NONE.value, effectCount: 0, cardIds: [] };
+  return {
+    section: clause.section,
+    text: clause.text,
+    similar: clause.similar,
+    match: CustomClauseMatch.NONE.value,
+    effectCount: 0,
+    cardIds: [],
+  };
 }
 
 function canCombine(pieces: readonly ScriptPiece[]): boolean {

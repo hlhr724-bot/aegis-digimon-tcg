@@ -5,12 +5,17 @@ import type {
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
-import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
+import { scriptRequirementKeys, type ScriptRequirementKey } from "@aegis/shared/customCards/ScriptRequirementKey";
+import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
 
+export type RequirementRange = { key: ScriptRequirementKey; start: number; count: number };
+
 export type SentenceRow = {
+  location: PrintedOnlyClause;
+  requirements: RequirementRange[];
   clause: SuggestedClause;
   effectIndexes: number[];
   suggestedEffects: readonly CardEffect[];
@@ -35,26 +40,55 @@ function getSuggestedCard(suggestion: CustomScriptSuggestion | undefined): Compi
   return validation?.isValid ? validation.script : undefined;
 }
 
-function hasCardDetails(card: CompiledCard | undefined): card is CompiledCard {
-  return card !== undefined && readCustomScript(card).cardDetails.length > 0;
-}
-
 function listRows({ suggestion, script }: Omit<Params, "isDual">): SentenceRow[] {
   const suggestedCard = getSuggestedCard(suggestion);
   const suggestedEffects = suggestedCard?.effects ?? [];
-  const missingDetails = hasCardDetails(suggestedCard) && !hasCardDetails(script) ? suggestedCard : undefined;
+  const positions = new Map<ScriptRequirementKey, number>();
+  const legacy = new Set(script?.printedOnly);
+  const occurrences = new Map<string, number>();
   let firstIndex = 0;
   return (suggestion?.clauses ?? []).map((clause) => {
     const effects = suggestedEffects.slice(firstIndex, firstIndex + clause.effectCount);
     firstIndex += clause.effectCount;
+    const id = JSON.stringify([clause.section, clause.text]);
+    const occurrence = occurrences.get(id) ?? 0;
+    occurrences.set(id, occurrence + 1);
+    const location = { section: clause.section, text: clause.text, occurrence };
+    const isPrintedOnly =
+      legacy.delete(clause.text) ||
+      script?.printedOnlyClauses?.some(
+        (entry) => entry.section === clause.section && entry.text === clause.text && entry.occurrence === occurrence,
+      ) === true;
+    const isUnderstood = UNDERSTOOD_MATCHES.has(clause.match);
+    const requirements: RequirementRange[] = [];
+    const missing: CompiledCard = { effects: [], coverage: "full", residual: [] };
+    if (isUnderstood) {
+      for (const key of scriptRequirementKeys) {
+        const start = positions.get(key) ?? 0;
+        const available = suggestedCard?.[key] ?? [];
+        const fallback = !clause.requirementCounts && !clause.effectCount ? available.length - start : 0;
+        const count = clause.requirementCounts?.[key] ?? fallback;
+        if (!count) {
+          continue;
+        }
+        positions.set(key, start + count);
+        requirements.push({ key, start, count });
+        if ((script?.[key]?.length ?? 0) < start + count) {
+          Object.assign(missing, { [key]: available });
+        }
+      }
+    }
+    const missingDetails = requirements.some(({ key }) => missing[key]) ? missing : undefined;
     return {
       clause,
+      location,
+      requirements,
       effectIndexes: [],
       suggestedEffects: effects,
-      isUnderstood: UNDERSTOOD_MATCHES.has(clause.match),
+      isUnderstood,
       isUnfinished: false,
-      isPrintedOnly: script?.printedOnly?.includes(clause.text) === true,
-      ...(clause.effectCount === 0 && { missingDetails }),
+      isPrintedOnly,
+      missingDetails,
     };
   });
 }
@@ -83,10 +117,14 @@ export function getSentenceRows({ suggestion, script, isDual = false }: Params):
     const indexes = effects.flatMap((effect, index) =>
       getEffectSection({ effect, isDual }) === section ? [index] : [],
     );
-    const unusedSuggestions = rows.flatMap((row) => row.suggestedEffects.map((effect) => ({ row, effect })));
+    const unusedSuggestions = rows
+      .filter((row) => !row.isPrintedOnly)
+      .flatMap((row) => row.suggestedEffects.map((effect) => ({ row, effect })));
     const unplaced = indexes.filter((index) => {
       const effect = effects[index];
-      const matchingRows = rows.filter(({ clause }) => clause.text === effect?.description);
+      const matchingRows = rows.filter(
+        ({ clause, isPrintedOnly }) => !isPrintedOnly && clause.text === effect?.description,
+      );
       const writtenFor = findRowWithRoom({ rows: matchingRows }) ?? matchingRows[0];
       const suggestionIndex = unusedSuggestions.findIndex((suggested) =>
         writtenFor ? suggested.row === writtenFor : isSameEffect(effect, suggested.effect),

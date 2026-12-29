@@ -120,6 +120,7 @@ export const customCardsLabZhTW: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.workspace.publish": "發布 v{version}",
   "cardLab.workspace.about": "關於",
   "cardLab.workspace.addCard": "新增卡牌",
+  "cardLab.workspace.noNumbers": "此系列的卡牌編號已用完。請建立新系列以新增更多卡牌。",
   "cardLab.workspace.cardLimit": "此系列已有 {count} 張卡牌，已達上限。請先刪除一張卡牌才能再新增。",
   "cardLab.workspace.searchCards": "搜尋系列卡牌",
   "cardLab.workspace.needsWork": "待修正",

@@ -8,7 +8,7 @@ import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { SuggestCustomScriptRequest } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type {
   CreateCustomSetRequest,
-  CustomSetCardInput,
+  PutCustomCardRequest,
   UpdateCustomSetRequest,
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
@@ -284,9 +284,17 @@ function parseCreateCards(body: unknown): unknown[] {
   return cards;
 }
 
-function parseCard(body: unknown): CustomSetCardInput {
-  const { facts, artMode, artImageHash, faceImageHash, script } = parseCustomRequestBody(body);
+function parseCard(body: unknown): PutCustomCardRequest {
+  const { facts, artMode, artImageHash, faceImageHash, script, expectedUpdatedAt } = parseCustomRequestBody(body);
+  if (
+    expectedUpdatedAt !== undefined &&
+    expectedUpdatedAt !== null &&
+    (typeof expectedUpdatedAt !== "number" || !Number.isSafeInteger(expectedUpdatedAt) || expectedUpdatedAt < 0)
+  ) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
   return {
+    expectedUpdatedAt,
     facts: facts as CustomCardFacts,
     artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),
     artImageHash: parseImageHash(artImageHash),

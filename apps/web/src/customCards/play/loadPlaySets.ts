@@ -1,10 +1,11 @@
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import type { CustomDeck } from "@aegis/shared/customCards/CustomDeckContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
 
 type Params = { signedIn: boolean; target: CustomPlayTarget };
-type PlaySet = { setId: string; build?: number; isOwn: boolean };
+type PlaySet = { setId: string; build?: number; isOwn: boolean; isDraft?: boolean };
 export type PlayLibrary = { sets: PlaySet[]; decks: CustomDeck[] };
 
 export async function loadPlaySets({ signedIn, target }: Params): Promise<PlayLibrary> {
@@ -19,12 +20,13 @@ export async function loadPlaySets({ signedIn, target }: Params): Promise<PlayLi
   for (const { set, addedBuild } of library.sets) {
     available.set(set.setId, { setId: set.setId, build: addedBuild.build, isOwn: false });
   }
-  for (const { setId, latestBuild, moderation, cardCount } of mine.sets) {
+  for (const { setId, latestBuild, moderation, cardCount, visibility } of mine.sets) {
     if (moderation.state !== CustomSetModerationState.OK.value || !cardCount) {
       blocked.add(setId);
       continue;
     }
-    available.set(setId, { setId, build: latestBuild?.build, isOwn: true });
+    const isDraft = !latestBuild || visibility === CustomSetVisibility.DRAFT.value;
+    available.set(setId, { setId, build: isDraft ? undefined : latestBuild.build, isOwn: true, isDraft });
   }
   for (const { setId, latestBuild } of listed.sets) {
     if (!available.has(setId)) available.set(setId, { setId, build: latestBuild.build, isOwn: false });
@@ -35,6 +37,7 @@ export async function loadPlaySets({ signedIn, target }: Params): Promise<PlayLi
     sets.set(target.setId, {
       setId: target.setId,
       isOwn: source?.isOwn ?? false,
+      isDraft: source?.isDraft,
       build: target.build ?? source?.build,
     });
   }

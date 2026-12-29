@@ -4,7 +4,7 @@ import { registerCustomCardDefinitions } from "@aegis/shared/customCards/registe
 import { registerCustomCompiledCards } from "@aegis/shared/customCards/registerCustomCompiledCards";
 import { releaseCustomCardDefinitions } from "@aegis/shared/customCards/releaseCustomCardDefinitions";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
-import { buildDraftDefinitions } from "@/customCards/builds/buildDraftDefinitions";
+import { buildCustomCardDefinitions } from "@aegis/shared/customCards/buildCustomCardDefinitions";
 import type { CustomBuildEntry } from "@/customCards/builds/CustomBuildEntry";
 import { CustomBuildStatus } from "@/customCards/builds/CustomBuildStatus";
 import type { CustomSetDraft } from "@/customCards/builds/CustomSetDraft";
@@ -60,7 +60,10 @@ export const customBuildStore = {
   getSetIdentity: (reference: CustomBuildReference): CustomSetIdentity | undefined =>
     identities.get(formatCustomBuildReference(reference)),
   registerDraft: (draft: CustomSetDraft): void => {
-    const definitions = buildDraftDefinitions(draft);
+    const definitions = buildCustomCardDefinitions({
+      ...draft,
+      customBuild: { setId: draft.setId, build: draftBuildNumber },
+    });
     releaseCustomCardDefinitions(draftCardIds.get(draft.setId) ?? []);
     registerCustomCardDefinitions(definitions);
     draftCardIds.set(

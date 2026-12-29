@@ -183,6 +183,33 @@ describe("custom set builds", () => {
     });
   });
 
+  it("withdraws published versions and images from other players while a set is private", async () => {
+    await server.addCard({ user: author, setId });
+    const published = await server.publish({ user: author, setId });
+    const { updatedAt } = await getOwnSet();
+    const payload = await getPayload(1);
+    const hash = payload.cards[0]!.definition.custom.faceImageHash;
+    const path = `/account/custom-sets/${setId}`;
+    const buildPath = `/community/custom-sets/${setId}/builds/1`;
+    const visibility = (value: string) =>
+      server.read<OwnCustomSet>({ method: "PATCH", path, user: author, body: { visibility: value } });
+    expect(await visibility("draft")).toMatchObject({ updatedAt });
+    const builds = new CustomBuildStore(server.accounts);
+    const reference = { setId, build: 1 };
+    expect((await builds.getRoomSet({ reference, accountId: other.id, playMode: "queue" }))?.isAllowed).toBe(false);
+    expect((await builds.getRoomSet({ reference, accountId: author.id, playMode: "bot" }))?.isAllowed).toBe(true);
+    expect((await server.call({ method: "GET", path: buildPath, user: other })).status).toBe(404);
+    expect((await server.call({ method: "GET", path: buildPath })).status).toBe(404);
+    expect(await getPayload(1, author)).toEqual(payload);
+    const imagePath = `/community/custom-sets/images/${hash}`;
+    expect((await server.call({ method: "GET", path: imagePath, user: other })).status).toBe(404);
+    expect(await visibility("unlisted")).toMatchObject({ updatedAt });
+    expect(await getPayload(1, other)).toEqual(payload);
+    expect((await server.call({ method: "GET", path: imagePath, user: other })).status).toBe(200);
+    expect(await server.publish({ user: author, setId })).toEqual(published);
+    expect((await getOwnSet()).builds).toHaveLength(1);
+  });
+
   it("keeps a preview private and reuses it while the draft is unchanged", async () => {
     await server.addCard({ user: author, setId });
     const preview = await server.publish({ user: author, setId, kind: "preview" });

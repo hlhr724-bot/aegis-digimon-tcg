@@ -177,7 +177,9 @@ describe("set workspace", () => {
     hasBlockers = false;
     fireEvent.click(screen.getByRole("button", { name: "Test with the bot" }));
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith(customCardsRoutes.play({ setId, mode: CustomPlayMode.BOT.value })),
+      expect(navigate).toHaveBeenCalledWith(
+        customCardsRoutes.play({ setId, build: 4, mode: CustomPlayMode.BOT.value }),
+      ),
     );
   });
 

@@ -37,10 +37,11 @@ const laterIds = [
   "085-account-replays-match-index",
   "086-account-sanctions",
   "087-custom-cards",
+  "088-retired-custom-card-numbers",
 ];
 
 it("appends canonical sealed migrations after the complete upstream registry", () => {
-  expect(migrations.slice(-31).map((migration) => migration.id)).toEqual([
+  expect(migrations.slice(-32).map((migration) => migration.id)).toEqual([
     "057-deck-matchup-results",
     "058-optional-ranked-region",
     "059-competitive-archetypes",

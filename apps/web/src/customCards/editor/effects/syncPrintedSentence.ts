@@ -55,6 +55,39 @@ function updateReading({ suggestion, clause, wording }: ReadingParams): CustomSc
   return { clauses, script: formatCustomScript({ ...source.script, effects }), isComplete: false };
 }
 
+function printRequirement({ row, previous, edited }: Pick<Params, "row" | "previous" | "edited">): string | undefined {
+  for (const { key, start, count } of row.requirements) {
+    const original = previous[key]?.slice(start, start + count);
+    const changed = edited[key]?.slice(start, start + count);
+    if (!original || !changed || original.length !== count || changed.length !== count) {
+      continue;
+    }
+    const costs = original.map((item) => ("cost" in item ? item.cost : undefined));
+    const newCosts = changed.map((item) => ("cost" in item ? item.cost : undefined));
+    const cost = costs[0];
+    const next = newCosts[0];
+    if (
+      typeof cost !== "number" ||
+      typeof next !== "number" ||
+      cost === next ||
+      !costs.every((value) => value === cost) ||
+      !newCosts.every((value) => value === next)
+    ) {
+      continue;
+    }
+    const restored = changed.map((item) => ({ ...item, cost }));
+    if (JSON.stringify(original) !== JSON.stringify(restored)) {
+      return undefined;
+    }
+    const pattern = /(:\s*cost\s+|^(?:burst |dna )?digivol(?:ve|ution):\s*)(\d+)\b/gi;
+    const matches = [...row.clause.text.matchAll(pattern)];
+    if (matches.length === 1 && Number(matches[0]?.[2]) === cost) {
+      return row.clause.text.replace(pattern, (_, prefix: string) => prefix + String(next));
+    }
+  }
+  return undefined;
+}
+
 export function syncPrintedSentence({
   facts,
   textKey,
@@ -67,8 +100,28 @@ export function syncPrintedSentence({
 }: Params): Result | undefined {
   const before = facts[textKey];
   const { clause, effectIndexes } = row;
-  if (!before || !effectIndexes.length || row.isPrintedOnly || !suggestion.clauses.includes(clause)) {
+  if (!before || row.isPrintedOnly || !suggestion.clauses.includes(clause)) {
     return undefined;
+  }
+  if (!effectIndexes.length) {
+    const wording = printRequirement({ row, previous, edited });
+    if (!wording) {
+      return undefined;
+    }
+    const after = replaceClauseText({ text: before, previousClauses, clause: clause.text, wording });
+    if (!after || after.length > customCardLimits.cardTextMaxLength) {
+      return undefined;
+    }
+    const text = formatCustomScript(edited);
+    const clauses = suggestion.clauses.map((current) => (current === clause ? { ...clause, text: wording } : current));
+    return {
+      text,
+      printedChange: { textKey, before, after },
+      reading: {
+        textKey: getPrintedTextKey({ ...facts, [textKey]: after }),
+        suggestion: { ...suggestion, clauses, script: text },
+      },
+    };
   }
   const indexes = effectIndexes
     .filter((index) => index !== removedIndex)

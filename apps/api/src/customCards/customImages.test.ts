@@ -116,7 +116,7 @@ describe("custom card images", () => {
     expect((await server.call({ method: "GET", path, user: other })).status).toBe(404);
     const own = await server.call({ method: "GET", path, user: author });
     expect(own.status).toBe(200);
-    expect(own.headers.get("cache-control")).toBe("private, max-age=31536000, immutable");
+    expect(own.headers.get("cache-control")).toBe("private, no-cache, must-revalidate");
     expect(Buffer.from(await own.arrayBuffer())).toEqual(createFaceImage());
   });
 

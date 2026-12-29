@@ -164,6 +164,33 @@ describe("custom set cards", () => {
     });
   });
 
+  it("refuses stale image jobs and reserves the number even after deletion", async () => {
+    const path = `${cards}/7`;
+    const put = { method: "PUT" as const, path, user: author, body: createCardBody() };
+    const first = await server.read<CustomSetCard>(put);
+    const stale = { ...put, body: { ...put.body, expectedUpdatedAt: first.updatedAt } };
+    const saved = await server.read<CustomSetCard>({
+      ...put,
+      body: createCardBody({ facts: { ...customCardFacts, name: "Changed" } }),
+    });
+    expect(saved.updatedAt).toBeGreaterThan(first.updatedAt);
+    expect(await server.getFailure(stale)).toEqual({ status: 409, error: "card_changed" });
+    expect(await server.getFailure({ ...put, body: { ...put.body, expectedUpdatedAt: null } })).toEqual({
+      status: 409,
+      error: "card_changed",
+    });
+    expect(await server.read({ method: "GET", path: `/account/custom-sets/${setId}`, user: author })).toMatchObject({
+      cards: [saved],
+    });
+    expect((await server.call({ method: "DELETE", path, user: author })).status).toBe(204);
+    for (const request of [put, stale]) {
+      expect(await server.getFailure(request)).toEqual({ status: 409, error: "card_changed" });
+    }
+    expect(
+      await server.read({ method: "POST", path: cards, user: author, body: { cards: [customCardFacts] } }),
+    ).toMatchObject({ retiredCardNumbers: [7], cards: [{ cardNumber: 8 }] });
+  });
+
   it("returns facts problems with their codes", async () => {
     const response = await server.call({
       method: "PUT",

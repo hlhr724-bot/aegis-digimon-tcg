@@ -68,6 +68,27 @@ describe("placing effects next to their sentences", () => {
     expect(section?.rows.map(({ effectIndexes }) => effectIndexes)).toEqual([[0], [1]]);
   });
 
+  it("scopes printed-only text to a single occurrence and section", () => {
+    const repeated = createClause({ text: "Smile.", match: "none", effectCount: 0 });
+    const script: CompiledCard = {
+      coverage: "full",
+      residual: [],
+      effects: [],
+      printedOnlyClauses: [{ section: "effect", text: repeated.text, occurrence: 1 }],
+    };
+    const input = {
+      script: null,
+      isComplete: false,
+      clauses: [repeated, repeated, createClause({ ...repeated, section: "inherited" })],
+    };
+    const allRows = getSentenceRows({ suggestion: input, script }).flatMap(({ rows }) => rows);
+    expect(allRows.map(isSentenceCovered)).toEqual([false, true, false]);
+    const legacy = { ...script, printedOnlyClauses: undefined, printedOnly: [repeated.text] };
+    expect(
+      getSentenceRows({ suggestion: input, script: legacy }).flatMap(({ rows }) => rows.map(isSentenceCovered)),
+    ).toEqual([true, false, false]);
+  });
+
   it("marks a sentence unfinished until its effect does something", () => {
     const empty: CardEffect = { trigger: "Main", description: "Dance", actions: [] };
     const readUnfinished = (effect: CardEffect) =>

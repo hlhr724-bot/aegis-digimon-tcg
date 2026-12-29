@@ -40,6 +40,18 @@ describe("half-scripted custom cards", () => {
     expect(users).toEqual([]);
   });
 
+  it("requires a matching section before an option sentence counts as printed only", () => {
+    const text = "[Main] Smile.";
+    const texts = { effectText: text, optionEffectText: text };
+    const main = { section: "effect" as const, occurrence: 0, text };
+    const script = { effects: [], printedOnlyClauses: [main] };
+    expect(hasCustomScriptForTexts({ texts, script })).toBe(false);
+    const option = { ...main, section: "option" as const };
+    expect(hasCustomScriptForTexts({ texts, script: { effects: [], printedOnlyClauses: [option] } })).toBe(true);
+    expect(listProblems(script)).toEqual([]);
+    expect(listProblems({ effects: [], printedOnlyClauses: [{ text, section: "other" }] }).length).toBeGreaterThan(0);
+  });
+
   it("refuses an empty printed-only sentence", () => {
     expect(listProblems({ effects: [], printedOnly: [""] })).toEqual([
       { code: "invalid_text", path: ["printedOnly", 0] },

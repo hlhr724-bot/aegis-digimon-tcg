@@ -120,6 +120,7 @@ export const customCardsLabEn = {
   "cardLab.workspace.publish": "Publish v{version}",
   "cardLab.workspace.about": "About",
   "cardLab.workspace.addCard": "Add card",
+  "cardLab.workspace.noNumbers": "This set has used all its card numbers. Create a new set to add more cards.",
   "cardLab.workspace.cardLimit": "This set has {count} cards, the limit. Delete a card to add another.",
   "cardLab.workspace.searchCards": "Search set cards",
   "cardLab.workspace.needsWork": "Needs work",

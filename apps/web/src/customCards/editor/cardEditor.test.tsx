@@ -137,7 +137,7 @@ describe("card effects", () => {
     clickButton("Test against the bot");
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(
-        customCardsRoutes.play({ setId: "K7M4Q2XP", mode: CustomPlayMode.BOT.value }),
+        customCardsRoutes.play({ setId: "K7M4Q2XP", build: 4, mode: CustomPlayMode.BOT.value }),
       ),
     );
   });

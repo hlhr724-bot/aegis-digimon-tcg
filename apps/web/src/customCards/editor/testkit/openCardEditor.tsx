@@ -21,6 +21,7 @@ export function openCardEditor({ set, cardNumber, suggest, answerSave, answerIma
   const savedCards: CustomSetCardInput[] = [];
   const requests = stubLabFetch({
     [`GET ${setPath}`]: () => set,
+    [`POST ${setPath}/builds`]: () => ({ ok: true, build: { setId, build: 4, kind: "preview" } }),
     [`POST ${setPath}/images`]: () => answerImage?.() ?? { hash: "b".repeat(64) },
     [`POST ${setPath}/script-suggestions`]: ({ body }) =>
       suggest?.(body as Record<string, string>) ?? { script: null, clauses: [], isComplete: false },

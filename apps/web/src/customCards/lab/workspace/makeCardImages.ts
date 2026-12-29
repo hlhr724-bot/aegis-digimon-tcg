@@ -1,4 +1,6 @@
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import { CustomCardsApiError } from "@/customCards/api/CustomCardsApiError";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { saveCard } from "@/customCards/editor/draft/saveCard";
 import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
@@ -29,14 +31,15 @@ export async function makeCardImages({ setId, lastCardNumbers, signal, onProgres
   const isLast = ({ cardNumber }: { cardNumber: number }) => lastCardNumbers.includes(cardNumber);
   const queue = listCardsWithoutImage(cards).sort((first, second) => Number(isLast(first)) - Number(isLast(second)));
   const failures: CardImageFailure[] = [];
+  let skippedCount = 0;
   let madeCount = 0;
   let failedInARow = 0;
   let isBusy = false;
-  for (const [index, { cardNumber, facts, script }] of queue.entries()) {
+  for (const [index, { cardNumber, facts, script, updatedAt }] of queue.entries()) {
     if (signal.aborted || failedInARow === MAX_FAILURES_IN_A_ROW) {
       break;
     }
-    const progress = { doneCount: index, totalCount: queue.length, leftCount: queue.length - madeCount };
+    const progress = { doneCount: index, totalCount: queue.length, leftCount: queue.length - madeCount - skippedCount };
     onProgress({ ...progress, isBusy });
     isBusy = false;
     await waitFor(0);
@@ -50,6 +53,7 @@ export async function makeCardImages({ setId, lastCardNumbers, signal, onProgres
         work: () =>
           saveCard({
             setId,
+            expectedUpdatedAt: updatedAt,
             facts,
             face: { setName, setCode, cardNumber, artMode: CustomCardArtMode.NONE.value },
             art: null,
@@ -60,14 +64,19 @@ export async function makeCardImages({ setId, lastCardNumbers, signal, onProgres
       madeCount += 1;
       failedInARow = 0;
     } catch (error) {
+      if (error instanceof CustomCardsApiError && error.code === CustomCardsError.CARD_CHANGED.value) {
+        skippedCount += 1;
+        failedInARow = 0;
+        continue;
+      }
       failures.push({ cardNumber, name: facts.name, error });
       failedInARow += 1;
     }
   }
   return {
     madeCount,
-    leftCount: queue.length - madeCount,
-    untriedCount: queue.length - madeCount - failures.length,
+    leftCount: queue.length - madeCount - skippedCount,
+    untriedCount: queue.length - madeCount - skippedCount - failures.length,
     failedInARow,
     failures,
   };

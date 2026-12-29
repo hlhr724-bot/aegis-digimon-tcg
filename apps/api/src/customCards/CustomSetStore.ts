@@ -8,7 +8,7 @@ import type {
   CreateCustomSetRequest,
   CustomListing,
   CustomSetCard,
-  CustomSetCardInput,
+  PutCustomCardRequest,
   OwnCustomSet,
   OwnCustomSetSummary,
   UpdateCustomSetRequest,
@@ -85,6 +85,9 @@ export class CustomSetStore {
         if (isVisibilityChanged && input.visibility !== CustomSetVisibility.DRAFT.value) {
           requirePublishedSet(set);
         }
+        const hasNewContent =
+          (input.setCode !== undefined && input.setCode !== set.setCode) ||
+          (input.name !== undefined && input.name !== set.name);
         await database.query(
           `UPDATE custom_sets SET set_code=$2, name=$3, description=$4, cover_image_hash=$5, updated_at=$6 WHERE id=$1`,
           [
@@ -93,14 +96,14 @@ export class CustomSetStore {
             input.name ?? set.name,
             input.description ?? set.description,
             input.coverImageHash === undefined ? set.coverImageHash : input.coverImageHash,
-            Date.now(),
+            hasNewContent ? Date.now() : set.updatedAt,
           ],
         );
         if (isVisibilityChanged) {
           await database.query(
-            `UPDATE custom_sets SET visibility=$2, listing_status='none', listing_note=NULL,
+            `UPDATE custom_sets SET visibility=$2, listing_status=$3, listing_note=NULL,
                listing_requested_at=NULL, listed_at=NULL WHERE id=$1`,
-            [setId, input.visibility],
+            [setId, input.visibility, CustomListingStatus.NONE.value],
           );
         }
         return readOwnCustomSet({ database, accountId, setId });
@@ -122,23 +125,26 @@ export class CustomSetStore {
   async createCards({ accountId, setId, cards }: SetTarget & { cards: readonly unknown[] }): Promise<OwnCustomSet> {
     if (cards.length > customCardLimits.cardsPerSet) {
       const set = await this.get({ accountId, setId });
-      throw createCardLimitFailure(set.cards.map(({ cardNumber }) => cardNumber));
+      throw createCardLimitFailure({
+        cardNumbers: set.cards.map(({ cardNumber }) => cardNumber),
+        retiredCardNumbers: set.retiredCardNumbers,
+      });
     }
     const reviewedFacts = reviewCustomCardBatch(cards);
     return runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
-        await requireOwnCustomSet({ database, accountId, setId });
+        const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
         const { rows } = await database.query<{ card_number: number }>(
           "SELECT card_number FROM custom_set_cards WHERE set_id=$1",
           [setId],
         );
         const cardNumbers = rows.map((row) => row.card_number);
-        if (reviewedFacts.length > countFreeCustomCardSlots(cardNumbers)) {
-          throw createCardLimitFailure(cardNumbers);
+        if (reviewedFacts.length > countFreeCustomCardSlots({ cardNumbers, retiredCardNumbers })) {
+          throw createCardLimitFailure({ cardNumbers, retiredCardNumbers });
         }
-        const firstNumber = Math.max(0, ...cardNumbers) + 1;
+        const firstNumber = Math.max(0, ...cardNumbers, ...retiredCardNumbers) + 1;
         const updatedAt = Date.now();
         for (const [index, facts] of reviewedFacts.entries()) {
           await database.query(
@@ -157,27 +163,41 @@ export class CustomSetStore {
     accountId,
     setId,
     cardNumber,
-    input,
-  }: CardTarget & { input: CustomSetCardInput }): Promise<CustomSetCard> {
+    input: { expectedUpdatedAt, ...input },
+  }: CardTarget & { input: PutCustomCardRequest }): Promise<CustomSetCard> {
     const { facts, scriptProblems } = reviewCustomCard(input);
-    const card = { ...input, facts, scriptProblems, cardNumber, updatedAt: Date.now() };
     return runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
-        await requireOwnCustomSet({ database, accountId, setId });
+        const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
+        const { rows } = await database.query<{ card_number: number; updated_at: string }>(
+          "SELECT card_number, updated_at FROM custom_set_cards WHERE set_id=$1",
+          [setId],
+        );
+        const previous = rows.find((row) => row.card_number === cardNumber);
+        const previousTime = previous ? Number(previous.updated_at) : null;
+        if (
+          retiredCardNumbers.includes(cardNumber) ||
+          (expectedUpdatedAt !== undefined && previousTime !== expectedUpdatedAt)
+        ) {
+          throw new CustomCardsFailure(CustomCardsError.CARD_CHANGED.value);
+        }
+        if (!previous && rows.length >= customCardLimits.cardsPerSet) {
+          throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
+        }
+        const card = {
+          ...input,
+          facts,
+          scriptProblems,
+          cardNumber,
+          updatedAt: Math.max(Date.now(), (previousTime ?? 0) + 1),
+        };
         if (card.artImageHash !== null) {
           await requireOwnCustomImage({ database, accountId, hash: card.artImageHash });
         }
         if (card.faceImageHash !== null) {
           await requireOwnCustomImage({ database, accountId, hash: card.faceImageHash, isFace: true });
-        }
-        const others = await database.query<{ count: string }>(
-          "SELECT count(*) AS count FROM custom_set_cards WHERE set_id=$1 AND card_number<>$2",
-          [setId, cardNumber],
-        );
-        if (Number(others.rows[0]?.count) >= customCardLimits.cardsPerSet) {
-          throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
         }
         await database.query(
           `INSERT INTO custom_set_cards
@@ -209,7 +229,7 @@ export class CustomSetStore {
       accounts: this.accounts,
       accountId,
       work: async (database) => {
-        await requireOwnCustomSet({ database, accountId, setId });
+        const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
         const deleted = await database.query("DELETE FROM custom_set_cards WHERE set_id=$1 AND card_number=$2", [
           setId,
           cardNumber,
@@ -217,7 +237,11 @@ export class CustomSetStore {
         if (deleted.rowCount !== 1) {
           throw new CustomCardsFailure(CustomCardsError.CARD_NOT_FOUND.value);
         }
-        await markCustomSetUpdated({ database, setId });
+        await database.query("UPDATE custom_sets SET retired_card_numbers=$2, updated_at=$3 WHERE id=$1", [
+          setId,
+          JSON.stringify([...retiredCardNumbers, cardNumber]),
+          Date.now(),
+        ]);
       },
     });
   }
@@ -276,8 +300,8 @@ export class CustomSetStore {
           return set.listing;
         }
         await database.query(
-          "UPDATE custom_sets SET listing_status='pending', listing_note=NULL, listing_requested_at=$2 WHERE id=$1",
-          [setId, Date.now()],
+          "UPDATE custom_sets SET listing_status=$3, listing_note=NULL, listing_requested_at=$2 WHERE id=$1",
+          [setId, Date.now(), CustomListingStatus.PENDING.value],
         );
         return { status: CustomListingStatus.PENDING.value, note: null };
       },
@@ -287,10 +311,16 @@ export class CustomSetStore {
   async withdrawListing({ accountId, setId }: SetTarget): Promise<CustomListing> {
     await this.accounts.ensureReady();
     const withdrawn = await this.accounts.pool.query(
-      `UPDATE custom_sets SET listing_status='none', listing_note=NULL, listing_requested_at=NULL, listed_at=NULL,
-         visibility=CASE WHEN visibility='listed' THEN 'unlisted' ELSE visibility END
+      `UPDATE custom_sets SET listing_status=$3, listing_note=NULL, listing_requested_at=NULL, listed_at=NULL,
+         visibility=CASE WHEN visibility=$4 THEN $5 ELSE visibility END
        WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL`,
-      [setId, accountId],
+      [
+        setId,
+        accountId,
+        CustomListingStatus.NONE.value,
+        CustomSetVisibility.LISTED.value,
+        CustomSetVisibility.UNLISTED.value,
+      ],
     );
     if (withdrawn.rowCount !== 1) {
       throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
@@ -316,8 +346,18 @@ export class CustomSetStore {
   }
 }
 
-function createCardLimitFailure(cardNumbers: readonly number[]): CustomCardsFailure {
-  return new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value, undefined, countFreeCustomCardSlots(cardNumbers));
+function createCardLimitFailure({
+  cardNumbers,
+  retiredCardNumbers,
+}: {
+  cardNumbers: readonly number[];
+  retiredCardNumbers?: readonly number[];
+}): CustomCardsFailure {
+  return new CustomCardsFailure(
+    CustomCardsError.LIMIT_REACHED.value,
+    undefined,
+    countFreeCustomCardSlots({ cardNumbers, retiredCardNumbers }),
+  );
 }
 
 function requirePublishedSet(set: OwnCustomSet): void {

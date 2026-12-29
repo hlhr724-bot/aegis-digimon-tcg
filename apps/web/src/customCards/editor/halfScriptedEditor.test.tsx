@@ -48,7 +48,34 @@ describe("half-scripted sentences in the card editor", () => {
     expect(screen.getAllByText("Printed only: 1").length).toBeGreaterThan(1);
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
-    expect(JSON.parse(savedCards[0]?.script ?? "")).toEqual({ effects: [], printedOnly: [SENTENCE] });
+    expect(JSON.parse(savedCards[0]?.script ?? "")).toEqual({
+      effects: [],
+      printedOnlyClauses: [{ section: "effect", text: SENTENCE, occurrence: 0 }],
+    });
+  });
+
+  it("leaves matching main text editable when the inherited sentence is printed only", async () => {
+    const set = createOwnSet();
+    set.cards[0]!.facts.inheritedEffectText = SENTENCE;
+    const suggestion = createSuggestion({
+      clause: { text: SENTENCE, match: CustomClauseMatch.NONE.value, cardIds: [], similar: [] },
+    });
+    const main = suggestion.clauses[0]!;
+    openCardEditor({
+      set,
+      cardNumber: 1,
+      suggest: () => ({ ...suggestion, clauses: [main, { ...main, section: "inherited" }] }),
+    });
+    await screen.findByLabelText("Card name");
+    const steps = within(screen.getByRole("navigation", { name: "Card steps" }));
+    fireEvent.click(steps.getByRole("button", { name: /Effects/ }));
+    const buttons = await screen.findAllByRole("button", { name: "Printed only: never runs" });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]!);
+    expect(await screen.findByRole("button", { name: "Undo printed only" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Printed only: never runs" })).toBeTruthy();
+    clickButton("Undo printed only");
+    expect(screen.getAllByRole("button", { name: "Printed only: never runs" })).toHaveLength(2);
   });
 
   it("offers every way forward again after printed only is undone", async () => {

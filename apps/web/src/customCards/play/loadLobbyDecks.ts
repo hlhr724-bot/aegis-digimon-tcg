@@ -1,3 +1,4 @@
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
@@ -36,10 +37,11 @@ export async function loadLobbyDecks({ library, target, limit }: Params) {
       await customBuildStore.load(reference);
       const payload = customBuildStore.get(reference)?.payload;
       if (!payload) throw new Error("Custom build unavailable");
-      return buildPlayDecks({ payload, savedDecks: library.decks }).map((deck) => ({
+      const playablePayload = source.isDraft ? { ...payload, kind: CustomBuildKind.PREVIEW.value } : payload;
+      return buildPlayDecks({ payload: playablePayload, savedDecks: library.decks }).map((deck) => ({
         ...deck,
         key: JSON.stringify([source.setId, build, deck.isShowcase, deck.deckId]),
-        payload,
+        payload: playablePayload,
       }));
     }),
   );

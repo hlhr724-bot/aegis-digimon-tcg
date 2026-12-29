@@ -125,6 +125,7 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.publish": "v{version} 게시",
   "cardLab.workspace.about": "정보",
   "cardLab.workspace.addCard": "카드 추가",
+  "cardLab.workspace.noNumbers": "이 세트의 카드 번호를 모두 사용했습니다. 카드를 더 추가하려면 새 세트를 만드세요.",
   "cardLab.workspace.cardLimit":
     "이 세트는 최대 카드 수인 {count}장에 도달했습니다. 카드를 추가하려면 기존 카드를 삭제하세요.",
   "cardLab.workspace.searchCards": "세트 카드 검색",

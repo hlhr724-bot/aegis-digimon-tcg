@@ -1,3 +1,4 @@
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomBuildSummary } from "@aegis/shared/customCards/CustomBuildContracts";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
@@ -29,11 +30,11 @@ export class CustomCatalogStore {
     const pageSize = customCardLimits.listedSetsPerPage;
     const { rows } = await this.accounts.pool.query<CustomSetSummaryRow>(
       `${customSetSummarySql}
-       WHERE s.visibility='listed' AND ${customSetSharedCondition}
+       WHERE s.visibility=$4 AND ${customSetSharedCondition}
          AND ($1::text='' OR strpos(lower(s.name), $1::text)>0 OR strpos(lower(s.set_code), $1::text)>0
            OR strpos(lower(a.display_name), $1::text)>0)
        ORDER BY ${orderBySort[sort]} LIMIT $2 OFFSET $3`,
-      [search.toLowerCase(), pageSize + 1, (page - 1) * pageSize],
+      [search.toLowerCase(), pageSize + 1, (page - 1) * pageSize, CustomSetVisibility.LISTED.value],
     );
     return { sets: rows.slice(0, pageSize).map(toCustomSetSummary), hasMore: rows.length > pageSize };
   }
@@ -69,8 +70,8 @@ export class CustomCatalogStore {
   private async listPublishedBuilds(setId: string): Promise<CustomBuildSummary[]> {
     const { rows } = await this.accounts.pool.query<CustomBuildSummaryRow>(
       `SELECT ${customBuildSummaryColumns} FROM custom_set_builds b
-       WHERE b.set_id=$1 AND b.kind='published' ORDER BY b.build DESC`,
-      [setId],
+       WHERE b.set_id=$1 AND b.kind=$2 ORDER BY b.build DESC`,
+      [setId, CustomBuildKind.PUBLISHED.value],
     );
     return rows.map(toCustomBuildSummary);
   }

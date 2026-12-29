@@ -112,6 +112,17 @@ describe("making the images of saved cards", () => {
     expect(requests.filter((request) => request === `GET ${SET}`)).toHaveLength(3);
   });
 
+  it("skips stale cards without stopping image generation for the rest of the set", async () => {
+    const { saved, server } = openSet({
+      count: 4,
+      answerSave: ({ cardNumber }) => (cardNumber <= 3 ? refuse(409, "card_changed") : undefined),
+    });
+    const expectedUpdatedAt = server.set.cards[3]!.updatedAt;
+    await makeImages(4);
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(saved).toMatchObject([{ cardNumber: 4, expectedUpdatedAt }]);
+  });
+
   it("announces the start and then every tenth card", async () => {
     openSet({ count: 12 });
     await screen.findByRole("button", { name: "Make card images (12)" });

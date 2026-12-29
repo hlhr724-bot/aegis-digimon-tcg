@@ -531,3 +531,107 @@ test("the inherited thumbnail can be reframed without moving the main art", asyn
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect.poll(readColors).toEqual([1, 1]);
 });
+
+test("editing an alternate digivolution cost updates both the card text and the saved requirement", async ({
+  api,
+  signUp,
+}) => {
+  const { page, account } = await signUp({ name: "Cost Check", width: 1330, height: 880 });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { name: "Lab Review", setCode: "LBR", description: "" },
+  });
+  await page.goto("/community/custom/lab");
+  await page.getByRole("button", { name: "Add card: Lab Review" }).click();
+  await page.getByRole("textbox", { name: "Card name", exact: true }).fill("Motionmon");
+  await page.getByRole("textbox", { name: "Effect", exact: true }).fill("[Digivolve] [Mournmon]: Cost 3");
+  const steps = page.getByRole("navigation", { name: "Card steps" });
+  await steps.getByRole("button", { name: "Effects" }).click();
+  const value = page.getByRole("button", { name: "Change: 3", exact: true });
+  await expect(value).toBeVisible({ timeout: 10000 });
+  await value.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /^Less:/ }).click();
+  await dialog.getByRole("button", { name: "Use this value" }).click();
+  await expect(page.getByRole("button", { name: "Change: 2", exact: true })).toBeVisible();
+  await expect(page.locator(".cc-sentence-text").first()).toContainText("Cost 2");
+  await expect(page.getByText("Check the printed text", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Confirm effects", exact: true }).click();
+  await saveCard(page);
+  const set = await api.request<OwnCustomSet>({ account, path: "/account/custom-sets/" + setId });
+  expect(set.cards[0]!.facts.effectText).toContain("Cost 2");
+  expect(JSON.parse(set.cards[0]!.script!)).toMatchObject({ digivolutionRequirement: [{ cost: 2 }] });
+});
+
+test("testing a new card against the bot creates a private preview and opens a playable deck editor", async ({
+  api,
+  signUp,
+}) => {
+  const { page, account } = await signUp({ name: "Preview Check", width: 1330, height: 880 });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { name: "Lab Review", setCode: "LBR", description: "" },
+  });
+  await page.goto("/community/custom/lab");
+  await page.getByRole("button", { name: "Add card: Lab Review" }).click();
+  await page.getByRole("textbox", { name: "Card name", exact: true }).fill("Motionmon");
+  await page.getByRole("textbox", { name: "Effect", exact: true }).fill("[On Play] Gain 1 memory.");
+  const steps = page.getByRole("navigation", { name: "Card steps" });
+  await steps.getByRole("button", { name: "Effects" }).click();
+  await page.getByRole("button", { name: "Confirm effects", exact: true }).click();
+  await steps.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("button", { name: "Test against the bot", exact: true }).click();
+  await expect(page.getByText("You have no deck for this set", { exact: true })).toBeVisible();
+  const set = await api.request<OwnCustomSet>({ account, path: "/account/custom-sets/" + setId });
+  expect(set.cards[0]!.facts.name).toBe("Motionmon");
+  expect(set.builds).toMatchObject([{ kind: "preview", cardCount: 1 }]);
+  await page.getByRole("link", { name: "Build deck", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/community/custom/sets/${setId}/decks/new$`));
+  await expect(page.getByRole("textbox", { name: "Deck name" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add Motionmon, 0 in deck", exact: true })).toBeVisible();
+});
+
+test("batch image generation skips a card deleted in another tab", async ({ api, signUp }) => {
+  const { page, account } = await signUp({ name: "Image Check", width: 1330, height: 880 });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { name: "Lab Review", setCode: "LBR", description: "" },
+  });
+  const path = "/account/custom-sets/" + setId;
+  const cardPath = path + "/cards/1";
+  const facts = {
+    name: "Motionmon",
+    kind: "Digimon",
+    colors: ["Purple"],
+    level: 3,
+    playCost: 3,
+    dp: 2000,
+    evoCosts: [],
+    attributes: [],
+    types: [],
+  };
+  await api.request({ account, method: "POST", path: path + "/cards", body: { cards: [facts] } });
+  await page.goto("/community/custom/sets/" + setId + "/edit");
+  await page.route("**" + cardPath, async (route) => {
+    if (route.request().method() === "PUT") {
+      await api.request({ account, method: "DELETE", path: cardPath });
+      const removed = await api.request<OwnCustomSet>({ account, path });
+      expect(removed.cards).toHaveLength(0);
+    }
+    await route.continue();
+  });
+  const save = page.waitForResponse((r) => r.url().endsWith(cardPath) && r.request().method() === "PUT");
+  await page.getByRole("button", { name: /Make card images/ }).click();
+  const response = await save;
+  expect(response.status()).toBe(409);
+  await expect(page.getByRole("dialog", { name: "Make card images" })).toHaveCount(0);
+  const after = await api.request<OwnCustomSet>({ account, path });
+  expect(after.cards).toHaveLength(0);
+  expect(after.retiredCardNumbers).toEqual([1]);
+});

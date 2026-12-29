@@ -1,3 +1,4 @@
+import { canAddCustomCard } from "@aegis/shared/customCards/canAddCustomCard";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomListingStatus } from "@aegis/shared/customCards/CustomListingStatus";
 import type { OwnCustomSetSummary } from "@aegis/shared/customCards/CustomSetContracts";
@@ -73,7 +74,7 @@ export function OwnSetCard({ set, navigate }: Props) {
         >
           {openLabel}
         </Button>
-        {!isBlocked && cardCount < customCardLimits.cardsPerSet ? (
+        {!isBlocked && canAddCustomCard(set) ? (
           <Button
             variant="secondary"
             icon={Icons.Plus}

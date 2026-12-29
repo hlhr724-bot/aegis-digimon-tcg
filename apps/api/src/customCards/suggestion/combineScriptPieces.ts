@@ -1,7 +1,7 @@
 import type { AuthorScript } from "@aegis/shared/customCards/script/getAuthorScript";
 import { listScriptLeaves } from "#api/customCards/suggestion/listScriptLeaves";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
-import { scriptRequirementKeys } from "#api/customCards/suggestion/ScriptRequirementKey";
+import { scriptRequirementKeys } from "@aegis/shared/customCards/ScriptRequirementKey";
 
 const useLimitKeys: ReadonlySet<string> = new Set(["sharedUseKey", "oncePerTurnKey"]);
 

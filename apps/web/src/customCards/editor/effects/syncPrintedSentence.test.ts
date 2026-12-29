@@ -79,6 +79,55 @@ describe("updating a printed effect in place", () => {
     expect(inherited?.rows.map(({ effectIndexes }) => effectIndexes)).toEqual([[1], [2]]);
   });
 
+  it("updates only the cost of the selected digivolution requirement", () => {
+    const first = "[Digivolve] [Mournmon]: Cost 3";
+    const second = "[Digivolve] [Mistmon]: Cost 3";
+    const { facts } = setup([1]);
+    facts.effectText = first + "\n" + second;
+    const previous: CompiledCard = {
+      coverage: "full",
+      residual: [],
+      effects: [],
+      digivolutionRequirement: ["Mournmon", "Mistmon"].map((name) => ({
+        namesExact: [name],
+        cost: 3,
+        isAlternate: true,
+      })),
+    };
+    const suggestion: CustomScriptSuggestion = {
+      script: formatCustomScript(previous),
+      isComplete: true,
+      clauses: [first, second].map((text) => ({
+        section: "effect",
+        text,
+        match: "exact",
+        effectCount: 0,
+        requirementCounts: { digivolutionRequirement: 1 },
+        cardIds: [],
+        similar: [],
+      })),
+    };
+    const row = getSentenceRows({ suggestion, script: previous })[0]!.rows[1]!;
+    const edited = {
+      ...previous,
+      digivolutionRequirement: previous.digivolutionRequirement!.map((item, index) => ({
+        ...item,
+        cost: index === 1 ? 2 : 3,
+      })),
+    };
+    const result = syncPrintedSentence({
+      facts,
+      textKey: "effectText",
+      suggestion,
+      row,
+      previousClauses: [first],
+      previous,
+      edited,
+    });
+    expect(result?.printedChange?.after).toBe(first + "\n[Digivolve] [Mistmon]: Cost 2");
+    expect(result?.reading.suggestion.clauses[1]?.text).toBe("[Digivolve] [Mistmon]: Cost 2");
+  });
+
   it("keeps the original when the new version would exceed the printed text limit", () => {
     const input = setup([1]);
     input.facts.inheritedEffectText = one.padEnd(customCardLimits.cardTextMaxLength, "a");

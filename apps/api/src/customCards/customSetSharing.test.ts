@@ -43,6 +43,7 @@ describe("custom set library", () => {
       error: "own_set",
     });
     await server.read({ method: "PUT", path: entry, user: player });
+    await server.addCard({ user: author, setId, cardNumber: 2 });
     await server.publish({ user: author, setId });
     expect(await server.read(library)).toMatchObject({
       sets: [{ set: { setId, latestBuild: { version: 2 } }, addedBuild: { version: 1 } }],

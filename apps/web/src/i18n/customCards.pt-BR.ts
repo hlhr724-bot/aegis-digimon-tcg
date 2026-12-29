@@ -86,6 +86,7 @@ export const customCardsPtBR: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidRequest": "Alguns dados não são válidos. Verifique e tente novamente.",
   "customCards.error.invalidFacts": "Alguns dados da carta não são válidos. Verifique os campos marcados.",
   "customCards.error.setNotFound": "Este set não está disponível. Peça um novo link ao autor.",
+  "customCards.error.cardChanged": "Esta carta mudou. Recarregue o set antes de salvar de novo.",
   "customCards.error.cardNotFound": "Esta carta não está no set.",
   "customCards.error.deckNotFound": "Este deck não está disponível.",
   "customCards.error.buildNotFound": "Esta versão do set não está disponível.",

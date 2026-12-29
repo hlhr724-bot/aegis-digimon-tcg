@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  customRoomInviteUrl,
-  roomCodeFromSearch,
-  roomInviteUrl,
-  spectatorCodeFromSearch,
-  spectatorInviteUrl,
-} from "./roomInvite";
+import { roomCodeFromSearch, roomInviteUrl, spectatorCodeFromSearch, spectatorInviteUrl } from "@/roomInvite";
+import { getCustomRoomInviteUrl } from "@/getCustomRoomInviteUrl";
 
 describe("room invite links", () => {
   it("builds a lobby link carrying the code", () => {
@@ -13,7 +8,7 @@ describe("room invite links", () => {
   });
 
   it("sends the guest of a custom room to the custom play screen", () => {
-    expect(customRoomInviteUrl("ab12cd", "https://aegis.example")).toBe(
+    expect(getCustomRoomInviteUrl({ roomCode: "ab12cd", origin: "https://aegis.example" })).toBe(
       "https://aegis.example/play/custom/rooms/AB12CD",
     );
   });

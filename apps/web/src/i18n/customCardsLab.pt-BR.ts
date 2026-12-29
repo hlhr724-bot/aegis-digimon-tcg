@@ -125,6 +125,8 @@ export const customCardsLabPtBR: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.workspace.publish": "Publicar v{version}",
   "cardLab.workspace.about": "Sobre",
   "cardLab.workspace.addCard": "Adicionar carta",
+  "cardLab.workspace.noNumbers":
+    "Todos os números de carta deste set já foram usados. Crie outro set para adicionar mais cartas.",
   "cardLab.workspace.cardLimit":
     "Este set já tem {count} cartas, que é o limite. Exclua uma carta para adicionar outra.",
   "cardLab.workspace.searchCards": "Buscar cartas do set",

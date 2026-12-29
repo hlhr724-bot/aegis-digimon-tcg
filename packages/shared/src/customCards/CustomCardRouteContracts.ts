@@ -30,7 +30,7 @@ import type {
   CustomListing,
   CustomQueueWaitingResponse,
   CustomSetCard,
-  CustomSetCardInput,
+  PutCustomCardRequest,
   CustomSetLibraryResponse,
   CustomSetPage,
   LibraryCustomSet,
@@ -54,7 +54,7 @@ export type CustomCardRouteContracts = RouteContracts<{
   updateSet: { request: UpdateCustomSetRequest; response: OwnCustomSet };
   deleteSet: { request: null; response: null };
   createCards: { request: CreateCustomSetCardsRequest; response: OwnCustomSet };
-  putCard: { request: CustomSetCardInput; response: CustomSetCard };
+  putCard: { request: PutCustomCardRequest; response: CustomSetCard };
   deleteCard: { request: null; response: null };
   suggestScript: { request: SuggestCustomScriptRequest; response: CustomScriptSuggestion };
   uploadImage: { request: Uint8Array; response: CustomImageUploadResponse };

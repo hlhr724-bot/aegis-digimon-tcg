@@ -39,6 +39,7 @@ export interface OwnCustomSetSummary extends CustomSetProfile {
   listing: CustomListing;
   moderation: { state: CustomSetModerationState; note: string | null };
   cardCount: number;
+  retiredCardNumbers?: number[];
   updatedAt: number;
 }
 
@@ -48,6 +49,10 @@ export interface CustomSetCardInput {
   artImageHash: string | null;
   faceImageHash: string | null;
   script: string | null;
+}
+
+export interface PutCustomCardRequest extends CustomSetCardInput {
+  expectedUpdatedAt?: number | null;
 }
 
 export interface CreateCustomSetCardsRequest {

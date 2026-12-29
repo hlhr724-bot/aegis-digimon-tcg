@@ -3,6 +3,7 @@ export const CustomCardsError = {
   INVALID_REQUEST: { name: "INVALID_REQUEST", value: "invalid_request" },
   INVALID_FACTS: { name: "INVALID_FACTS", value: "invalid_facts" },
   SET_NOT_FOUND: { name: "SET_NOT_FOUND", value: "set_not_found" },
+  CARD_CHANGED: { name: "CARD_CHANGED", value: "card_changed" },
   CARD_NOT_FOUND: { name: "CARD_NOT_FOUND", value: "card_not_found" },
   DECK_NOT_FOUND: { name: "DECK_NOT_FOUND", value: "deck_not_found" },
   BUILD_NOT_FOUND: { name: "BUILD_NOT_FOUND", value: "build_not_found" },

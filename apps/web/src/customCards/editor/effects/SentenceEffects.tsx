@@ -1,3 +1,6 @@
+import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
+import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import type { RequirementRange } from "@/customCards/editor/effects/getSentenceRows";
 import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { useMemo, useRef, useState } from "react";
@@ -41,6 +44,9 @@ type Props = {
   suggestedEffects?: readonly CardEffect[];
   missingDetails?: CompiledCard;
   showsCardDetails?: boolean;
+  requirements?: readonly RequirementRange[];
+  printedLocation?: PrintedOnlyClause;
+  otherPrintedClauses?: PrintedOnlyClause[];
   isPrintedOnly?: boolean;
   messages: ReadbackMessages;
   onEdited?: (script: CompiledCard, removedIndex?: number) => void;
@@ -67,6 +73,9 @@ export function SentenceEffects({
   suggestedEffects = [],
   missingDetails,
   showsCardDetails = false,
+  requirements = [],
+  printedLocation,
+  otherPrintedClauses = [],
   isPrintedOnly = false,
   messages,
   onEdited,
@@ -81,7 +90,12 @@ export function SentenceEffects({
     const effect = readback.effects[index];
     return effect ? [{ effect, index }] : [];
   });
-  const cardDetails = showsCardDetails ? readback.cardDetails : [];
+  const cardDetails = showsCardDetails
+    ? readback.cardDetails
+    : requirements.flatMap(({ key, start, count }) => {
+        const values = script[key]?.slice(start, start + count);
+        return values?.length ? readCustomScript({ effects: [], [key]: values }).cardDetails : [];
+      });
   const isEmpty = effects.length === 0 && cardDetails.length === 0;
   const canStart = Boolean(
     onEdited &&
@@ -107,7 +121,13 @@ export function SentenceEffects({
     onEdited &&
     ((segment: ReadbackValueSegment, token: HTMLElement) => {
       token.focus();
-      setDialog({ kind: "value", segment, token });
+      const [key, index, ...rest] = segment.path;
+      const range = requirements.find((entry) => entry.key === key);
+      const target =
+        range && typeof key === "string" && typeof index === "number"
+          ? { ...segment, path: [key, index + range.start, ...rest] }
+          : segment;
+      setDialog({ kind: "value", segment: target, token });
     });
 
   function apply(validation: CustomScriptValidation, removedIndex?: number) {
@@ -152,9 +172,17 @@ export function SentenceEffects({
   }
 
   function setPrintedOnly(isOnlyPrinted: boolean) {
-    const others = (script.printedOnly ?? []).filter((printed) => printed !== sentence);
-    const sentences = isOnlyPrinted && sentence !== undefined ? [...others, sentence] : others;
-    apply(setCustomScriptValue({ script, path: ["printedOnly"], value: sentences.length > 0 ? sentences : undefined }));
+    if (!printedLocation) {
+      return;
+    }
+    const clauses = isOnlyPrinted ? [...otherPrintedClauses, printedLocation] : otherPrintedClauses;
+    const updated = { ...script };
+    delete updated.printedOnly;
+    delete updated.printedOnlyClauses;
+    if (clauses.length) {
+      updated.printedOnlyClauses = clauses;
+    }
+    apply(validateCustomScript(updated));
   }
 
   function addKnownEffect() {

@@ -13,14 +13,30 @@ type Params = {
   art: { blob: Blob; hash: string } | null;
   artCrop: CustomCardArtCrop;
   script: string | null;
+  expectedUpdatedAt?: number | null;
 };
 
-export async function saveCard({ setId, facts, face, art, artCrop, script }: Params): Promise<CustomSetCard> {
+export async function saveCard({
+  setId,
+  facts,
+  face,
+  art,
+  artCrop,
+  script,
+  expectedUpdatedAt,
+}: Params): Promise<CustomSetCard> {
   const image = await exportCustomCardFace({ ...face, facts, art: art?.blob ?? null, artCrop });
   const faceImageHash = await uploadCustomImage({ setId, image });
   return customCardsApi.putCard({
     setId,
     cardNumber: face.cardNumber,
-    request: { facts, artMode: face.artMode, artImageHash: art?.hash ?? null, faceImageHash, script },
+    request: {
+      expectedUpdatedAt,
+      facts,
+      artMode: face.artMode,
+      artImageHash: art?.hash ?? null,
+      faceImageHash,
+      script,
+    },
   });
 }

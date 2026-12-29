@@ -13,13 +13,14 @@ import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { resolveCustomDeck } from "@aegis/shared/customCards/resolveCustomDeck";
 import { isScriptedCustomCard } from "@aegis/shared/customCards/isScriptedCustomCard";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import type { Account, AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
-import { buildCustomCardDefinitions } from "#api/customCards/buildCustomCardDefinitions";
+import { buildCustomCardDefinitions } from "@aegis/shared/customCards/buildCustomCardDefinitions";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { customStorageLimits } from "#api/customCards/customStorageLimits";
 import { getCustomCardColors } from "#api/customCards/getCustomCardColors";
@@ -41,6 +42,7 @@ type BuildRow = {
   account_id: string;
   moderation_state: CustomSetModerationState;
   deleted_at: string | null;
+  visibility: CustomSetVisibility;
   kind: CustomBuildKind;
   version: number | null;
   card_count: number;
@@ -71,13 +73,16 @@ export class CustomBuildStore {
           return { ok: false, blockers };
         }
         const contentHash = hashContent(set);
-        const latest = set.builds[0];
-        if (request.kind === CustomBuildKind.PREVIEW.value && latest !== undefined) {
+        const latest = request.kind === CustomBuildKind.PREVIEW.value ? set.builds[0] : set.latestBuild;
+        if (latest) {
           const { rows } = await database.query(
             "SELECT 1 FROM custom_set_builds WHERE set_id=$1 AND build=$2 AND content_hash=$3",
             [setId, latest.build, contentHash],
           );
           if (rows.length > 0) {
+            if (request.kind === CustomBuildKind.PUBLISHED.value && set.updatedAt > latest.createdAt) {
+              await database.query("UPDATE custom_sets SET updated_at=$2 WHERE id=$1", [setId, latest.createdAt]);
+            }
             return { ok: true, build: latest };
           }
         }
@@ -123,7 +128,8 @@ export class CustomBuildStore {
     }
     const { name, authorName } = JSON.parse(row.payload) as CustomBuildPayload;
     const isAvailable = row.deleted_at === null && row.moderation_state === CustomSetModerationState.OK.value;
-    const isPublished = row.kind === CustomBuildKind.PUBLISHED.value;
+    const isPublished =
+      row.kind === CustomBuildKind.PUBLISHED.value && row.visibility !== CustomSetVisibility.DRAFT.value;
     const isOwnBotMatch = accountId === row.account_id && playMode === CustomPlayMode.BOT.value;
     return {
       set: {
@@ -151,7 +157,7 @@ export class CustomBuildStore {
   private async findBuild({ setId, build }: CustomBuildReference): Promise<BuildRow | undefined> {
     await this.accounts.ensureReady();
     const { rows } = await this.accounts.pool.query<BuildRow>(
-      `SELECT s.account_id, s.moderation_state, s.deleted_at, b.kind, b.version, b.card_count, b.manual_count,
+      `SELECT s.account_id, s.moderation_state, s.deleted_at,s.visibility, b.kind, b.version, b.card_count, b.manual_count,
          b.byte_size, b.payload
        FROM custom_set_builds b JOIN custom_sets s ON s.id=b.set_id WHERE b.set_id=$1 AND b.build=$2`,
       [setId, build],
@@ -270,8 +276,10 @@ async function publishBuild({ set, build, database }: Omit<PayloadParams, "kind"
   );
   await database.query("UPDATE custom_sets SET published_build=$2 WHERE id=$1", [set.setId, build]);
   if (set.latestBuild === null) {
-    await database.query("UPDATE custom_sets SET visibility='unlisted' WHERE id=$1 AND visibility='draft'", [
+    await database.query("UPDATE custom_sets SET visibility=$2 WHERE id=$1 AND visibility=$3", [
       set.setId,
+      CustomSetVisibility.UNLISTED.value,
+      CustomSetVisibility.DRAFT.value,
     ]);
   }
 }
@@ -280,9 +288,10 @@ async function deleteOldPreviews({ set, database }: Omit<PayloadParams, "kind">)
   const previews = set.builds.filter(({ kind }) => kind === CustomBuildKind.PREVIEW.value);
   const newestToDelete = previews[customStorageLimits.previewBuildsPerSet - 1];
   if (newestToDelete !== undefined) {
-    await database.query("DELETE FROM custom_set_builds WHERE set_id=$1 AND kind='preview' AND build<=$2", [
+    await database.query("DELETE FROM custom_set_builds WHERE set_id=$1 AND kind=$3 AND build<=$2", [
       set.setId,
       newestToDelete.build,
+      CustomBuildKind.PREVIEW.value,
     ]);
   }
 }
@@ -291,5 +300,9 @@ function canReadBuild({ row, isOwner, isAdmin }: { row: BuildRow; isOwner: boole
   if (row.kind === CustomBuildKind.PREVIEW.value) {
     return isOwner && row.deleted_at === null;
   }
-  return row.moderation_state === CustomSetModerationState.OK.value || isOwner || isAdmin;
+  return (
+    isOwner ||
+    isAdmin ||
+    (row.moderation_state === CustomSetModerationState.OK.value && row.visibility !== CustomSetVisibility.DRAFT.value)
+  );
 }

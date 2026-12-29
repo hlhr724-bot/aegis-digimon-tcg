@@ -5,7 +5,7 @@ import { formatCustomBuildReference } from "@aegis/shared/customCards/formatCust
 import { formatCustomBuildReferences } from "@aegis/shared/customCards/formatCustomBuildReferences";
 import { parseCustomBuildReference } from "@aegis/shared/customCards/parseCustomBuildReference";
 import { parseCustomBuildReferences } from "@aegis/shared/customCards/parseCustomBuildReferences";
-import type { Seat } from "@aegis/shared";
+import type { Seat } from "@aegis/shared/schema/enums";
 import type { Account, AccountStore } from "#api/accounts/AccountStore";
 import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
 import { acquireCustomBuild } from "#api/engine/customCards/acquireCustomBuild";
@@ -115,6 +115,9 @@ export class CustomRoomMatch {
     this.#seatBuilds[seat] = parseCustomBuildReference(customBuild);
     const seated = this.#seatBuilds.filter((build) => build !== undefined);
     if (seated.length > 0) {
+      for (const reference of this.builds) {
+        this.releasePlayer(formatCustomBuildReference(reference));
+      }
       this.builds.splice(0, this.builds.length, ...parseCustomBuildReferences(formatCustomBuildReferences(seated)));
     }
   }
@@ -157,6 +160,7 @@ export class CustomRoomMatch {
       logError("[custom-cards] a room could not load its build", { roomId, build, refusal: acquisition });
       return refuseJoin({ roomId, reason: CustomRoomRefusal.BUILD_NOT_LOADED.value, accountId });
     }
+    this.releasePlayer(holder);
     this.#releases.set(holder, acquisition.release);
   }
 }

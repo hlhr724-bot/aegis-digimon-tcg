@@ -1,3 +1,4 @@
+import { canAddCustomCard } from "@aegis/shared/customCards/canAddCustomCard";
 import { useMemo, useState } from "react";
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
@@ -91,10 +92,13 @@ export function WorkspaceCards({
       ),
     [publishBlockers],
   );
-  const isFull = cards.length >= customCardLimits.cardsPerSet;
+  const isFull = !canAddCustomCard(set);
   const missingImageCount = listCardsWithoutImage(cards).length;
   const addCard = () => navigate(customCardsRoutes.newCard({ setId }));
 
+  if (cards.length === 0 && isFull) {
+    return <p className="cc-lab-lead">{t("cardLab.workspace.noNumbers")}</p>;
+  }
   if (cards.length === 0) {
     return (
       <EmptyState
@@ -193,7 +197,13 @@ export function WorkspaceCards({
             ))}
           </ChipRow>
         </div>
-        {isFull ? <p className="cc-lab-lead">{t("cardLab.workspace.cardLimit", { count: cards.length })}</p> : null}
+        {isFull ? (
+          <p className="cc-lab-lead">
+            {cards.length >= customCardLimits.cardsPerSet
+              ? t("cardLab.workspace.cardLimit", { count: cards.length })
+              : t("cardLab.workspace.noNumbers")}
+          </p>
+        ) : null}
         {isFull && missingImageCount === 0 ? null : (
           <div className="cc-workspace-cards__actions">
             {isFull ? null : (

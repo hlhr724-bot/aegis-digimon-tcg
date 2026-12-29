@@ -52,7 +52,7 @@ export function installPublicCustomSetRoutes({ router, accounts, getQueueWaiting
       const image = await images.read({ hash, viewer });
       const scope = image.isPublic && canUseCustomCards(undefined) ? "public" : "private";
       res.set({
-        "Cache-Control": `${scope}, max-age=31536000, immutable`,
+        "Cache-Control": `${scope}, no-cache, must-revalidate`,
         "Content-Type": image.contentType,
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Content-Disposition": 'inline; filename="custom-card"',

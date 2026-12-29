@@ -73,6 +73,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "085-account-replays-match-index",
         "086-account-sanctions",
         "087-custom-cards",
+        "088-retired-custom-card-numbers",
       ]);
       expect(
         (

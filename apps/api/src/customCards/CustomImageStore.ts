@@ -1,3 +1,5 @@
+import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { createHash } from "node:crypto";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
@@ -70,8 +72,8 @@ export class CustomImageStore {
   private async isPublic(hash: string): Promise<boolean> {
     const { rows: published } = await this.accounts.pool.query(
       `SELECT 1 FROM custom_published_images p JOIN custom_sets s ON s.id=p.set_id
-       WHERE p.hash=$1 AND s.moderation_state='ok' LIMIT 1`,
-      [hash],
+       WHERE p.hash=$1 AND s.moderation_state=$2 AND s.visibility<>$3 LIMIT 1`,
+      [hash, CustomSetModerationState.OK.value, CustomSetVisibility.DRAFT.value],
     );
     if (published.length > 0) {
       return true;

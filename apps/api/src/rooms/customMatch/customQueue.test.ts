@@ -169,6 +169,12 @@ describe("custom queue", () => {
     const set = await rooms.createSet({ user: third });
     expect((await play(set, third)).roomId).toBe(waiting.roomId);
     expect(opponent.room.state.customBuild).toBe(`${set.customBuild},${second.customBuild}`);
+    expect(getCardDefinition(first.cardId)).toBeUndefined();
+    expect(getCardDefinition(second.cardId)).toBeDefined();
+    expect(getCardDefinition(set.cardId)).toBeDefined();
+    leave(opponent);
+    await vi.waitFor(() => expect(getCardDefinition(second.cardId)).toBeUndefined());
+    expect(getCardDefinition(set.cardId)).toBeDefined();
     await opponent.room.disconnect();
     for (const { cardId } of [first, second, set]) {
       expect(getCardDefinition(cardId)).toBeUndefined();

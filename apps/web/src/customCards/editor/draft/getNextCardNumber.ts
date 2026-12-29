@@ -1,8 +1,11 @@
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
-import type { CustomSetCard } from "@aegis/shared/customCards/CustomSetContracts";
+import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 
-export function getNextCardNumber(cards: readonly Pick<CustomSetCard, "cardNumber">[]): number {
-  const numbers = new Set(cards.map(({ cardNumber }) => cardNumber));
+export function getNextCardNumber({
+  cards,
+  retiredCardNumbers = [],
+}: Pick<OwnCustomSet, "cards" | "retiredCardNumbers">): number {
+  const numbers = new Set([...retiredCardNumbers, ...cards.map(({ cardNumber }) => cardNumber)]);
   const next = Math.max(0, ...numbers) + 1;
   if (next <= customCardLimits.cardNumberMax) {
     return next;

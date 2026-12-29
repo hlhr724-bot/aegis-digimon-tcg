@@ -1,3 +1,4 @@
+import type { PrintedOnlyClause } from "#shared/customCards/PrintedOnlyClause";
 // `CardEffect` (one trigger window) and the per-card compiled record.
 
 import type { Action } from "./actions/action.js";
@@ -113,6 +114,7 @@ export interface CompiledCard {
   /** Structural capture only; the pairing behavior is not yet executed. */
   mindLinkRequirement?: MindLinkRequirement[];
   printedOnly?: string[];
+  printedOnlyClauses?: PrintedOnlyClause[];
 }
 
 /** The whole effects.json shape: cardId -> compiled record. */

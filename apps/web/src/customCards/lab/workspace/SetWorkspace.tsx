@@ -1,8 +1,7 @@
+import { useBotPreview } from "@/customCards/lab/workspace/useBotPreview";
+import { canAddCustomCard } from "@aegis/shared/customCards/canAddCustomCard";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CustomPublishBlocker } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
-import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
-import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
@@ -11,11 +10,8 @@ import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { useDraftCustomBuild } from "@/customCards/builds/useDraftCustomBuild";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
-import { ActionError } from "@/customCards/lab/shared/ActionError";
 import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
 import { LabTabs } from "@/customCards/lab/shared/LabTabs";
-import { useAction } from "@/customCards/lab/shared/useAction";
-import { BlockerList } from "@/customCards/lab/workspace/BlockerList";
 import { CardImagesDialog } from "@/customCards/lab/workspace/CardImagesDialog";
 import { emptyPasteCardsDraft } from "@/customCards/lab/workspace/emptyPasteCardsDraft";
 import { getNextVersion } from "@/customCards/lab/workspace/getNextVersion";
@@ -52,13 +48,12 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const [tab, setTab] = useState<WorkspaceTab>(WorkspaceTab.CARDS.value);
   const [dialog, setDialog] = useState<WorkspaceDialog>();
   const [pasteDraft, setPasteDraft] = useState(emptyPasteCardsDraft);
-  const [testBlockers, setTestBlockers] = useState<CustomPublishBlocker[]>([]);
   const [deletion, setDeletion] = useState<Deletion>();
   const [firstAddedIndex, setFirstAddedIndex] = useState<number>();
   const addedFocusIndex = useRef<number>(undefined);
   const [message, setMessage] = useState<string>();
   const dismissMessage = useCallback(() => setMessage(undefined), []);
-  const { isPending: isTesting, error: testError, run: runTest } = useAction();
+  const { isTesting, testWithBot, feedback } = useBotPreview({ set, navigate });
   const { setId, setCode, name, cards, showcaseDecks, builds, moderation } = set;
   const isBlocked = moderation.state === CustomSetModerationState.BLOCKED.value;
   const publishedCount = builds.filter(({ kind }) => kind === CustomBuildKind.PUBLISHED.value).length;
@@ -88,20 +83,6 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
     setMessage(t("cardLab.cardImages.done", { count: madeCount }));
     closeDialog();
   }
-
-  const testWithBot = () =>
-    void runTest(async () => {
-      const result = await customCardsApi.createBuild({
-        setId,
-        request: { kind: CustomBuildKind.PREVIEW.value, notes: "" },
-      });
-      if (result.ok) {
-        navigate(customCardsRoutes.play({ setId, mode: CustomPlayMode.BOT.value }));
-        return;
-      }
-      setTestBlockers(result.blockers);
-      setDialog(WorkspaceDialog.TEST_BLOCKED.value);
-    });
 
   async function finishDeletion(deletedName: string) {
     await onReload();
@@ -173,7 +154,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
         onShare={openShare}
         onPublish={openPublish}
       />
-      <ActionError error={testError} />
+      {feedback}
       {isBlocked ? (
         <Alert tone="danger" title={t("cardLab.workspace.blockedTitle")}>
           <p>{t("cardLab.workspace.blockedBody")}</p>
@@ -226,7 +207,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
       </div>
       {isBlocked || cards.length === 0 || tab === WorkspaceTab.ABOUT.value ? null : (
         <div className="cc-workspace-bar">
-          {tab === WorkspaceTab.CARDS.value && cards.length < customCardLimits.cardsPerSet ? (
+          {tab === WorkspaceTab.CARDS.value && canAddCustomCard(set) ? (
             <Button
               variant="secondary"
               icon={Icons.Plus}
@@ -266,12 +247,6 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
       {dialog === WorkspaceDialog.SHARE.value ? (
         <SheetDialog eyebrow={name} title={t("cardLab.share.title")} onClose={closeDialog}>
           <SetSharing set={set} onChanged={onChanged} onReload={onReload} />
-        </SheetDialog>
-      ) : null}
-      {dialog === WorkspaceDialog.TEST_BLOCKED.value ? (
-        <SheetDialog title={t("cardLab.workspace.testBlockedTitle")} onClose={closeDialog}>
-          <p>{t("cardLab.workspace.testBlockedBody")}</p>
-          <BlockerList set={set} blockers={testBlockers} navigate={navigate} />
         </SheetDialog>
       ) : null}
       {deletion ? renderDeletion(deletion) : null}

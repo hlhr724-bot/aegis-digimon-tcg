@@ -1,3 +1,4 @@
+import type { ScriptRequirementKey } from "#shared/customCards/ScriptRequirementKey";
 import type { ScriptNumberRange } from "#shared/customCards/script/ScriptGrammar";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomClauseMatch } from "#shared/customCards/CustomClauseMatch";
@@ -19,6 +20,7 @@ export interface SuggestedClause {
   text: string;
   match: CustomClauseMatch;
   effectCount: number;
+  requirementCounts?: Partial<Record<ScriptRequirementKey, number>>;
   cardIds: string[];
   similar: SimilarOfficialClause[];
   digivolutionCostRange?: ScriptNumberRange;

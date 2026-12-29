@@ -141,7 +141,23 @@ export function EffectsStep({
   const sentences = sectionRows.flatMap(({ section, rows }) =>
     rows.map((row, index) => ({ id: `cc-sentence-${section}-${index}`, row })),
   );
-  const cardDetailRow = sentences.find(({ row }) => row.isUnderstood && row.clause.effectCount === 0)?.row;
+  function getOtherPrintedClauses(target: SentenceRow, removing = false) {
+    return sentences.flatMap(({ row }) => {
+      if (!row.isPrintedOnly || row === target) {
+        return [];
+      }
+      const { location } = row;
+      if (
+        removing &&
+        location.section === target.location.section &&
+        location.text === target.location.text &&
+        location.occurrence > target.location.occurrence
+      ) {
+        return [{ ...location, occurrence: location.occurrence - 1 }];
+      }
+      return [location];
+    });
+  }
 
   function changeByAuthor(text: string) {
     onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value }));
@@ -173,17 +189,25 @@ export function EffectsStep({
 
   function removeSentenceEffects(row: SentenceRow): ScriptDraft | undefined {
     const isAuthorWork = script.text !== "" && script.origin !== ScriptOrigin.SUGGESTION.value;
-    const hasDetails = row === cardDetailRow && row.missingDetails === undefined;
+    const hasDetails = row.requirements.length > 0 && row.missingDetails === undefined;
     if (!isAuthorWork || !validScript || (row.effectIndexes.length === 0 && !hasDetails && !row.isPrintedOnly)) {
       return undefined;
     }
-    const { printedOnly = [], ...effectScript } = validScript;
-    const keptPrintedOnly = printedOnly.filter((sentence) => sentence !== row.clause.text);
-    const remaining = {
-      ...(hasDetails ? EMPTY_SCRIPT : effectScript),
-      ...(keptPrintedOnly.length > 0 && { printedOnly: keptPrintedOnly }),
+    const keptPrintedOnly = getOtherPrintedClauses(row, true);
+    const remaining: CompiledCard = {
+      ...validScript,
+      printedOnly: undefined,
+      printedOnlyClauses: keptPrintedOnly.length > 0 ? keptPrintedOnly : undefined,
       effects: validScript.effects.filter((_, index) => !row.effectIndexes.includes(index)),
     };
+    for (const { key, start, count } of row.requirements) {
+      const kept = validScript[key]?.filter((_, index) => index < start || index >= start + count);
+      if (kept?.length) {
+        Object.assign(remaining, { [key]: kept });
+      } else {
+        delete remaining[key];
+      }
+    }
     const isEmpty = remaining.effects.length === 0 && !hasScriptBehavior(remaining);
     return changeScriptText({
       script,
@@ -345,7 +369,9 @@ export function EffectsStep({
       const scriptText = synced ? synced.text : formatCustomScript(edited);
       if (
         !synced &&
-        row?.effectIndexes.length &&
+        row &&
+        (row.effectIndexes.length > 0 || row.requirements.length > 0) &&
+        !script.isSyncPaused &&
         removedIndex === undefined &&
         edited.effects.length === shownScript.effects.length
       ) {
@@ -528,7 +554,9 @@ export function EffectsStep({
                           sentence={row.clause.text}
                           suggestedEffects={row.suggestedEffects}
                           missingDetails={row.missingDetails}
-                          showsCardDetails={row === cardDetailRow}
+                          requirements={row.requirements}
+                          printedLocation={row.location}
+                          otherPrintedClauses={getOtherPrintedClauses(row)}
                           isPrintedOnly={row.isPrintedOnly}
                           messages={messages}
                           onEdited={

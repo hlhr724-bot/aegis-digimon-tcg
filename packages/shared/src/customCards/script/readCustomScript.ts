@@ -32,14 +32,15 @@ function readEffect({ effect, index }: EffectParams): CustomScriptEffectReadback
 }
 
 export function readCustomScript(script: CompiledCard | AuthorScript): CustomScriptReadback {
-  const { effects, printedOnly, ...cardFields } = getAuthorScript(script) as unknown as ScriptObject & {
-    effects: ScriptObject[];
-    printedOnly?: string[];
-  };
-  const { readRemaining } = createReadbackReader({ familyName: "CompiledCard", value: cardFields, path: [] });
+  const { effects, printedOnly, printedOnlyClauses, ...cardFields } = getAuthorScript(script);
+  const { readRemaining } = createReadbackReader({
+    familyName: "CompiledCard",
+    value: cardFields as unknown as ScriptObject,
+    path: [],
+  });
   return {
-    effects: effects.map((effect, index) => readEffect({ effect, index })),
-    printedOnly: printedOnly ?? [],
+    effects: effects.map((effect, index) => readEffect({ effect: effect as unknown as ScriptObject, index })),
+    printedOnly: [...(printedOnly ?? []), ...(printedOnlyClauses ?? []).map(({ text }) => text)],
     cardDetails: readRemaining(),
   };
 }

@@ -12,7 +12,7 @@ import { readKeywordLine } from "#api/customCards/suggestion/readKeywordLine";
 import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
 import { readRuleLine } from "#api/customCards/suggestion/readRuleLine";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
-import type { ScriptRequirementKey } from "#api/customCards/suggestion/ScriptRequirementKey";
+import type { ScriptRequirementKey } from "@aegis/shared/customCards/ScriptRequirementKey";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 
 type Fields = Record<string, unknown>;

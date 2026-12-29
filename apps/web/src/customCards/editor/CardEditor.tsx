@@ -1,8 +1,11 @@
+import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { EmptyState } from "@/customCards/components/EmptyState";
+import { canAddCustomCard } from "@aegis/shared/customCards/canAddCustomCard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CustomCardFactsProblemCode } from "@aegis/shared/customCards/CustomCardFactsProblemCode";
-import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import { useBotPreview } from "@/customCards/lab/workspace/useBotPreview";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
@@ -91,7 +94,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     }),
   );
   const [overflows, setOverflows] = useState<CustomCardTextBlock[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
+  const { isTesting, testWithBot, feedback } = useBotPreview({ set, navigate });
+  const [isSavingCard, setIsSaving] = useState(false);
+  const isSaving = isSavingCard || isTesting;
   const [saveError, setSaveError] = useState<unknown>();
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -115,7 +120,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     ({ path, code }) => code !== CustomCardFactsProblemCode.REQUIRED.value && String(path[0]).endsWith("Text"),
   );
   const status = getScriptStatus({ facts: printedFacts, script });
-  const shownNumber = assignedNumber ?? getNextCardNumber(set.cards);
+  const shownNumber = assignedNumber ?? getNextCardNumber(set);
   const displayId = formatCustomCardDisplayId({ setCode, cardNumber: shownNumber });
   const shownArtMode = art.blob === null && art.hash === null ? CustomCardArtMode.NONE.value : artMode;
 
@@ -207,7 +212,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     try {
       const acceptedArt = artMode === CustomCardArtMode.NONE.value ? null : await cardArt.requireAccepted();
       const latestSet = assignedNumber === undefined ? await customCardsApi.getMySet({ setId }) : set;
-      const targetNumber = assignedNumber ?? getNextCardNumber(latestSet.cards);
+      const targetNumber = assignedNumber ?? getNextCardNumber(latestSet);
       const scriptToSave = getScriptToSave({ facts: printedFacts, script });
       const card = await saveCard({
         setId,
@@ -221,6 +226,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         art: acceptedArt,
         artCrop: crop,
         script: scriptToSave,
+        expectedUpdatedAt: assignedNumber === undefined ? null : undefined,
       });
       const isOwnDraft = scriptToSave === null && script.origin !== ScriptOrigin.SUGGESTION.value;
       scriptDraftStorage.write({
@@ -279,6 +285,26 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   }
 
   const cardNumbers = set.cards.map((card) => card.cardNumber).sort((first, second) => first - second);
+  if (assignedNumber === undefined && !canAddCustomCard(set)) {
+    return (
+      <EmptyState
+        title={
+          set.cardCount >= customCardLimits.cardsPerSet
+            ? t("cardLab.workspace.cardLimit", { count: set.cardCount })
+            : t("cardLab.workspace.noNumbers")
+        }
+        actions={
+          <Button onClick={() => navigate(customCardsRoutes.setWorkspace({ setId }))}>
+            {t("customCards.editor.check.backToSet")}
+          </Button>
+        }
+      />
+    );
+  }
+  const hasRoomForAnother = canAddCustomCard({
+    ...set,
+    cardCount: set.cardCount + Number(assignedNumber === undefined),
+  });
   const nextNumber = assignedNumber && cardNumbers.find((current) => current > assignedNumber);
   const isAutomatic = Object.values(ScriptStatus).some(({ value, isAutomatic: runs }) => value === status && runs);
   const previewedCard = {
@@ -346,6 +372,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         onDelete={assignedNumber === undefined ? undefined : () => setIsDeleting(true)}
         onSave={() => void save()}
       />
+      {feedback}
       {saveError === undefined ? null : (
         <Alert tone="danger" title={t("customCards.editor.save.failedTitle")}>
           <p>
@@ -419,16 +446,14 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
                 variant="secondary"
                 icon={Icons.Bot}
                 disabled={isSaving || !isAutomatic}
-                onClick={() =>
-                  void saveThen(() => navigate(customCardsRoutes.play({ setId, mode: CustomPlayMode.BOT.value })))
-                }
+                onClick={() => void saveThen(testWithBot)}
               >
                 {t("customCards.editor.check.testBot")}
               </Button>
               <Button
                 variant="ghost"
                 icon={nextNumber ? Icons.ArrowRight : Icons.Plus}
-                disabled={isSaving}
+                disabled={isSaving || (!nextNumber && !hasRoomForAnother)}
                 onClick={() =>
                   void saveThen(() =>
                     nextNumber ? navigate(customCardsRoutes.editCard({ setId, cardNumber: nextNumber })) : onNewCard(),

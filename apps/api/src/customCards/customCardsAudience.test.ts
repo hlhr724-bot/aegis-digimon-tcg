@@ -76,7 +76,7 @@ describe("custom cards audience", () => {
       path: `/community/custom-sets/images/${build.cards[0]!.definition.custom.faceImageHash}`,
     });
     expect(image.status).toBe(200);
-    expect(image.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+    expect(image.headers.get("cache-control")).toBe("public, no-cache, must-revalidate");
     expect(image.headers.get("x-content-type-options")).toBe("nosniff");
     expect(image.headers.get("content-security-policy")).toContain("sandbox");
     expect(image.headers.get("content-type")).toBe("image/jpeg");

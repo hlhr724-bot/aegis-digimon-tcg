@@ -1,3 +1,4 @@
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { CustomListingDecision } from "@aegis/shared/customCards/CustomListingDecision";
@@ -55,8 +56,8 @@ export class CustomModerationStore {
           throw new CustomCardsFailure(CustomCardsError.OWN_SET.value);
         }
         const { rows: builds } = await database.query<{ payload: string }>(
-          "SELECT payload FROM custom_set_builds WHERE set_id=$1 AND build=$2 AND kind='published'",
-          [setId, input.build],
+          "SELECT payload FROM custom_set_builds WHERE set_id=$1 AND build=$2 AND kind=$3",
+          [setId, input.build, CustomBuildKind.PUBLISHED.value],
         );
         if (builds[0] === undefined) {
           throw new CustomCardsFailure(CustomCardsError.BUILD_NOT_FOUND.value);
@@ -139,8 +140,9 @@ export class CustomModerationStore {
   async listListingRequests(): Promise<CustomListingRequest[]> {
     await this.accounts.ensureReady();
     const { rows } = await this.accounts.pool.query<CustomSetSummaryRow>(
-      `${customSetSummarySql} WHERE s.listing_status='pending' AND ${customSetSharedCondition}
+      `${customSetSummarySql} WHERE s.listing_status=$1 AND ${customSetSharedCondition}
        ORDER BY s.listing_requested_at, s.id LIMIT ${queueLimit}`,
+      [CustomListingStatus.PENDING.value],
     );
     return rows.map((row) => ({ set: toCustomSetSummary(row), requestedAt: Number(row.listing_requested_at) }));
   }
@@ -150,14 +152,19 @@ export class CustomModerationStore {
     const isApproved = input.decision === CustomListingDecision.APPROVE.value;
     const decided = await this.accounts.pool.query(
       `UPDATE custom_sets SET listing_status=$2, listing_note=$3, visibility=$4, listed_at=$5
-       WHERE id=$1 AND deleted_at IS NULL AND moderation_state='ok' AND visibility<>'draft'
-         AND listing_status IN (${isApproved ? "'pending'" : "'pending','approved'"})`,
+       WHERE id=$1 AND deleted_at IS NULL AND moderation_state=$6 AND visibility<>$7
+         AND (listing_status=$8 OR (listing_status=$9 AND $10::boolean))`,
       [
         setId,
         isApproved ? CustomListingStatus.APPROVED.value : CustomListingStatus.REJECTED.value,
         input.note ?? null,
         isApproved ? CustomSetVisibility.LISTED.value : CustomSetVisibility.UNLISTED.value,
         isApproved ? Date.now() : null,
+        CustomSetModerationState.OK.value,
+        CustomSetVisibility.DRAFT.value,
+        CustomListingStatus.PENDING.value,
+        CustomListingStatus.APPROVED.value,
+        !isApproved,
       ],
     );
     if (decided.rowCount !== 1) {
