@@ -1,13 +1,136 @@
 import { describe, it, expect } from "vitest";
-import { EffectTiming, requireCardDefinition, Zone } from "@aegis/shared";
-import { setupEngine, settle, type EngineSetup } from "../../engine/testkit/harness.js";
-import "./BT7-040.js";
-import "../LM/LM-059.js";
-import { advance } from "../../engine/testkit/advance.js";
-import { effectsOf } from "../../engine/effects/collect.js";
-import { observe } from "../../engine/testkit/observe.js";
+import type { Intent } from "@aegis/shared/protocol/intents";
+import { EffectTiming, Zone } from "@aegis/shared/schema/enums";
+import { requireCardDefinition } from "@aegis/shared/cards/registry";
+import { setupScenario } from "#api/engine/testkit/scenario";
+import fixture from "#api/engine/scenarios/variable-digi-burst.fixture";
+import { setupEngine, settle, type EngineSetup } from "#api/engine/testkit/harness";
+import "#api/cards/BT7/BT7-040";
+import "#api/cards/BT7/BT7-031";
+import "#api/cards/BT8/BT8-081";
+import "#api/cards/LM/LM-059";
+import { advance } from "#api/engine/testkit/advance";
+import { effectsOf } from "#api/engine/effects/collect";
+import { observe } from "#api/engine/testkit/observe";
+
+function digiBurstIntent(s: EngineSetup): Intent {
+  const host = s.perm("rasenmon");
+  const effect = observe(s.engine)
+    .activatableEffects(host)
+    .find((entry) => entry.effectKey.startsWith("BT7-040/"))!;
+  return { type: "activateEffect", sourceInstanceId: host.topCard.instanceId, effectKey: effect.effectKey };
+}
 
 describe("BT7-040 Rasenmon — Main Digi-Burst", () => {
+  it.each([3, 4, 5])("lets the player pay two chosen sources out of %i and keeps the others", async (size) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [
+          {
+            card: "BT7-040",
+            as: "rasenmon",
+            under: ["BT1-005", "BT7-031", "BT7-034", "BT7-039", "BT7-031"].slice(0, size),
+          },
+        ],
+      },
+      1: { battleArea: [{ card: "BT7-040", as: "target", dp: 15000 }] },
+    });
+    await s.ready();
+    const host = s.perm("rasenmon");
+    const sources = host.stack.map((card) => card.instanceId);
+    const intent = digiBurstIntent(s);
+    const memory = s.state.memory;
+    expect(s.engine.applyIntent(0, intent)).toEqual({ ok: true });
+    await settle(() => s.state.pendingDecision !== undefined || host.stack.length !== size);
+    const request = s.decisions.at(-1)?.req;
+    expect(request).toMatchObject({
+      kind: "selectCards",
+      seat: 0,
+      options: { candidateInstanceIds: sources, min: 1, max: Math.min(4, size) },
+    });
+    expect(host.stack).toHaveLength(size);
+    const selected = [sources[0]!, sources[2]!];
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: request!.decisionId,
+        response: { kind: "selectCards", instanceIds: selected },
+      }),
+    ).toEqual({ ok: true });
+    await settle(
+      () => !s.state.pendingDecision && s.engine.mainVerbContinuationsInFlight === 0 && host.stack.length === size - 2,
+    );
+    expect(host.stack.map((card) => card.instanceId)).toEqual(sources.filter((id) => !selected.includes(id)));
+    expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toEqual(expect.arrayContaining(selected));
+    expect(s.perm("target").currentDP).toBe(9000);
+    expect(s.state.memory).toBe(memory);
+    expect(s.engine.applyIntent(0, intent)).toMatchObject({ ok: false });
+  });
+
+  it("can pay Digi-Burst and trigger Fury Mode even without an opposing target", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: "BT7-040", as: "rasenmon", under: ["BT8-081", "BT7-034"], suspended: true }] },
+      },
+      { autoSelectCards: true, autoAcceptOptional: true },
+    );
+    await s.ready();
+    const host = s.perm("rasenmon");
+    expect(s.engine.applyIntent(0, digiBurstIntent(s))).toEqual({ ok: true });
+    await settle(() => !s.state.pendingDecision && s.engine.mainVerbContinuationsInFlight === 0);
+    expect(host.stack).toHaveLength(0);
+    expect(host.isSuspended).toBe(false);
+    expect(host.currentDP).toBe(14000);
+  });
+
+  it("resolves the chosen sources' inherited effects and expires the DP loss after the turn", async () => {
+    const s = setupScenario(fixture);
+    await s.ready();
+    const turn = s.engine.runOneTurn();
+    await advance(s.engine).waitForMainPhase(0);
+    const host = s.perm("rasenmon");
+    try {
+      expect(
+        s.engine.applyIntent(0, {
+          type: "digivolve",
+          permanentId: host.permanentId,
+          instanceId: s.inst("evolving").instanceId,
+        }),
+      ).toEqual({ ok: true });
+      await settle(() => host.stack.length === 4 && s.engine.mainVerbContinuationsInFlight === 0);
+      expect(s.state.memory).toBe(3);
+      expect(s.engine.applyIntent(0, digiBurstIntent(s))).toEqual({ ok: true });
+      await settle(() => s.state.pendingDecision !== undefined);
+      const request = s.decisions.at(-1)!.req;
+      expect(request.options).toMatchObject({ min: 1, max: 4 });
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: request.decisionId,
+          response: { kind: "selectCards", instanceIds: [s.inst("herissmon").instanceId, s.inst("filmon").instanceId] },
+        }),
+      ).toEqual({ ok: true });
+      await settle(() => !s.state.pendingDecision && s.engine.mainVerbContinuationsInFlight === 0);
+      expect(host.stack.map((card) => card.cardId)).toEqual(["BT7-003", "BT7-039"]);
+      expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toContain(s.inst("herissmon").instanceId);
+      expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toEqual([s.inst("filmon").instanceId]);
+      expect(s.perm("target").currentDP).toBe(5000);
+    } finally {
+      advance(s.engine).endMainPhaseIfOpen(0);
+      await turn;
+    }
+    expect(s.perm("target").currentDP).toBe(11000);
+  });
+
+  it("does not offer Digi-Burst without digivolution cards", async () => {
+    const s = setupEngine({
+      0: { battleArea: [{ card: "BT7-040", as: "rasenmon" }] },
+      1: { battleArea: [{ card: "BT7-040", as: "target" }] },
+    });
+    await s.ready();
+    expect(observe(s.engine).activatableEffects(s.perm("rasenmon"))).toHaveLength(0);
+  });
+
   it("trashes up to 4 digivolution cards and gives one opposing Digimon -3000 DP per card", async () => {
     const s = setupEngine(
       {
