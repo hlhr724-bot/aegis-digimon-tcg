@@ -124,15 +124,15 @@ export function ManualControls({ state, room, seat, selectedHand, selectedPerman
                   <>
                     <button
                       type="button"
-                      onClick={() => send({ action: ManualAction.ANSWER_UNDO.value, accept: true })}
-                    >
-                      {t("manual.accept")}
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => send({ action: ManualAction.ANSWER_UNDO.value, accept: false })}
                     >
                       {t("manual.decline")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => send({ action: ManualAction.ANSWER_UNDO.value, accept: true })}
+                    >
+                      {t("manual.accept")}
                     </button>
                   </>
                 ) : null}
@@ -150,15 +150,15 @@ export function ManualControls({ state, room, seat, selectedHand, selectedPerman
                   <>
                     <button
                       type="button"
-                      onClick={() => send({ action: ManualAction.ANSWER_RESULT.value, accept: true })}
-                    >
-                      {t("manual.accept")}
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => send({ action: ManualAction.ANSWER_RESULT.value, accept: false })}
                     >
                       {t("manual.decline")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => send({ action: ManualAction.ANSWER_RESULT.value, accept: true })}
+                    >
+                      {t("manual.accept")}
                     </button>
                   </>
                 ) : null}

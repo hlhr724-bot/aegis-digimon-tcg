@@ -59,18 +59,18 @@ export function RankedReportReviewPanel() {
           </div>
           <div className="ranked-report__actions">
             <Button
-              variant="danger"
-              disabled={busyId !== null}
-              onClick={() => void submitRuling(report.id, RankedReportStatus.CONFIRMED.value)}
-            >
-              {t("ranked.report.confirm")}
-            </Button>
-            <Button
               variant="secondary"
               disabled={busyId !== null}
               onClick={() => void submitRuling(report.id, RankedReportStatus.REJECTED.value)}
             >
               {t("ranked.report.reject")}
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busyId !== null}
+              onClick={() => void submitRuling(report.id, RankedReportStatus.CONFIRMED.value)}
+            >
+              {t("ranked.report.confirm")}
             </Button>
           </div>
         </article>

@@ -7,6 +7,7 @@ import { ReplayPlayer } from "./ReplayPlayer";
 import { ReplayCustomBuilds } from "@/customCards/match/ReplayCustomBuilds";
 import type { DeckListing } from "@/game/decks";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
+import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
 import "./replays.css";
 
 class ReplayRenderBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -26,7 +27,7 @@ type ReplayViewerProps = {
   initialIndex?: number;
   shareId?: string;
   onCopyDeck?: (deck: DeckListing) => void;
-  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
+  onPlayFromHere?: (position: ReplayPosition, opponent: ReplayPracticeOpponent) => void;
 };
 
 export function ReplayViewer({

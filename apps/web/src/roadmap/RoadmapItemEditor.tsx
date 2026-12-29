@@ -138,11 +138,11 @@ export function RoadmapItemEditor({
         {onRemove ? (
           confirmingRemoval ? (
             <>
-              <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => void run(onRemove)}>
-                {t("roadmap.admin.confirmRemove")}
-              </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmingRemoval(false)}>
                 {t("common.cancel")}
+              </Button>
+              <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => void run(onRemove)}>
+                {t("roadmap.admin.confirmRemove")}
               </Button>
             </>
           ) : (

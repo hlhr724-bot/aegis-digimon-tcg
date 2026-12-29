@@ -101,11 +101,11 @@ export function TournamentRuntimeControls({ detail, onChanged }: Props) {
             onChange={(event) => setReason(event.target.value)}
           />
           <div className="tournaments-detail__actions">
-            <Button variant="danger" disabled={busy || !reason.trim()} onClick={() => void cancelTournament()}>
-              {t("tournaments.controls.cancelYes")}
-            </Button>
             <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>
               {t("common.cancel")}
+            </Button>
+            <Button variant="danger" disabled={busy || !reason.trim()} onClick={() => void cancelTournament()}>
+              {t("tournaments.controls.cancelYes")}
             </Button>
           </div>
         </div>

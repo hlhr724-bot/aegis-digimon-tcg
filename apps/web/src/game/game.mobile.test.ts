@@ -277,6 +277,24 @@ describe("choice rows lead with the affirmative action", () => {
   });
 });
 
+describe("grid rows keep the affirmative action in the last column", () => {
+  it.each([
+    [
+      "./style/feedbackPort.css",
+      /\.game-result \.game-actions-row > \.aegis-button:first-child \{\s*grid-column-start:\s*-2/,
+    ],
+    ["./DnaMaterialChoiceOverlay.css", /\.dna-material-choice__actions\s+> button:last-child \{\s*grid-column:\s*2/],
+    [
+      "./overlay/effectPromptLayout.css",
+      /decision-overlay--card-choice\[data-prompt-surface\]\s+\.decision-overlay__footer\s+> \.aegis-button--primary:first-child \{\s*grid-column:\s*2/,
+    ],
+  ])("%s", (file, lastColumn) => {
+    const css = readFileSync(new URL(file, import.meta.url), "utf8");
+    expect(css).toMatch(lastColumn);
+    expect(css).toMatch(/grid-auto-flow:\s*dense/);
+  });
+});
+
 describe("large material rows put confirmation on the right", () => {
   it("lists secondary exits before the DigiXros confirmation", () => {
     const body = overlaySource("DigiXrosMaterialOverlay");

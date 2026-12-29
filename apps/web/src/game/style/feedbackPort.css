@@ -899,6 +899,7 @@
 
 .game-result .game-actions-row {
   display: grid;
+  grid-auto-flow: dense;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   width: 100%;
   min-width: 0;
@@ -926,6 +927,10 @@
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.game-result .game-actions-row > .aegis-button:first-child {
+  grid-column-start: -2;
 }
 
 /* The theme's ghost text is tuned for light paper; the splash scrim is always dark. */

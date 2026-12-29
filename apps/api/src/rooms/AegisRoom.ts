@@ -1354,10 +1354,10 @@ export class AegisRoom extends Room<{
       const battle = buildReplayPracticeBattle(options.replayPractice);
       if (
         !battle ||
-        !this.isBotRoom ||
+        this.isBotRoom === (options.private === true) ||
+        options.manualRoom ||
         options.rankedRoom ||
         options.tournamentRoom ||
-        options.private ||
         options.storyBattleId !== undefined ||
         options.devScenario !== undefined
       ) {
@@ -1367,9 +1367,11 @@ export class AegisRoom extends Room<{
       this.soloBattle = battle;
       this.scenarioFixture = battle.fixture;
       options.allowRollback = false;
+      options.matchTimer = false;
+      options.turnOrder = undefined;
     }
     if (options.controlsBothSeats !== undefined) {
-      if (options.controlsBothSeats !== true || !this.replayPractice) {
+      if (options.controlsBothSeats !== true || !this.replayPractice || !this.isBotRoom) {
         throw new ServerError(400, "Invalid replay practice room");
       }
       this.state.controlsBothSeats = true;
@@ -1923,6 +1925,7 @@ export class AegisRoom extends Room<{
       !this.isRankedRoom &&
       !this.isTournamentRoom &&
       !this.privateSealedGameId &&
+      !this.replayPractice &&
       this.devScenario === undefined
     );
   }
@@ -2847,12 +2850,13 @@ export class AegisRoom extends Room<{
       this.customBotDeck = getStorySeatDeck({ fixture: this.scenarioFixture, seat: 1 });
     } else if (this.soloBattle && this.scenarioFixture) {
       const battle = this.soloBattle;
+      const fixtureSeat = this.freeSeat();
       options = {
         ...options,
         displayName: battle.playerName ?? options.displayName,
-        deck: getStorySeatDeck({ fixture: this.scenarioFixture, seat: 0 }),
+        deck: getStorySeatDeck({ fixture: this.scenarioFixture, seat: fixtureSeat }),
         deckId: undefined,
-        deckName: battle.deckName,
+        deckName: fixtureSeat === 0 ? battle.deckName : battle.opponentName,
         community: undefined,
         botDeck: undefined,
       };
@@ -2902,10 +2906,9 @@ export class AegisRoom extends Room<{
     // breaks when a client disconnects and reconnects (e.g. React StrictMode
     // double-mounts, or genuine network reconnect).
     // Bot seats count as taken: a tournament bot may already be driving seat 0.
-    const taken = new Set<Seat>([...this.seatByClient.values(), ...this.occupiedBotSeats()]);
-    const seat: Seat = taken.has(0) ? 1 : 0;
+    const seat = this.freeSeat();
     this.debug(
-      `[AegisRoom] onJoin sessionId=${client.sessionId} seat=${seat} takenSeats=[${[...taken].join(",")}] totalClients=${this.clients.length} allSessionIds=[${this.clients.map((c) => c.sessionId).join(", ")}]`,
+      `[AegisRoom] onJoin sessionId=${client.sessionId} seat=${seat} totalClients=${this.clients.length} allSessionIds=[${this.clients.map((c) => c.sessionId).join(", ")}]`,
     );
     this.seatClient(client, seat, options);
     this.guestApproval?.noteSeated(client.sessionId);
@@ -2945,6 +2948,10 @@ export class AegisRoom extends Room<{
       this.placeSeriesArrival(seat, { client: reconnected, options });
     }
     return true;
+  }
+
+  private freeSeat(): Seat {
+    return [...this.seatByClient.values(), ...this.occupiedBotSeats()].includes(0) ? 1 : 0;
   }
 
   private seatClient(client: Client, seat: Seat, options: AegisJoinOptions): void {
@@ -3002,11 +3009,15 @@ export class AegisRoom extends Room<{
     this.matchStartRequested = true;
     this.readyTimeout?.clear();
     this.readyTimeout = undefined;
+    this.startFixture(this.scenarioFixture);
+  }
+
+  private startFixture(scenarioFixture: ScenarioFixture): void {
     const playerDeck = this.engine.stagedDecks[0]!;
     const storyFixture =
       this.storyOwnDeck && this.storyShuffle
-        ? withOwnStoryDeck({ fixture: this.scenarioFixture, deck: playerDeck, ...this.storyShuffle })
-        : this.scenarioFixture;
+        ? withOwnStoryDeck({ fixture: scenarioFixture, deck: playerDeck, ...this.storyShuffle })
+        : scenarioFixture;
     const fixture = bindScenarioDecks(storyFixture, [playerDeck, this.engine.stagedDecks[1]!]);
     this.recordReplayInput({ kind: "startScenarioFixture", fixture });
     this.withBatch(() => this.engine.startScenarioFixture(fixture));
@@ -3107,8 +3118,11 @@ export class AegisRoom extends Room<{
       void this.series()
         .markGamePlaying(this.tournamentGameId, this.roomId)
         .catch((error: unknown) => this.debugError("[AegisRoom] failed to mark tournament game playing", error));
-    this.recordReplayInput({ kind: "startMatch" });
-    this.withBatch(() => this.engine.startMatch());
+    if (this.scenarioFixture) this.startFixture(this.scenarioFixture);
+    else {
+      this.recordReplayInput({ kind: "startMatch" });
+      this.withBatch(() => this.engine.startMatch());
+    }
     this.publishActiveMatches();
   }
 

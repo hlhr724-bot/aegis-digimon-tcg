@@ -30,11 +30,11 @@ export function GuestApprovalPanel({ guest, onAnswer }: GuestApprovalPanelParams
         </div>
       </div>
       <div className="guest-approval__actions">
-        <Button variant="success" icon={Icons.Check} onClick={() => onAnswer(true)}>
-          {t("game.guestApproval.accept")}
-        </Button>
         <Button variant="danger" icon={Icons.X} onClick={() => onAnswer(false)}>
           {t("game.guestApproval.decline")}
+        </Button>
+        <Button variant="success" icon={Icons.Check} onClick={() => onAnswer(true)}>
+          {t("game.guestApproval.accept")}
         </Button>
       </div>
     </section>

@@ -468,6 +468,9 @@ const interfaceMessages = {
   "replay.playBothSides": "양쪽 모두 플레이",
   "replay.playBothSidesHint":
     "이 보드를 혼자 플레이하며 두 플레이어를 모두 조작합니다. 화면은 행동해야 하는 쪽을 따라가고 양쪽 패가 모두 보입니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
+  "replay.playWithFriend": "친구와 플레이",
+  "replay.playWithFriendHint":
+    "이 보드로 비공개 방을 열고 링크나 코드를 공유합니다. 내가 보고 있는 쪽은 내가, 반대쪽은 친구가 플레이합니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
   "replay.log": "행동 기록",
   "replay.copyLog": "행동 기록 복사",
   "replay.copyLogFailed": "복사하지 못했습니다. 다시 시도하세요.",

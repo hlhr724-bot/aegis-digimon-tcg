@@ -140,8 +140,8 @@ export function RollbackControls({
               <p>{t("rollback.hiddenHint")}</p>
               {state.rollbackRequesterSeat !== seat ? (
                 <div className="rollback-controls__actions">
-                  <Button onClick={() => respond(true)}>{t("rollback.accept")}</Button>
                   <Button onClick={() => respond(false)}>{t("rollback.reject")}</Button>
+                  <Button onClick={() => respond(true)}>{t("rollback.accept")}</Button>
                 </div>
               ) : (
                 <Button
