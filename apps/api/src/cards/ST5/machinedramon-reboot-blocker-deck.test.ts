@@ -74,7 +74,7 @@ describe("ST5 Machinedramon Reboot/Blocker deck", () => {
     );
 
     const rebootDecision = s.decisions.at(-1)!.req;
-    expect(rebootDecision.options?.min).toBe(0);
+    expect(rebootDecision.options?.min).toBe(1);
     expect(rebootDecision.options?.max).toBe(2);
     expect(
       s.engine.applyIntent(0, {
