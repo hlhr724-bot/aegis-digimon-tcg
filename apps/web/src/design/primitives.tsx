@@ -381,8 +381,17 @@ export function Dialog({
       first?.focus();
     }
   };
+  const keepFocusInside = (event: MouseEvent<HTMLElement>) => {
+    if (event.target === event.currentTarget) {
+      event.preventDefault();
+    }
+  };
   const layer = (
-    <div className="aegis-dialog-layer" onClick={closeOnBackdrop ? onClose : undefined}>
+    <div
+      className="aegis-dialog-layer"
+      onMouseDown={closeOnBackdrop ? undefined : keepFocusInside}
+      onClick={closeOnBackdrop ? onClose : undefined}
+    >
       <section
         ref={dialogRef}
         className={`aegis-dialog${className ? ` ${className}` : ""}`}
