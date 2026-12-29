@@ -64,6 +64,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.paste.title": "Pegar texto de la carta",
   "customCards.editor.paste.label": "Texto de una carta",
   "customCards.editor.paste.hint": "Empieza con el costo, el color y el nombre. Por ejemplo: {example}",
+  "customCards.editor.paste.example": "Ejemplo del formato",
   "customCards.editor.paste.unknown":
     "Este texto no está en el formato que Aegis lee. Empieza la carta con una línea como: {example}",
   "customCards.editor.paste.replaced": "Esto reemplaza lo que la carta tiene ahora",

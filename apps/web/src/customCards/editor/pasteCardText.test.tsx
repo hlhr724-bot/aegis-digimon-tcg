@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { parseCommunityCardText } from "@aegis/shared/customCards/import/parseCommunityCardText";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,6 +40,7 @@ afterEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", "/");
   Reflect.deleteProperty(document, "fonts");
+  Reflect.deleteProperty(navigator, "clipboard");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -93,6 +95,29 @@ describe("Pasting a card text in the Details step", () => {
     const dialog = await pasteCard(CARD_TEXT);
     const notice = dialog.getByText("This replaces what the card has now").parentElement;
     expect(notice?.textContent).toBe("This replaces what the card has nowCard name, Effect");
+  });
+
+  it("shows an example of the format that the author can copy, until a card is read", async () => {
+    const writeText = vi.fn<Clipboard["writeText"]>().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    openCardEditor({ set: createOwnSet() });
+    await screen.findByLabelText("Card name");
+    clickButton("Paste card text");
+    const dialog = within(screen.getByRole("dialog", { name: "Paste card text" }));
+    const example = within(dialog.getByRole("figure", { name: "Example of the format" }));
+    expect(example.getByText("Play cost · Colors · Card name · DP")).toBeTruthy();
+
+    fireEvent.click(example.getByRole("button", { name: "Copy" }));
+    expect(await example.findByRole("button", { name: "Copied!" })).toBeTruthy();
+    const copied = writeText.mock.calls[0]?.[0] ?? "";
+    expect(parseCommunityCardText(copied)).toMatchObject({
+      facts: { name: "Lexamon", playCost: 3, inheritedEffectText: "[Your Turn] This Digimon gets +1000 DP." },
+      unplacedLines: [],
+    });
+
+    fireEvent.change(dialog.getByLabelText("Text of one card"), { target: { value: copied } });
+    expect(dialog.queryByRole("figure")).toBeNull();
+    expect(dialog.getByRole("region", { name: "Aegis fills in" })).toBeTruthy();
   });
 
   it("turns off a link side that would hide the pasted inherited text", async () => {

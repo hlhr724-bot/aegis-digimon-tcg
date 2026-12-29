@@ -63,6 +63,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.paste.title": "カードのテキストを貼り付け",
   "customCards.editor.paste.label": "カード1枚分のテキスト",
   "customCards.editor.paste.hint": "コスト、色、名前の順に書き始めてください。例: {example}",
+  "customCards.editor.paste.example": "書式の例",
   "customCards.editor.paste.unknown":
     "このテキストはAegisが読み取れる形式ではありません。次のような行からカードを始めてください: {example}",
   "customCards.editor.paste.replaced": "現在のカードの内容が置き換わります",

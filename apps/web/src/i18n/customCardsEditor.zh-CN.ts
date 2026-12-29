@@ -60,6 +60,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.paste.title": "粘贴卡牌文字",
   "customCards.editor.paste.label": "一张卡牌的文字",
   "customCards.editor.paste.hint": "请以费用、颜色和名称开头。例如：{example}",
+  "customCards.editor.paste.example": "格式示例",
   "customCards.editor.paste.unknown": "这段文字不是 Aegis 能读取的格式。请用类似这样的一行开头：{example}",
   "customCards.editor.paste.replaced": "这会替换卡牌现有的内容",
   "customCards.editor.paste.filled": "Aegis 将填写",

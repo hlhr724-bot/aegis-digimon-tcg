@@ -5,6 +5,7 @@ import { parseCommunityCardText } from "@aegis/shared/customCards/import/parseCo
 import type { CardColor } from "@aegis/shared/schema/enums";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { getPastedFactsChange } from "@/customCards/editor/details/getPastedFactsChange";
+import { PasteCardExample } from "@/customCards/editor/details/PasteCardExample";
 import { pastedFieldKeys } from "@/customCards/editor/details/pastedFieldKeys";
 import { Alert, Button } from "@/design/primitives";
 import type { COLOR_KEYS } from "@/design/theme";
@@ -86,6 +87,7 @@ export function PasteCardDialog({ facts, onApply, onClose }: Props) {
             {t("customCards.editor.paste.hint", { example: HEADER_EXAMPLE })}
           </span>
         </div>
+        {card ? null : <PasteCardExample />}
         {text.trim() !== "" && !card ? (
           <Alert tone="warning">{t("customCards.editor.paste.unknown", { example: HEADER_EXAMPLE })}</Alert>
         ) : null}

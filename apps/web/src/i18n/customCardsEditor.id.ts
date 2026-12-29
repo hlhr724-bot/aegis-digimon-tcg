@@ -63,6 +63,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.paste.title": "Tempel teks kartu",
   "customCards.editor.paste.label": "Teks satu kartu",
   "customCards.editor.paste.hint": "Mulai dengan cost, warna, dan nama. Contoh: {example}",
+  "customCards.editor.paste.example": "Contoh format",
   "customCards.editor.paste.unknown":
     "Teks ini tidak memakai format yang dibaca Aegis. Mulai kartu dengan baris seperti: {example}",
   "customCards.editor.paste.replaced": "Ini mengganti isi kartu saat ini",

@@ -60,6 +60,7 @@ export const customCardsEditorEn = {
   "customCards.editor.paste.title": "Paste card text",
   "customCards.editor.paste.label": "Text of one card",
   "customCards.editor.paste.hint": "Start with the cost, the color, and the name. For example: {example}",
+  "customCards.editor.paste.example": "Example of the format",
   "customCards.editor.paste.unknown":
     "This text is not in the format that Aegis reads. Start the card with a line such as: {example}",
   "customCards.editor.paste.replaced": "This replaces what the card has now",

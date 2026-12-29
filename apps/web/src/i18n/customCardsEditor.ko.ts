@@ -63,6 +63,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.paste.title": "카드 문구 붙여넣기",
   "customCards.editor.paste.label": "카드 한 장의 문구",
   "customCards.editor.paste.hint": "코스트, 색상, 이름 순서로 시작하세요. 예: {example}",
+  "customCards.editor.paste.example": "형식 예시",
   "customCards.editor.paste.unknown":
     "Aegis가 읽을 수 있는 형식이 아닙니다. 다음과 같은 줄로 카드를 시작하세요: {example}",
   "customCards.editor.paste.replaced": "현재 카드의 내용이 교체됩니다",
