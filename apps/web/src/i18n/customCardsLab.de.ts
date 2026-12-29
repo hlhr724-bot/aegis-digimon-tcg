@@ -210,6 +210,8 @@ export const customCardsLabDe: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.publish.checksPassed": "Alle Prüfungen bestanden",
   "cardLab.publish.nothing":
     "Seit v{version} hat sich nichts geändert. Bearbeiten oder ergänzen Sie zuerst eine Karte.",
+  "cardLab.publish.setChanged":
+    "Das Set wurde geändert, nachdem Sie dieses Fenster geöffnet haben. Prüfen Sie die aktuelle Version und veröffentlichen Sie sie dann.",
   "cardLab.publish.lead":
     "Veröffentlichte Versionen ändern sich nie. Sie können jederzeit eine neue Version veröffentlichen.",
   "cardLab.publish.notes": "Versionshinweise",

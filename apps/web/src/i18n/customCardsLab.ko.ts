@@ -203,6 +203,7 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.publish.checking": "이 항목들을 먼저 수정하세요",
   "cardLab.publish.checksPassed": "모든 확인을 통과했습니다",
   "cardLab.publish.nothing": "v{version} 이후 변경 사항이 없습니다. 먼저 카드를 수정하거나 추가하세요.",
+  "cardLab.publish.setChanged": "이 창을 연 뒤 세트가 변경되었습니다. 현재 버전을 확인한 후 게시하세요.",
   "cardLab.publish.lead": "게시된 버전은 바뀌지 않습니다. 언제든 새 버전을 게시할 수 있습니다.",
   "cardLab.publish.notes": "버전 메모",
   "cardLab.publish.notesHint": "버전 기록에서 플레이어에게 표시됩니다.",

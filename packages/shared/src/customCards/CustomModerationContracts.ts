@@ -30,8 +30,14 @@ export interface CustomReportsResponse {
   sets: ReportedCustomSet[];
 }
 
+export interface CustomReportsRevision {
+  moderationState: CustomSetModerationState;
+  latestReportAt: number | null;
+}
+
 export interface ResolveCustomReportsRequest {
   resolution: CustomReportResolution;
+  expected: CustomReportsRevision;
   note?: string;
 }
 

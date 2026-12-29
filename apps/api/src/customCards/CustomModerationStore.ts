@@ -7,6 +7,7 @@ import type {
   CreateCustomReportRequest,
   CustomListingRequest,
   CustomReport,
+  CustomReportsRevision,
   DecideCustomListingRequest,
   ReportedCustomSet,
   ResolveCustomReportsRequest,
@@ -16,6 +17,7 @@ import { CustomReportResolution } from "@aegis/shared/customCards/CustomReportRe
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import type { AccountStore } from "#api/accounts/AccountStore";
+import type { Queryable } from "#api/db/migrator";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { customSetSharedCondition } from "#api/customCards/customSetSharedCondition";
 import { customSetSummarySql } from "#api/customCards/customSetSummarySql";
@@ -27,6 +29,7 @@ const queueLimit = 100;
 type ReportParams = { accountId: string; setId: string; input: CreateCustomReportRequest };
 type ListingParams = { setId: string; input: DecideCustomListingRequest };
 type ResolveParams = { staffAccountId: string; setId: string; input: ResolveCustomReportsRequest };
+type RevisionParams = { database: Queryable; setId: string; expected: CustomReportsRevision };
 type ReportRow = {
   set_id: string;
   reason: CustomReportReason;
@@ -46,7 +49,7 @@ export class CustomModerationStore {
       accountId,
       work: async (database) => {
         const { rows: sets } = await database.query<{ account_id: string }>(
-          `SELECT s.account_id FROM custom_sets s WHERE s.id=$3 AND ${customSetSharedCondition.sql}`,
+          `SELECT s.account_id FROM custom_sets s WHERE s.id=$3 AND ${customSetSharedCondition.sql} FOR UPDATE`,
           [...customSetSharedCondition.values, setId],
         );
         if (sets[0] === undefined) {
@@ -67,6 +70,11 @@ export class CustomModerationStore {
         if (cardNumber !== null && !cards.some(({ definition }) => definition.custom.cardNumber === cardNumber)) {
           throw new CustomCardsFailure(CustomCardsError.CARD_NOT_FOUND.value);
         }
+        const { rows: previous } = await database.query<{ latest: string | null }>(
+          "SELECT max(created_at) AS latest FROM custom_set_reports WHERE set_id=$1",
+          [setId],
+        );
+        const createdAt = Math.max(Date.now(), Number(previous[0]?.latest ?? 0) + 1);
         await database.query(
           `DELETE FROM custom_set_reports
            WHERE set_id=$1 AND reporter_account_id=$2 AND COALESCE(card_number, 0)=$3 AND resolved_at IS NULL`,
@@ -76,7 +84,7 @@ export class CustomModerationStore {
           `INSERT INTO custom_set_reports
              (set_id, reporter_account_id, reason, details, build, card_number, created_at)
            VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-          [setId, accountId, input.reason, input.details ?? null, input.build, cardNumber, Date.now()],
+          [setId, accountId, input.reason, input.details ?? null, input.build, cardNumber, createdAt],
         );
       },
     });
@@ -118,17 +126,12 @@ export class CustomModerationStore {
       accounts: this.accounts,
       accountId: staffAccountId,
       work: async (database) => {
-        const updated = await database.query(
-          "UPDATE custom_sets SET moderation_state=$2, moderation_note=$3 WHERE id=$1",
-          [
-            setId,
-            isBlocked ? CustomSetModerationState.BLOCKED.value : CustomSetModerationState.OK.value,
-            isBlocked ? (input.note ?? null) : null,
-          ],
-        );
-        if (updated.rowCount !== 1) {
-          throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
-        }
+        await requireReportsRevision({ database, setId, expected: input.expected });
+        await database.query("UPDATE custom_sets SET moderation_state=$2, moderation_note=$3 WHERE id=$1", [
+          setId,
+          isBlocked ? CustomSetModerationState.BLOCKED.value : CustomSetModerationState.OK.value,
+          isBlocked ? (input.note ?? null) : null,
+        ]);
         await database.query(
           `UPDATE custom_set_reports SET resolved_at=$2, resolution=$3, resolved_by_account_id=$4
            WHERE set_id=$1 AND resolved_at IS NULL`,
@@ -171,6 +174,25 @@ export class CustomModerationStore {
     if (decided.rowCount !== 1) {
       throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
     }
+  }
+}
+
+async function requireReportsRevision({ database, setId, expected }: RevisionParams): Promise<void> {
+  const { rows: sets } = await database.query<{ moderation_state: CustomSetModerationState }>(
+    "SELECT moderation_state FROM custom_sets WHERE id=$1 FOR UPDATE",
+    [setId],
+  );
+  if (sets[0] === undefined) {
+    throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
+  }
+  const { rows: reports } = await database.query<{ latest: string | null }>(
+    "SELECT max(created_at) AS latest FROM custom_set_reports WHERE set_id=$1 AND resolved_at IS NULL",
+    [setId],
+  );
+  const latest = reports[0]?.latest ?? null;
+  const latestReportAt = latest === null ? null : Number(latest);
+  if (sets[0].moderation_state !== expected.moderationState || latestReportAt !== expected.latestReportAt) {
+    throw new CustomCardsFailure(CustomCardsError.REPORTS_CHANGED.value);
   }
 }
 

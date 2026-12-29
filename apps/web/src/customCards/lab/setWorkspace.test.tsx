@@ -126,7 +126,7 @@ describe("set workspace", () => {
     fireEvent.change(notes, { target: { value: " New art " } });
     fireEvent.click(dialog.getByRole("button", { name: "Publish v4" }));
     expect(await dialog.findByText("v4 published")).toBeTruthy();
-    expect(published).toEqual([{ kind: "published", notes: "New art" }]);
+    expect(published).toEqual([{ kind: "published", notes: "New art", expectedUpdatedAt: createOwnSet().updatedAt }]);
     expect(dialog.getByLabelText<HTMLInputElement>("Set link").value).toMatch(/\/community\/custom\/sets\/K7M4Q2XP$/);
     expect(dialog.getByRole("button", { name: "Copy link" })).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Back to set" }));
@@ -151,6 +151,88 @@ describe("set workspace", () => {
     fireEvent.click(dialog.getByRole("button", { name: "Publish v4" }));
     expect(await dialog.findByText(/Card image is missing/)).toBeTruthy();
     expect(isDisabled(dialog.getByRole("button", { name: "Next" }))).toBe(true);
+  });
+
+  it("shows a set that changed in another tab again before it publishes it", async () => {
+    const published: unknown[] = [];
+    openWorkspace({}, (server) => ({
+      [BUILDS]: ({ body }) => {
+        published.push(body);
+        if (published.length === 1) {
+          const build = createBuildSummary({ build: 4, version: 4, createdAt: server.set.updatedAt + 1 });
+          server.set = { ...server.set, latestBuild: build, updatedAt: build.createdAt + 1 };
+          return refuseRequest("set_changed");
+        }
+        return { ok: true, build: createBuildSummary({ build: 5, version: 5, createdAt: server.set.updatedAt }) };
+      },
+    }));
+    const { updatedAt } = createOwnSet();
+    const dialog = await openDialog("Publish v4");
+    fireEvent.click(dialog.getByRole("button", { name: "Next" }));
+    fireEvent.change(dialog.getByLabelText("Version notes"), { target: { value: "New art" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Publish v4" }));
+    const message = await dialog.findByText(/^The set changed after you opened this/);
+    expect(message.closest("[tabindex]")).toBe(document.activeElement);
+    expect(dialog.getByText("All checks passed")).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Publish v5" })).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Next" }));
+    expect(dialog.queryByText(/^The set changed after you opened this/)).toBeNull();
+    expect(dialog.getByLabelText<HTMLTextAreaElement>("Version notes").value).toBe("New art");
+    fireEvent.click(dialog.getByRole("button", { name: "Publish v5" }));
+    expect(await dialog.findByText("v5 published")).toBeTruthy();
+    expect(published).toEqual([
+      { kind: "published", notes: "New art", expectedUpdatedAt: updatedAt },
+      { kind: "published", notes: "New art", expectedUpdatedAt: updatedAt + 2 },
+    ]);
+  });
+
+  it("shows only that nothing is left to publish when another tab published the changes", async () => {
+    openWorkspace({}, (server) => ({
+      [BUILDS]: () => {
+        const build = createBuildSummary({ build: 4, version: 4, createdAt: server.set.updatedAt + 1 });
+        server.set = { ...server.set, latestBuild: build, updatedAt: build.createdAt };
+        return refuseRequest("set_changed");
+      },
+    }));
+    const dialog = await openDialog("Publish v4");
+    fireEvent.click(dialog.getByRole("button", { name: "Next" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Publish v4" }));
+    const message = await dialog.findByText(/^Nothing changed since v4/);
+    expect(document.activeElement).toBe(message);
+    expect(dialog.queryByText(/^The set changed after you opened this/)).toBeNull();
+    expect(isDisabled(dialog.getByRole("button", { name: "Next" }))).toBe(true);
+  });
+
+  it("stops at a failed reload of a changed set until the author loads the current one", async () => {
+    let isOffline = false;
+    openWorkspace({}, (server) => ({
+      [`GET ${SET}`]: () => {
+        if (isOffline) {
+          throw new TypeError("Failed to fetch");
+        }
+        return server.set;
+      },
+      [BUILDS]: () => {
+        isOffline = true;
+        server.set = { ...server.set, updatedAt: server.set.updatedAt + 1 };
+        return refuseRequest("set_changed");
+      },
+    }));
+    const dialog = await openDialog("Publish v4");
+    fireEvent.click(dialog.getByRole("button", { name: "Next" }));
+    fireEvent.change(dialog.getByLabelText("Version notes"), { target: { value: "New art" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Publish v4" }));
+    const failure = await dialog.findByText("Could not load the latest changes.");
+    expect(failure.closest("[tabindex]")).toBe(document.activeElement);
+    expect(dialog.queryByText("All checks passed")).toBeNull();
+    expect(isDisabled(dialog.getByRole("button", { name: "Next" }))).toBe(true);
+    isOffline = false;
+    fireEvent.click(dialog.getByRole("button", { name: "Try again" }));
+    const message = await dialog.findByText(/^The set changed after you opened this/);
+    expect(message.closest("[tabindex]")).toBe(document.activeElement);
+    expect(dialog.getByText("All checks passed")).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Next" }));
+    expect(dialog.getByLabelText<HTMLTextAreaElement>("Version notes").value).toBe("New art");
   });
 
   it("does not publish a version without changes", async () => {

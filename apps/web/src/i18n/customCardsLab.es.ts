@@ -205,6 +205,8 @@ export const customCardsLabEs: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.publish.checking": "Corrige estos puntos primero",
   "cardLab.publish.checksPassed": "Todas las comprobaciones pasaron",
   "cardLab.publish.nothing": "Nada cambió desde v{version}. Edita o añade una carta primero.",
+  "cardLab.publish.setChanged":
+    "El set cambió después de que abriste esta ventana. Revisa la versión actual y luego publica.",
   "cardLab.publish.lead": "Las versiones publicadas nunca cambian. Siempre puedes publicar una nueva versión.",
   "cardLab.publish.notes": "Notas de la versión",
   "cardLab.publish.notesHint": "Los jugadores ven esto en el historial de versiones.",

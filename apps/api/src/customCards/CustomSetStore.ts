@@ -112,7 +112,7 @@ export class CustomSetStore {
             input.name ?? set.name,
             input.description ?? set.description,
             input.coverImageHash === undefined ? set.coverImageHash : input.coverImageHash,
-            hasNewContent ? Date.now() : set.updatedAt,
+            hasNewContent ? Math.max(Date.now(), set.updatedAt + 1) : set.updatedAt,
           ],
         );
         if (codeChanged) {
@@ -280,11 +280,11 @@ export class CustomSetStore {
             current.rowCount ? CustomCardsError.CARD_CHANGED.value : CustomCardsError.CARD_NOT_FOUND.value,
           );
         }
-        await database.query("UPDATE custom_sets SET retired_card_numbers=$2, updated_at=$3 WHERE id=$1", [
+        await database.query("UPDATE custom_sets SET retired_card_numbers=$2 WHERE id=$1", [
           setId,
           JSON.stringify([...retiredCardNumbers, cardNumber]),
-          Date.now(),
         ]);
+        await markCustomSetUpdated({ database, setId });
       },
     });
   }
@@ -402,5 +402,5 @@ function requirePublishedSet(set: OwnCustomSet): void {
 }
 
 async function markCustomSetUpdated({ database, setId }: UpdateTimeParams): Promise<void> {
-  await database.query("UPDATE custom_sets SET updated_at=$2 WHERE id=$1", [setId, Date.now()]);
+  await database.query("UPDATE custom_sets SET updated_at=GREATEST(updated_at+1,$2) WHERE id=$1", [setId, Date.now()]);
 }

@@ -64,11 +64,12 @@ export async function seedCustomSet({
       body: { facts, artMode: "none", artImageHash: null, faceImageHash: hash, script: script ?? null },
     });
   }
+  const { updatedAt } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
   const published = await api.request<CreateCustomBuildResponse>({
     account,
     method: "POST",
     path: `/account/custom-sets/${setId}/builds`,
-    body: { kind: "published", notes: "" },
+    body: { kind: "published", notes: "", expectedUpdatedAt: updatedAt },
   });
   if (!published.ok) {
     throw new Error(JSON.stringify(published.blockers));

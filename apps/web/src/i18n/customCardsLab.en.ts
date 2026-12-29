@@ -196,6 +196,7 @@ export const customCardsLabEn = {
   "cardLab.publish.checking": "Fix these items first",
   "cardLab.publish.checksPassed": "All checks passed",
   "cardLab.publish.nothing": "Nothing changed since v{version}. Edit or add a card first.",
+  "cardLab.publish.setChanged": "The set changed after you opened this. Check the current version, then publish.",
   "cardLab.publish.lead": "Published versions never change. You can always publish a new version.",
   "cardLab.publish.notes": "Version notes",
   "cardLab.publish.notesHint": "Players see this in the version history.",

@@ -2,13 +2,16 @@ import { useId, useState } from "react";
 import type { CustomPublishBlocker } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { WizardSteps } from "@/customCards/components/WizardSteps";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
 import { ActionError } from "@/customCards/lab/shared/ActionError";
+import { hasCustomCardsError } from "@/customCards/lab/shared/hasCustomCardsError";
 import { hasDraftChanges } from "@/customCards/lab/shared/hasDraftChanges";
+import { LoadFailure } from "@/customCards/lab/shared/LoadFailure";
 import { useAction } from "@/customCards/lab/shared/useAction";
 import { BlockerList } from "@/customCards/lab/workspace/BlockerList";
 import { focusElement } from "@/customCards/lab/workspace/focusElement";
@@ -17,7 +20,7 @@ import { ManualCardsNote } from "@/customCards/lab/workspace/ManualCardsNote";
 import { PublishStep } from "@/customCards/lab/workspace/PublishStep";
 import { SetSharing } from "@/customCards/lab/workspace/SetSharing";
 import { Icons } from "@/design/icons";
-import { Button } from "@/design/primitives";
+import { Alert, Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/lab/workspace/workspace.css";
 
@@ -34,34 +37,63 @@ export function PublishDialog({ set, navigate, onChanged, onReload, onClose }: P
   const [step, setStep] = useState<PublishStep>(PublishStep.CHECK.value);
   const [notes, setNotes] = useState("");
   const [refusedBlockers, setRefusedBlockers] = useState<CustomPublishBlocker[]>();
-  const [version, setVersion] = useState(() => getNextVersion(set));
+  const [publishedVersion, setPublishedVersion] = useState<number>();
+  const [reviewedUpdatedAt, setReviewedUpdatedAt] = useState(set.updatedAt);
+  const [hasSetChanged, setHasSetChanged] = useState(false);
+  const [refreshError, setRefreshError] = useState<unknown>();
   const { isPending, error, run } = useAction();
+  const version = publishedVersion ?? getNextVersion(set);
   const blockers = refusedBlockers ?? set.publishBlockers;
   const isDone = step === PublishStep.DONE.value;
   const isUnchanged = !isDone && !hasDraftChanges(set);
-  const canContinue = blockers.length === 0 && !isUnchanged;
+  const canContinue = blockers.length === 0 && !isUnchanged && refreshError === undefined;
 
   function openStep(next: PublishStep) {
     const isReachable = next === PublishStep.CHECK.value || (next === PublishStep.NOTES.value && canContinue);
-    if (!isDone && !isPending && isReachable) {
+    if (!isDone && !isPending && isReachable && next !== step) {
+      setReviewedUpdatedAt(set.updatedAt);
+      setHasSetChanged(false);
       setStep(next);
     }
   }
 
+  async function checkChangedSet() {
+    try {
+      onChanged(await customCardsApi.getMySet({ setId: set.setId }));
+      setRefreshError(undefined);
+    } catch (failure) {
+      setRefreshError(failure);
+    }
+    setRefusedBlockers(undefined);
+    setHasSetChanged(true);
+    setStep(PublishStep.CHECK.value);
+  }
+
+  async function createVersion() {
+    const result = await customCardsApi.createBuild({
+      setId: set.setId,
+      request: { kind: CustomBuildKind.PUBLISHED.value, notes: notes.trim(), expectedUpdatedAt: reviewedUpdatedAt },
+    });
+    if (!result.ok) {
+      setRefusedBlockers(result.blockers);
+      setStep(PublishStep.CHECK.value);
+      return;
+    }
+    setPublishedVersion(result.build.version ?? version);
+    await onReload();
+    setStep(PublishStep.DONE.value);
+  }
+
   const publishSet = () =>
     void run(async () => {
-      const result = await customCardsApi.createBuild({
-        setId: set.setId,
-        request: { kind: CustomBuildKind.PUBLISHED.value, notes: notes.trim() },
-      });
-      if (!result.ok) {
-        setRefusedBlockers(result.blockers);
-        setStep(PublishStep.CHECK.value);
-        return;
+      try {
+        await createVersion();
+      } catch (failure) {
+        if (!hasCustomCardsError({ error: failure, code: CustomCardsError.SET_CHANGED.value })) {
+          throw failure;
+        }
+        await checkChangedSet();
       }
-      setVersion(result.build.version ?? version);
-      await onReload();
-      setStep(PublishStep.DONE.value);
     });
 
   return (
@@ -109,10 +141,26 @@ export function PublishDialog({ set, navigate, onChanged, onReload, onClose }: P
           { value: PublishStep.DONE.value, label: t("cardLab.publish.stepDone") },
         ]}
       />
-      {step === PublishStep.CHECK.value ? (
+      {step === PublishStep.CHECK.value && refreshError !== undefined ? (
+        <div ref={focusElement} tabIndex={-1}>
+          <LoadFailure
+            title={t("cardLab.refreshFailed")}
+            error={refreshError}
+            onRetry={() => void run(checkChangedSet)}
+          />
+        </div>
+      ) : null}
+      {step === PublishStep.CHECK.value && refreshError === undefined ? (
         <div className="cc-publish">
+          {hasSetChanged && !isUnchanged ? (
+            <div ref={focusElement} tabIndex={-1}>
+              <Alert tone="warning">{t("cardLab.publish.setChanged")}</Alert>
+            </div>
+          ) : null}
           {isUnchanged ? (
-            <p>{t("cardLab.publish.nothing", { version: set.latestBuild?.version ?? 1 })}</p>
+            <p ref={hasSetChanged ? focusElement : undefined} tabIndex={-1}>
+              {t("cardLab.publish.nothing", { version: set.latestBuild?.version ?? 1 })}
+            </p>
           ) : (
             <h3 ref={refusedBlockers ? focusElement : undefined} tabIndex={-1} data-ready={canContinue || undefined}>
               {canContinue ? <Icons.CircleCheck size={18} /> : <Icons.CircleAlert size={18} />}

@@ -89,6 +89,7 @@ export const customCardsId: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidFacts": "Ada detail kartu yang tidak valid. Periksa kolom yang ditandai.",
   "customCards.error.setNotFound": "Set ini tidak tersedia. Minta tautan baru kepada pembuatnya.",
   "customCards.error.setChanged": "Set ini berubah di tab lain. Muat ulang set sebelum menyimpan lagi.",
+  "customCards.error.reportsChanged": "Kasus ini berubah, jadi keputusan Anda tidak disimpan. Periksa daftar terbaru.",
   "customCards.error.cardChanged": "Kartu ini telah berubah. Muat ulang set sebelum menyimpan lagi.",
   "customCards.error.cardNotFound": "Kartu ini tidak ada di set ini.",
   "customCards.error.deckNotFound": "Deck ini tidak tersedia.",

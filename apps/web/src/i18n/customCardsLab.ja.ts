@@ -206,6 +206,8 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.publish.checking": "先にこれらの項目を修正してください",
   "cardLab.publish.checksPassed": "すべてのチェックを通過しました",
   "cardLab.publish.nothing": "v{version}から変更がありません。先にカードを編集するか追加してください。",
+  "cardLab.publish.setChanged":
+    "この画面を開いた後にセットが変更されました。現在の内容を確認してから公開してください。",
   "cardLab.publish.lead": "公開したバージョンは変更されません。新しいバージョンはいつでも公開できます。",
   "cardLab.publish.notes": "バージョンメモ",
   "cardLab.publish.notesHint": "バージョン履歴でプレイヤーに表示されます。",

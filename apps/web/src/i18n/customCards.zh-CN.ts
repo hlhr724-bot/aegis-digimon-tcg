@@ -87,6 +87,7 @@ export const customCardsZhCN: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidFacts": "部分卡牌信息无效。请检查标记的栏目。",
   "customCards.error.setNotFound": "此系列不可用。请向作者索取新链接。",
   "customCards.error.setChanged": "此系列已在其他标签页中更改。请重新加载后再保存。",
+  "customCards.error.reportsChanged": "此案件已更改，因此你的决定未保存。请查看更新后的列表。",
   "customCards.error.cardChanged": "此卡已更改。请重新加载系列后再保存。",
   "customCards.error.cardNotFound": "此卡牌不在这个系列中。",
   "customCards.error.deckNotFound": "此卡组不可用。",

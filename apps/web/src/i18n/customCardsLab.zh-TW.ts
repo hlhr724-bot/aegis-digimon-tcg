@@ -195,6 +195,7 @@ export const customCardsLabZhTW: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.publish.checking": "請先修正以下項目",
   "cardLab.publish.checksPassed": "已通過所有檢查",
   "cardLab.publish.nothing": "自 v{version} 後沒有任何變更。請先編輯或新增卡牌。",
+  "cardLab.publish.setChanged": "開啟此視窗後，系列已變更。請先查看目前版本，再發布。",
   "cardLab.publish.lead": "已發布的版本不會再變更，你隨時可以發布新版本。",
   "cardLab.publish.notes": "版本說明",
   "cardLab.publish.notesHint": "玩家會在版本紀錄中看到這段說明。",

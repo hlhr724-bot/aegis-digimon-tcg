@@ -13,7 +13,7 @@ export function ListingRequestsPanel() {
       titleKey="customCards.staff.listing.title"
       failedKey="customCards.staff.listing.failed"
       emptyKey="customCards.staff.listing.empty"
-      renderItem={(request, onHandled) => <ListingRequestItem request={request} onDecided={onHandled} />}
+      renderItem={(request, { onHandled }) => <ListingRequestItem request={request} onDecided={onHandled} />}
     />
   );
 }

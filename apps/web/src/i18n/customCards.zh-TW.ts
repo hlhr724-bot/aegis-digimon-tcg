@@ -87,6 +87,7 @@ export const customCardsZhTW: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidFacts": "部分卡牌資料無效，請檢查標記的欄位。",
   "customCards.error.setNotFound": "無法開啟此系列，請向作者索取新連結。",
   "customCards.error.setChanged": "此系列已在其他分頁中變更。請重新載入後再儲存。",
+  "customCards.error.reportsChanged": "此案件已變更，因此你的決定未儲存。請查看更新後的清單。",
   "customCards.error.cardChanged": "這張卡已變更。請重新載入系列後再儲存。",
   "customCards.error.cardNotFound": "這張卡牌不在此系列中。",
   "customCards.error.deckNotFound": "無法開啟此卡組。",

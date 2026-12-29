@@ -89,6 +89,8 @@ export const customCardsEs: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidFacts": "Algunos datos de la carta no son válidos. Revisa los campos marcados.",
   "customCards.error.setNotFound": "Este set no está disponible. Pídele un enlace nuevo al autor.",
   "customCards.error.setChanged": "Este set cambió en otra pestaña. Vuelve a cargarlo antes de guardar de nuevo.",
+  "customCards.error.reportsChanged":
+    "Este caso cambió, así que tu decisión no se guardó. Revisa la lista actualizada.",
   "customCards.error.cardChanged": "La carta ha cambiado. Recarga el set antes de volver a guardar.",
   "customCards.error.cardNotFound": "Esta carta no está en el set.",
   "customCards.error.deckNotFound": "Este deck no está disponible.",

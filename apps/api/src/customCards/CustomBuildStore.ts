@@ -60,6 +60,9 @@ export class CustomBuildStore {
       accountId,
       work: async (database) => {
         const draft = await readOwnCustomSet({ database, accountId, setId });
+        if (request.kind === CustomBuildKind.PUBLISHED.value && request.expectedUpdatedAt !== draft.updatedAt) {
+          throw new CustomCardsFailure(CustomCardsError.SET_CHANGED.value);
+        }
         requireAllowedCustomText([
           draft.setCode,
           draft.name,
@@ -237,7 +240,7 @@ async function saveBuild({
     cardCount: set.cards.length,
     manualCount: set.cards.filter((card) => !isScriptedCustomCard(card)).length,
     byteSize,
-    createdAt: Date.now(),
+    createdAt: Math.max(Date.now(), set.updatedAt),
   };
   await database.query(
     `INSERT INTO custom_set_builds

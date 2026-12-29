@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type {
   ReportedCustomSet,
   ResolveCustomReportsRequest,
@@ -9,6 +10,7 @@ import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetMod
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { ActionError } from "@/customCards/lab/shared/ActionError";
+import { hasCustomCardsError } from "@/customCards/lab/shared/hasCustomCardsError";
 import { useAction } from "@/customCards/lab/shared/useAction";
 import { StaffNoteField } from "@/customCards/staff/StaffNoteField";
 import { StaffSetLink } from "@/customCards/staff/StaffSetLink";
@@ -17,7 +19,12 @@ import { relativeTime } from "@/i18n/relativeTime";
 import type { TranslationKey } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = { reportedSet: ReportedCustomSet; onResolved: () => void };
+type Props = {
+  reportedSet: ReportedCustomSet;
+  isReloading: boolean;
+  onResolved: () => void;
+  onConflict: (error: unknown) => void;
+};
 
 const REASON_LABEL_KEYS: Record<CustomReportReason, TranslationKey> = {
   [CustomReportReason.SEXUAL.value]: "customCards.report.reasonSexual",
@@ -28,16 +35,36 @@ const REASON_LABEL_KEYS: Record<CustomReportReason, TranslationKey> = {
   [CustomReportReason.OTHER.value]: "customCards.report.reasonOther",
 };
 
-export function ReportedSetItem({ reportedSet: { set, moderationState, reports }, onResolved }: Props) {
+export function ReportedSetItem({
+  reportedSet: { set, moderationState, reports },
+  isReloading,
+  onResolved,
+  onConflict,
+}: Props) {
   const { t, locale } = useTranslation();
   const { isPending, error, run } = useAction();
-  const [isConfirmingBlock, setIsConfirmingBlock] = useState(false);
+  const [confirmingRevision, setConfirmingRevision] = useState<string>();
   const [note, setNote] = useState("");
   const { build: latestBuild, version } = set.latestBuild;
+  const latestReportAt = reports[0]?.createdAt ?? null;
+  const revision = `${moderationState}-${latestReportAt}`;
+  const isConfirmingBlock = confirmingRevision === revision;
+  const isDisabled = isPending || isReloading;
 
-  const resolve = (request: ResolveCustomReportsRequest) =>
+  const resolve = (decision: Omit<ResolveCustomReportsRequest, "expected">) =>
     run(async () => {
-      await customCardsApi.resolveReports({ setId: set.setId, request });
+      try {
+        await customCardsApi.resolveReports({
+          setId: set.setId,
+          request: { ...decision, expected: { moderationState, latestReportAt } },
+        });
+      } catch (failure) {
+        if (!hasCustomCardsError({ error: failure, code: CustomCardsError.REPORTS_CHANGED.value })) {
+          throw failure;
+        }
+        onConflict(failure);
+        return;
+      }
       onResolved();
     });
 
@@ -80,20 +107,25 @@ export function ReportedSetItem({ reportedSet: { set, moderationState, reports }
           <p>{t("customCards.staff.reports.blockConfirm")}</p>
           <StaffNoteField value={note} onChange={setNote} autoFocus />
           <div className="reported-tournaments__actions">
-            <Button variant="danger" size="sm" disabled={isPending} onClick={() => void block()}>
+            <Button variant="danger" size="sm" disabled={isDisabled} onClick={() => void block()}>
               {t("customCards.staff.reports.blockConfirmYes")}
             </Button>
-            <Button variant="secondary" size="sm" disabled={isPending} onClick={() => setIsConfirmingBlock(false)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={isDisabled}
+              onClick={() => setConfirmingRevision(undefined)}
+            >
               {t("customCards.action.cancel")}
             </Button>
           </div>
         </div>
       ) : (
         <div className="reported-tournaments__actions">
-          <Button variant="secondary" size="sm" disabled={isPending} onClick={() => void dismiss()}>
+          <Button variant="secondary" size="sm" disabled={isDisabled} onClick={() => void dismiss()}>
             {t("customCards.staff.reports.dismiss")}
           </Button>
-          <Button variant="danger" size="sm" disabled={isPending} onClick={() => setIsConfirmingBlock(true)}>
+          <Button variant="danger" size="sm" disabled={isDisabled} onClick={() => setConfirmingRevision(revision)}>
             {t("customCards.staff.reports.block")}
           </Button>
         </div>

@@ -1,6 +1,7 @@
 import type { AddressInfo } from "node:net";
 import express from "express";
 import type { CreateCustomBuildResponse, CustomBuildSummary } from "@aegis/shared/customCards/CustomBuildContracts";
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type {
   CustomImageUploadResponse,
   CustomSetCard,
@@ -86,17 +87,24 @@ export async function startCustomCardsServer() {
     });
   }
 
-  async function publish({
+  async function createBuild({
     user,
     setId,
-    kind = "published",
-  }: SetTarget & { kind?: string }): Promise<CustomBuildSummary> {
-    const response = await read<CreateCustomBuildResponse>({
+    kind = CustomBuildKind.PUBLISHED.value,
+    notes = "",
+    expectedUpdatedAt,
+  }: BuildParams): Promise<CreateCustomBuildResponse> {
+    const { updatedAt } = await read<OwnCustomSet>({ method: "GET", path: `/account/custom-sets/${setId}`, user });
+    return read({
       method: "POST",
       path: `/account/custom-sets/${setId}/builds`,
       user,
-      body: { kind, notes: "" },
+      body: { kind, notes, expectedUpdatedAt: expectedUpdatedAt ?? updatedAt },
     });
+  }
+
+  async function publish(params: BuildParams): Promise<CustomBuildSummary> {
+    const response = await createBuild(params);
     if (!response.ok) {
       throw new Error(JSON.stringify(response.blockers));
     }
@@ -139,6 +147,7 @@ export async function startCustomCardsServer() {
     upload,
     createSet,
     addCard,
+    createBuild,
     publish,
     createPublishedSet,
     createListedSet,
@@ -147,3 +156,4 @@ export async function startCustomCardsServer() {
 }
 
 type SetTarget = { user: CustomCardsUser; setId: string; cardNumber?: number };
+type BuildParams = SetTarget & { kind?: CustomBuildKind; notes?: string; expectedUpdatedAt?: number };

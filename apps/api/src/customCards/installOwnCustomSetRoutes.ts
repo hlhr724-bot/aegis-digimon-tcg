@@ -30,6 +30,7 @@ import { getCustomSetIdParameter } from "#api/customCards/getCustomSetIdParamete
 import { parseCustomChoice } from "#api/customCards/parseCustomChoice";
 import { parseCustomDeckContents } from "#api/customCards/parseCustomDeckContents";
 import { parseCustomRequestBody } from "#api/customCards/parseCustomRequestBody";
+import { parseCustomRevision } from "#api/customCards/parseCustomRevision";
 import { parseCustomText } from "#api/customCards/parseCustomText";
 import { readCustomImageBody } from "#api/customCards/readCustomImageBody";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
@@ -130,7 +131,7 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
         accountId: viewer.id,
         setId: getCustomSetIdParameter(req),
         cardNumber: getCardNumberParameter(req),
-        expectedUpdatedAt: parseRevision(parseCustomRequestBody(req.body).expectedUpdatedAt),
+        expectedUpdatedAt: parseCustomRevision(parseCustomRequestBody(req.body).expectedUpdatedAt),
       });
       return null;
     },
@@ -286,18 +287,11 @@ function parseCreateCards(body: unknown): unknown[] {
   return cards;
 }
 
-function parseRevision(value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
-    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
-  }
-  return value;
-}
-
 function parseCard(body: unknown): PutCustomCardRequest {
   const { facts, artMode, artImageHash, faceImageHash, script, expectedUpdatedAt, expectedSetCode } =
     parseCustomRequestBody(body);
   return {
-    expectedUpdatedAt: expectedUpdatedAt == null ? expectedUpdatedAt : parseRevision(expectedUpdatedAt),
+    expectedUpdatedAt: expectedUpdatedAt == null ? expectedUpdatedAt : parseCustomRevision(expectedUpdatedAt),
     expectedSetCode: expectedSetCode === undefined ? undefined : parseSetCode(expectedSetCode),
     facts: facts as CustomCardFacts,
     artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),
@@ -333,9 +327,10 @@ function parseSuggestScript(body: unknown): SuggestCustomScriptRequest {
 }
 
 function parseCreateBuild(body: unknown): CreateCustomBuildRequest {
-  const { kind, notes } = parseCustomRequestBody(body);
-  return {
-    kind: parseCustomChoice({ value: kind, entries: CustomBuildKind }),
-    notes: parseCustomText({ value: notes, maxLength: customCardLimits.buildNotesMaxLength }),
-  };
+  const fields = parseCustomRequestBody(body);
+  const kind = parseCustomChoice({ value: fields.kind, entries: CustomBuildKind });
+  const notes = parseCustomText({ value: fields.notes, maxLength: customCardLimits.buildNotesMaxLength });
+  return kind === CustomBuildKind.PUBLISHED.value
+    ? { kind, notes, expectedUpdatedAt: parseCustomRevision(fields.expectedUpdatedAt) }
+    : { kind, notes };
 }

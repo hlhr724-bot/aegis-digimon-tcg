@@ -91,6 +91,8 @@ export const customCardsIt: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.setNotFound": "Questo set non è disponibile. Chiedi un nuovo link all'autore.",
   "customCards.error.setChanged":
     "Questo set è stato modificato in un’altra scheda. Ricaricalo prima di salvare di nuovo.",
+  "customCards.error.reportsChanged":
+    "Questo caso è cambiato, quindi la tua decisione non è stata salvata. Controlla l’elenco aggiornato.",
   "customCards.error.cardChanged": "Questa carta è cambiata. Ricarica il set prima di salvare di nuovo.",
   "customCards.error.cardNotFound": "Questa carta non è nel set.",
   "customCards.error.deckNotFound": "Questo mazzo non è disponibile.",

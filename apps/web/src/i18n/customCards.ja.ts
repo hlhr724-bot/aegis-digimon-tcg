@@ -91,6 +91,8 @@ export const customCardsJa: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidFacts": "カード情報に無効な項目があります。印のついた項目を確認してください。",
   "customCards.error.setNotFound": "このセットは利用できません。作成者に新しいリンクを尋ねてください。",
   "customCards.error.setChanged": "別のタブでセットが変更されました。再度保存する前にセットを再読み込みしてください。",
+  "customCards.error.reportsChanged":
+    "通報の状況が変わったため、判断は保存されませんでした。更新された一覧を確認してください。",
   "customCards.error.cardChanged": "カードが変更されました。セットを再読み込みしてから保存してください。",
   "customCards.error.cardNotFound": "このカードはセットに含まれていません。",
   "customCards.error.deckNotFound": "このデッキは利用できません。",

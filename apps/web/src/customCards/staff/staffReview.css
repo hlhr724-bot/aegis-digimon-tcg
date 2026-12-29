@@ -1,3 +1,7 @@
+.cc-staff-focus-target {
+  scroll-margin-block: calc(var(--ds-nav-height-narrow) + var(--ds-space-6));
+}
+
 .cc-staff-empty {
   margin: 0;
   padding: var(--ds-space-3) var(--ds-space-4);

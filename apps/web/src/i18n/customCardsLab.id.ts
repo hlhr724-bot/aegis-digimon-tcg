@@ -208,6 +208,8 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.publish.checking": "Perbaiki hal-hal ini dulu",
   "cardLab.publish.checksPassed": "Semua pemeriksaan lulus",
   "cardLab.publish.nothing": "Tidak ada yang berubah sejak v{version}. Edit atau tambah kartu dulu.",
+  "cardLab.publish.setChanged":
+    "Set ini berubah setelah Anda membuka jendela ini. Periksa versi terbaru, lalu terbitkan.",
   "cardLab.publish.lead": "Versi yang sudah diterbitkan tidak pernah berubah. Anda selalu bisa menerbitkan versi baru.",
   "cardLab.publish.notes": "Catatan versi",
   "cardLab.publish.notesHint": "Pemain melihat catatan ini di riwayat versi.",

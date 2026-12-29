@@ -52,10 +52,9 @@ export interface CustomPublishBlocker {
   deckId?: string;
 }
 
-export interface CreateCustomBuildRequest {
-  kind: CustomBuildKind;
-  notes: string;
-}
+export type CreateCustomBuildRequest =
+  | { kind: typeof CustomBuildKind.PREVIEW.value; notes: string }
+  | { kind: typeof CustomBuildKind.PUBLISHED.value; notes: string; expectedUpdatedAt: number };
 
 export type CreateCustomBuildResponse =
   | { ok: true; build: CustomBuildSummary }

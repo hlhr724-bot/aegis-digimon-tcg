@@ -13,7 +13,14 @@ export function ReportedSetsPanel() {
       titleKey="customCards.staff.reports.title"
       failedKey="customCards.staff.reports.failed"
       emptyKey="customCards.staff.reports.empty"
-      renderItem={(reportedSet, onHandled) => <ReportedSetItem reportedSet={reportedSet} onResolved={onHandled} />}
+      renderItem={(reportedSet, { isReloading, onHandled, onConflict }) => (
+        <ReportedSetItem
+          reportedSet={reportedSet}
+          isReloading={isReloading}
+          onResolved={onHandled}
+          onConflict={onConflict}
+        />
+      )}
     />
   );
 }

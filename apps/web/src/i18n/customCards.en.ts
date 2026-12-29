@@ -85,6 +85,7 @@ export const customCardsEn = {
   "customCards.error.invalidFacts": "Some card details are not valid. Check the marked fields.",
   "customCards.error.setNotFound": "This set is not available. Ask the author for a new link.",
   "customCards.error.setChanged": "This set changed in another tab. Reload the set before saving again.",
+  "customCards.error.reportsChanged": "This case changed, so your decision was not saved. Check the updated list.",
   "customCards.error.cardChanged": "This card changed. Reload the set before saving again.",
   "customCards.error.cardNotFound": "This card is not in the set.",
   "customCards.error.deckNotFound": "This deck is not available.",

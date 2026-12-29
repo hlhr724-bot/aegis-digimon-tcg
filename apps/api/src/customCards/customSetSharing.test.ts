@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CustomReportsResponse, ReportedCustomSet } from "@aegis/shared/customCards/CustomModerationContracts";
 import type { ListedCustomSetsResponse } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
 import {
@@ -21,6 +22,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   await server.close();
 });
@@ -31,6 +33,19 @@ async function search(query = ""): Promise<string[]> {
     path: `/community/custom-sets${query}`,
   });
   return sets.map(({ name }) => name);
+}
+
+async function listReports(): Promise<ReportedCustomSet[]> {
+  const { sets } = await server.read<CustomReportsResponse>({
+    method: "GET",
+    path: "/account/admin/custom-sets/reports",
+    user: staff,
+  });
+  return sets;
+}
+
+function getExpected({ moderationState, reports }: ReportedCustomSet) {
+  return { moderationState, latestReportAt: reports[0]!.createdAt };
 }
 
 describe("custom set library", () => {
@@ -200,8 +215,7 @@ describe("custom set reports", () => {
     expect((await report({ reason: "stolen", build: 1 })).status).toBe(204);
     expect((await report({ reason: "other", build: 1, details: "Newer" })).status).toBe(204);
     expect((await report({ reason: "hate", build: 1, cardNumber: 1 })).status).toBe(204);
-    const queue = { method: "GET", path: "/account/admin/custom-sets/reports", user: staff };
-    const { sets } = await server.read<{ sets: { reports: { reason: string }[] }[] }>(queue);
+    const sets = await listReports();
     expect(sets).toMatchObject([{ set: { setId }, moderationState: "ok" }]);
     expect(sets[0]!.reports).toHaveLength(2);
     expect(sets[0]!.reports).toContainEqual({
@@ -212,15 +226,89 @@ describe("custom set reports", () => {
       reporterName: "Player",
       createdAt: expect.any(Number),
     });
-    const resolution = `/account/admin/custom-sets/${setId}/reports/resolution`;
-    expect(
-      (await server.call({ method: "POST", path: resolution, user: player, body: { resolution: "dismiss" } })).status,
-    ).toBe(403);
-    expect(
-      (await server.call({ method: "POST", path: resolution, user: staff, body: { resolution: "dismiss" } })).status,
-    ).toBe(204);
-    expect(await server.read(queue)).toEqual({ sets: [] });
+    const dismiss = {
+      method: "POST",
+      path: `/account/admin/custom-sets/${setId}/reports/resolution`,
+      body: { resolution: "dismiss", expected: getExpected(sets[0]!) },
+    };
+    expect((await server.call({ ...dismiss, user: player })).status).toBe(403);
+    expect((await server.call({ ...dismiss, user: staff })).status).toBe(204);
+    expect(await listReports()).toEqual([]);
     expect((await server.call({ method: "GET", path: `/community/custom-sets/${setId}` })).status).toBe(200);
+  });
+
+  it("refuses a decision on reports that another moderator already handled", async () => {
+    const setId = await server.createListedSet({ user: author, staff });
+    const report = { method: "POST", path: `/community/custom-sets/${setId}/reports`, user: player };
+    await server.call({ ...report, body: { reason: "stolen", build: 1 } });
+    const expected = getExpected((await listReports())[0]!);
+    const resolve = { method: "POST", path: `/account/admin/custom-sets/${setId}/reports/resolution` };
+    const block = { resolution: "block", note: "Stolen art.", expected };
+    expect((await server.call({ ...resolve, user: staff, body: block })).status).toBe(204);
+    const secondStaff = await server.createUser("Second staff", { isAdmin: true });
+    for (const body of [
+      { resolution: "dismiss", expected },
+      { ...block, note: "Another note." },
+      { resolution: "dismiss", expected: { ...expected, moderationState: "blocked" } },
+      { resolution: "dismiss", expected: { ...expected, latestReportAt: null } },
+    ]) {
+      expect(await server.getFailure({ ...resolve, user: secondStaff, body })).toEqual({
+        status: 409,
+        error: "reports_changed",
+      });
+    }
+    expect(await search()).toEqual([]);
+    expect(await server.read({ method: "GET", path: `/account/custom-sets/${setId}`, user: author })).toMatchObject({
+      moderation: { state: "blocked", note: "Stolen art." },
+    });
+  });
+
+  it("refuses a decision when a newer report arrived, even within one millisecond", async () => {
+    const setId = await server.createListedSet({ user: author, staff });
+    const report = { method: "POST", path: `/community/custom-sets/${setId}/reports`, user: player };
+    const resolve = {
+      method: "POST",
+      path: `/account/admin/custom-sets/${setId}/reports/resolution`,
+      user: staff,
+    };
+    vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    await server.call({ ...report, body: { reason: "other", build: 1 } });
+    const first = getExpected((await listReports())[0]!);
+    await server.call({ ...report, body: { reason: "stolen", build: 1 } });
+    for (const resolution of ["dismiss", "block"]) {
+      expect(await server.getFailure({ ...resolve, body: { resolution, expected: first } })).toEqual({
+        status: 409,
+        error: "reports_changed",
+      });
+    }
+    const [current] = await listReports();
+    expect(current).toMatchObject({ moderationState: "ok", reports: [{ reason: "stolen" }] });
+    const expected = getExpected(current!);
+    expect((await server.call({ ...resolve, body: { resolution: "dismiss", expected } })).status).toBe(204);
+    await server.call({ ...report, body: { reason: "hate", build: 1 } });
+    expect(await server.getFailure({ ...resolve, body: { resolution: "dismiss", expected } })).toEqual({
+      status: 409,
+      error: "reports_changed",
+    });
+    expect(await listReports()).toMatchObject([{ reports: [{ reason: "hate" }] }]);
+  });
+
+  it("requires a decision to say which reports it is about", async () => {
+    const setId = await server.createPublishedSet({ user: author });
+    const resolve = { method: "POST", path: `/account/admin/custom-sets/${setId}/reports/resolution`, user: staff };
+    for (const expected of [
+      undefined,
+      null,
+      {},
+      { moderationState: "ok" },
+      { moderationState: "ok", latestReportAt: "1" },
+      { moderationState: "constructor", latestReportAt: null },
+    ]) {
+      expect(await server.getFailure({ ...resolve, body: { resolution: "block", expected } })).toEqual({
+        status: 400,
+        error: "invalid_request",
+      });
+    }
   });
 
   it("refuses reports without an account, on own sets and on missing targets", async () => {
@@ -254,7 +342,11 @@ describe("custom set reports", () => {
       method: "POST",
       path: `/account/admin/custom-sets/${setId}/reports/resolution`,
       user: staff,
-      body: { resolution: "block", note: "Stolen art." },
+      body: {
+        resolution: "block",
+        note: "Stolen art.",
+        expected: { moderationState: "ok", latestReportAt: null },
+      },
     };
     expect((await server.call(block)).status).toBe(204);
     for (const path of [`/community/custom-sets/${setId}`, build, image]) {
@@ -276,7 +368,10 @@ describe("custom set reports", () => {
     expect(
       await server.getFailure({ method: "PUT", path: `/account/custom-sets/${setId}/listing`, user: author }),
     ).toEqual({ status: 409, error: "set_blocked" });
-    await server.call({ ...block, body: { resolution: "dismiss" } });
+    await server.call({
+      ...block,
+      body: { resolution: "dismiss", expected: { moderationState: "blocked", latestReportAt: null } },
+    });
     expect(await search()).toEqual(["Tidebreakers"]);
   });
 });

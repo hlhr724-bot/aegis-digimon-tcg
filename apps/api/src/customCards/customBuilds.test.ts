@@ -28,12 +28,14 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   await server.close();
 });
 
-const createBuild = (body: unknown = { kind: "published", notes: "" }) =>
-  server.read({ method: "POST", path: `/account/custom-sets/${setId}/builds`, user: author, body });
+type BuildRequest = Omit<Parameters<CustomCardsServer["createBuild"]>[0], "user" | "setId">;
+
+const createBuild = (request: BuildRequest = {}) => server.createBuild({ user: author, setId, ...request });
 const getOwnSet = () =>
   server.read<OwnCustomSet>({ method: "GET", path: `/account/custom-sets/${setId}`, user: author });
 const getPayload = (build: number, user?: CustomCardsUser) =>
@@ -61,7 +63,7 @@ describe("custom set builds", () => {
       { code: "showcase_deck_invalid", deckId: "starter" },
     ];
     expect(await createBuild()).toEqual({ ok: false, blockers });
-    expect(await createBuild({ kind: "preview", notes: "" })).toEqual({ ok: false, blockers });
+    expect(await createBuild({ kind: "preview" })).toEqual({ ok: false, blockers });
     expect((await getOwnSet()).publishBlockers).toEqual(blockers);
   });
 
@@ -79,7 +81,7 @@ describe("custom set builds", () => {
       user: author,
       body: { name: "Starter", mainDeck, eggDeck: ["BT1-001"] },
     });
-    expect(await createBuild({ kind: "published", notes: "First tide" })).toMatchObject({
+    expect(await createBuild({ notes: "First tide" })).toMatchObject({
       ok: true,
       build: { setId, build: 1, version: 1, notes: "First tide", cardCount: 12, manualCount: 11 },
     });
@@ -276,13 +278,14 @@ describe("custom set builds", () => {
 
   it("checks the draft again when it builds", async () => {
     await server.addCard({ user: author, setId });
+    const { updatedAt } = await getOwnSet();
     const setFacts = (facts: unknown) =>
       server.accounts.pool.query("UPDATE custom_set_cards SET facts=$1", [JSON.stringify(facts)]);
     const build = {
       method: "POST",
       path: `/account/custom-sets/${setId}/builds`,
       user: author,
-      body: { kind: "published", notes: "" },
+      body: { kind: "published", notes: "", expectedUpdatedAt: updatedAt },
     };
     await setFacts({ ...customCardFacts, playCost: 99 });
     expect(await server.getFailure(build)).toEqual({ status: 422, error: "invalid_facts" });
@@ -291,6 +294,75 @@ describe("custom set builds", () => {
     await setFacts(customCardFacts);
     await server.accounts.pool.query("UPDATE custom_set_cards SET script='{'");
     expect(await createBuild()).toEqual({ ok: false, blockers: [{ code: "script_invalid", cardNumber: 1 }] });
+  });
+
+  it("publishes only the revision that the author reviewed", async () => {
+    await server.addCard({ user: author, setId });
+    const reviewed = await getOwnSet();
+    const publishReviewed = {
+      method: "POST",
+      path: `/account/custom-sets/${setId}/builds`,
+      user: author,
+      body: { kind: "published", notes: "", expectedUpdatedAt: reviewed.updatedAt },
+    };
+    await server.addCard({ user: author, setId, cardNumber: 2 });
+    expect(await server.getFailure(publishReviewed)).toEqual({ status: 409, error: "set_changed" });
+    expect(await getOwnSet()).toMatchObject({ visibility: "draft", latestBuild: null, builds: [] });
+    expect(await server.publish({ user: author, setId })).toMatchObject({ version: 1, cardCount: 2 });
+  });
+
+  it("requires the reviewed revision to publish but not to preview", async () => {
+    await server.addCard({ user: author, setId });
+    const build = { method: "POST", path: `/account/custom-sets/${setId}/builds`, user: author };
+    for (const expectedUpdatedAt of [undefined, null, "1", -1]) {
+      expect(await server.getFailure({ ...build, body: { kind: "published", notes: "", expectedUpdatedAt } })).toEqual({
+        status: 400,
+        error: "invalid_request",
+      });
+    }
+    expect(await server.read({ ...build, body: { kind: "preview", notes: "" } })).toMatchObject({ ok: true });
+  });
+
+  it("gives every content change its own revision, even within one millisecond", async () => {
+    const path = `/account/custom-sets/${setId}`;
+    const showcaseDeck = { method: "PUT", path: `${path}/showcase-decks/starter`, user: author };
+    const card = await server.addCard({ user: author, setId });
+    vi.spyOn(Date, "now").mockReturnValue(card.updatedAt);
+    const changes = [
+      () => server.read({ method: "POST", path: `${path}/cards`, user: author, body: { cards: [customCardFacts] } }),
+      () => server.addCard({ user: author, setId, facts: { ...customCardFacts, name: "Stormmon" } }),
+      () => server.addCard({ user: author, setId, artMode: "none", faceImageHash: null }),
+      () => server.read({ method: "PATCH", path, user: author, body: { name: "Renamed" } }),
+      () => server.read({ method: "PATCH", path, user: author, body: { setCode: "SEA" } }),
+      () => server.read({ ...showcaseDeck, body: { name: "Starter", mainDeck: ["#001"], eggDeck: [] } }),
+      () => server.call({ ...showcaseDeck, method: "DELETE" }),
+      async () => {
+        const [first] = (await getOwnSet()).cards;
+        return server.call({
+          method: "DELETE",
+          path: `${path}/cards/1`,
+          user: author,
+          body: { expectedUpdatedAt: first!.updatedAt },
+        });
+      },
+    ];
+    let { updatedAt } = await getOwnSet();
+    for (const change of changes) {
+      await change();
+      const changed = await getOwnSet();
+      expect(changed.updatedAt).toBeGreaterThan(updatedAt);
+      updatedAt = changed.updatedAt;
+    }
+    expect((await getOwnSet()).cards.map(({ cardNumber }) => cardNumber)).toEqual([2]);
+  });
+
+  it("shows no unpublished changes right after several edits and a publish in one millisecond", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    await server.addCard({ user: author, setId });
+    await server.addCard({ user: author, setId, cardNumber: 2 });
+    await server.publish({ user: author, setId });
+    const published = await getOwnSet();
+    expect(published.latestBuild!.createdAt).toBeGreaterThanOrEqual(published.updatedAt);
   });
 
   it("tells rooms which accounts may play a build in which mode", async () => {
