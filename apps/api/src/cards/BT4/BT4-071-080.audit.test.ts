@@ -130,6 +130,7 @@ describe("BT4-071 through BT4-080 direct IR audit evidence", () => {
           },
           count: 5,
           upTo: true,
+          minimum: 1,
         },
         order: "any",
         trackCount: "returnedDBrigade",

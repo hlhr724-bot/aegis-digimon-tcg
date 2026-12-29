@@ -117,6 +117,19 @@ describe("deck sleeve dialog", () => {
     expect(onChange).toHaveBeenLastCalledWith({ main: "alphamon", egg: undefined });
   });
 
+  it("lets main and Digi-Egg decks pick Advanced Deck sleeves independently", () => {
+    const onChange = vi.fn<(ids: SleeveIds) => void>();
+    renderPicker(undefined, onChange);
+    const dialog = openDialog();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Double Typhoon, Advanced Deck Set ST-17" }));
+    expect(onChange).toHaveBeenLastCalledWith({ main: "st17-double-typhoon", egg: undefined });
+
+    fireEvent.click(within(dialog).getByRole("tab", { name: en["redesign.decks.editor.sleeveTabEgg"] }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Amethyst Mandala, Advanced Deck Set ST-22" }));
+    expect(onChange).toHaveBeenLastCalledWith({ main: "st17-double-typhoon", egg: "st22-amethyst-mandala" });
+  });
+
   it("marks the Settings tile while the deck follows Settings", () => {
     renderPicker();
     const dialog = openDialog();

@@ -73,35 +73,11 @@ describe("BT6 Three Musketeers deck", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
-    const recoverDecision = s.decisions.at(-1)!.req;
-    expect(recoverDecision.kind).toBe("selectCards");
-    expect(recoverDecision.sourceCardId).toBe("BT6-112");
-    expect(recoverDecision.options?.candidateInstanceIds).toEqual([s.inst("flyBullet").instanceId]);
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: recoverDecision.decisionId,
-        response: {
-          kind: "selectCards",
-          instanceIds: [s.inst("flyBullet").instanceId],
-        },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() =>
-      s.decisions.some(
-        ({ req }) =>
-          req.decisionId !== recoverDecision.decisionId &&
-          req.kind === "selectCards" &&
-          req.options?.candidateInstanceIds?.length === 2,
-      ),
-    );
-
-    const useDecision = s.decisions.find(
-      ({ req }) =>
-        req.decisionId !== recoverDecision.decisionId &&
-        req.kind === "selectCards" &&
-        req.options?.candidateInstanceIds?.length === 2,
-    )!.req;
+    expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("flyBullet").instanceId)).toBe(true);
+    const useDecision = s.decisions.at(-1)!.req;
+    expect(useDecision.kind).toBe("selectCards");
+    expect(useDecision.sourceCardId).toBe("BT6-112");
+    expect(useDecision.options?.candidateInstanceIds).toHaveLength(2);
     expect(useDecision.options?.candidateInstanceIds).toEqual(
       expect.arrayContaining([s.inst("happyBullet").instanceId, s.inst("flyBullet").instanceId]),
     );
