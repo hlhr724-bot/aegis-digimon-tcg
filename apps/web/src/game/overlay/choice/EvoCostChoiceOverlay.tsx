@@ -2,7 +2,7 @@ import { Button } from "../../../design/primitives";
 import { CardMini } from "../../../design/cards";
 import { Icons } from "../../../design/icons";
 import { useTranslation } from "../../../i18n";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BoardPromptRail, ViewBoardButton } from "../../BoardDecisionRail";
 import type { EvoCostOption } from "../../digivolveModel";
 import { predictedMemory } from "../../memoryArc";
@@ -11,6 +11,7 @@ import { useBoardPreview } from "./useBoardPreview";
 import { DecisionActionBar } from "@/game/overlay/choice/DecisionActionBar";
 
 const ROUTE_CARD_WIDTH = 72;
+const DOUBLE_TAP_WINDOW_MS = 500;
 
 export function EvoCostChoiceOverlay({
   evolvingCardId,
@@ -33,6 +34,11 @@ export function EvoCostChoiceOverlay({
   const { t } = useTranslation();
   const { isViewingBoard, openBoard, boardReturn } = useBoardPreview();
   const optionsRef = useRef<HTMLDivElement>(null);
+  const [isWithinDoubleTap, setIsWithinDoubleTap] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsWithinDoubleTap(false), DOUBLE_TAP_WINDOW_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   // The "View board" button that held focus unmounts with the rail, so focus comes back
   // to the cheapest cost rather than being lost to the page.
   useEffect(() => {
@@ -67,6 +73,7 @@ export function EvoCostChoiceOverlay({
               key={`${opt.type}:${opt.alternateRequirementIndex ?? -1}:${opt.label}`}
               className="evo-cost-prompt__option"
               variant="secondary"
+              style={{ pointerEvents: isWithinDoubleTap ? "none" : undefined }}
               data-recommended={index === 0 || undefined}
               data-passes-turn={after < 0 || undefined}
               // The tile shows only the cost and where memory lands; the name keeps the path

@@ -366,6 +366,7 @@ export function Hand({
                   key={hoverKey}
                   instanceId={entry.instanceId}
                   row={rowEl}
+                  hasScrollButtons={overflow.start || overflow.end}
                   className={[
                     playable ? "game-hand-card--playable" : "",
                     selection && !pickable && !picked ? "game-hand-card--unpickable" : "",

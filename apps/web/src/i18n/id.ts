@@ -1647,6 +1647,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "Buram (bawaan)",
   "settings.transparencySubtle": "Halus",
   "settings.transparencyClear": "Transparan",
+  "settings.memoryMarkerColors": "Warna penanda memori",
+  "settings.memoryMarkerCustom": "Kustom",
   "settings.resetArenaAppearance": "Atur ulang tampilan papan",
   "game.restriction.protectedFromBattleDeletion": "Perlindungan pertempuran",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Digimon ini tidak dapat di-delete dalam pertempuran.",

@@ -8,6 +8,7 @@ import { useHandArrivalArt } from "./useHandArrivalArt";
 export function HandHoverFace({
   instanceId,
   row,
+  hasScrollButtons,
   children,
   className,
   events,
@@ -16,6 +17,7 @@ export function HandHoverFace({
 }: {
   instanceId: string;
   row: HTMLDivElement;
+  hasScrollButtons: boolean;
   children: ReactNode;
   className: string;
   events: HTMLAttributes<HTMLDivElement>;
@@ -68,6 +70,6 @@ export function HandHoverFace({
         </div>
       </div>
     </div>,
-    document.body,
+    hasScrollButtons && row.parentElement ? row.parentElement : document.body,
   );
 }

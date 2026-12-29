@@ -1620,6 +1620,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "불투명 (기본)",
   "settings.transparencySubtle": "약하게",
   "settings.transparencyClear": "투명하게",
+  "settings.memoryMarkerColors": "메모리 마커 색상",
+  "settings.memoryMarkerCustom": "사용자 지정",
   "settings.resetArenaAppearance": "게임판 외관 초기화",
   "game.restriction.protectedFromBattleDeletion": "배틀 소멸 보호",
   "redesign.arena.restriction.protectedFromBattleDeletion": "이 디지몬은 배틀로 소멸하지 않습니다.",

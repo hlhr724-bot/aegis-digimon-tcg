@@ -58,6 +58,7 @@ type Props = {
   deleteBursts: readonly DeleteBurst[];
   backUrl: string;
   memory: number;
+  memoryMarkerColor: string;
   memoryPrediction: number | undefined;
   fieldEffects: Readonly<Record<Side, ArenaFieldEffectState>>;
   breedingFocus: boolean;
@@ -158,6 +159,7 @@ function ArenaSceneContents(props: Props) {
       {layout.value === ArenaLayoutVariant.TALL.value ? null : (
         <ArenaMemoryTrack
           memory={props.memory}
+          markerColor={props.memoryMarkerColor}
           prediction={props.memoryPrediction}
           scale={layout.memoryScale}
           colors={colors}
