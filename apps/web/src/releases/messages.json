@@ -1,4 +1,46 @@
 {
+  "releases.1.118.0-beta.summary": {
+    "en": "The memory marker now shows whose turn it is, 13 official sleeves join the collection, and effects resolve in the right order in two more situations.",
+    "pt-BR": "O marcador de memória agora mostra de quem é o turno, 13 sleeves oficiais entram na coleção e os efeitos se resolvem na ordem certa em mais duas situações.",
+    "es": "El marcador de memoria ahora muestra de quién es el turno, se añaden 13 fundas oficiales y los efectos se resuelven en el orden correcto en dos situaciones más.",
+    "it": "Il segnalino memoria ora mostra di chi è il turno, arrivano 13 bustine ufficiali e gli effetti si risolvono nell'ordine corretto in altre due situazioni."
+  },
+  "releases.1.118.0-beta.feature.memoryMarker": {
+    "en": "The memory marker is blue on your turn and gold on your opponent's turn. In the board settings, pick a preset or your own color for each turn.",
+    "pt-BR": "O marcador de memória fica azul no seu turno e dourado no turno do oponente. Nas configurações do tabuleiro, escolha uma cor pronta ou a sua própria para cada turno.",
+    "es": "El marcador de memoria es azul en tu turno y dorado en el turno del rival. En los ajustes del tablero, elige un color predefinido o uno propio para cada turno.",
+    "it": "Il segnalino memoria è blu nel tuo turno e dorato nel turno dell'avversario. Nelle impostazioni del campo, scegli un colore predefinito o uno tuo per ogni turno."
+  },
+  "releases.1.118.0-beta.feature.officialSleeves": {
+    "en": "Pick from 13 more official Bandai sleeves, including the ones from ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala and Premium Deck Set PD-01.",
+    "pt-BR": "Escolha entre mais 13 sleeves oficiais da Bandai, incluindo os de ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala e Premium Deck Set PD-01.",
+    "es": "Elige entre 13 fundas oficiales más de Bandai, incluidas las de ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala y Premium Deck Set PD-01.",
+    "it": "Scegli tra altre 13 bustine ufficiali Bandai, comprese quelle di ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala e Premium Deck Set PD-01."
+  },
+  "releases.1.118.0-beta.fix.battleDeletionOrder": {
+    "en": "When Karakurumon (EX12-063) is deleted in battle and Sanmyojin Arrival (EX12-070) plays other Digimon, you now order all the effects that trigger together, including the [On Play] effects of those Digimon.",
+    "pt-BR": "Quando Karakurumon (EX12-063) é excluído em batalha e Sanmyojin Arrival (EX12-070) joga outros Digimon, agora você ordena todos os efeitos ativados juntos, inclusive os efeitos [On Play] desses Digimon.",
+    "es": "Cuando Karakurumon (EX12-063) es eliminado en batalla y Sanmyojin Arrival (EX12-070) juega otros Digimon, ahora ordenas todos los efectos que se activan a la vez, incluidos los efectos [On Play] de esos Digimon.",
+    "it": "Quando Karakurumon (EX12-063) viene eliminato in battaglia e Sanmyojin Arrival (EX12-070) gioca altri Digimon, ora ordini tutti gli effetti che si attivano insieme, compresi gli effetti [On Play] di quei Digimon."
+  },
+  "releases.1.118.0-beta.fix.securityHandTrash": {
+    "en": "If a hand is trashed during a security check, Plutomon (BT26-059) now reacts before the [On Play] effect of the Digimon that the security card played.",
+    "pt-BR": "Se cartas da mão são descartadas durante uma checagem de segurança, Plutomon (BT26-059) agora reage antes do efeito [On Play] do Digimon que a carta de segurança jogou.",
+    "es": "Si se descartan cartas de la mano durante una comprobación de seguridad, Plutomon (BT26-059) ahora reacciona antes del efecto [On Play] del Digimon que jugó la carta de seguridad.",
+    "it": "Se vengono scartate carte dalla mano durante un controllo della sicurezza, Plutomon (BT26-059) ora reagisce prima dell'effetto [On Play] del Digimon giocato dalla carta sicurezza."
+  },
+  "releases.1.118.0-beta.fix.handScroll": {
+    "en": "In a long hand, the raised card no longer covers the buttons that scroll the hand.",
+    "pt-BR": "Com muitas cartas na mão, a carta levantada não cobre mais os botões que rolam a mão.",
+    "es": "Con muchas cartas en la mano, la carta levantada ya no tapa los botones para desplazar la mano.",
+    "it": "Con molte carte in mano, la carta sollevata non copre più i pulsanti per scorrere la mano."
+  },
+  "releases.1.118.0-beta.fix.doubleTapCost": {
+    "en": "A double tap on a Digimon to digivolve no longer picks a cost for you. The cost options ignore taps for the first half second.",
+    "pt-BR": "Um toque duplo no Digimon que vai digievoluir não escolhe mais um custo por você. As opções de custo ignoram toques durante o primeiro meio segundo.",
+    "es": "Un doble toque en el Digimon que va a digievolucionar ya no elige un coste por ti. Las opciones de coste ignoran los toques durante el primer medio segundo.",
+    "it": "Un doppio tocco sul Digimon da far digievolvere non sceglie più un costo al posto tuo. Le opzioni di costo ignorano i tocchi per il primo mezzo secondo."
+  },
   "releases.1.117.0-beta.summary": {
     "en": "Mandatory card choices now show how many cards you need to select. You can still skip optional effects.",
     "pt-BR": "As escolhas obrigatórias agora mostram quantas cartas você precisa selecionar. Você ainda pode pular efeitos opcionais.",

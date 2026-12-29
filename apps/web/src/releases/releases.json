@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.118.0-beta",
+    "releasedAt": "2026-12-29",
+    "summaryKey": "releases.1.118.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.118.0-beta.feature.memoryMarker"
+      },
+      {
+        "textKey": "releases.1.118.0-beta.feature.officialSleeves"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.118.0-beta.fix.battleDeletionOrder"
+      },
+      {
+        "textKey": "releases.1.118.0-beta.fix.securityHandTrash"
+      },
+      {
+        "textKey": "releases.1.118.0-beta.fix.handScroll"
+      },
+      {
+        "textKey": "releases.1.118.0-beta.fix.doubleTapCost"
+      }
+    ]
+  },
+  {
     "version": "1.117.0-beta",
     "releasedAt": "2026-12-29",
     "summaryKey": "releases.1.117.0-beta.summary",
