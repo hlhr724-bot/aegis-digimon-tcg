@@ -1,13 +1,13 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { CustomScriptSuggestion } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
-import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
+import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
 import type { ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
-import { removeSentenceRows } from "@/customCards/editor/effects/removeSentenceRows";
+import { updateSentenceRows } from "@/customCards/editor/effects/updateSentenceRows";
 
 type Params = {
   script: ScriptDraft;
@@ -18,6 +18,7 @@ type Params = {
 
 type Comparison = { rows: SentenceRow[]; next: SentenceRow[] };
 type SentenceChange = { row: SentenceRow; replacement: SentenceRow };
+type ReplacementParams = { row: SentenceRow; current?: CompiledCard };
 
 function getSingleChange({ rows, next }: Comparison) {
   if (rows.length !== next.length) {
@@ -39,6 +40,16 @@ function getSingleChange({ rows, next }: Comparison) {
   return change;
 }
 
+function canReplaceEffects({ row, current }: ReplacementParams): boolean {
+  return (
+    current !== undefined &&
+    row.effectIndexes.length > 0 &&
+    row.effectIndexes.length < current.effects.length &&
+    !row.requirements.length &&
+    !row.missingDetails
+  );
+}
+
 function reconcileTextEdit({ script, suggestion, previous, facts }: Params): ScriptDraft {
   const before = script.beforeTextEdit;
   if (!before || !facts || !previous) {
@@ -47,15 +58,27 @@ function reconcileTextEdit({ script, suggestion, previous, facts }: Params): Scr
   const printedChanges = Object.values(CustomTextSection).flatMap(({ textKey }) =>
     before[textKey] === facts[textKey] ? [] : [{ textKey, before: before[textKey] ?? "", after: facts[textKey] ?? "" }],
   );
-  if (script.origin === ScriptOrigin.SUGGESTION.value) {
-    return changeScriptText({ script, text: script.text, origin: script.origin, printedChanges });
-  }
   const current = script.validation?.isValid ? script.validation.script : undefined;
   const rows = getSentenceRows({
     script: current,
     suggestion: previous,
     isDual: isDualDraft(before),
   }).flatMap((section) => section.rows);
+  const change = getSingleChange({
+    rows,
+    next: getSentenceRows({ suggestion, isDual: isDualDraft(facts) }).flatMap((section) => section.rows),
+  });
+  if (change) {
+    const { row, replacement } = change;
+    const effects = canReplaceEffects({ row, current }) ? replacement.suggestedEffects : undefined;
+    return updateSentenceRows({
+      script,
+      rows,
+      removed: [row],
+      change: { row, text: replacement.location.text, effects },
+      printedChanges,
+    });
+  }
   const remaining = new Map<string, number>();
   for (const { section, text } of suggestion.clauses) {
     const key = JSON.stringify([section, text]);
@@ -65,35 +88,7 @@ function reconcileTextEdit({ script, suggestion, previous, facts }: Params): Scr
     ({ location: { section, text, occurrence } }) =>
       (remaining.get(JSON.stringify([section, text])) ?? 0) <= occurrence,
   );
-  const change =
-    current && removed.length === 1
-      ? getSingleChange({
-          rows,
-          next: getSentenceRows({ suggestion, isDual: isDualDraft(facts) }).flatMap((section) => section.rows),
-        })
-      : undefined;
-  if (current && change) {
-    const { row, replacement } = change;
-    const first = row.effectIndexes[0];
-    if (
-      first !== undefined &&
-      row.effectIndexes.length < current.effects.length &&
-      !row.requirements.length &&
-      !row.missingDetails &&
-      replacement.suggestedEffects.length
-    ) {
-      const effects = current.effects.filter((_, index) => !row.effectIndexes.includes(index));
-      effects.splice(first, 0, ...replacement.suggestedEffects);
-      return changeScriptText({
-        script,
-        text: formatCustomScript({ ...current, effects }),
-        origin: ScriptOrigin.AUTHOR.value,
-        printedChanges,
-      });
-    }
-  }
-  const updated = removeSentenceRows({ script, rows, removed: change ? [change.row] : removed, printedChanges });
-  return updated ?? changeScriptText({ script, text: script.text, origin: script.origin, printedChanges });
+  return updateSentenceRows({ script, rows, removed, printedChanges });
 }
 
 export function adoptSuggestion(params: Params): ScriptDraft {
@@ -105,5 +100,9 @@ export function adoptSuggestion(params: Params): ScriptDraft {
     return script;
   }
   const { history } = script;
-  return { ...changeScriptText({ script, text, origin: ScriptOrigin.SUGGESTION.value }), history };
+  return {
+    ...changeScriptText({ script, text, origin: ScriptOrigin.SUGGESTION.value }),
+    history,
+    pausedEdits: undefined,
+  };
 }

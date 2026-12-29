@@ -7,7 +7,7 @@ import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
 type Params = {
   set: OwnCustomSet;
   cardNumber?: number;
-  suggest?: (request: Record<string, string>) => CustomScriptSuggestion;
+  suggest?: (request: Record<string, string>) => CustomScriptSuggestion | Response;
   answerSave?: () => Response | undefined;
   answerImage?: () => unknown;
 };

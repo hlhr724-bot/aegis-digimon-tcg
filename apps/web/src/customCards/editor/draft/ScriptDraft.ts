@@ -20,6 +20,7 @@ export type ScriptReading = { textKey: string; suggestion: CustomScriptSuggestio
 
 type ScriptRevision = {
   pausedEdits?: readonly string[];
+  beforeTextEdit?: PrintedText;
   text: string;
   origin: ScriptOrigin;
   reading?: ScriptReading;

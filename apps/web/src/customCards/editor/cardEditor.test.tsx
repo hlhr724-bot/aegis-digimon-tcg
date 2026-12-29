@@ -6,9 +6,11 @@ import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts"
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
 import { createSuggestion } from "@/customCards/editor/testkit/createSuggestion";
 import { openCardEditor } from "@/customCards/editor/testkit/openCardEditor";
 import { stubCardEditorBrowser } from "@/customCards/editor/testkit/stubCardEditorBrowser";
+import { suggestPrintedLines } from "@/customCards/editor/testkit/suggestPrintedLines";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { refuseRequest } from "@/customCards/lab/testkit/refuseRequest";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
@@ -107,18 +109,50 @@ function selectEffectOption(name: string) {
 
 const suggestDraw = () => createSuggestion({ script: DRAW_SCRIPT });
 
-function suggestDraws({ effectText = "" }: Record<string, string>) {
-  const lines = effectText.split("\n");
-  const effects = lines.map((text) => ({
-    trigger: text.startsWith("[When Attacking]") ? "WhenAttacking" : "OnPlay",
-    actions: [{ kind: "Draw", controller: "mine", amount: text.includes("Draw 2") ? 2 : 1 }],
-  }));
-  const script = JSON.stringify({ effects });
-  return {
-    script,
-    isComplete: true,
-    clauses: lines.map((text) => createSuggestion({ script, clause: { text } }).clauses[0]!),
-  };
+type ClearedText = { isReopened: boolean; suggest?: Parameters<typeof openCardEditor>[0]["suggest"] };
+
+async function clearEffectText({ isReopened, suggest = suggestPrintedLines }: ClearedText) {
+  const set = createSetWithScript(DRAW_SCRIPT);
+  const editor = openCardEditor({ set, cardNumber: 1, suggest });
+  await screen.findByLabelText("Card name");
+  type("Effect", "");
+  if (!isReopened) {
+    openStep(/Effects/);
+    return editor;
+  }
+  clickButton("Save card");
+  await screen.findByText("Saved");
+  cleanup();
+  set.cards[0] = { ...set.cards[0]!, ...editor.savedCards[0]! };
+  const reopened = openCardEditor({ set, cardNumber: 1, suggest });
+  await screen.findByLabelText("Card name");
+  openStep(/Effects/);
+  return reopened;
+}
+
+type PausedAction = { effectText: string; index: number };
+
+async function openPrintedCard(effectText: string) {
+  const set = createOwnSet();
+  set.cards[0]!.facts.effectText = effectText;
+  set.cards[0]!.script = suggestPrintedLines({ effectText }).script;
+  const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestPrintedLines });
+  await screen.findByLabelText("Card name");
+  openStep(/Effects/);
+  await screen.findAllByRole("button", { name: "Edit sentence" });
+  return editor;
+}
+
+async function openPausedAction({ effectText, index }: PausedAction) {
+  const editor = await openPrintedCard(effectText);
+  for (const toggle of screen.getAllByRole("button", { name: /^Understood/ })) {
+    fireEvent.click(toggle);
+  }
+  selectEffectOption("Pause text updates");
+  fireEvent.click(screen.getAllByRole("button", { name: "Change: 1" })[index]!);
+  fireEvent.click(await screen.findByRole("button", { name: "More: Cards to draw" }));
+  clickButton("Use this value");
+  return editor;
 }
 
 async function saveConfirmed(editor: ReturnType<typeof openCardEditor>) {
@@ -248,7 +282,11 @@ describe("card details", () => {
   it.each([false, true])(
     "undo restores the preceding sentence and its action after two edits (raw text %s)",
     async (raw) => {
-      const editor = openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraws });
+      const editor = openCardEditor({
+        set: createSetWithScript(DRAW_SCRIPT),
+        cardNumber: 1,
+        suggest: suggestPrintedLines,
+      });
       await screen.findByLabelText("Card name");
       openStep(/Effects/);
       await screen.findByRole("button", { name: "Edit sentence" });
@@ -274,7 +312,11 @@ describe("card details", () => {
   );
 
   it("adopts the cached suggestion after restoring a sentence edited on the right", async () => {
-    const editor = openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraws });
+    const editor = openCardEditor({
+      set: createSetWithScript(DRAW_SCRIPT),
+      cardNumber: 1,
+      suggest: suggestPrintedLines,
+    });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     await screen.findByText("Understood");
@@ -291,22 +333,24 @@ describe("card details", () => {
     const card = set.cards[0]!;
     const line = "[On Play] Draw 1.";
     card.facts.effectText = line + "\n" + line;
-    card.script = suggestDraws({ effectText: card.facts.effectText }).script;
-    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDraws });
+    card.script = suggestPrintedLines({ effectText: card.facts.effectText }).script;
+    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestPrintedLines });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     await screen.findAllByRole("button", { name: "Edit sentence" });
     editSentenceAt({ index, text: "[When Attacking] Draw 2." });
     const saved = await saveConfirmed(editor);
-    expect(JSON.parse(saved.script!)).toEqual(JSON.parse(suggestDraws({ effectText: saved.facts.effectText! }).script));
+    expect(JSON.parse(saved.script!)).toEqual(
+      JSON.parse(suggestPrintedLines({ effectText: saved.facts.effectText! }).script),
+    );
   });
 
   it("limits paused wording changes to the action that was edited", async () => {
     const set = createOwnSet();
     const card = set.cards[0]!;
     card.facts.effectText = "[On Play] Draw 1.\n[When Attacking] Draw 1.";
-    card.script = suggestDraws({ effectText: card.facts.effectText }).script;
-    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDraws });
+    card.script = suggestPrintedLines({ effectText: card.facts.effectText }).script;
+    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestPrintedLines });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     fireEvent.click(await screen.findByRole("button", { name: /Understood.*On Play/ }));
@@ -322,6 +366,41 @@ describe("card details", () => {
     expect(JSON.parse(saved.script!).effects).toMatchObject([
       { trigger: "OnPlay", actions: [{ amount: 2 }] },
       { trigger: "WhenAttacking", actions: [{ amount: 2 }] },
+    ]);
+  });
+
+  it.each([
+    { first: 0, second: 1 },
+    { first: 1, second: 0 },
+  ])("keeps the action edited during a pause when sentence $first is reworded first", async ({ first, second }) => {
+    const wordings = ["[When Moving] Draw 3.", "[On Play] Gain 2 memory."];
+    const editor = await openPausedAction({ effectText: "[On Play] Draw 1.\n[On Play] Gain 1 memory.", index: 0 });
+    for (const index of [first, second]) {
+      editSentenceAt({ index, text: wordings[index]! });
+      await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    }
+    const saved = await saveConfirmed(editor);
+    expect(saved.facts.effectText).toBe(wordings.join("\n"));
+    expect(JSON.parse(saved.script!).effects).toEqual([
+      { trigger: "OnPlay", actions: [{ kind: "Draw", controller: "mine", amount: 2 }] },
+      { trigger: "OnPlay", actions: [{ kind: "GainMemory", amount: 2 }] },
+    ]);
+  });
+
+  it("keeps the action edited during a pause after an earlier copy of its sentence is removed", async () => {
+    const line = "[On Play] Draw 1.";
+    const editor = await openPausedAction({
+      effectText: [line, line, "[On Play] Gain 1 memory."].join("\n"),
+      index: 1,
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove this sentence" })[0]!);
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    editSentenceAt({ index: 0, text: "[When Moving] Draw 3." });
+    const saved = await saveConfirmed(editor);
+    expect(saved.facts.effectText).toBe("[When Moving] Draw 3.\n[On Play] Gain 1 memory.");
+    expect(JSON.parse(saved.script!).effects).toMatchObject([
+      { trigger: "OnPlay", actions: [{ kind: "Draw", amount: 2 }] },
+      { trigger: "OnPlay", actions: [{ kind: "GainMemory", amount: 1 }] },
     ]);
   });
 
@@ -349,25 +428,29 @@ describe("card details", () => {
     expect(JSON.parse(saved.script!)).toEqual({ effects: original.effects });
   });
 
-  it("removes the stored requirement with a legacy printed-only sentence", async () => {
-    const set = createOwnSet();
-    const card = set.cards[0]!;
-    const effectText = fromMournmon + "\n[On Play] Draw 1.";
-    card.facts.effectText = effectText;
-    const original = JSON.parse(suggestDigivolutions({ effectText }).script);
-    card.script = JSON.stringify({
-      ...original,
-      printedOnlyClauses: [{ section: CustomTextSection.EFFECT.value, text: fromMournmon, occurrence: 0 }],
-    });
-    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDigivolutions });
-    await screen.findByLabelText("Card name");
-    openStep(/Effects/);
-    fireEvent.click(await screen.findByRole("button", { name: /Mournmon/ }));
-    clickButton("Remove this sentence");
-    const saved = await saveConfirmed(editor);
-    expect(saved.facts.effectText).toBe("[On Play] Draw 1.");
-    expect(JSON.parse(saved.script!)).toEqual({ effects: original.effects });
-  });
+  it.each(["Mournmon", "mournmon"])(
+    "removes the requirement stored for %s with its printed-only sentence",
+    async (storedName) => {
+      const set = createOwnSet();
+      const card = set.cards[0]!;
+      const effectText = fromMournmon + "\n[On Play] Draw 1.";
+      card.facts.effectText = effectText;
+      const original = JSON.parse(suggestDigivolutions({ effectText }).script);
+      card.script = JSON.stringify({
+        ...original,
+        digivolutionRequirement: [{ namesExact: [storedName], isAlternate: true, cost: 3 }],
+        printedOnlyClauses: [{ section: CustomTextSection.EFFECT.value, text: fromMournmon, occurrence: 0 }],
+      });
+      const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDigivolutions });
+      await screen.findByLabelText("Card name");
+      openStep(/Effects/);
+      fireEvent.click(await screen.findByRole("button", { name: /Mournmon/ }));
+      clickButton("Remove this sentence");
+      const saved = await saveConfirmed(editor);
+      expect(saved.facts.effectText).toBe("[On Play] Draw 1.");
+      expect(JSON.parse(saved.script!)).toEqual({ effects: original.effects });
+    },
+  );
 
   it("remembers which rules were removed when a text edit is saved before opening Effects", async () => {
     const set = createOwnSet();
@@ -967,6 +1050,77 @@ describe("card effects", () => {
     expect(screen.getByText("Runs automatically")).toBeTruthy();
   });
 
+  it.each([false, true])(
+    "replaces the effects of a cleared text with the added sentence (reopened %s)",
+    async (isReopened) => {
+      const editor = await clearEffectText({ isReopened });
+      submitSentence({ label: "Add sentence", text: "[When Attacking] Draw 2." });
+      submitSentence({ label: "Add sentence", text: "[On Play] Gain 1 memory." });
+      const saved = await saveConfirmed(editor);
+      const effectText = "[When Attacking] Draw 2.\n[On Play] Gain 1 memory.";
+      expect(saved.facts.effectText).toBe(effectText);
+      expect(JSON.parse(saved.script!)).toEqual(JSON.parse(suggestPrintedLines({ effectText }).script));
+    },
+  );
+
+  it("restores the cleared text and its script when the author undoes the added sentence", async () => {
+    await clearEffectText({ isReopened: false });
+    submitSentence({ label: "Add sentence", text: "[When Attacking] Draw 2." });
+    clickButton("Undo this change");
+    expect(screen.getByText("Runs automatically: no effect text")).toBeTruthy();
+    submitSentence({ label: "Add sentence", text: "[When Attacking] Draw 2." });
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    clickButton("Undo");
+    expect(await screen.findByText("Runs automatically")).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toContain("When this card is played");
+  });
+
+  it.each([503, 429])(
+    "replaces the effects of a cleared text after a reading fails with %i",
+    async (status) => {
+      const answers = [() => new Response(JSON.stringify({ error: "failed" }), { status })];
+      const suggest = vi.fn<NonNullable<ClearedText["suggest"]>>(
+        (request) => answers.pop()?.() ?? suggestPrintedLines(request),
+      );
+      const editor = await clearEffectText({ isReopened: false, suggest });
+      submitSentence({ label: "Add sentence", text: "[When Attacking] Draw 2." });
+      await waitFor(() => expect(suggest).toHaveBeenCalledTimes(1));
+      if (status === 503) {
+        fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+      }
+      await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 8000 });
+      const saved = await saveConfirmed(editor);
+      expect(JSON.parse(saved.script!).effects).toMatchObject([{ trigger: "WhenAttacking" }]);
+    },
+    15_000,
+  );
+
+  it("removes the effect of a deleted sentence after Manual is chosen and undone before the reading arrives", async () => {
+    const editor = await openPrintedCard("[On Play] Draw 1.\n[On Play] Gain 1 memory.");
+    selectEffectOption("Edit the text");
+    fireEvent.change(screen.getByRole("textbox", { name: "Effect" }), {
+      target: { value: "[On Play] Gain 1 memory." },
+    });
+    selectEffectOption("Keep it Manual");
+    clickButton("Undo");
+    const saved = await saveConfirmed(editor);
+    expect(saved.facts.effectText).toBe("[On Play] Gain 1 memory.");
+    expect(JSON.parse(saved.script!).effects).toMatchObject([{ actions: [{ kind: "GainMemory" }] }]);
+  });
+
+  it("undoes a text typed in Manual before it restores the script", async () => {
+    const effectText = "[On Play] Draw 1.\n[On Play] Gain 1 memory.";
+    await openPrintedCard(effectText);
+    selectEffectOption("Edit the text");
+    selectEffectOption("Keep it Manual");
+    const printed = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" });
+    fireEvent.change(printed, { target: { value: "[On Play] Gain 1 memory." } });
+    clickButton("Undo");
+    expect(printed.value).toBe(effectText);
+    clickButton("Undo");
+    expect(await screen.findByText("Runs automatically")).toBeTruthy();
+  });
+
   it("creates the first effect directly from the Effects step and can undo the addition", async () => {
     openCardEditor({ set: createOwnSet(), suggest: suggestDraw });
     await screen.findByLabelText("Card name");
@@ -1171,6 +1325,27 @@ describe("unsaved work", () => {
     isBroken = false;
     clickButton("Save card");
     expect(await screen.findByText("Saved")).toBeTruthy();
+  });
+
+  it.each([
+    { beforeTextEdit: { kind: "Nonsense", effectText: "[On Play] Draw 2." } },
+    { beforeTextEdit: { kind: "Digimon", optionName: 4 } },
+    { beforeTextEdit: { kind: "Digimon", effectText: ["[On Play] Draw 2."] } },
+    { beforeTextEdit: null },
+    { beforeTextEdit: "Digimon" },
+    { text: 7 },
+    { textKey: 1 },
+    null,
+  ])("ignores the corrupt local draft %j", async (corrupt) => {
+    const set = createOwnSet();
+    const textKey = getPrintedTextKey(set.cards[0]!.facts);
+    const authored = DRAW_SCRIPT.replace('"amount": 1', '"amount": 2');
+    const draft = corrupt && { textKey, text: authored, ...corrupt };
+    localStorage.setItem(`aegis.custom-card-script.${set.setId}.1`, "draft:" + JSON.stringify(draft));
+    openCardEditor({ set, cardNumber: 1, suggest: suggestPrintedLines });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    expect((await screen.findByRole("article", { name: "Effect 1" })).textContent).toContain("Draw 1 card");
   });
 
   it("asks before it leaves with unsaved changes", async () => {

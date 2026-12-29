@@ -105,6 +105,38 @@ describe("placing effects next to their sentences", () => {
     expect(rows.map(isSentenceCovered)).toEqual([true, true]);
   });
 
+  it.each([
+    { printedOnly: 0, stored: ["mournmon"], owners: [1] },
+    { printedOnly: 1, stored: ["mournmon"], owners: [0] },
+    { printedOnly: 0, stored: ["mournmon", "Mournmon"], owners: [0, 1] },
+    { printedOnly: 1, stored: ["mournmon", "Mournmon"], owners: [1, 0] },
+    { printedOnly: 1, stored: ["Mournmon", "mournmon"], owners: [0, 1] },
+  ])(
+    "binds the rules stored as $stored to the active copy first when copy $printedOnly is printed only",
+    ({ printedOnly, stored, owners }) => {
+      const text = "[Digivolve] [mournmon]: Cost 3";
+      const createRule = (name: string) => ({ namesExact: [name], cost: 3, isAlternate: true });
+      const clause = { text, effectCount: 0, requirementCounts: { digivolutionRequirement: 1 } };
+      const script: CompiledCard = {
+        coverage: "full",
+        residual: [],
+        effects: [],
+        digivolutionRequirement: stored.map(createRule),
+        printedOnlyClauses: [{ section: CustomTextSection.EFFECT.value, text, occurrence: printedOnly }],
+      };
+      const input = {
+        isComplete: true,
+        clauses: [createClause(clause), createClause(clause)],
+        script: JSON.stringify({ effects: [], digivolutionRequirement: ["Mournmon", "Mournmon"].map(createRule) }),
+      };
+      const { rows } = getSentenceRows({ script, suggestion: input })[0]!;
+      const starts = rows.map(({ requirements, missingDetails = [] }) => [...requirements, ...missingDetails]);
+      expect(stored.map((_, index) => starts.findIndex((used) => used.some(({ start }) => start === index)))).toEqual(
+        owners,
+      );
+    },
+  );
+
   it("follows the effect counts of an unchanged suggestion", () => {
     expect(readRows([DRAW, MEMORY, JAMMING])).toEqual([[[0], [], [], [1], []], [[2], []], [[]], [[]], [[]]]);
   });

@@ -1,5 +1,6 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { CardKind } from "@aegis/shared/schema/enums";
 import type { PrintedText } from "@/customCards/editor/draft/ScriptDraft";
 import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
 
@@ -24,6 +25,47 @@ function getPreviousText(input: PrintedText): PrintedText {
   return text;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isOptionalText(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
+}
+
+function parsePrintedText(value: unknown): PrintedText | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const { optionName } = value;
+  const kind = Object.values(CardKind).find((choice) => choice === value.kind);
+  if (kind === undefined || !isOptionalText(optionName)) {
+    return undefined;
+  }
+  const printed: PrintedText = { kind, optionName };
+  for (const { textKey } of Object.values(CustomTextSection)) {
+    const text = value[textKey];
+    if (!isOptionalText(text)) {
+      return undefined;
+    }
+    printed[textKey] = text;
+  }
+  return printed;
+}
+
+function parseSavedDraft(value: unknown): SavedDraft | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const { textKey, text } = value;
+  const beforeTextEdit = parsePrintedText(value.beforeTextEdit);
+  const isBeforeRefused = value.beforeTextEdit !== undefined && !beforeTextEdit;
+  if (typeof textKey !== "string" || typeof text !== "string" || isBeforeRefused) {
+    return undefined;
+  }
+  return { textKey, text, beforeTextEdit };
+}
+
 export const scriptDraftStorage = {
   read({ facts, ...target }: ReadParams): LocalScriptDraft | undefined {
     try {
@@ -34,23 +76,8 @@ export const scriptDraftStorage = {
       if (!stored.startsWith(DRAFT_PREFIX)) {
         return { text: stored };
       }
-      const saved = JSON.parse(stored.slice(DRAFT_PREFIX.length)) as SavedDraft;
-      if (saved.textKey !== getPrintedTextKey(facts) || typeof saved.text !== "string") {
-        return undefined;
-      }
-      if (!saved.beforeTextEdit) {
-        return { text: saved.text };
-      }
-      const previous = saved.beforeTextEdit;
-      if (typeof previous !== "object" || typeof previous.kind !== "string") {
-        return undefined;
-      }
-      for (const { textKey } of Object.values(CustomTextSection)) {
-        if (previous[textKey] !== undefined && typeof previous[textKey] !== "string") {
-          return undefined;
-        }
-      }
-      return { text: saved.text, beforeTextEdit: getPreviousText(previous) };
+      const saved = parseSavedDraft(JSON.parse(stored.slice(DRAFT_PREFIX.length)));
+      return saved?.textKey === getPrintedTextKey(facts) ? saved : undefined;
     } catch {
       return undefined;
     }

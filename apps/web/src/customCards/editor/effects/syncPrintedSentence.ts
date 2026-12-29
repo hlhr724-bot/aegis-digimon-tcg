@@ -14,6 +14,7 @@ import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import type { PrintedChange, ScriptReading } from "@/customCards/editor/draft/ScriptDraft";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
+import { moveSentenceMarks } from "@/customCards/editor/effects/moveSentenceMarks";
 import { printEditedEffect } from "@/customCards/editor/effects/printEditedEffect";
 import { replaceClauseText } from "@/customCards/editor/effects/replaceClauseText";
 
@@ -22,6 +23,7 @@ type Params = {
   textKey: PrintedChange["textKey"];
   suggestion: CustomScriptSuggestion;
   row: SentenceRow;
+  rows: readonly SentenceRow[];
   previousClauses: string[];
   previous: CompiledCard;
   edited: CompiledCard;
@@ -135,7 +137,7 @@ function printActions({ row, previous, edited, removedIndex, facts, suggestion }
 }
 
 export function syncPrintedSentence(params: Params): Result | undefined {
-  const { facts, textKey, suggestion, row, previousClauses, edited } = params;
+  const { facts, textKey, suggestion, row, rows, previousClauses, edited } = params;
   const before = facts[textKey];
   const { clause } = row;
   if (!before || row.isPrintedOnly || !suggestion.clauses.includes(clause)) {
@@ -154,7 +156,10 @@ export function syncPrintedSentence(params: Params): Result | undefined {
   ) {
     return undefined;
   }
-  const text = formatCustomScript(after === before ? edited : change.script);
+  const { printedOnlyClauses } = moveSentenceMarks({ rows, removed: [], change: { row, text: wording } });
+  const text = formatCustomScript(
+    after === before ? edited : { ...change.script, printedOnly: undefined, printedOnlyClauses },
+  );
   if (!validateCustomScriptText(text).isValid) {
     return undefined;
   }

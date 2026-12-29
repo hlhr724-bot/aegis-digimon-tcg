@@ -45,6 +45,7 @@ import { SaveState } from "@/customCards/editor/draft/SaveState";
 import { scriptDraftStorage } from "@/customCards/editor/draft/scriptDraftStorage";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
+import { trackTextEdit } from "@/customCards/editor/draft/trackTextEdit";
 import { EditorHeader } from "@/customCards/editor/EditorHeader";
 import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { EffectsStep } from "@/customCards/editor/effects/EffectsStep";
@@ -194,15 +195,13 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   }
 
   function changeText(change: Partial<CustomCardFacts>) {
-    const next = getPrintedTextKey(getPrintedFacts({ ...facts, ...change }));
-    if (next !== getPrintedTextKey(printedFacts)) {
-      setScript((current) => {
-        if (current.isKeptManual || (!current.validation?.isValid && !current.history.length)) {
-          return current;
-        }
-        const before = current.beforeTextEdit ?? printedFacts;
-        return { ...current, beforeTextEdit: getPrintedTextKey(before) === next ? undefined : before };
-      });
+    const after = getPrintedFacts({ ...facts, ...change });
+    if (getPrintedTextKey(after) !== getPrintedTextKey(printedFacts)) {
+      setScript((current) =>
+        current.validation?.isValid || current.history.length
+          ? trackTextEdit({ script: current, before: printedFacts, after })
+          : current,
+      );
     }
     changeFacts(change);
   }

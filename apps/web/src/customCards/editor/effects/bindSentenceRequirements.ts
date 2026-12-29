@@ -30,6 +30,19 @@ type Group = {
   start?: number;
 };
 
+type SearchParams = { stored: readonly string[]; wanted: readonly string[]; used: ReadonlySet<number> };
+
+function findStoredRange({ stored, wanted, used }: SearchParams): number {
+  if (!wanted.length) {
+    return -1;
+  }
+  return stored.findIndex((_, i) => wanted.every((value, j) => !used.has(i + j) && value === stored[i + j]));
+}
+
+function foldRequirement(value: unknown): string {
+  return serializeRequirement(value).toLowerCase();
+}
+
 export function bindSentenceRequirements({ rows, suggestedCard, script }: Params): void {
   const standalone = rows.filter((row) => row.isUnderstood && row.clause.effectCount === 0);
   const legacy =
@@ -54,13 +67,12 @@ export function bindSentenceRequirements({ rows, suggestedCard, script }: Params
       offset += count;
     }
     const current = script?.[key]?.map(serializeRequirement) ?? [];
+    const folded = script?.[key]?.map(foldRequirement) ?? [];
     const used = new Set<number>();
     for (const group of groups) {
       const wanted = group.values.map(serializeRequirement);
-      const start = current.findIndex((_, i) =>
-        wanted.every((value, j) => !used.has(i + j) && value === current[i + j]),
-      );
-      if (start === -1 || !wanted.length) {
+      const start = findStoredRange({ stored: current, wanted, used });
+      if (start === -1) {
         continue;
       }
       group.start = start;
@@ -69,10 +81,21 @@ export function bindSentenceRequirements({ rows, suggestedCard, script }: Params
       }
       group.row.requirements.push({ key, start, count: wanted.length, suggestedStart: group.suggestedStart });
     }
+    for (const group of groups.filter(({ start }) => start === undefined)) {
+      const { row, values } = group;
+      const start = findStoredRange({ stored: folded, wanted: values.map(foldRequirement), used });
+      if (start === -1) {
+        continue;
+      }
+      group.start = start;
+      for (let i = 0; i < values.length; i++) {
+        used.add(start + i);
+      }
+      (row.missingDetails ??= []).push({ key, start, remove: values.length, values });
+    }
     for (const { row, values, suggestedStart } of printed) {
       for (const [index, value] of values.entries()) {
-        const wanted = serializeRequirement(value);
-        const start = current.findIndex((item, i) => !used.has(i) && item === wanted);
+        const start = findStoredRange({ stored: folded, wanted: [foldRequirement(value)], used });
         if (start >= 0) {
           used.add(start);
           row.requirements.push({ key, start, count: 1, suggestedStart: suggestedStart + index });

@@ -21,12 +21,12 @@ export function changeScriptText({ script, text, origin, printedChanges, isTypin
     origin: script.origin,
     reading: script.reading,
     pausedEdits: script.pausedEdits,
+    beforeTextEdit: printedChanges ? undefined : script.beforeTextEdit,
     printedChanges,
   };
   return {
     ...script,
     beforeTextEdit: undefined,
-    pausedEdits: printedChanges ? undefined : script.pausedEdits,
     text: isEmpty ? "" : text,
     origin,
     validation,

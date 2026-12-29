@@ -22,10 +22,11 @@ export type SentenceTarget = {
   section: CustomTextSection;
   edit?: ClausePosition;
 };
+type SentenceEdit = { section: TextSection; text: string; sentence: string };
 type Props = {
   facts: CustomCardFacts;
   target: SentenceTarget;
-  onApply: (change: { section: TextSection; text: string }) => void;
+  onApply: (change: SentenceEdit) => void;
   onClose: () => void;
 };
 
@@ -74,7 +75,7 @@ export function SentenceDialog({ facts, target, onApply, onClose }: Props) {
           <Button
             icon={edit ? Icons.Check : Icons.Plus}
             disabled={!sentence || isUnchanged || nextText === undefined || problem !== undefined}
-            onClick={() => nextText !== undefined && onApply({ section: selected, text: nextText })}
+            onClick={() => nextText !== undefined && onApply({ section: selected, text: nextText, sentence })}
           >
             {t(edit ? "customCards.editor.clause.apply" : "customCards.editor.effects.addSentence")}
           </Button>

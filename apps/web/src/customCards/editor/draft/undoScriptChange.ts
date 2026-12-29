@@ -10,6 +10,7 @@ export function undoScriptChange(script: ScriptDraft): ScriptDraft {
     ...changeScriptText({ script, text: previous.text, origin: previous.origin }),
     reading: previous.reading,
     pausedEdits: previous.pausedEdits,
+    beforeTextEdit: previous.beforeTextEdit,
     isKeptManual: false,
     history: script.history.slice(0, -1),
   };
