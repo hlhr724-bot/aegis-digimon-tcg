@@ -380,6 +380,7 @@ export function DecisionTriggerChooser({
                         cardId={cardId}
                         timing={triggerTimings?.[i] || timing}
                         surface="trigger-order"
+                        emphasizeOptional={isOptional}
                         allowContext
                       />
                     </span>
