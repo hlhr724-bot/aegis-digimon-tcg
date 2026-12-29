@@ -77,8 +77,19 @@ export class CustomRoomMatch {
     return parseCustomQueue(options) === (this.#isOpenQueue ? CUSTOM_QUEUE_ANY : this.reference);
   }
 
-  async admit({ sessionId, account, customBuild }: AdmitParams): Promise<void> {
-    const { roomId, closeRoom } = this.#room;
+  async admit(joiner: AdmitParams): Promise<void> {
+    try {
+      await this.#admitPlayer(joiner);
+    } catch (error) {
+      if (this.#room.playMode === CustomPlayMode.QUEUE.value && (await this.#hasUnplayableSeat())) {
+        this.#room.closeRoom();
+      }
+      throw error;
+    }
+  }
+
+  async #admitPlayer({ sessionId, account, customBuild }: AdmitParams): Promise<void> {
+    const { roomId } = this.#room;
     const build = parseCustomBuildReference(customBuild);
     if (build === undefined) {
       return refuseJoin({ roomId, reason: CustomRoomRefusal.BUILD_NOT_FOUND.value, accountId: account?.id });
@@ -86,9 +97,6 @@ export class CustomRoomMatch {
     await this.#hold({ holder: sessionId, account, build });
     const refusal = await this.getRefusal(account);
     if (refusal) {
-      if (this.#isOpenQueue) {
-        closeRoom();
-      }
       refuseJoin({ roomId, reason: refusal, accountId: account?.id });
     }
   }
@@ -102,6 +110,17 @@ export class CustomRoomMatch {
       }
     }
     return undefined;
+  }
+
+  async #hasUnplayableSeat(): Promise<boolean> {
+    const { accounts, playMode } = this.#room;
+    const store = new CustomBuildStore(accounts);
+    for (const reference of new Set(this.#seatBuilds)) {
+      if (reference && !(await store.getRoomSet({ reference, accountId: null, playMode }))?.isAllowed) {
+        return true;
+      }
+    }
+    return false;
   }
 
   getSeatBuild(seat: Seat): CustomBuildReference | undefined {

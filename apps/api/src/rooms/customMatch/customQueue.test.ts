@@ -2,7 +2,7 @@ import { CloseCode } from "colyseus";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { CUSTOM_QUEUE_ANY } from "@aegis/shared/customCards/customQueueAny";
-import { ROOM_TYPE_CUSTOM } from "@aegis/shared/protocol/messages";
+import { ROOM_TYPE_CUSTOM, ROOM_TYPE_CUSTOM_PRIVATE } from "@aegis/shared/protocol/messages";
 import { BlockStore } from "#api/blocks/BlockStore";
 import type { CustomCardsUser } from "#api/customCards/startCustomCardsServer.fixture";
 import { roomRegistry } from "#api/rooms/AegisRoom";
@@ -150,6 +150,51 @@ describe("custom queue", () => {
     await expect(play(second, other)).rejects.toThrow("custom_build_not_allowed");
     await vi.waitFor(() => expect(roomRegistry.get(waiting.roomId)).toBeUndefined());
     expect((await play(second, other)).roomId).not.toBe(waiting.roomId);
+  });
+
+  it.each([false, true])(
+    "closes a waiting room when the next player brings the same blocked set, with the same-version limit set to %s",
+    async (limited) => {
+      const options = limited ? { customQueue: first.customBuild } : {};
+      const waiting = await play(first, author, options);
+      await block(first);
+      await expect(play(first, other, options)).rejects.toThrow("custom_build_not_allowed");
+      await vi.waitFor(() => expect(roomRegistry.get(waiting.roomId)).toBeUndefined());
+    },
+  );
+
+  it("keeps a healthy waiting room open when the joiner may not use custom cards", async () => {
+    vi.stubEnv("AEGIS_CUSTOM_CARDS", "staff");
+    const [host, guest] = [
+      await rooms.cards.createUser("Host staff", { isAdmin: true }),
+      await rooms.cards.createUser("Guest staff", { isAdmin: true }),
+    ];
+    const waiting = await play(first, host);
+    const match = Reflect.get(waiting.room, "customMatch");
+    for (const account of [undefined, { id: other.id, isAdmin: false }]) {
+      await expect(match.admit({ sessionId: "joiner", account, customBuild: second.customBuild })).rejects.toThrow(
+        "custom_cards_not_available",
+      );
+    }
+    expect(waiting.room.clients).toHaveLength(1);
+    expect((await play(second, guest)).roomId).toBe(waiting.roomId);
+  });
+
+  it("keeps a private room open when the guest is refused because the set was blocked", async () => {
+    const { customBuild, deck } = first;
+    const options = { customBuild, deck };
+    const host = await rooms.join({ roomType: ROOM_TYPE_CUSTOM_PRIVATE, user: author, options });
+    await block(first);
+    await expect(
+      rooms.join({
+        roomType: host.roomId,
+        method: "joinById",
+        user: other,
+        options: { ...options, roomCode: host.room.state.roomCode },
+      }),
+    ).rejects.toThrow("custom_build_not_allowed");
+    expect(roomRegistry.get(host.roomId)).toBe(host.room);
+    expect(host.room.clients).toHaveLength(1);
   });
 
   it("refuses a spectator when either set is blocked", async () => {

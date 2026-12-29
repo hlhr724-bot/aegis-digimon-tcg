@@ -26,7 +26,6 @@ export function getCustomRoomSettings({ options, playMode }: Params): RoomCreate
     timerRefillSeconds: options.timerRefillSeconds,
     allowRollback: options.allowRollback,
     requireApproval: options.requireApproval,
-    spectatorsSeeHands: options.spectatorsSeeHands,
     turnOrder: options.turnOrder,
     botHandicap: options.botHandicap,
   };

@@ -597,6 +597,7 @@ export class AegisRoom extends Room<{
   private waitingRoomTimeout: Delayed | undefined;
   private tournamentBotRoomIdleTimeout: Delayed | undefined;
   private matchStartRequested = false;
+  private customSetsPlayed: Promise<void> | undefined;
   private rankedPairId: string | undefined;
   private rankedRules: Pick<Tournament, "format" | "banlistCards"> | undefined;
   private rankedRoundClock: RankedRoundClock | undefined;
@@ -2470,7 +2471,7 @@ export class AegisRoom extends Room<{
     }
   }
 
-  override onDispose(): void {
+  override onDispose(): Promise<void> | undefined {
     this.customMatch?.release();
     for (const hold of this.heldReconnections.values()) {
       hold.stopWatching?.();
@@ -2514,6 +2515,7 @@ export class AegisRoom extends Room<{
     if (this.state?.roomCode) {
       roomCodes.release(this.state.roomCode, this.roomId);
     }
+    return this.customSetsPlayed;
   }
 
   private assignView(client: Client, seat: Seat | undefined): void {
@@ -3083,7 +3085,7 @@ export class AegisRoom extends Room<{
   private startAuthorizedMatch(): void {
     if (this.matchStartRequested) return;
     this.matchStartRequested = true;
-    void this.customMatch
+    this.customSetsPlayed = this.customMatch
       ?.markPlayed()
       .catch((error: unknown) => this.debugError("[AegisRoom] failed to mark custom set played", error));
     if (

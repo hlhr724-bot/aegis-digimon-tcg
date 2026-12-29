@@ -1,7 +1,11 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CloseCode, type Client } from "colyseus";
 import { BotDifficulty } from "@aegis/shared/bot/BotDifficulty";
+import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { ROOM_TYPE_CUSTOM, ROOM_TYPE_CUSTOM_BOT, ROOM_TYPE_CUSTOM_PRIVATE } from "@aegis/shared/protocol/messages";
 import { PAGE_EXIT_CLOSE_CODE } from "@aegis/shared/protocol/pageExitCloseCode";
@@ -10,12 +14,18 @@ import { RematchMode } from "@aegis/shared/protocol/RematchMode";
 import { RollbackKind } from "@aegis/shared/protocol/RollbackKind";
 import { decodeReplayFrames } from "@aegis/shared/replays/decodeReplayFrames";
 import { Phase } from "@aegis/shared/schema/enums";
+import { CARD_ID_VIEW_TAG } from "@aegis/shared/schema/CardInstance";
+import { HAND_VIEW_TAG } from "@aegis/shared/schema/viewTags";
+import { buildReportPlayback } from "#api/bugs/buildReportPlayback";
+import { FeedbackStore } from "#api/bugs/FeedbackStore";
+import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
 import type { CustomCardsUser } from "#api/customCards/startCustomCardsServer.fixture";
 import { addLogSink } from "#api/logger";
 import { exportPlayerReplay } from "#api/replays/inputs/export";
 import { extractReplay } from "#api/replays/inputs/extract";
 import { runReplay } from "#api/replays/inputs/run";
-import type { AegisRoom } from "#api/rooms/AegisRoom";
+import { runCommand } from "#api/replays/inputs/tools/commands";
+import { roomRegistry, type AegisRoom } from "#api/rooms/AegisRoom";
 import {
   drawOnPlay,
   seedWithCustomOpeningHands,
@@ -45,6 +55,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await rooms.close();
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
@@ -210,6 +221,49 @@ describe("custom room matches", () => {
     expect(room.clients).toHaveLength(3);
   });
 
+  it("never shows hands to spectators, even when a request asks for it", async () => {
+    const { room, players } = await openTable({ options: { spectatorsSeeHands: true } });
+    await reachMainPhase(room, players);
+    const response = await vi.waitFor(async () => {
+      const joined = await rooms.post("/spectate/join", { roomCode: room.state.spectatorCode });
+      expect(joined.status).toBe(200);
+      return joined;
+    });
+    const spectator = await rooms.connect((await response.json()) as never);
+    expect(room.state.spectatorsSeeHands).toBe(false);
+    const view = getClient(spectator).view!;
+    for (const player of room.state.players) {
+      expect(player.hand.length).toBeGreaterThan(0);
+      expect(view.hasTag(player, HAND_VIEW_TAG)).toBe(false);
+      expect(player.hand.some((card) => view.hasTag(card, CARD_ID_VIEW_TAG))).toBe(false);
+    }
+  });
+
+  it("waits for the played date of its sets before the room is gone", async () => {
+    const written = Promise.withResolvers<void>();
+    vi.spyOn(CustomBuildStore.prototype, "markPlayed").mockReturnValue(written.promise);
+    const { room, players } = await openTable({ roomType: ROOM_TYPE_CUSTOM });
+    await reachMainPhase(room, players);
+    let isGone = false;
+    const gone = room.disconnect().then(() => {
+      isGone = true;
+    });
+    await vi.waitFor(() => expect(roomRegistry.get(room.roomId)).toBeUndefined());
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(isGone).toBe(false);
+    written.resolve();
+    await gone;
+    expect(isGone).toBe(true);
+  });
+
+  it("closes a room normally when its sets could not be marked as played", async () => {
+    vi.spyOn(CustomBuildStore.prototype, "markPlayed").mockRejectedValue(new Error("database offline"));
+    const { room, players } = await openTable({ roomType: ROOM_TYPE_CUSTOM });
+    await reachMainPhase(room, players);
+    await room.disconnect();
+    expect(roomRegistry.get(room.roomId)).toBeUndefined();
+  });
+
   it("opens the rematch with the same build", async () => {
     const { set, room, players } = await openTable();
     await reachMainPhase(room, players);
@@ -270,6 +324,68 @@ describe("custom room matches", () => {
     expect(replay.state.customBuild).toBe(set.customBuild);
     const { file } = await exportPlayerReplay(record);
     expect(JSON.parse(gunzipSync(file).toString())).toMatchObject({ mode: "custom" });
+  });
+
+  it("replays a custom match from a file after its room closed", async () => {
+    const lines: string[] = [];
+    const removeSink = addLogSink((line) => lines.push(line));
+    const { sets, players, room } = await openMatchedTable({ rooms });
+    startTable(players);
+    const active = await reachMainPhase(room, players);
+    playCustomCard({ room, active, cardId: sets[room.state.turnSeat]!.cardId });
+    await vi.waitFor(() => expect(room.state.players[0]!.battleArea).toHaveLength(1));
+    await vi.waitFor(() => expect(room.state.players[0]!.hand).toHaveLength(5));
+    sendIntent({ player: players[1], intent: { type: "surrender" } });
+    await vi.waitFor(() => expect(room.state.gameOver).toBe(true));
+    removeSink();
+    const matchId = room.state.matchLogId;
+    await room.disconnect();
+    const areCardsLoaded = () => sets.some(({ cardId }) => getCardDefinition(cardId) !== undefined);
+    expect(areCardsLoaded()).toBe(false);
+
+    const cwd = mkdtempSync(join(tmpdir(), "aegis-custom-replay-"));
+    writeFileSync(join(cwd, "api-2026-10-09-abcd.jsonl"), `${lines.join("\n")}\n`);
+    const messages: string[] = [];
+    const offline = { cwd, env: {}, out: () => undefined, err: (line: string) => messages.push(line) };
+    const online = {
+      ...offline,
+      env: { PGHOST: "example" },
+      connect: async () => ({ db: rooms.cards.accounts.pool, close: async () => undefined }),
+    };
+    const extract = { command: "extract", matchId, logDir: ".", out: "match.json" } as const;
+    const replay = { command: "run", file: "match.json", json: false } as const;
+    const missing = `custom build ${sets.map(({ customBuild }) => customBuild).join(",")}`;
+
+    expect(await runCommand(extract, offline)).toBe(0);
+    expect(messages).toEqual([expect.stringMatching(new RegExp(`${missing}.*DATABASE_URL`))]);
+    await expect(runCommand(replay, offline)).rejects.toThrow(`custom build ${sets[0].customBuild}`);
+
+    messages.length = 0;
+    expect(await runCommand(extract, online)).toBe(0);
+    expect(messages).toEqual([]);
+    const file = readFileSync(join(cwd, "match.json"), "utf8");
+    expect(file).not.toContain("First author");
+    expect(await runCommand(replay, offline)).toBe(0);
+    expect(await runCommand({ ...replay, export: "match.aegis-replay" }, offline)).toBe(0);
+    expect(areCardsLoaded()).toBe(false);
+    const scaffold = { command: "scaffold", file: "match.json", until: 4, out: "bug.test.ts" } as const;
+    expect(await runCommand(scaffold, offline)).toBe(0);
+    expect(JSON.parse(readFileSync(join(cwd, "bug.replay.json"), "utf8")).customBuilds).toHaveLength(2);
+
+    const feedback = new FeedbackStore(rooms.cards.accounts);
+    const report = { kind: "bug" as const, summary: "Summary", description: "Description", cardIds: [] };
+    const reportId = await feedback.save(report, undefined, false);
+    await feedback.saveReplay(reportId, extractReplay(lines, matchId));
+    const reported = await feedback.replay(reportId);
+    expect(reported?.customBuilds).toHaveLength(2);
+    expect(await buildReportPlayback({ record: reported! })).toMatchObject({ matchesRecording: true });
+    expect(await runCommand({ command: "fetch", reportId, out: "report.json" }, online)).toBe(0);
+    expect(JSON.parse(readFileSync(join(cwd, "report.json"), "utf8"))).toEqual(reported);
+
+    await rooms.cards.accounts.pool.query("DELETE FROM custom_set_builds WHERE set_id=$1", [sets[1].setId]);
+    expect(await runCommand(extract, online)).toBe(0);
+    expect(messages).toEqual([expect.stringContaining(`custom build ${sets[1].customBuild}, and this database`)]);
+    rmSync(cwd, { recursive: true });
   });
 
   it.each([
