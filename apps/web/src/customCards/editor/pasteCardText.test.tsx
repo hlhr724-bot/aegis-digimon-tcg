@@ -5,6 +5,7 @@ import { parseCommunityCardText } from "@aegis/shared/customCards/import/parseCo
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pasteCardExamples } from "@/customCards/editor/details/pasteCardExamples";
 import { openCardEditor } from "@/customCards/editor/testkit/openCardEditor";
 import { stubCardEditorBrowser } from "@/customCards/editor/testkit/stubCardEditorBrowser";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
@@ -41,6 +42,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
   Reflect.deleteProperty(document, "fonts");
   Reflect.deleteProperty(navigator, "clipboard");
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -97,27 +99,55 @@ describe("Pasting a card text in the Details step", () => {
     expect(notice?.textContent).toBe("This replaces what the card has nowCard name, Effect");
   });
 
-  it("shows an example of the format that the author can copy, until a card is read", async () => {
-    const writeText = vi.fn<Clipboard["writeText"]>().mockResolvedValue(undefined);
+  it.each(Object.values(pasteCardExamples))(
+    "copies an example $kind that Aegis reads completely, and hides it once a card is read",
+    async ({ kind, text }) => {
+      const writeText = vi.fn<Clipboard["writeText"]>().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      openCardEditor({ set: createOwnSet() });
+      const dialog = await pasteCard("");
+      const example = within(dialog.getByRole("figure"));
+      fireEvent.click(example.getByRole("button", { name: kind }));
+      fireEvent.click(example.getByRole("button", { name: "Copy" }));
+      expect(await example.findByRole("button", { name: "Copied!" })).toBeTruthy();
+      expect(example.getByRole("status").textContent).toBe("Copied!");
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(text);
+      expect(parseCommunityCardText(text)).toMatchObject({ facts: { kind: CardKind[kind] }, unplacedLines: [] });
+
+      fireEvent.change(dialog.getByLabelText("Text of one card"), { target: { value: text } });
+      expect(dialog.queryByRole("figure")).toBeNull();
+      expect(dialog.getByRole("region", { name: "Aegis fills in" })).toBeTruthy();
+    },
+  );
+
+  it("fills the text with the example without a clipboard, and never over the author's text", async () => {
+    openCardEditor({ set: createOwnSet() });
+    const dialog = await pasteCard("my own notes");
+    expect(dialog.getByRole("figure")).toBeTruthy();
+    expect(dialog.queryByRole("button", { name: "Copy" })).toBeNull();
+    expect(dialog.queryByRole("button", { name: "Use this example" })).toBeNull();
+
+    const textarea = dialog.getByLabelText<HTMLTextAreaElement>("Text of one card");
+    fireEvent.change(textarea, { target: { value: "" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Use this example" }));
+    expect(textarea.value).toBe(pasteCardExamples.Digimon.text);
+    expect(document.activeElement).toBe(textarea);
+    expect(dialog.getByRole("region", { name: "Aegis fills in" })).toBeTruthy();
+  });
+
+  it("selects the shown example and says so when the browser refuses the copy", async () => {
+    const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const writeText = vi.fn<Clipboard["writeText"]>().mockRejectedValue(new Error("denied"));
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     openCardEditor({ set: createOwnSet() });
-    await screen.findByLabelText("Card name");
-    clickButton("Paste card text");
-    const dialog = within(screen.getByRole("dialog", { name: "Paste card text" }));
-    const example = within(dialog.getByRole("figure", { name: "Example of the format" }));
-    expect(example.getByText("Play cost · Colors · Card name · DP")).toBeTruthy();
-
-    fireEvent.click(example.getByRole("button", { name: "Copy" }));
-    expect(await example.findByRole("button", { name: "Copied!" })).toBeTruthy();
-    const copied = writeText.mock.calls[0]?.[0] ?? "";
-    expect(parseCommunityCardText(copied)).toMatchObject({
-      facts: { name: "Lexamon", playCost: 3, inheritedEffectText: "[Your Turn] This Digimon gets +1000 DP." },
-      unplacedLines: [],
-    });
-
-    fireEvent.change(dialog.getByLabelText("Text of one card"), { target: { value: copied } });
-    expect(dialog.queryByRole("figure")).toBeNull();
-    expect(dialog.getByRole("region", { name: "Aegis fills in" })).toBeTruthy();
+    const dialog = await pasteCard("");
+    fireEvent.click(dialog.getByRole("button", { name: "Tamer" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Copy" }));
+    expect(await dialog.findByText(/Aegis could not copy the text/)).toBeTruthy();
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    expect(window.getSelection()?.toString()).toBe(pasteCardExamples.Tamer.text.replaceAll("\n", ""));
+    expect(dialog.queryByRole("button", { name: "Copied!" })).toBeNull();
   });
 
   it("turns off a link side that would hide the pasted inherited text", async () => {
@@ -135,7 +165,7 @@ describe("Pasting a card text in the Details step", () => {
   it("refuses a text in another format and keeps the draft on cancel", async () => {
     openCardEditor({ set: createSetWithFacts({ name: "Old name" }), cardNumber: 1 });
     const dialog = await pasteCard("Lv.6 - Tidelordmon\nPlay Cost: 12");
-    expect(dialog.getByText(/This text is not in the format that Aegis reads/)).toBeTruthy();
+    expect(dialog.getByText("Aegis cannot read this text. Use the format in the example below.")).toBeTruthy();
     expect(dialog.getByRole<HTMLButtonElement>("button", { name: "Fill in the card" }).disabled).toBe(true);
     fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     expect(screen.getByLabelText<HTMLInputElement>("Card name").value).toBe("Old name");

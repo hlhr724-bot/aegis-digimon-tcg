@@ -30,8 +30,8 @@
 }
 
 .cc-segmented button:focus-visible {
-  outline: none;
-  box-shadow: var(--ds-focus-ring);
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
 }
 
 .cc-segmented button:disabled {

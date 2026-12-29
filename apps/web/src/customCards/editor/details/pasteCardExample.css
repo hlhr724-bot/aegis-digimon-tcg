@@ -1,0 +1,123 @@
+.cc-paste-example {
+  display: grid;
+  min-width: 0;
+  grid-template: "caption caption" auto "text card" 1fr "actions card" auto / minmax(0, 1fr) auto;
+  gap: var(--ds-space-5) var(--ds-space-6);
+  margin: 0;
+  padding: var(--ds-space-5);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-fill);
+}
+
+.cc-paste-example figcaption {
+  display: flex;
+  grid-area: caption;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  font-size: var(--ds-text-base);
+  font-weight: 600;
+}
+
+.cc-paste-example .cc-segmented {
+  background: var(--ds-paper);
+}
+
+.cc-paste-example__text {
+  display: grid;
+  min-width: 0;
+  grid-area: text;
+  align-content: start;
+  gap: var(--ds-space-1);
+  color: var(--ds-text);
+  font: var(--ds-text-base) / 1.5 var(--ds-font-mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cc-paste-example__text[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.cc-paste-example__text > span:has(> br) {
+  height: var(--ds-space-2);
+}
+
+.cc-paste-example__text [data-field] {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: var(--ds-space-2);
+  vertical-align: top;
+}
+
+.cc-paste-example__text [data-field]:has(+ [data-field]) {
+  margin-right: var(--ds-space-2);
+}
+
+.cc-paste-example__text [data-field]::after {
+  display: block;
+  margin-top: 2px;
+  padding-top: 3px;
+  color: var(--ds-text-3);
+  font: var(--ds-text-xs) / 1.3 var(--ds-font-body);
+  border-top: 1px solid var(--ds-line-strong);
+  content: attr(data-field);
+  content: attr(data-field) / "";
+}
+
+.cc-paste-example__actions {
+  display: flex;
+  grid-area: actions;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-paste-example__copy {
+  min-width: 124px;
+}
+
+.cc-paste-example__failure {
+  flex: 1 0 100%;
+}
+
+.cc-paste-example__card {
+  display: flex;
+  grid-area: card;
+  align-items: center;
+  align-self: start;
+  gap: var(--ds-space-4);
+  color: var(--ds-text-3);
+}
+
+.cc-paste-example__card > svg {
+  flex: none;
+}
+
+.cc-paste-example__card > canvas {
+  width: 260px;
+  box-shadow: var(--ds-shadow-raise);
+}
+
+@media (width < 760px) {
+  .cc-paste-example {
+    padding: var(--ds-space-4);
+    grid-template: "caption" auto "actions" auto "text" auto "card" auto / minmax(0, 1fr);
+  }
+
+  .cc-paste-example .cc-segmented,
+  .cc-paste-example__actions > button {
+    flex: 1 1 auto;
+  }
+
+  .cc-paste-example__card {
+    flex-direction: column;
+  }
+
+  .cc-paste-example__card > svg {
+    transform: rotate(90deg);
+  }
+}

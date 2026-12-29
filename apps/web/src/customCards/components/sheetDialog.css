@@ -33,6 +33,11 @@
   overflow-wrap: anywhere;
 }
 
+.cc-sheet button:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
 .cc-sheet__body {
   display: grid;
   min-height: 0;

@@ -62,10 +62,11 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.traits.hint": "Tekan Enter untuk menambahkan. Anda bisa menambah hingga {limit}.",
   "customCards.editor.paste.title": "Tempel teks kartu",
   "customCards.editor.paste.label": "Teks satu kartu",
-  "customCards.editor.paste.hint": "Mulai dengan cost, warna, dan nama. Contoh: {example}",
-  "customCards.editor.paste.example": "Contoh format",
-  "customCards.editor.paste.unknown":
-    "Teks ini tidak memakai format yang dibaca Aegis. Mulai kartu dengan baris seperti: {example}",
+  "customCards.editor.paste.example": "Contoh: teks ini menjadi kartu ini",
+  "customCards.editor.paste.useExample": "Gunakan contoh ini",
+  "customCards.editor.paste.copyFailed":
+    "Aegis tidak dapat menyalin teks. Teksnya sudah dipilih sehingga Anda bisa menyalinnya.",
+  "customCards.editor.paste.unknown": "Aegis tidak dapat membaca teks ini. Gunakan format pada contoh di bawah.",
   "customCards.editor.paste.replaced": "Ini mengganti isi kartu saat ini",
   "customCards.editor.paste.filled": "Aegis mengisi",
   "customCards.editor.paste.unplaced": "Teks yang tidak ditempatkan Aegis",

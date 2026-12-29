@@ -62,10 +62,11 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.traits.hint": "Enter 키를 눌러 추가하세요. 최대 {limit}개까지 추가할 수 있습니다.",
   "customCards.editor.paste.title": "카드 문구 붙여넣기",
   "customCards.editor.paste.label": "카드 한 장의 문구",
-  "customCards.editor.paste.hint": "코스트, 색상, 이름 순서로 시작하세요. 예: {example}",
-  "customCards.editor.paste.example": "형식 예시",
-  "customCards.editor.paste.unknown":
-    "Aegis가 읽을 수 있는 형식이 아닙니다. 다음과 같은 줄로 카드를 시작하세요: {example}",
+  "customCards.editor.paste.example": "예시: 이 문구가 이 카드가 됩니다",
+  "customCards.editor.paste.useExample": "이 예시 사용",
+  "customCards.editor.paste.copyFailed":
+    "Aegis가 문구를 복사하지 못했습니다. 문구가 이미 선택되어 있어 바로 복사할 수 있습니다.",
+  "customCards.editor.paste.unknown": "Aegis가 이 문구를 읽을 수 없습니다. 아래 예시의 형식에 맞춰 주세요.",
   "customCards.editor.paste.replaced": "현재 카드의 내용이 교체됩니다",
   "customCards.editor.paste.filled": "Aegis가 입력하는 내용",
   "customCards.editor.paste.unplaced": "Aegis가 배치하지 못한 문구",

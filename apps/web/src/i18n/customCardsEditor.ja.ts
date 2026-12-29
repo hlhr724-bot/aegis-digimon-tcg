@@ -62,10 +62,11 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.traits.hint": "Enterキーで追加します。最大{limit}個まで追加できます。",
   "customCards.editor.paste.title": "カードのテキストを貼り付け",
   "customCards.editor.paste.label": "カード1枚分のテキスト",
-  "customCards.editor.paste.hint": "コスト、色、名前の順に書き始めてください。例: {example}",
-  "customCards.editor.paste.example": "書式の例",
-  "customCards.editor.paste.unknown":
-    "このテキストはAegisが読み取れる形式ではありません。次のような行からカードを始めてください: {example}",
+  "customCards.editor.paste.example": "例：このテキストがこのカードになります",
+  "customCards.editor.paste.useExample": "この例を使う",
+  "customCards.editor.paste.copyFailed":
+    "Aegisはテキストをコピーできませんでした。テキストは選択済みなので、このままコピーできます。",
+  "customCards.editor.paste.unknown": "Aegisはこのテキストを読み取れません。下の例と同じ形式にしてください。",
   "customCards.editor.paste.replaced": "現在のカードの内容が置き換わります",
   "customCards.editor.paste.filled": "Aegisが入力する内容",
   "customCards.editor.paste.unplaced": "Aegisが振り分けられなかったテキスト",

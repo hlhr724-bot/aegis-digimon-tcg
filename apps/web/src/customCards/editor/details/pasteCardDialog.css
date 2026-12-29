@@ -11,10 +11,12 @@
 }
 
 .cc-paste-card textarea {
+  min-height: calc(6em + 22px);
   max-height: 40dvh;
   font-size: 16px;
   line-height: 1.5;
   resize: vertical;
+  field-sizing: content;
 }
 
 .cc-paste-card h3,
@@ -25,7 +27,7 @@
 }
 
 .cc-paste-card h3 {
-  font-size: var(--ds-text-md);
+  font-size: var(--ds-text-base);
 }
 
 .cc-paste-card p,
@@ -60,67 +62,5 @@
   .cc-paste-card dl > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
-  }
-}
-
-.cc-paste-example {
-  display: grid;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--ds-line);
-  border-left: 3px solid var(--ds-accent);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-fill);
-}
-
-.cc-paste-example figcaption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
-  border-bottom: 1px solid var(--ds-line);
-  background: var(--ds-sheet);
-  font-size: var(--ds-text-sm);
-  font-weight: 600;
-}
-
-.cc-paste-example ol {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin: 0;
-  padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-4);
-  list-style: none;
-}
-
-.cc-paste-example li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-  align-items: baseline;
-  gap: var(--ds-space-1) var(--ds-space-4);
-  min-height: var(--ds-space-2);
-}
-
-.cc-paste-example code {
-  color: var(--ds-text);
-  font: var(--ds-text-sm) / 1.5 var(--ds-font-mono);
-  overflow-wrap: anywhere;
-}
-
-.cc-paste-example small {
-  color: var(--ds-text-3);
-  font-size: var(--ds-text-xs);
-  text-align: right;
-}
-
-@media (width < 600px) {
-  .cc-paste-example li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .cc-paste-example small {
-    text-align: left;
   }
 }

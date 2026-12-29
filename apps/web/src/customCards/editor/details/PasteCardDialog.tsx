@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { parseCommunityCardText } from "@aegis/shared/customCards/import/parseCommunityCardText";
@@ -22,7 +22,6 @@ type PastedField = keyof typeof pastedFieldKeys;
 type ValueParams = { facts: Partial<CustomCardFacts>; field: PastedField; t: Translate };
 
 const FIELDS = Object.keys(pastedFieldKeys) as PastedField[];
-const HEADER_EXAMPLE = "(3)🟡 Lexamon 2000";
 
 function getValueText({ facts, field, t }: ValueParams): string {
   const getColor = (color: CardColor) => t(`game.color.${color as (typeof COLOR_KEYS)[number]}`);
@@ -44,6 +43,7 @@ function getValueText({ facts, field, t }: ValueParams): string {
 export function PasteCardDialog({ facts, onApply, onClose }: Props) {
   const { t } = useTranslation();
   const id = useId();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const card = useMemo(() => parseCommunityCardText(text), [text]);
   const pasted = card && getPastedFactsChange({ facts, pastedFacts: card.facts });
@@ -51,6 +51,11 @@ export function PasteCardDialog({ facts, onApply, onClose }: Props) {
     t(pastedFieldKeys[field]),
   );
   const isDualCost = (field: PastedField) => field === "playCost" && card?.facts.optionName !== undefined;
+
+  function fillWithExample(example: string) {
+    setText(example);
+    textareaRef.current?.focus();
+  }
 
   return (
     <SheetDialog
@@ -75,22 +80,17 @@ export function PasteCardDialog({ facts, onApply, onClose }: Props) {
             {t("customCards.editor.paste.label")}
           </label>
           <textarea
+            ref={textareaRef}
             id={id}
             className="aegis-field__control"
-            rows={8}
+            rows={4}
             maxLength={customCardLimits.pastedCardTextMaxLength}
             value={text}
-            aria-describedby={`${id}-hint`}
             onChange={(event) => setText(event.target.value)}
           />
-          <span id={`${id}-hint`} className="aegis-field__message">
-            {t("customCards.editor.paste.hint", { example: HEADER_EXAMPLE })}
-          </span>
         </div>
-        {card ? null : <PasteCardExample />}
-        {text.trim() !== "" && !card ? (
-          <Alert tone="warning">{t("customCards.editor.paste.unknown", { example: HEADER_EXAMPLE })}</Alert>
-        ) : null}
+        {text.trim() !== "" && !card ? <Alert tone="warning">{t("customCards.editor.paste.unknown")}</Alert> : null}
+        {card ? null : <PasteCardExample onUse={text.trim() === "" ? fillWithExample : undefined} />}
         {replacedLabels.length > 0 ? (
           <Alert tone="warning" title={t("customCards.editor.paste.replaced")}>
             {replacedLabels.join(", ")}

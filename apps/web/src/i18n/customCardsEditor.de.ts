@@ -66,10 +66,12 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.traits.hint": "Drücken Sie Enter zum Hinzufügen. Sie können bis zu {limit} hinzufügen.",
   "customCards.editor.paste.title": "Kartentext einfügen",
   "customCards.editor.paste.label": "Text einer Karte",
-  "customCards.editor.paste.hint": "Beginnen Sie mit den Kosten, der Farbe und dem Namen. Zum Beispiel: {example}",
-  "customCards.editor.paste.example": "Beispiel für das Format",
+  "customCards.editor.paste.example": "Beispiel: Aus diesem Text wird diese Karte",
+  "customCards.editor.paste.useExample": "Dieses Beispiel nutzen",
+  "customCards.editor.paste.copyFailed":
+    "Aegis konnte den Text nicht kopieren. Er ist jetzt markiert und Sie können ihn kopieren.",
   "customCards.editor.paste.unknown":
-    "Dieser Text hat nicht das Format, das Aegis liest. Beginnen Sie die Karte mit einer Zeile wie: {example}",
+    "Aegis kann diesen Text nicht lesen. Nutzen Sie das Format aus dem Beispiel unten.",
   "customCards.editor.paste.replaced": "Das ersetzt aktuelle Angaben der Karte",
   "customCards.editor.paste.filled": "Aegis füllt aus",
   "customCards.editor.paste.unplaced": "Text, den Aegis nicht zugeordnet hat",
