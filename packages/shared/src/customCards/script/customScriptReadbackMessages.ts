@@ -659,7 +659,6 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.Action.RepeatPerCount": "repeat for each counted card: {action}",
   "customCards.readback.Action.Hatch": "hatch a Digi-Egg",
   "customCards.readback.Action.WinGame": "you win the game",
-  "customCards.readback.Action.ResolveByHand": "you resolve this sentence by hand",
   "customCards.readback.Condition.zoneCount": "{seat} {zone} has {op} {value} cards",
   "customCards.readback.Condition.zoneCount.with.filter": "{seat} {zone} has {op} {value} {filter}",
   "customCards.readback.Condition.youHave": "you have {filter}",

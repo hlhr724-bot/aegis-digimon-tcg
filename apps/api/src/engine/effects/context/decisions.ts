@@ -20,7 +20,6 @@ export type ChooseOptionExtras = {
   /** Index into `choices` of the entry that declines an optional effect (see `DecisionRequest.options.declineIndex`). */
   declineIndex?: number;
   activation?: { index: number; total: number };
-  selectionContext?: "resolveByHand";
   /** See `DecisionRequest.options.topBottomZone`. */
   topBottomZone?: "digivolutionCards" | "security" | "deck";
   /** See `DecisionRequest.options.digivolveCostChoice`. */

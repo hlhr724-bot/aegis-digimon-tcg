@@ -26,7 +26,6 @@ export class PendingDecision extends Schema {
   // Candidate identities can expose private hand/deck/security information. The server view
   // unlocks this field only for `seat`; opponents still receive the public waiting metadata.
   @view(PRIVATE_DECISION_VIEW_TAG) @type("string") payloadJson = "";
-  @type("string") byHandSentence?: string;
 }
 
 /** The five combat prompt windows the engine can park an attack on. */

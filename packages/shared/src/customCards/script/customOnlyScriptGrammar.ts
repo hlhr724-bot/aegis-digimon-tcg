@@ -8,11 +8,5 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
         "": { keys: { printedOnly: { array: { min: 1, max: 20, items: { text: "prose" } } } } },
       },
     },
-    Action: {
-      discriminator: "kind",
-      variants: {
-        ResolveByHand: { keys: { kind: { values: ["ResolveByHand"] } } },
-      },
-    },
   },
 };

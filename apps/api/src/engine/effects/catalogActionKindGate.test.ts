@@ -132,7 +132,6 @@ const IMPLEMENTED_ACTION_KINDS = {
   UseOptionWithoutCost: true,
   WaiveColorRequirement: true,
   WinGame: true,
-  ResolveByHand: true,
 } satisfies Record<ActionKind, true>;
 
 const KNOWN_UNIMPLEMENTED_ACTION_KINDS = {

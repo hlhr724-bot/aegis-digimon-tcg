@@ -256,7 +256,6 @@ function getPayload({ action, context, depth }: GetActionParams): ActivationMemo
     case "DisableSecurityEffect":
     case "DisableTimingEffect":
     case "WinGame":
-    case "ResolveByHand":
     case "SetTurnEndMemory":
       return FREE;
     default:

@@ -1,6 +1,5 @@
 // Acting on other effects, plus the unparsed escape hatch.
 
-import { runResolveByHand } from "#api/engine/customCards/runResolveByHand";
 import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import type { EffectContext } from "../../EffectContext.js";
 import { effectProvenanceKinds } from "../../effectProvenance.js";
@@ -67,9 +66,6 @@ export async function runMetaAction(ctx: EffectContext, action: Action): Promise
       for (let i = 0; i < count; i++) await runActivateMain(ctx);
       return false;
     }
-    case "ResolveByHand":
-      await runResolveByHand(ctx);
-      return false;
     case "WinGame": {
       const winner = action.winner === "controller" ? ctx.source.ownerSeat : ctx.game.opponentOf(ctx.source.ownerSeat);
       ctx.fx.declareWinner(winner);
