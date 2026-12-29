@@ -35,7 +35,7 @@ type Params = {
   mark: readonly CustomCardFaceCommand[];
   measure: FaceTextMeasurer;
 };
-type Result = { commands: CustomCardFaceCommand[]; overflows: CustomCardTextBlock[] };
+type Result = { effectTop: number; commands: CustomCardFaceCommand[]; overflows: CustomCardTextBlock[] };
 type FootParams = Pick<Params, "facts" | "setName" | "glyphColors" | "measure"> & {
   shape: CustomCardTemplateShape;
   colors: readonly CustomCardFrameColor[];
@@ -86,6 +86,7 @@ export function layoutTemplateCardFace({
     height: shapes[shape].windowBottom - WINDOW.top,
   });
   return {
+    effectTop: effect.top / customCardTemplateMetrics.height,
     commands: [
       ...buildCustomCardBackdropCommands({ setName, displayId, glyphColors, ...palette, ...artSlot }),
       ...(isArtShown ? [{ kind: CustomCardFaceCommandKind.IMAGE.value, ...artSlot }] : []),

@@ -16,6 +16,7 @@ import "@/customCards/face/customCardFacePreview.css";
 type Props = CustomCardFaceInput & {
   art?: Blob | string | null;
   artCrop?: CustomCardArtCrop;
+  onEffectTopChange?: (top: number | undefined) => void;
   onOverflowsChange?: (overflows: CustomCardTextBlock[]) => void;
 };
 
@@ -51,9 +52,10 @@ export function CustomCardFacePreview({
   art = null,
   artCrop = defaultCustomCardArtCrop,
   onOverflowsChange,
+  onEffectTopChange,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reportedOverflowsRef = useRef("");
+  const reportedOverflowsRef = useRef<string | undefined>(undefined);
   const [displayWidth, setDisplayWidth] = useState(0);
   const image = useDecodedArt(artMode === CustomCardArtMode.NONE.value ? null : art);
   const { zoom, offsetX, offsetY } = artCrop;
@@ -77,7 +79,12 @@ export function CustomCardFacePreview({
     let isCurrent = true;
     let frame = 0;
 
-    const draw = ({ commands, overflows, frameLayers }: Awaited<ReturnType<typeof layoutLoadedCardFace>>) => {
+    const draw = ({
+      commands,
+      overflows,
+      frameLayers,
+      effectTop,
+    }: Awaited<ReturnType<typeof layoutLoadedCardFace>>) => {
       const { faceWidth, faceHeight } = customCardLimits;
       const scale = (displayWidth * window.devicePixelRatio) / faceWidth;
       const width = Math.round(faceWidth * scale);
@@ -87,6 +94,7 @@ export function CustomCardFacePreview({
         canvas.height = height;
       }
       paintCustomCardFace({ context, commands, scale, art: image, crop: { zoom, offsetX, offsetY }, frameLayers });
+      onEffectTopChange?.(effectTop);
       const overflowKey = overflows.join();
       if (reportedOverflowsRef.current !== overflowKey) {
         reportedOverflowsRef.current = overflowKey;
@@ -117,7 +125,20 @@ export function CustomCardFacePreview({
       isCurrent = false;
       cancelAnimationFrame(frame);
     };
-  }, [facts, setName, setCode, cardNumber, artMode, image, zoom, offsetX, offsetY, displayWidth, onOverflowsChange]);
+  }, [
+    facts,
+    setName,
+    setCode,
+    cardNumber,
+    artMode,
+    image,
+    zoom,
+    offsetX,
+    offsetY,
+    displayWidth,
+    onOverflowsChange,
+    onEffectTopChange,
+  ]);
 
   return (
     <canvas

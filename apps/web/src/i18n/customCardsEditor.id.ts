@@ -73,6 +73,11 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.paste.unplacedNote":
     "Baris ini tidak masuk ke kartu. Salin yang Anda perlukan sebelum melanjutkan.",
   "customCards.editor.paste.apply": "Isi kartu",
+  "customCards.editor.design.hint": "Ketuk kartu untuk mengedit",
+  "customCards.editor.design.edit": "Edit {field}",
+  "customCards.editor.design.advanced": "Opsi lainnya",
+  "customCards.editor.design.review": "Tinjau efek",
+  "customCards.editor.design.done": "Selesai",
   "customCards.editor.details.kindTitle": "Jenis dan warna",
   "customCards.editor.details.kind": "Jenis kartu",
   "customCards.editor.details.colors": "Warna",

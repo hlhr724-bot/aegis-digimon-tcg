@@ -281,3 +281,85 @@ test("a card runs automatically once its author confirms the effect Aegis read",
     effects: [{ trigger: "OnPlay", actions: [{ kind: "GainMemory" }] }],
   });
 });
+
+test("an author edits the card face and its effects at desktop and phone widths", async ({ api, signUp }) => {
+  const { page, account } = await signUp({ name: "Card Designer" });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { setCode: "INK", name: "Ink Garden", description: "" },
+  });
+  await page.setViewportSize({ width: 1360, height: 920 });
+  await page.goto(`/community/custom/sets/${setId}/edit`);
+  await page.getByRole("button", { name: "Add card", exact: true }).click();
+  const face = page.getByRole("region", { name: "Card preview" });
+  const name = face.getByRole("textbox", { name: "Card name", exact: true });
+  const dp = face.getByRole("textbox", { name: "DP", exact: true });
+  const cost = face.getByRole("textbox", { name: "Play cost", exact: true });
+  const level = face.getByRole("textbox", { name: "Level", exact: true });
+  const effect = face.getByRole("button", { name: "Edit Effect", exact: true });
+  const inherited = face.getByRole("button", { name: "Edit Inherited effect", exact: true });
+  const blue = face.getByRole("button", { name: "Blue", exact: true });
+  await expect(face.getByRole("img", { name: "INK-001" })).toBeVisible();
+  await name.click();
+  await name.fill("Inkmon");
+  await expect(face.getByRole("img", { name: "Inkmon INK-001" })).toBeVisible();
+  await cost.click();
+  await cost.fill("5");
+  await cost.press("Enter");
+  await dp.click();
+  await face.getByRole("button", { name: "More: DP" }).click();
+  await expect(dp).toHaveValue("3000");
+  await dp.fill("6000");
+  await dp.press("Enter");
+  await level.click();
+  await level.fill("4");
+  await level.press("Enter");
+  await blue.click();
+  await expect(blue).toHaveAttribute("aria-pressed", "true");
+  const traits = page.getByText(/^Traits/);
+  await traits.click();
+  const form = page.getByLabel("Form", { exact: true });
+  await form.fill("Champion");
+  await traits.click();
+  await face.getByRole("button", { name: "Edit Traits", exact: true }).click();
+  await expect(form).toBeFocused();
+  await traits.click();
+  await face.getByRole("button", { name: "Open the card preview" }).click();
+  const preview = page.getByRole("dialog", { name: "Card preview" });
+  await expect(preview).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(preview).toHaveCount(0);
+  await effect.click();
+  const text = page.getByRole("textbox", { name: "Effect", exact: true });
+  await expect(text).toBeFocused();
+  await text.fill("[On Play] <dra");
+  await text.press("Enter");
+  await expect(text).toHaveValue("[On Play] ＜Draw 1＞ ");
+  await text.blur();
+  await checkControls({ page, controls: [name, level, dp, cost, blue, effect, inherited] });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.evaluate(() => document.documentElement.classList.toggle("dark", true));
+  await inherited.click();
+  const sheet = page.getByRole("dialog", { name: "Card text" });
+  const field = sheet.getByRole("textbox", { name: "Inherited effect", exact: true });
+  await expect(field).toBeFocused();
+  await field.fill("[When Attacking] Gain 1 memory.");
+  await sheet.getByRole("button", { name: "Done" }).click();
+  await face.getByRole("button", { name: "Edit Digivolution costs" }).click();
+  await page.getByRole("button", { name: "Add a digivolution cost" }).click();
+  await saveCard(page);
+  const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+  expect(cards[0]!.facts).toMatchObject({
+    name: "Inkmon",
+    form: "Champion",
+    dp: 6000,
+    playCost: 5,
+    level: 4,
+    colors: ["Red", "Blue"],
+    effectText: "[On Play] ＜Draw 1＞",
+    inheritedEffectText: "[When Attacking] Gain 1 memory.",
+    evoCosts: [{ level: 3, memoryCost: 2 }],
+  });
+});

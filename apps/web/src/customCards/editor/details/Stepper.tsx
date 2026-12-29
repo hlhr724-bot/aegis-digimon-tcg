@@ -39,6 +39,7 @@ export function Stepper({ label, value, min, max, step = 1, readOnly = false, on
           type="button"
           aria-label={t("customCards.editor.stepper.less", { label })}
           disabled={readOnly || value <= min}
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => changeBy(-step)}
         >
           −
@@ -49,6 +50,12 @@ export function Stepper({ label, value, min, max, step = 1, readOnly = false, on
           autoComplete="off"
           readOnly={readOnly}
           value={typedText ?? String(value)}
+          onFocus={(event) => event.currentTarget.select()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === "Escape") {
+              event.currentTarget.blur();
+            }
+          }}
           onChange={(event) => typeValue(event.target.value)}
           onBlur={() => setTypedText(undefined)}
         />
@@ -56,6 +63,7 @@ export function Stepper({ label, value, min, max, step = 1, readOnly = false, on
           type="button"
           aria-label={t("customCards.editor.stepper.more", { label })}
           disabled={readOnly || value >= max}
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => changeBy(step)}
         >
           <Icons.Plus size={16} />

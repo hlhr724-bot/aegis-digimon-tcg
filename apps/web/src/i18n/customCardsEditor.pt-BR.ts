@@ -73,6 +73,11 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.paste.unplacedNote":
     "Estas linhas ficam fora da carta. Copie as que você precisa antes de continuar.",
   "customCards.editor.paste.apply": "Preencher a carta",
+  "customCards.editor.design.hint": "Toque na carta para editar",
+  "customCards.editor.design.edit": "Editar {field}",
+  "customCards.editor.design.advanced": "Mais opções",
+  "customCards.editor.design.review": "Revisar efeitos",
+  "customCards.editor.design.done": "Concluir",
   "customCards.editor.details.kindTitle": "Tipo e cor",
   "customCards.editor.details.kind": "Tipo de carta",
   "customCards.editor.details.colors": "Cores",

@@ -4,6 +4,7 @@ import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts"
 import { CustomCardFactsProblemCode } from "@aegis/shared/customCards/CustomCardFactsProblemCode";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
 import { getHalfScriptedSentences } from "@aegis/shared/customCards/getHalfScriptedSentences";
 import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
@@ -17,6 +18,7 @@ import { useCardArt } from "@/customCards/editor/art/useCardArt";
 import { CheckStep } from "@/customCards/editor/check/CheckStep";
 import { listCardChecks } from "@/customCards/editor/check/listCardChecks";
 import { DetailsStep } from "@/customCards/editor/details/DetailsStep";
+import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { createCardFacts } from "@/customCards/editor/draft/createCardFacts";
 import { createScriptDraft } from "@/customCards/editor/draft/createScriptDraft";
@@ -27,6 +29,7 @@ import { getNextCardNumber } from "@/customCards/editor/draft/getNextCardNumber"
 import { getPrintedFacts } from "@/customCards/editor/draft/getPrintedFacts";
 import { getScriptStatus } from "@/customCards/editor/draft/getScriptStatus";
 import { getScriptToSave } from "@/customCards/editor/draft/getScriptToSave";
+import { listTextSections } from "@/customCards/editor/draft/listTextSections";
 import { replaceSetCard } from "@/customCards/editor/draft/replaceSetCard";
 import { saveCard } from "@/customCards/editor/draft/saveCard";
 import { SaveState } from "@/customCards/editor/draft/SaveState";
@@ -72,6 +75,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const [savedCard] = useState(() => set.cards.find((card) => card.cardNumber === cardNumber));
   const [assignedNumber, setAssignedNumber] = useState(cardNumber);
   const [step, setStep] = useState<EditorStep>(EditorStep.DETAILS.value);
+  const [textSection, setTextSection] = useState<CustomTextSection>(CustomTextSection.EFFECT.value);
   const [facts, setFacts] = useState<CustomCardFacts>(
     () => savedCard?.facts ?? createCardFacts({ setColors: set.colors }),
   );
@@ -126,7 +130,23 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
 
   useEffect(() => {
     if (failedAttempts > 0) {
-      editorRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      const invalidFields = editorRef.current?.querySelectorAll<HTMLElement>(
+        '[aria-invalid="true"], .cc-field-problem',
+      );
+      for (const problem of invalidFields ?? []) {
+        const group = problem.closest("details");
+        if (group) {
+          group.open = true;
+        }
+      }
+      const invalid =
+        editorRef.current?.querySelector<HTMLElement>('input[aria-invalid="true"], select[aria-invalid="true"]') ??
+        invalidFields?.[0];
+      if (invalid?.matches(".cc-field-problem")) {
+        invalid.scrollIntoView?.({ block: "nearest" });
+      } else {
+        invalid?.focus();
+      }
     }
   }, [failedAttempts]);
 
@@ -156,6 +176,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       return false;
     }
     if (!parsedFacts.ok) {
+      const invalidSection = listTextSections(printedFacts).find(({ textKey }) =>
+        getFactsProblem({ problems: parsedFacts.problems, field: textKey }),
+      );
+      if (invalidSection) {
+        setTextSection(invalidSection.value);
+      }
       setStep(EditorStep.DETAILS.value);
       setFailedAttempts((current) => current + 1);
       return false;
@@ -261,6 +287,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const needsConfirmation =
     step === EditorStep.EFFECTS.value &&
     (status === ScriptStatus.UNCONFIRMED.value || (status === ScriptStatus.MANUAL.value && !script.isKeptManual));
+  const isDetails = step === EditorStep.DETAILS.value;
   const stepIndex = STEPS.findIndex(({ value }) => value === step);
   const previousStep = STEPS[stepIndex - 1];
   const nextStep = STEPS[stepIndex + 1];
@@ -299,12 +326,18 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         value={step}
         onChange={openStep}
       />
-      <div className="cc-editor-columns">
+      <div className="cc-editor-columns" data-design={isDetails || undefined}>
         <div className="cc-editor-step">
-          {step === EditorStep.DETAILS.value ? (
+          {isDetails ? (
             <DetailsStep
+              card={previewedCard}
+              onOverflowsChange={setOverflows}
+              onOpenPreview={() => setIsPreviewOpen(true)}
+              onOpenArt={() => openStep(EditorStep.ART.value)}
+              onOpenEffects={() => openStep(EditorStep.EFFECTS.value)}
+              textSection={textSection}
+              onSelectSection={setTextSection}
               facts={facts}
-              printedFacts={printedFacts}
               displayId={displayId}
               isNumberAssigned={assignedNumber !== undefined}
               problems={problems}
@@ -356,7 +389,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               </Button>
             </CheckStep>
           ) : null}
-          {isWide ? (
+          {isWide || isDetails ? (
             <div className="cc-editor-steps">
               {previousStep ? (
                 <Button variant="ghost" onClick={() => openStep(previousStep.value)}>
@@ -371,7 +404,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
             </div>
           ) : null}
         </div>
-        {isWide ? (
+        {isWide && !isDetails ? (
           <aside className="cc-editor-preview" aria-label={t("customCards.editor.preview.title")}>
             <CardPreview
               card={previewedCard}
@@ -382,7 +415,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           </aside>
         ) : null}
       </div>
-      {isWide ? null : (
+      {isWide || isDetails ? null : (
         <PreviewDock
           card={previewedCard}
           isAutomatic={isAutomatic}
@@ -405,7 +438,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           ) : null}
         </PreviewDock>
       )}
-      {isPreviewOpen && !isWide ? (
+      {isPreviewOpen && (!isWide || isDetails) ? (
         <SheetDialog title={t("customCards.editor.preview.title")} onClose={() => setIsPreviewOpen(false)}>
           <CardPreview card={previewedCard} isAutomatic={isAutomatic} sentences={sentences} />
         </SheetDialog>

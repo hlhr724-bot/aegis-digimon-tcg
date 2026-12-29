@@ -77,6 +77,11 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.paste.unplacedNote":
     "Ces lignes restent en dehors de la carte. Copiez celles dont vous avez besoin avant de continuer.",
   "customCards.editor.paste.apply": "Remplir la carte",
+  "customCards.editor.design.hint": "Sélectionnez une zone de la carte pour la modifier",
+  "customCards.editor.design.edit": "Modifier {field}",
+  "customCards.editor.design.advanced": "Plus d’options",
+  "customCards.editor.design.review": "Vérifier les effets",
+  "customCards.editor.design.done": "Terminer",
   "customCards.editor.details.kindTitle": "Type et couleur",
   "customCards.editor.details.kind": "Type de carte",
   "customCards.editor.details.colors": "Couleurs",

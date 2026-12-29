@@ -104,7 +104,13 @@ describe("Option side of a card", () => {
     fireEvent.click(getSwitch());
     clickButton("Save card");
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Option name")));
+    expect(screen.getByLabelText("Option name").closest("details")?.open).toBe(true);
     expect(screen.getByLabelText("Option effect").getAttribute("aria-invalid")).toBe("true");
+    type("Option name", "Abyssal Maelstrom");
+    clickButton("Save card");
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Option effect" })));
+    type("Option effect", OPTION_TEXT);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Option effect" }));
     expect(savedCards).toEqual([]);
   });
 

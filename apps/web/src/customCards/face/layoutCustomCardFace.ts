@@ -34,7 +34,11 @@ import { mixHexColors } from "@/customCards/face/mixHexColors";
 
 type Params = CustomCardFaceInput & { measureText: MeasureText; hasTemplateFrame?: boolean };
 
-export type CustomCardFaceLayout = { commands: CustomCardFaceCommand[]; overflows: CustomCardTextBlock[] };
+export type CustomCardFaceLayout = {
+  effectTop?: number;
+  commands: CustomCardFaceCommand[];
+  overflows: CustomCardTextBlock[];
+};
 
 const EMPTY_FOOT_HEIGHT = 12;
 const ART_BOTTOM_COMFORTABLE = 590;

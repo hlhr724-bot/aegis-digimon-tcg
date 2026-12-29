@@ -69,6 +69,11 @@ export const customCardsEditorEn = {
   "customCards.editor.paste.unplacedNote":
     "These lines stay out of the card. Copy the ones you need before you continue.",
   "customCards.editor.paste.apply": "Fill in the card",
+  "customCards.editor.design.hint": "Click the card to edit it",
+  "customCards.editor.design.edit": "Edit {field}",
+  "customCards.editor.design.advanced": "More settings",
+  "customCards.editor.design.review": "Review effects",
+  "customCards.editor.design.done": "Done",
   "customCards.editor.details.kindTitle": "Kind and color",
   "customCards.editor.details.kind": "Card kind",
   "customCards.editor.details.colors": "Colors",

@@ -129,3 +129,39 @@
     margin-left: auto;
   }
 }
+
+.cc-editor-columns[data-design] {
+  width: min(100%, 1112px);
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: auto;
+}
+
+.cc-editor-columns[data-design] .cc-editor-steps {
+  margin-top: var(--ds-space-4);
+}
+
+@media (width < 600px) {
+  .cc-editor:has([data-design]) {
+    gap: 4px;
+  }
+
+  .cc-editor-columns[data-design] {
+    padding-top: 4px;
+  }
+
+  .cc-editor:has([data-design]) .cc-editor-header:has(.cc-editor-actions > :first-child:disabled + :disabled) {
+    grid-template-areas: "back state" "title actions";
+  }
+
+  .cc-editor:has([data-design]) .cc-editor-actions:has(> :first-child:disabled + :disabled) > :nth-child(-n + 2) {
+    display: none;
+  }
+
+  .cc-editor:has([data-design]) .cc-editor-title code {
+    display: none;
+  }
+
+  .cc-editor:has([data-design]) .cc-editor-actions {
+    justify-self: end;
+  }
+}

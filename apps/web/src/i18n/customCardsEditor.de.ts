@@ -78,6 +78,11 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.paste.unplacedNote":
     "Diese Zeilen kommen nicht auf die Karte. Kopieren Sie die benötigten Zeilen, bevor Sie fortfahren.",
   "customCards.editor.paste.apply": "Karte ausfüllen",
+  "customCards.editor.design.hint": "Karte zum Bearbeiten antippen",
+  "customCards.editor.design.edit": "{field} bearbeiten",
+  "customCards.editor.design.advanced": "Weitere Optionen",
+  "customCards.editor.design.review": "Effekte prüfen",
+  "customCards.editor.design.done": "Fertig",
   "customCards.editor.details.kindTitle": "Typ und Farbe",
   "customCards.editor.details.kind": "Kartentyp",
   "customCards.editor.details.colors": "Farben",
