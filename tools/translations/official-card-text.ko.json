@@ -8688,6 +8688,21 @@
       "cardId": "BT28-101",
       "field": "securityEffectText",
       "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-035",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-035",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-036",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
     }
   ],
   "conflicts": [
