@@ -1,3 +1,4 @@
+import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import type { ReactNode } from "react";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
@@ -104,7 +105,13 @@ export function ScriptBanner({ sentences, children, ...state }: Props) {
   const missing = sentences.filter(({ row }) => !isSentenceCovered(row));
   const total = sentences.length;
   const understood = total - missing.length;
-  const { title, body, note } = getMessage({ ...state, understood, total });
+  const message = getMessage({ ...state, understood, total });
+  const clause = missing[0]?.row.clause;
+  const canFinish = clause && (clause.digivolutionCostRange || readPrintedTiming(clause.text));
+  const { title, body, note }: Message =
+    message.title === "customCards.editor.banner.oneNotUnderstood" && canFinish
+      ? { title: "customCards.editor.confirm.oneMissing", note: "customCards.editor.confirm.saveNote" }
+      : message;
   const counts = { count: problemCount, understood, total, left: missing.length };
   const listsMissing = body === "customCards.editor.confirm.leftBody";
   const Icon = ICONS[status];

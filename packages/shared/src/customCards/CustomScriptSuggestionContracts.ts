@@ -1,3 +1,4 @@
+import type { ScriptNumberRange } from "#shared/customCards/script/ScriptGrammar";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomClauseMatch } from "#shared/customCards/CustomClauseMatch";
 import type { CustomTextSection } from "#shared/customCards/CustomTextSection";
@@ -20,6 +21,7 @@ export interface SuggestedClause {
   effectCount: number;
   cardIds: string[];
   similar: SimilarOfficialClause[];
+  digivolutionCostRange?: ScriptNumberRange;
 }
 
 export interface CustomScriptSuggestion {

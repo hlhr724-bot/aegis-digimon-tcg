@@ -4,6 +4,7 @@ import type { CustomCardIdentity } from "#shared/customCards/CustomCardIdentity"
 import { customCardLimits } from "#shared/customCards/customCardLimits";
 import { formatCustomCardId } from "#shared/customCards/formatCustomCardId";
 import { formatCustomCardSet } from "#shared/customCards/formatCustomCardSet";
+import { hasPrintedCopyLimit } from "#shared/customCards/hasPrintedCopyLimit";
 import { CardKind } from "#shared/schema/enums";
 
 type Params = { facts: CustomCardFacts; identity: CustomCardIdentity };
@@ -21,7 +22,9 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     optionColors,
     linkRequirementText,
     linkEffectText,
-    maxCountInDeck = customCardLimits.copiesPerDeck,
+    maxCountInDeck = hasPrintedCopyLimit(facts.effectText)
+      ? customCardLimits.copiesPerDeckRaised
+      : customCardLimits.copiesPerDeck,
     ...printedFacts
   } = facts;
   return {

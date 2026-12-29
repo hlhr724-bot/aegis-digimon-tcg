@@ -218,12 +218,8 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.builtShort": "Montado por você",
   "customCards.editor.clause.noEffect": "Sem efeito ainda",
   "customCards.editor.clause.unfinished": "Incompleto: adicione uma ação",
-  "customCards.editor.clause.similarHelp":
-    "O Aegis precisa de um efeito para esta frase. Use um texto oficial ou monte o efeito. Se nenhum dos dois funcionar, marque a frase como só impressa ou remova-a.",
   "customCards.editor.clause.differenceHelp":
     "Comparado com sua frase: + mostra palavras novas, − mostra palavras removidas.",
-  "customCards.editor.clause.noneHelp":
-    "O Aegis precisa de um efeito para esta frase, e nenhum texto oficial chega perto. Monte o efeito. Se não puder, marque a frase como só impressa ou remova-a.",
   "customCards.editor.clause.from": "De",
   "customCards.editor.clause.openCard": "Abrir carta {card}",
   "customCards.editor.clause.wordings": "Textos oficiais",
@@ -236,7 +232,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.dropped": "removido:",
   "customCards.editor.clause.remove": "Remover esta frase",
   "customCards.editor.clause.removed": "Frase removida do texto da carta",
-  "customCards.editor.clause.replaced": "Frase trocada pelo texto oficial",
+  "customCards.editor.clause.replaced": "Frase atualizada",
   "customCards.editor.clause.undoChange": "Desfazer esta alteração",
   "customCards.editor.confirm.title": "O Aegis faz o que a sua carta diz?",
   "customCards.editor.confirm.body":

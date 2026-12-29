@@ -1,3 +1,5 @@
+import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
+import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { useMemo, useRef, useState } from "react";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { addCustomScriptAction } from "@aegis/shared/customCards/script/addCustomScriptAction";
@@ -47,6 +49,7 @@ type Props = {
 type OpenDialog =
   | { kind: "value"; segment: ReadbackValueSegment; token: HTMLElement }
   | { kind: "action"; listPath: CustomScriptPath }
+  | { kind: "firstAction" }
   | { kind: "parts"; effectIndex: number }
   | { kind: "effect" };
 
@@ -73,10 +76,6 @@ export function SentenceEffects({
   const [dialog, setDialog] = useState<OpenDialog>();
   const [isRefused, setIsRefused] = useState(false);
   const readback = useMemo(() => readCustomScript(script), [script]);
-  const actionChoices = useMemo(
-    () => rankActionChoices({ choices: dialog?.kind === "action" ? listActionChoices({ messages, t }) : [], sentence }),
-    [dialog?.kind, messages, sentence, t],
-  );
   const triggerChoices = useMemo(() => listTriggerChoices(messages), [messages]);
   const effects = effectIndexes.flatMap((index) => {
     const effect = readback.effects[index];
@@ -84,6 +83,25 @@ export function SentenceEffects({
   });
   const cardDetails = showsCardDetails ? readback.cardDetails : [];
   const isEmpty = effects.length === 0 && cardDetails.length === 0;
+  const canStart = Boolean(
+    onEdited &&
+    isEmpty &&
+    !isPrintedOnly &&
+    sentence &&
+    !missingDetails &&
+    !suggestedEffects.length &&
+    !SECTION_TRIGGERS[section],
+  );
+  const timing = canStart && sentence ? readPrintedTiming(sentence) : undefined;
+  const firstTrigger = timing?.triggers.length === 1 ? timing.triggers[0] : undefined;
+  const showsActions = !!firstTrigger || dialog?.kind === "action" || dialog?.kind === "firstAction";
+  const actionChoices = useMemo(
+    () => rankActionChoices({ choices: showsActions ? listActionChoices({ messages, t }) : [], sentence }),
+    [showsActions, messages, sentence, t],
+  );
+  const shortcuts = actionChoices.matches.length
+    ? actionChoices.matches.filter((choice) => choice.note.length <= 80).slice(0, 3)
+    : actionChoices.others.filter((choice) => choice.value === "Draw" || choice.value === "GainMemory");
   const canStoreSentence = sentence !== undefined && sentence.length <= customScriptLimits.proseMaxLength;
   const onEditValue =
     onEdited &&
@@ -115,6 +133,13 @@ export function SentenceEffects({
         : effect,
     );
     apply(setCustomScriptValue({ script, path: ["effects"], value: [...existing, ...added] }));
+  }
+
+  function addFirstAction(action: Action) {
+    if (firstTrigger) {
+      const effect = createSectionEffect({ section, trigger: firstTrigger, sentence });
+      addEffects([{ ...effect, ...(timing?.frequency && { frequency: timing.frequency }), actions: [action] }]);
+    }
   }
 
   function startEffect() {
@@ -194,6 +219,38 @@ export function SentenceEffects({
           </Button>
         </div>
       ) : null}
+      {firstTrigger ? (
+        <div className="cc-effect-block cc-first-action">
+          <header>
+            <b>{triggerChoices.find(({ value }) => value === firstTrigger)?.label}</b>
+            {timing?.frequency ? (
+              <small>{messages[`customCards.readback.value.frequency.${timing.frequency}`]}</small>
+            ) : null}
+          </header>
+          <div className="cc-effect-tools">
+            {shortcuts.map(({ value, note, action }) => (
+              <Button
+                key={value}
+                variant="secondary"
+                size="sm"
+                icon={Icons.Plus}
+                onClick={() => addFirstAction(action)}
+              >
+                {note}
+              </Button>
+            ))}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={Icons.Plus}
+              className="cc-add-action"
+              onClick={() => setDialog({ kind: "firstAction" })}
+            >
+              {t("customCards.editor.action.add")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {onEdited && isEmpty && !isPrintedOnly ? (
         <div className="cc-effect-tools">
           {suggestedEffects.length > 0 || missingDetails ? (
@@ -201,11 +258,19 @@ export function SentenceEffects({
               {t("customCards.editor.effect.useSuggested")}
             </Button>
           ) : null}
-          <Button variant="secondary" size="sm" icon={Icons.Plus} onClick={startEffect}>
-            {t(sentence ? "customCards.editor.effect.build" : "customCards.editor.effect.add")}
-          </Button>
+          {!firstTrigger ? (
+            <Button variant="secondary" size="sm" icon={Icons.Plus} onClick={startEffect}>
+              {t(sentence ? "customCards.editor.effect.build" : "customCards.editor.effect.add")}
+            </Button>
+          ) : null}
           {canStoreSentence ? (
-            <Button variant="secondary" size="sm" icon={Icons.Ban} onClick={() => setPrintedOnly(true)}>
+            <Button
+              className="cc-printed-only"
+              variant="ghost"
+              size="sm"
+              icon={Icons.Ban}
+              onClick={() => setPrintedOnly(true)}
+            >
               {t("customCards.editor.printedOnly.choose")}
             </Button>
           ) : null}
@@ -226,7 +291,7 @@ export function SentenceEffects({
           onClose={() => setDialog(undefined)}
         />
       ) : null}
-      {dialog?.kind === "action" ? (
+      {dialog?.kind === "action" || dialog?.kind === "firstAction" ? (
         <SheetDialog title={t("customCards.editor.action.title")} onClose={() => setDialog(undefined)}>
           <p>{t("customCards.editor.action.note")}</p>
           <ChoiceList
@@ -235,7 +300,9 @@ export function SentenceEffects({
             matches={actionChoices.matches}
             onChoose={(kind) => {
               const chosen = [...actionChoices.matches, ...actionChoices.others].find(({ value }) => value === kind);
-              if (chosen) {
+              if (chosen && dialog.kind === "firstAction") {
+                addFirstAction(chosen.action);
+              } else if (chosen && dialog.kind === "action") {
                 apply(addCustomScriptAction({ script, listPath: dialog.listPath, action: chosen.action }));
               }
             }}

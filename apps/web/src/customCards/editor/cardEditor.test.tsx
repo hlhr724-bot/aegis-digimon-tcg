@@ -171,6 +171,7 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
+    fireEvent.click(await screen.findByRole("button", { name: /^Official wordings/ }));
     fireEvent.click(await screen.findByRole("button", { name: /^Use this wording/ }));
     expect(await screen.findByText("Does Aegis do what your card says?", {}, { timeout: 4_000 })).toBeTruthy();
     expect(texts).toEqual(["[On Play] Draw 1.", "[On Play] ＜Draw 1＞."]);
@@ -293,16 +294,79 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    expect(await screen.findByText("Aegis does not understand this sentence")).toBeTruthy();
-    clickButton("Build this effect");
-    expect(screen.getByText("Aegis does nothing yet")).toBeTruthy();
-    expect(getConfirmButton().disabled).toBe(true);
-    clickButton("Add a limit");
+    expect(await screen.findByText("When this card is played")).toBeTruthy();
+    expect(screen.queryByRole("article", { name: "Effect 1" })).toBeNull();
     clickButton("Add an action");
+    expect(screen.getByRole("dialog", { name: "What happens?" })).toBeTruthy();
     clickButton(/^Draw cards/);
+    clickButton("Add a limit");
     const row = screen.getAllByRole("listitem").find((item) => item.textContent?.includes("Everyone sings"));
     expect(row?.textContent).toMatch(/You built this effect.*When this card is played.*Once per turn.*Draw 1 card/i);
     expect(getConfirmButton().disabled).toBe(false);
+  });
+
+  it("applies a matching action in one click and keeps the trigger, turn limit and words", async () => {
+    const sentence = "[When Moving][Once Per Turn] Draw a few cards.";
+    const { savedCards } = openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      suggest: () =>
+        createSuggestion({
+          clause: {
+            text: sentence,
+            match: CustomClauseMatch.SIMILAR.value,
+            cardIds: [],
+            similar: [{ text: "[When Moving] Gain 1 memory.", cardIds: ["ST1-01"] }],
+          },
+        }),
+    });
+    await screen.findByLabelText("Card name");
+    type("Effect", sentence);
+    openStep(/Effects/);
+    await screen.findByText("When moving");
+    expect(screen.queryByText("Not understood")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Use this wording/ })).toBeNull();
+    clickButton("Draw 1 card");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toMatch(
+      /When moving.*Once per turn.*Draw 1 card/i,
+    );
+    clickButton("Yes, both say the same");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts.effectText).toBe(sentence);
+    expect(JSON.parse(savedCards[0]?.script ?? "").effects).toMatchObject([
+      { trigger: "WhenMoving", frequency: "OncePerTurn", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] },
+    ]);
+  });
+
+  it("does not fill in a variable cost or allow a cost outside the supported range", async () => {
+    const text = "[Digivolve] Red Lv.4";
+    openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      suggest: () =>
+        createSuggestion({
+          clause: {
+            text,
+            match: CustomClauseMatch.NONE.value,
+            cardIds: [],
+            digivolutionCostRange: { min: 0, max: 14 },
+          },
+        }),
+    });
+    await screen.findByLabelText("Card name");
+    type("Effect", text);
+    openStep(/Effects/);
+    const apply = await screen.findByRole<HTMLButtonElement>("button", { name: "Add a digivolution cost" });
+    expect(apply.disabled).toBe(true);
+    for (const value of ["1.5", "15", "-1"]) {
+      type("Memory cost", value);
+      expect(apply.disabled).toBe(true);
+    }
+    type("Memory cost", "3");
+    expect(apply.disabled).toBe(false);
+    expect(screen.getByText("[Digivolve] Red Lv.4: Cost 3")).toBeTruthy();
   });
 
   it("appends sentences to the chosen section without replacing existing card text", async () => {

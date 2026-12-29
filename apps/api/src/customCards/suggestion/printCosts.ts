@@ -2,7 +2,7 @@ import type { Action } from "@aegis/shared/effects/ir/actions/action";
 
 type Params = { text: string; actions: readonly Action[] };
 
-const printedCost = /\bby [^.:・"]*?(?=,(?!\s*(?:\[|or |and )))/gi;
+const printedCost = /\bby (?!your effects,\s*by )[^.:・"]*?(?=,(?!\s*(?:\[|or |and )))/gi;
 
 export function printCosts({ text, actions }: Params): Action[] | undefined {
   const wordings = [...text.matchAll(printedCost)].map(([wording]) => wording);

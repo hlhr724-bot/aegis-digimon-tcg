@@ -160,6 +160,11 @@ describe("custom room matches", () => {
     });
     expect(replay.mode).toBe("custom");
     expect(replay.frames.at(-1)!.state).toMatchObject({ customBuild: set.customBuild, gameOver: true });
+    const indexed = await rooms.cards.accounts.pool.query(
+      "SELECT viewer_seat FROM account_replays WHERE account_id=$1 AND match_id=$2",
+      [author.id, replay.id],
+    );
+    expect(indexed.rows).toEqual([{ viewer_seat: replay.viewerSeat }]);
     for (const table of ["match_records", "account_recent_matches", "match_deck_snapshots", "match_abandon_records"]) {
       expect({ table, rows: await countRows(table) }).toEqual({ table, rows: 0 });
     }

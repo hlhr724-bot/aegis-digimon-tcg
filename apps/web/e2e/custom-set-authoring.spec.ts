@@ -1,6 +1,6 @@
 import type { CustomDecksResponse } from "@aegis/shared/customCards/CustomDeckContracts";
 import type { OwnCustomSet, OwnCustomSetsResponse } from "@aegis/shared/customCards/CustomSetContracts";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { RED_DECK } from "../../api/dist/engine/testDecks.js";
 import { customCardsTest as test } from "./customCards/customCardsTest";
 
@@ -107,6 +107,93 @@ test("a player makes, publishes and shares a set, then builds a deck with it", a
   await expect(page).toHaveURL(/\/play\/custom/);
   await expect(page.getByRole("region", { name: "Custom deck" })).toContainText("Harbor Watch");
   await expect(page.getByRole("button", { name: "Enter queue" })).toBeEnabled();
+});
+
+async function checkControls({ page, controls }: { page: Page; controls: Locator[] }) {
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 840 });
+    for (const dark of [true, false]) {
+      await page.evaluate((value) => document.documentElement.classList.toggle("dark", value), dark);
+      for (const control of controls) {
+        await expect(control).toBeVisible();
+        await expect
+          .poll(() =>
+            control.evaluate((element) => {
+              const box = element.getBoundingClientRect();
+              return box.left >= 0 && box.right <= innerWidth;
+            }),
+          )
+          .toBe(true);
+      }
+    }
+  }
+}
+
+test("a move can draw without an official wording and another trigger can take an action directly", async ({
+  api,
+  signUp,
+}) => {
+  const { page, account } = await signUp({ name: "Movement Author" });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { setCode: "MOV", name: "Movement", description: "" },
+  });
+  await page.goto(`/community/custom/sets/${setId}/edit`);
+  await openNewCard({ page, name: "Motionmon" });
+  const effectText = "[When Moving] draw 1\n[On Deletion][Once Per Turn] Draw a few cards.";
+  await page.getByRole("textbox", { name: "Effect", exact: true }).fill(effectText);
+  await page.getByRole("navigation", { name: "Card steps" }).getByRole("button", { name: "Effects" }).click();
+  const first = page.getByRole("article", { name: "Effect 1", exact: true });
+  await expect(first).toContainText("When moving");
+  await expect(first).toContainText("Draw 1 card");
+  await expect(page.getByText("Not understood", { exact: true })).toHaveCount(0);
+  const shortcut = page.getByRole("button", { name: "Draw 1 card", exact: true });
+  await checkControls({ page, controls: [shortcut] });
+  await shortcut.click();
+  await expect(page.getByRole("article", { name: "Effect 2", exact: true })).toContainText("Draw 1 card");
+  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  await saveCard(page);
+  const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+  expect(cards[0]!.facts.effectText).toBe(effectText);
+  expect(cards[0]!.scriptProblems).toEqual([]);
+  expect(JSON.parse(cards[0]!.script ?? "null").effects).toMatchObject([
+    { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] },
+    { trigger: "OnDeletion", frequency: "OncePerTurn", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] },
+  ]);
+});
+
+test("an author can complete an unpriced DNA line without changing the rest of the card", async ({ api, signUp }) => {
+  const { page, account } = await signUp({ name: "Fusion Author" });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { setCode: "TDE", name: "Tides", description: "" },
+  });
+  await page.goto(`/community/custom/sets/${setId}/edit`);
+  await openNewCard({ page, name: "Tidemon" });
+  const clause = "([DNA Digivolve] [North Tide] + [South Tide])";
+  await page.getByRole("textbox", { name: "Effect", exact: true }).fill(clause + "\n[On Play] Gain 1 memory.");
+  await page.getByRole("navigation", { name: "Card steps" }).getByRole("button", { name: "Effects" }).click();
+  const preview = page.getByText("([DNA Digivolve] [North Tide] + [South Tide]: Cost 0)", { exact: true });
+  const apply = page.getByRole("button", { name: "Add a digivolution cost" });
+  await expect(page.getByRole("spinbutton", { name: "Memory cost" })).toHaveCount(0);
+  await expect(apply).toBeEnabled();
+  await checkControls({ page, controls: [preview, apply] });
+  await apply.click();
+  await expect(apply).toHaveCount(0);
+  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  await saveCard(page);
+  const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+  expect(cards[0]!.facts.effectText).toBe(
+    "([DNA Digivolve] [North Tide] + [South Tide]: Cost 0)\n[On Play] Gain 1 memory.",
+  );
+  expect(JSON.parse(cards[0]!.script ?? "null")).toMatchObject({
+    dnaDigivolveRequirement: [{ cost: 0 }],
+    effects: [{ trigger: "OnPlay", actions: [{ kind: "GainMemory" }] }],
+  });
 });
 
 test("a card runs automatically once its author confirms the effect Aegis read", async ({ api, signUp }) => {

@@ -24,6 +24,72 @@ function suggest(request: SuggestCustomScriptRequest) {
 const tidefolk = { match: "trait", tokens: ["Tidefolk"] };
 
 describe("composing printed reactions", () => {
+  it.each(["draw 1", "Draw 1 card.", "<Draw 1>", "＜Draw 1＞.", "draw a card", "Draw one", "Draw +1"])(
+    "combines a single move trigger with %s",
+    (wording) => {
+      expect(suggest({ effectText: "[When Moving] " + wording }).effects).toEqual([
+        { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] },
+      ]);
+    },
+  );
+
+  it("keeps an optional draw optional", () => {
+    expect(suggest({ effectText: "[When Moving] You may draw 2 cards." }).effects).toEqual([
+      { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 2, optional: true }] },
+    ]);
+  });
+
+  it("preserves a new event combination, a common use limit, and the inherited section", () => {
+    const { effects } = suggest({ inheritedEffectText: "[When Moving][On Deletion][Once Per Turn] Draw 2 cards." });
+    expect(effects).toMatchObject(
+      ["WhenMoving", "OnDeletion"].map((trigger) => ({
+        trigger,
+        frequency: "OncePerTurn",
+        isInherited: true,
+        actions: [{ kind: "Draw", controller: "mine", amount: 2 }],
+      })),
+    );
+    expect(effects?.[0]?.sharedUseKey).toBeTruthy();
+    expect(effects?.[0]?.sharedUseKey).toEqual(effects?.[1]?.sharedUseKey);
+  });
+
+  it("keeps a new timing on a learned effect body without finding an identical card", () => {
+    expect(suggest({ effectText: "[When Moving] Delete 1 of your opponent's Digimon." }).effects).toMatchObject([
+      { trigger: "WhenMoving", actions: [{ kind: "Delete", target: { filter: { controller: "opponent" } } }] },
+    ]);
+  });
+
+  it("preserves the opponent as the player drawing on a link trigger", () => {
+    expect(suggest({ linkEffectText: "[When Linking] Your opponent draws 2 cards." }).effects).toMatchObject([
+      { trigger: "WhenLinking", isLinked: true, actions: [{ kind: "Draw", controller: "opponent", amount: 2 }] },
+    ]);
+  });
+
+  it.each([
+    "[When Moving] draw 1 unless a Tamer is in play",
+    "[When Moving] draw 0",
+    "[When Moving][Unknown] draw 1",
+    "[When Moving][When Moving] draw 1",
+    "[Digivolve] Draw 1.",
+    "[All Turns] draw 1",
+  ])("does not invent a move action or ignore an extra condition in %s", (effectText) => {
+    expect(suggestScript({ index, request: { effectText } }).isComplete).toBe(false);
+  });
+
+  it.each([
+    "[On Deletion] By returning 1 [Harbor] and 1 [Harbor] from your trash to the bottom of the deck, you may play 1 [Fleet] from your hand or trash without paying the cost.",
+    "[On Play] Activate the effect below. Then, for every 0 placed [Beacon] in your battle area, activate it again.\n-Delete 1 of your opponent's Digimon.",
+    "[All Turns] All of your [Fleet] trait Digimon gain <Blocker> and <New Power>.",
+    "[Your Turn] When <Alliance> would suspend 1 of your Digimon, you may suspend 1 of your opponent's Digimon instead.",
+    "[Your Turn] When one of your [Fleet] trait Digimon attacks, <Delay>.\n-You may use 2 Option cards with a use cost of 7 from your trash ignoring color requirements and without paying the cost.",
+    "[On Play] Search your security stack. Among it, you may place 1 [Beacon] in the battle area or play 1 [Fleet] trait Tamer card without paying the cost. Then, shuffle your security stack. If this effect placed or played cards, <Recovery +1> and gain 3 memory.",
+    "[When Attacking] This Digimon may digivolve into a [Fleet] trait Digimon card in your trash ignoring color requirements. For every 2 colors among your 7 use cost Option cards in your trash, reduce this effect's paid cost by 1.",
+  ])("does not silently drop a restriction, cost or second action: %s", (effectText) => {
+    const result = suggestScript({ index, request: { effectText } });
+    expect(result.isComplete).toBe(false);
+    expect(result.script).toBeNull();
+  });
+
   it("preserves an inherited attack response's cost and turn limit", () => {
     const { effects } = suggest({
       inheritedEffectText:

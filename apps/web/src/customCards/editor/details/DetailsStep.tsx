@@ -4,6 +4,7 @@ import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
 import { getDefaultAceOverflow } from "@aegis/shared/customCards/getDefaultAceOverflow";
+import { hasPrintedCopyLimit } from "@aegis/shared/customCards/hasPrintedCopyLimit";
 import { PackRarity } from "@aegis/shared/packOpening/PackRarity";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { SegmentedControl } from "@/customCards/components/SegmentedControl";
@@ -47,6 +48,7 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
   const levelMin = isDigiEgg ? customCardLimits.digiEggLevel : customCardLimits.digimonLevelMin;
   const isDual = isDualDraft(facts);
   const copyLimits = { limit: customCardLimits.copiesPerDeck, raised: customCardLimits.copiesPerDeckRaised };
+  const hasCopyRule = hasPrintedCopyLimit(facts.effectText);
   const getMessage = (field: keyof CustomCardFacts) =>
     getFactsProblemMessage({ problem: getFactsProblem({ problems, field }), t });
 
@@ -205,7 +207,8 @@ export function DetailsStep({ facts, printedFacts, displayId, isNumberAssigned, 
           />
         ) : null}
         <Switch
-          checked={facts.maxCountInDeck !== undefined}
+          checked={hasCopyRule || facts.maxCountInDeck !== undefined}
+          disabled={hasCopyRule}
           label={t("customCards.editor.details.raisedCopyLimit", copyLimits)}
           description={t("customCards.editor.details.raisedCopyLimitHint", copyLimits)}
           onChange={(isOn) => onChange({ maxCountInDeck: isOn ? customCardLimits.copiesPerDeckRaised : undefined })}

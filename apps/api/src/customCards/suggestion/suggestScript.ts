@@ -1,3 +1,7 @@
+import { customScriptGrammar } from "@aegis/shared/customCards/script/customScriptGrammar";
+import type { ScriptNumberRange } from "@aegis/shared/customCards/script/ScriptGrammar";
+import { scriptRequirementKeys } from "#api/customCards/suggestion/ScriptRequirementKey";
+import { addPrintedDigivolutionCost } from "@aegis/shared/customCards/addPrintedDigivolutionCost";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type {
   CustomScriptSuggestion,
@@ -15,6 +19,7 @@ import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
 import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
 import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
+import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
@@ -71,7 +76,32 @@ function suggestClause({ index, section, text, labels }: ClauseParams): Scripted
   }
   const similar = findSimilarClauses({ index, section, text, labels });
   const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
-  return { clause: { section, text, match, effectCount: 0, cardIds: [], similar } };
+  const digivolutionCostRange = section === CustomTextSection.EFFECT.value && getMissingCostRange(text);
+  return {
+    clause: {
+      section,
+      text,
+      match,
+      effectCount: 0,
+      cardIds: [],
+      similar,
+      ...(digivolutionCostRange && { digivolutionCostRange }),
+    },
+  };
+}
+
+function getMissingCostRange(text: string): ScriptNumberRange | undefined {
+  if (!/^\(?\s*\[(?:(?:dna )?digivol(?:ve|ution)|app fusion)\]/i.test(text) || /:\s*cost\b/i.test(text)) {
+    return undefined;
+  }
+  const requirement = readRequirementLine(addPrintedDigivolutionCost({ text, cost: 0 }));
+  if (!requirement || !canCombine([requirement])) {
+    return undefined;
+  }
+  const key = scriptRequirementKeys.find((name) => requirement[name] !== undefined);
+  const { families } = customScriptGrammar;
+  const family = key && families.CompiledCard?.variants[""]?.keys[key]?.array?.items.family;
+  return family ? families[family]?.variants[""]?.keys.cost?.number : undefined;
 }
 
 function findValidPrintedRule(params: ClauseParams): ClauseScript | undefined {

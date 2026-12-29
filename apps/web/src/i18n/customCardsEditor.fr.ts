@@ -226,12 +226,8 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.builtShort": "Construit par vous",
   "customCards.editor.clause.noEffect": "Aucun effet pour l’instant",
   "customCards.editor.clause.unfinished": "Incomplet : ajoutez une action",
-  "customCards.editor.clause.similarHelp":
-    "Aegis a besoin d’un effet pour cette phrase. Utilisez une formulation officielle ou construisez l’effet. Si aucune option ne convient, marquez la phrase comme « imprimée seulement » ou retirez-la.",
   "customCards.editor.clause.differenceHelp":
     "Par rapport à votre phrase : + indique les mots ajoutés, − indique les mots perdus.",
-  "customCards.editor.clause.noneHelp":
-    "Aegis a besoin d’un effet pour cette phrase, et aucune formulation officielle ne s’en approche. Construisez l’effet. Si vous ne le pouvez pas, marquez la phrase comme « imprimée seulement » ou retirez-la.",
   "customCards.editor.clause.from": "De",
   "customCards.editor.clause.openCard": "Ouvrir la carte {card}",
   "customCards.editor.clause.wordings": "Formulations officielles",
@@ -244,7 +240,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.dropped": "retiré :",
   "customCards.editor.clause.remove": "Retirer cette phrase",
   "customCards.editor.clause.removed": "Phrase retirée du texte de la carte",
-  "customCards.editor.clause.replaced": "Phrase remplacée par la formulation officielle",
+  "customCards.editor.clause.replaced": "Phrase mise à jour",
   "customCards.editor.clause.undoChange": "Annuler cette modification",
   "customCards.editor.confirm.title": "Aegis fait-il ce que dit votre carte ?",
   "customCards.editor.confirm.body":

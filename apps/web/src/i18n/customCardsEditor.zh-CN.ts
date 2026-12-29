@@ -200,11 +200,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.builtShort": "自行构建",
   "customCards.editor.clause.noEffect": "暂无效果",
   "customCards.editor.clause.unfinished": "未完成：请添加操作",
-  "customCards.editor.clause.similarHelp":
-    "Aegis 需要为这一句配置效果。请采用官方措辞或自行构建效果。如果两者都不合适，可以将这一句标为“仅印刷”，或将其移除。",
   "customCards.editor.clause.differenceHelp": "与你的句子对比：+ 表示新增词语，− 表示删去词语。",
-  "customCards.editor.clause.noneHelp":
-    "Aegis 需要为这一句配置效果，但没有相近的官方措辞。请自行构建效果。如果无法构建，可以将这一句标为“仅印刷”，或将其移除。",
   "customCards.editor.clause.from": "来源",
   "customCards.editor.clause.openCard": "打开卡牌 {card}",
   "customCards.editor.clause.wordings": "官方措辞",
@@ -217,7 +213,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.dropped": "删去：",
   "customCards.editor.clause.remove": "移除这一句",
   "customCards.editor.clause.removed": "已从卡面文字中移除该句",
-  "customCards.editor.clause.replaced": "已将句子替换为官方措辞",
+  "customCards.editor.clause.replaced": "句子已更新",
   "customCards.editor.clause.undoChange": "撤销此更改",
   "customCards.editor.confirm.title": "Aegis 的执行与你的卡面一致吗？",
   "customCards.editor.confirm.body": "请核对每一句和对应的效果。如有差异，选中高亮的值即可修改。",

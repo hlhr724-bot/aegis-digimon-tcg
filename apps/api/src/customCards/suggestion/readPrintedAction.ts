@@ -8,6 +8,9 @@ import { SentencePart } from "#api/customCards/suggestion/SentencePart";
 
 const optionPlacement = /^(you may )?place #\[\*\]from (hand or trash|trash|hand) in (?:the|your) battle area$/;
 const placedWin = /^if your battle area has # or more placed\[\*\]s?,you win the game$/;
+const returnPair = /^by returning #\[\*\]and #\[\*\]from trash to the (top|bottom) of the deck$/;
+const playNamed = /^you may play #\[\*\]from (hand or trash|trash|hand) without paying the cost$/;
+const returnToDeck = /^(?:place|return) # of your opponent's \{cards\} (?:at|to) the (top|bottom) of the deck$/;
 const securityPlacement =
   /^(you may )?place # \{cards\} from (hand or trash|trash|hand) as your (top|bottom) security card$/;
 const reveal =
@@ -16,12 +19,63 @@ const reveal =
 type Params = PartWording & { part: SentencePart };
 
 export function readPrintedAction({ part, template, values, phrases }: Params): Action | undefined {
-  const [count, second] = values;
+  const text = normalizeSentencePart(template);
+  const [first, second] = values;
+  const count =
+    first ??
+    (part === SentencePart.ACTION.value && /\b(?:draw|draws) (?:a card|one(?: card)?)$/.test(text) ? 1 : undefined);
   if (typeof count !== "number" || count < 1 || phrases.length > 1) {
     return undefined;
   }
-  const text = normalizeSentencePart(template);
   const filter: Filter | undefined = phrases[0] ? JSON.parse(phrases[0]) : undefined;
+  if (part === SentencePart.COST.value && !filter && count === 1 && values[2] === 1) {
+    const destination = returnPair.exec(text)?.[1];
+    const other = values[3];
+    if (
+      destination &&
+      typeof second === "string" &&
+      second &&
+      typeof other === "string" &&
+      other &&
+      second.toLowerCase() !== other.toLowerCase()
+    ) {
+      return {
+        kind: "CostGatedBlock",
+        cost: {
+          kind: "return",
+          target: {
+            filter: {
+              zone: "trash",
+              controller: "mine",
+              nameOrTrait: [{ match: "nameExact", tokens: [second, other] }],
+            },
+            count: 2,
+            distinctNames: true,
+          },
+          to: destination === "bottom" ? "deckBottom" : "deckTop",
+        },
+        actions: [],
+      };
+    }
+  }
+  if (part === SentencePart.PAID_CHOICE.value && !filter && typeof second === "string" && second) {
+    const source = playNamed.exec(text)?.[1];
+    if (source) {
+      return {
+        kind: "PlayWithoutCost",
+        target: { filter: { controller: "mine", nameOrTrait: [{ match: "nameExact", tokens: [second] }] }, count },
+        from: getZones(source),
+        payCost: false,
+      };
+    }
+  }
+  if (part === SentencePart.CONDITION.value && filter && text === "if you have # or more {cards} from trash") {
+    return {
+      kind: "ConditionalBranch",
+      condition: { kind: "youHave", count, filter: { ...filter, controller: "mine", zone: "trash" } },
+      ifTrue: [],
+    };
+  }
   if (part === SentencePart.COST.value && text === "by deleting # of your {cards}" && filter && isPermanent(filter)) {
     return {
       kind: "CostGatedBlock",
@@ -33,6 +87,20 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
     return undefined;
   }
   if (!filter) {
+    if (/^(?:you (?:may )?)?(?:draw (?:\+?#(?: cards?)?|a card|one(?: card)?)|<draw #>)$/.test(text)) {
+      return {
+        kind: "Draw",
+        controller: "mine",
+        amount: count,
+        ...(text.startsWith("you may ") && { optional: true }),
+      };
+    }
+    if (/^(?:your )?opponent draws (?:#(?: cards?)?|a card|one(?: card)?)$/.test(text)) {
+      return { kind: "Draw", controller: "opponent", amount: count };
+    }
+    if (/^(?:you )?gain # memory$/.test(text)) {
+      return { kind: "GainMemory", amount: count };
+    }
     if (text === "trash # of your opponent's security cards") {
       return { kind: "SecurityManipulation", op: "trashTop", controller: "opponent", amount: count };
     }
@@ -52,6 +120,24 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       };
     }
     return undefined;
+  }
+  const position = returnToDeck.exec(text)?.[1];
+  if (position && isPermanent(filter)) {
+    return {
+      kind: "Return",
+      target: { count, filter: { ...filter, controller: "opponent" } },
+      to: position === "top" ? "deckTop" : "deckBottom",
+      ...(count > 1 && { order: "any" }),
+    };
+  }
+  if (/^you may return # \{cards\} from trash to hand(?: to hand)?$/.test(text)) {
+    return {
+      kind: "Return",
+      target: { count, filter: { ...filter, controller: "mine", zone: "trash" } },
+      from: ["trash"],
+      to: "hand",
+      optional: true,
+    };
   }
   const deck = reveal.exec(text);
   if (deck && typeof second === "number" && second > 0 && second <= count) {

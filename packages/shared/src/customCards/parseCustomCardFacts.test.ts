@@ -202,6 +202,18 @@ describe("special card types", () => {
   it("raises the copy limit to the official value", () => {
     expect(build({ ...digimon, maxCountInDeck: 50 })?.maxCountInDeck).toBe(50);
   });
+
+  it("uses a printed copy rule only as a complete line of the main effect", () => {
+    const rule = "You can include up to 50 cards with this card's card number in your deck.";
+    expect(build({ ...digimon, effectText: rule })?.maxCountInDeck).toBe(50);
+    expect(
+      build({ ...digimon, effectText: "[On Play] Draw 1.\n[Rule] " + rule.replace("50 cards", "50 copies of cards") })
+        ?.maxCountInDeck,
+    ).toBe(50);
+    expect(build({ ...digimon, effectText: "[On Play] " + rule })?.maxCountInDeck).toBe(4);
+    expect(build({ ...digimon, inheritedEffectText: rule })?.maxCountInDeck).toBe(4);
+    expect(build({ ...digimon, effectText: rule.replace("50", "51") })?.maxCountInDeck).toBe(4);
+  });
 });
 
 describe("rejected facts", () => {

@@ -1,3 +1,4 @@
+import { findTimingFrame } from "#api/customCards/suggestion/findTimingFrame";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
@@ -6,6 +7,7 @@ import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
 import { printCosts } from "#api/customCards/suggestion/printCosts";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
+import { readDelayEffect } from "#api/customCards/suggestion/readDelayEffect";
 import { readSentenceActions } from "#api/customCards/suggestion/readSentenceActions";
 import { readUntimedEffect } from "#api/customCards/suggestion/readUntimedEffect";
 import { SentencePart } from "#api/customCards/suggestion/SentencePart";
@@ -23,12 +25,20 @@ export function findAssembledScript({ index, section, text }: Params): ClauseScr
     const piece = readUntimedEffect(clause);
     return piece && { match: CustomClauseMatch.COMBINED.value, piece, cardIds: [] };
   }
-  const frame = index.timingFrames.get(timing);
+  const frame = findTimingFrame({ index, section, timing });
   if (frame === undefined) {
     return undefined;
   }
   const isContinuous = frame.group === TimingGroup.CONTINUOUS.value;
+  if (isContinuous && section === CustomTextSection.EFFECT.value && body.includes("<delay>")) {
+    const piece = readDelayEffect({ clause, frame });
+    if (piece) {
+      return { match: CustomClauseMatch.COMBINED.value, piece, cardIds: [] };
+    }
+  }
   const found = readSentenceActions({
+    isOption: section === CustomTextSection.OPTION.value,
+    isAllTurns: frame.effects.every((effect) => effect.trigger === "AllTurns" && !effect.frequency),
     isWholeSentence: true,
     sentenceParts: index.sentenceParts,
     part: (isContinuous ? SentencePart.CONTINUOUS_ACTION : SentencePart.ACTION).value,

@@ -7,7 +7,12 @@ import { hasCustomScriptForTexts } from "@aegis/shared/customCards/hasCustomScri
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 
-type CustomCardSpec = { facts?: Partial<CustomCardFacts>; effects?: unknown[]; printedOnly?: string[] };
+type CustomCardSpec = {
+  facts?: Partial<CustomCardFacts>;
+  effects?: unknown[];
+  printedOnly?: string[];
+  requirements?: Pick<CompiledCard, "dnaDigivolveRequirement" | "baseGrantedDigivolve">;
+};
 type Params = { setId?: string; build?: number; cards: CustomCardSpec[] };
 
 export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Params): CustomBuildPayload {
@@ -21,7 +26,7 @@ export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Par
     authorName: "Author",
     showcaseDecks: [],
     byteSize: 0,
-    cards: cards.map(({ facts, effects, printedOnly }, index) => {
+    cards: cards.map(({ facts, effects, printedOnly, requirements }, index) => {
       const compiled =
         effects === undefined
           ? null
@@ -29,6 +34,7 @@ export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Par
               coverage: "full",
               residual: [],
               effects,
+              ...requirements,
               ...(printedOnly && { printedOnly }),
             } as unknown as CompiledCard);
       return {

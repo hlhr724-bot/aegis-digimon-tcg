@@ -4,6 +4,7 @@ import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
+import { readGrantedEvolution } from "#api/customCards/suggestion/readGrantedEvolution";
 import { readKeywordLine } from "#api/customCards/suggestion/readKeywordLine";
 import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
 import { readRuleLine } from "#api/customCards/suggestion/readRuleLine";
@@ -23,7 +24,9 @@ export function findPrintedRule({ index, section, text, labels }: Params): Claus
   );
   const piece =
     readKeywordLine({ text: officialText, isInherited }) ??
-    (isEffectText ? (readRequirementLine(officialText) ?? readRuleLine(officialText)) : undefined);
+    (isEffectText
+      ? (readRequirementLine(officialText) ?? readGrantedEvolution(officialText) ?? readRuleLine(officialText))
+      : undefined);
   if (piece === undefined) {
     return undefined;
   }

@@ -46,12 +46,28 @@ describe("suggesting a script from card text", () => {
     });
   });
 
+  it("uses a printed draw amount even when no official clause uses it at that timing", () => {
+    const { script, isComplete } = suggest({ effectText: "[On Deletion] ＜Draw 3＞." });
+    expect(isComplete).toBe(true);
+    expect(script?.effects).toEqual([
+      { trigger: "OnDeletion", actions: [{ kind: "Draw", controller: "mine", amount: 3 }] },
+    ]);
+  });
+
   it("offers similar official clauses when it cannot prove a script", () => {
-    const { script, clauses, isComplete } = suggest({ effectText: "[On Deletion] ＜Draw 3＞." });
+    const { script, clauses, isComplete } = suggest({
+      effectText: "[On Play] Delete 2 of your opponent's Digimon at random.",
+    });
     expect(script).toBeUndefined();
     expect(isComplete).toBe(false);
     expect(clauses).toMatchObject([{ match: "similar", cardIds: [] }]);
     expect(clauses[0]?.similar).toHaveLength(3);
+  });
+
+  it("does not offer another timing in place of a move when only the action is unclear", () => {
+    const { clauses, isComplete } = suggest({ effectText: "[When Moving] Draw an extra card at random." });
+    expect(isComplete).toBe(false);
+    expect(clauses[0]?.similar.every(({ text }) => text.startsWith("[When Moving]"))).toBe(true);
   });
 
   it("offers the closest official wording first even under another timing", () => {

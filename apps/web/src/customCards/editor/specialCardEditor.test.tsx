@@ -130,6 +130,12 @@ describe("special card types in the card editor", () => {
     expect((await save()).maxCountInDeck).toBe(50);
   });
 
+  it("reflects the copy limit already printed in the effect", async () => {
+    await openWithFacts({ effectText: "You can include up to 50 cards with this card's card number in your deck." });
+    expect(isOn(COPY_LIMIT)).toBe(true);
+    expect(getSwitch(COPY_LIMIT).disabled).toBe(true);
+  });
+
   it("stops at three card colors and two option colors", async () => {
     await openWithFacts({ colors: [CardColor.Blue] });
     const getColors = (name: string) => within(screen.getByRole("group", { name }));

@@ -221,12 +221,8 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.builtShort": "Costruito da te",
   "customCards.editor.clause.noEffect": "Ancora nessun effetto",
   "customCards.editor.clause.unfinished": "Non finito: aggiungi un'azione",
-  "customCards.editor.clause.similarHelp":
-    "Aegis ha bisogno di un effetto per questa frase. Usa una formulazione ufficiale o costruisci l'effetto. Se nessuna opzione va bene, segna la frase come solo stampata o rimuovila.",
   "customCards.editor.clause.differenceHelp":
     "Rispetto alla tua frase: + mostra le parole nuove, − mostra le parole che perdi.",
-  "customCards.editor.clause.noneHelp":
-    "Aegis ha bisogno di un effetto per questa frase e nessuna formulazione ufficiale ci si avvicina. Costruisci l'effetto. Se non puoi, segna la frase come solo stampata o rimuovila.",
   "customCards.editor.clause.from": "Da",
   "customCards.editor.clause.openCard": "Apri carta {card}",
   "customCards.editor.clause.wordings": "Formulazioni ufficiali",
@@ -239,7 +235,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.dropped": "rimosso:",
   "customCards.editor.clause.remove": "Rimuovi questa frase",
   "customCards.editor.clause.removed": "Frase rimossa dal testo della carta",
-  "customCards.editor.clause.replaced": "Frase sostituita con la formulazione ufficiale",
+  "customCards.editor.clause.replaced": "Frase aggiornata",
   "customCards.editor.clause.undoChange": "Annulla questa modifica",
   "customCards.editor.confirm.title": "Aegis fa quello che dice la tua carta?",
   "customCards.editor.confirm.body":

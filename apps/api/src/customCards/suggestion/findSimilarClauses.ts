@@ -1,3 +1,4 @@
+import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import type { SimilarOfficialClause } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
@@ -13,6 +14,7 @@ type WordingParams = { index: SuggestionIndex; section: CustomTextSection; text:
 export function findSimilarClauses({ index, section, text, labels }: Params): SimilarOfficialClause[] {
   const words = listClauseWords(text);
   const timing = labels.join();
+  const preserveTiming = section !== undefined && readPrintedTiming(text) !== undefined;
   const sharedWordCounts = new Map<number, number>();
   for (const word of words) {
     for (const wording of index.wordingsByWord.get(word) ?? []) {
@@ -23,7 +25,9 @@ export function findSimilarClauses({ index, section, text, labels }: Params): Si
     .flatMap(([position, shared]) => {
       const wording = index.wordings[position];
       const score = wording === undefined ? 0 : shared / (words.size + wording.wordCount - shared);
-      return wording !== undefined && score >= suggestionLimits.similarityMin
+      return wording !== undefined &&
+        (!preserveTiming || wording.labels === timing) &&
+        score >= suggestionLimits.similarityMin
         ? [{ wording, score, timingRank: Number(wording.labels === timing) }]
         : [];
     })

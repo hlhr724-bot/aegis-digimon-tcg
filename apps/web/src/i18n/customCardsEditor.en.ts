@@ -211,11 +211,7 @@ export const customCardsEditorEn = {
   "customCards.editor.clause.builtShort": "Built by you",
   "customCards.editor.clause.noEffect": "No effect yet",
   "customCards.editor.clause.unfinished": "Not finished: add an action",
-  "customCards.editor.clause.similarHelp":
-    "Aegis needs an effect for this sentence. Use an official wording or build the effect. If neither works, mark the sentence as printed only, or remove it.",
   "customCards.editor.clause.differenceHelp": "Compared with your sentence: + shows new words, − shows words you lose.",
-  "customCards.editor.clause.noneHelp":
-    "Aegis needs an effect for this sentence, and no official wording comes close. Build the effect. If you cannot, mark the sentence as printed only, or remove it.",
   "customCards.editor.clause.from": "From",
   "customCards.editor.clause.openCard": "Open card {card}",
   "customCards.editor.clause.wordings": "Official wordings",
@@ -229,7 +225,7 @@ export const customCardsEditorEn = {
   "customCards.editor.clause.dropped": "dropped:",
   "customCards.editor.clause.remove": "Remove this sentence",
   "customCards.editor.clause.removed": "Sentence removed from the card text",
-  "customCards.editor.clause.replaced": "Sentence changed to the official wording",
+  "customCards.editor.clause.replaced": "Sentence updated",
   "customCards.editor.clause.undoChange": "Undo this change",
   "customCards.editor.confirm.title": "Does Aegis do what your card says?",
   "customCards.editor.confirm.body":

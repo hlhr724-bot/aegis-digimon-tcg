@@ -1,5 +1,6 @@
 export const scriptRequirementKeys = [
   "digivolutionRequirement",
+  "baseGrantedDigivolve",
   "dnaDigivolveRequirement",
   "appFusionRequirement",
   "assemblyRequirement",

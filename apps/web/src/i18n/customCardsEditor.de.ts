@@ -225,12 +225,8 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.builtShort": "Von Ihnen gebaut",
   "customCards.editor.clause.noEffect": "Noch kein Effekt",
   "customCards.editor.clause.unfinished": "Nicht fertig: Aktion hinzufügen",
-  "customCards.editor.clause.similarHelp":
-    "Aegis braucht einen Effekt für diesen Satz. Verwenden Sie eine offizielle Formulierung oder bauen Sie den Effekt. Wenn beides nicht passt, markieren Sie den Satz als „Nur gedruckt“ oder entfernen Sie ihn.",
   "customCards.editor.clause.differenceHelp":
     "Verglichen mit Ihrem Satz: + zeigt neue Wörter, − zeigt Wörter, die wegfallen.",
-  "customCards.editor.clause.noneHelp":
-    "Aegis braucht einen Effekt für diesen Satz, und keine offizielle Formulierung kommt nah heran. Bauen Sie den Effekt. Wenn das nicht geht, markieren Sie den Satz als „Nur gedruckt“ oder entfernen Sie ihn.",
   "customCards.editor.clause.from": "Von",
   "customCards.editor.clause.openCard": "Karte {card} öffnen",
   "customCards.editor.clause.wordings": "Offizielle Formulierungen",
@@ -244,7 +240,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.dropped": "entfernt:",
   "customCards.editor.clause.remove": "Diesen Satz entfernen",
   "customCards.editor.clause.removed": "Satz aus dem Kartentext entfernt",
-  "customCards.editor.clause.replaced": "Satz durch die offizielle Formulierung ersetzt",
+  "customCards.editor.clause.replaced": "Satz aktualisiert",
   "customCards.editor.clause.undoChange": "Diese Änderung rückgängig machen",
   "customCards.editor.confirm.title": "Führt Aegis aus, was auf Ihrer Karte steht?",
   "customCards.editor.confirm.body":

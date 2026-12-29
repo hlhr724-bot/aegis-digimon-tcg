@@ -21,7 +21,10 @@ export function rankActionChoices<Ranked extends Choice>({
   choices,
   sentence = "",
 }: Params<Ranked>): RankedChoices<Ranked> {
-  const entries = choices.map((choice) => ({ choice, stems: listWordStems(`${choice.label} ${choice.note}`) }));
+  const entries = choices.map((choice) => ({
+    choice,
+    stems: listWordStems(`${choice.value.replaceAll(/([a-z])([A-Z])/g, "$1 $2")} ${choice.label} ${choice.note}`),
+  }));
   const entriesByStem = [...listWordStems(sentence.replace(PRINTED_TIMINGS, ""))].flatMap((stem) => {
     const found = entries.filter(({ stems }) => stems.has(stem));
     return found.length === 0 || found.length > choices.length * COMMON_WORD_SHARE ? [] : [found];

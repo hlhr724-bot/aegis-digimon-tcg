@@ -1,7 +1,9 @@
+import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
+import { MissingDigivolutionCost } from "@/customCards/editor/effects/MissingDigivolutionCost";
 import { OfficialCardChips } from "@/customCards/editor/effects/OfficialCardChips";
 import { OfficialWordings } from "@/customCards/editor/effects/OfficialWordings";
 import { Icons } from "@/design/icons";
@@ -33,7 +35,12 @@ function getStateKey(row: SentenceRow): TranslationKey {
     return "customCards.editor.printedOnly.state";
   }
   if (!isSentenceCovered(row)) {
-    return isUnderstood ? "customCards.editor.clause.noEffect" : "customCards.editor.clause.none";
+    if (clause.digivolutionCostRange) {
+      return "customCards.editor.evo.add";
+    }
+    return isUnderstood || readPrintedTiming(clause.text)
+      ? "customCards.editor.clause.noEffect"
+      : "customCards.editor.clause.none";
   }
   if (!isUnderstood) {
     return "customCards.editor.clause.built";
@@ -69,6 +76,7 @@ export function SentenceItem({
   const bodyId = useId();
   const itemRef = useRef<HTMLLIElement>(null);
   const [isRefused, setIsRefused] = useState(false);
+  const [showsWordings, setShowsWordings] = useState(false);
   const { clause, isUnderstood, isUnfinished } = row;
   const isCovered = isSentenceCovered(row);
   const [isExpanded, setIsExpanded] = useState(!isCovered);
@@ -131,33 +139,43 @@ export function SentenceItem({
       </div>
       {isOpen ? (
         <div id={bodyId} className="cc-sentence-effect">
-          {needsChoice && !isUnderstood ? (
-            <>
-              <div className="cc-sentence-help">
-                <p>
-                  {t(
-                    clause.similar.length > 0
-                      ? "customCards.editor.clause.similarHelp"
-                      : "customCards.editor.clause.noneHelp",
-                  )}
-                </p>
-                {clause.similar.length > 0 ? <small>{t("customCards.editor.clause.differenceHelp")}</small> : null}
-                {onStartFrom && clause.similar.some(({ script }) => script !== undefined) ? (
-                  <small>{t("customCards.editor.clause.startHelp")}</small>
-                ) : null}
-              </div>
-              <OfficialWordings
-                sentence={clause.text}
-                wordings={clause.similar}
-                isDisabled={isStale}
-                onOpenCard={onOpenCard}
-                onUse={onUseWording}
-                onStart={onStartFrom && startFrom}
-              />
-              {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
-            </>
+          {needsChoice && !isUnderstood && clause.digivolutionCostRange ? (
+            <MissingDigivolutionCost
+              key={clause.text}
+              text={clause.text}
+              range={clause.digivolutionCostRange}
+              disabled={isStale}
+              onUse={onUseWording}
+            />
           ) : null}
           {children}
+          {needsChoice && !isUnderstood && clause.similar.length > 0 && !clause.digivolutionCostRange ? (
+            <div className="cc-wording-options">
+              <button type="button" aria-expanded={showsWordings} onClick={() => setShowsWordings(!showsWordings)}>
+                <Icons.ChevronDown size={16} />
+                {t("customCards.editor.clause.wordings")} ({clause.similar.length})
+              </button>
+              {showsWordings ? (
+                <>
+                  <div className="cc-sentence-help">
+                    <small>{t("customCards.editor.clause.differenceHelp")}</small>
+                    {onStartFrom && clause.similar.some(({ script }) => script !== undefined) ? (
+                      <small>{t("customCards.editor.clause.startHelp")}</small>
+                    ) : null}
+                  </div>
+                  <OfficialWordings
+                    sentence={clause.text}
+                    wordings={clause.similar}
+                    isDisabled={isStale}
+                    onOpenCard={onOpenCard}
+                    onUse={onUseWording}
+                    onStart={onStartFrom && startFrom}
+                  />
+                  {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
+                </>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </li>

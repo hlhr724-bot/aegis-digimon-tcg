@@ -1,3 +1,4 @@
+import { hasPrintedCopyLimit } from "@aegis/shared/customCards/hasPrintedCopyLimit";
 import { splitPrintedClauses } from "@aegis/shared/effects/printedClauses";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import { CardTextClauseKind } from "#api/customCards/suggestion/CardTextClauseKind";
@@ -41,7 +42,7 @@ export function splitCardText(text: string): CardTextClause[] {
           kind: (isDigivolution ? CardTextClauseKind.DIGIVOLUTION : CardTextClauseKind.UNSUPPORTED).value,
         });
       }
-    } else if (ruleLine.test(line.text)) {
+    } else if (ruleLine.test(line.text) || hasPrintedCopyLimit(line.text)) {
       take({ start: line.start, end: line.start + line.text.length, kind: CardTextClauseKind.UNSUPPORTED.value });
     }
   }

@@ -1,3 +1,4 @@
+import { findTimingFrame } from "#api/customCards/suggestion/findTimingFrame";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
@@ -26,7 +27,7 @@ const optionalCostPath = /\/(?:cost|abortOnDecline)(?:\/|$)/;
 export function findCombinedScript({ index, section, text }: Params): ClauseScript | undefined {
   const clause = readClauseTemplate({ text, reminders: index.reminders });
   const { timing, body } = splitTemplateKey(getTemplateKey({ section, template: clause.template }));
-  const frame = index.timingFrames.get(timing);
+  const frame = findTimingFrame({ index, section, timing });
   if (frame === undefined) {
     return undefined;
   }

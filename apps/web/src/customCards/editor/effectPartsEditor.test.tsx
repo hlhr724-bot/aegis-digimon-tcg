@@ -42,6 +42,7 @@ async function startFromOfficialEffect() {
   await screen.findByLabelText("Card name");
   const steps = within(screen.getByRole("navigation", { name: "Card steps" }));
   fireEvent.click(steps.getByRole("button", { name: /Effects/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Official wordings/ }));
   fireEvent.click(await screen.findByRole("button", { name: `Start from this effect: ${OFFICIAL_TEXT}` }));
   return editor;
 }

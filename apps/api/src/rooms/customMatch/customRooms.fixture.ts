@@ -11,6 +11,7 @@ import { createGameTransport } from "#api/connections/createGameTransport";
 import { startCustomCardsServer, type CustomCardsUser } from "#api/customCards/customCardsServer.fixture";
 import type { GameEngine } from "#api/engine/GameEngine";
 import { RED_DECK } from "#api/engine/testDecks";
+import { ReplayLibrary } from "#api/replays/ReplayLibrary";
 import { AegisRoom, roomRegistry } from "#api/rooms/AegisRoom";
 import { defineAegisRooms } from "#api/rooms/defineAegisRooms";
 import { installQuickMatchPreference } from "#api/rooms/installQuickMatchPreference";
@@ -33,6 +34,7 @@ export async function startCustomRooms() {
   const cards = await startCustomCardsServer();
   const accounts = vi.spyOn(AegisRoom.prototype as unknown as { accounts: () => unknown }, "accounts");
   accounts.mockReturnValue(cards.accounts);
+  const replays = new ReplayLibrary(cards.accounts);
   const http = createServer();
   const server = new Server({ transport: createGameTransport({ server: http }), gracefullyShutdown: false });
   defineAegisRooms(server);
@@ -83,6 +85,7 @@ export async function startCustomRooms() {
       });
     });
     const room = roomRegistry.get(roomId)!;
+    Object.assign(room, { replays: () => replays });
     await vi.waitFor(() => {
       if (!room.clients.some((client) => client.sessionId === sessionId)) {
         throw new Error("the client is not in the room yet");

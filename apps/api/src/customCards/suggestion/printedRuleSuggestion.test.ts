@@ -23,6 +23,63 @@ function suggest(request: SuggestCustomScriptRequest) {
 }
 
 describe("suggesting a script from printed rules", () => {
+  it("asks for a missing DNA cost and keeps both names when the author supplies it", () => {
+    const title = "([DNA Digivolve] [North Tide] + [South Tide])";
+    const found = suggestScript({ index, request: { effectText: title } });
+    expect(found).toMatchObject({
+      script: null,
+      isComplete: false,
+      clauses: [{ digivolutionCostRange: { min: 0, max: 0 } }],
+    });
+    expect(suggest({ effectText: "([DNA Digivolve] [North Tide] + [South Tide]: Cost 2)" }).isComplete).toBe(false);
+    const { script } = suggest({ effectText: "([DNA Digivolve] [North Tide] + [South Tide]: Cost 0)" });
+    expect(script?.dnaDigivolveRequirement).toEqual([
+      { cost: 0, materials: [{ namesExact: ["North Tide"] }, { namesExact: ["South Tide"] }] },
+    ]);
+  });
+
+  it.each([
+    "[DNA Digivolve] [North Tide]",
+    "[DNA Digivolve] [North Tide] + [South Tide]: Cost X",
+    "[On Play] Draw an extra card.",
+  ])("does not offer a cost as the solution to other wording problems: %s", (effectText) => {
+    expect(suggestScript({ index, request: { effectText } }).clauses[0]?.digivolutionCostRange).toBeUndefined();
+  });
+
+  it("offers only the supported range for a missing alternate digivolution cost", () => {
+    const result = suggestScript({ index, request: { effectText: "[Digivolve] Red Lv.4" } });
+    expect(result.clauses[0]?.digivolutionCostRange).toEqual({ min: 0, max: 14 });
+    expect(result.isComplete).toBe(false);
+  });
+
+  it.each([true, false])(
+    "reads a copy allowance without a rule header before or after a timed action, rule first %s",
+    (first) => {
+      const lines = ["You can include up to 50 cards with this card's card number in your deck.", "[On Play] Draw 1."];
+      const { script, isComplete } = suggest({ effectText: (first ? lines : lines.reverse()).join("\n") });
+      expect(isComplete).toBe(true);
+      expect(script?.effects).toMatchObject([{ trigger: "OnPlay", actions: [{ kind: "Draw", amount: 1 }] }]);
+    },
+  );
+
+  it("keeps the granting card's turn, source zone and condition alongside its actions", () => {
+    const { script, isComplete } = suggest({
+      effectText:
+        "[Your Turn] While you have a Tamer with [Voyage] in its text, this Digimon may digivolve into a [Fleet] trait Digimon card in your hand for a digivolution cost of 3, ignoring digivolution requirements.\n[On Play] Gain 1 memory.",
+    });
+    expect(isComplete).toBe(true);
+    expect(script?.baseGrantedDigivolve).toEqual([
+      {
+        target: { traits: ["Fleet"] },
+        cost: 3,
+        ignoreRequirements: true,
+        condition: { kind: "tamerHasText", text: "Voyage" },
+        sourceZones: ["hand"],
+      },
+    ]);
+    expect(script?.effects).toHaveLength(1);
+  });
+
   it.each<[effectText: string, requirement: Omit<ScriptPiece, "effects">]>([
     [
       "([Digivolve] Lv 5 or higher Digimon w/ [Tidelord] in name: Cost 4)",

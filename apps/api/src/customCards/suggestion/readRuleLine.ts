@@ -1,3 +1,4 @@
+import { hasPrintedCopyLimit } from "@aegis/shared/customCards/hasPrintedCopyLimit";
 import type { CardEffect } from "@aegis/shared/effects/ir/card";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 
@@ -11,8 +12,6 @@ const nameList = String.raw`\[[^[\].]+\](?:(?:/|, and |, | and )\[[^[\].]+\])*`;
 const traitList = String.raw`\[[^[\].]+\](?: (?:type|form|attribute|trait))?(?:(?:/|, and |, | and )\[[^[\].]+\](?: (?:type|form|attribute|trait))?)*`;
 const start = String.raw`^\s*[[(]Rule[\])]\s*`;
 const oldNameLine = String.raw`^\s*(?:This card/Digimon is also treated as if its name is|The name of this card/Digimon is also treated as) `;
-const copyLimitSentence =
-  /^\s*[[(]rule[\])]\s*you can include up to 50 copies of cards with this card's card number in your deck\.?\s*$/i;
 
 const readers: readonly RuleReader[] = [
   {
@@ -39,7 +38,7 @@ const readers: readonly RuleReader[] = [
 ];
 
 export function readRuleLine(text: string): ScriptPiece | undefined {
-  if (copyLimitSentence.test(text.replaceAll("’", "'"))) {
+  if (!text.trim().includes("\n") && hasPrintedCopyLimit(text)) {
     return { effects: [] };
   }
   for (const { line, read } of readers) {

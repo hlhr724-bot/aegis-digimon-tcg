@@ -153,7 +153,7 @@ function readTrailingPredicates({ reader, filter }: PredicateParams): Filter[] |
   for (;;) {
     const before = { ...reader };
     const hasStart = take(reader, start) !== undefined;
-    const found = hasStart ? readTrailingPredicate(reader) : undefined;
+    const found = hasStart ? readTrailingPredicate({ reader, filter }) : undefined;
     if (found === undefined) {
       Object.assign(reader, before);
       return undefined;
@@ -161,7 +161,8 @@ function readTrailingPredicates({ reader, filter }: PredicateParams): Filter[] |
     const alternatives = [found];
     for (;;) {
       const beforeOr = { ...reader };
-      const alternative = take(reader, / ?or ?(?:with ?)?/) === undefined ? undefined : readTrailingPredicate(reader);
+      const alternative =
+        take(reader, / ?or ?(?:with ?)?/) === undefined ? undefined : readTrailingPredicate({ reader, filter });
       if (alternative === undefined) {
         Object.assign(reader, beforeOr);
         break;
@@ -182,7 +183,7 @@ function readTrailingPredicates({ reader, filter }: PredicateParams): Filter[] |
   }
 }
 
-function readTrailingPredicate(reader: Reader): Filter | undefined {
+function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | undefined {
   const traits = takeNames(reader, new RegExp(`(?:the|an?)? ?(${names})trait(?![\\w-])`));
   if (traits !== undefined) {
     return { nameOrTrait: [{ tokens: traits, match: "trait" }] };
@@ -197,7 +198,11 @@ function readTrailingPredicate(reader: Reader): Filter | undefined {
   Object.assign(reader, before);
   const cost = take(reader, /an? (?:play|use|play or use) cost of #(?: or (less|lower|more|higher))?/);
   if (cost !== undefined) {
-    return getCost({ value: takeNumber(reader), limit: cost[1] });
+    const comparison = getCost({ value: takeNumber(reader), limit: cost[1] });
+    if (!filter.kind && /^an? use cost/.test(cost[0])) {
+      return { kind: ["Option"], ...comparison };
+    }
+    return comparison;
   }
   const dp = take(reader, /# dp or (less|lower|more|higher)/);
   if (dp !== undefined) {

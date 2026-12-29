@@ -54,9 +54,9 @@ describe("half-scripted sentences in the card editor", () => {
   it("offers every way forward again after printed only is undone", async () => {
     await openUnknownSentence();
     clickButton("Printed only: never runs");
-    expect(screen.queryByRole("button", { name: "Build this effect" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add an action" })).toBeNull();
     clickButton("Undo printed only");
-    for (const name of ["Build this effect", "Printed only: never runs", "Remove this sentence"]) {
+    for (const name of ["Add an action", "Printed only: never runs", "Remove this sentence"]) {
       expect(screen.getByRole("button", { name })).toBeTruthy();
     }
   });
