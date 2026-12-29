@@ -5,51 +5,59 @@ import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetMod
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
 import { SetGlyph } from "@/customCards/glyph/SetGlyph";
 import { canShareSet } from "@/customCards/lab/shared/canShareSet";
+import { formatLabDate } from "@/customCards/lab/shared/formatLabDate";
 import { hasDraftChanges } from "@/customCards/lab/shared/hasDraftChanges";
 import { LabLink } from "@/customCards/lab/shared/LabLink";
 import { OwnSetBadge } from "@/customCards/lab/shared/OwnSetBadge";
 import { SetCover } from "@/customCards/lab/shared/SetCover";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { Icons } from "@/design/icons";
-import { Button, type ButtonVariant } from "@/design/primitives";
+import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import { CopyLinkButton } from "@/screens/CopyLinkButton";
 import "@/customCards/lab/mine/mySets.css";
 
-type Props = Pick<CustomCardsScreenProps, "navigate"> & { set: OwnCustomSetSummary; editVariant: ButtonVariant };
+type Props = Pick<CustomCardsScreenProps, "navigate"> & { set: OwnCustomSetSummary };
 
-export function OwnSetCard({ set, editVariant, navigate }: Props) {
-  const { t } = useTranslation();
-  const { setId, name, colors, cardCount, listing, moderation } = set;
+export function OwnSetCard({ set, navigate }: Props) {
+  const { t, locale } = useTranslation();
+  const { setId, setCode, name, colors, cardCount, listing, moderation, updatedAt } = set;
   const version = set.latestBuild?.version ?? null;
-  const isEdited = hasDraftChanges(set);
+  const isBlocked = moderation.state === CustomSetModerationState.BLOCKED.value;
   const workspace = customCardsRoutes.setWorkspace({ setId });
+  const openLabel = t(isBlocked ? "customCards.action.openSet" : "cardLab.set.edit");
   return (
     <article className="cc-own-set">
       <SetCover set={set} />
       <div className="cc-own-set__copy">
-        <div className="cc-own-set__title">
-          <SetGlyph name={name} colors={colors} />
-          <h3>
-            <LabLink route={workspace} navigate={navigate}>
-              {name}
-            </LabLink>
-          </h3>
+        <div className="cc-own-set__marks">
+          <SetGlyph name={name} colors={colors} size="small" />
+          <strong>{setCode}</strong>
           <OwnSetBadge set={set} />
+          {version === null ? (
+            <span className="aegis-sr-only">{t("cardLab.mine.notPublished")}</span>
+          ) : (
+            <span>{t("cardLab.mine.published", { version })}</span>
+          )}
         </div>
-        <p>{t("cardLab.mine.cardsUsed", { count: cardCount, limit: customCardLimits.cardsPerSet })}</p>
-        {version === null ? (
-          <p>{t("cardLab.mine.notPublished")}</p>
-        ) : (
-          <>
-            <p>{t("cardLab.mine.published", { version })}</p>
-            <p data-edited={isEdited || undefined}>
-              {t(isEdited ? "cardLab.mine.edited" : "cardLab.mine.notEdited", { version })}
-            </p>
-          </>
-        )}
-        {moderation.state === CustomSetModerationState.BLOCKED.value ? (
-          <p data-problem>
+        <h2>
+          <LabLink route={workspace} navigate={navigate}>
+            {name}
+          </LabLink>
+        </h2>
+        <div className="cc-own-set__meta">
+          <span>
+            <Icons.Cards size={16} />
+            {t("cardLab.mine.cardsUsed", { count: cardCount, limit: customCardLimits.cardsPerSet })}
+          </span>
+          <span>
+            {version === null
+              ? t("customCards.set.updated", { date: formatLabDate({ timestamp: updatedAt, locale }) })
+              : t(hasDraftChanges(set) ? "cardLab.mine.edited" : "cardLab.mine.notEdited", { version })}
+          </span>
+        </div>
+        {isBlocked ? (
+          <p>
             {moderation.note
               ? t("cardLab.workspace.staffNote", { note: moderation.note })
               : t("cardLab.workspace.blockedBody")}
@@ -59,13 +67,22 @@ export function OwnSetCard({ set, editVariant, navigate }: Props) {
       </div>
       <div className="cc-own-set__actions">
         <Button
-          variant={editVariant}
-          icon={Icons.Pencil}
-          aria-label={`${t("cardLab.set.edit")}: ${name}`}
+          icon={isBlocked ? Icons.Folder : Icons.Pencil}
+          aria-label={`${openLabel}: ${name}`}
           onClick={() => navigate(workspace)}
         >
-          {t("cardLab.set.edit")}
+          {openLabel}
         </Button>
+        {!isBlocked && cardCount < customCardLimits.cardsPerSet ? (
+          <Button
+            variant="secondary"
+            icon={Icons.Plus}
+            aria-label={`${t("cardLab.workspace.addCard")}: ${name}`}
+            onClick={() => navigate(customCardsRoutes.newCard({ setId }))}
+          >
+            {t("cardLab.workspace.addCard")}
+          </Button>
+        ) : null}
         {canShareSet(set) ? <CopyLinkButton route={customCardsRoutes.setPage({ setId })} /> : null}
       </div>
     </article>

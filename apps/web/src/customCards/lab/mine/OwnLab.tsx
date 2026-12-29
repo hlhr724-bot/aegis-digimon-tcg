@@ -1,25 +1,25 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CustomDeck } from "@aegis/shared/customCards/CustomDeckContracts";
+import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
+import { CardColor } from "@aegis/shared/schema/enums";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
-import type { CustomSetIdentity } from "@/customCards/builds/CustomSetIdentity";
-import { EmptyState } from "@/customCards/components/EmptyState";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { BuildDeckButton } from "@/customCards/lab/mine/BuildDeckButton";
 import { CreateSetDialog } from "@/customCards/lab/mine/CreateSetDialog";
 import { CustomDeckGroup } from "@/customCards/lab/mine/CustomDeckGroup";
 import { groupDecksBySet } from "@/customCards/lab/mine/groupDecksBySet";
 import { LibrarySetRow } from "@/customCards/lab/mine/LibrarySetRow";
 import { OwnSetCard } from "@/customCards/lab/mine/OwnSetCard";
 import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
-import { DashedAction } from "@/customCards/lab/shared/DashedAction";
+import { LabLink } from "@/customCards/lab/shared/LabLink";
 import { LabSection } from "@/customCards/lab/shared/LabSection";
 import { LabSkeleton } from "@/customCards/lab/shared/LabSkeleton";
-import { LimitMeter } from "@/customCards/lab/shared/LimitMeter";
 import { LoadFailure } from "@/customCards/lab/shared/LoadFailure";
+import { SetCover } from "@/customCards/lab/shared/SetCover";
 import { useRequest } from "@/customCards/lab/shared/useRequest";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { Icons } from "@/design/icons";
-import { PageHeader } from "@/design/PageHeader";
 import { Button } from "@/design/primitives";
 import { SuccessToast } from "@/design/SuccessToast";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -44,12 +44,19 @@ export function OwnLab({ navigate }: Props) {
   const decks = customDecks.value?.decks;
   const { setsPerAccount, cardsPerSet } = customCardLimits;
   const identities = useMemo(
-    () =>
-      new Map<string, CustomSetIdentity>(
-        [...(sets ?? []), ...(added ?? []).map(({ set }) => set)].map((set) => [set.setId, set]),
-      ),
+    () => new Map([...(sets ?? []), ...(added ?? []).map(({ set }) => set)].map((set) => [set.setId, set])),
     [sets, added],
   );
+  const deckSets = [...identities.values()].filter(
+    (set) => set.latestBuild && (!("moderation" in set) || set.moderation.state === CustomSetModerationState.OK.value),
+  );
+  const createButton = (
+    <Button icon={Icons.Plus} aria-haspopup="dialog" onClick={() => setIsCreating(true)}>
+      {t("cardLab.mine.create")}
+    </Button>
+  );
+  const isLoadingSets = ownSets.isLoading || library.isLoading;
+  const needsSet = sets && added && deckSets.length === 0;
 
   async function refreshLibrary(done: string) {
     await library.reload();
@@ -67,14 +74,23 @@ export function OwnLab({ navigate }: Props) {
 
   return (
     <>
-      <PageHeader
-        title={t("customCards.name.cardLab")}
-        actions={
-          sets ? (
-            <LimitMeter label={t("cardLab.mine.setsUsed")} value={sets.length} limit={setsPerAccount} />
-          ) : undefined
-        }
-      />
+      <header className="cc-my-sets__header">
+        <h1>{t("customCards.name.cardLab")}</h1>
+        {sets ? (
+          <div className="cc-my-sets__quota">
+            <span>{t("cardLab.mine.setsUsed")}</span>
+            <b>
+              {sets.length} / {setsPerAccount}
+            </b>
+            <span aria-hidden="true">
+              {Array.from({ length: setsPerAccount }, (_, index) => (
+                <i key={index} data-filled={index < sets.length || undefined} />
+              ))}
+            </span>
+          </div>
+        ) : null}
+        {sets && sets.length > 0 && sets.length < setsPerAccount ? createButton : null}
+      </header>
       <div className="cc-my-sets">
         {ownSets.error === undefined ? null : (
           <LoadFailure
@@ -83,103 +99,94 @@ export function OwnLab({ navigate }: Props) {
             onRetry={() => void ownSets.reload()}
           />
         )}
-        {ownSets.isLoading && !sets ? <LabSkeleton shape="tiles" /> : null}
+        {ownSets.isLoading && !sets ? <LabSkeleton shape="page" /> : null}
         {sets?.length === 0 ? (
-          <EmptyState
-            title={t("cardLab.mine.emptyTitle")}
-            body={t("cardLab.mine.emptyBody", { count: cardsPerSet })}
-            actions={
-              <>
-                <Button icon={Icons.Plus} onClick={() => setIsCreating(true)}>
-                  {t("cardLab.mine.create")}
-                </Button>
-                <Button variant="ghost" onClick={() => navigate(customCardsRoutes.browseSets())}>
-                  {t("customCards.name.browseSets")}
-                </Button>
-              </>
-            }
-          />
+          <section className="cc-own-set cc-own-set--empty">
+            <SetCover set={{ name: "Card Lab", colors: [CardColor.Purple, CardColor.Blue], coverImageHash: null }} />
+            <div className="cc-own-set__copy">
+              <h2>{t("cardLab.mine.emptyTitle")}</h2>
+              <p>{t("cardLab.mine.emptyBody", { count: cardsPerSet })}</p>
+            </div>
+            <div className="cc-own-set__actions">{createButton}</div>
+          </section>
         ) : null}
         {sets && sets.length > 0 ? (
           <div className="cc-my-sets__slots">
-            {sets.map((set, index) => (
-              <OwnSetCard
-                key={set.setId}
-                set={set}
-                editVariant={index === 0 ? "primary" : "secondary"}
-                navigate={navigate}
-              />
+            {sets.map((set) => (
+              <OwnSetCard key={set.setId} set={set} navigate={navigate} />
             ))}
-            {sets.length < setsPerAccount ? (
-              <DashedAction
-                title={t("cardLab.mine.create")}
-                hint={t("cardLab.mine.createHint", { count: setsPerAccount })}
-                onClick={() => setIsCreating(true)}
-              />
-            ) : null}
           </div>
         ) : null}
         {sets && sets.length >= setsPerAccount ? (
           <p className="cc-my-sets__full">{t("cardLab.mine.full", { count: setsPerAccount })}</p>
         ) : null}
 
-        <LabSection
-          title={t("cardLab.mine.addedTitle")}
-          count={added?.length}
-          note={t("cardLab.mine.addedNote")}
-          focusRef={libraryRef}
-        >
-          {library.error === undefined ? null : (
-            <LoadFailure
-              title={t("cardLab.mine.addedFailed")}
-              error={library.error}
-              onRetry={() => void library.reload()}
-            />
-          )}
-          {library.isLoading && !added ? <LabSkeleton shape="rows" /> : null}
-          {added?.length === 0 ? (
-            <p className="cc-my-sets__none">
-              {t("cardLab.mine.addedEmpty")}
-              <button type="button" onClick={() => navigate(customCardsRoutes.browseSets())}>
+        <div className="cc-my-sets__library">
+          <LabSection
+            title={t("cardLab.mine.addedTitle")}
+            icon={Icons.Bookmark}
+            action={
+              <LabLink className="cc-text-link" route={customCardsRoutes.browseSets()} navigate={navigate}>
                 {t("customCards.name.browseSets")}
-              </button>
-            </p>
-          ) : null}
-          {added && added.length > 0 ? (
-            <ul className="cc-lab-rows">
-              {added.map((entry) => (
-                <LibrarySetRow key={entry.set.setId} entry={entry} navigate={navigate} onChanged={refreshLibrary} />
-              ))}
-            </ul>
-          ) : null}
-        </LabSection>
+                <Icons.ArrowRight size={16} />
+              </LabLink>
+            }
+            count={added?.length || undefined}
+            note={added?.length === 0 ? t("cardLab.mine.addedNote") : undefined}
+            focusRef={libraryRef}
+          >
+            {library.error === undefined ? null : (
+              <LoadFailure
+                title={t("cardLab.mine.addedFailed")}
+                error={library.error}
+                onRetry={() => void library.reload()}
+              />
+            )}
+            {library.isLoading && !added ? <LabSkeleton shape="rows" /> : null}
+            {added && added.length > 0 ? (
+              <ul className="cc-lab-rows">
+                {added.map((entry) => (
+                  <LibrarySetRow key={entry.set.setId} entry={entry} navigate={navigate} onChanged={refreshLibrary} />
+                ))}
+              </ul>
+            ) : null}
+          </LabSection>
 
-        <LabSection
-          title={t("cardLab.mine.decksTitle")}
-          count={decks?.length}
-          note={t("cardLab.mine.decksNote")}
-          focusRef={decksRef}
-        >
-          {customDecks.error === undefined ? null : (
-            <LoadFailure
-              title={t("cardLab.mine.decksFailed")}
-              error={customDecks.error}
-              onRetry={() => void customDecks.reload()}
-            />
-          )}
-          {customDecks.isLoading && !decks ? <LabSkeleton shape="rows" /> : null}
-          {decks?.length === 0 ? <p className="cc-my-sets__none">{t("cardLab.mine.decksEmpty")}</p> : null}
-          {[...groupDecksBySet(decks ?? [])].map(([setId, setDecks]) => (
-            <CustomDeckGroup
-              key={setId}
-              setId={setId}
-              set={identities.get(setId)}
-              decks={setDecks}
-              navigate={navigate}
-              onDelete={setDeckToDelete}
-            />
-          ))}
-        </LabSection>
+          <LabSection
+            title={t("cardLab.mine.decksTitle")}
+            icon={Icons.Cards}
+            count={decks?.length || undefined}
+            action={
+              !isLoadingSets && decks && decks.length < customCardLimits.decksPerAccount ? (
+                <BuildDeckButton sets={deckSets} navigate={navigate} />
+              ) : null
+            }
+            note={
+              decks?.length === 0 && !isLoadingSets
+                ? t(needsSet ? "cardLab.mine.decksEmpty" : "cardLab.mine.decksNote")
+                : undefined
+            }
+            focusRef={decksRef}
+          >
+            {customDecks.error === undefined ? null : (
+              <LoadFailure
+                title={t("cardLab.mine.decksFailed")}
+                error={customDecks.error}
+                onRetry={() => void customDecks.reload()}
+              />
+            )}
+            {customDecks.isLoading && !decks ? <LabSkeleton shape="rows" /> : null}
+            {[...groupDecksBySet(decks ?? [])].map(([setId, setDecks]) => (
+              <CustomDeckGroup
+                key={setId}
+                set={identities.get(setId)}
+                decks={setDecks}
+                navigate={navigate}
+                onDelete={setDeckToDelete}
+              />
+            ))}
+          </LabSection>
+        </div>
       </div>
       {isCreating ? <CreateSetDialog navigate={navigate} onClose={() => setIsCreating(false)} /> : null}
       {deckToDelete ? (

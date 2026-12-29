@@ -27,7 +27,19 @@ test("a player makes, publishes and shares a set, then builds a deck with it", a
   await page.getByRole("button", { name: "Create set", exact: true }).last().click();
   await expect(page.getByRole("heading", { name: "Harbor Lights", exact: true })).toBeVisible();
 
-  await openNewCard({ page, name: "Lanternmon" });
+  await page.getByRole("link", { name: "Card Lab", exact: true }).click();
+  const addCard = page.getByRole("button", { name: "Add card: Harbor Lights" });
+  await checkControls({
+    page,
+    controls: [
+      addCard,
+      page.getByRole("button", { name: "Edit set: Harbor Lights" }),
+      page.getByRole("button", { name: "Create set", exact: true }),
+      page.getByRole("link", { name: "Browse sets", exact: true }),
+    ],
+  });
+  await addCard.click();
+  await page.getByRole("textbox", { name: "Card name", exact: true }).fill("Lanternmon");
   await saveCard(page);
   await page.getByRole("link", { name: "Harbor Lights" }).click();
 
@@ -69,7 +81,9 @@ test("a player makes, publishes and shares a set, then builds a deck with it", a
   await expect(visitor.getByRole("button", { name: "View Lanternmon" })).toBeVisible();
   await expect(visitor.getByText("Aegis runs the effects of every card in this set.")).toBeVisible();
 
-  await page.goto(`/decks/custom/new/${setId}`);
+  await page.getByRole("link", { name: "Card Lab", exact: true }).click();
+  await page.getByRole("button", { name: "Build deck", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/decks/custom/new/${setId}$`));
   await page.getByRole("textbox", { name: "Deck name" }).fill("Harbor Watch");
   for (const count of [0, 1, 2, 3]) {
     await page.getByRole("button", { name: `Add Lanternmon, ${count} in deck`, exact: true }).click();

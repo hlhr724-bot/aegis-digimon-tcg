@@ -12,9 +12,15 @@ import "@/customCards/lab/shared/lab.css";
 export function CardLabScreen({ signedIn, onSignIn, navigate }: CustomCardsScreenProps) {
   const { t } = useTranslation();
   return (
-    <main className="aegis-page cc-lab-page">
+    <main className="aegis-page cc-lab-page" data-my-lab={signedIn || undefined}>
       <div className="aegis-page__wrap">
-        <BackLink route={customCardsRoutes.browseSets()} label={t("customCards.name.browseSets")} navigate={navigate} />
+        {signedIn ? null : (
+          <BackLink
+            route={customCardsRoutes.browseSets()}
+            label={t("customCards.name.browseSets")}
+            navigate={navigate}
+          />
+        )}
         <div className="aegis-page__body">
           {signedIn ? (
             <OwnLab navigate={navigate} />

@@ -10,33 +10,16 @@ import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/lab/mine/mySets.css";
 
 type Props = Pick<CustomCardsScreenProps, "navigate"> & {
-  setId: string;
   set: CustomSetIdentity | undefined;
   decks: readonly CustomDeck[];
   onDelete: (deck: CustomDeck) => void;
 };
 
-export function CustomDeckGroup({ setId, set, decks, onDelete, navigate }: Props) {
+export function CustomDeckGroup({ set, decks, onDelete, navigate }: Props) {
   const { t, locale } = useTranslation();
   return (
-    <section className="cc-deck-group">
-      <SetIdentityRow
-        name={set?.name ?? t("cardLab.mine.unknownSet")}
-        colors={set?.colors ?? []}
-        glyphSize="small"
-        trailing={
-          set ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={Icons.Plus}
-              onClick={() => navigate(customCardsRoutes.newDeck({ setId }))}
-            >
-              {t("customCards.action.buildDeck")}
-            </Button>
-          ) : undefined
-        }
-      />
+    <section className="cc-lab-deck-group">
+      <SetIdentityRow name={set?.name ?? t("cardLab.mine.unknownSet")} colors={set?.colors ?? []} glyphSize="small" />
       <ul className="cc-lab-rows">
         {decks.map((deck) => (
           <li key={deck.deckId} className="cc-lab-row">

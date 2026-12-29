@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CustomDeck } from "@aegis/shared/customCards/CustomDeckContracts";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -35,15 +36,53 @@ afterEach(() => {
 });
 
 describe("Card Lab", () => {
-  it("is titled Card Lab, counts the used sets and links back to the custom sets", async () => {
-    stubLabFetch({ ...emptyLab, [SETS]: () => ({ sets: [createOwnSet()] }) });
+  it("opens the card editor, set workspace and community directly from the lab", async () => {
+    const draft = createOwnSet({ visibility: "draft", latestBuild: null, builds: [] });
+    stubLabFetch({ ...emptyLab, [SETS]: () => ({ sets: [draft] }) });
     const { navigate } = openLab();
     expect(screen.getByRole("heading", { level: 1, name: "Card Lab" })).toBeTruthy();
     expect((await screen.findByText("Sets used")).parentElement?.textContent).toContain("1 / 3");
-    const back = screen.getAllByRole("link", { name: "Browse sets" })[0]!;
+    expect(screen.getByRole("button", { name: "Create set" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Edit set: Tidebreak Relay" }));
+    expect(navigate).toHaveBeenCalledWith(customCardsRoutes.setWorkspace(draft));
+    fireEvent.click(screen.getByRole("button", { name: "Add card: Tidebreak Relay" }));
+    expect(navigate).toHaveBeenCalledWith(customCardsRoutes.newCard(draft));
+    expect(await screen.findByText(/Publish a set or add one/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Build deck" })).toBeNull();
+    const back = screen.getByRole("link", { name: "Browse sets" });
     expect(back.getAttribute("href")).toBe("/community/custom");
     fireEvent.click(back);
     expect(navigate).toHaveBeenCalledWith(customCardsRoutes.browseSets());
+  });
+
+  it("starts a deck directly when only one set is playable and respects the card limit", async () => {
+    const set = createOwnSet({ cardCount: customCardLimits.cardsPerSet });
+    const blocked = createOwnSet({
+      setId: "BLCK2222",
+      name: "Blocked Set",
+      moderation: { state: "blocked", note: null },
+    });
+    stubLabFetch({ ...emptyLab, [SETS]: () => ({ sets: [set, blocked] }) });
+    const { navigate } = openLab();
+    fireEvent.click(await screen.findByRole("button", { name: "Build deck" }));
+    expect(navigate).toHaveBeenCalledWith(customCardsRoutes.newDeck(set));
+    expect(screen.queryByRole("button", { name: /^Add card/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Open set: Blocked Set" })).toBeTruthy();
+  });
+
+  it("offers a choice of owned and community sets for a new deck", async () => {
+    const set = createSetSummary({ setId: "KLN7E9RA", name: "Kiln and Ember" });
+    stubLabFetch({
+      ...emptyLab,
+      [SETS]: () => ({ sets: [createOwnSet()] }),
+      [LIBRARY]: () => ({ sets: [{ set, addedBuild: set.latestBuild, addedAt: 0 }] }),
+    });
+    const { navigate } = openLab();
+    fireEvent.click(await screen.findByRole("button", { name: "Build deck" }));
+    const choices = within(screen.getByRole("dialog", { name: "Build deck" }));
+    expect(choices.getByRole("link", { name: /Tidebreak Relay/ })).toBeTruthy();
+    fireEvent.click(choices.getByRole("link", { name: /Kiln and Ember/ }));
+    expect(navigate).toHaveBeenCalledWith(customCardsRoutes.newDeck(set));
   });
 
   it("creates a set with a suggested prefix and opens its workspace", async () => {
