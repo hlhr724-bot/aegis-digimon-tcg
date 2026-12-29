@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.117.0-beta",
+    "releasedAt": "2026-12-29",
+    "summaryKey": "releases.1.117.0-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.117.0-beta.fix.callingFromTheDarkness"
+      },
+      {
+        "textKey": "releases.1.117.0-beta.fix.targetCounts"
+      }
+    ]
+  },
+  {
     "version": "1.116.0-beta",
     "releasedAt": "2026-12-29",
     "summaryKey": "releases.1.116.0-beta.summary",
