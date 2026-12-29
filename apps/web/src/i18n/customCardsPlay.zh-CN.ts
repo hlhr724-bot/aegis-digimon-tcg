@@ -44,8 +44,7 @@ export const customCardsPlayZhCN: Record<keyof typeof customCardsPlayEn, string>
   "customCards.queue.setLastPlayed": "此系列上次游玩于 {date}",
   "customCards.queue.setNotPlayed": "还没有人游玩过此系列",
   "customCards.queue.noticeTitle": "对手卡牌",
-  "customCards.queue.notice":
-    "对手可能使用玩家自制卡牌。管理员仅审核已收录系列。自定义卡牌带有 CUSTOM 标记，且可举报系列。",
+  "customCards.queue.notice": "对手可能使用玩家自制卡牌。管理员仅审核已收录系列。你可以举报系列。",
   "customCards.bot.deck": "机器人卡组",
   "customCards.bot.officialDeck": "官方卡组",
   "customCards.bot.mirror": "镜像我的卡组",

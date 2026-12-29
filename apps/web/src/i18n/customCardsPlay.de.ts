@@ -49,7 +49,7 @@ export const customCardsPlayDe: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.setNotPlayed": "Niemand hat dieses Set bisher gespielt",
   "customCards.queue.noticeTitle": "Karten des Gegners",
   "customCards.queue.notice":
-    "Gegner können von Spielern erstellte Karten nutzen. Das Team prüft nur gelistete Sets. Custom-Karten tragen die Markierung CUSTOM, und Sie können Sets melden.",
+    "Gegner können von Spielern erstellte Karten nutzen. Das Team prüft nur gelistete Sets. Sie können Sets melden.",
   "customCards.bot.deck": "Bot-Deck",
   "customCards.bot.officialDeck": "Offizielles Deck",
   "customCards.bot.mirror": "Mein Deck spiegeln",

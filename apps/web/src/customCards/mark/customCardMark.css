@@ -13,48 +13,15 @@
   position: absolute;
   top: 21cqi;
   right: 0;
-  display: flex;
+  display: grid;
+  place-items: center;
   width: 6.8cqi;
-  min-width: 11px;
-  min-height: 31cqi;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2cqi;
-  padding: 1cqi 0 2cqi;
-  color: var(--ds-on-ink);
-  font: 700 max(6px, 3.7cqi) / 1 var(--ds-font-display);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  border-radius: 1.6cqi 0 0 1.6cqi;
-  background: var(--ds-ink);
-  box-shadow: 0 0 0 max(1px, 0.4cqi) color-mix(in srgb, var(--ds-on-ink) 45%, transparent);
-}
-
-.cc-card-mark__word {
   writing-mode: vertical-rl;
-}
-
-@container cc-card (width < 230px) {
-  .cc-card-mark__spine {
-    width: 9cqi;
-    font-size: max(6px, 5cqi);
-  }
-}
-
-@container cc-card (width < 84px) {
-  .cc-card-mark__spine {
-    width: 20cqi;
-    justify-content: center;
-    padding: 2cqi 0;
-  }
-
-  .cc-card-mark__word {
-    display: none;
-  }
-}
-
-@container cc-card (width < 62px) {
-  .cc-card-mark__spine {
-    width: 24cqi;
-  }
+  text-orientation: sideways;
+  white-space: pre;
+  border-radius: 1.6cqi 0 0 1.6cqi;
+  color: var(--ds-on-ink);
+  background: var(--ds-ink);
+  font: 700 3.7cqi/1 var(--ds-font-display);
+  box-shadow: 0 0 0 0.4cqi color-mix(in srgb, var(--ds-on-ink) 45%, transparent);
 }

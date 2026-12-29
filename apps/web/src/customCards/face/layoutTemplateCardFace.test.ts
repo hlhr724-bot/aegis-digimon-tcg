@@ -11,6 +11,7 @@ import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { customCardFrameFills } from "@/customCards/face/customCardFrameFills";
 import { layoutCustomCardFace } from "@/customCards/face/layoutCustomCardFace";
 import type { MeasureText } from "@/customCards/face/MeasureText";
+import { COLORS as cardColors } from "@/design/theme";
 
 const FRAME_DIRECTORY = join(process.cwd(), "public/custom-cards/frame");
 const COLORS = Object.values(CardColor);
@@ -127,8 +128,10 @@ describe("template card face", () => {
     const [first, second] = ["name-level-blue", "name-level-yellow"].map((name) =>
       layers.find((command) => command.layer === name),
     );
-    expect(first?.source).toMatchObject({ x: 0, width: 0.5 });
-    expect(second?.source).toMatchObject({ x: 0.5, width: 0.5 });
+    expect(first?.source.x).toBe(0);
+    expect(second?.source.x).toBeCloseTo(first!.source.width);
+    expect(second!.source.x + second!.source.width).toBeCloseTo(1);
+    expect(second?.x).toBeCloseTo(customCardLimits.faceWidth / 2);
     expect(second?.x).toBeCloseTo((first?.x ?? 0) + (first?.width ?? 0));
   });
 
@@ -328,16 +331,30 @@ describe("template card face", () => {
     }
   });
 
-  it("splits the colored layers of a three-color card in thirds", () => {
-    const { layers } = layout({ colors: threeColors });
-    const parts = ["blue", "red", "green"].map((color) =>
-      layers.find((command) => command.layer === `name-level-${color}`),
-    );
-    for (const [index, part] of parts.entries()) {
-      expect(part?.source?.x).toBeCloseTo(index / 3);
-      expect(part?.source?.width).toBeCloseTo(1 / 3);
-    }
-  });
+  it.each([[CardColor.Purple, CardColor.Black], threeColors].map((colors) => ({ colors })))(
+    "aligns the backdrop, outline, effect, name and foot for $colors",
+    ({ colors }) => {
+      const { commands, layers } = layout({ colors }, CustomCardArtMode.NONE.value);
+      const backdrop = commands.filter(
+        (command) =>
+          command.kind === CustomCardFaceCommandKind.RECT.value &&
+          typeof command.fill === "object" &&
+          "line" in command.fill,
+      );
+      for (let index = 1; index < colors.length; index += 1) {
+        const x = (customCardLimits.faceWidth * index) / colors.length;
+        expect(backdrop[index]).toMatchObject({ x });
+        const color = colors[index]!.toLowerCase();
+        for (const prefix of ["outline-digimon", "effect", "name-level", "inherited"]) {
+          const slices = layers.filter((layer) => layer.layer === `${prefix}-${color}`);
+          expect(slices.length).toBeGreaterThan(0);
+          for (const slice of slices) {
+            expect(slice.x).toBeCloseTo(x);
+          }
+        }
+      }
+    },
+  );
 
   it("shows every color of a three-color Dual Card in its frame", () => {
     const { layerNames } = layout({ ...optionSide, colors: threeColors });
@@ -367,12 +384,13 @@ describe("template card face", () => {
     const words = texts.map(({ text }) => text).join(" ");
     expect(words).toContain("Overflow -3");
     expect(words).toContain("lose 3 memory");
-    const countPaths = (colors: CardColor[]) =>
-      layout({ ...ace, colors }, undefined, false).commands.filter(
-        ({ kind }) => kind === CustomCardFaceCommandKind.PATH.value,
-      ).length;
-    expect(commands.length).toBeGreaterThan(0);
-    expect(countPaths(threeColors)).toBeGreaterThan(countPaths(threeColors.slice(0, 2)));
+    expect(commands).toContainEqual(
+      expect.objectContaining({
+        kind: CustomCardFaceCommandKind.RECT.value,
+        x: (customCardLimits.faceWidth * 2) / 3,
+        fill: cardColors.Green.knock,
+      }),
+    );
   });
 
   it("leaves the frame out of a finished card image", () => {

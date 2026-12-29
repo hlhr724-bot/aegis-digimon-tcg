@@ -87,7 +87,7 @@ describe("card face fields", () => {
       effectText: undefined,
       inheritedEffectText: undefined,
     });
-    expect(printed).toEqual(["Lv.", "-", "TBR-006", ..."CUSTOM"]);
+    expect(printed).toEqual(["Lv.", "-", "TBR-006", "CUSTOM"]);
     expect(overflows).toEqual([]);
   });
 
@@ -171,16 +171,30 @@ describe("card face mark", () => {
     const letters = texts.filter((command) => command.isSideways);
     expect(letters.map((letter) => letter.text).join("")).toBe("CUSTOM");
     for (const letter of letters) {
-      const end = letter.y + measureText({ text: letter.text, font: `${letter.font.size}px` });
-      expect(letter.y).toBeGreaterThan(customCardLimits.faceWidth * 0.21);
-      expect(end).toBeLessThan(customCardLimits.faceWidth * 0.52);
+      const half = measureText({ text: letter.text, font: `${letter.font.size}px` }) / 2;
+      expect(letter.y - half).toBeGreaterThan(customCardLimits.faceWidth * 0.21);
+      expect(letter.y + half).toBeLessThan(customCardLimits.faceWidth * 0.52);
       expect(letter.x).toBeGreaterThan(customCardLimits.faceWidth * (1 - 0.068));
     }
   });
 
+  it.each(Object.values(CustomCardArtMode))(
+    "replaces the side label and omits its glyph in $value mode",
+    ({ value }) => {
+      const creatorName = "Maré Azul · 海";
+      const { commands, printed } = layout({ creatorName }, value);
+      expect(printed).not.toContain("CUSTOM");
+      expect(commands.slice(-3)).toMatchObject([
+        { kind: "path", fill: "rgba(248, 251, 255, 0.45)" },
+        { kind: "path", fill: "#07152b" },
+        { kind: "text", text: creatorName, isSideways: true, align: "center" },
+      ]);
+    },
+  );
+
   it("adds only the mark and the display id to a finished card image", () => {
     const { printed, commands, overflows } = layout({ effectText: longText(1000) }, CustomCardArtMode.FULL.value);
-    expect(printed).toEqual(["TBR-006", ..."CUSTOM"]);
+    expect(printed).toEqual(["TBR-006", "CUSTOM"]);
     expect(commands).toContainEqual({ kind: "image", x: 0, y: 0, width: 720, height: 1008 });
     expect(overflows).toEqual([]);
   });

@@ -44,8 +44,7 @@ export const customCardsPlayZhTW: Record<keyof typeof customCardsPlayEn, string>
   "customCards.queue.setLastPlayed": "此系列最後一次遊玩於 {date}",
   "customCards.queue.setNotPlayed": "還沒有人遊玩過此系列",
   "customCards.queue.noticeTitle": "對手卡牌",
-  "customCards.queue.notice":
-    "對手可能使用玩家自製卡牌。管理員僅審核已上架系列。自製卡牌帶有 CUSTOM 標記，且可檢舉系列。",
+  "customCards.queue.notice": "對手可能使用玩家自製卡牌。管理員僅審核已上架系列。你可以檢舉系列。",
   "customCards.bot.deck": "機器人卡組",
   "customCards.bot.officialDeck": "官方卡組",
   "customCards.bot.mirror": "鏡像我的卡組",

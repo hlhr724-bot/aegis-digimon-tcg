@@ -19,6 +19,7 @@ export function reviewCustomCard({ facts: input, script }: Params): Review {
   const { facts } = parsed;
   requireAllowedCustomText([
     facts.name,
+    facts.creatorName,
     facts.effectText,
     facts.inheritedEffectText,
     facts.securityEffectText,

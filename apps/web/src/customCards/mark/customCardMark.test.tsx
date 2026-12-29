@@ -12,7 +12,10 @@ import { CardArt } from "@/game/overlay/CardArt";
 import { SecurityCardSlot } from "@/game/SecurityCardSlot";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
-const payload = createCustomBuildPayload({ build: 21 });
+const payload = createCustomBuildPayload({
+  build: 21,
+  cards: [{ cardNumber: 6, facts: { creatorName: "Maré Azul" } }, { cardNumber: 7 }],
+});
 const customCardId = payload.cards[0]!.definition.cardId;
 
 const cardViews: [string, (cardId: string) => ReactElement][] = [
@@ -41,6 +44,12 @@ describe.each(cardViews)("the custom mark on %s", (_name, renderCard) => {
 
   it("appears once on a custom card and never on an official card", () => {
     expect(countMarks(customCardId)).toBe(1);
+    const signature = document.querySelector("[data-custom-mark]")!;
+    expect(signature.textContent).toBe("Maré Azul");
+    expect(signature.querySelector("svg")).toBeNull();
+    cleanup();
+    expect(countMarks(payload.cards[1]!.definition.cardId)).toBe(1);
+    expect(document.querySelector("[data-custom-mark]")?.textContent).toBe("CUSTOM");
     cleanup();
     expect(countMarks("BT1-010")).toBe(0);
   });

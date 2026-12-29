@@ -48,7 +48,7 @@ export const customCardsPlayEs: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.setNotPlayed": "Nadie ha jugado este set todavía",
   "customCards.queue.noticeTitle": "Cartas del rival",
   "customCards.queue.notice":
-    "Tu rival puede usar cartas hechas por jugadores. El equipo solo revisa sets Listados. Las cartas personalizadas llevan la marca CUSTOM y puedes reportar sets.",
+    "Tu rival puede usar cartas hechas por jugadores. El equipo solo revisa sets Listados. Puedes reportar un set.",
   "customCards.bot.deck": "Deck del bot",
   "customCards.bot.officialDeck": "Deck oficial",
   "customCards.bot.mirror": "Usar mi mismo deck",

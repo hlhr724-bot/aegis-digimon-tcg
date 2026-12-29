@@ -48,7 +48,7 @@ export const customCardsPlayJa: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.setNotPlayed": "このセットはまだ誰もプレイしていません",
   "customCards.queue.noticeTitle": "相手のカード",
   "customCards.queue.notice":
-    "相手はプレイヤー作成カードを使う場合があります。スタッフが審査するのは一覧掲載のセットのみです。カスタムカードにはCUSTOMマークが付き、セットを通報できます。",
+    "相手はプレイヤー作成カードを使う場合があります。スタッフが審査するのは一覧掲載のセットのみです。セットを通報できます。",
   "customCards.bot.deck": "ボットのデッキ",
   "customCards.bot.officialDeck": "公式デッキ",
   "customCards.bot.mirror": "自分のデッキと同じにする",

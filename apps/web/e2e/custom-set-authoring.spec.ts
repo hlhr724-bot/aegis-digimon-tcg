@@ -295,12 +295,13 @@ test("an author edits the card face and its effects at desktop and phone widths"
   await page.getByRole("button", { name: "Add card", exact: true }).click();
   const face = page.getByRole("region", { name: "Card preview" });
   const name = face.getByRole("textbox", { name: "Card name", exact: true });
+  const creator = face.getByRole("textbox", { name: "Creator name", exact: true });
   const dp = face.getByRole("textbox", { name: "DP", exact: true });
   const cost = face.getByRole("textbox", { name: "Play cost", exact: true });
   const level = face.getByRole("textbox", { name: "Level", exact: true });
   const effect = face.getByRole("button", { name: "Edit Effect", exact: true });
   const inherited = face.getByRole("button", { name: "Edit Inherited effect", exact: true });
-  const blue = face.getByRole("button", { name: "Blue", exact: true });
+  const purple = face.getByRole("button", { name: "Purple", exact: true });
   await expect(face.getByRole("img", { name: "INK-001" })).toBeVisible();
   await name.click();
   await name.fill("Inkmon");
@@ -316,8 +317,15 @@ test("an author edits the card face and its effects at desktop and phone widths"
   await level.click();
   await level.fill("4");
   await level.press("Enter");
-  await blue.click();
-  await expect(blue).toHaveAttribute("aria-pressed", "true");
+  await purple.click();
+  await face.getByRole("button", { name: "Red", exact: true }).click();
+  await face.getByRole("button", { name: "Black", exact: true }).click();
+  await expect(purple).toHaveAttribute("aria-pressed", "true");
+  await creator.click();
+  await expect(creator).toBeFocused();
+  await expect(creator).toHaveAttribute("placeholder", "CUSTOM");
+  await creator.fill("Maré Azul");
+  await creator.press("Enter");
   const traits = page.getByText(/^Traits/);
   await traits.click();
   const form = page.getByLabel("Form", { exact: true });
@@ -338,9 +346,13 @@ test("an author edits the card face and its effects at desktop and phone widths"
   await text.press("Enter");
   await expect(text).toHaveValue("[On Play] ＜Draw 1＞ ");
   await text.blur();
-  await checkControls({ page, controls: [name, level, dp, cost, blue, effect, inherited] });
+  await checkControls({ page, controls: [name, creator, level, dp, cost, purple, effect, inherited] });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.evaluate(() => document.documentElement.classList.toggle("dark", true));
+  await creator.click();
+  await expect(creator).toHaveValue("Maré Azul");
+  await creator.fill("Maré Roxa");
+  await creator.press("Enter");
   await inherited.click();
   const sheet = page.getByRole("dialog", { name: "Card text" });
   const field = sheet.getByRole("textbox", { name: "Inherited effect", exact: true });
@@ -353,13 +365,22 @@ test("an author edits the card face and its effects at desktop and phone widths"
   const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
   expect(cards[0]!.facts).toMatchObject({
     name: "Inkmon",
+    creatorName: "Maré Roxa",
     form: "Champion",
     dp: 6000,
     playCost: 5,
     level: 4,
-    colors: ["Red", "Blue"],
+    colors: ["Purple", "Black"],
     effectText: "[On Play] ＜Draw 1＞",
     inheritedEffectText: "[When Attacking] Gain 1 memory.",
     evoCosts: [{ level: 3, memoryCost: 2 }],
   });
+  await page.reload();
+  await expect(creator).toHaveValue("Maré Roxa");
+  await creator.click();
+  await creator.clear();
+  await creator.press("Enter");
+  await saveCard(page);
+  const saved = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+  expect(saved.cards[0]!.facts).not.toHaveProperty("creatorName");
 });

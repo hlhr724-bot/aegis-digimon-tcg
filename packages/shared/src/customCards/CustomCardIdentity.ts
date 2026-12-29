@@ -3,6 +3,7 @@ import type { HalfScriptedSentences } from "#shared/customCards/HalfScriptedSent
 
 export interface CustomCardIdentity extends CustomCardReference, HalfScriptedSentences {
   setCode: string;
+  creatorName?: string;
   isScripted: boolean;
   faceImageHash: string;
 }

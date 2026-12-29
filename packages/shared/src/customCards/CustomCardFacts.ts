@@ -4,6 +4,7 @@ import type { CardColor, CardKind } from "#shared/schema/enums";
 
 export interface CustomCardFacts {
   name: string;
+  creatorName?: string;
   kind: CardKind;
   colors: CardColor[];
   level?: number;

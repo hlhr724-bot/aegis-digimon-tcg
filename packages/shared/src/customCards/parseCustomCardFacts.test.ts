@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { allCards } from "#shared/cards/registry";
 import { buildCustomCardDefinition } from "#shared/customCards/buildCustomCardDefinition";
+import { customCardLimits } from "#shared/customCards/customCardLimits";
 import { getDefaultAceOverflow } from "#shared/customCards/getDefaultAceOverflow";
 import { parseCustomCardFacts } from "#shared/customCards/parseCustomCardFacts";
 
@@ -30,6 +31,28 @@ const linkSide = { linkDp: 2000, linkRequirementText: "[Link] [Appmon] trait: Co
 const optionSide = { optionName: "Tidal Crash", optionEffectText: "[Main] Draw 2.", optionColors: ["Blue"] };
 
 describe("accepted facts", () => {
+  it("keeps the optional signature in the custom identity only", () => {
+    const parsed = parseCustomCardFacts({ ...digimon, creatorName: "  Maré Azul  " });
+    expect(parsed).toEqual({ ok: true, facts: { ...digimon, creatorName: "Maré Azul" } });
+    if (!parsed.ok) {
+      return;
+    }
+    const definition = buildCustomCardDefinition({ facts: parsed.facts, identity });
+    expect(definition.custom).toEqual({ ...identity, creatorName: "Maré Azul" });
+    expect(definition).not.toHaveProperty("creatorName");
+    expect(parseCustomCardFacts({ ...digimon, creatorName: " " })).toEqual({ ok: true, facts: digimon });
+  });
+
+  it.each(["First\nLast", "x".repeat(customCardLimits.creatorNameMaxLength + 1), 123])(
+    "rejects an invalid signature %s",
+    (creatorName) => {
+      expect(parseCustomCardFacts({ ...digimon, creatorName })).toMatchObject({
+        ok: false,
+        problems: [{ path: ["creatorName"] }],
+      });
+    },
+  );
+
   it("returns a complete Digimon unchanged and builds its definition", () => {
     const result = parseCustomCardFacts(digimon);
     expect(result).toEqual({ ok: true, facts: digimon });

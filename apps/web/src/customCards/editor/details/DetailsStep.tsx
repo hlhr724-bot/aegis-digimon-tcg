@@ -124,6 +124,8 @@ export function DetailsStep({
         card={card}
         nameProblem={getMessage("name")}
         onNameChange={(name) => onChange({ name })}
+        creatorProblem={getMessage("creatorName")}
+        onCreatorChange={(creatorName) => onChange({ creatorName: creatorName || undefined })}
         onOverflowsChange={onOverflowsChange}
         onOpenPreview={onOpenPreview}
         onOpenArt={onOpenArt}

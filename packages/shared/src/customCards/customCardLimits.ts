@@ -24,6 +24,7 @@ export const customCardLimits = {
   reportDetailsMaxLength: 500,
   staffNoteMaxLength: 500,
   cardNameMaxLength: 60,
+  creatorNameMaxLength: 24,
   cardTextMaxLength: 1000,
   pastedCardTextMaxLength: 8000,
   pastedCardsTextMaxLength: 240_000,

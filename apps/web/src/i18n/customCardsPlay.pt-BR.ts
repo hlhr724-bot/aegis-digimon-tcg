@@ -47,7 +47,7 @@ export const customCardsPlayPtBR: Record<keyof typeof customCardsPlayEn, string>
   "customCards.queue.setNotPlayed": "Ninguém jogou este set ainda",
   "customCards.queue.noticeTitle": "Cartas do oponente",
   "customCards.queue.notice":
-    "Oponentes podem usar cartas feitas por jogadores. A equipe analisa só sets Listados. Cartas customizadas têm a marca CUSTOM, e você pode denunciar sets.",
+    "Oponentes podem usar cartas feitas por jogadores. A equipe analisa só sets Listados. Você pode denunciar um set.",
   "customCards.bot.deck": "Deck do bot",
   "customCards.bot.officialDeck": "Deck oficial",
   "customCards.bot.mirror": "Espelhar meu deck",

@@ -44,8 +44,7 @@ export const customCardsPlayEn = {
   "customCards.queue.setLastPlayed": "This set was last played on {date}",
   "customCards.queue.setNotPlayed": "No one has played this set yet",
   "customCards.queue.noticeTitle": "Opponent’s cards",
-  "customCards.queue.notice":
-    "Opponents may use fan-made cards. Staff review only Listed sets. Custom cards have the CUSTOM mark, and you can report sets.",
+  "customCards.queue.notice": "Opponents may use fan-made cards. Staff review only Listed sets. You can report a set.",
   "customCards.bot.deck": "Bot deck",
   "customCards.bot.officialDeck": "Official deck",
   "customCards.bot.mirror": "Mirror my deck",

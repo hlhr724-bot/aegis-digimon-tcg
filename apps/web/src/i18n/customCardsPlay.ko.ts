@@ -47,7 +47,7 @@ export const customCardsPlayKo: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.setNotPlayed": "아직 아무도 이 세트를 플레이하지 않았습니다",
   "customCards.queue.noticeTitle": "상대 카드",
   "customCards.queue.notice":
-    "상대가 플레이어 제작 카드를 쓸 수 있습니다. 운영진은 목록 공개 세트만 검토합니다. 커스텀 카드에는 CUSTOM 표시가 있으며 세트를 신고할 수 있습니다.",
+    "상대가 플레이어 제작 카드를 쓸 수 있습니다. 운영진은 목록 공개 세트만 검토합니다. 세트를 신고할 수 있습니다.",
   "customCards.bot.deck": "봇 덱",
   "customCards.bot.officialDeck": "공식 덱",
   "customCards.bot.mirror": "내 덱과 동일하게",

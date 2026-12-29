@@ -91,6 +91,14 @@ describe("custom set builds", () => {
     expect(payload.byteSize).toBeGreaterThan(1000);
   });
 
+  it("publishes a printed credit without changing the owner of the set", async () => {
+    await server.addCard({ user: author, setId, facts: { ...customCardFacts, creatorName: "  A. Costa  " } });
+    await server.publish({ user: author, setId });
+    const payload = await getPayload(1);
+    expect(payload.authorName).toBe("Author");
+    expect(payload.cards[0]?.definition.custom.creatorName).toBe("A. Costa");
+  });
+
   it("counts a card without effect text as scripted without a script", async () => {
     await server.addCard({ user: author, setId, facts: { ...customCardFacts, effectText: "" } });
     expect(await server.publish({ user: author, setId })).toMatchObject({ cardCount: 1, manualCount: 0 });

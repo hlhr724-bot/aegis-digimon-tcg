@@ -78,6 +78,7 @@ export const customCardsEditorZhTW: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.details.colors": "顏色",
   "customCards.editor.details.colorsHint": "最多選擇 {limit} 種。",
   "customCards.editor.details.nameTitle": "名稱與編號",
+  "customCards.editor.details.creatorName": "作者名稱",
   "customCards.editor.details.name": "卡牌名稱",
   "customCards.editor.details.number": "卡牌編號",
   "customCards.editor.details.numberHint": "已儲存的卡牌無法更改編號。",

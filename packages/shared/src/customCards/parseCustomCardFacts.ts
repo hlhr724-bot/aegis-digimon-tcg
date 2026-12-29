@@ -24,6 +24,7 @@ type UnknownFieldParams = Omit<FieldParams, "value"> & { record: UnknownRecord; 
 
 const factFields: readonly (keyof CustomCardFacts)[] = [
   "name",
+  "creatorName",
   "kind",
   "colors",
   "level",
@@ -64,6 +65,12 @@ export function parseCustomCardFacts(input: unknown): Result {
 
   const nameText = { problems, maxLength: customCardLimits.cardNameMaxLength };
   const name = readRequiredText({ ...nameText, value: input.name, path: ["name"] });
+  const creatorName = readText({
+    value: input.creatorName,
+    path: ["creatorName"],
+    problems,
+    maxLength: customCardLimits.creatorNameMaxLength,
+  });
   const kind = readChoice({ value: input.kind, path: ["kind"], problems, choices: Object.values(CardKind) });
   if (isAbsent(input.kind)) {
     problems.push({ path: ["kind"], code: CustomCardFactsProblemCode.REQUIRED.value });
@@ -193,6 +200,7 @@ export function parseCustomCardFacts(input: unknown): Result {
     ok: true,
     facts: {
       name,
+      ...(creatorName && { creatorName }),
       kind,
       colors,
       ...(level !== undefined && { level }),

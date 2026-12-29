@@ -195,6 +195,7 @@ describe("custom set cards", () => {
     };
     for (const change of [
       { facts: { ...customCardFacts, name: "fuck" } },
+      { facts: { ...customCardFacts, creatorName: "fuck" } },
       { facts: { ...customCardFacts, effectText: "fuck" } },
       { facts: { ...customCardFacts, types: ["fuck"] } },
       { facts: { ...dualFacts, form: "Champion", secondForm: "fuck" } },

@@ -82,6 +82,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.colors": "색상",
   "customCards.editor.details.colorsHint": "최대 {limit}개까지 선택하세요.",
   "customCards.editor.details.nameTitle": "이름 및 번호",
+  "customCards.editor.details.creatorName": "제작자 이름",
   "customCards.editor.details.name": "카드 이름",
   "customCards.editor.details.number": "카드 번호",
   "customCards.editor.details.numberHint": "저장된 카드의 번호는 바꿀 수 없습니다.",

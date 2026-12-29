@@ -9,6 +9,7 @@ import type { PreviewedCard } from "@/customCards/editor/preview/PreviewedCard";
 import { CustomCardFacePreview } from "@/customCards/face/CustomCardFacePreview";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
 import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
+import { getCardSignature } from "@/customCards/face/getCardSignature";
 import { getCustomCardTemplateShape } from "@/customCards/face/getCustomCardTemplateShape";
 import { Icons } from "@/design/icons";
 import { IconButton } from "@/design/primitives";
@@ -19,11 +20,13 @@ import "@/customCards/editor/details/editableCard.css";
 type Props = {
   card: PreviewedCard;
   nameProblem?: string;
+  creatorProblem?: string;
   level: ReactNode;
   cost: ReactNode;
   dp: ReactNode;
   colors: ReactNode;
   onNameChange: (name: string) => void;
+  onCreatorChange: (name: string) => void;
   onOverflowsChange: (overflows: CustomCardTextBlock[]) => void;
   onOpenEffect: (section: CustomTextSection) => void;
   onOpenPreview: () => void;
@@ -56,11 +59,13 @@ function getFootSections({ facts }: PreviewedCard) {
 export function EditableCard({
   card,
   nameProblem,
+  creatorProblem,
   level,
   cost,
   dp,
   colors,
   onNameChange,
+  onCreatorChange,
   onOverflowsChange,
   onOpenEffect,
   onOpenPreview,
@@ -72,6 +77,7 @@ export function EditableCard({
 }: Props) {
   const { t } = useTranslation();
   const errorId = useId();
+  const creatorErrorId = useId();
   const [effectTop, setEffectTop] = useState<number>();
   const { facts, artMode } = card;
   const full = artMode === CustomCardArtMode.FULL.value;
@@ -80,11 +86,14 @@ export function EditableCard({
   const mainBottom = layout.effectBottom / height;
   const mainTop = Math.min(mainBottom - 0.11, effectTop ?? mainBottom);
   const name = t("customCards.editor.details.name");
+  const creatorLabel = t("customCards.editor.details.creatorName");
+  const signature = getCardSignature(facts.creatorName);
   const art = t("customCards.editor.art.title");
   const hasEvolution = facts.evoCosts.length > 0;
   const hasArt = artMode !== CustomCardArtMode.NONE.value;
   const variables = {
     "--cc-frame-color": paletteFor(facts.colors).base,
+    "--cc-credit-height": signature.height + "cqi",
     "--cc-name-y": (layout.bandCenterY / height) * 100 + "%",
     "--cc-traits-y": (layout.traitsTop / height) * 100 + "%",
     "--cc-effect-y": mainTop * 100 + "%",
@@ -138,6 +147,26 @@ export function EditableCard({
         data-dual={facts.optionName !== undefined || undefined}
       >
         <CustomCardFacePreview {...card} onOverflowsChange={onOverflowsChange} onEffectTopChange={setEffectTop} />
+        <label className="cc-face-credit" title={t("customCards.editor.design.edit", { field: creatorLabel })}>
+          <span>{creatorLabel}</span>
+          <input
+            aria-label={creatorLabel}
+            name="card-creator"
+            autoComplete="off"
+            maxLength={customCardLimits.creatorNameMaxLength}
+            value={facts.creatorName ?? ""}
+            aria-invalid={creatorProblem ? true : undefined}
+            aria-describedby={creatorProblem ? creatorErrorId : undefined}
+            placeholder="CUSTOM"
+            onChange={(event) => onCreatorChange(event.target.value)}
+            onFocus={(event) => event.currentTarget.select()}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === "Escape") {
+                event.currentTarget.blur();
+              }
+            }}
+          />
+        </label>
         {full ? null : (
           <>
             <button
@@ -253,6 +282,7 @@ export function EditableCard({
         </div>
       </div>
       <FieldProblem id={errorId} message={nameProblem} />
+      <FieldProblem id={creatorErrorId} message={creatorProblem} />
       {colors}
     </section>
   );

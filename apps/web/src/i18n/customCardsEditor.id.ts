@@ -83,6 +83,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.colors": "Warna",
   "customCards.editor.details.colorsHint": "Pilih hingga {limit}.",
   "customCards.editor.details.nameTitle": "Nama dan nomor",
+  "customCards.editor.details.creatorName": "Nama pembuat",
   "customCards.editor.details.name": "Nama kartu",
   "customCards.editor.details.number": "Nomor kartu",
   "customCards.editor.details.numberHint": "Anda tidak dapat mengubah nomor kartu yang sudah disimpan.",

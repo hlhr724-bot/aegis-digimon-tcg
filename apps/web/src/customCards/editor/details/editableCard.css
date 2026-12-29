@@ -74,6 +74,68 @@
   z-index: 4;
 }
 
+.cc-face-credit {
+  position: absolute;
+  z-index: 2;
+  top: 21cqi;
+  right: 0;
+  width: max(32px, 6.8cqi);
+  cursor: text;
+}
+
+.cc-face-credit:not(:focus-within) {
+  height: var(--cc-credit-height);
+}
+
+.cc-face-credit:not(:focus-within) span {
+  display: none;
+}
+
+.cc-face-credit:not(:focus-within) input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+
+.cc-face-credit:not(:focus-within):hover::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 6.8cqi;
+  border-radius: 1.6cqi 0 0 1.6cqi;
+  outline: 2px solid var(--ds-ink-accent);
+}
+
+.cc-face-credit:focus-within {
+  z-index: 6;
+  width: min(94%, 278px);
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  align-content: start;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-sheet);
+  box-shadow: var(--ds-shadow-overlay);
+  color: var(--ds-text-2);
+  font: 600 var(--ds-text-sm)/1.4 var(--ds-font-body);
+}
+
+.cc-face-credit:focus-within input {
+  min-width: 0;
+  padding: 6px 10px;
+  color: var(--ds-text);
+  border-radius: var(--ds-radius-sm);
+  border: 0;
+  background: var(--ds-fill);
+  outline: 2px solid var(--ds-accent);
+  font: 600 16px/1.4 var(--ds-font-body);
+}
+
 .cc-face-kind {
   top: 0;
   left: 26%;

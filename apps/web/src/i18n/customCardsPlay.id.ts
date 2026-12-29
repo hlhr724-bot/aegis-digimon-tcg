@@ -48,7 +48,7 @@ export const customCardsPlayId: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.setNotPlayed": "Belum ada yang memainkan set ini",
   "customCards.queue.noticeTitle": "Kartu lawan",
   "customCards.queue.notice":
-    "Lawan mungkin memakai kartu buatan pemain. Staf hanya meninjau set Terdaftar. Kartu kustom bertanda CUSTOM, dan Anda dapat melaporkan set.",
+    "Lawan mungkin memakai kartu buatan pemain. Staf hanya meninjau set Terdaftar. Anda dapat melaporkan set.",
   "customCards.bot.deck": "Deck bot",
   "customCards.bot.officialDeck": "Deck resmi",
   "customCards.bot.mirror": "Samakan dengan deck saya",

@@ -12,6 +12,7 @@ type Params = { facts: CustomCardFacts; identity: CustomCardIdentity };
 export function buildCustomCardDefinition({ facts, identity }: Params): CustomCardDefinition {
   const {
     name,
+    creatorName,
     kind,
     form,
     secondForm,
@@ -46,6 +47,6 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     ...(linkRequirementText !== undefined && { linkRequirement: linkRequirementText }),
     ...(linkEffectText !== undefined && { linkEffect: linkEffectText }),
     maxCountInDeck,
-    custom: identity,
+    custom: creatorName ? { ...identity, creatorName } : identity,
   };
 }

@@ -122,7 +122,7 @@ export function layoutCustomCardFace({
     bottom: mixHexColors({ from: to.base, to: "#ffffff", share: GLYPH_WHITE_SHARE }),
   };
   const displayId = formatCustomCardDisplayId({ setCode, cardNumber });
-  const mark = buildCustomCardMarkCommands({ setName, glyphColors, measure });
+  const mark = buildCustomCardMarkCommands({ creatorName: facts.creatorName, measure });
   const backdrop = { setName, displayId, glyphColors, ...palette };
 
   if (artMode === CustomCardArtMode.FULL.value) {

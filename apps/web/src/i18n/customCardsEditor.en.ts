@@ -79,6 +79,7 @@ export const customCardsEditorEn = {
   "customCards.editor.details.colors": "Colors",
   "customCards.editor.details.colorsHint": "Choose up to {limit}.",
   "customCards.editor.details.nameTitle": "Name and number",
+  "customCards.editor.details.creatorName": "Creator name",
   "customCards.editor.details.name": "Card name",
   "customCards.editor.details.number": "Card number",
   "customCards.editor.details.numberHint": "You cannot change the number of a saved card.",

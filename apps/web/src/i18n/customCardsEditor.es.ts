@@ -84,6 +84,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.colors": "Colores",
   "customCards.editor.details.colorsHint": "Elige hasta {limit}.",
   "customCards.editor.details.nameTitle": "Nombre y número",
+  "customCards.editor.details.creatorName": "Nombre del autor",
   "customCards.editor.details.name": "Nombre de la carta",
   "customCards.editor.details.number": "Número de carta",
   "customCards.editor.details.numberHint": "No puedes cambiar el número de una carta guardada.",

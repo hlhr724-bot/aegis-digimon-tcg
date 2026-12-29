@@ -24,6 +24,9 @@ const MESSAGE_KEYS: Record<CustomCardFactsProblemCode, TranslationKey> = {
 };
 
 function getMaxLength(field: string | number | undefined): number {
+  if (field === "creatorName") {
+    return customCardLimits.creatorNameMaxLength;
+  }
   if (field === "name" || field === "optionName") {
     return customCardLimits.cardNameMaxLength;
   }

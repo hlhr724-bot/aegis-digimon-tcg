@@ -82,6 +82,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.colors": "色",
   "customCards.editor.details.colorsHint": "最大{limit}色まで選べます。",
   "customCards.editor.details.nameTitle": "名前と番号",
+  "customCards.editor.details.creatorName": "作者名",
   "customCards.editor.details.name": "カード名",
   "customCards.editor.details.number": "カード番号",
   "customCards.editor.details.numberHint": "保存済みカードの番号は変更できません。",
