@@ -3,7 +3,7 @@
 import type { EffectContext } from "../EffectContext.js";
 import { definitionMatches } from "./matching/definition.js";
 import { permanentMatchesFilter, seatsForController } from "./matching/permanent.js";
-import { looseCardsInZone, zoneList } from "./targeting/loose.js";
+import { looseCardsInZone, zoneList } from "#api/engine/effects/interpreter/targeting/loose";
 import { candidatePermanents } from "./targeting/permanents.js";
 import { resolveScaledBounds } from "#api/engine/effects/interpreter/matching/resolveScaledBounds";
 import { CardColor } from "@aegis/shared";
@@ -102,8 +102,6 @@ export function countMatching(ctx: EffectContext, filter: Filter): number {
           }
         }
       } else if (zone === "digivolutionCards") {
-        // All of the controller's battle-area permanents' digivolution-stack cards, not
-        // just the source's own stack (distinct from Scaling unit "digivolutionCards").
         for (const seat of seats) {
           for (const permanent of ctx.game.player(seat).battleArea) {
             if (

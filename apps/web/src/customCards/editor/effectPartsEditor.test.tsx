@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

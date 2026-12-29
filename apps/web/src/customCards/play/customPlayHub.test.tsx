@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";

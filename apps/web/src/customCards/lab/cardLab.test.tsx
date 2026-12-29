@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CustomDeck } from "@aegis/shared/customCards/CustomDeckContracts";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";

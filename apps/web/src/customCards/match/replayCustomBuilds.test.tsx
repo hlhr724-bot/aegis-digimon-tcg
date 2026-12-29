@@ -1,7 +1,6 @@
-// @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { MatchReplay } from "@aegis/shared";
+import type { MatchReplay } from "@aegis/shared/replays";
 import { ReplayCustomBuilds } from "@/customCards/match/ReplayCustomBuilds";
 import { createCustomBuildPayload } from "@/customCards/testkit/createCustomBuildPayload";
 import { stubCustomCardsFetch } from "@/customCards/testkit/stubCustomCardsFetch";

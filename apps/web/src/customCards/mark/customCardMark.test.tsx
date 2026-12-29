@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import type { ReactElement } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";

@@ -1,5 +1,7 @@
-// @vitest-environment jsdom
-import { CardInstance, GameState, Phase, PlayerState } from "@aegis/shared";
+import { CardInstance } from "@aegis/shared/schema/CardInstance";
+import { GameState } from "@aegis/shared/schema/GameState";
+import { PlayerState } from "@aegis/shared/schema/PlayerState";
+import { Phase } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createCustomBuildPayload } from "@/customCards/testkit/createCustomBuildPayload";

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type {
   CreateCustomSetCardsRequest,

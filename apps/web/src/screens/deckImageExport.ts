@@ -2,7 +2,7 @@
    strip of card art with copy counts. Card art is fetched cross-origin, so the
    canvas stays exportable; a card whose art never loads gets a text placeholder. */
 
-import { getCardDefinition } from "@aegis/shared";
+import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { getCardImageUrls } from "@/customCards/images/getCardImageUrls";
 import type { DeckListing } from "../game/decks";
 import type { Translate } from "../i18n";

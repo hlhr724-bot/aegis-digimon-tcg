@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { OwnCustomSet, UpdateCustomSetRequest } from "@aegis/shared/customCards/CustomSetContracts";

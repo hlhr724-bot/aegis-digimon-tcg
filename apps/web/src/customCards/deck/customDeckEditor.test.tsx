@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

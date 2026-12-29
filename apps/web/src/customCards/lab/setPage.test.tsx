@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import type { CustomSetPage } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { CardColor } from "@aegis/shared/schema/enums";

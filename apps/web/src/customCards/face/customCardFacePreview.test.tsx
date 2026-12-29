@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";

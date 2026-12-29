@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { artCropStorage } from "@/customCards/editor/art/artCropStorage";

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { parseCommunityCardText } from "@aegis/shared/customCards/import/parseCommunityCardText";

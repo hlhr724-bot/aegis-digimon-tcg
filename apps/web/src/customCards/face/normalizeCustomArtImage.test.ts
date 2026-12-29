@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { Blob as NodeBlob } from "node:buffer";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

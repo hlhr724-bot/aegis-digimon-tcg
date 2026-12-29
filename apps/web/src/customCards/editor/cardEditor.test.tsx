@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { cardImageUrls } from "@aegis/shared/cards/images";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
