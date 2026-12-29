@@ -526,11 +526,11 @@ function ReplayActions({
     return (
       <div className="profile-matches__replay profile-matches__confirm">
         <span>{t("replay.deleteConfirm")}</span>
-        <Button size="sm" variant="danger" disabled={removing} onClick={() => void remove()}>
-          {t("replay.delete")}
-        </Button>
         <Button size="sm" variant="ghost" disabled={removing} onClick={() => setConfirming(false)}>
           {t("replay.cancel")}
+        </Button>
+        <Button size="sm" variant="danger" disabled={removing} onClick={() => void remove()}>
+          {t("replay.delete")}
         </Button>
       </div>
     );

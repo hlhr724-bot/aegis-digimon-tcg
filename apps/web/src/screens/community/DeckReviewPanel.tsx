@@ -83,11 +83,11 @@ export function DeckReviewPanel({
             />
           </div>
           <div className="community-reports__actions">
-            <Button size="sm" icon={Icons.Eye} disabled={busy} onClick={approve}>
-              {t("community.moderation.approve")}
-            </Button>
             <Button size="sm" variant="secondary" disabled={busy} onClick={decline}>
               {t("community.moderation.decline")}
+            </Button>
+            <Button size="sm" icon={Icons.Eye} disabled={busy} onClick={approve}>
+              {t("community.moderation.approve")}
             </Button>
           </div>
         </>
