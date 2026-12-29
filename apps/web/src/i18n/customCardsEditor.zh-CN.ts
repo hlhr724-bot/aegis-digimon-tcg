@@ -198,10 +198,10 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.noEffect": "暂无效果",
   "customCards.editor.clause.unfinished": "未完成：请添加操作",
   "customCards.editor.clause.similarHelp":
-    "Aegis 需要为这一句配置效果。你可以采用官方措辞、自行构建效果，或移除这一句。",
+    "Aegis 需要为这一句配置效果。请采用官方措辞或自行构建效果。如果两者都不合适，可以将这一句标为“仅印刷”，或将其移除。",
   "customCards.editor.clause.differenceHelp": "与你的句子对比：+ 表示新增词语，− 表示删去词语。",
   "customCards.editor.clause.noneHelp":
-    "Aegis 需要为这一句配置效果，但没有相近的官方措辞。请自行构建效果，或移除这一句。",
+    "Aegis 需要为这一句配置效果，但没有相近的官方措辞。请自行构建效果。如果无法构建，可以将这一句标为“仅印刷”，或将其移除。",
   "customCards.editor.clause.from": "来源",
   "customCards.editor.clause.openCard": "打开卡牌 {card}",
   "customCards.editor.clause.wordings": "官方措辞",

@@ -212,10 +212,10 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.noEffect": "効果未設定",
   "customCards.editor.clause.unfinished": "未完了: 処理を追加してください",
   "customCards.editor.clause.similarHelp":
-    "この文には効果の設定が必要です。公式の文言を使うか、効果を組み立てるか、この文を削除してください。",
+    "この文には効果の設定が必要です。公式の文言を使うか、効果を組み立ててください。どちらも合わない場合は、この文を「記載のみ」にするか、削除してください。",
   "customCards.editor.clause.differenceHelp": "元の文との違い: + は追加される語、− はなくなる語です。",
   "customCards.editor.clause.noneHelp":
-    "この文には効果の設定が必要ですが、近い公式の文言が見つかりません。効果を組み立てるか、この文を削除してください。",
+    "この文には効果の設定が必要ですが、近い公式の文言が見つかりません。効果を組み立ててください。組み立てられない場合は、この文を「記載のみ」にするか、削除してください。",
   "customCards.editor.clause.from": "参照元",
   "customCards.editor.clause.openCard": "カード {card} を開く",
   "customCards.editor.clause.wordings": "公式の文言",

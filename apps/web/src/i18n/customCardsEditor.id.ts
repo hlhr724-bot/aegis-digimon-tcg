@@ -214,11 +214,11 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.noEffect": "Belum ada efek",
   "customCards.editor.clause.unfinished": "Belum selesai: tambahkan aksi",
   "customCards.editor.clause.similarHelp":
-    "Aegis memerlukan efek untuk kalimat ini. Gunakan redaksi resmi, susun efeknya, atau hapus kalimat ini.",
+    "Aegis memerlukan efek untuk kalimat ini. Gunakan redaksi resmi atau susun efeknya. Jika keduanya tidak cocok, tandai kalimat ini sebagai “Hanya tercetak” atau hapus kalimat ini.",
   "customCards.editor.clause.differenceHelp":
     "Dibandingkan dengan kalimat Anda: + menunjukkan kata baru, − menunjukkan kata yang hilang.",
   "customCards.editor.clause.noneHelp":
-    "Aegis memerlukan efek untuk kalimat ini, dan tidak ada redaksi resmi yang mendekati. Susun efeknya atau hapus kalimat ini.",
+    "Aegis memerlukan efek untuk kalimat ini, dan tidak ada redaksi resmi yang mendekati. Susun efeknya. Jika Anda tidak bisa menyusunnya, tandai kalimat ini sebagai “Hanya tercetak” atau hapus kalimat ini.",
   "customCards.editor.clause.from": "Dari",
   "customCards.editor.clause.openCard": "Buka kartu {card}",
   "customCards.editor.clause.wordings": "Redaksi resmi",

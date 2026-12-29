@@ -208,10 +208,10 @@ export const customCardsEditorEn = {
   "customCards.editor.clause.noEffect": "No effect yet",
   "customCards.editor.clause.unfinished": "Not finished: add an action",
   "customCards.editor.clause.similarHelp":
-    "Aegis needs an effect for this sentence. Use an official wording, build the effect, or remove the sentence.",
+    "Aegis needs an effect for this sentence. Use an official wording or build the effect. If neither works, mark the sentence as printed only, or remove it.",
   "customCards.editor.clause.differenceHelp": "Compared with your sentence: + shows new words, − shows words you lose.",
   "customCards.editor.clause.noneHelp":
-    "Aegis needs an effect for this sentence, and no official wording comes close. Build the effect, or remove the sentence.",
+    "Aegis needs an effect for this sentence, and no official wording comes close. Build the effect. If you cannot, mark the sentence as printed only, or remove it.",
   "customCards.editor.clause.from": "From",
   "customCards.editor.clause.openCard": "Open card {card}",
   "customCards.editor.clause.wordings": "Official wordings",

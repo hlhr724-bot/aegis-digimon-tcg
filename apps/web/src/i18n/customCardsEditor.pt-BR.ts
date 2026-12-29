@@ -215,11 +215,11 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.noEffect": "Sem efeito ainda",
   "customCards.editor.clause.unfinished": "Incompleto: adicione uma ação",
   "customCards.editor.clause.similarHelp":
-    "O Aegis precisa de um efeito para esta frase. Use um texto oficial, monte o efeito ou remova a frase.",
+    "O Aegis precisa de um efeito para esta frase. Use um texto oficial ou monte o efeito. Se nenhum dos dois funcionar, marque a frase como só impressa ou remova-a.",
   "customCards.editor.clause.differenceHelp":
     "Comparado com sua frase: + mostra palavras novas, − mostra palavras removidas.",
   "customCards.editor.clause.noneHelp":
-    "O Aegis precisa de um efeito para esta frase, e nenhum texto oficial chega perto. Monte o efeito ou remova a frase.",
+    "O Aegis precisa de um efeito para esta frase, e nenhum texto oficial chega perto. Monte o efeito. Se não puder, marque a frase como só impressa ou remova-a.",
   "customCards.editor.clause.from": "De",
   "customCards.editor.clause.openCard": "Abrir carta {card}",
   "customCards.editor.clause.wordings": "Textos oficiais",

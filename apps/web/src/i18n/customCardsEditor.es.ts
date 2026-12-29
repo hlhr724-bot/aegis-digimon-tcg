@@ -217,11 +217,11 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.noEffect": "Aún sin efecto",
   "customCards.editor.clause.unfinished": "Sin terminar: añade una acción",
   "customCards.editor.clause.similarHelp":
-    "Aegis necesita un efecto para esta frase. Usa una redacción oficial, construye el efecto o quita la frase.",
+    "Aegis necesita un efecto para esta frase. Usa una redacción oficial o construye el efecto. Si ninguna opción sirve, marca la frase como solo impresa o quítala.",
   "customCards.editor.clause.differenceHelp":
     "Comparado con tu frase: + muestra palabras nuevas, − muestra palabras que pierdes.",
   "customCards.editor.clause.noneHelp":
-    "Aegis necesita un efecto para esta frase y ninguna redacción oficial se parece. Construye el efecto o quita la frase.",
+    "Aegis necesita un efecto para esta frase y ninguna redacción oficial se parece. Construye el efecto. Si no puedes, marca la frase como solo impresa o quítala.",
   "customCards.editor.clause.from": "De",
   "customCards.editor.clause.openCard": "Abrir carta {card}",
   "customCards.editor.clause.wordings": "Redacciones oficiales",

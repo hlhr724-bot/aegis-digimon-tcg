@@ -211,10 +211,10 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.noEffect": "아직 효과 없음",
   "customCards.editor.clause.unfinished": "미완료: 동작을 추가하세요",
   "customCards.editor.clause.similarHelp":
-    "이 문장에는 효과가 필요합니다. 공식 표현을 사용하거나 효과를 직접 구성하거나 문장을 제거하세요.",
+    "이 문장에는 효과가 필요합니다. 공식 표현을 사용하거나 효과를 직접 구성하세요. 둘 다 맞지 않으면 이 문장을 ‘표기만’으로 설정하거나 제거하세요.",
   "customCards.editor.clause.differenceHelp": "내 문장과 비교: +는 추가되는 단어, −는 빠지는 단어입니다.",
   "customCards.editor.clause.noneHelp":
-    "이 문장에는 효과가 필요하지만 비슷한 공식 표현이 없습니다. 효과를 직접 구성하거나 문장을 제거하세요.",
+    "이 문장에는 효과가 필요하지만 비슷한 공식 표현이 없습니다. 효과를 직접 구성하세요. 구성할 수 없으면 이 문장을 ‘표기만’으로 설정하거나 제거하세요.",
   "customCards.editor.clause.from": "출처",
   "customCards.editor.clause.openCard": "{card} 카드 열기",
   "customCards.editor.clause.wordings": "공식 표현",

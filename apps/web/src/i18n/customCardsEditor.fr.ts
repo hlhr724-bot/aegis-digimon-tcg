@@ -223,11 +223,11 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.noEffect": "Aucun effet pour l’instant",
   "customCards.editor.clause.unfinished": "Incomplet : ajoutez une action",
   "customCards.editor.clause.similarHelp":
-    "Aegis a besoin d’un effet pour cette phrase. Utilisez une formulation officielle, construisez l’effet ou retirez la phrase.",
+    "Aegis a besoin d’un effet pour cette phrase. Utilisez une formulation officielle ou construisez l’effet. Si aucune option ne convient, marquez la phrase comme « imprimée seulement » ou retirez-la.",
   "customCards.editor.clause.differenceHelp":
     "Par rapport à votre phrase : + indique les mots ajoutés, − indique les mots perdus.",
   "customCards.editor.clause.noneHelp":
-    "Aegis a besoin d’un effet pour cette phrase, et aucune formulation officielle ne s’en approche. Construisez l’effet ou retirez la phrase.",
+    "Aegis a besoin d’un effet pour cette phrase, et aucune formulation officielle ne s’en approche. Construisez l’effet. Si vous ne le pouvez pas, marquez la phrase comme « imprimée seulement » ou retirez-la.",
   "customCards.editor.clause.from": "De",
   "customCards.editor.clause.openCard": "Ouvrir la carte {card}",
   "customCards.editor.clause.wordings": "Formulations officielles",
