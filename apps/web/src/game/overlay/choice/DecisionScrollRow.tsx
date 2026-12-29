@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Children, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Icons } from "@/design/icons";
 import { useWheelScrollsHorizontally } from "@/design/useWheelScrollsHorizontally";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -20,7 +20,7 @@ export function DecisionScrollRow({ className, children }: DecisionScrollRowPara
   const { t } = useTranslation();
   const rowRef = useRef<HTMLDivElement>(null);
   useWheelScrollsHorizontally(rowRef);
-  const { canScrollBack, canScrollForward } = useScrollEdges(rowRef);
+  const { canScrollBack, canScrollForward } = useScrollEdges({ rowRef, itemCount: Children.count(children) });
 
   function scrollByPage(direction: -1 | 1) {
     const row = rowRef.current;
@@ -62,7 +62,12 @@ export function DecisionScrollRow({ className, children }: DecisionScrollRowPara
   );
 }
 
-function useScrollEdges(rowRef: RefObject<HTMLElement | null>): ScrollEdges {
+type ScrollEdgesParams = {
+  rowRef: RefObject<HTMLElement | null>;
+  itemCount: number;
+};
+
+function useScrollEdges({ rowRef, itemCount }: ScrollEdgesParams): ScrollEdges {
   const [edges, setEdges] = useState<ScrollEdges>({ canScrollBack: false, canScrollForward: false });
   useLayoutEffect(() => {
     const row = rowRef.current;
@@ -94,6 +99,6 @@ function useScrollEdges(rowRef: RefObject<HTMLElement | null>): ScrollEdges {
       observer?.disconnect();
       row.removeEventListener("scroll", measure);
     };
-  }, [rowRef]);
+  }, [rowRef, itemCount]);
   return edges;
 }

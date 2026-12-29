@@ -1,3 +1,4 @@
+import { getInspectorMarker } from "@/game/getInspectorMarker";
 import { decisionToneStyle } from "@/game/overlay/decisionToneStyle";
 import { useArenaInputCancel } from "@/game/input/useArenaInputCancel";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
@@ -75,6 +76,51 @@ function BoardPromptArt({ cardId, width }: { cardId: string; width: number }) {
       {art}
     </button>
   );
+}
+
+function formatBoardClause(text: string) {
+  return text.split(/((?<=^|\s|[)）])・[^\n・]+)/).map((line, lineIndex) => {
+    const parts = line.split(
+      /(\[[^\]\n]+\]|＜[^＞\n]+＞|<[^<>\n]+>|（每回合\d+次）|(?<=[＞>])\s*\([^()\n]+\)|[+−-]?\d+ DP\b)/,
+    );
+    const content = parts.map((part, index) => {
+      if (index % 2 === 0) return part;
+      if (/^\s*\(/.test(part)) {
+        return (
+          <span className="board-prompt__reminder" key={index}>
+            {part}
+          </span>
+        );
+      }
+      if (/^[＜<]/.test(part))
+        return (
+          <mark key={index} data-kind="keyword">
+            {part}
+          </mark>
+        );
+      if (part.endsWith(" DP"))
+        return (
+          <strong className="board-prompt__dp" key={index}>
+            {part}
+          </strong>
+        );
+      const marker = getInspectorMarker({ text: part });
+      return marker ? (
+        <mark key={index} data-marker={marker}>
+          {part}
+        </mark>
+      ) : (
+        part
+      );
+    });
+    return line.startsWith("・") ? (
+      <span className="board-prompt__effect" key={lineIndex}>
+        {content}
+      </span>
+    ) : (
+      content
+    );
+  });
 }
 
 export function BoardPromptRail({
@@ -218,7 +264,12 @@ export function BoardPromptRail({
           <div className="board-prompt__body">
             {clause && isTextVisible ? (
               <p className="board-prompt__clause" lang={clauseLang}>
-                <EffectStepText text={clause} emphasis={clauseEmphasis} cardId={art} />
+                <EffectStepText
+                  text={clause}
+                  emphasis={clauseEmphasis}
+                  cardId={art}
+                  renderText={variant === "field-selection" ? formatBoardClause : undefined}
+                />
               </p>
             ) : null}
             {art ? <BoardPromptArt cardId={art} width={artWidth} /> : null}
