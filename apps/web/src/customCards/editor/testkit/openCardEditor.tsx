@@ -1,5 +1,5 @@
 import type { CustomScriptSuggestion } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
-import type { CustomSetCardInput, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import type { PutCustomCardRequest, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CardEditorScreen } from "@/customCards/editor/CardEditorScreen";
 import { renderLabScreen } from "@/customCards/lab/testkit/renderLabScreen";
 import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
@@ -18,7 +18,7 @@ export function openCardEditor({ set, cardNumber, suggest, answerSave, answerIma
   const { setId } = set;
   const setPath = `/account/custom-sets/${setId}`;
   const savedNumber = cardNumber ?? NEW_CARD_NUMBER;
-  const savedCards: CustomSetCardInput[] = [];
+  const savedCards: PutCustomCardRequest[] = [];
   const requests = stubLabFetch({
     [`GET ${setPath}`]: () => set,
     [`POST ${setPath}/builds`]: () => ({ ok: true, build: { setId, build: 4, kind: "preview" } }),
@@ -30,7 +30,7 @@ export function openCardEditor({ set, cardNumber, suggest, answerSave, answerIma
       if (refusal) {
         return refusal;
       }
-      const card = body as CustomSetCardInput;
+      const card = body as PutCustomCardRequest;
       savedCards.push(card);
       return { ...card, cardNumber: savedNumber, scriptProblems: [], updatedAt: 1 };
     },

@@ -1,26 +1,26 @@
-import type { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { AccountApiError } from "@/account/client";
 import type { TranslationKey } from "@/i18n/translationTypes";
 
 const ERROR_KEYS: Record<CustomCardsError, TranslationKey> = {
-  not_available: "customCards.error.notAvailable",
-  invalid_request: "customCards.error.invalidRequest",
-  invalid_facts: "customCards.error.invalidFacts",
-  set_not_found: "customCards.error.setNotFound",
-  card_changed: "customCards.error.cardChanged",
-  card_not_found: "customCards.error.cardNotFound",
-  deck_not_found: "customCards.error.deckNotFound",
-  build_not_found: "customCards.error.buildNotFound",
-  image_not_found: "customCards.error.imageNotFound",
-  limit_reached: "customCards.error.limitReached",
-  name_not_allowed: "customCards.error.nameNotAllowed",
-  set_code_locked: "customCards.error.setCodeLocked",
-  set_blocked: "customCards.error.setBlocked",
-  invalid_image: "customCards.error.invalidImage",
-  image_too_large: "customCards.error.imageTooLarge",
-  script_too_large: "customCards.error.scriptTooLarge",
-  not_published: "customCards.error.notPublished",
-  own_set: "customCards.error.ownSet",
+  [CustomCardsError.NOT_AVAILABLE.value]: "customCards.error.notAvailable",
+  [CustomCardsError.INVALID_REQUEST.value]: "customCards.error.invalidRequest",
+  [CustomCardsError.INVALID_FACTS.value]: "customCards.error.invalidFacts",
+  [CustomCardsError.SET_NOT_FOUND.value]: "customCards.error.setNotFound",
+  [CustomCardsError.CARD_CHANGED.value]: "customCards.error.cardChanged",
+  [CustomCardsError.CARD_NOT_FOUND.value]: "customCards.error.cardNotFound",
+  [CustomCardsError.DECK_NOT_FOUND.value]: "customCards.error.deckNotFound",
+  [CustomCardsError.BUILD_NOT_FOUND.value]: "customCards.error.buildNotFound",
+  [CustomCardsError.IMAGE_NOT_FOUND.value]: "customCards.error.imageNotFound",
+  [CustomCardsError.LIMIT_REACHED.value]: "customCards.error.limitReached",
+  [CustomCardsError.NAME_NOT_ALLOWED.value]: "customCards.error.nameNotAllowed",
+  [CustomCardsError.SET_CODE_LOCKED.value]: "customCards.error.setCodeLocked",
+  [CustomCardsError.SET_BLOCKED.value]: "customCards.error.setBlocked",
+  [CustomCardsError.INVALID_IMAGE.value]: "customCards.error.invalidImage",
+  [CustomCardsError.IMAGE_TOO_LARGE.value]: "customCards.error.imageTooLarge",
+  [CustomCardsError.SCRIPT_TOO_LARGE.value]: "customCards.error.scriptTooLarge",
+  [CustomCardsError.NOT_PUBLISHED.value]: "customCards.error.notPublished",
+  [CustomCardsError.OWN_SET.value]: "customCards.error.ownSet",
 };
 
 const ERROR_KEY_BY_CODE = new Map<string | undefined, TranslationKey>(Object.entries(ERROR_KEYS));

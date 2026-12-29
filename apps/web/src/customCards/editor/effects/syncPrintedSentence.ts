@@ -28,6 +28,7 @@ type Params = {
   removedIndex?: number;
 };
 
+type PrintedUpdate = { wording: string; script: CompiledCard; suggestion: CustomScriptSuggestion };
 type Result = { text: string; printedChange?: PrintedChange; reading: ScriptReading };
 type ReadingParams = { suggestion: CustomScriptSuggestion; clause: SuggestedClause; wording: string };
 
@@ -55,8 +56,12 @@ function updateReading({ suggestion, clause, wording }: ReadingParams): CustomSc
   return { clauses, script: formatCustomScript({ ...source.script, effects }), isComplete: false };
 }
 
-function printRequirement({ row, previous, edited }: Pick<Params, "row" | "previous" | "edited">): string | undefined {
-  for (const { key, start, count } of row.requirements) {
+function printRequirement({ row, previous, edited, suggestion }: Params): PrintedUpdate | undefined {
+  const source = suggestion.script && validateCustomScriptText(suggestion.script);
+  if (!source || !source.isValid) {
+    return undefined;
+  }
+  for (const { key, start, count, suggestedStart } of row.requirements) {
     const original = previous[key]?.slice(start, start + count);
     const changed = edited[key]?.slice(start, start + count);
     if (!original || !changed || original.length !== count || changed.length !== count) {
@@ -79,50 +84,28 @@ function printRequirement({ row, previous, edited }: Pick<Params, "row" | "previ
     if (JSON.stringify(original) !== JSON.stringify(restored)) {
       return undefined;
     }
-    const pattern = /(:\s*cost\s+|^(?:burst |dna )?digivol(?:ve|ution):\s*)(\d+)\b/gi;
+    const pattern =
+      /(:\s*cost\s+|\bfor a (?:(?:digivolution|memory) )?cost of\s+|^(?:burst |dna )?digivol(?:ve|ution):\s*)(\d+)\b/gi;
     const matches = [...row.clause.text.matchAll(pattern)];
     if (matches.length === 1 && Number(matches[0]?.[2]) === cost) {
-      return row.clause.text.replace(pattern, (_, prefix: string) => prefix + String(next));
+      const wording = row.clause.text.replace(pattern, (_, prefix: string) => prefix + String(next));
+      const clauses = suggestion.clauses.map((current) =>
+        current === row.clause ? { ...current, text: wording } : current,
+      );
+      const items: unknown[] = [...(source.script[key] ?? [])];
+      items.splice(suggestedStart, count, ...changed);
+      return {
+        wording,
+        script: edited,
+        suggestion: { ...suggestion, clauses, script: formatCustomScript({ ...source.script, [key]: items }) },
+      };
     }
   }
   return undefined;
 }
 
-export function syncPrintedSentence({
-  facts,
-  textKey,
-  suggestion,
-  row,
-  previousClauses,
-  previous,
-  edited,
-  removedIndex,
-}: Params): Result | undefined {
-  const before = facts[textKey];
+function printActions({ row, previous, edited, removedIndex, facts, suggestion }: Params): PrintedUpdate | undefined {
   const { clause, effectIndexes } = row;
-  if (!before || row.isPrintedOnly || !suggestion.clauses.includes(clause)) {
-    return undefined;
-  }
-  if (!effectIndexes.length) {
-    const wording = printRequirement({ row, previous, edited });
-    if (!wording) {
-      return undefined;
-    }
-    const after = replaceClauseText({ text: before, previousClauses, clause: clause.text, wording });
-    if (!after || after.length > customCardLimits.cardTextMaxLength) {
-      return undefined;
-    }
-    const text = formatCustomScript(edited);
-    const clauses = suggestion.clauses.map((current) => (current === clause ? { ...clause, text: wording } : current));
-    return {
-      text,
-      printedChange: { textKey, before, after },
-      reading: {
-        textKey: getPrintedTextKey({ ...facts, [textKey]: after }),
-        suggestion: { ...suggestion, clauses, script: text },
-      },
-    };
-  }
   const indexes = effectIndexes
     .filter((index) => index !== removedIndex)
     .map((index) => (removedIndex !== undefined && index > removedIndex ? index - 1 : index));
@@ -145,10 +128,25 @@ export function syncPrintedSentence({
     return undefined;
   }
   const wording = lines.join("\n");
-  const after = replaceClauseText({ text: before, previousClauses, clause: clause.text, wording });
-  if (after === before) {
-    return { text: formatCustomScript(edited), reading: { textKey: getPrintedTextKey(facts), suggestion } };
+  const effects = edited.effects.map((effect, index) =>
+    indexes.includes(index) ? { ...effect, description: wording } : effect,
+  );
+  return { wording, script: { ...edited, effects }, suggestion: updateReading({ suggestion, clause, wording }) };
+}
+
+export function syncPrintedSentence(params: Params): Result | undefined {
+  const { facts, textKey, suggestion, row, previousClauses, edited } = params;
+  const before = facts[textKey];
+  const { clause } = row;
+  if (!before || row.isPrintedOnly || !suggestion.clauses.includes(clause)) {
+    return undefined;
   }
+  const change = row.effectIndexes.length ? printActions(params) : printRequirement(params);
+  if (!change) {
+    return undefined;
+  }
+  const { wording } = change;
+  const after = replaceClauseText({ text: before, previousClauses, clause: clause.text, wording });
   if (
     !after ||
     after.length > customCardLimits.cardTextMaxLength ||
@@ -156,19 +154,16 @@ export function syncPrintedSentence({
   ) {
     return undefined;
   }
-  const effects = edited.effects.map((effect, index) =>
-    indexes.includes(index) ? { ...effect, description: wording } : effect,
-  );
-  const text = formatCustomScript({ ...edited, effects });
+  const text = formatCustomScript(after === before ? edited : change.script);
   if (!validateCustomScriptText(text).isValid) {
     return undefined;
+  }
+  if (after === before) {
+    return { text, reading: { textKey: getPrintedTextKey(facts), suggestion } };
   }
   return {
     text,
     printedChange: { textKey, before, after },
-    reading: {
-      textKey: getPrintedTextKey({ ...facts, [textKey]: after }),
-      suggestion: updateReading({ suggestion, clause, wording }),
-    },
+    reading: { textKey: getPrintedTextKey({ ...facts, [textKey]: after }), suggestion: change.suggestion },
   };
 }

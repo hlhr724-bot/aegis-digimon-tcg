@@ -4,6 +4,7 @@ import { customCardsApi } from "@/customCards/api/customCardsApi";
 import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
 import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput";
 import { exportCustomCardFace } from "@/customCards/face/exportCustomCardFace";
+import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
 import { uploadCustomImage } from "@/customCards/editor/art/uploadCustomImage";
 
 type Params = {
@@ -13,7 +14,7 @@ type Params = {
   art: { blob: Blob; hash: string } | null;
   artCrop: CustomCardArtCrop;
   script: string | null;
-  expectedUpdatedAt?: number | null;
+  expectedUpdatedAt: number | null;
 };
 
 export async function saveCard({
@@ -27,11 +28,12 @@ export async function saveCard({
 }: Params): Promise<CustomSetCard> {
   const image = await exportCustomCardFace({ ...face, facts, art: art?.blob ?? null, artCrop });
   const faceImageHash = await uploadCustomImage({ setId, image });
-  return customCardsApi.putCard({
+  const card = await customCardsApi.putCard({
     setId,
     cardNumber: face.cardNumber,
     request: {
       expectedUpdatedAt,
+      expectedSetCode: face.setCode,
       facts,
       artMode: face.artMode,
       artImageHash: art?.hash ?? null,
@@ -39,4 +41,8 @@ export async function saveCard({
       script,
     },
   });
+  if (art) {
+    artCropStorage.write({ hash: card.faceImageHash ?? art.hash, crop: artCrop });
+  }
+  return card;
 }

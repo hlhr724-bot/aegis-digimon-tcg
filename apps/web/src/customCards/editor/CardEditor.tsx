@@ -1,4 +1,6 @@
-import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { getCardLimitMessage } from "@/customCards/lab/shared/getCardLimitMessage";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import { CustomCardsApiError } from "@/customCards/api/CustomCardsApiError";
 import { EmptyState } from "@/customCards/components/EmptyState";
 import { canAddCustomCard } from "@aegis/shared/customCards/canAddCustomCard";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,7 +17,7 @@ import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardF
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { WizardSteps } from "@/customCards/components/WizardSteps";
-import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
+import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
 import { InheritedArtDialog } from "@/customCards/editor/art/InheritedArtDialog";
 import { getCardFootLayout } from "@/customCards/face/getCardFootLayout";
 import { ArtStep } from "@/customCards/editor/art/ArtStep";
@@ -81,6 +83,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const editorRef = useRef<HTMLDivElement>(null);
   const [savedCard] = useState(() => set.cards.find((card) => card.cardNumber === cardNumber));
   const [assignedNumber, setAssignedNumber] = useState(cardNumber);
+  const [savedVersion, setSavedVersion] = useState(savedCard?.updatedAt ?? null);
   const [step, setStep] = useState<EditorStep>(EditorStep.DETAILS.value);
   const [textSection, setTextSection] = useState<CustomTextSection>(CustomTextSection.EFFECT.value);
   const [facts, setFacts] = useState<CustomCardFacts>(
@@ -106,7 +109,11 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const cardArt = useCardArt({
     setId,
     savedHash: savedCard?.artImageHash ?? null,
-    savedFaceHash: savedCard?.faceImageHash ?? null,
+    savedFaceHash:
+      savedCard?.faceImageHash ??
+      (savedCard?.artImageHash
+        ? getDraftCropKey({ setId, cardNumber: savedCard.cardNumber, artImageHash: savedCard.artImageHash })
+        : null),
   });
   const { art, crop } = cardArt;
   const printedFacts = useMemo(() => getPrintedFacts(facts), [facts]);
@@ -120,7 +127,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     ({ path, code }) => code !== CustomCardFactsProblemCode.REQUIRED.value && String(path[0]).endsWith("Text"),
   );
   const status = getScriptStatus({ facts: printedFacts, script });
-  const shownNumber = assignedNumber ?? getNextCardNumber(set);
+  const shownNumber = assignedNumber ?? getNextCardNumber(set) ?? 1;
   const displayId = formatCustomCardDisplayId({ setCode, cardNumber: shownNumber });
   const shownArtMode = art.blob === null && art.hash === null ? CustomCardArtMode.NONE.value : artMode;
 
@@ -139,6 +146,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   });
   const [savedKey, setSavedKey] = useState(draftKey);
   const isDirty = draftKey !== savedKey;
+  const needsImage =
+    assignedNumber !== undefined && set.cards.some((card) => card.cardNumber === assignedNumber && !card.faceImageHash);
+  const shouldSave = isDirty || assignedNumber === undefined || needsImage;
   const { isAsking, leave, stay } = useLeaveGuard({ isDirty, navigate });
 
   const usedSuggestion = useScriptSuggestion({
@@ -213,6 +223,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       const acceptedArt = artMode === CustomCardArtMode.NONE.value ? null : await cardArt.requireAccepted();
       const latestSet = assignedNumber === undefined ? await customCardsApi.getMySet({ setId }) : set;
       const targetNumber = assignedNumber ?? getNextCardNumber(latestSet);
+      if (targetNumber === undefined) {
+        throw new CustomCardsApiError({ status: 409, response: { error: CustomCardsError.LIMIT_REACHED.value } });
+      }
       const scriptToSave = getScriptToSave({ facts: printedFacts, script });
       const card = await saveCard({
         setId,
@@ -226,17 +239,15 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         art: acceptedArt,
         artCrop: crop,
         script: scriptToSave,
-        expectedUpdatedAt: assignedNumber === undefined ? null : undefined,
+        expectedUpdatedAt: savedVersion,
       });
+      setSavedVersion(card.updatedAt);
       const isOwnDraft = scriptToSave === null && script.origin !== ScriptOrigin.SUGGESTION.value;
       scriptDraftStorage.write({
         setId,
         cardNumber: targetNumber,
         text: isOwnDraft && script.text !== "" ? script.text : null,
       });
-      if (acceptedArt) {
-        artCropStorage.write({ hash: card.faceImageHash ?? acceptedArt.hash, crop });
-      }
       if (assignedNumber === undefined) {
         setAssignedNumber(targetNumber);
         window.history.replaceState(
@@ -265,7 +276,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   }
 
   async function saveThen(next: () => void) {
-    if ((!isDirty && assignedNumber !== undefined) || (await save())) {
+    if (!shouldSave || (await save())) {
       leaveGuard.set(undefined);
       next();
     }
@@ -278,7 +289,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     if (saveError !== undefined) {
       return SaveState.FAILED.value;
     }
-    if (isDirty) {
+    if (isDirty || needsImage) {
       return SaveState.UNSAVED.value;
     }
     return (assignedNumber === undefined ? SaveState.NEW : SaveState.SAVED).value;
@@ -288,11 +299,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   if (assignedNumber === undefined && !canAddCustomCard(set)) {
     return (
       <EmptyState
-        title={
-          set.cardCount >= customCardLimits.cardsPerSet
-            ? t("cardLab.workspace.cardLimit", { count: set.cardCount })
-            : t("cardLab.workspace.noNumbers")
-        }
+        title={getCardLimitMessage({ cardCount: set.cardCount, t })}
         actions={
           <Button onClick={() => navigate(customCardsRoutes.setWorkspace({ setId }))}>
             {t("customCards.editor.check.backToSet")}
@@ -345,7 +352,6 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       <Icons.ArrowRight size={16} />
     </Button>
   ) : null;
-  const shouldSave = isDirty || assignedNumber === undefined;
   const finish =
     step === EditorStep.CHECK.value ? (
       <Button

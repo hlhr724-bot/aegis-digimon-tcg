@@ -1,0 +1,87 @@
+import { serializeRequirement } from "@aegis/shared/customCards/serializeRequirement";
+import { scriptRequirementKeys, type ScriptRequirementKey } from "@aegis/shared/customCards/ScriptRequirementKey";
+import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
+
+type Params = {
+  rows: SentenceRow[];
+  suggestedCard?: CompiledCard;
+  script?: CompiledCard;
+};
+
+export type RequirementRange = {
+  key: ScriptRequirementKey;
+  start: number;
+  count: number;
+  suggestedStart: number;
+};
+
+export type MissingRequirement = {
+  key: ScriptRequirementKey;
+  start: number;
+  remove: number;
+  values: readonly unknown[];
+};
+
+type Group = {
+  row: SentenceRow;
+  values: readonly unknown[];
+  suggestedStart: number;
+  start?: number;
+};
+
+export function bindSentenceRequirements({ rows, suggestedCard, script }: Params): void {
+  const standalone = rows.filter((row) => row.isUnderstood && row.clause.effectCount === 0);
+  const legacy =
+    standalone.length === 1 && !rows.some((row) => row.clause.requirementCounts) ? standalone[0] : undefined;
+  for (const key of scriptRequirementKeys) {
+    const source = suggestedCard?.[key];
+    if (!source?.length) {
+      continue;
+    }
+    const groups: Group[] = [];
+    let offset = 0;
+    for (const row of rows) {
+      const count = row.clause.requirementCounts?.[key] ?? (row === legacy ? source.length : 0);
+      if (!count) {
+        continue;
+      }
+      if (!row.isPrintedOnly && row.isUnderstood) {
+        groups.push({ row, values: source.slice(offset, offset + count), suggestedStart: offset });
+      }
+      offset += count;
+    }
+    const current = script?.[key]?.map(serializeRequirement) ?? [];
+    const used = new Set<number>();
+    for (const group of groups) {
+      const wanted = group.values.map(serializeRequirement);
+      const start = current.findIndex((_, i) =>
+        wanted.every((value, j) => !used.has(i + j) && value === current[i + j]),
+      );
+      if (start === -1 || !wanted.length) {
+        continue;
+      }
+      group.start = start;
+      for (let i = 0; i < wanted.length; i++) {
+        used.add(start + i);
+      }
+      group.row.requirements.push({ key, start, count: wanted.length, suggestedStart: group.suggestedStart });
+    }
+    let insertAt = 0;
+    for (const group of groups) {
+      if (group.start !== undefined) {
+        insertAt = group.start + group.values.length;
+        continue;
+      }
+      const stale = current.findIndex((_, i) => !used.has(i));
+      const start = stale < 0 ? insertAt : stale;
+      let remove = 0;
+      while (remove < group.values.length && start + remove < current.length && !used.has(start + remove)) {
+        used.add(start + remove);
+        remove++;
+      }
+      const changes = (group.row.missingDetails ??= []);
+      changes.push({ key, start, remove, values: group.values });
+    }
+  }
+}

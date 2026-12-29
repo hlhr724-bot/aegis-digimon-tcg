@@ -42,6 +42,55 @@ function createSetWithScript(script: string): OwnCustomSet {
   return { ...set, cards: set.cards.map((card) => ({ ...card, script })) };
 }
 
+const fromMournmon = "[Digivolve] [Mournmon]: Cost 3";
+const fromMistmon = "[Digivolve] [Mistmon]: Cost 2";
+const knownEffect = "Use the effect Aegis knows";
+
+function suggestDigivolutions({ effectText = "" }: Record<string, string>) {
+  const rules: string[] = effectText.split("\n").filter((line) => line === fromMournmon || line === fromMistmon);
+  const digivolutionRequirement = rules.map((text) => ({
+    namesExact: [text === fromMournmon ? "Mournmon" : "Mistmon"],
+    isAlternate: true,
+    cost: text === fromMournmon ? 3 : 2,
+  }));
+  const effects = effectText.includes("[On Play]")
+    ? [{ trigger: "OnPlay", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] }]
+    : [];
+  return {
+    script: JSON.stringify({ effects, digivolutionRequirement }),
+    isComplete: true,
+    clauses: effectText.split("\n").map(
+      (text) =>
+        createSuggestion({
+          clause: {
+            text,
+            effectCount: rules.includes(text) ? 0 : 1,
+            requirementCounts: rules.includes(text) ? { digivolutionRequirement: 1 } : undefined,
+          },
+        }).clauses[0]!,
+    ),
+  };
+}
+
+async function openSavedRule() {
+  const set = createOwnSet();
+  set.cards[0]!.facts.effectText = fromMournmon;
+  set.cards[0]!.script = suggestDigivolutions({ effectText: fromMournmon }).script;
+  const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDigivolutions });
+  await screen.findByLabelText("Card name");
+  openStep(/Effects/);
+  await screen.findByRole("button", { name: "Change: 3" });
+  return editor;
+}
+
+type SentenceInput = { label: string; text: string };
+function submitSentence({ label, text }: SentenceInput) {
+  clickButton(label);
+  const dialog = within(screen.getByRole("dialog", { name: label }));
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: text } });
+  fireEvent.click(dialog.getByRole("button", { name: label === "Add sentence" ? label : "Apply changes" }));
+}
+
 function selectEffectOption(name: string) {
   clickButton("Options");
   fireEvent.click(screen.getByRole("menuitem", { name }));
@@ -74,6 +123,71 @@ describe("card details", () => {
     clickButton("Digi-Egg");
     expect(screen.queryByLabelText("Play cost")).toBeNull();
     expect(screen.getByLabelText<HTMLInputElement>("Level").value).toBe("2");
+  });
+
+  it("sends the revision of the last successful save on every edit", async () => {
+    const set = createOwnSet();
+    const { savedCards } = openCardEditor({ set, cardNumber: 1 });
+    await screen.findByLabelText("Card name");
+    type("Card name", "First revision");
+    clickButton("Save card");
+    await screen.findByText("Saved");
+    expect(savedCards[0]).toMatchObject({ expectedUpdatedAt: set.cards[0]!.updatedAt, expectedSetCode: set.setCode });
+    type("Card name", "Next revision");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards[1]?.expectedUpdatedAt).toBe(1));
+  });
+
+  it("adds only the selected alternate rule and preserves the first one", async () => {
+    const { savedCards } = await openSavedRule();
+    submitSentence({ label: "Add sentence", text: fromMistmon });
+    fireEvent.click(await screen.findByRole("button", { name: knownEffect }, { timeout: 4000 }));
+    expect(getConfirmButton().disabled).toBe(false);
+    clickButton("Confirm effects");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(JSON.parse(savedCards[0]!.script!)).toMatchObject({
+      digivolutionRequirement: [
+        { namesExact: ["Mournmon"], cost: 3 },
+        { namesExact: ["Mistmon"], cost: 2 },
+      ],
+    });
+  });
+
+  it.each([0, 1])("keeps printed-only rule %i out of the saved script", async (index) => {
+    const { savedCards } = openCardEditor({
+      set: createSetWithScript(DRAW_SCRIPT),
+      cardNumber: 1,
+      suggest: suggestDigivolutions,
+    });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await screen.findByRole("button", { name: "Edit sentence" });
+    submitSentence({ label: "Add sentence", text: fromMournmon + "\n" + fromMistmon });
+    const choices = await screen.findAllByRole("button", { name: "Printed only: never runs" }, { timeout: 4000 });
+    fireEvent.click(choices[index]!);
+    clickButton(knownEffect);
+    clickButton("Confirm effects");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(JSON.parse(savedCards[0]!.script!)).toMatchObject({
+      printedOnlyClauses: [{ text: index === 0 ? fromMournmon : fromMistmon }],
+      digivolutionRequirement: [{ namesExact: [index === 0 ? "Mistmon" : "Mournmon"] }],
+      effects: [{ trigger: "OnPlay" }],
+    });
+  });
+
+  it("replaces the old digivolution name and cost when editing the sentence", async () => {
+    const { savedCards } = await openSavedRule();
+    submitSentence({ label: "Edit sentence", text: fromMistmon });
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    clickButton("Confirm effects");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts.effectText).toBe(fromMistmon);
+    expect(JSON.parse(savedCards[0]!.script!)).toMatchObject({
+      digivolutionRequirement: [{ namesExact: ["Mistmon"], cost: 2 }],
+    });
   });
 
   it("gives a new card the next number and saves a card without effect text without a script", async () => {

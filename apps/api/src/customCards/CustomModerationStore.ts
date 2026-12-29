@@ -46,8 +46,8 @@ export class CustomModerationStore {
       accountId,
       work: async (database) => {
         const { rows: sets } = await database.query<{ account_id: string }>(
-          `SELECT s.account_id FROM custom_sets s WHERE s.id=$1 AND ${customSetSharedCondition}`,
-          [setId],
+          `SELECT s.account_id FROM custom_sets s WHERE s.id=$3 AND ${customSetSharedCondition.sql}`,
+          [...customSetSharedCondition.values, setId],
         );
         if (sets[0] === undefined) {
           throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
@@ -86,7 +86,8 @@ export class CustomModerationStore {
     await this.accounts.ensureReady();
     const { rows: queue } = await this.accounts.pool.query<{ set_id: string }>(
       `SELECT set_id, max(created_at) AS reported_at FROM custom_set_reports WHERE resolved_at IS NULL
-       GROUP BY set_id ORDER BY max(created_at) DESC LIMIT ${queueLimit}`,
+       GROUP BY set_id ORDER BY max(created_at) DESC LIMIT $1`,
+      [queueLimit],
     );
     const setIds = queue.map((row) => row.set_id);
     const { rows: sets } = await this.accounts.pool.query<CustomSetSummaryRow>(
@@ -140,9 +141,9 @@ export class CustomModerationStore {
   async listListingRequests(): Promise<CustomListingRequest[]> {
     await this.accounts.ensureReady();
     const { rows } = await this.accounts.pool.query<CustomSetSummaryRow>(
-      `${customSetSummarySql} WHERE s.listing_status=$1 AND ${customSetSharedCondition}
-       ORDER BY s.listing_requested_at, s.id LIMIT ${queueLimit}`,
-      [CustomListingStatus.PENDING.value],
+      `${customSetSummarySql} WHERE s.listing_status=$3 AND ${customSetSharedCondition.sql}
+       ORDER BY s.listing_requested_at, s.id LIMIT $4`,
+      [...customSetSharedCondition.values, CustomListingStatus.PENDING.value, queueLimit],
     );
     return rows.map((row) => ({ set: toCustomSetSummary(row), requestedAt: Number(row.listing_requested_at) }));
   }

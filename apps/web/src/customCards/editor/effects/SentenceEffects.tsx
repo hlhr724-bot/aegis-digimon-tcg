@@ -1,6 +1,6 @@
 import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
-import type { RequirementRange } from "@/customCards/editor/effects/getSentenceRows";
+import type { MissingRequirement, RequirementRange } from "@/customCards/editor/effects/bindSentenceRequirements";
 import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { useMemo, useRef, useState } from "react";
@@ -42,7 +42,7 @@ type Props = {
   effectIndexes: readonly number[];
   sentence?: string;
   suggestedEffects?: readonly CardEffect[];
-  missingDetails?: CompiledCard;
+  missingDetails?: readonly MissingRequirement[];
   showsCardDetails?: boolean;
   requirements?: readonly RequirementRange[];
   printedLocation?: PrintedOnlyClause;
@@ -171,12 +171,26 @@ export function SentenceEffects({
     }
   }
 
+  function updateRequirements(useSuggested: boolean): CompiledCard {
+    const updated = { ...script };
+    for (const { key, start, remove, values } of missingDetails ?? []) {
+      const items: unknown[] = [...(script[key] ?? [])];
+      items.splice(start, remove, ...(useSuggested ? values : []));
+      if (items.length) {
+        Object.assign(updated, { [key]: items });
+      } else {
+        delete updated[key];
+      }
+    }
+    return updated;
+  }
+
   function setPrintedOnly(isOnlyPrinted: boolean) {
     if (!printedLocation) {
       return;
     }
     const clauses = isOnlyPrinted ? [...otherPrintedClauses, printedLocation] : otherPrintedClauses;
-    const updated = { ...script };
+    const updated = updateRequirements(false);
     delete updated.printedOnly;
     delete updated.printedOnlyClauses;
     if (clauses.length) {
@@ -187,10 +201,7 @@ export function SentenceEffects({
 
   function addKnownEffect() {
     if (missingDetails) {
-      const { effects: ownEffects } = script;
-      apply(
-        setCustomScriptValue({ script: { ...missingDetails, ...script }, path: ["effects"], value: [...ownEffects] }),
-      );
+      apply(validateCustomScript(updateRequirements(true)));
     } else {
       addEffects(suggestedEffects);
     }
@@ -279,7 +290,7 @@ export function SentenceEffects({
           </div>
         </div>
       ) : null}
-      {onEdited && isEmpty && !isPrintedOnly ? (
+      {onEdited && (isEmpty || missingDetails) && !isPrintedOnly ? (
         <div className="cc-effect-tools">
           {suggestedEffects.length > 0 || missingDetails ? (
             <Button variant="secondary" size="sm" icon={Icons.Check} onClick={addKnownEffect}>
@@ -291,7 +302,7 @@ export function SentenceEffects({
               {t(sentence ? "customCards.editor.effect.build" : "customCards.editor.effect.add")}
             </Button>
           ) : null}
-          {canStoreSentence ? (
+          {canStoreSentence && isEmpty ? (
             <Button
               className="cc-printed-only"
               variant="ghost"

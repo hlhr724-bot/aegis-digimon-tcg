@@ -455,6 +455,7 @@ type SeriesArrival = { client: Client; options: AegisJoinOptions };
 type HoldSeatParams = { client: Client; graceSeconds: number; seat: Seat; eligibleDropAt?: number };
 type HeldReconnection = { tokens: string[]; deadline: ReconnectDeadline; stopWatching?: () => void };
 
+type PendingCustomSeat = { sessionId: string; seat: Seat };
 type PendingSeatTransfer = { promise: Promise<string | undefined>; resolve: (token: string | undefined) => void };
 
 const SEAT_TRANSFER_TIMEOUT_MS = 5_000;
@@ -3202,10 +3203,7 @@ export class AegisRoom extends Room<{
     }
 
     if (consented) {
-      if (!this.matchStartRequested) {
-        this.customMatch?.releasePlayer(client.sessionId);
-        this.setCustomSeatBuild({ seat });
-      }
+      this.releasePendingCustomSeat({ sessionId: client.sessionId, seat });
       this.privateSealedSeats.delete(client.sessionId);
       if (!this.matchStartRequested) {
         this.readyTimeout?.clear();
@@ -3324,10 +3322,7 @@ export class AegisRoom extends Room<{
       this.privateSealedSeats.delete(client.sessionId);
       this.resolveConnectionDrop(drop, ConnectionDropOutcome.EXPIRED.value);
       this.seatByClient.delete(client.sessionId);
-      if (!this.matchStartRequested) {
-        this.customMatch?.releasePlayer(client.sessionId);
-        this.setCustomSeatBuild({ seat });
-      }
+      this.releasePendingCustomSeat({ sessionId: client.sessionId, seat });
       this.readyTimeout?.clear();
       this.readyTimeout = undefined;
       if (countsAsDodge && !this.seatsThatActed.has(seat) && !this.casualSeries?.continuation) {
@@ -3366,6 +3361,13 @@ export class AegisRoom extends Room<{
       this.rankedByClient.delete(client.sessionId);
       this.chainPacingClients.delete(client.sessionId);
       if (!this.matchStartRequested) await this.unlock();
+    }
+  }
+
+  private releasePendingCustomSeat({ sessionId, seat }: PendingCustomSeat): void {
+    if (!this.matchStartRequested) {
+      this.customMatch?.releasePlayer(sessionId);
+      this.setCustomSeatBuild({ seat });
     }
   }
 

@@ -5,13 +5,15 @@ import type {
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
-import { scriptRequirementKeys, type ScriptRequirementKey } from "@aegis/shared/customCards/ScriptRequirementKey";
+import {
+  bindSentenceRequirements,
+  type MissingRequirement,
+  type RequirementRange,
+} from "@/customCards/editor/effects/bindSentenceRequirements";
 import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
-
-export type RequirementRange = { key: ScriptRequirementKey; start: number; count: number };
 
 export type SentenceRow = {
   location: PrintedOnlyClause;
@@ -22,7 +24,7 @@ export type SentenceRow = {
   isUnderstood: boolean;
   isUnfinished: boolean;
   isPrintedOnly: boolean;
-  missingDetails?: CompiledCard;
+  missingDetails?: MissingRequirement[];
 };
 
 export type SectionRows = { section: CustomTextSection; rows: SentenceRow[]; otherEffectIndexes: number[] };
@@ -43,11 +45,10 @@ function getSuggestedCard(suggestion: CustomScriptSuggestion | undefined): Compi
 function listRows({ suggestion, script }: Omit<Params, "isDual">): SentenceRow[] {
   const suggestedCard = getSuggestedCard(suggestion);
   const suggestedEffects = suggestedCard?.effects ?? [];
-  const positions = new Map<ScriptRequirementKey, number>();
   const legacy = new Set(script?.printedOnly);
   const occurrences = new Map<string, number>();
   let firstIndex = 0;
-  return (suggestion?.clauses ?? []).map((clause) => {
+  const rows: SentenceRow[] = (suggestion?.clauses ?? []).map((clause) => {
     const effects = suggestedEffects.slice(firstIndex, firstIndex + clause.effectCount);
     firstIndex += clause.effectCount;
     const id = JSON.stringify([clause.section, clause.text]);
@@ -60,37 +61,19 @@ function listRows({ suggestion, script }: Omit<Params, "isDual">): SentenceRow[]
         (entry) => entry.section === clause.section && entry.text === clause.text && entry.occurrence === occurrence,
       ) === true;
     const isUnderstood = UNDERSTOOD_MATCHES.has(clause.match);
-    const requirements: RequirementRange[] = [];
-    const missing: CompiledCard = { effects: [], coverage: "full", residual: [] };
-    if (isUnderstood) {
-      for (const key of scriptRequirementKeys) {
-        const start = positions.get(key) ?? 0;
-        const available = suggestedCard?.[key] ?? [];
-        const fallback = !clause.requirementCounts && !clause.effectCount ? available.length - start : 0;
-        const count = clause.requirementCounts?.[key] ?? fallback;
-        if (!count) {
-          continue;
-        }
-        positions.set(key, start + count);
-        requirements.push({ key, start, count });
-        if ((script?.[key]?.length ?? 0) < start + count) {
-          Object.assign(missing, { [key]: available });
-        }
-      }
-    }
-    const missingDetails = requirements.some(({ key }) => missing[key]) ? missing : undefined;
     return {
       clause,
       location,
-      requirements,
+      requirements: [],
       effectIndexes: [],
       suggestedEffects: effects,
       isUnderstood,
       isUnfinished: false,
       isPrintedOnly,
-      missingDetails,
     };
   });
+  bindSentenceRequirements({ rows, suggestedCard, script });
+  return rows;
 }
 
 function isSameEffect(first: CardEffect | undefined, second: CardEffect): boolean {

@@ -57,7 +57,7 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
   const freeCount =
     (error instanceof CustomCardsApiError ? error.freeCardSlots : undefined) ??
     countFreeCustomCardSlots({
-      cardNumbers: set.cards.map(({ cardNumber }) => cardNumber),
+      cardCount: set.cards.length,
       retiredCardNumbers: set.retiredCardNumbers,
     });
   const excessCount = chosenFacts.length - freeCount;

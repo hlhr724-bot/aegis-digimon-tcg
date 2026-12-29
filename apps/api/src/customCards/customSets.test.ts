@@ -1,3 +1,5 @@
+import { CustomPublishBlockerCode } from "@aegis/shared/customCards/CustomPublishBlockerCode";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
@@ -155,7 +157,7 @@ describe("custom set cards", () => {
       cardCount: 1,
       colors: ["Red", "Blue"],
       cards: [card],
-      publishBlockers: [{ code: "face_missing", cardNumber: 7 }],
+      publishBlockers: [{ code: CustomPublishBlockerCode.FACE_MISSING.value, cardNumber: 7 }],
     });
     expect((await server.call({ method: "DELETE", path: `${cards}/7`, user: author })).status).toBe(204);
     expect(await server.getFailure({ method: "DELETE", path: `${cards}/7`, user: author })).toEqual({
@@ -174,21 +176,83 @@ describe("custom set cards", () => {
       body: createCardBody({ facts: { ...customCardFacts, name: "Changed" } }),
     });
     expect(saved.updatedAt).toBeGreaterThan(first.updatedAt);
-    expect(await server.getFailure(stale)).toEqual({ status: 409, error: "card_changed" });
+    expect(await server.getFailure(stale)).toEqual({ status: 409, error: CustomCardsError.CARD_CHANGED.value });
     expect(await server.getFailure({ ...put, body: { ...put.body, expectedUpdatedAt: null } })).toEqual({
       status: 409,
-      error: "card_changed",
+      error: CustomCardsError.CARD_CHANGED.value,
     });
     expect(await server.read({ method: "GET", path: `/account/custom-sets/${setId}`, user: author })).toMatchObject({
       cards: [saved],
     });
     expect((await server.call({ method: "DELETE", path, user: author })).status).toBe(204);
     for (const request of [put, stale]) {
-      expect(await server.getFailure(request)).toEqual({ status: 409, error: "card_changed" });
+      expect(await server.getFailure(request)).toEqual({ status: 409, error: CustomCardsError.CARD_CHANGED.value });
     }
     expect(
       await server.read({ method: "POST", path: cards, user: author, body: { cards: [customCardFacts] } }),
     ).toMatchObject({ retiredCardNumbers: [7], cards: [{ cardNumber: 8 }] });
+  });
+
+  it("wraps batch numbering past 999 without reusing retired cards", async () => {
+    await server.addCard({ user: author, setId, cardNumber: 999 });
+    await server.addCard({ user: author, setId, cardNumber: 2 });
+    expect((await server.call({ method: "DELETE", path: cards + "/999", user: author })).status).toBe(204);
+    const saved = await server.read<OwnCustomSet>({
+      method: "POST",
+      path: cards,
+      user: author,
+      body: { cards: [customCardFacts, customCardFacts] },
+    });
+    expect(saved.retiredCardNumbers).toEqual([999]);
+    expect(saved.cards.map((card) => card.cardNumber)).toEqual([1, 2, 3]);
+  });
+
+  it("requires new faces after a code change and rejects renders from the previous code", async () => {
+    await server.addCard({ user: author, setId });
+    const path = "/account/custom-sets/" + setId;
+    const changed = await server.read<OwnCustomSet>({ method: "PATCH", path, user: author, body: { setCode: "SEA" } });
+    expect(changed.cards[0]?.faceImageHash).toBeNull();
+    expect(changed.publishBlockers).toContainEqual({
+      code: CustomPublishBlockerCode.FACE_MISSING.value,
+      cardNumber: 1,
+    });
+    const body = { ...createCardBody(), expectedSetCode: "TBR", expectedUpdatedAt: null };
+    expect(await server.getFailure({ method: "PUT", path: cards + "/2", user: author, body })).toEqual({
+      status: 409,
+      error: CustomCardsError.CARD_CHANGED.value,
+    });
+    await server.addCard({ user: author, setId });
+    const renamed = await server.read<OwnCustomSet>({
+      method: "PATCH",
+      path,
+      user: author,
+      body: { description: "New description" },
+    });
+    expect(renamed.cards[0]?.faceImageHash).toBeTruthy();
+    expect(renamed.publishBlockers).toEqual([]);
+  });
+
+  it("rejects the older editor revision and accepts consecutive updates from the current one", async () => {
+    const path = cards + "/1";
+    const put = { method: "PUT" as const, path, user: author };
+    const first = await server.read<CustomSetCard>({ ...put, body: createCardBody() });
+    const save = {
+      ...put,
+      body: {
+        ...createCardBody({ facts: { ...customCardFacts, name: "Updated name" } }),
+        expectedUpdatedAt: first.updatedAt,
+      },
+    };
+    const updated = await server.read<CustomSetCard>(save);
+    expect(
+      await server.getFailure({ ...put, body: { ...createCardBody(), expectedUpdatedAt: first.updatedAt } }),
+    ).toEqual({ status: 409, error: CustomCardsError.CARD_CHANGED.value });
+    const saved = await server.read<CustomSetCard>({
+      ...put,
+      body: { ...save.body, expectedUpdatedAt: updated.updatedAt },
+    });
+    expect(saved.updatedAt).toBeGreaterThan(updated.updatedAt);
+    expect(saved.facts.name).toBe("Updated name");
   });
 
   it("returns facts problems with their codes", async () => {

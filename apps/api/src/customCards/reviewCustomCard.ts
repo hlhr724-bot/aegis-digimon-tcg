@@ -4,6 +4,7 @@ import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardFacts";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import { excludePrintedRequirements } from "#api/customCards/excludePrintedRequirements";
 import { collectCustomScriptTexts } from "#api/customCards/collectCustomScriptTexts";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomText";
@@ -38,6 +39,10 @@ export function reviewCustomCard({ facts: input, script }: Params): Review {
   }
   const validation = validateCustomScriptText(script);
   return validation.isValid
-    ? { facts, compiled: validation.script, scriptProblems: [] }
+    ? {
+        facts,
+        compiled: excludePrintedRequirements({ script: validation.script, effectText: facts.effectText }),
+        scriptProblems: [],
+      }
     : { facts, compiled: null, scriptProblems: validation.problems };
 }

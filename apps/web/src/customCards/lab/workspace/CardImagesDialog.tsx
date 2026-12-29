@@ -47,7 +47,7 @@ export function CardImagesDialog({ set, navigate, onReload, onFinished, onClose 
   const { isAsking, leave, stay } = useLeaveGuard({ isDirty: isRunning, navigate });
   const isAskingToStop = isRunning && isAsking;
   const isLoading = isRunning && totalCount === 0;
-  const shownLeftCount = isLoading ? listCardsWithoutImage(set.cards).length : leftCount;
+  const shownLeftCount = isLoading ? listCardsWithoutImage(set).length : leftCount;
   const close = () => leaveGuard.run(onClose);
 
   useEffect(() => {

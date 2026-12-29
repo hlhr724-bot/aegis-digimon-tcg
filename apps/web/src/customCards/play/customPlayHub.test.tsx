@@ -1,4 +1,8 @@
 // @vitest-environment jsdom
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
@@ -280,4 +284,42 @@ it("tells a signed-out player how to play instead of saying they have no sets", 
   expect(await screen.findByText("Play without an account")).toBeTruthy();
   expect(screen.queryByText("You have no sets yet")).toBeNull();
   expect(screen.getByRole("link", { name: "Browse sets" })).toBeTruthy();
+});
+
+it("keeps the preview deck builder usable when another deck lost access to its set", async () => {
+  const setId = "K7M4Q2XP";
+  const build = 783;
+  const payload = createCustomBuildPayload({ setId, build, kind: CustomBuildKind.PREVIEW.value, version: null });
+  stubCustomCardsFetch({
+    "/library": { sets: [] },
+    "/account/custom-sets": {
+      sets: [
+        {
+          setId,
+          moderation: { state: CustomSetModerationState.OK.value },
+          visibility: CustomSetVisibility.DRAFT.value,
+          cardCount: 1,
+          latestBuild: null,
+        },
+      ],
+    },
+    "/custom-decks": { decks: [{ setId: "M5TK9W2P", deckId: "old", name: "Old deck", mainDeck: [], eggDeck: [] }] },
+    "/custom-sets": { sets: [], hasMore: false },
+    "/builds/783": payload,
+  });
+  const navigate = vi.fn<(route: unknown) => void>();
+  render(
+    <I18nProvider>
+      <CustomPlayHub
+        signedIn
+        onSignIn={() => undefined}
+        navigate={navigate}
+        target={{ kind: "play", mode: CustomPlayMode.BOT.value, setId, build }}
+        onStartMatch={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  fireEvent.click(await screen.findByRole("link", { name: "Build deck" }));
+  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ customCards: { kind: "showcaseDeck", setId } }));
+  expect(screen.queryByText("Could not load your decks")).toBeNull();
 });

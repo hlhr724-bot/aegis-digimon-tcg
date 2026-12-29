@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
+import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
+import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
 import type { CustomSetCardInput } from "@aegis/shared/customCards/CustomSetContracts";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,19 +21,21 @@ const HASH = "b".repeat(64);
 type AnswerParams = { attempt: number };
 type Params = {
   count: number;
+  artImageHash?: string;
   answerImage?: (params: AnswerParams) => unknown;
   answerSave?: (params: AnswerParams & { cardNumber: number }) => unknown;
 };
 
 const refuse = (status: number, error: string) => new Response(JSON.stringify({ error }), { status });
 
-function openSet({ count, answerImage, answerSave }: Params) {
+function openSet({ count, artImageHash, answerImage, answerSave }: Params) {
   const [template] = createOwnSet().cards;
   const cards = Array.from({ length: count }, (_, index) => ({
     ...template!,
     facts: { ...template!.facts, name: `Tidemon ${index + 1}` },
     cardNumber: index + 1,
     faceImageHash: null,
+    ...(artImageHash && { artMode: CustomCardArtMode.FRAMED.value, artImageHash }),
   }));
   const server = { set: createOwnSet({ cards }) };
   const saved: (CustomSetCardInput & { cardNumber: number })[] = [];
@@ -38,6 +43,7 @@ function openSet({ count, answerImage, answerSave }: Params) {
   let saveAttempts = 0;
   const requests = stubLabFetch({
     [`GET ${SET}`]: () => server.set,
+    ["GET /community/custom-sets/images/" + artImageHash]: () => new Response("original art"),
     [IMAGES]: () => {
       imageAttempts += 1;
       return answerImage?.({ attempt: imageAttempts }) ?? { hash: HASH };
@@ -76,6 +82,7 @@ beforeEach(stubCardEditorBrowser);
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.useRealTimers();
   Reflect.deleteProperty(document, "fonts");
   vi.unstubAllGlobals();
@@ -83,6 +90,20 @@ afterEach(() => {
 });
 
 describe("making the images of saved cards", () => {
+  it("rebuilds framed cards after a code change only when that card's framing is known", async () => {
+    const artImageHash = "a".repeat(64);
+    const crop = { zoom: 1.2, offsetX: 0.1, offsetY: 0, inherited: { zoom: 2, offsetX: 0, offsetY: 0.2 } };
+    artCropStorage.write({ hash: getDraftCropKey({ setId, cardNumber: 2, artImageHash }), crop });
+    const { saved, server } = openSet({ count: 2, artImageHash });
+    await makeImages(1);
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(saved).toMatchObject([
+      { cardNumber: 2, artImageHash, artMode: CustomCardArtMode.FRAMED.value, expectedSetCode: server.set.setCode },
+    ]);
+    expect(artCropStorage.read(HASH)).toEqual(crop);
+    expect(server.set.cards[0]!.faceImageHash).toBeNull();
+  });
+
   it("draws, uploads and saves many cards one after another", async () => {
     const count = 30;
     let openUploads = 0;

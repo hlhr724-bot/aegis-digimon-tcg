@@ -79,8 +79,8 @@ export class CustomImageStore {
       return true;
     }
     const { rows: covers } = await this.accounts.pool.query(
-      `SELECT 1 FROM custom_sets s WHERE s.cover_image_hash=$1 AND ${customSetSharedCondition} LIMIT 1`,
-      [hash],
+      `SELECT 1 FROM custom_sets s WHERE s.cover_image_hash=$3 AND ${customSetSharedCondition.sql} LIMIT 1`,
+      [...customSetSharedCondition.values, hash],
     );
     return covers.length > 0;
   }

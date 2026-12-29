@@ -285,7 +285,8 @@ function parseCreateCards(body: unknown): unknown[] {
 }
 
 function parseCard(body: unknown): PutCustomCardRequest {
-  const { facts, artMode, artImageHash, faceImageHash, script, expectedUpdatedAt } = parseCustomRequestBody(body);
+  const { facts, artMode, artImageHash, faceImageHash, script, expectedUpdatedAt, expectedSetCode } =
+    parseCustomRequestBody(body);
   if (
     expectedUpdatedAt !== undefined &&
     expectedUpdatedAt !== null &&
@@ -295,6 +296,7 @@ function parseCard(body: unknown): PutCustomCardRequest {
   }
   return {
     expectedUpdatedAt,
+    expectedSetCode: expectedSetCode === undefined ? undefined : parseSetCode(expectedSetCode),
     facts: facts as CustomCardFacts,
     artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),
     artImageHash: parseImageHash(artImageHash),

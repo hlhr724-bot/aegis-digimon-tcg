@@ -1,3 +1,5 @@
+import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type {
   CustomScriptSuggestion,
   SuggestedClause,
@@ -17,7 +19,15 @@ const JAMMING: CardEffect = {
 };
 
 function createClause(clause: Partial<SuggestedClause>): SuggestedClause {
-  return { section: "effect", text: "Sentence", match: "exact", effectCount: 1, cardIds: [], similar: [], ...clause };
+  return {
+    section: CustomTextSection.EFFECT.value,
+    text: "Sentence",
+    match: CustomClauseMatch.EXACT.value,
+    effectCount: 1,
+    cardIds: [],
+    similar: [],
+    ...clause,
+  };
 }
 
 const suggestion: CustomScriptSuggestion = {
@@ -25,10 +35,10 @@ const suggestion: CustomScriptSuggestion = {
   isComplete: false,
   clauses: [
     createClause({ text: "Draw" }),
-    createClause({ text: "Sing", match: "none", effectCount: 0 }),
-    createClause({ text: "Dance", match: "none", effectCount: 0 }),
+    createClause({ text: "Sing", match: CustomClauseMatch.NONE.value, effectCount: 0 }),
+    createClause({ text: "Dance", match: CustomClauseMatch.NONE.value, effectCount: 0 }),
     createClause({ text: "Memory" }),
-    createClause({ text: "Jam", section: "inherited" }),
+    createClause({ text: "Jam", section: CustomTextSection.INHERITED.value }),
   ],
 };
 
@@ -41,6 +51,38 @@ function readRows(effects: CardEffect[]) {
 }
 
 describe("placing effects next to their sentences", () => {
+  it("reserves a digivolution for its own sentence after a copy limit and rejects stale targets", () => {
+    const script: CompiledCard = {
+      coverage: "full",
+      residual: [],
+      effects: [],
+      digivolutionRequirement: [{ namesExact: ["Mournmon"], cost: 3, isAlternate: true }],
+    };
+    const input: CustomScriptSuggestion = {
+      script: JSON.stringify(script),
+      isComplete: true,
+      clauses: [
+        createClause({
+          text: "You can include up to 50 cards with this card's card number in your deck.",
+          effectCount: 0,
+        }),
+        createClause({
+          text: "[Digivolve] [Mournmon]: Cost 3",
+          effectCount: 0,
+          requirementCounts: { digivolutionRequirement: 1 },
+        }),
+      ],
+    };
+    const rows = getSentenceRows({ suggestion: input, script })[0]!.rows;
+    expect(rows.map((row) => row.requirements.length)).toEqual([0, 1]);
+    expect(rows.map(isSentenceCovered)).toEqual([true, true]);
+    const stale = { ...script, digivolutionRequirement: [{ namesExact: ["Mistmon"], cost: 3, isAlternate: true }] };
+    expect(getSentenceRows({ suggestion: input, script: stale })[0]!.rows.map(isSentenceCovered)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
   it("follows the effect counts of an unchanged suggestion", () => {
     expect(readRows([DRAW, MEMORY, JAMMING])).toEqual([[[0], [], [], [1], []], [[2], []], [[]], [[]], [[]]]);
   });
@@ -52,7 +94,7 @@ describe("placing effects next to their sentences", () => {
 
   it("keeps the actions on repeated sentences separate", () => {
     const sentence = "Everyone sings.";
-    const repeated = createClause({ text: sentence, match: "none", effectCount: 0 });
+    const repeated = createClause({ text: sentence, match: CustomClauseMatch.NONE.value, effectCount: 0 });
     const script: CompiledCard = {
       coverage: "full",
       residual: [],
@@ -69,17 +111,17 @@ describe("placing effects next to their sentences", () => {
   });
 
   it("scopes printed-only text to a single occurrence and section", () => {
-    const repeated = createClause({ text: "Smile.", match: "none", effectCount: 0 });
+    const repeated = createClause({ text: "Smile.", match: CustomClauseMatch.NONE.value, effectCount: 0 });
     const script: CompiledCard = {
       coverage: "full",
       residual: [],
       effects: [],
-      printedOnlyClauses: [{ section: "effect", text: repeated.text, occurrence: 1 }],
+      printedOnlyClauses: [{ section: CustomTextSection.EFFECT.value, text: repeated.text, occurrence: 1 }],
     };
     const input = {
       script: null,
       isComplete: false,
-      clauses: [repeated, repeated, createClause({ ...repeated, section: "inherited" })],
+      clauses: [repeated, repeated, createClause({ ...repeated, section: CustomTextSection.INHERITED.value })],
     };
     const allRows = getSentenceRows({ suggestion: input, script }).flatMap(({ rows }) => rows);
     expect(allRows.map(isSentenceCovered)).toEqual([false, true, false]);
@@ -123,7 +165,10 @@ describe("placing effects next to their sentences", () => {
     const dualSuggestion: CustomScriptSuggestion = {
       script: JSON.stringify({ effects: [DRAW, main] }),
       isComplete: true,
-      clauses: [createClause({ text: "Draw" }), createClause({ text: "[Main] Draw", section: "option" })],
+      clauses: [
+        createClause({ text: "Draw" }),
+        createClause({ text: "[Main] Draw", section: CustomTextSection.OPTION.value }),
+      ],
     };
     const script: CompiledCard = { coverage: "full", residual: [], effects: [DRAW, main] };
     const readSections = (isDual: boolean) =>
@@ -142,7 +187,10 @@ describe("placing effects next to their sentences", () => {
     const linkSuggestion: CustomScriptSuggestion = {
       script: JSON.stringify({ effects: [DRAW, linked] }),
       isComplete: true,
-      clauses: [createClause({ text: "Draw" }), createClause({ text: "Memory", section: "link" })],
+      clauses: [
+        createClause({ text: "Draw" }),
+        createClause({ text: "Memory", section: CustomTextSection.LINK.value }),
+      ],
     };
     const script: CompiledCard = { coverage: "full", residual: [], effects: [DRAW, linked] };
     expect(

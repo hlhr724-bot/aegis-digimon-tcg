@@ -45,8 +45,8 @@ export class CustomDeckStore {
       work: async (database) => {
         const sets = await database.query(
           `SELECT 1 FROM custom_sets s
-           WHERE s.id=$1 AND ((s.account_id=$2 AND s.deleted_at IS NULL) OR (${customSetSharedCondition}))`,
-          [input.setId, accountId],
+           WHERE s.id=$3 AND ((s.account_id=$4 AND s.deleted_at IS NULL) OR (${customSetSharedCondition.sql}))`,
+          [...customSetSharedCondition.values, input.setId, accountId],
         );
         if (sets.rows.length === 0) {
           throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);

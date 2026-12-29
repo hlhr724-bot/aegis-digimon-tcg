@@ -8,10 +8,8 @@ export function isSentenceCovered({
   isPrintedOnly,
   missingDetails,
 }: SentenceRow): boolean {
-  return (
-    !isUnfinished &&
-    (isPrintedOnly ||
-      effectIndexes.length > 0 ||
-      (isUnderstood && clause.effectCount === 0 && missingDetails === undefined))
-  );
+  if (isUnfinished || missingDetails) {
+    return false;
+  }
+  return isPrintedOnly || effectIndexes.length > 0 || (isUnderstood && clause.effectCount === 0);
 }

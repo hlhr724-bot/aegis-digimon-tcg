@@ -88,6 +88,7 @@ type SyncNotice = {
   label: TranslationKey;
 };
 
+type OtherPrintedClausesParams = { target: SentenceRow; removing?: boolean };
 type StartFromParams = { section: CustomTextSection; sentence: string; officialScript: string };
 
 const EMPTY_SCRIPT: CompiledCard = { coverage: "full", effects: [], residual: [] };
@@ -141,7 +142,7 @@ export function EffectsStep({
   const sentences = sectionRows.flatMap(({ section, rows }) =>
     rows.map((row, index) => ({ id: `cc-sentence-${section}-${index}`, row })),
   );
-  function getOtherPrintedClauses(target: SentenceRow, removing = false) {
+  function getOtherPrintedClauses({ target, removing = false }: OtherPrintedClausesParams) {
     return sentences.flatMap(({ row }) => {
       if (!row.isPrintedOnly || row === target) {
         return [];
@@ -189,18 +190,19 @@ export function EffectsStep({
 
   function removeSentenceEffects(row: SentenceRow): ScriptDraft | undefined {
     const isAuthorWork = script.text !== "" && script.origin !== ScriptOrigin.SUGGESTION.value;
-    const hasDetails = row.requirements.length > 0 && row.missingDetails === undefined;
+    const hasDetails = row.requirements.length > 0 || row.missingDetails?.some((change) => change.remove > 0);
     if (!isAuthorWork || !validScript || (row.effectIndexes.length === 0 && !hasDetails && !row.isPrintedOnly)) {
       return undefined;
     }
-    const keptPrintedOnly = getOtherPrintedClauses(row, true);
+    const keptPrintedOnly = getOtherPrintedClauses({ target: row, removing: true });
     const remaining: CompiledCard = {
       ...validScript,
       printedOnly: undefined,
       printedOnlyClauses: keptPrintedOnly.length > 0 ? keptPrintedOnly : undefined,
       effects: validScript.effects.filter((_, index) => !row.effectIndexes.includes(index)),
     };
-    for (const { key, start, count } of row.requirements) {
+    const outdated = row.missingDetails?.map(({ key, start, remove }) => ({ key, start, count: remove })) ?? [];
+    for (const { key, start, count } of [...row.requirements, ...outdated]) {
       const kept = validScript[key]?.filter((_, index) => index < start || index >= start + count);
       if (kept?.length) {
         Object.assign(remaining, { [key]: kept });
@@ -280,6 +282,15 @@ export function EffectsStep({
       onClose={() => setSentenceTarget(undefined)}
       onApply={({ section: { value, textKey }, text }) => {
         setSentenceTarget(undefined);
+        const edit = sentenceTarget.edit;
+        const row = edit && sectionRows.find((entry) => entry.section === value)?.rows[edit.previousClauses.length];
+        const changedScript =
+          row && (row.requirements.length || row.missingDetails || row.isPrintedOnly)
+            ? removeSentenceEffects(row)
+            : undefined;
+        if (changedScript) {
+          onScriptChange(changedScript);
+        }
         onFactsChange({ [textKey]: text });
         setSentenceChange({
           id: (sentenceChange?.id ?? 0) + 1,
@@ -290,7 +301,7 @@ export function EffectsStep({
           messageKey: sentenceTarget.edit
             ? "customCards.editor.clause.replaced"
             : "customCards.editor.clause.effectAdded",
-          scripts: { before: script, after: script },
+          scripts: { before: script, after: changedScript ?? script },
         });
       }}
     />
@@ -556,7 +567,7 @@ export function EffectsStep({
                           missingDetails={row.missingDetails}
                           requirements={row.requirements}
                           printedLocation={row.location}
-                          otherPrintedClauses={getOtherPrintedClauses(row)}
+                          otherPrintedClauses={getOtherPrintedClauses({ target: row })}
                           isPrintedOnly={row.isPrintedOnly}
                           messages={messages}
                           onEdited={

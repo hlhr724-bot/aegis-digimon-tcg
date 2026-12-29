@@ -1,11 +1,8 @@
-import { customCardLimits } from "#shared/customCards/customCardLimits";
+import { countFreeCustomCardSlots } from "#shared/customCards/countFreeCustomCardSlots";
 import type { OwnCustomSetSummary } from "#shared/customCards/CustomSetContracts";
 
-export function canAddCustomCard({
-  cardCount,
-  retiredCardNumbers = [],
-}: Pick<OwnCustomSetSummary, "cardCount" | "retiredCardNumbers">): boolean {
-  return (
-    cardCount < customCardLimits.cardsPerSet && cardCount + retiredCardNumbers.length < customCardLimits.cardNumberMax
-  );
+type Params = Pick<OwnCustomSetSummary, "cardCount" | "retiredCardNumbers">;
+
+export function canAddCustomCard(set: Params): boolean {
+  return countFreeCustomCardSlots(set) > 0;
 }

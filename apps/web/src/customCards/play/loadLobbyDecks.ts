@@ -1,6 +1,7 @@
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import { AccountApiError } from "@/account/client";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { customBuildStore } from "@/customCards/builds/customBuildStore";
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
@@ -29,8 +30,9 @@ async function getBuild(source: Source, target: CustomPlayTarget): Promise<numbe
 }
 
 export async function loadLobbyDecks({ library, target, limit }: Params) {
+  const sources = library.sets.slice(0, limit);
   const results = await Promise.allSettled(
-    library.sets.slice(0, limit).map(async (source): Promise<LobbyDeck[]> => {
+    sources.map(async (source): Promise<LobbyDeck[]> => {
       const build = await getBuild(source, target);
       if (build === undefined) return [];
       const reference = { setId: source.setId, build };
@@ -45,9 +47,16 @@ export async function loadLobbyDecks({ library, target, limit }: Params) {
       }));
     }),
   );
+  const available = sources.filter((_, index) => results[index]?.status === "fulfilled");
+  const deckSet = target.setId ? available.find(({ setId }) => setId === target.setId) : available[0];
   const decks = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
   return {
     decks: decks.sort((first, second) => Number(first.isShowcase) - Number(second.isShowcase)),
-    failed: results.some((result) => result.status === "rejected"),
+    deckSet,
+    failed: results.some(
+      (result) =>
+        result.status === "rejected" &&
+        (!deckSet || !(result.reason instanceof AccountApiError && result.reason.status === 404)),
+    ),
   };
 }

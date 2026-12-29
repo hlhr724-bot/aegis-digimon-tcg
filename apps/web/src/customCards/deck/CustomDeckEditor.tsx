@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CustomDeckContents } from "@aegis/shared/customCards/CustomDeckContracts";
 import { getCustomDeckStatus } from "@aegis/shared/customCards/getCustomDeckStatus";
 import { CustomCardZoomDialog } from "@/customCards/components/CustomCardZoomDialog";
@@ -68,7 +68,7 @@ export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDe
     };
   }, [contentsKey]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (shouldMoveFocus.current) {
       shouldMoveFocus.current = false;
       (isDeckOpen ? panelRef : poolRef).current?.focus();

@@ -1,3 +1,5 @@
+import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
+import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
 import { useRef, useState, type FormEvent } from "react";
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
@@ -54,6 +56,14 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
         setId,
         request: { name: name.trim(), description: description.trim(), ...(!isCodeLocked && { setCode }) },
       });
+      if (saved.setCode !== set.setCode) {
+        for (const { cardNumber, artImageHash, faceImageHash } of set.cards) {
+          const crop = faceImageHash && artCropStorage.read(faceImageHash);
+          if (crop && artImageHash) {
+            artCropStorage.write({ hash: getDraftCropKey({ setId, cardNumber, artImageHash }), crop });
+          }
+        }
+      }
       onChanged(saved);
       onSaved();
     });

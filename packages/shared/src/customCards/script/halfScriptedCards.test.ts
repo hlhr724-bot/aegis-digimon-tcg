@@ -1,3 +1,4 @@
+import { CustomTextSection } from "#shared/customCards/CustomTextSection";
 import { describe, expect, it } from "vitest";
 import { getHalfScriptedSentences } from "#shared/customCards/getHalfScriptedSentences";
 import { hasCustomScriptForTexts } from "#shared/customCards/hasCustomScriptForTexts";
@@ -43,10 +44,10 @@ describe("half-scripted custom cards", () => {
   it("requires a matching section before an option sentence counts as printed only", () => {
     const text = "[Main] Smile.";
     const texts = { effectText: text, optionEffectText: text };
-    const main = { section: "effect" as const, occurrence: 0, text };
+    const main = { section: CustomTextSection.EFFECT.value, occurrence: 0, text };
     const script = { effects: [], printedOnlyClauses: [main] };
     expect(hasCustomScriptForTexts({ texts, script })).toBe(false);
-    const option = { ...main, section: "option" as const };
+    const option = { ...main, section: CustomTextSection.OPTION.value };
     expect(hasCustomScriptForTexts({ texts, script: { effects: [], printedOnlyClauses: [option] } })).toBe(true);
     expect(listProblems(script)).toEqual([]);
     expect(listProblems({ effects: [], printedOnlyClauses: [{ text, section: "other" }] }).length).toBeGreaterThan(0);

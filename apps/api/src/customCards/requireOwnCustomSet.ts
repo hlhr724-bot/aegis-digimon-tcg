@@ -8,14 +8,14 @@ export async function requireOwnCustomSet({
   database,
   accountId,
   setId,
-}: Params): Promise<{ retiredCardNumbers: number[] }> {
-  const { rows } = await database.query<{ retired_card_numbers: number[] }>(
-    "SELECT retired_card_numbers FROM custom_sets WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL",
+}: Params): Promise<{ retiredCardNumbers: number[]; setCode: string }> {
+  const { rows } = await database.query<{ retired_card_numbers: number[]; set_code: string }>(
+    "SELECT retired_card_numbers, set_code FROM custom_sets WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL",
     [setId, accountId],
   );
   const row = rows[0];
   if (!row) {
     throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
   }
-  return { retiredCardNumbers: row.retired_card_numbers };
+  return { retiredCardNumbers: row.retired_card_numbers, setCode: row.set_code };
 }

@@ -70,12 +70,10 @@ describe("creating many custom cards at once", () => {
     expect(await listNumbers()).toHaveLength(120);
   });
 
-  it("counts the numbers left after the highest one", async () => {
+  it("continues in free gaps when a batch reaches the highest number", async () => {
     await putCard(998);
-    const refused = await sendCards(Array(2).fill(customCardFacts));
-    expect([refused.status, await refused.json()]).toEqual([409, { error: "limit_reached", freeCardSlots: 1 }]);
-    expect((await sendCards([customCardFacts])).status).toBe(200);
-    expect(await listNumbers()).toEqual([998, 999]);
+    expect((await sendCards([customCardFacts, customCardFacts])).status).toBe(200);
+    expect(await listNumbers()).toEqual([1, 998, 999]);
   });
 
   it.each([

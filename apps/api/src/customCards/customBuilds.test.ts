@@ -1,3 +1,6 @@
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
@@ -90,6 +93,27 @@ describe("custom set builds", () => {
     expect(payload.showcaseDecks[0]!.mainDeck.slice(3, 5)).toEqual([`CC${setId}B1-001`, `CC${setId}B1-002`]);
     expect(payload.byteSize).toBeGreaterThan(1000);
   });
+
+  it.each([false, true])(
+    "drops stale printed-only paths on publish and preserves repeated active ones (repeat %s)",
+    async (repeat) => {
+      const printed = "[Digivolve] [Mistmon]: Cost 2";
+      const active = "[Digivolve] [Mournmon]: Cost 3";
+      const effectText = (repeat ? [printed, printed, active] : [printed, active]).join("\n");
+      const mist = { namesExact: ["Mistmon"], isAlternate: true, cost: 2 };
+      const mourn = { namesExact: ["Mournmon"], isAlternate: true, cost: 3 };
+      const script = JSON.stringify({
+        effects: [],
+        digivolutionRequirement: repeat ? [mist, mist, mourn] : [mist, mourn],
+        printedOnlyClauses: [{ text: printed, section: CustomTextSection.EFFECT.value, occurrence: 0 }],
+      });
+      await server.addCard({ user: author, setId, facts: { ...customCardFacts, effectText }, script });
+      await server.publish({ user: author, setId });
+      expect((await getPayload(1)).cards[0]?.compiled?.digivolutionRequirement).toEqual(
+        repeat ? [mist, mourn] : [mourn],
+      );
+    },
+  );
 
   it("publishes a printed credit without changing the owner of the set", async () => {
     await server.addCard({ user: author, setId, facts: { ...customCardFacts, creatorName: "  A. Costa  " } });
@@ -191,19 +215,23 @@ describe("custom set builds", () => {
     const hash = payload.cards[0]!.definition.custom.faceImageHash;
     const path = `/account/custom-sets/${setId}`;
     const buildPath = `/community/custom-sets/${setId}/builds/1`;
-    const visibility = (value: string) =>
+    const setVisibility = (value: CustomSetVisibility) =>
       server.read<OwnCustomSet>({ method: "PATCH", path, user: author, body: { visibility: value } });
-    expect(await visibility("draft")).toMatchObject({ updatedAt });
+    expect(await setVisibility(CustomSetVisibility.DRAFT.value)).toMatchObject({ updatedAt });
     const builds = new CustomBuildStore(server.accounts);
     const reference = { setId, build: 1 };
-    expect((await builds.getRoomSet({ reference, accountId: other.id, playMode: "queue" }))?.isAllowed).toBe(false);
-    expect((await builds.getRoomSet({ reference, accountId: author.id, playMode: "bot" }))?.isAllowed).toBe(true);
+    expect(
+      (await builds.getRoomSet({ reference, accountId: other.id, playMode: CustomPlayMode.QUEUE.value }))?.isAllowed,
+    ).toBe(false);
+    expect(
+      (await builds.getRoomSet({ reference, accountId: author.id, playMode: CustomPlayMode.BOT.value }))?.isAllowed,
+    ).toBe(true);
     expect((await server.call({ method: "GET", path: buildPath, user: other })).status).toBe(404);
     expect((await server.call({ method: "GET", path: buildPath })).status).toBe(404);
     expect(await getPayload(1, author)).toEqual(payload);
     const imagePath = `/community/custom-sets/images/${hash}`;
     expect((await server.call({ method: "GET", path: imagePath, user: other })).status).toBe(404);
-    expect(await visibility("unlisted")).toMatchObject({ updatedAt });
+    expect(await setVisibility(CustomSetVisibility.UNLISTED.value)).toMatchObject({ updatedAt });
     expect(await getPayload(1, other)).toEqual(payload);
     expect((await server.call({ method: "GET", path: imagePath, user: other })).status).toBe(200);
     expect(await server.publish({ user: author, setId })).toEqual(published);
@@ -263,14 +291,20 @@ describe("custom set builds", () => {
     const builds = new CustomBuildStore(server.accounts);
     await server.addCard({ user: author, setId });
     await server.publish({ user: author, setId, kind: "preview" });
-    const isAllowed = async (build: number, accountId: string | null, playMode: "bot" | "queue") =>
+    const isAllowed = async (build: number, accountId: string | null, playMode: CustomPlayMode.BOT.value | "queue") =>
       (await builds.getRoomSet({ reference: { setId, build }, accountId, playMode }))?.isAllowed;
     expect(await isAllowed(1, author.id, "bot")).toBe(true);
     expect(await isAllowed(1, author.id, "queue")).toBe(false);
     expect(await isAllowed(1, other.id, "bot")).toBe(false);
     expect(await isAllowed(1, null, "bot")).toBe(false);
     await server.publish({ user: author, setId });
-    expect(await builds.getRoomSet({ reference: { setId, build: 2 }, accountId: null, playMode: "queue" })).toEqual({
+    expect(
+      await builds.getRoomSet({
+        reference: { setId, build: 2 },
+        accountId: null,
+        playMode: CustomPlayMode.QUEUE.value,
+      }),
+    ).toEqual({
       set: {
         setId,
         build: 2,

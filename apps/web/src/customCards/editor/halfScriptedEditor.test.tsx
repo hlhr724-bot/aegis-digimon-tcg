@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,7 +51,7 @@ describe("half-scripted sentences in the card editor", () => {
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(JSON.parse(savedCards[0]?.script ?? "")).toEqual({
       effects: [],
-      printedOnlyClauses: [{ section: "effect", text: SENTENCE, occurrence: 0 }],
+      printedOnlyClauses: [{ section: CustomTextSection.EFFECT.value, text: SENTENCE, occurrence: 0 }],
     });
   });
 
@@ -64,7 +65,7 @@ describe("half-scripted sentences in the card editor", () => {
     openCardEditor({
       set,
       cardNumber: 1,
-      suggest: () => ({ ...suggestion, clauses: [main, { ...main, section: "inherited" }] }),
+      suggest: () => ({ ...suggestion, clauses: [main, { ...main, section: CustomTextSection.INHERITED.value }] }),
     });
     await screen.findByLabelText("Card name");
     const steps = within(screen.getByRole("navigation", { name: "Card steps" }));

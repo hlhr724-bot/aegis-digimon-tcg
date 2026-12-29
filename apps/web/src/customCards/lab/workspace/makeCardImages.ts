@@ -1,9 +1,8 @@
-import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
+import { loadCustomArt } from "@/customCards/editor/art/loadCustomArt";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { CustomCardsApiError } from "@/customCards/api/CustomCardsApiError";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { saveCard } from "@/customCards/editor/draft/saveCard";
-import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
 import type { CardImageFailure } from "@/customCards/lab/workspace/CardImageFailure";
 import { listCardsWithoutImage } from "@/customCards/lab/workspace/listCardsWithoutImage";
 import { retryWhenBusy } from "@/customCards/lab/workspace/retryWhenBusy";
@@ -29,13 +28,15 @@ const MAX_FAILURES_IN_A_ROW = 3;
 export async function makeCardImages({ setId, lastCardNumbers, signal, onProgress }: Params): Promise<Result> {
   const { name: setName, setCode, cards } = await customCardsApi.getMySet({ setId });
   const isLast = ({ cardNumber }: { cardNumber: number }) => lastCardNumbers.includes(cardNumber);
-  const queue = listCardsWithoutImage(cards).sort((first, second) => Number(isLast(first)) - Number(isLast(second)));
+  const queue = listCardsWithoutImage({ setId, cards }).sort(
+    (first, second) => Number(isLast(first)) - Number(isLast(second)),
+  );
   const failures: CardImageFailure[] = [];
   let skippedCount = 0;
   let madeCount = 0;
   let failedInARow = 0;
   let isBusy = false;
-  for (const [index, { cardNumber, facts, script, updatedAt }] of queue.entries()) {
+  for (const [index, { cardNumber, facts, script, updatedAt, artCrop, artImageHash, artMode }] of queue.entries()) {
     if (signal.aborted || failedInARow === MAX_FAILURES_IN_A_ROW) {
       break;
     }
@@ -44,6 +45,7 @@ export async function makeCardImages({ setId, lastCardNumbers, signal, onProgres
     isBusy = false;
     await waitFor(0);
     try {
+      const art = artImageHash ? { blob: await loadCustomArt(artImageHash), hash: artImageHash } : null;
       await retryWhenBusy({
         signal,
         onBusy: () => {
@@ -55,9 +57,9 @@ export async function makeCardImages({ setId, lastCardNumbers, signal, onProgres
             setId,
             expectedUpdatedAt: updatedAt,
             facts,
-            face: { setName, setCode, cardNumber, artMode: CustomCardArtMode.NONE.value },
-            art: null,
-            artCrop: defaultCustomCardArtCrop,
+            face: { setName, setCode, cardNumber, artMode },
+            art,
+            artCrop,
             script,
           }),
       });

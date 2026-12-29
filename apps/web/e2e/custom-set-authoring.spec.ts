@@ -3,6 +3,29 @@ import type { OwnCustomSet, OwnCustomSetsResponse } from "@aegis/shared/customCa
 import { expect, type Locator, type Page } from "@playwright/test";
 import { RED_DECK } from "../../api/dist/engine/testDecks.js";
 import { customCardsTest as test } from "./customCards/customCardsTest";
+import type { MemoryAccount, MemoryApi } from "@e2e/customCards/startMemoryApi";
+
+type ReviewSetParams = { api: MemoryApi; account: MemoryAccount };
+type EffectEditorParams = { page: Page; effectText: string };
+
+async function createReviewSet({ api, account }: ReviewSetParams) {
+  return api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { name: "Lab Review", setCode: "LBR", description: "" },
+  });
+}
+
+async function openEffectEditor({ page, effectText }: EffectEditorParams) {
+  await page.goto("/community/custom/lab");
+  await page.getByRole("button", { name: "Add card: Lab Review" }).click();
+  await page.getByRole("textbox", { name: "Card name", exact: true }).fill("Motionmon");
+  await page.getByRole("textbox", { name: "Effect", exact: true }).fill(effectText);
+  const steps = page.getByRole("navigation", { name: "Card steps" });
+  await steps.getByRole("button", { name: "Effects" }).click();
+  return steps;
+}
 
 type CardParams = { page: Page; name: string; kind?: "Digi-Egg" };
 
@@ -537,18 +560,8 @@ test("editing an alternate digivolution cost updates both the card text and the 
   signUp,
 }) => {
   const { page, account } = await signUp({ name: "Cost Check", width: 1330, height: 880 });
-  const { setId } = await api.request<OwnCustomSet>({
-    account,
-    method: "POST",
-    path: "/account/custom-sets",
-    body: { name: "Lab Review", setCode: "LBR", description: "" },
-  });
-  await page.goto("/community/custom/lab");
-  await page.getByRole("button", { name: "Add card: Lab Review" }).click();
-  await page.getByRole("textbox", { name: "Card name", exact: true }).fill("Motionmon");
-  await page.getByRole("textbox", { name: "Effect", exact: true }).fill("[Digivolve] [Mournmon]: Cost 3");
-  const steps = page.getByRole("navigation", { name: "Card steps" });
-  await steps.getByRole("button", { name: "Effects" }).click();
+  const { setId } = await createReviewSet({ api, account });
+  await openEffectEditor({ page, effectText: "[Digivolve] [Mournmon]: Cost 3" });
   const value = page.getByRole("button", { name: "Change: 3", exact: true });
   await expect(value).toBeVisible({ timeout: 10000 });
   await value.click();
@@ -570,18 +583,8 @@ test("testing a new card against the bot creates a private preview and opens a p
   signUp,
 }) => {
   const { page, account } = await signUp({ name: "Preview Check", width: 1330, height: 880 });
-  const { setId } = await api.request<OwnCustomSet>({
-    account,
-    method: "POST",
-    path: "/account/custom-sets",
-    body: { name: "Lab Review", setCode: "LBR", description: "" },
-  });
-  await page.goto("/community/custom/lab");
-  await page.getByRole("button", { name: "Add card: Lab Review" }).click();
-  await page.getByRole("textbox", { name: "Card name", exact: true }).fill("Motionmon");
-  await page.getByRole("textbox", { name: "Effect", exact: true }).fill("[On Play] Gain 1 memory.");
-  const steps = page.getByRole("navigation", { name: "Card steps" });
-  await steps.getByRole("button", { name: "Effects" }).click();
+  const { setId } = await createReviewSet({ api, account });
+  const steps = await openEffectEditor({ page, effectText: "[On Play] Gain 1 memory." });
   await page.getByRole("button", { name: "Confirm effects", exact: true }).click();
   await steps.getByRole("button", { name: "Check" }).click();
   await page.getByRole("button", { name: "Test against the bot", exact: true }).click();
@@ -595,14 +598,30 @@ test("testing a new card against the bot creates a private preview and opens a p
   await expect(page.getByRole("button", { name: "Add Motionmon, 0 in deck", exact: true })).toBeVisible();
 });
 
+test("a second tab keeps its draft without overwriting the newer card", async ({ api, signUp }) => {
+  const { page, context, account } = await signUp({ name: "Two Editors" });
+  const { setId } = await createReviewSet({ api, account });
+  await page.goto("/community/custom/sets/" + setId + "/edit");
+  await openNewCard({ page, name: "Motionmon" });
+  await saveCard(page);
+  const other = await context.newPage();
+  await other.goto(page.url());
+  const otherName = other.getByRole("textbox", { name: "Card name", exact: true });
+  await expect(otherName).toHaveValue("Motionmon");
+  await otherName.fill("Other draft");
+  await page.getByRole("textbox", { name: "Card name", exact: true }).fill("Newer card");
+  await saveCard(page);
+  await other.getByRole("button", { name: "Save card", exact: true }).click();
+  await expect(other.getByText(/This card changed\. Reload the set before saving again\./)).toBeVisible();
+  await expect(otherName).toHaveValue("Other draft");
+  const set = await api.request<OwnCustomSet>({ account, path: "/account/custom-sets/" + setId });
+  expect(set.cards[0]!.facts.name).toBe("Newer card");
+  await other.close();
+});
+
 test("batch image generation skips a card deleted in another tab", async ({ api, signUp }) => {
   const { page, account } = await signUp({ name: "Image Check", width: 1330, height: 880 });
-  const { setId } = await api.request<OwnCustomSet>({
-    account,
-    method: "POST",
-    path: "/account/custom-sets",
-    body: { name: "Lab Review", setCode: "LBR", description: "" },
-  });
+  const { setId } = await createReviewSet({ api, account });
   const path = "/account/custom-sets/" + setId;
   const cardPath = path + "/cards/1";
   const facts = {

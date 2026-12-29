@@ -25,9 +25,9 @@ export class CustomLibraryStore {
       [accountId],
     );
     const { rows: sets } = await this.accounts.pool.query<CustomSetSummaryRow>(
-      `${customSetSummarySql} WHERE ${customSetSharedCondition}
-         AND s.id IN (SELECT set_id FROM custom_set_library WHERE account_id=$1)`,
-      [accountId],
+      `${customSetSummarySql} WHERE ${customSetSharedCondition.sql}
+         AND s.id IN (SELECT set_id FROM custom_set_library WHERE account_id=$3)`,
+      [...customSetSharedCondition.values, accountId],
     );
     const setsById = new Map(sets.map((set) => [set.set_id, set]));
     return added.flatMap((row) => {
@@ -44,8 +44,8 @@ export class CustomLibraryStore {
       accountId,
       work: async (database) => {
         const { rows } = await database.query<CustomSetSummaryRow>(
-          `${customSetSummarySql} WHERE s.id=$1 AND ${customSetSharedCondition}`,
-          [setId],
+          `${customSetSummarySql} WHERE s.id=$3 AND ${customSetSharedCondition.sql}`,
+          [...customSetSharedCondition.values, setId],
         );
         const set = rows[0];
         if (set === undefined) {
@@ -56,8 +56,8 @@ export class CustomLibraryStore {
         }
         const others = await database.query<{ count: string }>(
           `SELECT count(*) AS count FROM custom_set_library l JOIN custom_sets s ON s.id=l.set_id
-           WHERE l.account_id=$1 AND l.set_id<>$2 AND ${customSetSharedCondition}`,
-          [accountId, setId],
+           WHERE l.account_id=$3 AND l.set_id<>$4 AND ${customSetSharedCondition.sql}`,
+          [...customSetSharedCondition.values, accountId, setId],
         );
         if (Number(others.rows[0]?.count) >= customCardLimits.librarySetsPerAccount) {
           throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);

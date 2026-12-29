@@ -1,3 +1,5 @@
+import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type {
   CustomScriptSuggestion,
   SuggestedClause,
@@ -31,8 +33,8 @@ function setup(amounts: number[]) {
   };
   const main: SuggestedClause = {
     text: one,
-    section: "effect",
-    match: "exact",
+    section: CustomTextSection.EFFECT.value,
+    match: CustomClauseMatch.EXACT.value,
     effectCount: 1,
     cardIds: [],
     similar: [],
@@ -44,10 +46,12 @@ function setup(amounts: number[]) {
       main,
       ...facts.inheritedEffectText
         .split("\n")
-        .map((text): SuggestedClause => ({ ...main, section: "inherited", text })),
+        .map((text): SuggestedClause => ({ ...main, section: CustomTextSection.INHERITED.value, text })),
     ],
   };
-  const rows = getSentenceRows({ suggestion, script: previous }).find(({ section }) => section === "inherited")!.rows;
+  const rows = getSentenceRows({ suggestion, script: previous }).find(
+    ({ section }) => section === CustomTextSection.INHERITED.value,
+  )!.rows;
   return { facts, previous, suggestion, textKey: "inheritedEffectText" as const, rows };
 }
 
@@ -98,9 +102,9 @@ describe("updating a printed effect in place", () => {
       script: formatCustomScript(previous),
       isComplete: true,
       clauses: [first, second].map((text) => ({
-        section: "effect",
+        section: CustomTextSection.EFFECT.value,
         text,
-        match: "exact",
+        match: CustomClauseMatch.EXACT.value,
         effectCount: 0,
         requirementCounts: { digivolutionRequirement: 1 },
         cardIds: [],
@@ -126,6 +130,56 @@ describe("updating a printed effect in place", () => {
     });
     expect(result?.printedChange?.after).toBe(first + "\n[Digivolve] [Mistmon]: Cost 2");
     expect(result?.reading.suggestion.clauses[1]?.text).toBe("[Digivolve] [Mistmon]: Cost 2");
+  });
+
+  it("keeps a granted digivolution cost in sync without changing the condition or target", () => {
+    const { facts } = setup([1]);
+    const text =
+      "[Your Turn] While you have a Tamer with [Voyage] in its text, this Digimon may digivolve into a [Fleet] trait Digimon card in your hand for a digivolution cost of 3, ignoring digivolution requirements.";
+    facts.effectText = text;
+    const previous: CompiledCard = {
+      coverage: "full",
+      residual: [],
+      effects: [],
+      baseGrantedDigivolve: [
+        {
+          target: { traits: ["Fleet"] },
+          cost: 3,
+          ignoreRequirements: true,
+          sourceZones: ["hand"],
+          condition: { kind: "tamerHasText", text: "Voyage" },
+        },
+      ],
+    };
+    const suggestion: CustomScriptSuggestion = {
+      script: formatCustomScript(previous),
+      isComplete: true,
+      clauses: [
+        {
+          section: CustomTextSection.EFFECT.value,
+          text,
+          match: CustomClauseMatch.EXACT.value,
+          effectCount: 0,
+          requirementCounts: { baseGrantedDigivolve: 1 },
+          cardIds: [],
+          similar: [],
+        },
+      ],
+    };
+    const row = getSentenceRows({ suggestion, script: previous })[0]!.rows[0]!;
+    const edited = { ...previous, baseGrantedDigivolve: [{ ...previous.baseGrantedDigivolve![0]!, cost: 2 }] };
+    const result = syncPrintedSentence({
+      facts,
+      textKey: "effectText",
+      suggestion,
+      row,
+      previousClauses: [],
+      previous,
+      edited,
+    });
+    const expected = text.replace("cost of 3", "cost of 2");
+    expect(result?.printedChange?.after).toBe(expected);
+    expect(result?.reading.suggestion.script).toBe(formatCustomScript(edited));
   });
 
   it("keeps the original when the new version would exceed the printed text limit", () => {

@@ -1,18 +1,13 @@
-import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { listFreeCustomCardNumbers } from "@aegis/shared/customCards/listFreeCustomCardNumbers";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 
 export function getNextCardNumber({
   cards,
-  retiredCardNumbers = [],
-}: Pick<OwnCustomSet, "cards" | "retiredCardNumbers">): number {
-  const numbers = new Set([...retiredCardNumbers, ...cards.map(({ cardNumber }) => cardNumber)]);
-  const next = Math.max(0, ...numbers) + 1;
-  if (next <= customCardLimits.cardNumberMax) {
-    return next;
-  }
-  let firstFree = 1;
-  while (numbers.has(firstFree)) {
-    firstFree += 1;
-  }
-  return firstFree;
+  retiredCardNumbers,
+}: Pick<OwnCustomSet, "cards" | "retiredCardNumbers">): number | undefined {
+  const free = listFreeCustomCardNumbers({
+    cardNumbers: cards.map(({ cardNumber }) => cardNumber),
+    retiredCardNumbers,
+  });
+  return free[0];
 }
