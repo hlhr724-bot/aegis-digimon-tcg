@@ -11,13 +11,15 @@ import type { ScriptReading } from "@/customCards/editor/draft/ScriptDraft";
 import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
 import { SuggestionStatus } from "@/customCards/editor/effects/SuggestionStatus";
 
+type SuggestionResult = { suggestion: CustomScriptSuggestion; previous?: CustomScriptSuggestion };
+
 type Params = {
   setId: string;
   facts: CustomCardFacts;
   isEnabled: boolean;
   reading?: ScriptReading;
-  beforeTextEdit?: CustomCardFacts;
-  onSuggestion: (result: { suggestion: CustomScriptSuggestion; previous?: CustomScriptSuggestion }) => void;
+  beforeTextEdit?: SuggestCustomScriptRequest;
+  onSuggestion: (result: SuggestionResult) => void;
 };
 
 export type UsedScriptSuggestion = {
@@ -33,7 +35,7 @@ const REQUEST_INTERVAL_MS = 1_100;
 const LIMITED_PAUSE_MS = 5_000;
 const TOO_MANY_REQUESTS = 429;
 
-function getSuggestionRequest(facts: CustomCardFacts): SuggestCustomScriptRequest {
+function getSuggestionRequest(facts: SuggestCustomScriptRequest): SuggestCustomScriptRequest {
   const request: SuggestCustomScriptRequest = {};
   for (const { textKey } of Object.values(CustomTextSection)) {
     const text = facts[textKey]?.trim();
@@ -56,6 +58,7 @@ export function useScriptSuggestion({
   const [failure, setFailure] = useState<Failure>();
   const [attempt, setAttempt] = useState(0);
   const nextRequestAt = useRef(0);
+  const applied = useRef<ScriptReading | undefined>(undefined);
   const latest = useRef({ facts, onSuggestion });
   const textKey = getPrintedTextKey(facts);
   const answer = reading?.textKey === textKey ? reading : response;
@@ -67,9 +70,18 @@ export function useScriptSuggestion({
   }, [facts, onSuggestion]);
 
   useEffect(() => {
-    if (!isEnabled || isAnswered) {
+    if (!isEnabled) {
+      applied.current = undefined;
       return undefined;
     }
+    if (isAnswered) {
+      if (response && answer === response && applied.current !== response) {
+        latest.current.onSuggestion({ suggestion: response.suggestion });
+      }
+      applied.current = answer;
+      return undefined;
+    }
+    applied.current = undefined;
     let isCurrent = true;
     let timeoutId: number;
 
@@ -93,7 +105,9 @@ export function useScriptSuggestion({
         });
         if (isCurrent) {
           setFailure(undefined);
-          setAnswer({ textKey, suggestion });
+          const result = { textKey, suggestion };
+          applied.current = result;
+          setAnswer(result);
           latest.current.onSuggestion({ suggestion, previous });
         }
       } catch (error) {
@@ -116,7 +130,7 @@ export function useScriptSuggestion({
       isCurrent = false;
       window.clearTimeout(timeoutId);
     };
-  }, [setId, textKey, isEnabled, isAnswered, attempt, beforeTextEdit, reading, response]);
+  }, [setId, textKey, isEnabled, isAnswered, answer, attempt, beforeTextEdit, reading, response]);
 
   function getStatus(): SuggestionStatus {
     if (isAnswered) {

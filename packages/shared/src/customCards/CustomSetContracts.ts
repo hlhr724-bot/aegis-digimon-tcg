@@ -105,6 +105,7 @@ export interface CreateCustomSetRequest {
 }
 
 export interface UpdateCustomSetRequest {
+  expectedDetails?: CreateCustomSetRequest;
   setCode?: string;
   name?: string;
   description?: string;

@@ -18,16 +18,25 @@ import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = Pick<CustomCardsScreenProps, "signedIn" | "navigate"> & {
   payload: CustomBuildPayload;
+  code: string;
+  preferredDeckId?: string;
   mode: CustomRoomMode;
   onJoin: (deck: CustomMatchDeck) => void;
   onLeave: () => void;
 };
 
-export function RoomDeckChoice({ payload, mode, signedIn, navigate, onJoin, onLeave }: Props) {
+export function RoomDeckChoice({ payload, code, preferredDeckId, mode, signedIn, navigate, onJoin, onLeave }: Props) {
   const { t } = useTranslation();
   const { decks, isLoading, error, reload } = usePlayDecks({ payload, signedIn });
-  const [deckId, setDeckId] = useState<string>();
-  const selected = decks.find((candidate) => candidate.deckId === deckId);
+  const [choice, setChoice] = useState(() =>
+    preferredDeckId ? { deckId: preferredDeckId, isShowcase: false } : undefined,
+  );
+  const selected = decks.find(
+    ({ deckId, isShowcase, deck }) =>
+      deckId === choice?.deckId &&
+      isShowcase === choice.isShowcase &&
+      getDeckPlayModes({ deck, payload }).includes(mode),
+  );
 
   if (isLoading) {
     return <LabSkeleton shape="rows" />;
@@ -47,7 +56,7 @@ export function RoomDeckChoice({ payload, mode, signedIn, navigate, onJoin, onLe
           <LoadFailure title={t("customCards.play.decksFailed")} error={error} onRetry={() => void reload()} />
         ) : null}
         {decks.length > 0 ? (
-          <PlayDeckList decks={decks} payload={payload} selectedDeckId={deckId} onSelect={setDeckId} roomMode={mode} />
+          <PlayDeckList decks={decks} payload={payload} selected={selected} onSelect={setChoice} roomMode={mode} />
         ) : null}
         {hasPlayableDeck ? null : (
           <EmptyState
@@ -58,7 +67,11 @@ export function RoomDeckChoice({ payload, mode, signedIn, navigate, onJoin, onLe
               signedIn ? (
                 <LabLink
                   className="cc-text-link"
-                  route={customCardsRoutes.newDeck({ setId: payload.setId, build: payload.build })}
+                  route={customCardsRoutes.newDeck({
+                    setId: payload.setId,
+                    build: payload.build,
+                    room: { code, mode },
+                  })}
                   navigate={navigate}
                 >
                   {t("customCards.action.buildDeck")}

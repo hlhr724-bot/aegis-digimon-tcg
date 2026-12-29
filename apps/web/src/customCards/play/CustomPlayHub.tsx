@@ -71,6 +71,64 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
       : customCardsRoutes.newDeck({ setId, build: initialTarget.setId === setId ? initialTarget.build : undefined });
   }
   const failed = error || choices.error || choices.value?.failed;
+  function getEmptyContent() {
+    if (!noSets) {
+      return { title: "customCards.play.noDeckTitle", body: "customCards.play.noDeckBody" } as const;
+    }
+    if (signedIn) {
+      return { title: "customCards.play.noSetTitle", body: "customCards.play.noSetBody" } as const;
+    }
+    return { title: "customCards.play.signedOutTitle", body: "customCards.play.signedOutBody" } as const;
+  }
+
+  function renderSetup() {
+    if (selected) {
+      return (
+        <PlayForm
+          key={JSON.stringify([selected.payload.setId, selected.payload.build])}
+          selectedDeck={selected}
+          decks={decks}
+          target={target}
+          launchSlot={launchSlot}
+          onChooseDeck={() => picker.current?.scrollIntoView({ block: "center" })}
+          onStartMatch={onStartMatch}
+        />
+      );
+    }
+    if (!choices.value && !failed) {
+      return <LabSkeleton shape="rows" />;
+    }
+    if (isMissingDeck && !failed) {
+      return <Alert tone="danger">{t("customCards.error.deckNotFound")}</Alert>;
+    }
+    if (!deckSet && failed) {
+      return null;
+    }
+    const content = getEmptyContent();
+    return (
+      <EmptyState
+        compact
+        title={t(content.title)}
+        body={t(content.body)}
+        actions={
+          <>
+            {signedIn && deckSet ? (
+              <LabLink route={getDeckRoute(deckSet.setId)} navigate={navigate}>
+                {t("customCards.action.buildDeck")}
+              </LabLink>
+            ) : null}
+            <LabLink route={customCardsRoutes.browseSets()} navigate={navigate}>
+              {t("customCards.name.browseSets")}
+            </LabLink>
+            <LabLink route={customCardsRoutes.cardLab()} navigate={navigate}>
+              {t("customCards.name.cardLab")}
+            </LabLink>
+          </>
+        }
+      />
+    );
+  }
+
   return (
     <>
       <section className="lobby-setup" aria-labelledby="lobby-setup-title">
@@ -82,54 +140,7 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
             onRetry={() => void (error ? reload() : choices.reload())}
           />
         ) : null}
-        {selected ? (
-          <PlayForm
-            key={selected.payload.setId}
-            selectedDeck={selected}
-            decks={decks}
-            target={target}
-            launchSlot={launchSlot}
-            onChooseDeck={() => picker.current?.scrollIntoView({ block: "center" })}
-            onStartMatch={onStartMatch}
-          />
-        ) : !choices.value && !failed ? (
-          <LabSkeleton shape="rows" />
-        ) : isMissingDeck && !failed ? (
-          <Alert tone="danger">{t("customCards.error.deckNotFound")}</Alert>
-        ) : deckSet || !failed ? (
-          <EmptyState
-            compact
-            title={t(
-              noSets
-                ? signedIn
-                  ? "customCards.play.noSetTitle"
-                  : "customCards.play.signedOutTitle"
-                : "customCards.play.noDeckTitle",
-            )}
-            body={t(
-              noSets
-                ? signedIn
-                  ? "customCards.play.noSetBody"
-                  : "customCards.play.signedOutBody"
-                : "customCards.play.noDeckBody",
-            )}
-            actions={
-              <>
-                {signedIn && deckSet ? (
-                  <LabLink route={getDeckRoute(deckSet.setId)} navigate={navigate}>
-                    {t("customCards.action.buildDeck")}
-                  </LabLink>
-                ) : null}
-                <LabLink route={customCardsRoutes.browseSets()} navigate={navigate}>
-                  {t("customCards.name.browseSets")}
-                </LabLink>
-                <LabLink route={customCardsRoutes.cardLab()} navigate={navigate}>
-                  {t("customCards.name.cardLab")}
-                </LabLink>
-              </>
-            }
-          />
-        ) : null}
+        {renderSetup()}
         {room ? <JoinRoomForm navigate={navigate} /> : null}
         {signedIn ? null : (
           <Button size="sm" variant="ghost" onClick={onSignIn}>

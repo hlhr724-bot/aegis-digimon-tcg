@@ -10,6 +10,7 @@ export const CustomCardsError = {
   IMAGE_NOT_FOUND: { name: "IMAGE_NOT_FOUND", value: "image_not_found" },
   LIMIT_REACHED: { name: "LIMIT_REACHED", value: "limit_reached" },
   NAME_NOT_ALLOWED: { name: "NAME_NOT_ALLOWED", value: "name_not_allowed" },
+  SET_CHANGED: { name: "SET_CHANGED", value: "set_changed" },
   SET_CODE_LOCKED: { name: "SET_CODE_LOCKED", value: "set_code_locked" },
   SET_BLOCKED: { name: "SET_BLOCKED", value: "set_blocked" },
   INVALID_IMAGE: { name: "INVALID_IMAGE", value: "invalid_image" },

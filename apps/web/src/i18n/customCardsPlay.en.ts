@@ -73,7 +73,7 @@ export const customCardsPlayEn = {
   "customCards.join.leave": "Leave",
   "customCards.join.join": "Join room",
   "customCards.join.noDeckTitle": "No deck can play in this room",
-  "customCards.join.noDeckBody": "Build a deck with this set, then open the room again.",
+  "customCards.join.noDeckBody": "Build a deck with this set. Saving a playable deck brings you back to this room.",
   "customCards.join.noDeckSignedOut": "Sign in to use your own decks, then open the room again.",
   "customCards.join.closedTitle": "This room is closed",
   "customCards.join.closedBody": "Ask for a new code.",

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
 import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
@@ -94,7 +95,7 @@ describe("making the images of saved cards", () => {
   it.each([true, false])(
     "uses only the crop of the revision invalidated by a set code change (available %s)",
     async (available) => {
-      const set = createOwnSet({ latestBuild: null, builds: [], visibility: "draft" });
+      const set = createOwnSet({ latestBuild: null, builds: [], visibility: CustomSetVisibility.DRAFT.value });
       const artImageHash = "b".repeat(64);
       const oldHash = "a".repeat(64);
       const recentHash = "c".repeat(64);
@@ -116,10 +117,16 @@ describe("making the images of saved cards", () => {
       }
       const saved = { ...set, setCode: "SEA", cards: [{ ...previous, faceImageHash: null, updatedAt: 23 }] };
       stubLabFetch({
-        ["PATCH " + SET]: () => ({
-          ...saved,
-          invalidatedFaces: [{ cardNumber: 1, faceImageHash: recentHash, updatedAt: 22 }],
-        }),
+        ["PATCH " + SET]: ({ body }) => {
+          expect(body).toEqual({
+            setCode: "SEA",
+            expectedDetails: { setCode: "TBR", name: set.name, description: set.description },
+          });
+          return {
+            ...saved,
+            invalidatedFaces: [{ cardNumber: 1, faceImageHash: recentHash, updatedAt: 22 }],
+          };
+        },
       });
       const changed = vi.fn<(set: OwnCustomSet) => void>();
       renderLabScreen({

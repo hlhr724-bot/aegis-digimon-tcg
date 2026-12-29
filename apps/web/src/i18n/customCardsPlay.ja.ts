@@ -77,7 +77,8 @@ export const customCardsPlayJa: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.join.leave": "退出",
   "customCards.join.join": "ルームに参加",
   "customCards.join.noDeckTitle": "このルームで使えるデッキがありません",
-  "customCards.join.noDeckBody": "このセットでデッキを作成してから、もう一度ルームを開いてください。",
+  "customCards.join.noDeckBody":
+    "このセットでデッキを作成してください。このルームで使えるデッキを保存すると、ここに戻ります。",
   "customCards.join.noDeckSignedOut": "自分のデッキを使うにはサインインしてから、もう一度ルームを開いてください。",
   "customCards.join.closedTitle": "このルームは閉じています",
   "customCards.join.closedBody": "新しいコードを尋ねてください。",

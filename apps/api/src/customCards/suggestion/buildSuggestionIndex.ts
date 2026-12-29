@@ -1,13 +1,11 @@
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { allCards } from "@aegis/shared/cards/registry";
 import type { CardDefinition } from "@aegis/shared/cards/types";
 import { compiledEffects, digivolutionRequirementsFor } from "@aegis/shared/effects/data";
 import { addToGroup } from "#api/customCards/suggestion/addToGroup";
 import { alignOfficialCard } from "#api/customCards/suggestion/alignOfficialCard";
-import { cardsWithOwnEngineRules } from "#api/customCards/suggestion/cardsWithOwnEngineRules";
 import { collectKeywordReminders } from "#api/customCards/suggestion/collectKeywordReminders";
 import { collectTimedParts } from "#api/customCards/suggestion/collectTimedParts";
-import { getOfficialNames } from "#api/customCards/suggestion/getOfficialNames";
+import { getSuggestionCatalog } from "#api/customCards/suggestion/getSuggestionCatalog";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { groupByBody } from "#api/customCards/suggestion/groupByBody";
 import { groupByTiming } from "#api/customCards/suggestion/groupByTiming";
@@ -27,10 +25,9 @@ import type { TimingFrame } from "#api/customCards/suggestion/TimingFrame";
 const sliceDurationMs = 8;
 
 export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
-  const cards = allCards().filter(({ cardId, isToken }) => !isToken && !cardsWithOwnEngineRules.has(cardId));
+  const { cards, names: officialNames } = getSuggestionCatalog();
   const runInSlices = createSlicedRunner();
   const reminders = new Set<string>();
-  const officialNames = getOfficialNames();
   await runInSlices(cards, (card) => {
     for (const reminder of collectKeywordReminders(listTexts(card))) {
       reminders.add(reminder);

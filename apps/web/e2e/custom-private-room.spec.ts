@@ -1,3 +1,5 @@
+import type { CustomDecksResponse } from "@aegis/shared/customCards/CustomDeckContracts";
+import { RED_DECK } from "../../api/dist/engine/testDecks.js";
 import { expect } from "@playwright/test";
 import { CustomMatchPage } from "./customCards/CustomMatchPage";
 import { customCardsTest as test } from "./customCards/customCardsTest";
@@ -31,4 +33,47 @@ test("a guest joins a custom private room with its code", async ({ api, signUp }
     await expect(match.hand.getByRole("img", { name: "Embermon" }).first()).toBeVisible();
     await expect(match.hand.locator("[data-custom-mark]").first()).toBeVisible();
   }
+});
+
+test("finishing a deck after reloading the editor returns the guest to the same invitation", async ({
+  api,
+  signUp,
+}) => {
+  const host = await signUp({ name: "Room Host" });
+  const { page, account } = await signUp({ name: "Deck Builder" });
+  const set = await seedCustomSet({ api, account: host.account, page: host.page, name: "Embermon", setCode: "EMB" });
+  const match = new CustomMatchPage(host.page);
+  await match.openHub();
+  await match.chooseMode("Private Match");
+  await host.page.getByRole("button", { name: "Create room", exact: true }).click();
+  const tiles = host.page.locator(".room-invite__tile");
+  await expect(tiles).toHaveCount(6);
+  const code = (await tiles.allInnerTexts()).join("");
+  const invite = "/play/custom/rooms/" + code;
+  await page.goto(invite);
+  await page.getByRole("button", { name: "Accept and join", exact: true }).click();
+  await page.getByRole("link", { name: "Build deck", exact: true }).click();
+  await page.getByRole("textbox", { name: "Deck name" }).fill("Room deck");
+  await page.getByRole("button", { name: "Add Embermon 1, 0 in deck", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
+  const { decks } = await api.request<CustomDecksResponse>({ account, path: "/account/custom-decks" });
+  const deck = decks[0]!;
+  await api.request({
+    account,
+    method: "PUT",
+    path: "/account/custom-decks/" + deck.deckId,
+    body: {
+      setId: set.setId,
+      name: deck.name,
+      mainDeck: [...deck.mainDeck, ...RED_DECK.mainDeck.slice(2)],
+      eggDeck: [],
+    },
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Add Embermon 1, 1 in deck", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page).toHaveURL(invite);
+  await expect(page.getByRole("radio", { name: /Room deck/ })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Join room", exact: true })).toBeEnabled();
 });

@@ -58,6 +58,8 @@ type Props = {
   onScriptChange: (script: ScriptDraft) => void;
 };
 
+type SentenceScripts = { before: ScriptDraft; after: ScriptDraft };
+
 type SentenceChange = {
   id: number;
   removedRowIndex?: number;
@@ -66,7 +68,7 @@ type SentenceChange = {
   before: string | undefined;
   after: string;
   messageKey: TranslationKey;
-  scripts?: { before: ScriptDraft; after: ScriptDraft };
+  scripts: SentenceScripts;
 };
 
 type ChangeSentenceParams = {
@@ -90,7 +92,7 @@ type SyncNotice = {
   label: TranslationKey;
 };
 
-type RemoveSentenceParams = { row: SentenceRow; textKey: CustomTextKey; after: string };
+type PrintedSentenceParams = { row?: SentenceRow; textKey: CustomTextKey; after: string; keepAction?: boolean };
 
 type StartFromParams = { section: CustomTextSection; sentence: string; officialScript: string };
 
@@ -161,9 +163,21 @@ export function EffectsStep({
   function undoEdit() {
     setSyncNotice(undefined);
     const changes = script.history.at(-1)?.printedChanges;
-    if (changes?.every(({ textKey, after }) => (facts[textKey] ?? "") === after)) {
+    if (script.beforeTextEdit) {
+      const before = script.beforeTextEdit;
+      onFactsChange(
+        Object.fromEntries(Object.values(CustomTextSection).map(({ textKey }) => [textKey, before[textKey]])),
+      );
+      onScriptChange({ ...script, beforeTextEdit: undefined });
+      return;
+    }
+    if (changes) {
+      if (changes.some(({ textKey, after }) => (facts[textKey] ?? "") !== after)) {
+        return;
+      }
       onFactsChange(Object.fromEntries(changes.map(({ textKey, before }) => [textKey, before])));
     }
+    setSentenceChange(undefined);
     onScriptChange(undoScriptChange(script));
   }
 
@@ -182,13 +196,24 @@ export function EffectsStep({
     onScriptChange(suggestion && !isStale ? adoptSuggestion({ script: automatic, suggestion }) : automatic);
   }
 
-  function removeSentenceEffects({ row, textKey, after }: RemoveSentenceParams) {
-    return removeSentenceRows({
-      script,
-      rows: sentences.map((sentence) => sentence.row),
-      removed: [row],
-      printedChanges: [{ textKey, before: facts[textKey] ?? "", after }],
-    });
+  function changePrintedSentence({ row, textKey, after, keepAction }: PrintedSentenceParams) {
+    const printedChanges = [{ textKey, before: facts[textKey] ?? "", after }];
+    if (row && !keepAction) {
+      const changed = removeSentenceRows({
+        script,
+        rows: sentences.map((sentence) => sentence.row),
+        removed: [row],
+        printedChanges,
+      });
+      if (changed) {
+        return changed;
+      }
+    }
+    const updated = changeScriptText({ script, text: script.text, origin: script.origin, printedChanges });
+    if (!row || !keepAction) {
+      return updated;
+    }
+    return { ...updated, pausedEdits: script.pausedEdits?.filter((key) => key !== JSON.stringify(row.location)) };
   }
 
   function getSentencePosition({ rows, index }: Pick<ChangeSentenceParams, "rows" | "index">) {
@@ -207,10 +232,8 @@ export function EffectsStep({
       setIsEditingText(true);
       return;
     }
-    const changedScript = removeSentenceEffects({ row, textKey, after });
-    if (changedScript) {
-      onScriptChange(changedScript);
-    }
+    const changedScript = changePrintedSentence({ row, textKey, after });
+    onScriptChange(changedScript);
     onFactsChange({ [textKey]: after });
     setSentenceChange({
       id: (sentenceChange?.id ?? 0) + 1,
@@ -220,23 +243,25 @@ export function EffectsStep({
       after,
       removedRowIndex: wording === "" ? index : undefined,
       messageKey: wording === "" ? "customCards.editor.clause.removed" : "customCards.editor.clause.replaced",
-      scripts: changedScript && { before: script, after: changedScript },
+      scripts: { before: script, after: changedScript },
     });
   }
 
   function undoSentenceChange({ textKey, before, scripts }: SentenceChange) {
     onFactsChange({ [textKey]: before });
-    if (scripts) {
-      onScriptChange(scripts.before);
-    }
+    onScriptChange(scripts.before);
     setSentenceChange(undefined);
   }
 
   const canUndoChange =
     sentenceChange !== undefined &&
     (facts[sentenceChange.textKey] ?? "") === sentenceChange.after &&
-    (sentenceChange.scripts === undefined ||
-      script.text === sentenceChange.scripts.after.text ||
+    (script.text === sentenceChange.scripts.after.text ||
+      script.history
+        .at(-1)
+        ?.printedChanges?.some(
+          ({ textKey, after }) => textKey === sentenceChange.textKey && after === sentenceChange.after,
+        ) ||
       (script.origin === ScriptOrigin.SUGGESTION.value &&
         sentenceChange.scripts.after.origin === ScriptOrigin.SUGGESTION.value));
   const removedRow = canUndoChange && isStale ? sentenceChange : undefined;
@@ -259,16 +284,22 @@ export function EffectsStep({
         const row = edit && sectionRows.find((entry) => entry.section === value)?.rows[edit.previousClauses.length];
         const keepsAuthoredAction =
           script.isSyncPaused &&
-          script.origin === ScriptOrigin.AUTHOR.value &&
-          row?.effectIndexes.length &&
+          row !== undefined &&
+          script.pausedEdits?.includes(JSON.stringify(row.location)) &&
+          row.effectIndexes.length > 0 &&
           !row.requirements.length &&
           !row.missingDetails &&
           !row.isPrintedOnly;
-        const changedScript =
-          row && !keepsAuthoredAction ? removeSentenceEffects({ row, textKey, after: text }) : undefined;
-        if (changedScript) {
-          onScriptChange(changedScript);
-        }
+        const replacesAction =
+          row &&
+          !keepsAuthoredAction &&
+          row.effectIndexes.length > 0 &&
+          shownScript.effects.length > row.effectIndexes.length &&
+          script.validation?.isValid;
+        const changedScript = replacesAction
+          ? { ...script, beforeTextEdit: facts }
+          : changePrintedSentence({ row, textKey, after: text, keepAction: keepsAuthoredAction });
+        onScriptChange(changedScript);
         onFactsChange({ [textKey]: text });
         setSentenceChange({
           id: (sentenceChange?.id ?? 0) + 1,
@@ -279,7 +310,7 @@ export function EffectsStep({
           messageKey: sentenceTarget.edit
             ? "customCards.editor.clause.replaced"
             : "customCards.editor.clause.effectAdded",
-          scripts: { before: script, after: changedScript ?? script },
+          scripts: { before: script, after: changedScript },
         });
       }}
     />
@@ -374,7 +405,16 @@ export function EffectsStep({
           label: "customCards.editor.sync.check",
         });
       }
-      changeByAuthor(scriptText);
+      if (script.isSyncPaused && row) {
+        const pausedEdits = new Set(script.pausedEdits);
+        pausedEdits.add(JSON.stringify(row.location));
+        onScriptChange({
+          ...changeScriptText({ script, text: scriptText, origin: ScriptOrigin.AUTHOR.value }),
+          pausedEdits: [...pausedEdits],
+        });
+      } else {
+        changeByAuthor(scriptText);
+      }
       return;
     }
     const { text, printedChange, reading } = synced;
@@ -409,7 +449,7 @@ export function EffectsStep({
     {
       key: "sync",
       label: t(script.isSyncPaused ? "customCards.editor.sync.resume" : "customCards.editor.sync.pause"),
-      onSelect: () => onScriptChange({ ...script, isSyncPaused: !script.isSyncPaused }),
+      onSelect: () => onScriptChange({ ...script, isSyncPaused: !script.isSyncPaused, pausedEdits: undefined }),
       hidden: script.isKeptManual,
     },
     {
@@ -545,7 +585,7 @@ export function EffectsStep({
                           sentence={row.clause.text}
                           suggestedEffects={row.suggestedEffects}
                           missingDetails={row.missingDetails}
-                          requirements={row.requirements}
+                          requirements={row.isPrintedOnly ? undefined : row.requirements}
                           printedLocation={row.location}
                           otherPrintedClauses={getOtherPrintedClauses(row)}
                           isPrintedOnly={row.isPrintedOnly}

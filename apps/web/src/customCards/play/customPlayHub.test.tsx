@@ -28,6 +28,16 @@ const officialCopies = [
   "BT1-018",
 ];
 
+function buildMainDeck(customCardId: string) {
+  return [
+    ...Array<string>(4).fill(customCardId),
+    ...officialCopies.flatMap((cardId) => Array<string>(4).fill(cardId)),
+    ...Array<string>(4).fill("BT1-019"),
+    ...Array<string>(4).fill("BT1-020"),
+    ...Array<string>(2).fill("BT1-021"),
+  ];
+}
+
 beforeEach(() => localStorage.setItem("aegis.locale", "en"));
 
 afterEach(() => {
@@ -56,13 +66,7 @@ function openHub({
   const version = kind === "preview" ? null : 3;
   const base = createCustomBuildPayload({ build, kind, version, cards: [{ cardNumber: 6, isScripted }] });
   const customCardId = base.cards[0]!.definition.cardId;
-  const mainDeck = [
-    ...Array<string>(4).fill(customCardId),
-    ...officialCopies.flatMap((cardId) => Array<string>(4).fill(cardId)),
-    ...Array<string>(4).fill("BT1-019"),
-    ...Array<string>(4).fill("BT1-020"),
-    ...Array<string>(2).fill("BT1-021"),
-  ];
+  const mainDeck = buildMainDeck(customCardId);
   const showcase = { deckId: "tide", name: "High Tide", mainDeck, eggDeck: [] };
   const showcaseDecks = secondDeck ? [showcase, { ...showcase, deckId: "low", name: "Low Tide" }] : [showcase];
   const summary = { setId, build, version, kind, notes: "", cardCount: 1, manualCount: 0, byteSize: 1, createdAt: 1 };
@@ -116,21 +120,19 @@ it("picks a custom deck using the regular lobby deck tiles", async () => {
 
 it("plays the visible showcase even when the library and a personal deck have a different version", async () => {
   const base = createCustomBuildPayload({ build: 71, version: 2 });
+  const personal = createCustomBuildPayload({ build: 70, version: 1, cards: [{ cardNumber: 7 }] });
   const { setId, build } = base;
-  const mainDeck = [
-    ...Array<string>(4).fill(base.cards[0]!.definition.cardId),
-    ...officialCopies.flatMap((id) => Array<string>(4).fill(id)),
-    ...Array<string>(4).fill("BT1-019"),
-    ...Array<string>(4).fill("BT1-020"),
-    ...Array<string>(2).fill("BT1-021"),
-  ];
+  const mainDeck = buildMainDeck(base.cards[0]!.definition.cardId);
   const showcase = { deckId: "starter", name: "Current example", mainDeck, eggDeck: [] };
   const payload = { ...base, showcaseDecks: [showcase] };
   stubCustomCardsFetch({
     "/library": { sets: [{ set: { setId, latestBuild: { build } }, addedBuild: { build: 70 } }] },
     "/account/custom-sets": { sets: [] },
     "/custom-sets": { sets: [], hasMore: false },
-    "/custom-decks": { decks: [{ setId, deckId: "starter", name: "My starter", mainDeck: [], eggDeck: [] }] },
+    "/custom-decks": {
+      decks: [{ setId, deckId: "starter", name: "My starter", mainDeck: buildMainDeck("#007"), eggDeck: [] }],
+    },
+    "/builds/70": personal,
     "/builds/71": payload,
   });
   await customBuildStore.load({ setId, build });
@@ -164,6 +166,21 @@ it("plays the visible showcase even when the library and a personal deck have a 
       deck: expect.objectContaining({ name: showcase.name, mainDeck }),
     }),
   );
+  fireEvent.click(screen.getByRole("button", { name: "My starter" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  expect(onStartMatch).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      customBuild: { setId, build: 70 },
+      deck: expect.objectContaining({
+        name: "My starter",
+        mainDeck: buildMainDeck(personal.cards[0]!.definition.cardId),
+      }),
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  expect(navigate).toHaveBeenLastCalledWith(
+    expect.objectContaining({ customCards: { kind: "deck", deckId: "starter", build: 70 } }),
+  );
 });
 
 it("requires another explicit selection when the requested deck is unavailable", async () => {
@@ -183,13 +200,7 @@ it("queues with the selected deck's saved version across sets with matching show
       {
         deckId: "starter",
         name: index === 0 ? "First starter" : "Second starter",
-        mainDeck: [
-          ...Array<string>(4).fill(payload.cards[0]!.definition.cardId),
-          ...officialCopies.flatMap((id) => Array<string>(4).fill(id)),
-          ...Array<string>(4).fill("BT1-019"),
-          ...Array<string>(4).fill("BT1-020"),
-          ...Array<string>(2).fill("BT1-021"),
-        ],
+        mainDeck: buildMainDeck(payload.cards[0]!.definition.cardId),
         eggDeck: [],
       },
     ],

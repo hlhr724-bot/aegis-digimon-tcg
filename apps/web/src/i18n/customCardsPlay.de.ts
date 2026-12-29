@@ -79,7 +79,8 @@ export const customCardsPlayDe: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.join.leave": "Verlassen",
   "customCards.join.join": "Raum beitreten",
   "customCards.join.noDeckTitle": "Kein Deck kann in diesem Raum spielen",
-  "customCards.join.noDeckBody": "Bauen Sie ein Deck mit diesem Set und öffnen Sie den Raum erneut.",
+  "customCards.join.noDeckBody":
+    "Bauen Sie ein Deck mit diesem Set. Sobald Sie ein für diesen Raum geeignetes Deck speichern, kehren Sie hierher zurück.",
   "customCards.join.noDeckSignedOut":
     "Melden Sie sich an, um Ihre eigenen Decks zu verwenden, und öffnen Sie den Raum erneut.",
   "customCards.join.closedTitle": "Dieser Raum ist geschlossen",

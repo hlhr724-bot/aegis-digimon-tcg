@@ -15,6 +15,7 @@ import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
 import { useAction } from "@/customCards/lab/shared/useAction";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import type { TranslationKey } from "@/i18n/translationTypes";
+import type { DeckRoom } from "@/customCards/navigation/CustomCardsRoute";
 import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
@@ -22,6 +23,7 @@ type Props = {
   savedContents?: CustomDeckContents;
   onSave: (contents: CustomDeckContents) => Promise<unknown>;
   onFirstSave: () => void;
+  room?: DeckRoom;
   onDelete: () => Promise<void>;
   onPlay?: () => void;
 };
@@ -37,7 +39,7 @@ function getContentsKey({ name, mainDeck, eggDeck }: CustomDeckContents): string
   return JSON.stringify([name, [...mainDeck].sort(), [...eggDeck].sort()]);
 }
 
-export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDelete, onPlay }: Props) {
+export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDelete, onPlay, room }: Props) {
   const { t } = useTranslation();
   const isNarrow = useMediaQuery("(width < 960px)");
   const editor = useCustomDeckContents({
@@ -97,6 +99,13 @@ export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDe
     });
   }
 
+  function saveAndContinue() {
+    if (room && status.playModes.includes(room.mode)) {
+      return save(onPlay);
+    }
+    return save(savedContents === undefined ? onFirstSave : undefined);
+  }
+
   return (
     <div className="cc-deck" data-view={isDeckOpen ? "deck" : "pool"}>
       <h1 className="aegis-sr-only">{contents.name}</h1>
@@ -118,7 +127,8 @@ export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDe
         isSaved={savedKey === contentsKey}
         isSaving={isPending}
         saveError={error}
-        onSave={() => void save(savedContents === undefined ? onFirstSave : undefined)}
+        room={room}
+        onSave={() => void saveAndContinue()}
         onPlay={onPlay && (() => void save(onPlay))}
         onDelete={savedKey === undefined ? undefined : () => setIsDeleting(true)}
         onBackToCards={isNarrow ? () => showDeck(false) : undefined}

@@ -242,9 +242,10 @@ function parseCreateSet(body: unknown): CreateCustomSetRequest {
 }
 
 function parseUpdateSet(body: unknown): UpdateCustomSetRequest {
-  const { setCode, name, description, coverImageHash, visibility } = parseCustomRequestBody(body);
+  const { expectedDetails, setCode, name, description, coverImageHash, visibility } = parseCustomRequestBody(body);
   const { DRAFT, UNLISTED } = CustomSetVisibility;
   return {
+    ...(expectedDetails !== undefined && { expectedDetails: parseCreateSet(expectedDetails) }),
     ...(setCode !== undefined && { setCode: parseSetCode(setCode) }),
     ...(name !== undefined && { name: parseSetName(name) }),
     ...(description !== undefined && { description: parseSetDescription(description) }),

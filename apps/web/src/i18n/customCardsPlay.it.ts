@@ -77,7 +77,7 @@ export const customCardsPlayIt: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.join.leave": "Esci",
   "customCards.join.join": "Entra nella stanza",
   "customCards.join.noDeckTitle": "Nessun mazzo può giocare in questa stanza",
-  "customCards.join.noDeckBody": "Crea un mazzo con questo set, poi riapri la stanza.",
+  "customCards.join.noDeckBody": "Crea un mazzo con questo set. Quando salvi un mazzo valido per la stanza, torni qui.",
   "customCards.join.noDeckSignedOut": "Accedi per usare i tuoi mazzi, poi riapri la stanza.",
   "customCards.join.closedTitle": "Questa stanza è chiusa",
   "customCards.join.closedBody": "Chiedi un nuovo codice.",

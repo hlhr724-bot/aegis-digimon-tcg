@@ -94,6 +94,7 @@ export const customCardsDe: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidRequest": "Einige Angaben sind ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
   "customCards.error.invalidFacts": "Einige Kartenangaben sind ungültig. Prüfen Sie die markierten Felder.",
   "customCards.error.setNotFound": "Dieses Set ist nicht verfügbar. Fragen Sie den Autor nach einem neuen Link.",
+  "customCards.error.setChanged": "Dieses Set wurde in einem anderen Tab geändert. Laden Sie es vor dem Speichern neu.",
   "customCards.error.cardChanged": "Diese Karte wurde geändert. Laden Sie das Set vor dem erneuten Speichern neu.",
   "customCards.error.cardNotFound": "Diese Karte gehört nicht zu diesem Set.",
   "customCards.error.deckNotFound": "Dieses Deck ist nicht verfügbar.",

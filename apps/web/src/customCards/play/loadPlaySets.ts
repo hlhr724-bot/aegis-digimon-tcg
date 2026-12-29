@@ -5,7 +5,7 @@ import { customCardsApi } from "@/customCards/api/customCardsApi";
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
 
 type Params = { signedIn: boolean; target: CustomPlayTarget };
-type PlaySet = { setId: string; build?: number; isOwn: boolean; isDraft?: boolean };
+type PlaySet = { setId: string; build?: number; isOwn: boolean; isDraft?: boolean; showcaseBuild?: number };
 export type PlayLibrary = { sets: PlaySet[]; decks: CustomDeck[] };
 
 export async function loadPlaySets({ signedIn, target }: Params): Promise<PlayLibrary> {
@@ -29,16 +29,25 @@ export async function loadPlaySets({ signedIn, target }: Params): Promise<PlayLi
     available.set(setId, { setId, build: isDraft ? undefined : latestBuild.build, isOwn: true, isDraft });
   }
   for (const { setId, latestBuild } of listed.sets) {
-    if (!available.has(setId)) available.set(setId, { setId, build: latestBuild.build, isOwn: false });
+    if (!available.has(setId)) {
+      available.set(setId, { setId, build: latestBuild.build, isOwn: false });
+    }
   }
   const sets = new Map<string, PlaySet>();
   if (target.setId) {
     const source = available.get(target.setId);
+    const separateShowcase =
+      target.isShowcase &&
+      !target.hostsRoom &&
+      target.build !== undefined &&
+      target.build !== source?.build &&
+      saved.decks.some(({ setId }) => setId === target.setId);
     sets.set(target.setId, {
       setId: target.setId,
       isOwn: source?.isOwn ?? false,
       isDraft: source?.isDraft,
-      build: target.build ?? source?.build,
+      build: separateShowcase ? source?.build : (target.build ?? source?.build),
+      showcaseBuild: separateShowcase ? target.build : undefined,
     });
   }
   if (!target.hostsRoom) {
@@ -48,7 +57,9 @@ export async function loadPlaySets({ signedIn, target }: Params): Promise<PlayLi
       }
     }
     for (const [setId, source] of available) {
-      if (!sets.has(setId) && !blocked.has(setId)) sets.set(setId, source);
+      if (!sets.has(setId) && !blocked.has(setId)) {
+        sets.set(setId, source);
+      }
     }
   }
   return { sets: Array.from(sets.values()), decks: saved.decks };

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cardImageUrls } from "@aegis/shared/cards/images";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
@@ -91,12 +92,43 @@ function submitSentence({ label, text }: SentenceInput) {
   fireEvent.click(dialog.getByRole("button", { name: label === "Add sentence" ? label : "Apply changes" }));
 }
 
+type SentenceEdit = { index: number; text: string };
+
+function editSentenceAt({ index, text }: SentenceEdit) {
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit sentence" })[index]!);
+  const dialog = within(screen.getByRole("dialog", { name: "Edit sentence" }));
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: text } });
+  fireEvent.click(dialog.getByRole("button", { name: "Apply changes" }));
+}
+
 function selectEffectOption(name: string) {
   clickButton("Options");
   fireEvent.click(screen.getByRole("menuitem", { name }));
 }
 
 const suggestDraw = () => createSuggestion({ script: DRAW_SCRIPT });
+
+function suggestDraws({ effectText = "" }: Record<string, string>) {
+  const lines = effectText.split("\n");
+  const effects = lines.map((text) => ({
+    trigger: text.startsWith("[When Attacking]") ? "WhenAttacking" : "OnPlay",
+    actions: [{ kind: "Draw", controller: "mine", amount: text.includes("Draw 2") ? 2 : 1 }],
+  }));
+  const script = JSON.stringify({ effects });
+  return {
+    script,
+    isComplete: true,
+    clauses: lines.map((text) => createSuggestion({ script, clause: { text } }).clauses[0]!),
+  };
+}
+
+async function saveConfirmed(editor: ReturnType<typeof openCardEditor>) {
+  await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+  clickButton("Confirm effects");
+  clickButton("Save card");
+  await waitFor(() => expect(editor.savedCards).toHaveLength(1));
+  return editor.savedCards[0]!;
+}
 
 const getConfirmButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Confirm effects" });
 
@@ -212,6 +244,130 @@ describe("card details", () => {
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.facts.effectText).toBe(wording);
     expect(JSON.parse(savedCards[0]!.script!)).toMatchObject({ effects: [{ trigger, actions: [{ amount: 2 }] }] });
+  });
+
+  it.each([false, true])(
+    "undo restores the preceding sentence and its action after two edits (raw text %s)",
+    async (raw) => {
+      const editor = openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraws });
+      await screen.findByLabelText("Card name");
+      openStep(/Effects/);
+      await screen.findByRole("button", { name: "Edit sentence" });
+      if (raw) {
+        selectEffectOption("Edit the text");
+      }
+      for (const text of ["[On Play] Draw 2.", "[When Attacking] Draw 2."]) {
+        if (raw) {
+          fireEvent.change(screen.getByRole("textbox", { name: "Effect" }), { target: { value: text } });
+        } else {
+          submitSentence({ label: "Edit sentence", text });
+        }
+        await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+      }
+      clickButton("Undo");
+      const saved = await saveConfirmed(editor);
+      expect(saved.facts.effectText).toBe("[On Play] Draw 2.");
+      expect(JSON.parse(saved.script!)).toMatchObject({
+        effects: [{ trigger: "OnPlay", actions: [{ kind: "Draw", amount: 2 }] }],
+      });
+    },
+    15000,
+  );
+
+  it("adopts the cached suggestion after restoring a sentence edited on the right", async () => {
+    const editor = openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraws });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await screen.findByText("Understood");
+    clickButton("Change: 1");
+    fireEvent.click(await screen.findByRole("button", { name: "More: Cards to draw" }));
+    clickButton("Use this value");
+    submitSentence({ label: "Edit sentence", text: "[On Play] Draw 1." });
+    const saved = await saveConfirmed(editor);
+    expect(JSON.parse(saved.script!)).toEqual(JSON.parse(DRAW_SCRIPT));
+  });
+
+  it.each([0, 1])("replaces only action %i when two printed sentences match", async (index) => {
+    const set = createOwnSet();
+    const card = set.cards[0]!;
+    const line = "[On Play] Draw 1.";
+    card.facts.effectText = line + "\n" + line;
+    card.script = suggestDraws({ effectText: card.facts.effectText }).script;
+    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDraws });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await screen.findAllByRole("button", { name: "Edit sentence" });
+    editSentenceAt({ index, text: "[When Attacking] Draw 2." });
+    const saved = await saveConfirmed(editor);
+    expect(JSON.parse(saved.script!)).toEqual(JSON.parse(suggestDraws({ effectText: saved.facts.effectText! }).script));
+  });
+
+  it("limits paused wording changes to the action that was edited", async () => {
+    const set = createOwnSet();
+    const card = set.cards[0]!;
+    card.facts.effectText = "[On Play] Draw 1.\n[When Attacking] Draw 1.";
+    card.script = suggestDraws({ effectText: card.facts.effectText }).script;
+    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDraws });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    fireEvent.click(await screen.findByRole("button", { name: /Understood.*On Play/ }));
+    selectEffectOption("Pause text updates");
+    clickButton("Change: 1");
+    fireEvent.click(await screen.findByRole("button", { name: "More: Cards to draw" }));
+    clickButton("Use this value");
+    editSentenceAt({ index: 0, text: "[On Play] Draw 2." });
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    editSentenceAt({ index: 1, text: "[When Attacking] Draw 2." });
+    const saved = await saveConfirmed(editor);
+    expect(saved.facts.effectText).toBe("[On Play] Draw 2.\n[When Attacking] Draw 2.");
+    expect(JSON.parse(saved.script!).effects).toMatchObject([
+      { trigger: "OnPlay", actions: [{ amount: 2 }] },
+      { trigger: "WhenAttacking", actions: [{ amount: 2 }] },
+    ]);
+  });
+
+  it("keeps custom actions if the name was temporarily empty while editing the text", async () => {
+    const set = createOwnSet();
+    const card = set.cards[0]!;
+    const effectText = fromMournmon + "\n[On Play] Draw 1.";
+    card.facts.effectText = effectText;
+    const original = JSON.parse(suggestDigivolutions({ effectText }).script);
+    original.effects[0].actions[0].amount = 2;
+    card.script = JSON.stringify(original);
+    const first = openCardEditor({ set, cardNumber: 1 });
+    await screen.findByLabelText("Card name");
+    type("Card name", "");
+    type("Effect", "[On Play] Draw 1.");
+    type("Card name", "Tide");
+    clickButton("Save card");
+    await screen.findByText("Saved");
+    cleanup();
+    set.cards[0] = { ...card, ...first.savedCards[0]! };
+    const reopened = openCardEditor({ set, cardNumber: 1, suggest: suggestDigivolutions });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    const saved = await saveConfirmed(reopened);
+    expect(JSON.parse(saved.script!)).toEqual({ effects: original.effects });
+  });
+
+  it("removes the stored requirement with a legacy printed-only sentence", async () => {
+    const set = createOwnSet();
+    const card = set.cards[0]!;
+    const effectText = fromMournmon + "\n[On Play] Draw 1.";
+    card.facts.effectText = effectText;
+    const original = JSON.parse(suggestDigivolutions({ effectText }).script);
+    card.script = JSON.stringify({
+      ...original,
+      printedOnlyClauses: [{ section: CustomTextSection.EFFECT.value, text: fromMournmon, occurrence: 0 }],
+    });
+    const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestDigivolutions });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    fireEvent.click(await screen.findByRole("button", { name: /Mournmon/ }));
+    clickButton("Remove this sentence");
+    const saved = await saveConfirmed(editor);
+    expect(saved.facts.effectText).toBe("[On Play] Draw 1.");
+    expect(JSON.parse(saved.script!)).toEqual({ effects: original.effects });
   });
 
   it("remembers which rules were removed when a text edit is saved before opening Effects", async () => {

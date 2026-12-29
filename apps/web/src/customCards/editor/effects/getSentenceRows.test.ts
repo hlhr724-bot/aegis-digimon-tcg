@@ -83,6 +83,28 @@ describe("placing effects next to their sentences", () => {
     ]);
   });
 
+  it.each([1, 2])("reserves a repeated active rule before binding printed-only entries (%i stored)", (count) => {
+    const text = "[Digivolve] [Mournmon]: Cost 3";
+    const requirement = { namesExact: ["Mournmon"], cost: 3, isAlternate: true };
+    const clause = createClause({ text, effectCount: 0, requirementCounts: { digivolutionRequirement: 1 } });
+    const script: CompiledCard = {
+      coverage: "full",
+      residual: [],
+      effects: [],
+      digivolutionRequirement: Array.from({ length: count }, () => requirement),
+      printedOnlyClauses: [{ section: CustomTextSection.EFFECT.value, text, occurrence: 0 }],
+    };
+    const input = {
+      isComplete: true,
+      clauses: [clause, clause],
+      script: JSON.stringify({ effects: [], digivolutionRequirement: [requirement, requirement] }),
+    };
+    const rows = getSentenceRows({ script, suggestion: input })[0]!.rows;
+    expect(rows.map((row) => row.requirements.length)).toEqual([count - 1, 1]);
+    expect(rows[1]!.requirements[0]!.start).toBe(0);
+    expect(rows.map(isSentenceCovered)).toEqual([true, true]);
+  });
+
   it("follows the effect counts of an unchanged suggestion", () => {
     expect(readRows([DRAW, MEMORY, JAMMING])).toEqual([[[0], [], [], [1], []], [[2], []], [[]], [[]], [[]]]);
   });

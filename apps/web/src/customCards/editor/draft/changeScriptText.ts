@@ -16,10 +16,17 @@ export function changeScriptText({ script, text, origin, printedChanges, isTypin
   const isEmpty = text.trim() === "";
   const validation = isEmpty ? undefined : validateCustomScriptText(text);
   const lastValidScript = validation?.isValid ? validation.script : script.lastValidScript;
-  const previous = { text: script.text, origin: script.origin, reading: script.reading, printedChanges };
+  const previous = {
+    text: script.text,
+    origin: script.origin,
+    reading: script.reading,
+    pausedEdits: script.pausedEdits,
+    printedChanges,
+  };
   return {
     ...script,
     beforeTextEdit: undefined,
+    pausedEdits: printedChanges ? undefined : script.pausedEdits,
     text: isEmpty ? "" : text,
     origin,
     validation,

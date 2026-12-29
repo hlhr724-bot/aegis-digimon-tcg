@@ -78,7 +78,7 @@ export const customCardsPlayEs: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.join.leave": "Salir",
   "customCards.join.join": "Unirse a la sala",
   "customCards.join.noDeckTitle": "Ningún deck puede jugar en esta sala",
-  "customCards.join.noDeckBody": "Crea un deck con este set y vuelve a abrir la sala.",
+  "customCards.join.noDeckBody": "Crea un deck con este set. Al guardar un deck válido para la sala, volverás aquí.",
   "customCards.join.noDeckSignedOut": "Inicia sesión para usar tus propios decks y vuelve a abrir la sala.",
   "customCards.join.closedTitle": "Esta sala está cerrada",
   "customCards.join.closedBody": "Pide un código nuevo.",

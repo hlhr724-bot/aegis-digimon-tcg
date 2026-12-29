@@ -7,6 +7,7 @@ const ERROR_KEYS: Record<CustomCardsError, TranslationKey> = {
   [CustomCardsError.INVALID_REQUEST.value]: "customCards.error.invalidRequest",
   [CustomCardsError.INVALID_FACTS.value]: "customCards.error.invalidFacts",
   [CustomCardsError.SET_NOT_FOUND.value]: "customCards.error.setNotFound",
+  [CustomCardsError.SET_CHANGED.value]: "customCards.error.setChanged",
   [CustomCardsError.CARD_CHANGED.value]: "customCards.error.cardChanged",
   [CustomCardsError.CARD_NOT_FOUND.value]: "customCards.error.cardNotFound",
   [CustomCardsError.DECK_NOT_FOUND.value]: "customCards.error.deckNotFound",

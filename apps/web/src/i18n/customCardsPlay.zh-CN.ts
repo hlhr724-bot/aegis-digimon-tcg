@@ -72,7 +72,7 @@ export const customCardsPlayZhCN: Record<keyof typeof customCardsPlayEn, string>
   "customCards.join.leave": "离开",
   "customCards.join.join": "加入房间",
   "customCards.join.noDeckTitle": "没有可用于此房间的卡组",
-  "customCards.join.noDeckBody": "请用此系列组建一副卡组，然后重新打开房间。",
+  "customCards.join.noDeckBody": "请用此系列组建卡组。保存可在此房间使用的卡组后，你将自动返回这里。",
   "customCards.join.noDeckSignedOut": "登录后即可使用你自己的卡组，然后再重新打开房间。",
   "customCards.join.closedTitle": "此房间已关闭",
   "customCards.join.closedBody": "请索取新的房间码。",

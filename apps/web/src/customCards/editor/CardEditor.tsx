@@ -197,7 +197,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     const next = getPrintedTextKey(getPrintedFacts({ ...facts, ...change }));
     if (next !== getPrintedTextKey(printedFacts)) {
       setScript((current) => {
-        if (current.origin === ScriptOrigin.SUGGESTION.value || !current.validation?.isValid) {
+        if (current.isKeptManual || (!current.validation?.isValid && !current.history.length)) {
           return current;
         }
         const before = current.beforeTextEdit ?? printedFacts;

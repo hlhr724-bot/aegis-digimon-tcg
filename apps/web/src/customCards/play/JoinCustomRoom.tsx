@@ -82,7 +82,12 @@ export function JoinCustomRoom({ target, code, signedIn, navigate, onStartMatch 
     if (!payload) {
       return <LabSkeleton shape="page" />;
     }
-    if (!hasAccepted) {
+    const fromDeckEditor =
+      target.deckId !== undefined &&
+      target.setId === payload.setId &&
+      target.build === payload.build &&
+      target.mode === room.mode;
+    if (!hasAccepted && !fromDeckEditor) {
       return (
         <RoomInviteDetails
           payload={payload}
@@ -94,6 +99,8 @@ export function JoinCustomRoom({ target, code, signedIn, navigate, onStartMatch 
     }
     return (
       <RoomDeckChoice
+        code={room.code}
+        preferredDeckId={fromDeckEditor ? target.deckId : undefined}
         payload={payload}
         mode={room.mode}
         signedIn={signedIn}

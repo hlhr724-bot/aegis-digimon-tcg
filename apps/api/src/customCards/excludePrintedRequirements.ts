@@ -2,7 +2,7 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { scriptRequirementKeys } from "@aegis/shared/customCards/ScriptRequirementKey";
 import { serializeRequirement } from "@aegis/shared/customCards/serializeRequirement";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
-import { getOfficialNames } from "#api/customCards/suggestion/getOfficialNames";
+import { getSuggestionCatalog } from "#api/customCards/suggestion/getSuggestionCatalog";
 import { normalizePrintedNames } from "#api/customCards/suggestion/normalizePrintedNames";
 import { readPrintedRequirement } from "#api/customCards/suggestion/readPrintedRequirement";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
@@ -18,7 +18,7 @@ export function excludePrintedRequirements({ script, effectText }: Params): Comp
     return script;
   }
   const occurrences = new Map<string, number>();
-  const officialNames = getOfficialNames();
+  const { names: officialNames } = getSuggestionCatalog();
   const legacy = new Set(script.printedOnly);
   const rules = splitCardText(effectText).flatMap(({ text }) => {
     const officialText = normalizePrintedNames({ text, officialNames });

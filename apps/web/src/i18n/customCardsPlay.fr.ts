@@ -79,7 +79,8 @@ export const customCardsPlayFr: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.join.leave": "Quitter",
   "customCards.join.join": "Rejoindre le salon",
   "customCards.join.noDeckTitle": "Aucun deck ne peut jouer dans ce salon",
-  "customCards.join.noDeckBody": "Construisez un deck avec ce set, puis rouvrez le salon.",
+  "customCards.join.noDeckBody":
+    "Construisez un deck avec ce set. Vous reviendrez ici après avoir enregistré un deck compatible avec ce salon.",
   "customCards.join.noDeckSignedOut": "Connectez-vous pour utiliser vos propres decks, puis rouvrez le salon.",
   "customCards.join.closedTitle": "Ce salon est fermé",
   "customCards.join.closedBody": "Demandez un nouveau code.",

@@ -11,7 +11,7 @@ import type { PlayDeck } from "@/customCards/play/PlayDeck";
 
 export type LobbyDeck = PlayDeck & { key: string; payload: CustomBuildPayload };
 type Params = { library: PlayLibrary; target: CustomPlayTarget; limit: number };
-type Source = PlayLibrary["sets"][number];
+type Source = PlayLibrary["sets"][number] & { isShowcase?: boolean };
 
 type BuildParams = { source: Source; target: CustomPlayTarget };
 
@@ -19,7 +19,9 @@ async function getBuild({ source, target }: BuildParams): Promise<number | undef
   const { setId, build, isOwn } = source;
   const preview =
     isOwn && target.setId === setId && target.mode === CustomPlayMode.BOT.value && target.build === undefined;
-  if (build !== undefined && !preview) return build;
+  if (build !== undefined && !preview) {
+    return build;
+  }
   if (isOwn) {
     const { builds } = await customCardsApi.getMySet({ setId });
     return builds.reduce<number | undefined>(
@@ -32,21 +34,35 @@ async function getBuild({ source, target }: BuildParams): Promise<number | undef
 }
 
 export async function loadLobbyDecks({ library, target, limit }: Params) {
-  const sources = library.sets.slice(0, limit);
+  const sources = library.sets.slice(0, limit).flatMap((source): Source[] => {
+    if (source.showcaseBuild === undefined) {
+      return [source];
+    }
+    return [
+      { ...source, build: source.showcaseBuild, isShowcase: true },
+      { ...source, isShowcase: false },
+    ];
+  });
   const results = await Promise.allSettled(
     sources.map(async (source): Promise<LobbyDeck[]> => {
       const build = await getBuild({ source, target });
-      if (build === undefined) return [];
+      if (build === undefined) {
+        return [];
+      }
       const reference = { setId: source.setId, build };
       await customBuildStore.load(reference);
       const payload = customBuildStore.get(reference)?.payload;
-      if (!payload) throw new Error("Custom build unavailable");
+      if (!payload) {
+        throw new Error("Custom build unavailable");
+      }
       const playablePayload = source.isDraft ? { ...payload, kind: CustomBuildKind.PREVIEW.value } : payload;
-      return buildPlayDecks({ payload: playablePayload, savedDecks: library.decks }).map((deck) => ({
-        ...deck,
-        key: JSON.stringify([source.setId, build, deck.isShowcase, deck.deckId]),
-        payload: playablePayload,
-      }));
+      return buildPlayDecks({ payload: playablePayload, savedDecks: library.decks })
+        .filter(({ isShowcase }) => source.isShowcase === undefined || isShowcase === source.isShowcase)
+        .map((deck) => ({
+          ...deck,
+          key: JSON.stringify([source.setId, build, deck.isShowcase, deck.deckId]),
+          payload: playablePayload,
+        }));
     }),
   );
   const available = sources.filter((_, index) => results[index]?.status === "fulfilled");

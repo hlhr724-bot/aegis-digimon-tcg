@@ -13,6 +13,7 @@ import type { useCustomDeckContents } from "@/customCards/deck/useCustomDeckCont
 import { ActionError } from "@/customCards/lab/shared/ActionError";
 import { Icons } from "@/design/icons";
 import { Button, IconButton } from "@/design/primitives";
+import type { DeckRoom } from "@/customCards/navigation/CustomCardsRoute";
 import { useTranslation } from "@/i18n/useTranslation";
 import { deckSections } from "@/screens/deckSections";
 
@@ -27,6 +28,7 @@ type Props = {
   saveError: unknown;
   onSave: () => void;
   onPlay?: () => void;
+  room?: DeckRoom;
   onDelete?: () => void;
   onBackToCards?: () => void;
   onExplain: () => void;
@@ -44,6 +46,7 @@ export function DeckPanel({
   saveError,
   onSave,
   onPlay,
+  room,
   onDelete,
   onBackToCards,
   onExplain,
@@ -55,7 +58,10 @@ export function DeckPanel({
   const sections = deckSections(deck, t);
   const missingEntries = deck.missingCardNumbers.map(formatCustomDeckEntry);
   const blocksAutomaticPlay = status.playModes.length > 0 && status.counts.manual > 0;
-  const playBlock = getPlayBlock({ deck, status, t });
+  const playNote = room ? t("customCards.join.roomCode", { code: room.code }) : t("customDeck.panel.playNext");
+  const playBlock =
+    getPlayBlock({ deck, status, t }) ??
+    (room && !status.playModes.includes(room.mode) ? t("customCards.join.noDeckTitle") : undefined);
   let saveLabel = t(isSaved ? "customCards.status.saved" : "customCards.action.save");
   if (isSaving) {
     saveLabel = t("customCards.status.saving");
@@ -178,7 +184,7 @@ export function DeckPanel({
           ) : null}
         </div>
         <p className="cc-deck-panel__note" role="status">
-          {onPlay ? (playBlock ?? t("customDeck.panel.playNext")) : t("customDeck.panel.showcaseNote")}
+          {onPlay ? (playBlock ?? playNote) : t("customDeck.panel.showcaseNote")}
         </p>
       </footer>
     </section>

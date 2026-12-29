@@ -77,7 +77,8 @@ export const customCardsPlayId: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.join.leave": "Keluar",
   "customCards.join.join": "Masuk ruang",
   "customCards.join.noDeckTitle": "Tidak ada deck yang bisa bermain di ruang ini",
-  "customCards.join.noDeckBody": "Buat deck dengan set ini, lalu buka ruang ini lagi.",
+  "customCards.join.noDeckBody":
+    "Buat deck dengan set ini. Setelah menyimpan deck yang dapat digunakan di ruang ini, Anda akan kembali ke sini.",
   "customCards.join.noDeckSignedOut": "Masuk untuk menggunakan deck Anda sendiri, lalu buka ruang ini lagi.",
   "customCards.join.closedTitle": "Ruang ini sudah ditutup",
   "customCards.join.closedBody": "Minta kode baru.",

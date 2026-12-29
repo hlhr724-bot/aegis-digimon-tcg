@@ -85,6 +85,13 @@ export class CustomSetStore {
       accountId,
       work: async (database) => {
         const set = await readOwnCustomSet({ database, accountId, setId });
+        const expected = input.expectedDetails;
+        if (
+          expected &&
+          (expected.setCode !== set.setCode || expected.name !== set.name || expected.description !== set.description)
+        ) {
+          throw new CustomCardsFailure(CustomCardsError.SET_CHANGED.value);
+        }
         if (input.setCode !== undefined && input.setCode !== set.setCode && set.latestBuild !== null) {
           throw new CustomCardsFailure(CustomCardsError.SET_CODE_LOCKED.value);
         }

@@ -76,7 +76,7 @@ export const customCardsPlayKo: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.join.leave": "나가기",
   "customCards.join.join": "방 참가",
   "customCards.join.noDeckTitle": "이 방에서 플레이할 수 있는 덱이 없습니다",
-  "customCards.join.noDeckBody": "이 세트로 덱을 만든 뒤 방을 다시 열어 주세요.",
+  "customCards.join.noDeckBody": "이 세트로 덱을 만드세요. 이 방에서 사용할 수 있는 덱을 저장하면 여기로 돌아옵니다.",
   "customCards.join.noDeckSignedOut": "내 덱을 사용하려면 로그인한 뒤 방을 다시 열어 주세요.",
   "customCards.join.closedTitle": "닫힌 방입니다",
   "customCards.join.closedBody": "새 코드를 요청하세요.",

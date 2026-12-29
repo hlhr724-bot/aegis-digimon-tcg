@@ -76,7 +76,8 @@ export const customCardsPlayPtBR: Record<keyof typeof customCardsPlayEn, string>
   "customCards.join.leave": "Sair",
   "customCards.join.join": "Entrar na sala",
   "customCards.join.noDeckTitle": "Nenhum deck pode jogar nesta sala",
-  "customCards.join.noDeckBody": "Monte um deck com este set e abra a sala novamente.",
+  "customCards.join.noDeckBody":
+    "Monte um deck com este set. Ao salvar um deck válido para a sala, você volta para cá.",
   "customCards.join.noDeckSignedOut": "Entre para usar seus próprios decks e abra a sala novamente.",
   "customCards.join.closedTitle": "Esta sala está fechada",
   "customCards.join.closedBody": "Peça um código novo.",

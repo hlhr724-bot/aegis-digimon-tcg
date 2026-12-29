@@ -13,30 +13,30 @@ import "@/customCards/play/customPlay.css";
 type Props = {
   decks: readonly PlayDeck[];
   payload: CustomBuildPayload;
-  selectedDeckId: string | undefined;
-  onSelect: (deckId: string) => void;
+  selected: PlayDeck | undefined;
+  onSelect: (choice: Pick<PlayDeck, "deckId" | "isShowcase">) => void;
   roomMode: CustomPlayMode;
 };
 
-export function PlayDeckList({ decks, payload, selectedDeckId, onSelect, roomMode }: Props) {
+export function PlayDeckList({ decks, payload, selected, onSelect, roomMode }: Props) {
   const { t } = useTranslation();
   const groupName = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLLabelElement>(null);
   useLayoutEffect(() => {
     const list = listRef.current;
-    const selected = selectedRef.current;
-    if (!list || !selected) {
+    const selectedLabel = selectedRef.current;
+    if (!list || !selectedLabel) {
       return;
     }
-    const top = selected.offsetTop;
-    const bottom = top + selected.offsetHeight;
+    const top = selectedLabel.offsetTop;
+    const bottom = top + selectedLabel.offsetHeight;
     if (top < list.scrollTop) {
       list.scrollTop = top;
     } else if (bottom > list.scrollTop + list.clientHeight) {
       list.scrollTop = bottom - list.clientHeight;
     }
-  }, [selectedDeckId]);
+  }, [selected]);
   return (
     <fieldset className="cc-play-decks">
       <legend>{t("customCards.play.chooseDeck")}</legend>
@@ -46,15 +46,19 @@ export function PlayDeckList({ decks, payload, selectedDeckId, onSelect, roomMod
           const cover = cardIds.find(isCustomCardId) ?? cardIds[0];
           const status = getCustomDeckStatus({ deck, customBuild: payload });
           const problem = getDeckModeProblem({ deck, payload, mode: roomMode, t });
-          const selected = deckId === selectedDeckId;
+          const checked = selected?.deckId === deckId && selected.isShowcase === isShowcase;
           return (
-            <label key={deckId} ref={selected ? selectedRef : undefined} className="cc-play-deck">
+            <label
+              key={JSON.stringify([isShowcase, deckId])}
+              ref={checked ? selectedRef : undefined}
+              className="cc-play-deck"
+            >
               <input
                 type="radio"
                 name={groupName}
-                checked={selected}
+                checked={checked}
                 disabled={Boolean(problem)}
-                onChange={() => onSelect(deckId)}
+                onChange={() => onSelect({ deckId, isShowcase })}
               />
               <span className="cc-play-deck__cover" aria-hidden="true">
                 {cover ? <CustomCardFace cardId={cover} /> : <Icons.Cards size={20} />}
@@ -71,7 +75,7 @@ export function PlayDeckList({ decks, payload, selectedDeckId, onSelect, roomMod
                 {problem ? <small className="cc-play-deck__problem">{problem}</small> : null}
               </span>
               <span className="cc-play-deck__check" aria-hidden="true">
-                {selected ? <Icons.Check size={14} /> : null}
+                {checked ? <Icons.Check size={14} /> : null}
               </span>
             </label>
           );

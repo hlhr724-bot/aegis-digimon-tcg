@@ -33,6 +33,21 @@ afterEach(async () => {
 const setBody = { setCode: "TBR", name: "Tidebreakers", description: "A set about the sea." };
 
 describe("own custom sets", () => {
+  it("refuses stale set details without invalidating newly generated faces", async () => {
+    const initial = await server.createSet({ user: author });
+    const { setId, setCode, name, description } = initial;
+    const expectedDetails = { setCode, name, description };
+    const request = { method: "PATCH", path: "/account/custom-sets/" + setId, user: author };
+    await server.read({ ...request, body: { setCode: "SEA", name: "Seaside", expectedDetails } });
+    const card = await server.addCard({ user: author, setId });
+    const stale = { ...request, body: { ...expectedDetails, description: "Earlier tab", expectedDetails } };
+    expect(await server.getFailure(stale)).toEqual({ status: 409, error: CustomCardsError.SET_CHANGED.value });
+    const current = await server.read<OwnCustomSet>({ ...request, method: "GET" });
+    expect(current).toMatchObject({ name: "Seaside", setCode: "SEA", description });
+    expect(current.cards[0]?.faceImageHash).toBe(card.faceImageHash);
+    expect(current.cards[0]?.updatedAt).toBe(card.updatedAt);
+  });
+
   it("creates, updates and lists a draft set", async () => {
     const set = await server.createSet({ user: author });
     expect(set).toMatchObject({

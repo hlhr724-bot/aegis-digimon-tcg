@@ -10,7 +10,8 @@ export async function openMatchedTable({ rooms, effects, guestEffects = effects 
   const other = await rooms.cards.createUser("Second author");
   const first = await rooms.createSet({ user: author, effects });
   const second = await rooms.createSet({ user: other, effects: guestEffects });
-  const play = ({ set: { customBuild, deck }, user }: { set: typeof first; user: CustomCardsUser }) =>
+  type PlayParams = { set: typeof first; user: CustomCardsUser };
+  const play = ({ set: { customBuild, deck }, user }: PlayParams) =>
     rooms.join({
       roomType: ROOM_TYPE_CUSTOM,
       user,

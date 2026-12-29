@@ -40,14 +40,16 @@ export function bindSentenceRequirements({ rows, suggestedCard, script }: Params
       continue;
     }
     const groups: Group[] = [];
+    const printed: Group[] = [];
     let offset = 0;
     for (const row of rows) {
       const count = row.clause.requirementCounts?.[key] ?? (row === legacy ? source.length : 0);
       if (!count) {
         continue;
       }
-      if (!row.isPrintedOnly && row.isUnderstood) {
-        groups.push({ row, values: source.slice(offset, offset + count), suggestedStart: offset });
+      if (row.isUnderstood) {
+        const target = row.isPrintedOnly ? printed : groups;
+        target.push({ row, values: source.slice(offset, offset + count), suggestedStart: offset });
       }
       offset += count;
     }
@@ -66,6 +68,16 @@ export function bindSentenceRequirements({ rows, suggestedCard, script }: Params
         used.add(start + i);
       }
       group.row.requirements.push({ key, start, count: wanted.length, suggestedStart: group.suggestedStart });
+    }
+    for (const { row, values, suggestedStart } of printed) {
+      for (const [index, value] of values.entries()) {
+        const wanted = serializeRequirement(value);
+        const start = current.findIndex((item, i) => !used.has(i) && item === wanted);
+        if (start >= 0) {
+          used.add(start);
+          row.requirements.push({ key, start, count: 1, suggestedStart: suggestedStart + index });
+        }
+      }
     }
     let insertAt = 0;
     for (const group of groups) {

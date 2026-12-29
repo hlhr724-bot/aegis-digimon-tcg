@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CustomDeckContents } from "@aegis/shared/customCards/CustomDeckContracts";
@@ -177,7 +178,9 @@ describe("where a custom deck can be played", () => {
     );
     expect(play.disabled).toBe(false);
     fireEvent.click(play);
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.play({ setId, deckId: "deck-1" })));
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(customCardsRoutes.play({ setId, deckId: "deck-1", build: 61 })),
+    );
   });
 });
 
@@ -197,11 +200,27 @@ describe("saving a custom deck", () => {
     const official = screen.getByRole("region", { name: "Official cards" });
     fireEvent.click(within(official).getAllByRole("button", { name: /^Add / })[0]!);
     fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.deck({ deckId: "new-deck" })));
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(customCardsRoutes.deck({ deckId: "new-deck", build: 61 })),
+    );
     expect(getSentRequest(fetchStub, "PUT")).toEqual({
       url: expect.stringMatching(/\/custom-decks\/new-deck$/),
       body: { setId, name: "Harbor", mainDeck: ["#006", "BT1-010"], eggDeck: [] },
     });
+  });
+
+  it("returns to the invited room after saving a playable deck", async () => {
+    stubSavedDeck({ mainDeck: scriptedMain });
+    const room = { code: "ABC234", mode: CustomPlayMode.PRIVATE_AUTOMATIC.value };
+    const navigate = openScreen({ kind: "deck", deckId: "deck-1", build: 61, room });
+    const panel = within(await findPanel());
+    fireEvent.change(panel.getByRole("textbox", { name: "Deck name" }), { target: { value: "My deck" } });
+    fireEvent.click(panel.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(
+        customCardsRoutes.play({ setId, build: 61, deckId: "deck-1", roomCode: room.code, mode: room.mode }),
+      ),
+    );
   });
 
   it("keeps the unsaved deck on screen when saving fails", async () => {

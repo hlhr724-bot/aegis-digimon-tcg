@@ -1,3 +1,4 @@
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
@@ -295,13 +296,15 @@ describe("custom set builds", () => {
   it("tells rooms which accounts may play a build in which mode", async () => {
     const builds = new CustomBuildStore(server.accounts);
     await server.addCard({ user: author, setId });
-    await server.publish({ user: author, setId, kind: "preview" });
-    const isAllowed = async (build: number, accountId: string | null, playMode: CustomPlayMode.BOT.value | "queue") =>
-      (await builds.getRoomSet({ reference: { setId, build }, accountId, playMode }))?.isAllowed;
-    expect(await isAllowed(1, author.id, "bot")).toBe(true);
-    expect(await isAllowed(1, author.id, "queue")).toBe(false);
-    expect(await isAllowed(1, other.id, "bot")).toBe(false);
-    expect(await isAllowed(1, null, "bot")).toBe(false);
+    await server.publish({ user: author, setId, kind: CustomBuildKind.PREVIEW.value });
+    type AccessParams = { build: number; accountId: string | null; playMode: CustomPlayMode };
+    async function isAllowed({ build, accountId, playMode }: AccessParams) {
+      return (await builds.getRoomSet({ reference: { setId, build }, accountId, playMode }))?.isAllowed;
+    }
+    expect(await isAllowed({ build: 1, accountId: author.id, playMode: CustomPlayMode.BOT.value })).toBe(true);
+    expect(await isAllowed({ build: 1, accountId: author.id, playMode: CustomPlayMode.QUEUE.value })).toBe(false);
+    expect(await isAllowed({ build: 1, accountId: other.id, playMode: CustomPlayMode.BOT.value })).toBe(false);
+    expect(await isAllowed({ build: 1, accountId: null, playMode: CustomPlayMode.BOT.value })).toBe(false);
     await server.publish({ user: author, setId });
     expect(
       await builds.getRoomSet({
@@ -323,9 +326,9 @@ describe("custom set builds", () => {
       isAllowed: true,
     });
     await server.accounts.pool.query("UPDATE custom_sets SET moderation_state='blocked'");
-    expect(await isAllowed(1, author.id, "bot")).toBe(false);
-    expect(await isAllowed(2, other.id, "queue")).toBe(false);
-    expect(await isAllowed(9, other.id, "queue")).toBeUndefined();
+    expect(await isAllowed({ build: 1, accountId: author.id, playMode: CustomPlayMode.BOT.value })).toBe(false);
+    expect(await isAllowed({ build: 2, accountId: other.id, playMode: CustomPlayMode.QUEUE.value })).toBe(false);
+    expect(await isAllowed({ build: 9, accountId: other.id, playMode: CustomPlayMode.QUEUE.value })).toBeUndefined();
     expect(await builds.loadPayload({ setId, build: 2 })).toMatchObject({ build: 2 });
     expect(await builds.loadPayload({ setId, build: 9 })).toBeUndefined();
   });

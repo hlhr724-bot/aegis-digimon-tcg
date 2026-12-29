@@ -31,11 +31,12 @@ type Props = {
 export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload, onDelete }: Props) {
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
-  const [details, setDetails] = useState<SetDetails>({
+  const [baseline, setBaseline] = useState<SetDetails>({
     name: set.name,
     setCode: set.setCode,
     description: set.description,
   });
+  const [details, setDetails] = useState(baseline);
   const [isChoosingCover, setIsChoosingCover] = useState(false);
   const { isPending, error, run } = useAction();
   const { setId, latestBuild } = set;
@@ -54,7 +55,12 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
       const { setCode, name, description } = details;
       const { invalidatedFaces, ...saved } = await customCardsApi.updateSet({
         setId,
-        request: { name: name.trim(), description: description.trim(), ...(!isCodeLocked && { setCode }) },
+        request: {
+          expectedDetails: baseline,
+          ...(name.trim() !== baseline.name && { name: name.trim() }),
+          ...(description.trim() !== baseline.description && { description: description.trim() }),
+          ...(!isCodeLocked && setCode !== baseline.setCode && { setCode }),
+        },
       });
       for (const previous of invalidatedFaces ?? []) {
         const { cardNumber, faceImageHash } = previous;
@@ -68,6 +74,7 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
           artCropStorage.write({ hash: getDraftCropKey({ ...key, updatedAt: card.updatedAt }), crop });
         }
       }
+      setBaseline({ name: saved.name, setCode: saved.setCode, description: saved.description });
       onChanged(saved);
       onSaved();
     });

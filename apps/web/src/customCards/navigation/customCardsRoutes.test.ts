@@ -1,3 +1,4 @@
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { describe, expect, it } from "vitest";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { getLockedCustomCardsFallback } from "@/customCards/navigation/getLockedCustomCardsFallback";
@@ -20,6 +21,22 @@ const routes: [string, AppRoute][] = [
   [`/decks/custom/new/${setId}`, customCardsRoutes.newDeck({ setId })],
   ["/decks/custom/new/" + setId + "/42", customCardsRoutes.newDeck({ setId, build: 42 })],
   ["/decks/custom/deck-1/42", customCardsRoutes.deck({ deckId: "deck-1", build: 42 })],
+  [
+    "/decks/custom/new/" + setId + "/42/rooms/ABC234/private_automatic",
+    customCardsRoutes.newDeck({
+      setId,
+      build: 42,
+      room: { code: "ABC234", mode: CustomPlayMode.PRIVATE_AUTOMATIC.value },
+    }),
+  ],
+  [
+    "/decks/custom/personal/42/rooms/ABC234/private_manual",
+    customCardsRoutes.deck({
+      deckId: "personal",
+      build: 42,
+      room: { code: "ABC234", mode: CustomPlayMode.PRIVATE_MANUAL.value },
+    }),
+  ],
   ["/play/custom", customCardsRoutes.play()],
   ["/play/custom/rooms/ABC234", customCardsRoutes.play({ roomCode: "ABC234" })],
 ];
@@ -44,6 +61,8 @@ describe("custom card routes", () => {
     "/decks/custom/new/" + setId + "/1.5",
     "/decks/custom/deck-1/abc",
     "/decks/custom/deck-1/2/more",
+    "/decks/custom/deck-1/2/rooms/ABC234/bot",
+    "/decks/custom/new/" + setId + "/2/rooms/x/private_manual",
     "/community/custom/sets/short",
     `/community/custom/sets/${setId}/cards/0`,
     `/community/custom/sets/${setId}/cards/1.5`,
