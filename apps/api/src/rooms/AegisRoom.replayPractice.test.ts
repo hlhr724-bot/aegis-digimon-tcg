@@ -339,3 +339,84 @@ describe("one player controlling both seats", () => {
     expect(human.send).toHaveBeenCalledWith(EVENT_CHANNEL, refusedSeat);
   });
 });
+
+describe("a friend playing the other seat", () => {
+  const friendRoom = { botRoom: false, private: true, matchTimer: true, bestOf: 3 };
+
+  function seatBoth() {
+    const position = practicePosition();
+    const room = createRoom(position, friendRoom);
+    const host = join(room, "host");
+    const friend = join(room, "friend");
+    return { room, host, friend, position };
+  }
+
+  it("starts the position when both players are ready, each on their own side", () => {
+    const { room, host, friend, position } = seatBoth();
+    sendMessage(room, host, "ready", {});
+    expect(Reflect.get(room, "matchStartRequested")).toBe(false);
+
+    sendMessage(room, friend, "ready", {});
+
+    expect(room.state.players[0]!.displayName).toBe("host");
+    expect(room.state.players[1]!.displayName).toBe("friend");
+    expect(room.state.players[0]!.battleArea[0]!.topCard.cardId).toBe(position.seats[0].battleArea[0]!.card);
+    expect(room.state.players[1]!.battleArea[0]!.topCard.cardId).toBe(position.seats[1].battleArea[0]!.card);
+    expect(room.state.turnSeat).toBe(position.turnSeat);
+    expect(handSeenBy(room, host, 0)).toEqual(position.seats[0].hand);
+    expect(handSeenBy(room, host, 1)).toEqual([]);
+    expect(handSeenBy(room, friend, 1)).toEqual(position.seats[1].hand);
+    expect(handSeenBy(room, friend, 0)).toEqual([]);
+  });
+
+  it("lets each player act only for their own seat", () => {
+    const { room, host, friend } = seatBoth();
+    sendMessage(room, host, "ready", {});
+    sendMessage(room, friend, "ready", {});
+    const applied = appliedIntents(room);
+
+    sendMessage(room, friend, "surrender", { actingSeat: 0 });
+    expect(applied).not.toHaveBeenCalled();
+    expect(room.state.gameOver).toBe(false);
+
+    sendMessage(room, friend, "surrender", {});
+    expect(room.state.gameOver).toBe(true);
+    expect(room.state.winnerSeat).toBe(0);
+  });
+
+  it("runs as a single untimed game that records no result", async () => {
+    const { room, host, friend } = seatBoth();
+    Reflect.get(room, "accountByClient").set("host", "account-1").set("friend", "account-2");
+    sendMessage(room, host, "ready", {});
+    sendMessage(room, friend, "ready", {});
+
+    expect(room.state.matchTimer).toBe(false);
+    expect(room.state.controlsBothSeats).toBe(false);
+    expect(Reflect.get(room, "rematchOffer")).toBeUndefined();
+    expect(Reflect.get(room, "casualSeries")).toBeUndefined();
+
+    sendMessage(room, host, "surrender", {});
+    await new Promise<void>((resolve) => setImmediate(resolve));
+
+    expect(room.state.gameOver).toBe(true);
+    expect(accounts.recordRecentMatch).not.toHaveBeenCalled();
+    expect(accounts.recordMatch).not.toHaveBeenCalled();
+  });
+
+  it("seats no bot in the friend's place", () => {
+    const room = createRoom(practicePosition(), friendRoom);
+    join(room, "host");
+
+    expect(room.addBot()).toBe(false);
+    expect(Reflect.get(room, "matchStartRequested")).toBe(false);
+  });
+
+  it.each([
+    ["a bot room that is also private", { private: true }],
+    ["a public room", { botRoom: false }],
+    ["a manual room", { ...friendRoom, manualRoom: true }],
+    ["one player on both seats of a private room", { ...friendRoom, controlsBothSeats: true }],
+  ])("refuses %s", (_label, options) => {
+    expect(() => createRoom(practicePosition(), options)).toThrow("Invalid replay practice room");
+  });
+});

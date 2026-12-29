@@ -460,6 +460,9 @@ const interfaceMessages = {
   "replay.playBothSides": "Jouer les deux camps",
   "replay.playBothSidesHint":
     "Jouez ce plateau seul et contrôlez les deux joueurs. La vue suit le camp qui doit agir et les deux mains restent visibles. Le tour recommence depuis son début, les cartes cachées sont remélangées depuis les listes et les effets durables sont retirés. La partie ne compte pas dans vos statistiques.",
+  "replay.playWithFriend": "Jouer avec un ami",
+  "replay.playWithFriendHint":
+    "Ouvrez un salon privé sur ce plateau et partagez le lien ou le code. Vous jouez le camp que vous regardez et votre ami joue l'autre. Le tour recommence depuis son début, les cartes cachées sont remélangées depuis les listes et les effets durables sont retirés. La partie ne compte pas dans vos statistiques.",
   "replay.log": "Historique des actions",
   "replay.copyLog": "Copier l’historique des actions",
   "replay.copyLogFailed": "La copie a échoué. Réessayez.",
