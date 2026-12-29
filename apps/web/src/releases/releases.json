@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.115.0-beta",
+    "releasedAt": "2026-12-29",
+    "summaryKey": "releases.1.115.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.115.0-beta.feature.enbarrmon"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.115.0-beta.fix.rasenmon"
+      },
+      {
+        "textKey": "releases.1.115.0-beta.fix.touchTrash"
+      },
+      {
+        "textKey": "releases.1.115.0-beta.fix.targetPrompt"
+      }
+    ]
+  },
+  {
     "version": "1.114.0-beta",
     "releasedAt": "2026-12-28",
     "summaryKey": "releases.1.114.0-beta.summary",

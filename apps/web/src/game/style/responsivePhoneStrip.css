@@ -305,8 +305,8 @@
   .trash-sheet__row {
     display: flex;
     gap: var(--ds-space-3);
-    margin: 0 calc(var(--ds-space-4) * -1) var(--ds-space-3);
-    padding: 0 var(--ds-space-4) var(--ds-space-2);
+    margin-bottom: var(--ds-space-3);
+    padding-bottom: var(--ds-space-2);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
@@ -316,7 +316,10 @@
   .trash-sheet__slot {
     width: 96px;
     flex: 0 0 auto;
-    scroll-snap-align: center;
+    scroll-snap-align: start;
+  }
+  .trash-sheet__slot:last-child {
+    scroll-snap-align: end;
   }
   .trash-sheet__card {
     width: 100%;

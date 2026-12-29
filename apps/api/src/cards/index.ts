@@ -174,6 +174,8 @@ import "#api/cards/EX14/EX14-029";
 import "#api/cards/EX14/EX14-030";
 import "#api/cards/EX14/EX14-032";
 import "#api/cards/EX14/EX14-033";
+import "#api/cards/EX14/EX14-035";
+import "#api/cards/EX14/EX14-036";
 import "#api/cards/EX14/EX14-037";
 import "#api/cards/EX14/EX14-038";
 import "#api/cards/EX14/EX14-039";

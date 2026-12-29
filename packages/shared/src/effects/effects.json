@@ -123942,20 +123942,20 @@
         "frequency": "OncePerTurn",
         "actions": [
           {
-            "kind": "TrashDigivolution",
-            "target": { "filter": { "isSelfRef": true }, "count": 4, "upTo": true, "isSelf": true },
-            "amount": 4,
-            "choose": true,
-            "trackCount": "rasenmonDigiBurst",
-            "raw": "＜Digi-Burst up to 4＞"
-          },
-          {
             "kind": "ModifyDP",
             "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
             "amount": -3000,
             "duration": "forTheTurn",
-            "scaling": { "per": 1, "unit": "namedCount", "countSource": "rasenmonDigiBurst" },
-            "condition": { "kind": "namedCountAtLeast", "countSource": "rasenmonDigiBurst", "count": 1 }
+            "cost": {
+              "kind": "trash",
+              "target": {
+                "filter": { "isSelfRef": true, "zone": "digivolutionCards" },
+                "count": 4,
+                "upTo": true,
+                "minimum": 1
+              },
+              "raw": "＜Digi-Burst up to 4＞"
+            }
           }
         ]
       }
@@ -262117,5 +262117,186 @@
     ],
     "coverage": "full",
     "residual": []
+  },
+  "EX14-035": {
+    "effects": [
+      { "trigger": "Static", "actions": [], "keywords": [{ "keyword": "Blocker" }, { "keyword": "Retaliation" }] },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Delete",
+            "effectTextPart": "Delete 1 of your opponent's level 4 or lower Digimon.",
+            "target": {
+              "filter": {
+                "controller": "opponent",
+                "kind": ["Digimon"],
+                "levelComparison": { "op": "lte", "value": 4 }
+              },
+              "count": 1
+            }
+          },
+          {
+            "kind": "ModifyDP",
+            "effectTextPart": "Then, 1 of your Digimon gets +3000 DP until your turn ends.",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "amount": 3000,
+            "duration": "untilYourTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Delete",
+            "effectTextPart": "Delete 1 of your opponent's level 4 or lower Digimon.",
+            "target": {
+              "filter": {
+                "controller": "opponent",
+                "kind": ["Digimon"],
+                "levelComparison": { "op": "lte", "value": 4 }
+              },
+              "count": 1
+            }
+          },
+          {
+            "kind": "ModifyDP",
+            "effectTextPart": "Then, 1 of your Digimon gets +3000 DP until your turn ends.",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "amount": 3000,
+            "duration": "untilYourTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "isInherited": true,
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenSuspended",
+            "sourceFilter": { "controller": "mine", "kind": ["Digimon"] },
+            "effectTextPart": "When any of your Digimon suspend, trash your opponent's top security card.",
+            "actions": [{ "kind": "SecurityManipulation", "op": "trashTop", "controller": "opponent", "amount": 1 }]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [
+      { "level": 4, "colors": ["Black"], "texts": ["Blocker"], "cost": 3, "isAlternate": true }
+    ]
+  },
+  "EX14-036": {
+    "effects": [
+      {
+        "trigger": "Static",
+        "actions": [],
+        "keywords": [{ "keyword": "Execute" }, { "keyword": "Reboot" }, { "keyword": "Blocker" }]
+      },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Delete",
+            "effectTextPart": "Delete 1 of your opponent's highest level Digimon.",
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"], "superlative": "highestLevel" },
+              "count": 1
+            }
+          },
+          {
+            "kind": "GrantImmunity",
+            "effectTextPart": "Then, by suspending 1 of your Digimon with ＜Blocker＞, your opponent's effects don't affect this Digimon until their turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "cost": {
+              "kind": "suspend",
+              "target": { "filter": { "controller": "mine", "kind": ["Digimon"], "keywords": ["Blocker"] }, "count": 1 }
+            },
+            "optional": true,
+            "immuneFrom": "opponentEffects",
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Delete",
+            "effectTextPart": "Delete 1 of your opponent's highest level Digimon.",
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"], "superlative": "highestLevel" },
+              "count": 1
+            }
+          },
+          {
+            "kind": "GrantImmunity",
+            "effectTextPart": "Then, by suspending 1 of your Digimon with ＜Blocker＞, your opponent's effects don't affect this Digimon until their turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "cost": {
+              "kind": "suspend",
+              "target": { "filter": { "controller": "mine", "kind": ["Digimon"], "keywords": ["Blocker"] }, "count": 1 }
+            },
+            "optional": true,
+            "immuneFrom": "opponentEffects",
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenSuspended",
+            "sourceFilter": { "controller": "mine", "kind": ["Digimon"], "keywords": ["Blocker"] },
+            "actions": [
+              {
+                "kind": "CostGatedBlock",
+                "effectTextPart": "When any of your Digimon with ＜Blocker＞ suspend, by unsuspending this Digimon, until your turn ends, this Digimon can't be deleted and gets +3000 DP.",
+                "cost": {
+                  "kind": "unsuspend",
+                  "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true }
+                },
+                "optional": true,
+                "actions": [
+                  {
+                    "kind": "Restrict",
+                    "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                    "restriction": "beDeleted",
+                    "duration": "untilYourTurnEnd"
+                  },
+                  {
+                    "kind": "ModifyDP",
+                    "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                    "amount": 3000,
+                    "duration": "untilYourTurnEnd"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "dnaDigivolveRequirement": [
+      { "cost": 0, "materials": [{ "level": 6, "names": ["Craniamon"] }, { "namesExact": ["Enbarrmon"] }] }
+    ],
+    "assemblyRequirement": [
+      {
+        "reduceCost": 6,
+        "materials": [
+          { "count": 1, "namesExact": ["Craniamon"] },
+          { "count": 1, "namesExact": ["Enbarrmon"] }
+        ]
+      }
+    ]
   }
 }

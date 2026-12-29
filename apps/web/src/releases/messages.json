@@ -1,4 +1,34 @@
 {
+  "releases.1.115.0-beta.summary": {
+    "en": "Two EX14 cards join the game. You can now choose Rasenmon’s Digi-Burst cards and browse the trash with a tap.",
+    "pt-BR": "Duas cartas de EX14 chegam ao jogo. Agora você pode escolher as cartas do Digi-Burst de Rasenmon e percorrer o descarte com um toque.",
+    "es": "Llegan dos cartas de EX14. Ahora puedes elegir las cartas del Digi-Burst de Rasenmon y recorrer el descarte con un toque.",
+    "it": "Arrivano due carte di EX14. Ora puoi scegliere le carte per il Digi-Burst di Rasenmon e scorrere gli scarti con un tocco."
+  },
+  "releases.1.115.0-beta.feature.enbarrmon": {
+    "en": "Build a deck with Enbarrmon (EX14-035) and Craniamon + Enbarrmon (EX14-036). Both have English and Japanese artwork, including an alternate illustration for EX14-036.",
+    "pt-BR": "Monte um deck com Enbarrmon (EX14-035) e Craniamon + Enbarrmon (EX14-036). As duas cartas têm artes em inglês e japonês, e EX14-036 também tem uma arte alternativa.",
+    "es": "Crea un mazo con Enbarrmon (EX14-035) y Craniamon + Enbarrmon (EX14-036). Ambas cartas tienen versiones en inglés y japonés, y EX14-036 también tiene una ilustración alternativa.",
+    "it": "Crea un mazzo con Enbarrmon (EX14-035) e Craniamon + Enbarrmon (EX14-036). Entrambe le carte sono disponibili in inglese e giapponese, con un’illustrazione alternativa per EX14-036."
+  },
+  "releases.1.115.0-beta.fix.rasenmon": {
+    "en": "Rasenmon (BT7-040) now lets you choose 1 to 4 digivolution cards for Digi-Burst. One opposing Digimon loses 3,000 DP for the turn per card you trash.",
+    "pt-BR": "Rasenmon (BT7-040) agora permite escolher de 1 a 4 cartas de digievolução para o Digi-Burst. Um Digimon adversário perde 3.000 DP por carta descartada até o fim do turno.",
+    "es": "Rasenmon (BT7-040) ahora te permite elegir de 1 a 4 cartas de digievolución para Digi-Burst. Un Digimon rival pierde 3000 DP por cada carta descartada hasta el final del turno.",
+    "it": "Con Rasenmon (BT7-040) ora puoi scegliere da 1 a 4 carte di digievoluzione per Digi-Burst. Un Digimon avversario perde 3000 DP per ogni carta scartata fino alla fine del turno."
+  },
+  "releases.1.115.0-beta.fix.touchTrash": {
+    "en": "On touch screens, use the arrows to browse either player’s trash or choose cards from a long row without swiping.",
+    "pt-BR": "Em telas sensíveis ao toque, use as setas para consultar o descarte de qualquer jogador ou escolher cartas em uma fileira longa sem precisar arrastar.",
+    "es": "En pantallas táctiles, usa las flechas para recorrer el descarte de cualquier jugador o elegir cartas en una fila larga sin tener que deslizar el dedo.",
+    "it": "Sugli schermi touch, usa le frecce per sfogliare gli scarti di entrambi i giocatori o scegliere carte da una lunga fila senza trascinare il dito."
+  },
+  "releases.1.115.0-beta.fix.targetPrompt": {
+    "en": "When you choose a target on the field, the prompt separates activation timing, keywords and reminder text from the effect. DP values stay together on one line.",
+    "pt-BR": "Ao escolher um alvo no campo, o painel separa o momento de ativação, as palavras-chave e o texto explicativo do efeito. O valor e a sigla DP ficam na mesma linha.",
+    "es": "Al elegir un objetivo en el campo, el panel separa el momento de activación, las palabras clave y el texto aclaratorio del efecto. El valor y la sigla DP quedan en la misma línea.",
+    "it": "Quando scegli un bersaglio sul campo, il pannello separa i tempi di attivazione, le parole chiave e il testo esplicativo dall’effetto. Il valore e la sigla DP restano sulla stessa riga."
+  },
   "releases.1.114.0-beta.summary": {
     "en": "This update lets you play a replay moment with a friend, puts the confirming button on the right across the game, and stops pages from showing a plain list of links while they load.",
     "pt-BR": "Esta atualização permite jogar um momento do replay com um amigo, coloca o botão de confirmação à direita em todo o jogo e impede que as páginas mostrem uma lista simples de links enquanto carregam.",

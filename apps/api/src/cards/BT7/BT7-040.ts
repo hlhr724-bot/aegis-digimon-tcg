@@ -1,5 +1,5 @@
-import type { CompiledCard } from "@aegis/shared";
-import { registerIrCard } from "../../engine/effects/interpreter.js";
+import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import { registerIrCard } from "#api/engine/effects/interpreter";
 
 const compiled: CompiledCard = {
   effects: [
@@ -23,20 +23,15 @@ const compiled: CompiledCard = {
       frequency: "OncePerTurn",
       actions: [
         {
-          kind: "TrashDigivolution",
-          target: { filter: { isSelfRef: true }, count: 4, upTo: true, isSelf: true },
-          amount: 4,
-          choose: true,
-          trackCount: "rasenmonDigiBurst",
-          raw: "＜Digi-Burst up to 4＞",
-        },
-        {
           kind: "ModifyDP",
           target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },
           amount: -3000,
           duration: "forTheTurn",
-          scaling: { per: 1, unit: "namedCount", countSource: "rasenmonDigiBurst" },
-          condition: { kind: "namedCountAtLeast", countSource: "rasenmonDigiBurst", count: 1 },
+          cost: {
+            kind: "trash",
+            target: { filter: { isSelfRef: true, zone: "digivolutionCards" }, count: 4, upTo: true, minimum: 1 },
+            raw: "＜Digi-Burst up to 4＞",
+          },
         },
       ],
     },
