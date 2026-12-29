@@ -145,7 +145,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.moreNamed": "Afficher plus d’éléments à insérer dans : {label}",
   "customCards.editor.text.fewerNamed": "Afficher moins d’éléments à insérer dans : {label}",
   "customCards.editor.text.howTo":
-    "Rédigez comme sur les cartes officielles. Aegis rapproche chaque phrase des cartes officielles.",
+    "Tapez [ pour les déclencheurs, < pour les mots-clés ou commencez à écrire une action en anglais.",
   "customCards.editor.art.title": "Illustration de la carte",
   "customCards.editor.art.framed": "Aegis dessine le cadre",
   "customCards.editor.art.framedBody": "Ajoutez une image. Aegis dessine le cadre et le texte autour.",
@@ -189,8 +189,6 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effects.printed": "Imprimé sur la carte",
   "customCards.editor.effects.does": "Ce qu’Aegis fait",
   "customCards.editor.effects.addSentence": "Ajouter une phrase",
-  "customCards.editor.effects.addHelp":
-    "Écrivez une nouvelle phrase pour cette section. Aegis essaiera de la faire correspondre aux cartes officielles.",
   "customCards.editor.effects.section": "Section de la carte",
   "customCards.editor.effect.addToSentence": "Ajouter un effet à cette phrase",
   "customCards.editor.clause.effectAdded": "Phrase ajoutée au texte de la carte.",
@@ -238,6 +236,8 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.startHelp": "« Partir de cet effet » garde votre phrase. Vous modifiez l’effet ensuite.",
   "customCards.editor.clause.added": "ajouté :",
   "customCards.editor.clause.dropped": "retiré :",
+  "customCards.editor.clause.edit": "Modifier la phrase",
+  "customCards.editor.clause.apply": "Appliquer les modifications",
   "customCards.editor.clause.remove": "Retirer cette phrase",
   "customCards.editor.clause.removed": "Phrase retirée du texte de la carte",
   "customCards.editor.clause.replaced": "Phrase mise à jour",

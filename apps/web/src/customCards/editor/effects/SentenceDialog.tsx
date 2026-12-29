@@ -9,6 +9,7 @@ import { CardTextField } from "@/customCards/editor/details/CardTextField";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
 import { listTextSections } from "@/customCards/editor/draft/listTextSections";
+import { replaceClauseText, type ClausePosition } from "@/customCards/editor/effects/replaceClauseText";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
@@ -17,10 +18,14 @@ import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
 type TextSection = (typeof CustomTextSection)[keyof typeof CustomTextSection];
+export type SentenceTarget = {
+  section: CustomTextSection;
+  edit?: ClausePosition;
+};
 type Props = {
   facts: CustomCardFacts;
-  initialSection: CustomTextSection;
-  onAdd: (change: { section: TextSection; text: string }) => void;
+  target: SentenceTarget;
+  onApply: (change: { section: TextSection; text: string }) => void;
   onClose: () => void;
 };
 
@@ -40,54 +45,62 @@ function insertSentence({ text, sentence }: InsertParams): string {
   return before + separator + sentence + (after ? `\n${after}` : "");
 }
 
-export function AddSentenceDialog({ facts, initialSection, onAdd, onClose }: Props) {
+export function SentenceDialog({ facts, target, onApply, onClose }: Props) {
   const { t } = useTranslation();
-  const [section, setSection] = useState(initialSection);
-  const [text, setText] = useState("");
+  const { edit } = target;
+  const [section, setSection] = useState(target.section);
+  const [text, setText] = useState(edit?.clause ?? "");
   const sections = listTextSections(facts);
   const selected = sections.find(({ value }) => value === section) ?? CustomTextSection.EFFECT;
   const { textKey } = selected;
   const sentence = text.trim();
-  const nextText = insertSentence({ text: facts[textKey] ?? "", sentence });
+  const previous = facts[textKey] ?? "";
+  const nextText = edit
+    ? replaceClauseText({ text: previous, ...edit, wording: sentence })
+    : insertSentence({ text: previous, sentence });
+  const isUnchanged = sentence === (edit?.clause ?? "");
   const parsed = parseCustomCardFacts({ ...facts, [textKey]: nextText });
   const problem = parsed.ok ? undefined : getFactsProblem({ problems: parsed.problems, field: textKey });
   return (
     <SheetDialog
-      title={t("customCards.editor.effects.addSentence")}
+      title={t(edit ? "customCards.editor.clause.edit" : "customCards.editor.effects.addSentence")}
       onClose={onClose}
-      closeOnBackdrop={!sentence}
+      closeOnBackdrop={isUnchanged}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
             {t("customCards.action.cancel")}
           </Button>
           <Button
-            icon={Icons.Plus}
-            disabled={!sentence || problem !== undefined}
-            onClick={() => onAdd({ section: selected, text: nextText })}
+            icon={edit ? Icons.Check : Icons.Plus}
+            disabled={!sentence || isUnchanged || nextText === undefined || problem !== undefined}
+            onClick={() => nextText !== undefined && onApply({ section: selected, text: nextText })}
           >
-            {t("customCards.editor.effects.addSentence")}
+            {t(edit ? "customCards.editor.clause.apply" : "customCards.editor.effects.addSentence")}
           </Button>
         </>
       }
     >
-      <p>{t("customCards.editor.effects.addHelp")}</p>
-      <div className="cc-effect-section-choice">
-        <SegmentedControl
-          label={t("customCards.editor.effects.section")}
-          options={sections.map(({ value }) => ({ value, label: t(getTextSectionKey(value)) }))}
-          value={section}
-          onChange={setSection}
-        />
-      </div>
+      <p>{t("customCards.editor.text.howTo")}</p>
+      {edit ? null : (
+        <div className="cc-effect-section-choice">
+          <SegmentedControl
+            label={t("customCards.editor.effects.section")}
+            options={sections.map(({ value }) => ({ value, label: t(getTextSectionKey(value)) }))}
+            value={section}
+            onChange={setSection}
+          />
+        </div>
+      )}
       <CardTextField
+        focusOnOpen
         section={section}
         text={text}
-        totalLength={nextText.length}
+        totalLength={nextText?.length ?? previous.length}
         problem={getFactsProblemMessage({ problem, t })}
         onChange={setText}
       />
-      {sentence && facts[textKey] && !problem ? (
+      {sentence && nextText && previous && !problem ? (
         <div className="cc-sentence-preview">
           <b>{t("customCards.editor.effects.printed")}</b>
           <p>

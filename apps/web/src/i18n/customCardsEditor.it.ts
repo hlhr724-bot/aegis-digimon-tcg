@@ -143,7 +143,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.moreNamed": "Mostra altro da inserire in: {label}",
   "customCards.editor.text.fewerNamed": "Mostra meno da inserire in: {label}",
   "customCards.editor.text.howTo":
-    "Scrivilo come sulle carte ufficiali. Aegis confronta ogni frase con le carte ufficiali.",
+    "Digita [ per gli inneschi, < per le parole chiave o inizia a scrivere un’azione in inglese.",
   "customCards.editor.art.title": "Illustrazione della carta",
   "customCards.editor.art.framed": "Aegis disegna la cornice",
   "customCards.editor.art.framedBody": "Aggiungi un'immagine. Aegis disegna la cornice e il testo intorno.",
@@ -186,8 +186,6 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effects.printed": "Stampato sulla carta",
   "customCards.editor.effects.does": "Cosa fa Aegis",
   "customCards.editor.effects.addSentence": "Aggiungi una frase",
-  "customCards.editor.effects.addHelp":
-    "Scrivi una nuova frase per questa sezione. Aegis proverà ad abbinarla alle carte ufficiali.",
   "customCards.editor.effects.section": "Sezione della carta",
   "customCards.editor.effect.addToSentence": "Aggiungi un effetto a questa frase",
   "customCards.editor.clause.effectAdded": "Frase aggiunta al testo della carta.",
@@ -233,6 +231,8 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.startHelp": "“Parti da questo effetto” mantiene la tua frase. Poi modifichi l'effetto.",
   "customCards.editor.clause.added": "aggiunto:",
   "customCards.editor.clause.dropped": "rimosso:",
+  "customCards.editor.clause.edit": "Modifica frase",
+  "customCards.editor.clause.apply": "Applica modifiche",
   "customCards.editor.clause.remove": "Rimuovi questa frase",
   "customCards.editor.clause.removed": "Frase rimossa dal testo della carta",
   "customCards.editor.clause.replaced": "Frase aggiornata",

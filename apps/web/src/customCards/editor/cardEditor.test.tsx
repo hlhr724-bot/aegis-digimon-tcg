@@ -369,6 +369,123 @@ describe("card effects", () => {
     expect(screen.getByText("[Digivolve] Red Lv.4: Cost 3")).toBeTruthy();
   });
 
+  it("edits only the chosen copy of a repeated sentence and can undo the change", async () => {
+    const original = "[On Play] Draw 1.";
+    const updated = "[On Play] Draw 2.";
+    const seen: string[] = [];
+    openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      suggest: ({ effectText = "" }) => {
+        seen.push(effectText);
+        const clauses = effectText
+          .split("\n")
+          .flatMap(
+            (text) => createSuggestion({ clause: { text, match: CustomClauseMatch.NONE.value, cardIds: [] } }).clauses,
+          );
+        return { script: null, isComplete: false, clauses };
+      },
+    });
+    await screen.findByLabelText("Card name");
+    const both = original + "\n" + original;
+    type("Effect", both);
+    openStep(/Effects/);
+    const edit = await screen.findAllByRole("button", { name: "Edit sentence" });
+    fireEvent.click(edit[1]!);
+    const dialog = within(screen.getByRole("dialog", { name: "Edit sentence" }));
+    const apply = dialog.getByRole<HTMLButtonElement>("button", { name: "Apply changes" });
+    const input = dialog.getByRole<HTMLTextAreaElement>("textbox");
+    expect(input.value).toBe(original);
+    expect(apply.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: "   " } });
+    expect(apply.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: "a".repeat(customCardLimits.cardTextMaxLength) } });
+    expect(apply.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: updated } });
+    fireEvent.click(apply);
+    await waitFor(() => expect(seen.at(-1)).toBe(original + "\n" + updated), { timeout: 4000 });
+    clickButton("Undo this change");
+    clickButton("Edit the text");
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" }).value).toBe(both);
+  });
+
+  it("keeps an author’s changed action while correcting the printed sentence to match", async () => {
+    const { savedCards } = openCardEditor({
+      set: createSetWithScript(DRAW_SCRIPT),
+      cardNumber: 1,
+      suggest: ({ effectText }) => createSuggestion({ script: DRAW_SCRIPT, clause: { text: effectText } }),
+    });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await openSentence(/Draw 1/);
+    clickButton("Change: 1");
+    clickButton("More: Cards to draw");
+    clickButton("Use this value");
+    clickButton("Edit sentence");
+    const dialog = within(screen.getByRole("dialog", { name: "Edit sentence" }));
+    fireEvent.change(dialog.getByRole("textbox"), { target: { value: "[On Play] Draw 2." } });
+    fireEvent.click(dialog.getByRole("button", { name: "Apply changes" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Understood .*Draw 2/ }, { timeout: 4000 }));
+    expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toContain("Draw 2 cards");
+    clickButton("Yes, both say the same");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts.effectText).toBe("[On Play] Draw 2.");
+    expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({ effects: [{ actions: [{ amount: 2 }] }] });
+  });
+
+  it("filters at the caret, navigates suggestions and dismisses them without closing the sentence", async () => {
+    openCardEditor({ set: createOwnSet() });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    clickButton("Add sentence");
+    const dialog = within(screen.getByRole("dialog", { name: "Add sentence" }));
+    const field = dialog.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" });
+    field.focus();
+    fireEvent.change(field, { target: { value: "[when m" } });
+    const trigger = dialog.getByRole("option", { name: "[When Moving]", selected: true });
+    expect(field.getAttribute("aria-activedescendant")).toBe(trigger.id);
+    fireEvent.keyDown(field, { key: "Tab" });
+    expect(field.value).toBe("[When Moving] ");
+    fireEvent.change(field, { target: { value: field.value + "<" } });
+    const options = dialog.getAllByRole("option");
+    fireEvent.keyDown(field, { key: "ArrowUp" });
+    expect(dialog.getByRole("option", { selected: true })).toBe(options.at(-1));
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(dialog.getByRole("option", { selected: true })).toBe(options[0]);
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(dialog.queryByRole("listbox")).toBeNull();
+    expect(dialog.getByRole("textbox")).toBe(field);
+    fireEvent.change(field, { target: { value: field.value + "dr" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(field.value).toBe("[When Moving] ＜Draw 1＞ ");
+    expect(field.selectionStart).toBe(field.value.length);
+    expect(dialog.queryByRole("listbox")).toBeNull();
+  });
+
+  it("replaces a partial keyword in a line, keeping punctuation, later lines and the caret", async () => {
+    openCardEditor({ set: createOwnSet() });
+    await screen.findByLabelText("Card name");
+    const field = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" });
+    field.focus();
+    const prefix = "[On Play] <Dr";
+    const suffix = ".\n[On Deletion] Gain 1 memory.";
+    fireEvent.change(field, {
+      target: { value: prefix + ">" + suffix, selectionStart: prefix.length, selectionEnd: prefix.length },
+    });
+    fireEvent.click(screen.getByRole("option", { name: "＜Draw 1＞" }));
+    expect(field.value).toBe("[On Play] ＜Draw 1＞" + suffix);
+    expect(field.selectionStart).toBe("[On Play] ＜Draw 1＞".length);
+    expect(field.selectionEnd).toBe(field.selectionStart);
+    fireEvent.change(field, { target: { value: "[On Play] ga.", selectionStart: 12, selectionEnd: 12 } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(field.value).toBe("[On Play] Gain 1 memory.");
+    fireEvent.keyDown(field, { key: " ", ctrlKey: true });
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    fireEvent.blur(field);
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
   it("appends sentences to the chosen section without replacing existing card text", async () => {
     const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1, suggest: suggestDraw });
     await screen.findByLabelText("Card name");

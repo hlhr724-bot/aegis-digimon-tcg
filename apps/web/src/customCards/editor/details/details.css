@@ -169,6 +169,7 @@
 
 .cc-text-field {
   position: relative;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .cc-text-field output {
@@ -186,13 +187,20 @@
   field-sizing: content;
 }
 
+.cc-insert-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+}
+
 .cc-insert-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.cc-insert-bar button {
+.cc-insert-tools button {
   min-height: 32px;
   padding: 0 8px;
   color: var(--ds-text-2);
@@ -203,15 +211,94 @@
   cursor: pointer;
 }
 
-.cc-insert-bar button:hover {
+.cc-insert-tools button:hover {
   color: var(--ds-text);
   border-color: var(--ds-line-strong);
 }
 
-.cc-insert-bar button:focus-visible,
+.cc-insert-tools button:focus-visible,
 .cc-trait-list button:focus-visible {
   outline: 2px solid var(--ds-focus);
   outline-offset: 1px;
+}
+
+.cc-insert-tools .cc-insert-more {
+  color: var(--ds-accent-strong);
+  background: var(--ds-sheet);
+}
+
+.cc-completion-anchor {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.cc-effect-completions {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  top: calc(100% + var(--ds-space-2));
+  max-height: min(196px, 30dvh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-sheet);
+  box-shadow: var(--ds-shadow-overlay);
+}
+
+.cc-sheet .cc-effect-completions {
+  top: auto;
+  bottom: calc(100% + var(--ds-space-2));
+  max-height: min(122px, 28dvh);
+}
+
+.cc-effect-section-choice + .cc-text-field .cc-effect-completions {
+  max-height: min(166px, 28dvh);
+}
+
+.cc-effect-completions li {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding: 6px 10px;
+  color: var(--ds-text);
+  font: 550 var(--ds-text-sm) / 1.4 var(--ds-font-body);
+  border-radius: var(--ds-radius-sm);
+  cursor: pointer;
+}
+
+.cc-effect-completions li:hover {
+  background: var(--ds-fill);
+}
+
+.cc-effect-completions li[aria-selected="true"] {
+  color: var(--ds-accent-strong);
+  background: var(--ds-accent-soft);
+}
+
+.cc-effect-completions kbd {
+  padding: 0 5px;
+  color: var(--ds-text-2);
+  font: inherit;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-sheet);
+}
+
+@media (pointer: coarse) {
+  .cc-effect-completions li {
+    min-height: var(--ds-touch-target);
+  }
+
+  .cc-effect-completions kbd {
+    display: none;
+  }
 }
 
 @media (width < 600px) {
@@ -222,7 +309,7 @@
     scrollbar-width: none;
   }
 
-  .cc-insert-bar button {
+  .cc-insert-tools button {
     min-height: var(--ds-touch-target);
     flex: none;
   }

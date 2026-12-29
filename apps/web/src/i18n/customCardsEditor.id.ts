@@ -139,7 +139,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.moreNamed": "Tampilkan lebih banyak untuk disisipkan ke: {label}",
   "customCards.editor.text.fewerNamed": "Tampilkan lebih sedikit untuk disisipkan ke: {label}",
   "customCards.editor.text.howTo":
-    "Tulis dengan gaya kartu resmi. Aegis mencocokkan setiap kalimat dengan kartu resmi.",
+    "Ketik [ untuk pemicu, < untuk kata kunci, atau mulai ketik aksi dalam bahasa Inggris.",
   "customCards.editor.art.title": "Ilustrasi kartu",
   "customCards.editor.art.framed": "Aegis menggambar bingkai",
   "customCards.editor.art.framedBody": "Tambahkan gambar. Aegis menggambar bingkai dan teks di sekitarnya.",
@@ -182,8 +182,6 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effects.printed": "Tercetak di kartu",
   "customCards.editor.effects.does": "Yang dilakukan Aegis",
   "customCards.editor.effects.addSentence": "Tambah kalimat",
-  "customCards.editor.effects.addHelp":
-    "Tulis kalimat baru untuk bagian ini. Aegis akan mencoba mencocokkannya dengan kartu resmi.",
   "customCards.editor.effects.section": "Bagian kartu",
   "customCards.editor.effect.addToSentence": "Tambah efek ke kalimat ini",
   "customCards.editor.clause.effectAdded": "Kalimat ditambahkan ke teks kartu.",
@@ -230,6 +228,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
     "“Mulai dari efek ini” mempertahankan kalimat Anda. Setelah itu, Anda mengubah efeknya.",
   "customCards.editor.clause.added": "ditambahkan:",
   "customCards.editor.clause.dropped": "dihilangkan:",
+  "customCards.editor.clause.edit": "Edit kalimat",
+  "customCards.editor.clause.apply": "Terapkan perubahan",
   "customCards.editor.clause.remove": "Hapus kalimat ini",
   "customCards.editor.clause.removed": "Kalimat dihapus dari teks kartu",
   "customCards.editor.clause.replaced": "Kalimat diperbarui",

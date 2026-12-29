@@ -140,7 +140,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.text.moreNamed": "Mostrar mais para inserir em: {label}",
   "customCards.editor.text.fewerNamed": "Mostrar menos para inserir em: {label}",
   "customCards.editor.text.howTo":
-    "Escreva do jeito das cartas oficiais. O Aegis compara cada frase com cartas oficiais.",
+    "Digite [ para ver gatilhos, < para palavras-chave ou comece a escrever uma ação em inglês.",
   "customCards.editor.art.title": "Arte da carta",
   "customCards.editor.art.framed": "O Aegis desenha a moldura",
   "customCards.editor.art.framedBody": "Adicione uma imagem. O Aegis desenha a moldura e o texto em volta.",
@@ -183,8 +183,6 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.effects.printed": "Impresso na carta",
   "customCards.editor.effects.does": "O que o Aegis faz",
   "customCards.editor.effects.addSentence": "Adicionar sentença",
-  "customCards.editor.effects.addHelp":
-    "Escreva uma nova sentença para esta seção. O Aegis tentará associá-la a cartas oficiais.",
   "customCards.editor.effects.section": "Seção da carta",
   "customCards.editor.effect.addToSentence": "Adicionar efeito a esta frase",
   "customCards.editor.clause.effectAdded": "Sentença adicionada ao texto da carta.",
@@ -230,6 +228,8 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.startHelp": "“Partir deste efeito” mantém sua frase. Depois você muda o efeito.",
   "customCards.editor.clause.added": "adicionado:",
   "customCards.editor.clause.dropped": "removido:",
+  "customCards.editor.clause.edit": "Editar frase",
+  "customCards.editor.clause.apply": "Aplicar alterações",
   "customCards.editor.clause.remove": "Remover esta frase",
   "customCards.editor.clause.removed": "Frase removida do texto da carta",
   "customCards.editor.clause.replaced": "Frase atualizada",

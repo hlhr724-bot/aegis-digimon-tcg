@@ -21,6 +21,7 @@ type Props = {
   isKeptManual: boolean;
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
+  onEditSentence: () => void;
   onRemoveSentence?: () => void;
   onStartFrom?: (officialScript: string) => boolean;
   children: ReactNode;
@@ -67,6 +68,7 @@ export function SentenceItem({
   isKeptManual,
   onOpenCard,
   onUseWording,
+  onEditSentence,
   onRemoveSentence,
   onStartFrom,
   children,
@@ -74,6 +76,8 @@ export function SentenceItem({
   const { t } = useTranslation();
   const isWide = useMediaQuery("(width >= 960px)");
   const bodyId = useId();
+  const editId = useId();
+  const printedId = useId();
   const itemRef = useRef<HTMLLIElement>(null);
   const [isRefused, setIsRefused] = useState(false);
   const [showsWordings, setShowsWordings] = useState(false);
@@ -112,30 +116,48 @@ export function SentenceItem({
             onClick={() => setIsExpanded(!isOpen)}
           >
             {state}
-            <span className="cc-sentence-words">{clause.text}</span>
+            <span id={printedId} className="cc-sentence-words">
+              {clause.text}
+            </span>
             <Icons.ChevronDown size={18} />
           </button>
         ) : (
           <>
-            <p>
+            <label className="cc-sentence-text" id={printedId} htmlFor={editId}>
               <EffectText text={clause.text} />
-            </p>
+            </label>
             {state}
           </>
         )}
         {isOpen ? <OfficialCardChips cardIds={clause.cardIds} onOpenCard={onOpenCard} /> : null}
-        {isOpen && onRemoveSentence ? (
+        <div className="cc-sentence-actions">
           <Button
-            className="cc-remove-sentence"
+            id={editId}
+            className="cc-edit-sentence"
             variant="ghost"
             size="sm"
-            icon={Icons.Trash}
+            icon={Icons.Pencil}
             disabled={isStale}
-            onClick={onRemoveSentence}
+            aria-label={t("customCards.editor.clause.edit")}
+            aria-describedby={printedId}
+            aria-haspopup="dialog"
+            onClick={onEditSentence}
           >
-            {t("customCards.editor.clause.remove")}
+            {t("customCards.editor.clause.edit")}
           </Button>
-        ) : null}
+          {isOpen && onRemoveSentence ? (
+            <Button
+              className="cc-remove-sentence"
+              variant="ghost"
+              size="sm"
+              icon={Icons.Trash}
+              disabled={isStale}
+              onClick={onRemoveSentence}
+            >
+              {t("customCards.editor.clause.remove")}
+            </Button>
+          ) : null}
+        </div>
       </div>
       {isOpen ? (
         <div id={bodyId} className="cc-sentence-effect">

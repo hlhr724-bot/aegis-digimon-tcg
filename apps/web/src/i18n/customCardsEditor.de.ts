@@ -146,7 +146,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.moreNamed": "Mehr zum Einfügen anzeigen für: {label}",
   "customCards.editor.text.fewerNamed": "Weniger zum Einfügen anzeigen für: {label}",
   "customCards.editor.text.howTo":
-    "Schreiben Sie wie auf offiziellen Karten. Aegis gleicht jeden Satz mit offiziellen Karten ab.",
+    "Geben Sie [ für Auslöser oder < für Schlüsselwörter ein oder beginnen Sie, eine Aktion auf Englisch zu schreiben.",
   "customCards.editor.art.title": "Kartenbild",
   "customCards.editor.art.framed": "Aegis zeichnet den Rahmen",
   "customCards.editor.art.framedBody": "Fügen Sie ein Bild hinzu. Aegis zeichnet Rahmen und Text darum herum.",
@@ -189,8 +189,6 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effects.printed": "Auf der Karte gedruckt",
   "customCards.editor.effects.does": "Was Aegis ausführt",
   "customCards.editor.effects.addSentence": "Satz hinzufügen",
-  "customCards.editor.effects.addHelp":
-    "Schreiben Sie einen neuen Satz für diesen Abschnitt. Aegis versucht, ihn mit offiziellen Karten abzugleichen.",
   "customCards.editor.effects.section": "Kartenabschnitt",
   "customCards.editor.effect.addToSentence": "Effekt zu diesem Satz hinzufügen",
   "customCards.editor.clause.effectAdded": "Satz zum Kartentext hinzugefügt.",
@@ -238,6 +236,8 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
     "„Von diesem Effekt ausgehen“ behält Ihren Satz. Den Effekt ändern Sie danach.",
   "customCards.editor.clause.added": "hinzugefügt:",
   "customCards.editor.clause.dropped": "entfernt:",
+  "customCards.editor.clause.edit": "Satz bearbeiten",
+  "customCards.editor.clause.apply": "Änderungen anwenden",
   "customCards.editor.clause.remove": "Diesen Satz entfernen",
   "customCards.editor.clause.removed": "Satz aus dem Kartentext entfernt",
   "customCards.editor.clause.replaced": "Satz aktualisiert",

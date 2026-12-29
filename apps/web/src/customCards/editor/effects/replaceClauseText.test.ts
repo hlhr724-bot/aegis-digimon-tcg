@@ -10,9 +10,22 @@ it.each([
   [1, "", "[On Play] Draw 1.\nEveryone sings. Gain 1 memory."],
   [2, "", undefined],
 ])("changes only occurrence %i of the sentence to “%s”", (occurrence, wording, expected) => {
-  expect(replaceClauseText({ text, clause, occurrence, wording })).toBe(expected);
+  const previousClauses = Array.from({ length: occurrence }, () => clause);
+  expect(replaceClauseText({ text, clause, previousClauses, wording })).toBe(expected);
 });
 
 it("leaves no text when it removes the only sentence", () => {
-  expect(replaceClauseText({ text: " Everyone\nsings. ", clause, occurrence: 0, wording: "" })).toBe("");
+  expect(replaceClauseText({ text: " Everyone\nsings. ", clause, previousClauses: [], wording: "" })).toBe("");
+});
+
+it("skips the same keyword printed inside an earlier effect when editing its standalone copy", () => {
+  const earlier = "[When Moving] ＜Draw 1＞.";
+  expect(
+    replaceClauseText({
+      text: earlier + "\n＜Draw 1＞",
+      previousClauses: [earlier],
+      clause: "＜Draw 1＞",
+      wording: "＜Blocker＞",
+    }),
+  ).toBe(earlier + "\n＜Blocker＞");
 });

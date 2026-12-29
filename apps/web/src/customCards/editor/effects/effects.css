@@ -197,10 +197,34 @@
   overflow-wrap: anywhere;
 }
 
+.cc-sentence-text,
 .cc-sentence-printed > p,
 .cc-sentence-help {
   margin: 0;
   line-height: 1.6;
+}
+
+.cc-sentence-text {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  border-radius: var(--ds-radius-sm);
+}
+
+.cc-sentence-text:hover,
+.cc-sentence-printed:has(.cc-edit-sentence:focus-visible) .cc-sentence-text {
+  background: var(--ds-accent-soft);
+  box-shadow: 0 0 0 4px var(--ds-accent-soft);
+}
+
+.cc-sentence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+}
+
+.cc-sentence-actions .cc-edit-sentence {
+  color: var(--ds-accent-strong);
+  background: var(--ds-accent-soft);
 }
 
 .cc-wording-options,
@@ -653,7 +677,7 @@
 }
 
 .cc-effect-block .aegis-button,
-.cc-remove-sentence.aegis-button,
+.cc-sentence-actions .aegis-button,
 .cc-add-effect.aegis-button {
   min-height: 34px;
 }
@@ -665,7 +689,7 @@
 
 .cc-printed-only.aegis-button,
 .cc-effect-block .aegis-button:not(.aegis-icon-action),
-.cc-remove-sentence.aegis-button,
+.cc-sentence-actions .aegis-button,
 .cc-add-effect.aegis-button {
   max-width: 100%;
   gap: 6px;
@@ -674,10 +698,6 @@
   letter-spacing: normal;
   text-transform: none;
   white-space: normal;
-}
-
-.cc-remove-sentence.aegis-button {
-  justify-self: start;
 }
 
 .cc-first-action > header small {
@@ -723,7 +743,7 @@
 
 @media (pointer: coarse) {
   .cc-effect-block .aegis-button,
-  .cc-remove-sentence.aegis-button,
+  .cc-sentence-actions .aegis-button,
   .cc-add-effect.aegis-button {
     min-height: var(--ds-touch-target);
   }

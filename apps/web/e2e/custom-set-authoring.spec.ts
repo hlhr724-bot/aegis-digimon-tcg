@@ -129,6 +129,70 @@ async function checkControls({ page, controls }: { page: Page; controls: Locator
   }
 }
 
+test("an author completes an effect, edits its printed sentence and saves the matching action", async ({
+  api,
+  signUp,
+}) => {
+  const { page, account } = await signUp({ name: "Autocomplete Author" });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { setCode: "AUT", name: "Completion", description: "" },
+  });
+  await page.goto(`/community/custom/sets/${setId}/edit`);
+  await openNewCard({ page, name: "Motionmon" });
+  await page.getByRole("navigation", { name: "Card steps" }).getByRole("button", { name: "Effects" }).click();
+  await page.getByRole("button", { name: "Add sentence", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Add sentence" });
+  const field = dialog.getByRole("textbox", { name: "Effect" });
+  const list = dialog.getByRole("listbox");
+  await field.pressSequentially("[When M");
+  await field.press("Tab");
+  await expect(field).toHaveValue("[When Moving] ");
+  await field.pressSequentially("<");
+  const draw = list.getByRole("option", { name: "＜Draw 1＞", exact: true });
+  await checkControls({ page, controls: [field, list, draw] });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.evaluate(() => document.documentElement.classList.toggle("dark", true));
+  await field.press("Escape");
+  await expect(dialog).toBeVisible();
+  await expect(list).toHaveCount(0);
+  await field.pressSequentially("dr");
+  await draw.click();
+  await expect(field).toHaveValue("[When Moving] ＜Draw 1＞ ");
+  await expect(field).toBeFocused();
+  await dialog.getByRole("button", { name: "Add sentence", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Understood [When Moving] ＜Draw 1＞" })).toBeVisible();
+  const edit = page.getByRole("button", { name: "Edit sentence", exact: true });
+  await edit.click();
+  const editor = page.getByRole("dialog", { name: "Edit sentence" });
+  const printed = editor.getByRole("textbox", { name: "Effect" });
+  await expect(printed).toBeFocused();
+  await expect(printed).toHaveValue("[When Moving] ＜Draw 1＞");
+  await printed.fill("[When Moving] <Draw 3");
+  await printed.press("Enter");
+  await expect(printed).toHaveValue("[When Moving] ＜Draw 3＞ ");
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Understood [When Moving] ＜Draw 1＞" })).toBeVisible();
+  await checkControls({ page, controls: [edit] });
+  await page.getByRole("region", { name: "Effect", exact: true }).locator(".cc-sentence-text").click();
+  await expect(printed).toBeFocused();
+  await printed.fill("[When Moving] <Draw 2");
+  await printed.press("Enter");
+  await expect(printed).toHaveValue("[When Moving] ＜Draw 2＞ ");
+  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await expect(page.getByRole("article", { name: "Effect 1", exact: true })).toContainText("Draw 2 cards");
+  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  await saveCard(page);
+  const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+  expect(cards[0]!.facts.effectText).toBe("[When Moving] ＜Draw 2＞");
+  expect(cards[0]!.scriptProblems).toEqual([]);
+  expect(JSON.parse(cards[0]!.script ?? "null").effects).toMatchObject([
+    { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 2 }] },
+  ]);
+});
+
 test("a move can draw without an official wording and another trigger can take an action directly", async ({
   api,
   signUp,
