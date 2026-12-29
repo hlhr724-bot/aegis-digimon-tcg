@@ -34,7 +34,6 @@ export class CustomMatchPage {
     if (onlySameSet) {
       await this.page.getByRole("switch", { name: /^Only players with this set and version/ }).click();
     }
-    await this.page.getByRole("button", { name: "Enter queue", exact: true }).click();
     await expect(
       this.page.getByText(
         onlySameSet
@@ -42,6 +41,7 @@ export class CustomMatchPage {
           : "You can meet any fan-made set. Each player brings their own set.",
       ),
     ).toBeVisible();
+    await this.page.getByRole("button", { name: "Enter queue", exact: true }).click();
   }
 
   async startBotMatch(): Promise<void> {
