@@ -31,7 +31,7 @@ test("staff block a reported set and it can no longer start a match", async ({ a
   await staff.page.getByRole("button", { name: "Yes, block it", exact: true }).click();
   await expect(staff.page.getByText("Reported custom sets (0)")).toBeAttached();
 
-  await match.chooseMode("Against the bot");
+  await match.chooseMode("Practice vs AI");
   await author.page.getByRole("button", { name: "Play the bot", exact: true }).click();
   await expect(author.page.getByText("You cannot play this version here")).toBeVisible();
   await reporter.page.reload();

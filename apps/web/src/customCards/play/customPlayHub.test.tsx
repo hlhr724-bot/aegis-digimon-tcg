@@ -89,30 +89,84 @@ it("enters the open queue unless the player limits the match to the same set and
   expect(await screen.findByText("2 players are waiting now.")).toBeTruthy();
   fireEvent.click(start);
   expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "queue", deck, queueScope: "any_set" });
+  fireEvent.click(await screen.findByText("Advanced settings"));
   fireEvent.click(screen.getByRole("switch", { name: /Same set and version only/ }));
   expect(await screen.findByText("1 player is waiting now.")).toBeTruthy();
   fireEvent.click(start);
   expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "queue", deck, queueScope: "same_build" });
 });
 
-it("keeps the compact deck picker focused and enters the queue with the chosen deck", async () => {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: media === "(width < 920px)",
-    addEventListener: vi.fn<() => void>(),
-    removeEventListener: vi.fn<() => void>(),
-  }));
+it("picks a custom deck using the regular lobby deck tiles", async () => {
   const { onStartMatch, deck } = openHub({ build: 48, secondDeck: true });
-  const select = await screen.findByRole("combobox", { name: "Choose your deck" });
-  select.focus();
-  fireEvent.change(select, { target: { value: "low" } });
-  expect(document.activeElement).toBe(select);
+  const select = await screen.findByRole("button", { name: "Low Tide" });
+  fireEvent.click(select);
+  expect(select.getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByRole("combobox", { name: "Set" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Enter queue" }));
   expect(onStartMatch).toHaveBeenCalledWith(expect.objectContaining({ deck: { ...deck, name: "Low Tide" } }));
 });
 
+it("queues with the selected deck's saved version across sets with matching showcase IDs", async () => {
+  const first = createCustomBuildPayload({ setId: "K7M4Q2XP", build: 65 });
+  const second = createCustomBuildPayload({ setId: "M5TK9W2P", build: 67 });
+  const builds = [first, second].map((payload, index) => ({
+    ...payload,
+    showcaseDecks: [
+      {
+        deckId: "starter",
+        name: index === 0 ? "First starter" : "Second starter",
+        mainDeck: [
+          ...Array<string>(4).fill(payload.cards[0]!.definition.cardId),
+          ...officialCopies.flatMap((id) => Array<string>(4).fill(id)),
+          ...Array<string>(4).fill("BT1-019"),
+          ...Array<string>(4).fill("BT1-020"),
+          ...Array<string>(2).fill("BT1-021"),
+        ],
+        eggDeck: [],
+      },
+    ],
+  }));
+  stubCustomCardsFetch({
+    "/library": {
+      sets: builds.map(({ setId, build }) => ({
+        set: { setId, latestBuild: { build: build + 1 } },
+        addedBuild: { build },
+      })),
+    },
+    "/custom-decks": { decks: [] },
+    "/account/custom-sets": { sets: [] },
+    "/custom-sets": { sets: [], hasMore: false },
+    "/builds/65": builds[0],
+    "/builds/67": builds[1],
+    "/queue": { anyWaitingCount: 0, sets: [] },
+  });
+  const onStartMatch = vi.fn<(...values: unknown[]) => void>();
+  render(
+    <I18nProvider>
+      <CustomPlayHub
+        signedIn
+        onSignIn={() => undefined}
+        navigate={() => undefined}
+        target={{ kind: "play", setId: first.setId, deckId: "starter" }}
+        onStartMatch={onStartMatch}
+      />
+    </I18nProvider>,
+  );
+  expect((await screen.findByRole("button", { name: "First starter" })).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "Second starter" }));
+  fireEvent.click(screen.getByRole("button", { name: "Enter queue" }));
+  expect(onStartMatch).toHaveBeenCalledWith({
+    customBuild: { setId: second.setId, build: second.build },
+    mode: "queue",
+    deck: expect.objectContaining({ name: "Second starter", mainDeck: builds[1]!.showcaseDecks[0]!.mainDeck }),
+    queueScope: "any_set",
+  });
+});
+
 it("starts a bot match with the chosen opponent deck and strength", async () => {
-  const { onStartMatch, deck, customBuild } = openHub({ build: 42 });
-  fireEvent.click(await screen.findByRole("button", { name: /Against the bot/ }));
+  const { onStartMatch, deck, customBuild } = openHub({ build: 42, target: { mode: "bot" } });
+  await screen.findByRole("button", { name: "Play the bot" });
+  fireEvent.click(await screen.findByText("Advanced settings"));
   expect(screen.queryByRole("button", { name: "Expert" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Beginner" }));
   fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
@@ -129,10 +183,11 @@ it("starts a bot match with the chosen opponent deck and strength", async () => 
 });
 
 it("creates a private room with the chosen table", async () => {
-  const { onStartMatch, deck, customBuild } = openHub({ build: 43 });
-  fireEvent.click(await screen.findByRole("button", { name: /Private room/ }));
+  const { onStartMatch, deck, customBuild } = openHub({ build: 43, target: { mode: "private_automatic" } });
+  await screen.findByRole("button", { name: "Create room" });
   fireEvent.click(screen.getByRole("button", { name: "Create room" }));
   expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "private_automatic", deck });
+  fireEvent.click(await screen.findByText("Advanced settings"));
   fireEvent.click(screen.getByRole("button", { name: "Manual table" }));
   fireEvent.click(screen.getByRole("button", { name: "Create room" }));
   expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "private_manual", deck });
@@ -149,30 +204,38 @@ it("opens the same room again after a rematch", async () => {
   );
 });
 
-it("offers only the manual table to a deck with Manual cards and names them", async () => {
-  const { onStartMatch } = openHub({ build: 45, isScripted: false });
-  const queue = await screen.findByRole("button", { name: /Custom queue/ });
-  const bot = screen.getByRole("button", { name: /Against the bot/ });
-  expect(queue).toHaveProperty("disabled", true);
-  expect(bot).toHaveProperty("disabled", true);
-  expect(queue.textContent).toContain("Tide Card 6");
-  expect(bot.textContent).toContain("Tide Card 6");
-  expect(screen.getByRole("button", { name: "Automatic table" })).toHaveProperty("disabled", true);
+it.each([
+  ["queue", "Enter queue"],
+  ["bot", "Play the bot"],
+] as const)("blocks %s for a Manual card without switching to a private room", async (mode, label) => {
+  openHub({ build: 45, isScripted: false, target: { mode } });
+  expect(await screen.findByRole("button", { name: label })).toHaveProperty("disabled", true);
+  expect(screen.getByText(/Tide Card 6/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Create room" })).toBeNull();
+});
+
+it("offers only the manual table for Manual cards in a private match", async () => {
+  const { onStartMatch } = openHub({ build: 45, isScripted: false, target: { mode: "private_automatic" } });
+  fireEvent.click(await screen.findByText("Advanced settings"));
+  expect(await screen.findByRole("button", { name: "Automatic table" })).toHaveProperty("disabled", true);
   fireEvent.click(screen.getByRole("button", { name: "Create room" }));
   expect(onStartMatch).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "private_manual" }));
 });
 
-it("plays a preview only against the bot", async () => {
+it("blocks preview decks in Quick Match", async () => {
   openHub({ build: 46, kind: "preview" });
-  expect(await screen.findByRole("button", { name: /Custom queue/ })).toHaveProperty("disabled", true);
-  expect(screen.getByRole("button", { name: /Private room/ })).toHaveProperty("disabled", true);
-  expect(screen.getByRole("button", { name: "Play the bot" })).toHaveProperty("disabled", false);
+  expect(await screen.findByRole("button", { name: "Enter queue" })).toHaveProperty("disabled", true);
+  expect(screen.getByText(/This is a preview/)).toBeTruthy();
+});
+
+it("plays a preview against the bot", async () => {
+  openHub({ build: 46, kind: "preview", target: { mode: "bot" } });
+  expect(await screen.findByRole("button", { name: "Play the bot" })).toHaveProperty("disabled", false);
 });
 
 it("opens the first listed set for a player without an account", async () => {
-  const { onStartMatch, deck, customBuild } = openHub({ build: 47, signedIn: false });
-  fireEvent.click(await screen.findByRole("button", { name: /Against the bot/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  const { onStartMatch, deck, customBuild } = openHub({ build: 47, signedIn: false, target: { mode: "bot" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Play the bot" }));
   expect(onStartMatch).toHaveBeenLastCalledWith(expect.objectContaining({ customBuild, mode: "bot", deck }));
   expect(screen.queryByText("Play without an account")).toBeNull();
   expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
@@ -181,6 +244,7 @@ it("opens the first listed set for a player without an account", async () => {
 it("sends a player without sets to the set browser", async () => {
   stubCustomCardsFetch({
     "/library": { sets: [] },
+    "/custom-decks": { decks: [] },
     "/account/custom-sets": { sets: [] },
     "/custom-sets": { sets: [], hasMore: false },
   });

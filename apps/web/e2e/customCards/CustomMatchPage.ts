@@ -17,21 +17,24 @@ export class CustomMatchPage {
   }
 
   async openHub(): Promise<void> {
-    await this.page.goto("/play/custom");
+    await this.page.goto("/play");
+    await this.page.getByRole("radio", { name: "Custom", exact: true }).click();
+    await expect(this.page).toHaveURL(/\/play$/);
+    await expect(this.page.getByRole("tab", { name: "Custom" })).toHaveCount(0);
+    await expect(this.page.getByRole("tab", { name: "Match", exact: true })).toHaveAttribute("aria-selected", "true");
     await expect(this.page.getByRole("region", { name: "Custom deck", exact: true })).toBeVisible();
   }
 
-  async chooseMode(name: "Custom queue" | "Against the bot" | "Private room"): Promise<void> {
-    await this.page
-      .getByRole("group", { name: "How do you want to play?" })
-      .getByRole("button", { name: new RegExp(`^${name}`) })
-      .click();
+  async chooseMode(name: "Quick Match" | "Practice vs AI" | "Private Match"): Promise<void> {
+    await this.page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+    await expect(this.page.getByRole("radio", { name: "Custom", exact: true })).toBeChecked();
   }
 
   async joinQueue({ onlySameSet = false }: QueueParams = {}): Promise<void> {
     await this.openHub();
-    await this.chooseMode("Custom queue");
+    await this.chooseMode("Quick Match");
     if (onlySameSet) {
+      await this.page.getByText("Advanced settings", { exact: true }).click();
       await this.page.getByRole("switch", { name: /^Same set and version only/ }).click();
     }
     await expect(
@@ -44,7 +47,7 @@ export class CustomMatchPage {
 
   async startBotMatch(): Promise<void> {
     await this.openHub();
-    await this.chooseMode("Against the bot");
+    await this.chooseMode("Practice vs AI");
     await this.page.getByRole("button", { name: "Play the bot", exact: true }).click();
   }
 

@@ -11,13 +11,14 @@ test("a guest joins a custom private room with its code", async ({ api, signUp }
   await seedCustomDeck({ api, account: guest.account, set });
   const matches = [new CustomMatchPage(host.page), new CustomMatchPage(guest.page)] as const;
   await matches[0].openHub();
-  await matches[0].chooseMode("Private room");
+  await matches[0].chooseMode("Private Match");
   await host.page.getByRole("button", { name: "Create room", exact: true }).click();
   await expect(host.page.getByText("This room uses v1.")).toBeVisible();
   await expect(host.page.locator(".room-invite__tile")).toHaveCount(6);
   const code = (await host.page.locator(".room-invite__tile").allInnerTexts()).join("");
 
   await guest.page.goto("/play/custom");
+  await matches[1].chooseMode("Private Match");
   await guest.page.getByRole("textbox", { name: "Room code" }).fill(code);
   await guest.page.getByRole("button", { name: "Join room", exact: true }).click();
   await expect(guest.page.getByText("10 Scripted cards, 0 Manual cards. This room uses v1.")).toBeVisible();

@@ -1,119 +1,140 @@
-import { useCallback, useState } from "react";
-import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { EmptyState } from "@/customCards/components/EmptyState";
-import { FanMadeNotice } from "@/customCards/components/FanMadeNotice";
 import { LabLink } from "@/customCards/lab/shared/LabLink";
 import { LabSkeleton } from "@/customCards/lab/shared/LabSkeleton";
 import { LoadFailure } from "@/customCards/lab/shared/LoadFailure";
 import { useRequest } from "@/customCards/lab/shared/useRequest";
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
-import type { CustomMatchRequest } from "@/customCards/play/CustomMatchRequest";
+import { CustomDeckPicker } from "@/customCards/play/CustomDeckPicker";
+import type { CustomMatchOptions } from "@/customCards/play/CustomMatchSetup";
 import { JoinRoomForm } from "@/customCards/play/JoinRoomForm";
+import { getDeckPlayModes } from "@/customCards/play/getDeckPlayModes";
+import { loadLobbyDecks, type LobbyDeck } from "@/customCards/play/loadLobbyDecks";
 import { loadPlaySets } from "@/customCards/play/loadPlaySets";
-import { PlaySetSetup } from "@/customCards/play/PlaySetSetup";
-import { Icons } from "@/design/icons";
-import { Alert, Button } from "@/design/primitives";
+import { PlayForm } from "@/customCards/play/PlayForm";
+import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/play/customPlay.css";
 
-type Props = CustomCardsScreenProps & {
+type Props = CustomMatchOptions & {
   target: CustomPlayTarget;
-  onStartMatch: (request: CustomMatchRequest) => void;
+  launchSlot?: HTMLElement | null;
+  children?: ReactNode;
 };
 
-export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMatch }: Props) {
-  const { t } = useTranslation();
-  const loadSets = useCallback(() => loadPlaySets({ signedIn }), [signedIn]);
-  const { value: sets, error, reload } = useRequest(loadSets);
-  const [chosenSetId, setChosenSetId] = useState(target.setId);
+const SETS_PER_PAGE = 4;
 
-  if (!sets) {
-    return error ? (
-      <LoadFailure title={t("customCards.play.setsFailed")} error={error} onRetry={() => void reload()} />
-    ) : (
-      <LabSkeleton shape="rows" />
-    );
-  }
-  const allSets = [...sets.library, ...sets.own, ...sets.listed];
-  const setId = chosenSetId ?? allSets[0]?.setId;
-  const selectedSet = allSets.find((set) => set.setId === setId);
-  const groups = [
-    { label: t("customCards.play.library"), sets: sets.library },
-    { label: t("cardLab.browse.yours"), sets: sets.own },
-    { label: t("customCards.play.listed"), sets: sets.listed },
-  ].filter((group) => group.sets.length > 0);
-  const setPicker = allSets.some((set) => set.setId !== setId) ? (
-    <select
-      aria-label={t("customCards.play.set")}
-      value={setId}
-      onChange={(event) => setChosenSetId(event.target.value)}
-    >
-      {selectedSet ? null : <option value={setId}>{t("customCards.play.sharedSet")}</option>}
-      {groups.map((group) => (
-        <optgroup key={group.label} label={group.label}>
-          {group.sets.map((set) => (
-            <option key={set.setId} value={set.setId}>
-              {set.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  ) : null;
-  const labLinks = (
-    <div className="cc-play-links">
-      <LabLink className="cc-text-link" route={customCardsRoutes.browseSets()} navigate={navigate}>
-        <Icons.LayoutGrid size={16} />
-        {t("customCards.name.browseSets")}
-      </LabLink>
-      <LabLink className="cc-text-link" route={customCardsRoutes.cardLab()} navigate={navigate}>
-        <Icons.Sparkles size={16} />
-        {t("customCards.name.cardLab")}
-      </LabLink>
-    </div>
-  );
-
+function initialChoice(decks: LobbyDeck[], target: CustomPlayTarget) {
+  const mode = target.mode ?? CustomPlayMode.QUEUE.value;
+  const candidates = target.setId ? decks.filter(({ payload }) => payload.setId === target.setId) : decks;
   return (
-    <div className="cc-play-hub">
-      {signedIn ? null : (
-        <Alert>
-          <p>{t("customCards.play.signIn")}</p>
-          <Button size="sm" variant="secondary" onClick={onSignIn}>
-            {t("customCards.action.signIn")}
-          </Button>
-        </Alert>
-      )}
-      <div className="cc-play-board">
-        {setId === undefined ? (
-          <EmptyState
-            compact
-            title={t(signedIn ? "customCards.play.noSetTitle" : "customCards.play.signedOutTitle")}
-            body={t(signedIn ? "customCards.play.noSetBody" : "customCards.play.signedOutBody")}
-            actions={labLinks}
+    candidates.find(({ deckId }) => deckId === target.deckId) ??
+    candidates.find(({ deck, payload }) => getDeckPlayModes({ deck, payload }).includes(mode)) ??
+    candidates[0]
+  );
+}
+
+export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate, onStartMatch, children }: Props) {
+  const { t } = useTranslation();
+  const [initialTarget] = useState(target);
+  const [limit, setLimit] = useState(SETS_PER_PAGE);
+  const [selectedKey, setSelectedKey] = useState<string>();
+  const picker = useRef<HTMLDivElement>(null);
+  const loadLibrary = useCallback(() => loadPlaySets({ signedIn, target: initialTarget }), [signedIn, initialTarget]);
+  const { value: library, error, reload } = useRequest(loadLibrary);
+  const loadDecks = useCallback(
+    async () => (library ? loadLobbyDecks({ library, target: initialTarget, limit }) : undefined),
+    [library, initialTarget, limit],
+  );
+  const choices = useRequest(loadDecks);
+  const decks = choices.value?.decks ?? [];
+  const selected = decks.find(({ key }) => key === selectedKey) ?? initialChoice(decks, initialTarget);
+  const room =
+    target.mode === CustomPlayMode.PRIVATE_AUTOMATIC.value || target.mode === CustomPlayMode.PRIVATE_MANUAL.value;
+  const hasMore = library && library.sets.length > limit;
+  const noSets = library?.sets.length === 0;
+  const buildSetId = initialTarget.setId ?? library?.sets[0]?.setId;
+  const failed = error || choices.error || choices.value?.failed;
+  return (
+    <>
+      <section className="lobby-setup" aria-labelledby="lobby-setup-title">
+        {children}
+        {failed ? (
+          <LoadFailure
+            title={t("customCards.play.decksFailed")}
+            error={error ?? choices.error}
+            onRetry={() => void (error ? reload() : choices.reload())}
           />
-        ) : (
-          <PlaySetSetup
-            key={setId}
-            setId={setId}
-            setName={selectedSet?.name ?? t("customCards.play.sharedSet")}
-            setPicker={setPicker}
-            isOwn={selectedSet?.isOwn ?? false}
-            target={setId === target.setId ? target : { ...target, setId, deckId: undefined, build: undefined }}
-            signedIn={signedIn}
-            navigate={navigate}
+        ) : null}
+        {selected ? (
+          <PlayForm
+            key={selected.payload.setId}
+            selectedDeck={selected}
+            decks={decks}
+            target={target}
+            launchSlot={launchSlot}
+            onChooseDeck={() => picker.current?.scrollIntoView({ block: "center" })}
             onStartMatch={onStartMatch}
           />
+        ) : !choices.value && !failed ? (
+          <LabSkeleton shape="rows" />
+        ) : !failed ? (
+          <EmptyState
+            compact
+            title={t(
+              noSets
+                ? signedIn
+                  ? "customCards.play.noSetTitle"
+                  : "customCards.play.signedOutTitle"
+                : "customCards.play.noDeckTitle",
+            )}
+            body={t(
+              noSets
+                ? signedIn
+                  ? "customCards.play.noSetBody"
+                  : "customCards.play.signedOutBody"
+                : "customCards.play.noDeckBody",
+            )}
+            actions={
+              <>
+                {signedIn && buildSetId ? (
+                  <LabLink route={customCardsRoutes.newDeck({ setId: buildSetId })} navigate={navigate}>
+                    {t("customCards.action.buildDeck")}
+                  </LabLink>
+                ) : null}
+                <LabLink route={customCardsRoutes.browseSets()} navigate={navigate}>
+                  {t("customCards.name.browseSets")}
+                </LabLink>
+                <LabLink route={customCardsRoutes.cardLab()} navigate={navigate}>
+                  {t("customCards.name.cardLab")}
+                </LabLink>
+              </>
+            }
+          />
+        ) : null}
+        {room ? <JoinRoomForm navigate={navigate} /> : null}
+        {signedIn ? null : (
+          <Button size="sm" variant="ghost" onClick={onSignIn}>
+            {t("customCards.action.signIn")}
+          </Button>
         )}
-        <JoinRoomForm navigate={navigate} />
-      </div>
-      <footer className="cc-play-footer">
-        <div>
-          <FanMadeNotice />
-          <p>{t("customCards.play.rules")}</p>
+      </section>
+      {decks.length > 0 ? (
+        <div ref={picker}>
+          <CustomDeckPicker decks={decks} selectedKey={selected?.key} onSelect={setSelectedKey} navigate={navigate} />
         </div>
-        {setId === undefined ? null : labLinks}
-      </footer>
-    </div>
+      ) : null}
+      {hasMore ? (
+        <Button
+          variant="secondary"
+          disabled={choices.isLoading}
+          onClick={() => setLimit((count) => count + SETS_PER_PAGE)}
+        >
+          {t("cardLab.browse.loadMore")}
+        </Button>
+      ) : null}
+    </>
   );
 }

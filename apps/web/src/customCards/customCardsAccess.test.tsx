@@ -5,16 +5,19 @@ import { AegisClient } from "@/App";
 import { customCardsConfigurationStore } from "@/customCards/configuration/customCardsConfigurationStore";
 import { stubCustomCardsFetch } from "@/customCards/testkit/stubCustomCardsFetch";
 import { I18nProvider } from "@/i18n/I18nProvider";
-import { PlayHeader } from "@/play/PlayHeader";
-import { PlayTab } from "@/play/PlayTab";
 
 vi.mock("@/design/PixelBackdrop", () => ({ PixelBackdrop: () => null }));
 vi.mock("@/customCards/lab/BrowseSetsScreen", () => ({ BrowseSetsScreen: () => <p>browse sets</p> }));
 vi.mock("@/customCards/lab/SetPageScreen", () => ({
   SetPageScreen: ({ setId }: { setId: string }) => <p>set page {setId}</p>,
 }));
-vi.mock("@/customCards/play/CustomPlayScreen", () => ({
-  CustomPlayScreen: ({ target }: { target: { roomCode?: string } }) => <p>room {target.roomCode ?? "none"}</p>,
+vi.mock("@/customCards/play/CustomMatchSetup", () => ({
+  CustomMatchSetup: ({ target, children }: { target: { roomCode?: string }; children: React.ReactNode }) => (
+    <>
+      {children}
+      <p>room {target.roomCode ?? "none"}</p>
+    </>
+  ),
 }));
 
 const LAZY_SCREEN = { timeout: 10_000 };
@@ -53,33 +56,31 @@ function openApp(path: string) {
   );
 }
 
-function renderPlayHeader() {
-  render(
-    <I18nProvider>
-      <PlayHeader activeTab={PlayTab.MATCH.value} rankedEnabled onNav={() => undefined} />
-    </I18nProvider>,
-  );
-}
-
-const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
-
 describe("access to custom cards", () => {
-  it("shows the Custom play tab once the server allows it and asks the server once", async () => {
+  it("uses the existing match setup for Custom and asks for access once", async () => {
     const fetchStub = allowCustomCards(true);
-    renderPlayHeader();
-    renderPlayHeader();
-    expect((await screen.findAllByRole("tab", { name: "Custom" })).length).toBe(2);
-    cleanup();
-    renderPlayHeader();
-    expect(tabNames()).toEqual(["Match", "Ranked", "Custom", "Rooms"]);
-    expect(fetchStub).toHaveBeenCalledTimes(1);
+    openApp("/play");
+    const custom = await screen.findByRole("radio", { name: "Custom" }, LAZY_SCREEN);
+    expect(screen.queryByRole("tab", { name: "Custom" })).toBeNull();
+    expect(screen.getByRole("tab", { name: "Match" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("button", { name: /^Quick Match/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(custom);
+    expect(await screen.findByText("room none", undefined, LAZY_SCREEN)).toBeTruthy();
+    expect(window.location.pathname).toBe("/play");
+    expect(screen.getByRole("radio", { name: "Custom" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Enter queue" })).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Digimon Card Game" }));
+    expect(screen.queryByText("room none")).toBeNull();
+    expect(fetchStub.mock.calls.filter(([url]) => String(url).includes("/custom-sets/configuration"))).toHaveLength(1);
   });
 
-  it("hides the Custom play tab when the server refuses or fails", async () => {
+  it("hides the Custom format when the server refuses or fails", async () => {
     allowCustomCards(false);
-    renderPlayHeader();
+    openApp("/play");
+    await screen.findByRole("button", { name: /^Quick Match/ }, LAZY_SCREEN);
     await waitFor(() => expect(customCardsConfigurationStore.get()?.canUse).toBe(false));
-    expect(tabNames()).toEqual(["Match", "Ranked", "Rooms"]);
+    expect(screen.queryByRole("radio", { name: "Custom" })).toBeNull();
+    cleanup();
     customCardsConfigurationStore.reset();
     stubCustomCardsFetch({});
     await customCardsConfigurationStore.load();

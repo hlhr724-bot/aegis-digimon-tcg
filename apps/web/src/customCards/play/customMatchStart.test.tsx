@@ -28,8 +28,8 @@ type GameProps = {
 };
 
 vi.mock("@/design/PixelBackdrop", () => ({ PixelBackdrop: () => null }));
-vi.mock("@/customCards/play/CustomPlayScreen", () => ({
-  CustomPlayScreen: ({ target, onStartMatch }: PlayProps) => (
+vi.mock("@/customCards/play/CustomMatchSetup", () => ({
+  CustomMatchSetup: ({ target, onStartMatch }: PlayProps) => (
     <button data-testid="play" onClick={() => onStartMatch(request)}>
       {JSON.stringify(target)}
     </button>

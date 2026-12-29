@@ -96,6 +96,7 @@ import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { useCustomCardsConfiguration } from "@/customCards/configuration/useCustomCardsConfiguration";
 import { CustomCardsScreens } from "@/customCards/CustomCardsScreens";
 import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
+import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { getLockedCustomCardsFallback } from "@/customCards/navigation/getLockedCustomCardsFallback";
 import type { CustomMatchRequest } from "@/customCards/play/CustomMatchRequest";
@@ -742,6 +743,8 @@ function LoadedAegisClient({
   }, [screen, rankedConfig, initialScreen]);
 
   const customCardsConfiguration = useCustomCardsConfiguration();
+  const customPlayTarget: CustomPlayTarget | undefined =
+    screen === "customPlay" ? (route.customCards?.kind === "play" ? route.customCards : { kind: "play" }) : undefined;
   const lockedFallback = customCardsConfiguration?.canUse ? undefined : getLockedCustomCardsFallback(route);
   useEffect(() => {
     if (!customCardsConfiguration || !lockedFallback) {
@@ -1268,8 +1271,21 @@ function LoadedAegisClient({
                   }}
                 />
               )}
-              {screen === "lobby" && (
+              {customPlayTarget && lockedFallback ? <ScreenFallback /> : null}
+              {(screen === "lobby" || (customPlayTarget && !lockedFallback)) && (
                 <Lobby
+                  customPlay={
+                    customCardsConfiguration?.canUse || customPlayTarget?.roomCode
+                      ? {
+                          target: customPlayTarget,
+                          inviteOnly: !customCardsConfiguration?.canUse,
+                          signedIn: Boolean(account),
+                          onSignIn: () => navigateScreen("login"),
+                          navigate,
+                          onStartMatch: startCustomMatch,
+                        }
+                      : undefined
+                  }
                   initialRanked={route.rankedQueue === true}
                   initialMode={route.lobbyMode}
                   player={effectivePlayer}
@@ -1323,7 +1339,11 @@ function LoadedAegisClient({
                   rankedBestOf={rankedBestOf}
                   onRankedBestOfChange={setRankedBestOf}
                   invitedRoomCode={invitedRoomCode}
-                  key={challengeTarget?.accountId ?? invitedRoomCode ?? "lobby"}
+                  key={
+                    customPlayTarget
+                      ? JSON.stringify(customPlayTarget)
+                      : (challengeTarget?.accountId ?? invitedRoomCode ?? "lobby")
+                  }
                   challengeFriendName={challengeTarget?.displayName}
                   onCancelChallenge={() => setChallengeTarget(undefined)}
                   privateRoom={privateRoom}
@@ -1516,18 +1536,17 @@ function LoadedAegisClient({
                 />
               )}
 
-              {(screen === "customLab" || screen === "customDeck" || screen === "customPlay") &&
+              {(screen === "customLab" || screen === "customDeck") &&
+                route.customCards?.kind !== "play" &&
                 (lockedFallback ? (
                   <ScreenFallback />
                 ) : (
                   <CustomCardsScreens
-                    route={route.customCards ?? { kind: "play" }}
+                    route={route.customCards ?? { kind: "browse" }}
                     signedIn={Boolean(account)}
                     onSignIn={() => navigateScreen("login")}
                     navigate={navigate}
                     rankedEnabled={rankedConfig?.enabled === true}
-                    onNav={navigateScreen}
-                    onStartMatch={startCustomMatch}
                   />
                 ))}
 

@@ -1,99 +1,19 @@
-.cc-play-hub {
-  --play-gap: var(--ds-space-4);
-  --play-pad: var(--ds-space-5);
-
-  display: grid;
-  width: min(100%, 1140px);
-  min-width: 0;
-  gap: var(--play-gap);
-  margin-inline: auto;
-  overflow-wrap: anywhere;
-}
-
-.cc-play-board {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--play-gap);
-}
-
-.cc-play-hub h2,
-.cc-play-hub p,
 .cc-play-invite p,
-.cc-waiting p {
+.cc-waiting p,
+.cc-play-room h2,
+.cc-play-settings p {
   margin: 0;
 }
 
-.cc-play-hub h2 {
-  font: 700 var(--ds-text-lg) / 1.25 var(--ds-font-display);
-}
-
-.cc-play-library,
-.cc-play-match,
-.cc-play-room {
-  min-width: 0;
-  padding: var(--play-pad);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-sheet);
-  box-shadow: var(--ds-shadow-card);
-}
-
-.cc-play-set {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  min-height: 158px;
-  align-content: center;
-  gap: var(--ds-space-2);
-  padding: var(--play-pad);
-  padding-right: 41%;
-  overflow: hidden;
-  color: var(--ds-on-ink);
-  border-radius: var(--ds-radius-lg);
-  background: linear-gradient(110deg, var(--ds-ink) 35%, var(--ds-ink-raised) 67%, #493164);
-}
-
-.cc-play-set__eyebrow,
-.cc-play-set__meta,
-.cc-play-set__meta a,
-.cc-play-picker,
-.cc-play-heading,
-.cc-play-links,
-.cc-play-footer,
 .cc-play-room,
 .cc-play-join,
-.cc-play-wait,
 .cc-play-notice summary {
   display: flex;
   align-items: center;
   gap: var(--ds-space-2);
 }
 
-.cc-play-set__eyebrow {
-  color: var(--ds-ink-accent);
-  font: 700 var(--ds-text-xs) / 1.25 var(--ds-font-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.cc-play-picker {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  color: var(--ds-on-ink);
-  border-radius: var(--ds-radius-sm);
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.cc-play-picker svg {
-  flex: none;
-}
-
-.cc-play-deck input,
-.cc-play-deck select,
-.cc-play-picker select {
+.cc-play-deck input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -102,94 +22,6 @@
   margin: 0;
   opacity: 0;
   cursor: inherit;
-}
-
-.cc-play-picker:has(select) {
-  cursor: pointer;
-}
-
-.cc-play-picker:has(select:focus-visible) {
-  outline: 2px solid var(--ds-ink-accent);
-  outline-offset: 3px;
-}
-
-.cc-play-picker:has(select:hover) {
-  color: var(--ds-ink-accent);
-}
-
-.cc-play-set .cc-version-tag {
-  color: var(--ds-on-ink);
-  background: var(--ds-ink-raised);
-  box-shadow: inset 0 0 0 1px #ffffff40;
-}
-
-.cc-play-set h2 {
-  font-size: clamp(22px, 2.2vw, 30px);
-  line-height: 1.12;
-}
-
-.cc-play-set__meta {
-  flex-wrap: wrap;
-  gap: var(--ds-space-1) var(--ds-space-4);
-  color: var(--ds-on-ink-2);
-  font-size: var(--ds-text-sm);
-}
-
-.cc-play-set__meta a {
-  gap: 5px;
-  color: var(--ds-ink-accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.cc-play-set__meta a:hover {
-  text-decoration: underline;
-}
-
-.cc-play-set__cards {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  display: grid;
-  width: 42%;
-  place-items: center;
-  background: radial-gradient(circle, #ffffff25 1px, transparent 1.3px) center / 10px 10px;
-  mask-image: linear-gradient(to right, transparent, black 12%);
-  pointer-events: none;
-}
-
-.cc-play-set__cards .cc-card-face {
-  width: min(49%, 122px);
-  grid-area: 1 / 1;
-  transform: translateY(12%) rotate(3deg);
-  box-shadow: 0 6px 18px #0009;
-}
-
-.cc-play-set__cards .cc-card-face:first-child:not(:only-child) {
-  transform: translate(-43%, 25%) rotate(-14deg);
-}
-
-.cc-play-set__cards .cc-card-face:nth-child(2) {
-  z-index: 1;
-}
-
-.cc-play-set__cards .cc-card-face:nth-child(3) {
-  transform: translate(46%, 23%) rotate(18deg);
-}
-
-.cc-play-heading {
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-  margin-block: -8px var(--ds-space-2);
-}
-
-.cc-play-hub .cc-text-link {
-  gap: 5px;
-}
-
-.cc-play-heading .cc-text-link {
-  flex: 0 1 auto;
-  text-align: end;
 }
 
 .cc-play-decks {
@@ -287,111 +119,41 @@
   background: var(--ds-accent);
 }
 
-.cc-play-match {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-4);
-}
-
-.cc-play-modes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ds-space-2);
-}
-
-.cc-play-mode {
-  position: relative;
-  display: flex;
-  min-height: 92px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-2);
-  padding: 12px 6px;
-  color: var(--ds-text);
-  font: 650 var(--ds-text-sm) / 1.25 var(--ds-font-body);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-sheet);
-  cursor: pointer;
-}
-
-.cc-play-mode svg {
-  color: var(--ds-text-3);
-}
-
-.cc-play-mode__mark {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-}
-
-.cc-play-mode:not(:disabled):hover,
 .cc-play-deck:not(:has(input:disabled)):hover {
   border-color: var(--ds-accent);
 }
 
-.cc-play-mode:focus-visible,
 .cc-play-deck:has(:focus-visible) {
   outline: 2px solid var(--ds-focus);
   outline-offset: 1px;
 }
 
-.cc-play-mode:disabled,
 .cc-play-deck:has(input:disabled) {
   color: var(--ds-text-3);
   background: var(--ds-fill);
   cursor: not-allowed;
 }
 
-.cc-play-deck:has(input:checked),
-.cc-play-mode[aria-pressed="true"]:enabled {
+.cc-play-deck:has(input:checked) {
   border-color: var(--ds-accent);
   background: color-mix(in srgb, var(--ds-accent-soft) 55%, var(--ds-sheet));
   box-shadow: inset 0 0 0 1px var(--ds-accent);
 }
 
-.cc-play-mode[aria-pressed="true"]:enabled,
-.cc-play-mode[aria-pressed="true"]:enabled svg {
-  color: var(--ds-accent-strong);
-}
-
-.cc-play-modes p,
-.cc-play-settings p,
-.cc-play-wait,
-.cc-play-footer {
+.cc-play-settings p {
   color: var(--ds-text-2);
   font-size: var(--ds-text-sm);
   line-height: 1.45;
 }
 
-.cc-play-modes p {
-  grid-column: 1 / -1;
-}
-
 .cc-play-deck .cc-play-deck__problem,
-.cc-play-modes .cc-play-mode__problem {
+.cc-play-problem {
   color: var(--ds-warning);
 }
 
 .cc-play-settings {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  display: grid;
   gap: var(--ds-space-3);
-  padding-top: var(--ds-space-4);
-  border-top: 1px solid var(--ds-line);
-}
-
-.cc-play-settings:has(.cc-play-scope) {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.cc-play-settings .cc-play-scope {
-  margin-top: -6px;
-  padding-bottom: var(--ds-space-3);
-  border-bottom: 1px solid var(--ds-line);
 }
 
 .cc-play-settings .cc-segmented button {
@@ -419,20 +181,10 @@
   margin-top: var(--ds-space-2);
 }
 
-.cc-play-wait {
-  justify-content: center;
-  margin-top: auto;
-}
-
-.cc-play-wait:not(:has([role="status"])) {
-  visibility: hidden;
-}
-
 .cc-play-room {
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--ds-space-3);
-  padding-block: var(--ds-space-4);
+  justify-content: start;
 }
 
 .cc-play-room h2 {
@@ -456,94 +208,7 @@
   letter-spacing: normal;
 }
 
-.cc-play-footer {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--ds-space-2) var(--ds-space-6);
-  color: var(--ds-text-3);
-}
-
-.cc-play-footer > div > p + p {
-  padding-left: 24px;
-}
-
-.cc-play-links {
-  flex-wrap: wrap;
-  gap: var(--ds-space-4);
-}
-
-@container page (min-width: 920px) {
-  .cc-play-board:has(.cc-play-match) {
-    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: "set match" "decks match" "decks join";
-  }
-
-  .cc-play-board:has(.cc-play-match) .cc-play-set {
-    grid-area: set;
-  }
-
-  .cc-play-board:has(.cc-play-match):not(:has(.cc-play-deck:nth-child(3))) {
-    grid-template-rows: 1fr auto auto;
-  }
-
-  .cc-play-board:has(.cc-play-deck:only-child) .cc-play-set__cards .cc-card-face {
-    width: min(55%, 144px);
-  }
-
-  .cc-play-library {
-    grid-area: decks;
-  }
-
-  .cc-play-match {
-    grid-area: match;
-  }
-
-  .cc-play-board:has(.cc-play-match) .cc-play-room {
-    grid-area: join;
-  }
-}
-
-@container page (max-width: 919px) {
-  .cc-play-hub {
-    width: min(100%, 660px);
-    --play-gap: var(--ds-space-3);
-    --play-pad: var(--ds-space-4);
-  }
-
-  .cc-play-decks__list {
-    max-height: 268px;
-  }
-}
-
 @container page (max-width: 600px) {
-  .cc-play-hub {
-    --play-pad: var(--ds-space-3);
-  }
-
-  .cc-play-set {
-    min-height: 118px;
-    gap: 5px;
-    padding-right: 34%;
-  }
-
-  .cc-play-set__cards {
-    width: 35%;
-  }
-
-  .cc-play-set__cards .cc-card-face {
-    width: 59%;
-  }
-
-  .cc-play-set h2 {
-    font-size: var(--ds-text-xl);
-  }
-
-  .cc-play-set__meta {
-    gap: 2px 10px;
-    font-size: var(--ds-text-xs);
-  }
-
   .cc-play-deck {
     gap: var(--ds-space-2);
     padding: 6px 8px;
@@ -561,51 +226,6 @@
     font-size: var(--ds-text-xs);
   }
 
-  .cc-play-heading h2,
-  .cc-play-match h2 {
-    font-size: var(--ds-text-base);
-  }
-
-  .cc-play-heading {
-    margin-bottom: 0;
-  }
-
-  .cc-play-settings .cc-play-scope {
-    margin-top: 0;
-    padding-bottom: var(--ds-space-2);
-  }
-
-  .cc-play-settings .aegis-switch__copy small,
-  .cc-play-settings .cc-play-scope {
-    font-size: 13px;
-    line-height: 1.35;
-  }
-
-  .cc-play-mode__description {
-    display: none;
-  }
-
-  .cc-play-match,
-  .cc-play-settings {
-    gap: 10px;
-  }
-
-  .cc-play-settings {
-    padding-top: 10px;
-  }
-
-  .cc-play-mode {
-    min-height: 82px;
-    gap: 6px;
-    padding: 10px 4px;
-    font-size: var(--ds-text-xs);
-  }
-
-  .cc-play-mode__mark {
-    top: 4px;
-    right: 4px;
-  }
-
   .cc-play-room,
   .cc-play-join {
     width: 100%;
@@ -615,34 +235,6 @@
   .cc-play-join input {
     flex: 1;
     font-size: var(--ds-text-base);
-  }
-
-  .cc-play-links {
-    justify-content: center;
-  }
-}
-@container page (max-width: 360px) {
-  .cc-play-modes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cc-play-mode {
-    min-height: var(--ds-touch-target);
-    flex-direction: row;
-    justify-content: flex-start;
-    padding: var(--ds-space-2) 28px var(--ds-space-2) var(--ds-space-3);
-    font-size: var(--ds-text-sm);
-    text-align: start;
-  }
-
-  .cc-play-mode__mark {
-    top: calc(50% - 8px);
-    right: var(--ds-space-2);
-  }
-
-  .cc-play-heading .cc-text-link {
-    flex: none;
-    max-width: 49%;
   }
 }
 
