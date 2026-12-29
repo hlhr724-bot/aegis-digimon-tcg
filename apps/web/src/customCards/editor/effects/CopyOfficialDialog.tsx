@@ -7,6 +7,7 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import { CustomCardFace } from "@/customCards/components/CustomCardFace";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
@@ -97,6 +98,12 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
       onClose={onClose}
       footer={
         <>
+          {card && script ? (
+            <label className="cc-copy-texts">
+              <input type="checkbox" checked={hasTexts} onChange={(event) => setHasTexts(event.target.checked)} />
+              <span>{t("customCards.editor.copy.texts")}</span>
+            </label>
+          ) : null}
           <Button variant="ghost" onClick={onClose}>
             {t("customCards.action.cancel")}
           </Button>
@@ -107,12 +114,29 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
       }
     >
       <div className="cc-copy-official">
-        <SearchField label={t("customCards.editor.copy.search")} value={search} onChange={setSearch} />
+        <SearchField
+          label={t("customCards.editor.copy.search")}
+          value={search}
+          onChange={(value) => {
+            setSearch(value);
+            setHasTexts(false);
+            setCardId(undefined);
+          }}
+        />
         {results.length > 0 ? (
           <ul aria-label={t("customCards.editor.copy.results")}>
             {results.map((result) => (
               <li key={result.cardId}>
-                <button type="button" aria-pressed={result.cardId === cardId} onClick={() => setCardId(result.cardId)}>
+                <button
+                  type="button"
+                  aria-pressed={result.cardId === cardId}
+                  onClick={() => {
+                    if (result.cardId !== cardId) {
+                      setHasTexts(false);
+                      setCardId(result.cardId);
+                    }
+                  }}
+                >
                   <b>{result.nameEn}</b>
                   <code>{result.cardId}</code>
                 </button>
@@ -125,37 +149,41 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
           </p>
         )}
         {card ? (
-          <section aria-label={card.nameEn}>
-            {Object.values(CustomTextSection).map(({ value, textKey }) =>
-              printedTexts?.[textKey] ? (
-                <div key={value}>
-                  <h3>{t(getTextSectionKey(value))}</h3>
-                  <p>
-                    <EffectText text={printedTexts[textKey]} />
-                  </p>
-                  {script ? (
-                    <SentenceEffects
-                      script={script}
-                      section={value}
-                      effectIndexes={script.effects.flatMap((effect, index) =>
-                        getEffectSection({ effect, isDual: card.isDualCard === true }) === value ? [index] : [],
-                      )}
-                      showsCardDetails={value === CustomTextSection.EFFECT.value}
-                      messages={messages}
-                    />
-                  ) : null}
-                </div>
-              ) : null,
-            )}
-            {script ? (
-              <label className="cc-copy-texts">
-                <input type="checkbox" checked={hasTexts} onChange={(event) => setHasTexts(event.target.checked)} />
-                <span>{t("customCards.editor.copy.texts")}</span>
-              </label>
-            ) : (
-              <Alert tone="warning">{t("customCards.editor.copy.unavailable")}</Alert>
-            )}
-            {script && hasScript ? <Alert tone="warning">{t("customCards.editor.copy.replaceNote")}</Alert> : null}
+          <section className="cc-copy-selected" aria-label={card.nameEn}>
+            <figure className="cc-copy-preview">
+              <span role="img" aria-label={`${card.nameEn} ${card.cardId}`}>
+                <CustomCardFace cardId={card.cardId} />
+              </span>
+              <figcaption>
+                <b>{card.nameEn}</b>
+                <code>{card.cardId}</code>
+              </figcaption>
+            </figure>
+            <div className="cc-copy-details">
+              {Object.values(CustomTextSection).map(({ value, textKey }) =>
+                printedTexts?.[textKey] ? (
+                  <div key={value}>
+                    <h3>{t(getTextSectionKey(value))}</h3>
+                    <p>
+                      <EffectText text={printedTexts[textKey]} />
+                    </p>
+                    {script ? (
+                      <SentenceEffects
+                        script={script}
+                        section={value}
+                        effectIndexes={script.effects.flatMap((effect, index) =>
+                          getEffectSection({ effect, isDual: card.isDualCard === true }) === value ? [index] : [],
+                        )}
+                        showsCardDetails={value === CustomTextSection.EFFECT.value}
+                        messages={messages}
+                      />
+                    ) : null}
+                  </div>
+                ) : null,
+              )}
+              {script ? null : <Alert tone="warning">{t("customCards.editor.copy.unavailable")}</Alert>}
+              {script && hasScript ? <Alert tone="warning">{t("customCards.editor.copy.replaceNote")}</Alert> : null}
+            </div>
           </section>
         ) : null}
       </div>

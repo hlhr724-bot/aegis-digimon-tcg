@@ -63,10 +63,15 @@ function isSameEffect(first: CardEffect | undefined, second: CardEffect): boolea
   return JSON.stringify(first) === JSON.stringify(second);
 }
 
-function findRowWithRoom(rows: readonly SentenceRow[]): SentenceRow | undefined {
-  return rows.find(
+type PlacementParams = { rows: readonly SentenceRow[]; effect?: CardEffect };
+
+function findRowWithRoom({ rows, effect }: PlacementParams): SentenceRow | undefined {
+  const available = rows.filter(
     ({ effectIndexes, suggestedEffects, isUnderstood, isPrintedOnly }) =>
       !isPrintedOnly && (isUnderstood ? effectIndexes.length < suggestedEffects.length : effectIndexes.length === 0),
+  );
+  return (
+    available.find((row) => row.suggestedEffects.some(({ trigger }) => trigger === effect?.trigger)) ?? available[0]
   );
 }
 
@@ -81,7 +86,8 @@ export function getSentenceRows({ suggestion, script, isDual = false }: Params):
     const unusedSuggestions = rows.flatMap((row) => row.suggestedEffects.map((effect) => ({ row, effect })));
     const unplaced = indexes.filter((index) => {
       const effect = effects[index];
-      const writtenFor = rows.find(({ clause }) => clause.text === effect?.description);
+      const matchingRows = rows.filter(({ clause }) => clause.text === effect?.description);
+      const writtenFor = findRowWithRoom({ rows: matchingRows, effect }) ?? matchingRows[0];
       const suggestionIndex = unusedSuggestions.findIndex((suggested) => isSameEffect(effect, suggested.effect));
       const suggestedFor = writtenFor
         ? undefined
@@ -91,7 +97,7 @@ export function getSentenceRows({ suggestion, script, isDual = false }: Params):
       return row === undefined;
     });
     const otherEffectIndexes = unplaced.filter((index) => {
-      const row = findRowWithRoom(rows);
+      const row = findRowWithRoom({ rows, effect: effects[index] });
       row?.effectIndexes.push(index);
       return row === undefined;
     });

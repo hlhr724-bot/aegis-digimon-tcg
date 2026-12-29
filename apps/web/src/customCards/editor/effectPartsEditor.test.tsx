@@ -115,10 +115,23 @@ describe("building an effect from parts", () => {
     }
     for (const { place, removal, text } of parts) {
       openPlace(place);
-      clickButton(removal);
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: removal }));
       expect(getEffect().textContent).not.toMatch(text);
     }
     expect(getEffect().textContent).toMatch(/Delete 1 of your opponent's Digimon/);
+  });
+
+  it("removes a condition next to its effect without reopening the parts dialog", async () => {
+    await startFromOfficialEffect();
+    openPlace(/^The whole effect/);
+    clickButton(/^If you have a card/);
+    const effect = within(getEffect());
+    fireEvent.click(effect.getByRole("button", { name: /^Remove: You have a Tamer/ }));
+    expect(getEffect().textContent).not.toMatch(/you have a Tamer/i);
+    expect(getEffect().textContent).toMatch(/Delete 1 of your opponent's Digimon/);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    clickButton("Undo");
+    expect(getEffect().textContent).toMatch(/you have a Tamer/i);
   });
 
   it("moves the focus with the author between the places of an effect", async () => {

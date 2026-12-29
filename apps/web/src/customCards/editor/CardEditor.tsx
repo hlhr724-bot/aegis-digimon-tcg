@@ -324,7 +324,6 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               needsConfirmation={needsConfirmation}
               onFactsChange={changeFacts}
               onScriptChange={setScript}
-              onAddText={() => openStep(EditorStep.DETAILS.value)}
               onConfirm={confirmScript}
             />
           ) : null}

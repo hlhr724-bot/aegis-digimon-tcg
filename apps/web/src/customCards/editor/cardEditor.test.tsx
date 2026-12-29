@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { cardImageUrls } from "@aegis/shared/cards/images";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
@@ -30,7 +31,10 @@ function suggestWithSong({ effectText = "" }: Record<string, string>) {
     clause: { text: "Everyone sings.", match: CustomClauseMatch.NONE.value, cardIds: [] },
   });
   const hasSong = effectText.includes("Everyone sings.");
-  return { script, isComplete: !hasSong, clauses: hasSong ? [...clauses, ...song.clauses] : clauses };
+  const ordered = effectText.startsWith("Everyone sings.")
+    ? [...song.clauses, ...clauses]
+    : [...clauses, ...song.clauses];
+  return { script, isComplete: !hasSong, clauses: hasSong ? ordered : clauses };
 }
 
 function createSetWithScript(script: string): OwnCustomSet {
@@ -41,11 +45,6 @@ function createSetWithScript(script: string): OwnCustomSet {
 const suggestDraw = () => createSuggestion({ script: DRAW_SCRIPT });
 const openSentence = async (words: RegExp) => fireEvent.click(await screen.findByRole("button", { name: words }));
 const getConfirmButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Yes, both say the same" });
-const chooseInMenu = async ({ sentence, action }: { sentence: RegExp; action: string }) => {
-  fireEvent.keyDown(screen.getByRole("button", { name: sentence }), { key: "Enter" });
-  fireEvent.click(await screen.findByRole("menuitem", { name: action }));
-  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-};
 
 beforeEach(stubCardEditorBrowser);
 
@@ -203,6 +202,71 @@ describe("card effects", () => {
     expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({ effects: [{ actions: [{ amount: 2 }] }] });
   });
 
+  it("removes just the opponent draw inside a trash condition and can undo and save it", async () => {
+    const effectText =
+      "[When Digivolving] If you have 10 or more cards in your trash, <Draw 1>. (Draw 1 card from your deck.)";
+    const draw = { kind: "Draw", controller: "mine", amount: 1 };
+    const condition = { kind: "zoneCount", seat: "mine", zone: "trash", op: "gte", value: 10 };
+    const branch = {
+      kind: "ConditionalBranch",
+      condition,
+      ifTrue: [draw, { kind: "Draw", controller: "opponent", amount: 2 }],
+    };
+    const effect = { trigger: "WhenDigivolving", actions: [branch] };
+    const script = JSON.stringify({ effects: [effect] });
+    const set = createSetWithScript(script);
+    const { savedCards } = openCardEditor({
+      set: { ...set, cards: set.cards.map((card) => ({ ...card, facts: { ...card.facts, effectText } })) },
+      cardNumber: 1,
+      suggest: () => createSuggestion({ script, clause: { text: effectText } }),
+    });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await openSentence(/^Understood .*Draw 1/);
+    const block = screen.getByRole("article", { name: "Effect 1" });
+    const remove = () =>
+      fireEvent.click(within(block).getByRole("button", { name: "Remove: Your opponent draws 2 cards" }));
+    remove();
+    expect(block.textContent).toContain("If your trash has at least 10 cards");
+    expect(block.textContent).toContain("Draw 1 card");
+    expect(block.textContent).not.toMatch(/opponent draws/);
+    clickButton("Undo");
+    expect(block.textContent).toContain("Your opponent draws 2 cards");
+    remove();
+    clickButton("Yes, both say the same");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts.effectText).toBe(effectText);
+    expect(JSON.parse(savedCards[0]?.script ?? "").effects).toEqual([
+      { ...effect, actions: [{ ...branch, ifTrue: [draw] }] },
+    ]);
+  });
+
+  it("edits each side of a conditional independently and drops an empty alternative", async () => {
+    const draw = { kind: "Draw", controller: "mine", amount: 1 };
+    const branch = {
+      kind: "ConditionalBranch",
+      condition: { kind: "zoneCount", seat: "mine", zone: "trash", op: "gte", value: 10 },
+      ifTrue: [draw],
+      ifFalse: [{ kind: "Draw", controller: "opponent", amount: 2 }],
+    };
+    const script = JSON.stringify({ effects: [{ trigger: "OnPlay", actions: [branch] }] }, null, 2);
+    openCardEditor({ set: createSetWithScript(script), cardNumber: 1, suggest: () => createSuggestion({ script }) });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await openSentence(/^Understood .*Draw 1/);
+    expect(screen.getByText("Otherwise")).toBeTruthy();
+    clickButton("Remove: Your opponent draws 2 cards");
+    expect(screen.queryByText("Otherwise")).toBeNull();
+    clickButton("Add action to this group");
+    clickButton(/^Draw cards/);
+    clickButton("JSON (advanced)");
+    const current = JSON.parse(screen.getByLabelText<HTMLTextAreaElement>("Script JSON").value);
+    const [action] = current.effects[0].actions;
+    expect(action.ifTrue).toEqual([draw, draw]);
+    expect(action).not.toHaveProperty("ifFalse");
+  });
+
   it("builds an effect in the row of the sentence that Aegis does not understand", async () => {
     openCardEditor({
       set: createOwnSet(),
@@ -218,12 +282,129 @@ describe("card effects", () => {
     clickButton("Build this effect");
     expect(screen.getByText("Aegis does nothing yet")).toBeTruthy();
     expect(getConfirmButton().disabled).toBe(true);
-    await chooseInMenu({ sentence: /^More: .*Everyone sings/, action: "Add a limit" });
+    clickButton("Add a limit");
     clickButton("Add an action");
     clickButton(/^Draw cards/);
     const row = screen.getAllByRole("listitem").find((item) => item.textContent?.includes("Everyone sings"));
     expect(row?.textContent).toMatch(/You built this effect.*When this card is played.*Once per turn.*Draw 1 card/i);
     expect(getConfirmButton().disabled).toBe(false);
+  });
+
+  it("appends sentences to the chosen section without replacing existing card text", async () => {
+    const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1, suggest: suggestDraw });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await screen.findByText("Understood");
+    const mainSection = within(screen.getByRole("region", { name: "Effect" }));
+    fireEvent.click(mainSection.getByRole("button", { name: "Add sentence" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Add sentence" }));
+    const add = dialog.getByRole<HTMLButtonElement>("button", { name: "Add sentence" });
+    const text = dialog.getByRole("textbox", { name: "Effect" });
+    expect(add.disabled).toBe(true);
+    fireEvent.change(text, { target: { value: "a".repeat(customCardLimits.cardTextMaxLength) } });
+    expect(add.disabled).toBe(true);
+    fireEvent.change(text, { target: { value: "[When Attacking] Draw 2." } });
+    fireEvent.click(add);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    clickButton("Edit the text");
+    const main = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" });
+    expect(main.value).toBe("[On Play] Draw 1.\n[When Attacking] Draw 2.");
+    clickButton("Undo this change");
+    expect(main.value).toBe("[On Play] Draw 1.");
+    const tools = within(screen.getByRole("group", { name: "Effects" }));
+    fireEvent.click(tools.getByRole("button", { name: "Add sentence" }));
+    clickButton("Inherited effect");
+    const inherited = within(screen.getByRole("dialog")).getByRole("textbox", { name: "Inherited effect" });
+    fireEvent.change(inherited, { target: { value: "[When Attacking] Draw 1." } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add sentence" }));
+    const section = within(screen.getByRole("region", { name: "Inherited effect" }));
+    fireEvent.click(section.getByRole("button", { name: "Add sentence" }));
+    const append = within(screen.getByRole("dialog"));
+    fireEvent.change(append.getByRole("textbox", { name: "Inherited effect" }), {
+      target: { value: "[On Deletion] Draw 1." },
+    });
+    fireEvent.click(append.getByRole("button", { name: "Add sentence" }));
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts).toMatchObject({
+      effectText: "[On Play] Draw 1.",
+      inheritedEffectText: "[When Attacking] Draw 1.\n[On Deletion] Draw 1.",
+    });
+  });
+
+  it("keeps an authored script when the new sentence is read and when the addition is undone", async () => {
+    const authored = DRAW_SCRIPT.replace('"amount": 1', '"amount": 2');
+    openCardEditor({ set: createSetWithScript(authored), cardNumber: 1, suggest: suggestWithSong });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await openSentence(/Draw 1/);
+    const section = within(screen.getByRole("region", { name: "Effect" }));
+    fireEvent.click(section.getByRole("button", { name: "Add sentence" }));
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Everyone sings." } });
+    fireEvent.click(dialog.getByRole("button", { name: "Add sentence" }));
+    await screen.findByText("Not understood", {}, { timeout: 4_000 });
+    clickButton("Edit the text");
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" }).value).toBe(
+      "Everyone sings.\n[On Play] Draw 1.",
+    );
+    fireEvent.click(section.getByRole("button", { name: /Draw 1/ }));
+    expect(section.getByRole("article", { name: "Effect 1" }).textContent).toMatch(/Draw 2 cards/);
+    expect(getConfirmButton().disabled).toBe(true);
+    clickButton("JSON (advanced)");
+    const script = screen.getByLabelText<HTMLTextAreaElement>("Script JSON");
+    expect(script.value).toBe(authored);
+    clickButton("Undo this change");
+    expect(script.value).toBe(authored);
+    expect(screen.getByText("Runs automatically")).toBeTruthy();
+  });
+
+  it("creates the first effect directly from the Effects step and can undo the addition", async () => {
+    openCardEditor({ set: createOwnSet(), suggest: suggestDraw });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    clickButton("Add sentence");
+    type("Effect", "[On Play] Draw 1.");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add sentence" }));
+    expect(await screen.findByText("Understood")).toBeTruthy();
+    clickButton("Undo this change");
+    expect(screen.getByText("Runs automatically: no effect text")).toBeTruthy();
+    expect(screen.queryByText(/has a script but no effect text/)).toBeNull();
+  });
+
+  it("edits each effect on the same sentence independently without a More menu", async () => {
+    openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraw });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await openSentence(/Draw 1/);
+    expect(screen.queryByRole("button", { name: /^More:/ })).toBeNull();
+    clickButton("Add effect to this sentence");
+    const first = screen.getByRole("article", { name: "Effect 1" });
+    const second = screen.getByRole("article", { name: "Effect 2" });
+    expect(second.textContent).toMatch(/When this card is played/);
+    expect(getConfirmButton().disabled).toBe(true);
+    fireEvent.click(within(second).getByRole("button", { name: "Add an action" }));
+    clickButton(/^Draw cards/);
+    expect(getConfirmButton().disabled).toBe(false);
+    fireEvent.click(within(second).getByRole("button", { name: "Add a limit" }));
+    expect(second.textContent).toContain("Once per turn");
+    expect(first.textContent).not.toContain("Once per turn");
+    fireEvent.click(within(second).getByRole("button", { name: "Remove the limit" }));
+    expect(second.textContent).not.toContain("Once per turn");
+    fireEvent.click(within(first).getByRole("button", { name: "Remove action 1" }));
+    expect(first.textContent).toMatch(/This effect does nothing yet/);
+    expect(second.textContent).toMatch(/Draw 1 card/);
+    expect(screen.queryByText(/The card prints no text for this/)).toBeNull();
+    clickButton("Undo");
+    fireEvent.click(within(second).getByRole("button", { name: "Remove action 1" }));
+    expect(first.textContent).toMatch(/Draw 1 card/);
+    expect(second.textContent).toMatch(/This effect does nothing yet/);
+    expect(getConfirmButton().disabled).toBe(true);
+    fireEvent.click(within(second).getByRole("button", { name: "Remove effect 2" }));
+    expect(screen.queryByRole("article", { name: "Effect 2" })).toBeNull();
+    expect(first.textContent).toMatch(/Draw 1 card/);
+    clickButton("Undo");
+    expect(screen.getByRole("article", { name: "Effect 2" }).textContent).toMatch(/This effect does nothing yet/);
   });
 
   it("shows and keeps the effects of the understood sentences when another sentence is unknown", async () => {
@@ -283,11 +464,40 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     await openSentence(/Draw 1/);
-    await chooseInMenu({ sentence: /^More: .*Draw 1/, action: "Remove this sentence" });
+    clickButton("Remove this sentence");
     expect(await screen.findByText("Runs automatically: no effect text")).toBeTruthy();
     expect(screen.queryByText(/has a script but no effect text/)).toBeNull();
     clickButton("Undo this change");
     expect(await screen.findByText("Runs automatically")).toBeTruthy();
+  });
+
+  it("previews only the selected official card and recovers from a missing image on the next pick", async () => {
+    openCardEditor({ set: createOwnSet(), cardNumber: 1 });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    clickButton("Copy from an official card");
+    const dialog = within(await screen.findByRole("dialog", {}, { timeout: 4_000 }));
+    const search = dialog.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "BT21-00" } });
+    fireEvent.click(dialog.getByRole("button", { name: /BT21-008/ }));
+    const preview = dialog.getByRole("img", { name: /BT21-008/ });
+    const replaceText = () => dialog.getByRole<HTMLInputElement>("checkbox", { name: /Also replace my card text/ });
+    fireEvent.click(replaceText());
+    expect(replaceText().checked).toBe(true);
+    for (const url of cardImageUrls("BT21-008")) {
+      const image = preview.querySelector("img");
+      expect(image?.getAttribute("src")).toBe(url);
+      fireEvent.error(image!);
+    }
+    expect(preview.querySelector("img")).toBeNull();
+    expect(preview.querySelector("svg")).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: /BT21-009/ }));
+    expect(dialog.queryByRole("img", { name: /BT21-008/ })).toBeNull();
+    const selected = dialog.getByRole("img", { name: /BT21-009/ });
+    expect(replaceText().checked).toBe(false);
+    expect(selected.querySelector("img")?.getAttribute("src")).toBe(cardImageUrls("BT21-009")[0]);
+    fireEvent.change(search, { target: { value: "BT25-043" } });
+    expect(dialog.queryByRole("img", { name: /BT21-009/ })).toBeNull();
   });
 
   it("keeps the last valid readback while the JSON has a problem and offers the fix", async () => {

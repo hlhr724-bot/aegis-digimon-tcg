@@ -184,14 +184,18 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
     "Cette carte n’a aucun texte d’effet, il n’y a donc rien à configurer. Vous pouvez l’utiliser dans tous les matchs personnalisés.",
   "customCards.editor.effects.unusedScript":
     "Cette carte a un script mais aucun texte d’effet. Aegis n’enregistre pas le script. Ajoutez un texte d’effet pour l’utiliser.",
-  "customCards.editor.effects.addText": "Ajouter un texte d’effet",
   "customCards.editor.effects.editText": "Modifier le texte",
   "customCards.editor.effects.closeText": "Fermer le texte",
   "customCards.editor.effects.printed": "Imprimé sur la carte",
   "customCards.editor.effects.does": "Ce qu’Aegis fait",
+  "customCards.editor.effects.addSentence": "Ajouter une phrase",
+  "customCards.editor.effects.addHelp":
+    "Écrivez une nouvelle phrase pour cette section. Aegis essaiera de la faire correspondre aux cartes officielles.",
+  "customCards.editor.effects.section": "Section de la carte",
+  "customCards.editor.effect.addToSentence": "Ajouter un effet à cette phrase",
+  "customCards.editor.clause.effectAdded": "Phrase ajoutée au texte de la carte.",
   "customCards.editor.effects.noPrintedText":
     "La carte n’imprime aucun texte pour ceci. Ajoutez du texte ou retirez ces effets.",
-  "customCards.editor.effects.noPrintedShort": "aucun texte imprimé",
   "customCards.editor.status.noText": "Automatique : aucun texte d’effet",
   "customCards.editor.status.automatic": "Automatique",
   "customCards.editor.status.automaticBody":
@@ -242,9 +246,6 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.removed": "Phrase retirée du texte de la carte",
   "customCards.editor.clause.replaced": "Phrase remplacée par la formulation officielle",
   "customCards.editor.clause.undoChange": "Annuler cette modification",
-  "customCards.editor.clause.more": "Plus",
-  "customCards.editor.clause.moreNamed": "Plus : {sentence}",
-  "customCards.editor.clause.sentence": "Phrase",
   "customCards.editor.confirm.title": "Aegis fait-il ce que dit votre carte ?",
   "customCards.editor.confirm.body":
     "Lisez chaque phrase et son effet. S’ils diffèrent, sélectionnez une valeur surlignée pour la modifier.",
@@ -277,6 +278,10 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effect.refused": "Aegis ne peut pas exécuter l’effet avec ce changement. Rien n’a changé.",
   "customCards.editor.effect.whenTitle": "Quand l’effet se déclenche-t-il ?",
   "customCards.editor.effect.keyword": "La carte possède toujours un mot-clé",
+  "customCards.editor.action.if": "Si {condition}",
+  "customCards.editor.action.otherwise": "Sinon",
+  "customCards.editor.action.removeGroup": "Retirer le groupe",
+  "customCards.editor.action.addHere": "Ajouter une action à ce groupe",
   "customCards.editor.action.add": "Ajouter une action",
   "customCards.editor.action.title": "Que se passe-t-il ?",
   "customCards.editor.action.note": "Choisissez l’action la plus proche. Vous pourrez ajuster ses valeurs ensuite.",

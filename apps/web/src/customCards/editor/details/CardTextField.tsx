@@ -10,11 +10,12 @@ import "@/customCards/editor/details/details.css";
 type Props = {
   section: CustomTextSection;
   text: string;
+  totalLength?: number;
   problem: string | undefined;
   onChange: (text: string) => void;
 };
 
-export function CardTextField({ section, text, problem, onChange }: Props) {
+export function CardTextField({ section, text, totalLength = text.length, problem, onChange }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -42,7 +43,7 @@ export function CardTextField({ section, text, problem, onChange }: Props) {
         {label}
       </label>
       <output aria-hidden="true">
-        {text.length}/{customCardLimits.cardTextMaxLength}
+        {totalLength}/{customCardLimits.cardTextMaxLength}
       </output>
       <div
         className="cc-insert-bar"

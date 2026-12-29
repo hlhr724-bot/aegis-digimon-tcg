@@ -50,6 +50,24 @@ describe("placing effects next to their sentences", () => {
     expect(readRows([DRAW, MEMORY, JAMMING, built])[0]).toEqual([[0], [], [3], [1], []]);
   });
 
+  it("keeps the actions on repeated sentences separate", () => {
+    const sentence = "Everyone sings.";
+    const repeated = createClause({ text: sentence, match: "none", effectCount: 0 });
+    const script: CompiledCard = {
+      coverage: "full",
+      residual: [],
+      effects: [
+        { ...DRAW, description: sentence },
+        { ...MEMORY, description: sentence },
+      ],
+    };
+    const [section] = getSentenceRows({
+      suggestion: { script: null, isComplete: false, clauses: [repeated, repeated] },
+      script,
+    });
+    expect(section?.rows.map(({ effectIndexes }) => effectIndexes)).toEqual([[0], [1]]);
+  });
+
   it("marks a sentence unfinished until its effect does something", () => {
     const empty: CardEffect = { trigger: "Main", description: "Dance", actions: [] };
     const readUnfinished = (effect: CardEffect) =>

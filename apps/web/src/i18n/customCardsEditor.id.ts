@@ -177,14 +177,18 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
     "Kartu ini tidak memiliki teks efek, jadi tidak ada yang perlu diatur. Anda dapat memakainya di semua pertandingan kustom.",
   "customCards.editor.effects.unusedScript":
     "Kartu ini memiliki skrip tetapi tanpa teks efek. Aegis tidak menyimpan skripnya. Tambahkan teks efek untuk menggunakannya.",
-  "customCards.editor.effects.addText": "Tambah teks efek",
   "customCards.editor.effects.editText": "Edit teks",
   "customCards.editor.effects.closeText": "Tutup teks",
   "customCards.editor.effects.printed": "Tercetak di kartu",
   "customCards.editor.effects.does": "Yang dilakukan Aegis",
+  "customCards.editor.effects.addSentence": "Tambah kalimat",
+  "customCards.editor.effects.addHelp":
+    "Tulis kalimat baru untuk bagian ini. Aegis akan mencoba mencocokkannya dengan kartu resmi.",
+  "customCards.editor.effects.section": "Bagian kartu",
+  "customCards.editor.effect.addToSentence": "Tambah efek ke kalimat ini",
+  "customCards.editor.clause.effectAdded": "Kalimat ditambahkan ke teks kartu.",
   "customCards.editor.effects.noPrintedText":
     "Kartu ini tidak mencetak teks untuk bagian ini. Tambahkan teks atau hapus efek ini.",
-  "customCards.editor.effects.noPrintedShort": "tanpa teks tercetak",
   "customCards.editor.status.noText": "Berjalan otomatis: tanpa teks efek",
   "customCards.editor.status.automatic": "Berjalan otomatis",
   "customCards.editor.status.automaticBody":
@@ -234,9 +238,6 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.removed": "Kalimat dihapus dari teks kartu",
   "customCards.editor.clause.replaced": "Kalimat diganti ke redaksi resmi",
   "customCards.editor.clause.undoChange": "Urungkan perubahan ini",
-  "customCards.editor.clause.more": "Lainnya",
-  "customCards.editor.clause.moreNamed": "Lainnya: {sentence}",
-  "customCards.editor.clause.sentence": "Kalimat",
   "customCards.editor.confirm.title": "Apakah Aegis melakukan sesuai teks kartu Anda?",
   "customCards.editor.confirm.body":
     "Baca setiap kalimat dan efeknya. Jika berbeda, pilih nilai yang disorot untuk mengubahnya.",
@@ -271,6 +272,10 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
     "Aegis tidak dapat menjalankan efek dengan perubahan itu. Tidak ada yang berubah.",
   "customCards.editor.effect.whenTitle": "Kapan efek terjadi?",
   "customCards.editor.effect.keyword": "Kartu ini selalu memiliki keyword",
+  "customCards.editor.action.if": "Jika {condition}",
+  "customCards.editor.action.otherwise": "Jika tidak",
+  "customCards.editor.action.removeGroup": "Hapus grup",
+  "customCards.editor.action.addHere": "Tambah aksi ke grup ini",
   "customCards.editor.action.add": "Tambah aksi",
   "customCards.editor.action.title": "Apa yang terjadi?",
   "customCards.editor.action.note": "Pilih aksi yang paling mendekati. Anda dapat mengubah nilainya setelah ini.",

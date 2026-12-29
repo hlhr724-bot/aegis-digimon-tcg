@@ -5,7 +5,7 @@ import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovere
 import { OfficialCardChips } from "@/customCards/editor/effects/OfficialCardChips";
 import { OfficialWordings } from "@/customCards/editor/effects/OfficialWordings";
 import { Icons } from "@/design/icons";
-import { Alert } from "@/design/primitives";
+import { Alert, Button } from "@/design/primitives";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import { EffectText } from "@/game/EffectText";
 import type { TranslationKey } from "@/i18n/translationTypes";
@@ -19,6 +19,7 @@ type Props = {
   isKeptManual: boolean;
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
+  onRemoveSentence?: () => void;
   onStartFrom?: (officialScript: string) => boolean;
   children: ReactNode;
 };
@@ -59,6 +60,7 @@ export function SentenceItem({
   isKeptManual,
   onOpenCard,
   onUseWording,
+  onRemoveSentence,
   onStartFrom,
   children,
 }: Props) {
@@ -114,6 +116,18 @@ export function SentenceItem({
           </>
         )}
         {isOpen ? <OfficialCardChips cardIds={clause.cardIds} onOpenCard={onOpenCard} /> : null}
+        {isOpen && onRemoveSentence ? (
+          <Button
+            className="cc-remove-sentence"
+            variant="ghost"
+            size="sm"
+            icon={Icons.Trash}
+            disabled={isStale}
+            onClick={onRemoveSentence}
+          >
+            {t("customCards.editor.clause.remove")}
+          </Button>
+        ) : null}
       </div>
       {isOpen ? (
         <div id={bodyId} className="cc-sentence-effect">

@@ -11,10 +11,12 @@ import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
+import { listTextSections } from "@/customCards/editor/draft/listTextSections";
 import type { ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { undoScriptChange } from "@/customCards/editor/draft/undoScriptChange";
+import { AddSentenceDialog } from "@/customCards/editor/effects/AddSentenceDialog";
 import { addOfficialEffect } from "@/customCards/editor/effects/addOfficialEffect";
 import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
@@ -35,6 +37,7 @@ import { Icons } from "@/design/icons";
 import { Alert, Button } from "@/design/primitives";
 import { EffectText } from "@/game/EffectText";
 import { useMediaQuery } from "@/design/useMediaQuery";
+import type { TranslationKey } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
 import { createLazyComponent } from "@/net/createLazyComponent";
 import "@/customCards/editor/effects/effects.css";
@@ -50,18 +53,17 @@ type Props = {
   needsConfirmation: boolean;
   onFactsChange: (change: Partial<CustomCardFacts>) => void;
   onScriptChange: (script: ScriptDraft) => void;
-  onAddText: () => void;
   onConfirm: () => void;
 };
 
 type SentenceChange = {
   id: number;
-  rowIndex: number;
+  removedRowIndex?: number;
   section: CustomTextSection;
   textKey: CustomTextKey;
-  before: string;
+  before: string | undefined;
   after: string;
-  isRemoval: boolean;
+  messageKey: TranslationKey;
   scripts?: { before: ScriptDraft; after: ScriptDraft };
 };
 
@@ -92,12 +94,12 @@ export function EffectsStep({
   needsConfirmation,
   onFactsChange,
   onScriptChange,
-  onAddText,
   onConfirm,
 }: Props) {
   const { t } = useTranslation();
   const messages = useReadbackMessages();
   const isWide = useMediaQuery("(width >= 960px)");
+  const [addingTo, setAddingTo] = useState<CustomTextSection>();
   const [isEditingText, setIsEditingText] = useState(false);
   const [view, setView] = useState<"words" | "json">("words");
   const [isCopying, setIsCopying] = useState(false);
@@ -184,8 +186,8 @@ export function EffectsStep({
       textKey,
       before: text,
       after,
-      rowIndex: index,
-      isRemoval: wording === "",
+      removedRowIndex: wording === "" ? index : undefined,
+      messageKey: wording === "" ? "customCards.editor.clause.removed" : "customCards.editor.clause.replaced",
       scripts: changedScript && { before: script, after: changedScript },
     });
   }
@@ -201,15 +203,51 @@ export function EffectsStep({
   const canUndoChange =
     sentenceChange !== undefined &&
     (facts[sentenceChange.textKey] ?? "") === sentenceChange.after &&
-    (sentenceChange.scripts === undefined || script.text === sentenceChange.scripts.after.text);
-  const removedRow = canUndoChange && isStale && sentenceChange.isRemoval ? sentenceChange : undefined;
+    (sentenceChange.scripts === undefined ||
+      script.text === sentenceChange.scripts.after.text ||
+      (script.origin === ScriptOrigin.SUGGESTION.value &&
+        sentenceChange.scripts.after.origin === ScriptOrigin.SUGGESTION.value));
+  const removedRow = canUndoChange && isStale ? sentenceChange : undefined;
   const changeNotice = canUndoChange ? (
     <SentenceChangeNotice
       key={sentenceChange.id}
-      isRemoval={sentenceChange.isRemoval}
+      message={t(sentenceChange.messageKey)}
       onUndo={() => undoSentenceChange(sentenceChange)}
     />
   ) : null;
+
+  const addSentence = (
+    <>
+      <Button
+        size="sm"
+        icon={Icons.Plus}
+        aria-haspopup="dialog"
+        onClick={() => setAddingTo(CustomTextSection.EFFECT.value)}
+      >
+        {t("customCards.editor.effects.addSentence")}
+      </Button>
+      {addingTo ? (
+        <AddSentenceDialog
+          facts={facts}
+          initialSection={addingTo}
+          onClose={() => setAddingTo(undefined)}
+          onAdd={({ section: { value, textKey }, text }) => {
+            setAddingTo(undefined);
+            onFactsChange({ [textKey]: text });
+            setSentenceChange({
+              id: (sentenceChange?.id ?? 0) + 1,
+              section: value,
+              textKey,
+              before: facts[textKey],
+              after: text,
+              messageKey: "customCards.editor.clause.effectAdded",
+              scripts: { before: script, after: script },
+            });
+          }}
+        />
+      ) : null}
+    </>
+  );
 
   if (status === ScriptStatus.NO_TEXT.value) {
     return (
@@ -226,13 +264,12 @@ export function EffectsStep({
         {changeNotice}
         <p>{t("customCards.editor.effects.noTextBody")}</p>
         {script.text === "" ? null : <Alert tone="warning">{t("customCards.editor.effects.unusedScript")}</Alert>}
-        <Button variant="secondary" icon={Icons.Pencil} onClick={onAddText}>
-          {t("customCards.editor.effects.addText")}
-        </Button>
+        {addSentence}
       </div>
     );
   }
 
+  const textSections = listTextSections(facts);
   const sections = Object.values(CustomTextSection).flatMap(({ value, textKey }) => {
     const text = facts[textKey] ?? "";
     const { rows = [], otherEffectIndexes = [] } = sectionRows.find(({ section }) => section === value) ?? {};
@@ -309,7 +346,8 @@ export function EffectsStep({
           </Button>
         </Alert>
       ) : null}
-      <div className="cc-effects-tools">
+      <div className="cc-effects-tools" role="group" aria-label={t("customCards.editor.step.effects")}>
+        {addSentence}
         <Button
           variant="ghost"
           size="sm"
@@ -345,6 +383,7 @@ export function EffectsStep({
       ) : null}
       <div className="cc-effects-body" data-view={view}>
         <div className="cc-effects-sections">
+          {sections.some(({ section }) => section === sentenceChange?.section) ? null : changeNotice}
           {sections.map(({ section, textKey, text, rows, otherEffectIndexes }) => (
             <section
               key={section}
@@ -352,7 +391,7 @@ export function EffectsStep({
               aria-label={t(getTextSectionKey(section))}
               data-dimmed={isInvalid || undefined}
             >
-              <h3>{t(getTextSectionKey(section))}</h3>
+              <h3 id={`cc-section-${section}`}>{t(getTextSectionKey(section))}</h3>
               {section === sentenceChange?.section ? changeNotice : null}
               <div className="cc-sentence-heads" aria-hidden="true">
                 <span>{t("customCards.editor.effects.printed")}</span>
@@ -360,7 +399,7 @@ export function EffectsStep({
               </div>
               <ol className="cc-sentences" data-stale={isStale || undefined} aria-busy={isStale}>
                 {rows.map((row, index) =>
-                  section === removedRow?.section && index === removedRow.rowIndex ? null : (
+                  section === removedRow?.section && index === removedRow.removedRowIndex ? null : (
                     <SentenceItem
                       key={`${index}:${row.clause.text}`}
                       id={`cc-sentence-${section}-${index}`}
@@ -368,6 +407,9 @@ export function EffectsStep({
                       isStale={isStale}
                       isKeptManual={script.isKeptManual}
                       onOpenCard={setOpenCardId}
+                      onRemoveSentence={
+                        onEdited && (() => changeSentence({ section, textKey, text, rows, index, wording: "" }))
+                      }
                       onUseWording={(wording) => changeSentence({ section, textKey, text, rows, index, wording })}
                       onStartFrom={
                         onEdited &&
@@ -386,10 +428,8 @@ export function EffectsStep({
                           missingDetails={row.missingDetails}
                           showsCardDetails={row === cardDetailRow}
                           isPrintedOnly={row.isPrintedOnly}
-                          isStale={isStale}
                           messages={messages}
                           onEdited={onEdited}
-                          onRemoveSentence={() => changeSentence({ section, textKey, text, rows, index, wording: "" })}
                         />
                       )}
                     </SentenceItem>
@@ -418,6 +458,19 @@ export function EffectsStep({
                   </li>
                 ) : null}
               </ol>
+              {textSections.some(({ value }) => value === section) ? (
+                <Button
+                  className="cc-add-sentence"
+                  variant="secondary"
+                  size="sm"
+                  icon={Icons.Plus}
+                  aria-haspopup="dialog"
+                  aria-describedby={`cc-section-${section}`}
+                  onClick={() => setAddingTo(section)}
+                >
+                  {t("customCards.editor.effects.addSentence")}
+                </Button>
+              ) : null}
             </section>
           ))}
         </div>

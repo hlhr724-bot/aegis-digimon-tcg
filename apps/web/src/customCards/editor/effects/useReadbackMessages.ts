@@ -7,7 +7,10 @@ import { useTranslation } from "@/i18n/useTranslation";
 export function useReadbackMessages(): ReadbackMessages {
   const { t } = useTranslation();
   return useMemo(
-    () => Object.fromEntries(Object.keys(customScriptReadbackMessages).map((key) => [key, t(key as TranslationKey)])),
+    () => ({
+      ...Object.fromEntries(Object.keys(customScriptReadbackMessages).map((key) => [key, t(key as TranslationKey)])),
+      "customCards.editor.action.if": t("customCards.editor.action.if", { condition: "{condition}" }),
+    }),
     [t],
   );
 }
