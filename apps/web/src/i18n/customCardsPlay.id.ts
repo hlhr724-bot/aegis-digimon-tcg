@@ -1,14 +1,12 @@
 import type { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
 
 export const customCardsPlayId: Record<keyof typeof customCardsPlayEn, string> = {
-  "customCards.play.rules":
-    "Pertandingan kustom hanya satu gim. Hasilnya tidak dihitung untuk riwayat, statistik, pencapaian, atau peringkat.",
+  "customCards.play.rules": "Satu gim. Tidak dihitung untuk riwayat, statistik, pencapaian, atau peringkat.",
   "customCards.play.signIn": "Masuk untuk menggunakan set dan deck Anda sendiri.",
   "customCards.play.set": "Set",
   "customCards.play.version": "Versi",
   "customCards.play.library": "Koleksi Anda",
   "customCards.play.listed": "Set Terdaftar",
-  "customCards.play.chooseSet": "Pilih set",
   "customCards.play.sharedSet": "Set bersama",
   "customCards.play.noSetTitle": "Anda belum punya set",
   "customCards.play.noSetBody": "Jelajahi set lalu tambahkan satu ke koleksi Anda, atau pilih set Terdaftar.",
@@ -25,10 +23,11 @@ export const customCardsPlayId: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.play.customDeck": "Deck kustom",
   "customCards.play.showcaseDeck": "Deck contoh",
   "customCards.play.chooseDeck": "Pilih deck Anda",
+  "customCards.play.mode": "Mode permainan",
   "customCards.play.chooseMode": "Bagaimana Anda ingin bermain?",
-  "customCards.play.queueDescription": "Main melawan pemain yang sedang menunggu sekarang.",
-  "customCards.play.botDescription": "Langsung dimulai. Bot selalu siap.",
-  "customCards.play.roomDescription": "Bagikan kode. Mendukung kartu Manual.",
+  "customCards.play.queueDescription": "Bertanding melawan pemain lain.",
+  "customCards.play.botDescription": "Main solo langsung mulai.",
+  "customCards.play.roomDescription": "Pakai kode. Mendukung kartu Manual.",
   "customCards.play.manualBlocks":
     "Aegis tidak menjalankan kartu Manual berikut: {names}. Gunakan meja manual di ruang pribadi.",
   "customCards.play.previewBlocks":
@@ -36,10 +35,10 @@ export const customCardsPlayId: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.play.startBot": "Lawan bot",
   "customCards.play.createRoom": "Buat ruang",
   "customCards.play.backToHub": "Kembali ke Main Custom",
-  "customCards.queue.anySet": "Anda dapat bertemu set buatan pemain mana pun. Setiap pemain membawa set sendiri.",
-  "customCards.queue.sameSetOnly": "Anda hanya bertemu pemain dengan set dan versi yang sama.",
-  "customCards.queue.limit": "Hanya pemain dengan set dan versi ini",
-  "customCards.queue.limitHint": "Anda hanya bertemu pemain yang juga memilih batas ini.",
+  "customCards.queue.anySet": "Set buatan pemain mana pun. Tiap pemain membawa set sendiri.",
+  "customCards.queue.sameSetOnly": "Lawan harus memakai set dan versi ini.",
+  "customCards.queue.limit": "Hanya set dan versi yang sama",
+  "customCards.queue.limitHint": "Kedua pemain harus mengaktifkan ini.",
   "customCards.queue.empty": "Belum ada yang menunggu.",
   "customCards.queue.waitingOne": "{count} pemain sedang menunggu sekarang.",
   "customCards.queue.waitingOther": "{count} pemain sedang menunggu sekarang.",
@@ -47,9 +46,9 @@ export const customCardsPlayId: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.waitingWithYou": "{count} pemain sedang menunggu, termasuk Anda.",
   "customCards.queue.setLastPlayed": "Set ini terakhir dimainkan pada {date}",
   "customCards.queue.setNotPlayed": "Belum ada yang memainkan set ini",
-  "customCards.queue.noticeTitle": "Kartu pemain lain",
+  "customCards.queue.noticeTitle": "Kartu lawan",
   "customCards.queue.notice":
-    "Kartu lawan Anda mungkin buatan pemain. Staf Aegis hanya meninjau set Terdaftar. Setiap kartu kustom memiliki tanda CUSTOM, dan Anda dapat melaporkan sebuah set.",
+    "Lawan mungkin memakai kartu buatan pemain. Staf hanya meninjau set Terdaftar. Kartu kustom bertanda CUSTOM, dan Anda dapat melaporkan set.",
   "customCards.bot.deck": "Deck bot",
   "customCards.bot.officialDeck": "Deck resmi",
   "customCards.bot.mirror": "Samakan dengan deck saya",

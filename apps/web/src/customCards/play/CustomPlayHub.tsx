@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
 import { EmptyState } from "@/customCards/components/EmptyState";
 import { FanMadeNotice } from "@/customCards/components/FanMadeNotice";
@@ -12,10 +12,10 @@ import type { CustomMatchRequest } from "@/customCards/play/CustomMatchRequest";
 import { JoinRoomForm } from "@/customCards/play/JoinRoomForm";
 import { loadPlaySets } from "@/customCards/play/loadPlaySets";
 import { PlaySetSetup } from "@/customCards/play/PlaySetSetup";
+import { Icons } from "@/design/icons";
 import { Alert, Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/play/customPlay.css";
-import "@/screens/lobby.css";
 
 type Props = CustomCardsScreenProps & {
   target: CustomPlayTarget;
@@ -24,7 +24,6 @@ type Props = CustomCardsScreenProps & {
 
 export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMatch }: Props) {
   const { t } = useTranslation();
-  const setSelectId = useId();
   const loadSets = useCallback(() => loadPlaySets({ signedIn }), [signedIn]);
   const { value: sets, error, reload } = useRequest(loadSets);
   const [chosenSetId, setChosenSetId] = useState(target.setId);
@@ -37,69 +36,46 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
     );
   }
   const allSets = [...sets.library, ...sets.own, ...sets.listed];
-  const setId = chosenSetId ?? sets.library[0]?.setId ?? sets.own[0]?.setId ?? sets.listed[0]?.setId;
-  const isKnownSet = allSets.some((set) => set.setId === setId);
+  const setId = chosenSetId ?? allSets[0]?.setId;
+  const selectedSet = allSets.find((set) => set.setId === setId);
   const groups = [
     { label: t("customCards.play.library"), sets: sets.library },
     { label: t("cardLab.browse.yours"), sets: sets.own },
     { label: t("customCards.play.listed"), sets: sets.listed },
   ].filter((group) => group.sets.length > 0);
+  const setPicker = allSets.some((set) => set.setId !== setId) ? (
+    <select
+      aria-label={t("customCards.play.set")}
+      value={setId}
+      onChange={(event) => setChosenSetId(event.target.value)}
+    >
+      {selectedSet ? null : <option value={setId}>{t("customCards.play.sharedSet")}</option>}
+      {groups.map((group) => (
+        <optgroup key={group.label} label={group.label}>
+          {group.sets.map((set) => (
+            <option key={set.setId} value={set.setId}>
+              {set.name}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  ) : null;
   const labLinks = (
-    <>
+    <div className="cc-play-links">
       <LabLink className="cc-text-link" route={customCardsRoutes.browseSets()} navigate={navigate}>
+        <Icons.LayoutGrid size={16} />
         {t("customCards.name.browseSets")}
       </LabLink>
       <LabLink className="cc-text-link" route={customCardsRoutes.cardLab()} navigate={navigate}>
+        <Icons.Sparkles size={16} />
         {t("customCards.name.cardLab")}
       </LabLink>
-    </>
+    </div>
   );
 
   return (
-    <div className="lobby-content">
-      <div className="cc-play-intro">
-        <FanMadeNotice />
-        <p>{t("customCards.play.rules")}</p>
-      </div>
-      {setId === undefined ? (
-        <EmptyState
-          compact
-          title={t(signedIn ? "customCards.play.noSetTitle" : "customCards.play.signedOutTitle")}
-          body={t(signedIn ? "customCards.play.noSetBody" : "customCards.play.signedOutBody")}
-          actions={labLinks}
-        />
-      ) : null}
-      {setId !== undefined || groups.length > 0 ? (
-        <div className="cc-play-set">
-          <div className="aegis-field">
-            <label className="aegis-field__label" htmlFor={setSelectId}>
-              {t("customCards.play.set")}
-            </label>
-            <select
-              id={setSelectId}
-              className="aegis-field__control"
-              value={setId ?? ""}
-              onChange={(event) => setChosenSetId(event.target.value)}
-            >
-              {isKnownSet ? null : (
-                <option value={setId ?? ""} disabled={setId === undefined}>
-                  {t(setId === undefined ? "customCards.play.chooseSet" : "customCards.play.sharedSet")}
-                </option>
-              )}
-              {groups.map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.sets.map((set) => (
-                    <option key={set.setId} value={set.setId}>
-                      {set.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-          {setId === undefined ? null : labLinks}
-        </div>
-      ) : null}
+    <div className="cc-play-hub">
       {signedIn ? null : (
         <Alert>
           <p>{t("customCards.play.signIn")}</p>
@@ -108,18 +84,36 @@ export function CustomPlayHub({ target, signedIn, onSignIn, navigate, onStartMat
           </Button>
         </Alert>
       )}
-      {setId === undefined ? null : (
-        <PlaySetSetup
-          key={setId}
-          setId={setId}
-          isOwn={sets.own.some((set) => set.setId === setId)}
-          target={setId === target.setId ? target : { ...target, setId, deckId: undefined, build: undefined }}
-          signedIn={signedIn}
-          navigate={navigate}
-          onStartMatch={onStartMatch}
-        />
-      )}
-      <JoinRoomForm navigate={navigate} />
+      <div className="cc-play-board">
+        {setId === undefined ? (
+          <EmptyState
+            compact
+            title={t(signedIn ? "customCards.play.noSetTitle" : "customCards.play.signedOutTitle")}
+            body={t(signedIn ? "customCards.play.noSetBody" : "customCards.play.signedOutBody")}
+            actions={labLinks}
+          />
+        ) : (
+          <PlaySetSetup
+            key={setId}
+            setId={setId}
+            setName={selectedSet?.name ?? t("customCards.play.sharedSet")}
+            setPicker={setPicker}
+            isOwn={selectedSet?.isOwn ?? false}
+            target={setId === target.setId ? target : { ...target, setId, deckId: undefined, build: undefined }}
+            signedIn={signedIn}
+            navigate={navigate}
+            onStartMatch={onStartMatch}
+          />
+        )}
+        <JoinRoomForm navigate={navigate} />
+      </div>
+      <footer className="cc-play-footer">
+        <div>
+          <FanMadeNotice />
+          <p>{t("customCards.play.rules")}</p>
+        </div>
+        {setId === undefined ? null : labLinks}
+      </footer>
     </div>
   );
 }

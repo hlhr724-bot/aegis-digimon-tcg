@@ -1,14 +1,12 @@
 import type { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
 
 export const customCardsPlayFr: Record<keyof typeof customCardsPlayEn, string> = {
-  "customCards.play.rules":
-    "Les matchs personnalisés se jouent en une manche. Ils ne comptent pas pour l’historique, les statistiques, les succès ni le classement.",
+  "customCards.play.rules": "Une manche. Hors historique, statistiques, succès et classement.",
   "customCards.play.signIn": "Connectez-vous pour utiliser vos propres sets et decks.",
   "customCards.play.set": "Set",
   "customCards.play.version": "Version",
   "customCards.play.library": "Votre bibliothèque",
   "customCards.play.listed": "Sets répertoriés",
-  "customCards.play.chooseSet": "Choisir un set",
   "customCards.play.sharedSet": "Set partagé",
   "customCards.play.noSetTitle": "Vous n’avez pas encore de sets",
   "customCards.play.noSetBody":
@@ -26,10 +24,11 @@ export const customCardsPlayFr: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.play.customDeck": "Deck personnalisé",
   "customCards.play.showcaseDeck": "Deck d’exemple",
   "customCards.play.chooseDeck": "Choisissez votre deck",
+  "customCards.play.mode": "Mode de jeu",
   "customCards.play.chooseMode": "Comment voulez-vous jouer ?",
-  "customCards.play.queueDescription": "Jouez contre quelqu’un qui attend maintenant.",
-  "customCards.play.botDescription": "Démarre tout de suite. Le bot est toujours prêt.",
-  "customCards.play.roomDescription": "Partagez un code. Fonctionne avec les cartes manuelles.",
+  "customCards.play.queueDescription": "Affrontez un autre joueur.",
+  "customCards.play.botDescription": "Match solo immédiat.",
+  "customCards.play.roomDescription": "Par code. Autorise les cartes manuelles.",
   "customCards.play.manualBlocks":
     "Aegis n’exécute pas ces cartes manuelles : {names}. Utilisez la table manuelle dans un salon privé.",
   "customCards.play.previewBlocks":
@@ -37,10 +36,10 @@ export const customCardsPlayFr: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.play.startBot": "Jouer contre le bot",
   "customCards.play.createRoom": "Créer un salon",
   "customCards.play.backToHub": "Retour au jeu Custom",
-  "customCards.queue.anySet": "Vous pouvez affronter n’importe quel set créé par des joueurs. Chacun apporte le sien.",
-  "customCards.queue.sameSetOnly": "Vous n’affrontez que des joueurs ayant le même set et la même version.",
-  "customCards.queue.limit": "Uniquement les joueurs avec ce set et cette version",
-  "customCards.queue.limitHint": "Vous n’affrontez que des joueurs ayant aussi choisi cette limite.",
+  "customCards.queue.anySet": "Tout set créé par des joueurs. Chacun apporte le sien.",
+  "customCards.queue.sameSetOnly": "L’adversaire doit utiliser ce set et cette version.",
+  "customCards.queue.limit": "Même set et version uniquement",
+  "customCards.queue.limitHint": "Les deux joueurs doivent l’activer.",
   "customCards.queue.empty": "Personne n’attend pour l’instant.",
   "customCards.queue.waitingOne": "{count} joueur attend maintenant.",
   "customCards.queue.waitingOther": "{count} joueurs attendent maintenant.",
@@ -48,9 +47,9 @@ export const customCardsPlayFr: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.waitingWithYou": "{count} joueurs attendent, vous compris.",
   "customCards.queue.setLastPlayed": "Dernière partie avec ce set le {date}",
   "customCards.queue.setNotPlayed": "Personne n’a encore joué ce set",
-  "customCards.queue.noticeTitle": "Cartes des autres joueurs",
+  "customCards.queue.noticeTitle": "Cartes adverses",
   "customCards.queue.notice":
-    "Les cartes de votre adversaire peuvent être créées par des joueurs. L’équipe d’Aegis n’examine que les sets Répertoriés. Chaque carte personnalisée porte la marque CUSTOM, et vous pouvez signaler un set.",
+    "Votre adversaire peut jouer des cartes créées par des joueurs. L’équipe n’examine que les sets Répertoriés. Les cartes personnalisées ont la marque CUSTOM ; vous pouvez signaler des sets.",
   "customCards.bot.deck": "Deck du bot",
   "customCards.bot.officialDeck": "Deck officiel",
   "customCards.bot.mirror": "Copier mon deck",

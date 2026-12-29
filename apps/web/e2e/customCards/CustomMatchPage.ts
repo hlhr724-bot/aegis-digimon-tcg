@@ -32,13 +32,11 @@ export class CustomMatchPage {
     await this.openHub();
     await this.chooseMode("Custom queue");
     if (onlySameSet) {
-      await this.page.getByRole("switch", { name: /^Only players with this set and version/ }).click();
+      await this.page.getByRole("switch", { name: /^Same set and version only/ }).click();
     }
     await expect(
       this.page.getByText(
-        onlySameSet
-          ? "You only meet players with the same set and version."
-          : "You can meet any fan-made set. Each player brings their own set.",
+        onlySameSet ? "Opponents must use this set and version." : "Any fan-made set. Each player brings their own.",
       ),
     ).toBeVisible();
     await this.page.getByRole("button", { name: "Enter queue", exact: true }).click();

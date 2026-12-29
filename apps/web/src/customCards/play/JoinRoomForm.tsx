@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
-import { Button, Field } from "@/design/primitives";
+import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/play/customPlay.css";
 
@@ -21,11 +21,13 @@ export function JoinRoomForm({ navigate }: Props) {
   }
 
   return (
-    <form className="lobby-setup" onSubmit={openRoom}>
-      <h2 className="lobby-setup__title">{t("customCards.join.haveCode")}</h2>
+    <form className="cc-play-room" onSubmit={openRoom}>
+      <h2>{t("customCards.join.haveCode")}</h2>
       <div className="cc-play-join">
-        <Field
-          label={t("customCards.join.code")}
+        <input
+          className="aegis-field__control"
+          aria-label={t("customCards.join.code")}
+          placeholder={t("customCards.join.code")}
           value={code}
           maxLength={ROOM_CODE_LENGTH}
           autoCapitalize="characters"

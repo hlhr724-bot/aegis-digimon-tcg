@@ -35,7 +35,6 @@ export function RoomPanel({ deck, payload, mode, onChange, reopenedCode }: Props
         onChange={onChange}
       />
       <p>{t(isManual ? "customCards.room.manualHint" : "customCards.room.automaticHint")}</p>
-      {automaticProblem ? <p>{automaticProblem}</p> : null}
       {payload.version === null ? null : <p>{t("customCards.room.staysOnVersion", { version: payload.version })}</p>}
     </>
   );

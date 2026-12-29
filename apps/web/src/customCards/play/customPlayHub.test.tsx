@@ -33,9 +33,17 @@ type HubParams = {
   kind?: CustomBuildPayload["kind"];
   target?: Partial<CustomPlayTarget>;
   signedIn?: boolean;
+  secondDeck?: boolean;
 };
 
-function openHub({ build, isScripted = true, kind = "published", target, signedIn = true }: HubParams) {
+function openHub({
+  build,
+  isScripted = true,
+  kind = "published",
+  target,
+  signedIn = true,
+  secondDeck = false,
+}: HubParams) {
   const setId = "K7M4Q2XP";
   const version = kind === "preview" ? null : 3;
   const base = createCustomBuildPayload({ build, kind, version, cards: [{ cardNumber: 6, isScripted }] });
@@ -48,6 +56,7 @@ function openHub({ build, isScripted = true, kind = "published", target, signedI
     ...Array<string>(2).fill("BT1-021"),
   ];
   const showcase = { deckId: "tide", name: "High Tide", mainDeck, eggDeck: [] };
+  const showcaseDecks = secondDeck ? [showcase, { ...showcase, deckId: "low", name: "Low Tide" }] : [showcase];
   const summary = { setId, build, version, kind, notes: "", cardCount: 1, manualCount: 0, byteSize: 1, createdAt: 1 };
   const profile = { setId, name: base.name, authorName: base.authorName, colors: [], latestBuild: summary };
   stubCustomCardsFetch({
@@ -55,7 +64,7 @@ function openHub({ build, isScripted = true, kind = "published", target, signedI
     "/account/custom-sets": { sets: [] },
     "/custom-decks": { decks: [] },
     "/queue": { anyWaitingCount: 2, sets: [{ setId, build, waitingCount: 1 }] },
-    [`/builds/${build}`]: { ...base, showcaseDecks: [showcase] },
+    [`/builds/${build}`]: { ...base, showcaseDecks },
     [`/custom-sets/${setId}`]: { ...profile, builds: [summary], libraryBuild: signedIn ? build : null },
     "/custom-sets": { sets: signedIn ? [] : [profile], hasMore: false },
   });
@@ -80,10 +89,25 @@ it("enters the open queue unless the player limits the match to the same set and
   expect(await screen.findByText("2 players are waiting now.")).toBeTruthy();
   fireEvent.click(start);
   expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "queue", deck, queueScope: "any_set" });
-  fireEvent.click(screen.getByRole("switch", { name: /Only players with this set and version/ }));
+  fireEvent.click(screen.getByRole("switch", { name: /Same set and version only/ }));
   expect(await screen.findByText("1 player is waiting now.")).toBeTruthy();
   fireEvent.click(start);
   expect(onStartMatch).toHaveBeenLastCalledWith({ customBuild, mode: "queue", deck, queueScope: "same_build" });
+});
+
+it("keeps the compact deck picker focused and enters the queue with the chosen deck", async () => {
+  vi.stubGlobal("matchMedia", (media: string) => ({
+    matches: media === "(width < 920px)",
+    addEventListener: vi.fn<() => void>(),
+    removeEventListener: vi.fn<() => void>(),
+  }));
+  const { onStartMatch, deck } = openHub({ build: 48, secondDeck: true });
+  const select = await screen.findByRole("combobox", { name: "Choose your deck" });
+  select.focus();
+  fireEvent.change(select, { target: { value: "low" } });
+  expect(document.activeElement).toBe(select);
+  fireEvent.click(screen.getByRole("button", { name: "Enter queue" }));
+  expect(onStartMatch).toHaveBeenCalledWith(expect.objectContaining({ deck: { ...deck, name: "Low Tide" } }));
 });
 
 it("starts a bot match with the chosen opponent deck and strength", async () => {

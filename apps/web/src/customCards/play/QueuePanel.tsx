@@ -1,7 +1,8 @@
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { CustomQueueScope } from "@/customCards/play/CustomQueueScope";
 import { QueueWaitingText } from "@/customCards/play/QueueWaitingText";
-import { Alert, Switch } from "@/design/primitives";
+import { Icons } from "@/design/icons";
+import { Switch } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
@@ -15,10 +16,7 @@ export function QueuePanel({ customBuild, scope, onChange }: Props) {
   const isAnySet = scope === CustomQueueScope.ANY_SET.value;
   return (
     <>
-      <p>{t(isAnySet ? "customCards.queue.anySet" : "customCards.queue.sameSetOnly")}</p>
-      <p>
-        <QueueWaitingText customBuild={customBuild} scope={scope} />
-      </p>
+      <p className="cc-play-scope">{t(isAnySet ? "customCards.queue.anySet" : "customCards.queue.sameSetOnly")}</p>
       <Switch
         checked={!isAnySet}
         label={t("customCards.queue.limit")}
@@ -27,7 +25,20 @@ export function QueuePanel({ customBuild, scope, onChange }: Props) {
           onChange(isLimited ? CustomQueueScope.SAME_BUILD.value : CustomQueueScope.ANY_SET.value)
         }
       />
-      {isAnySet ? <Alert title={t("customCards.queue.noticeTitle")}>{t("customCards.queue.notice")}</Alert> : null}
+      {isAnySet ? (
+        <details className="cc-play-notice">
+          <summary>
+            <Icons.Info size={16} />
+            {t("customCards.queue.noticeTitle")}
+            <Icons.ChevronDown size={14} />
+          </summary>
+          <p>{t("customCards.queue.notice")}</p>
+        </details>
+      ) : null}
+      <div className="cc-play-wait">
+        <Icons.Clock size={16} />
+        <QueueWaitingText customBuild={customBuild} scope={scope} />
+      </div>
     </>
   );
 }

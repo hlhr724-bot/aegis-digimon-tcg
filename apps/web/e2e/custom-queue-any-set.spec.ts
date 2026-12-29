@@ -71,6 +71,6 @@ test("the same-set limit only matches players with the same set and version", as
   await thirdMatch!.joinQueue({ onlySameSet: true });
   await Promise.all([firstMatch!.keepHand(), thirdMatch!.keepHand()]);
   await expect.poll(readWaiting).toEqual({ [frost.setId]: 1 });
-  await expect(second.page.getByText("You only meet players with the same set and version.")).toBeVisible();
+  await expect(second.page.getByText("Opponents must use this set and version.")).toBeVisible();
   await expect(second.page.getByText("No one else is waiting yet.")).toBeVisible();
 });

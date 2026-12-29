@@ -16,7 +16,8 @@ import { CustomQueueScope } from "@/customCards/play/CustomQueueScope";
 import { findPlayableDeck } from "@/customCards/play/findPlayableDeck";
 import { getDeckPlayModes } from "@/customCards/play/getDeckPlayModes";
 import type { PlayDeck } from "@/customCards/play/PlayDeck";
-import { PlayDeckBand } from "@/customCards/play/PlayDeckBand";
+import { Icons } from "@/design/icons";
+import { Button } from "@/design/primitives";
 import { PlayDeckList } from "@/customCards/play/PlayDeckList";
 import { PlayModeCards } from "@/customCards/play/PlayModeCards";
 import { QueuePanel } from "@/customCards/play/QueuePanel";
@@ -61,6 +62,7 @@ export function PlayForm({ payload, target, signedIn, navigate, onStartMatch }: 
   const selectedDeck = findPlayableDeck({ decks, deckId, payload, mode: chosenMode });
   const newDeckLink = signedIn ? (
     <LabLink className="cc-text-link" route={customCardsRoutes.newDeck({ setId })} navigate={navigate}>
+      <Icons.Plus size={16} />
       {t("customCards.action.buildDeck")}
     </LabLink>
   ) : null;
@@ -103,43 +105,49 @@ export function PlayForm({ payload, target, signedIn, navigate, onStartMatch }: 
 
   return (
     <>
-      <PlayDeckBand
-        playDeck={selectedDeck}
-        customBuild={payload}
-        startLabel={t(START_LABEL_KEYS[mode])}
-        canStart={playModes.length > 0}
-        onStart={() => startMatch(selectedDeck)}
-      />
-      {failure}
-      <section className="lobby-setup">
+      <section className="cc-play-library" aria-label={t("customCards.play.customDeck")}>
+        <div className="cc-play-heading">
+          <h2>{t("customCards.play.chooseDeck")}</h2>
+          {newDeckLink}
+        </div>
+        {failure}
         <PlayDeckList decks={decks} payload={payload} selectedDeckId={selectedDeck.deckId} onSelect={setDeckId} />
-        {newDeckLink}
       </section>
-      <h2 className="lobby-header__title">{t("customCards.play.chooseMode")}</h2>
-      <PlayModeCards deck={selectedDeck.deck} payload={payload} mode={mode} onChange={setChosenMode} />
-      {playModes.length > 0 ? (
-        <section className="lobby-setup">
-          {isQueueMode ? <QueuePanel customBuild={payload} scope={queueScope} onChange={setQueueScope} /> : null}
-          {isBotMode ? (
-            <BotPanel
-              showcaseDecks={showcaseDecks}
-              opponent={opponent}
-              onOpponentChange={setOpponent}
-              difficulty={difficulty}
-              onDifficultyChange={setDifficulty}
-            />
-          ) : null}
-          {isRoomMode ? (
-            <RoomPanel
-              deck={selectedDeck.deck}
-              payload={payload}
-              mode={mode}
-              onChange={setChosenMode}
-              reopenedCode={target.roomCode}
-            />
-          ) : null}
-        </section>
-      ) : null}
+      <section className="cc-play-match">
+        <h2>{t("customCards.play.mode")}</h2>
+        <PlayModeCards deck={selectedDeck.deck} payload={payload} mode={mode} onChange={setChosenMode} />
+        {playModes.length > 0 ? (
+          <div className="cc-play-settings">
+            {isQueueMode ? <QueuePanel customBuild={payload} scope={queueScope} onChange={setQueueScope} /> : null}
+            {isBotMode ? (
+              <BotPanel
+                showcaseDecks={showcaseDecks}
+                opponent={opponent}
+                onOpponentChange={setOpponent}
+                difficulty={difficulty}
+                onDifficultyChange={setDifficulty}
+              />
+            ) : null}
+            {isRoomMode ? (
+              <RoomPanel
+                deck={selectedDeck.deck}
+                payload={payload}
+                mode={mode}
+                onChange={setChosenMode}
+                reopenedCode={target.roomCode}
+              />
+            ) : null}
+          </div>
+        ) : null}
+        <Button
+          icon={Icons.Swords}
+          size="lg"
+          disabled={playModes.length === 0}
+          onClick={() => startMatch(selectedDeck)}
+        >
+          {t(START_LABEL_KEYS[mode])}
+        </Button>
+      </section>
     </>
   );
 }

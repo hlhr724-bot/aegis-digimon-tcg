@@ -1,14 +1,12 @@
 import type { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
 
 export const customCardsPlayDe: Record<keyof typeof customCardsPlayEn, string> = {
-  "customCards.play.rules":
-    "Custom-Matches gehen über ein Spiel. Sie zählen nicht für Verlauf, Statistiken, Erfolge oder Rangliste.",
+  "customCards.play.rules": "Ein Spiel. Zählt nicht für Verlauf, Statistiken, Erfolge oder Rangliste.",
   "customCards.play.signIn": "Melden Sie sich an, um Ihre eigenen Sets und Decks zu verwenden.",
   "customCards.play.set": "Set",
   "customCards.play.version": "Version",
   "customCards.play.library": "Ihre Sammlung",
   "customCards.play.listed": "Gelistete Sets",
-  "customCards.play.chooseSet": "Set wählen",
   "customCards.play.sharedSet": "Geteiltes Set",
   "customCards.play.noSetTitle": "Sie haben noch keine Sets",
   "customCards.play.noSetBody":
@@ -26,10 +24,11 @@ export const customCardsPlayDe: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.play.customDeck": "Custom-Deck",
   "customCards.play.showcaseDeck": "Beispieldeck",
   "customCards.play.chooseDeck": "Wählen Sie Ihr Deck",
+  "customCards.play.mode": "Spielmodus",
   "customCards.play.chooseMode": "Wie möchten Sie spielen?",
-  "customCards.play.queueDescription": "Spielen Sie gegen jemanden, der gerade wartet.",
-  "customCards.play.botDescription": "Startet sofort. Der Bot ist immer bereit.",
-  "customCards.play.roomDescription": "Teilen Sie einen Code. Funktioniert mit manuellen Karten.",
+  "customCards.play.queueDescription": "Treten Sie gegen einen Spieler an.",
+  "customCards.play.botDescription": "Sofortiges Solo-Match.",
+  "customCards.play.roomDescription": "Per Code. Erlaubt manuelle Karten.",
   "customCards.play.manualBlocks":
     "Aegis führt diese manuellen Karten nicht aus: {names}. Verwenden Sie den manuellen Tisch in einem privaten Raum.",
   "customCards.play.previewBlocks":
@@ -37,10 +36,10 @@ export const customCardsPlayDe: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.play.startBot": "Gegen den Bot spielen",
   "customCards.play.createRoom": "Raum erstellen",
   "customCards.play.backToHub": "Zurück zum Custom-Spiel",
-  "customCards.queue.anySet": "Sie können auf jedes Spieler-Set treffen. Jeder Spieler bringt sein eigenes Set mit.",
-  "customCards.queue.sameSetOnly": "Sie treffen nur auf Spieler mit demselben Set und derselben Version.",
-  "customCards.queue.limit": "Nur Spieler mit diesem Set und dieser Version",
-  "customCards.queue.limitHint": "Sie treffen nur auf Spieler, die diese Einschränkung ebenfalls gewählt haben.",
+  "customCards.queue.anySet": "Jedes Spieler-Set. Jeder bringt sein eigenes mit.",
+  "customCards.queue.sameSetOnly": "Gegner müssen dieses Set und diese Version nutzen.",
+  "customCards.queue.limit": "Nur gleiches Set und gleiche Version",
+  "customCards.queue.limitHint": "Beide Spieler müssen dies aktivieren.",
   "customCards.queue.empty": "Noch niemand wartet.",
   "customCards.queue.waitingOne": "{count} Spieler wartet gerade.",
   "customCards.queue.waitingOther": "{count} Spieler warten gerade.",
@@ -48,9 +47,9 @@ export const customCardsPlayDe: Record<keyof typeof customCardsPlayEn, string> =
   "customCards.queue.waitingWithYou": "{count} Spieler warten, Sie mitgezählt.",
   "customCards.queue.setLastPlayed": "Dieses Set wurde zuletzt am {date} gespielt",
   "customCards.queue.setNotPlayed": "Niemand hat dieses Set bisher gespielt",
-  "customCards.queue.noticeTitle": "Karten anderer Spieler",
+  "customCards.queue.noticeTitle": "Karten des Gegners",
   "customCards.queue.notice":
-    "Die Karten Ihres Gegners können von Spielern erstellt sein. Das Aegis-Team prüft nur gelistete Sets. Jede Custom-Karte trägt die Markierung CUSTOM, und Sie können ein Set melden.",
+    "Gegner können von Spielern erstellte Karten nutzen. Das Team prüft nur gelistete Sets. Custom-Karten tragen die Markierung CUSTOM, und Sie können Sets melden.",
   "customCards.bot.deck": "Bot-Deck",
   "customCards.bot.officialDeck": "Offizielles Deck",
   "customCards.bot.mirror": "Mein Deck spiegeln",
