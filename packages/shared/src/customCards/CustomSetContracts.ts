@@ -56,6 +56,10 @@ export interface PutCustomCardRequest extends CustomSetCardInput {
   expectedSetCode?: string;
 }
 
+export interface DeleteCustomCardRequest {
+  expectedUpdatedAt: number;
+}
+
 export interface CreateCustomSetCardsRequest {
   cards: CustomCardFacts[];
 }
@@ -71,6 +75,10 @@ export interface OwnCustomSet extends OwnCustomSetSummary {
   showcaseDecks: CustomShowcaseDeck[];
   builds: CustomBuildSummary[];
   publishBlockers: CustomPublishBlocker[];
+}
+
+export interface UpdateCustomSetResponse extends OwnCustomSet {
+  invalidatedFaces?: Pick<CustomSetCard, "cardNumber" | "faceImageHash" | "updatedAt">[];
 }
 
 export interface CustomSetPage extends CustomSetSummary {

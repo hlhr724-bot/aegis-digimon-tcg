@@ -103,7 +103,11 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
           cancelLabel={t("cardLab.workspace.keepCard")}
           onClose={cancelDeletion}
           onConfirm={async () => {
-            await customCardsApi.deleteCard({ setId, cardNumber });
+            await customCardsApi.deleteCard({
+              setId,
+              cardNumber,
+              request: { expectedUpdatedAt: pending.card.updatedAt },
+            });
             await finishDeletion(cardName);
           }}
         />

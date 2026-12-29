@@ -4,9 +4,9 @@ import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
-import { readGrantedEvolution } from "#api/customCards/suggestion/readGrantedEvolution";
+import { normalizePrintedNames } from "#api/customCards/suggestion/normalizePrintedNames";
 import { readKeywordLine } from "#api/customCards/suggestion/readKeywordLine";
-import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
+import { readPrintedRequirement } from "#api/customCards/suggestion/readPrintedRequirement";
 import { readRuleLine } from "#api/customCards/suggestion/readRuleLine";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 
@@ -18,15 +18,10 @@ export function findPrintedRule({ index, section, text, labels }: Params): Claus
   if (!isEffectText && !isInherited) {
     return undefined;
   }
-  const officialText = text.replace(
-    /\[([^\]]*)\]/g,
-    (printed, name: string) => `[${index.officialNames.get(name.trim().toLowerCase()) ?? printed.slice(1, -1)}]`,
-  );
+  const officialText = normalizePrintedNames({ text, officialNames: index.officialNames });
   const piece =
     readKeywordLine({ text: officialText, isInherited }) ??
-    (isEffectText
-      ? (readRequirementLine(officialText) ?? readGrantedEvolution(officialText) ?? readRuleLine(officialText))
-      : undefined);
+    (isEffectText ? (readPrintedRequirement(officialText) ?? readRuleLine(officialText)) : undefined);
   if (piece === undefined) {
     return undefined;
   }

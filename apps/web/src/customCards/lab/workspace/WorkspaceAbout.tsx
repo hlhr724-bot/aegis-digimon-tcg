@@ -52,16 +52,20 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
     }
     void run(async () => {
       const { setCode, name, description } = details;
-      const saved = await customCardsApi.updateSet({
+      const { invalidatedFaces, ...saved } = await customCardsApi.updateSet({
         setId,
         request: { name: name.trim(), description: description.trim(), ...(!isCodeLocked && { setCode }) },
       });
-      if (saved.setCode !== set.setCode) {
-        for (const { cardNumber, artImageHash, faceImageHash } of set.cards) {
-          const crop = faceImageHash && artCropStorage.read(faceImageHash);
-          if (crop && artImageHash) {
-            artCropStorage.write({ hash: getDraftCropKey({ setId, cardNumber, artImageHash }), crop });
-          }
+      for (const previous of invalidatedFaces ?? []) {
+        const { cardNumber, faceImageHash } = previous;
+        const card = saved.cards.find((entry) => entry.cardNumber === cardNumber);
+        if (!card?.artImageHash) {
+          continue;
+        }
+        const key = { setId, cardNumber, artImageHash: card.artImageHash };
+        const crop = artCropStorage.read(faceImageHash ?? getDraftCropKey({ ...key, updatedAt: previous.updatedAt }));
+        if (crop) {
+          artCropStorage.write({ hash: getDraftCropKey({ ...key, updatedAt: card.updatedAt }), crop });
         }
       }
       onChanged(saved);

@@ -21,9 +21,11 @@ export function getCustomCardsPath(route: CustomCardsRoute): string {
     case "showcaseDeck":
       return `${getSetPath(route.setId)}/decks/${route.deckId === undefined ? "new" : encodeURIComponent(route.deckId)}`;
     case "deck":
-      return `/decks/custom/${encodeURIComponent(route.deckId)}`;
+      return `/decks/custom/${encodeURIComponent(route.deckId)}` + (route.build === undefined ? "" : "/" + route.build);
     case "newDeck":
-      return `/decks/custom/new/${encodeURIComponent(route.setId)}`;
+      return (
+        `/decks/custom/new/${encodeURIComponent(route.setId)}` + (route.build === undefined ? "" : "/" + route.build)
+      );
     case "play":
       return route.roomCode ? `/play/custom/rooms/${encodeURIComponent(route.roomCode)}` : "/play/custom";
   }

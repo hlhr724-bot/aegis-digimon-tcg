@@ -130,6 +130,7 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
         accountId: viewer.id,
         setId: getCustomSetIdParameter(req),
         cardNumber: getCardNumberParameter(req),
+        expectedUpdatedAt: parseRevision(parseCustomRequestBody(req.body).expectedUpdatedAt),
       });
       return null;
     },
@@ -284,18 +285,18 @@ function parseCreateCards(body: unknown): unknown[] {
   return cards;
 }
 
+function parseRevision(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
+  return value;
+}
+
 function parseCard(body: unknown): PutCustomCardRequest {
   const { facts, artMode, artImageHash, faceImageHash, script, expectedUpdatedAt, expectedSetCode } =
     parseCustomRequestBody(body);
-  if (
-    expectedUpdatedAt !== undefined &&
-    expectedUpdatedAt !== null &&
-    (typeof expectedUpdatedAt !== "number" || !Number.isSafeInteger(expectedUpdatedAt) || expectedUpdatedAt < 0)
-  ) {
-    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
-  }
   return {
-    expectedUpdatedAt,
+    expectedUpdatedAt: expectedUpdatedAt == null ? expectedUpdatedAt : parseRevision(expectedUpdatedAt),
     expectedSetCode: expectedSetCode === undefined ? undefined : parseSetCode(expectedSetCode),
     facts: facts as CustomCardFacts,
     artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),

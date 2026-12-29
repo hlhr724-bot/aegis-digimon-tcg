@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AvatarModeration } from "#api/accounts/avatarClassifier";
+import { createCardBody } from "#api/customCards/createCardBody.fixture";
+import { createFaceImage } from "#api/customCards/createFaceImage.fixture";
 import {
-  createCardBody,
-  createFaceImage,
   startCustomCardsServer,
   type CustomCardsServer,
   type CustomCardsUser,
-} from "#api/customCards/customCardsServer.fixture";
+} from "#api/customCards/startCustomCardsServer.fixture";
 
 const moderation = vi.hoisted(() => ({ verdict: "unscreened" as AvatarModeration }));
 vi.mock("#api/accounts/moderateAvatarImage", () => ({
@@ -54,8 +54,8 @@ describe("custom card images", () => {
     const invalid = { status: 400, body: { error: "invalid_image" } };
     expect(await upload(Buffer.from("<svg/>"), { type: "image/svg+xml" })).toEqual(invalid);
     expect(await upload(Buffer.from("<svg/>"))).toEqual(invalid);
-    expect(await upload(createFaceImage(0, { width: 1025 }))).toEqual(invalid);
-    expect(await upload(createFaceImage(0, { padding: 151 * 1024 }))).toEqual({
+    expect(await upload(createFaceImage({ seed: 0, width: 1025 }))).toEqual(invalid);
+    expect(await upload(createFaceImage({ seed: 0, padding: 151 * 1024 }))).toEqual({
       status: 413,
       body: { error: "image_too_large" },
     });
@@ -74,16 +74,16 @@ describe("custom card images", () => {
   });
 
   it("refuses an upload that passes the account total", async () => {
-    await upload(createFaceImage(1));
+    await upload(createFaceImage({ seed: 1 }));
     await server.accounts.pool.query("UPDATE custom_images SET byte_size=$1", [150 * 1024 * 1024]);
-    expect(await upload(createFaceImage(2))).toEqual({ status: 409, body: { error: "limit_reached" } });
-    expect((await upload(createFaceImage(1))).status).toBe(200);
+    expect(await upload(createFaceImage({ seed: 2 }))).toEqual({ status: 409, body: { error: "limit_reached" } });
+    expect((await upload(createFaceImage({ seed: 1 }))).status).toBe(200);
   });
 
   it("accepts on a card only the author's own images, with a face of the printed size", async () => {
     const { setId: target } = await server.createSet({ user: other });
-    const foreign = (await upload(createFaceImage(1), { user: other, target })).body.hash!;
-    const small = (await upload(createFaceImage(2, { width: 100 }))).body.hash!;
+    const foreign = (await upload(createFaceImage({ seed: 1 }), { user: other, target })).body.hash!;
+    const small = (await upload(createFaceImage({ seed: 2, width: 100 }))).body.hash!;
     const path = `/account/custom-sets/${setId}/cards/1`;
     for (const [change, status, error] of [
       [{ faceImageHash: foreign }, 404, "image_not_found"],
@@ -123,7 +123,7 @@ describe("custom card images", () => {
   it("serves the cover of a published set to everyone", async () => {
     await server.addCard({ user: author, setId });
     await server.publish({ user: author, setId });
-    const { hash } = (await upload(createFaceImage(9))).body;
+    const { hash } = (await upload(createFaceImage({ seed: 9 }))).body;
     const path = `/community/custom-sets/images/${hash}`;
     await server.read({
       method: "PATCH",

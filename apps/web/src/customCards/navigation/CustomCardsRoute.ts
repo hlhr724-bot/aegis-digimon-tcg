@@ -1,8 +1,8 @@
 import type { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 
 export type CustomDeckTarget =
-  | { kind: "deck"; deckId: string }
-  | { kind: "newDeck"; setId: string }
+  | { kind: "deck"; deckId: string; build?: number }
+  | { kind: "newDeck"; setId: string; build?: number }
   | { kind: "showcaseDeck"; setId: string; deckId?: string };
 
 export type CustomPlayTarget = {
@@ -10,6 +10,7 @@ export type CustomPlayTarget = {
   setId?: string;
   build?: number;
   deckId?: string;
+  isShowcase?: boolean;
   mode?: CustomPlayMode;
   roomCode?: string;
   hostsRoom?: boolean;

@@ -4,12 +4,16 @@ import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
+import { customBuildStore } from "@/customCards/builds/customBuildStore";
+import { SetDecks } from "@/customCards/lab/setPage/SetDecks";
 import { CustomPlayHub } from "@/customCards/play/CustomPlayHub";
 import { createCustomBuildPayload } from "@/customCards/testkit/createCustomBuildPayload";
 import { stubCustomCardsFetch } from "@/customCards/testkit/stubCustomCardsFetch";
+import type { AppRoute } from "@/routes";
+import type { CustomMatchRequest } from "@/customCards/play/CustomMatchRequest";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 const officialCopies = [
@@ -110,6 +114,66 @@ it("picks a custom deck using the regular lobby deck tiles", async () => {
   expect(onStartMatch).toHaveBeenCalledWith(expect.objectContaining({ deck: { ...deck, name: "Low Tide" } }));
 });
 
+it("plays the visible showcase even when the library and a personal deck have a different version", async () => {
+  const base = createCustomBuildPayload({ build: 71, version: 2 });
+  const { setId, build } = base;
+  const mainDeck = [
+    ...Array<string>(4).fill(base.cards[0]!.definition.cardId),
+    ...officialCopies.flatMap((id) => Array<string>(4).fill(id)),
+    ...Array<string>(4).fill("BT1-019"),
+    ...Array<string>(4).fill("BT1-020"),
+    ...Array<string>(2).fill("BT1-021"),
+  ];
+  const showcase = { deckId: "starter", name: "Current example", mainDeck, eggDeck: [] };
+  const payload = { ...base, showcaseDecks: [showcase] };
+  stubCustomCardsFetch({
+    "/library": { sets: [{ set: { setId, latestBuild: { build } }, addedBuild: { build: 70 } }] },
+    "/account/custom-sets": { sets: [] },
+    "/custom-sets": { sets: [], hasMore: false },
+    "/custom-decks": { decks: [{ setId, deckId: "starter", name: "My starter", mainDeck: [], eggDeck: [] }] },
+    "/builds/71": payload,
+  });
+  await customBuildStore.load({ setId, build });
+  const navigate = vi.fn<(route: AppRoute) => void>();
+  const onStartMatch = vi.fn<(request: CustomMatchRequest) => void>();
+  const view = render(
+    <I18nProvider>
+      <SetDecks payload={payload} navigate={navigate} />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  const target = navigate.mock.calls[0]![0].customCards;
+  assert(target?.kind === "play");
+  expect(target).toMatchObject({ setId, build, deckId: showcase.deckId, isShowcase: true });
+  view.unmount();
+  render(
+    <I18nProvider>
+      <CustomPlayHub
+        signedIn
+        onSignIn={() => undefined}
+        navigate={navigate}
+        target={target}
+        onStartMatch={onStartMatch}
+      />
+    </I18nProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Play the bot" }));
+  expect(onStartMatch).toHaveBeenCalledWith(
+    expect.objectContaining({
+      customBuild: { setId, build },
+      deck: expect.objectContaining({ name: showcase.name, mainDeck }),
+    }),
+  );
+});
+
+it("requires another explicit selection when the requested deck is unavailable", async () => {
+  openHub({ build: 72, target: { setId: "K7M4Q2XP", deckId: "removed", isShowcase: true } });
+  expect(await screen.findByText("This deck is not available.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Enter queue" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "High Tide" }));
+  expect(screen.getByRole("button", { name: "Enter queue" })).toBeTruthy();
+});
+
 it("queues with the selected deck's saved version across sets with matching showcase IDs", async () => {
   const first = createCustomBuildPayload({ setId: "K7M4Q2XP", build: 65 });
   const second = createCustomBuildPayload({ setId: "M5TK9W2P", build: 67 });
@@ -151,7 +215,7 @@ it("queues with the selected deck's saved version across sets with matching show
         signedIn
         onSignIn={() => undefined}
         navigate={() => undefined}
-        target={{ kind: "play", setId: first.setId, deckId: "starter" }}
+        target={{ kind: "play", setId: first.setId, deckId: "starter", isShowcase: true }}
         onStartMatch={onStartMatch}
       />
     </I18nProvider>,

@@ -45,7 +45,8 @@ afterEach(() => {
 describe("set workspace", () => {
   it("deletes a card only after confirmation and keeps focus in the workspace", async () => {
     const { requests } = openWorkspace({}, (server) => ({
-      [`DELETE ${SET}/cards/1`]: () => {
+      [`DELETE ${SET}/cards/1`]: ({ body }) => {
+        expect(body).toEqual({ expectedUpdatedAt: server.set.cards[0]!.updatedAt });
         server.set = createOwnSet({ cards: server.set.cards.slice(1) });
         return undefined;
       },

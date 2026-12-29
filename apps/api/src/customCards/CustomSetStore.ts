@@ -13,6 +13,8 @@ import type {
   OwnCustomSet,
   OwnCustomSetSummary,
   UpdateCustomSetRequest,
+  UpdateCustomSetResponse,
+  DeleteCustomCardRequest,
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
@@ -76,7 +78,7 @@ export class CustomSetStore {
     });
   }
 
-  async update({ accountId, setId, input }: UpdateSetParams): Promise<OwnCustomSet> {
+  async update({ accountId, setId, input }: UpdateSetParams): Promise<UpdateCustomSetResponse> {
     requireAllowedCustomText([input.setCode, input.name, input.description]);
     return runCustomCardsTransaction({
       accounts: this.accounts,
@@ -119,7 +121,16 @@ export class CustomSetStore {
             [setId, input.visibility, CustomListingStatus.NONE.value],
           );
         }
-        return readOwnCustomSet({ database, accountId, setId });
+        const updated = await readOwnCustomSet({ database, accountId, setId });
+        if (!codeChanged) {
+          return updated;
+        }
+        const invalidatedFaces = set.cards.map(({ cardNumber, faceImageHash, updatedAt }) => ({
+          cardNumber,
+          faceImageHash,
+          updatedAt,
+        }));
+        return { ...updated, invalidatedFaces };
       },
     });
   }
@@ -238,18 +249,29 @@ export class CustomSetStore {
     });
   }
 
-  async deleteCard({ accountId, setId, cardNumber }: CardTarget): Promise<void> {
+  async deleteCard({
+    accountId,
+    setId,
+    cardNumber,
+    expectedUpdatedAt,
+  }: CardTarget & DeleteCustomCardRequest): Promise<void> {
     await runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
         const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
-        const deleted = await database.query("DELETE FROM custom_set_cards WHERE set_id=$1 AND card_number=$2", [
-          setId,
-          cardNumber,
-        ]);
+        const deleted = await database.query(
+          "DELETE FROM custom_set_cards WHERE set_id=$1 AND card_number=$2 AND updated_at=$3",
+          [setId, cardNumber, expectedUpdatedAt],
+        );
         if (deleted.rowCount !== 1) {
-          throw new CustomCardsFailure(CustomCardsError.CARD_NOT_FOUND.value);
+          const current = await database.query("SELECT 1 FROM custom_set_cards WHERE set_id=$1 AND card_number=$2", [
+            setId,
+            cardNumber,
+          ]);
+          throw new CustomCardsFailure(
+            current.rowCount ? CustomCardsError.CARD_CHANGED.value : CustomCardsError.CARD_NOT_FOUND.value,
+          );
         }
         await database.query("UPDATE custom_sets SET retired_card_numbers=$2, updated_at=$3 WHERE id=$1", [
           setId,

@@ -138,6 +138,107 @@ describe("card details", () => {
     await waitFor(() => expect(savedCards[1]?.expectedUpdatedAt).toBe(1));
   });
 
+  it.each([
+    { keep: fromMistmon, onFirstStep: false, hasAction: false, hasRule: true },
+    { keep: "[On Play] Draw 1.", onFirstStep: false, hasAction: true, hasRule: false },
+    { keep: fromMournmon, onFirstStep: false, hasAction: false, hasRule: true },
+    { keep: fromMistmon, onFirstStep: true, hasAction: false, hasRule: true },
+  ])(
+    "removes unprinted behavior when keeping $keep in raw text (first step $onFirstStep)",
+    async ({ keep, onFirstStep, hasAction, hasRule }) => {
+      const set = createOwnSet();
+      const effectText = [fromMournmon, fromMistmon, "[On Play] Draw 1."].join("\n");
+      set.cards[0]!.facts.effectText = effectText;
+      set.cards[0]!.script = suggestDigivolutions({ effectText }).script;
+      const { savedCards } = openCardEditor({ set, cardNumber: 1, suggest: suggestDigivolutions });
+      await screen.findByLabelText("Card name");
+      if (!onFirstStep) {
+        openStep(/Effects/);
+        await screen.findAllByRole("button", { name: "Edit sentence" });
+        selectEffectOption("Edit the text");
+      }
+      const input = screen.getByRole("textbox", { name: "Effect" });
+      fireEvent.change(input, { target: { value: fromMournmon + "\n" + fromMistmon } });
+      fireEvent.change(input, { target: { value: keep } });
+      if (onFirstStep) {
+        openStep(/Effects/);
+      } else {
+        clickButton("Close the text");
+      }
+      await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+      clickButton("Confirm effects");
+      clickButton("Save card");
+      await waitFor(() => expect(savedCards).toHaveLength(1));
+      const saved = JSON.parse(savedCards[0]!.script!);
+      expect(saved.effects).toHaveLength(hasAction ? 1 : 0);
+      expect(saved.digivolutionRequirement ?? []).toEqual(
+        hasRule
+          ? [
+              {
+                namesExact: [keep === fromMournmon ? "Mournmon" : "Mistmon"],
+                isAlternate: true,
+                cost: keep === fromMournmon ? 3 : 2,
+              },
+            ]
+          : [],
+      );
+    },
+  );
+
+  it.each([
+    { wording: "[When Attacking] Draw 2.", trigger: "WhenAttacking" },
+    { wording: "[On Play] Draw 2.", trigger: "OnPlay" },
+  ])("replaces the saved action when changing a sentence to $wording", async ({ wording, trigger }) => {
+    const { savedCards } = openCardEditor({
+      set: createSetWithScript(DRAW_SCRIPT),
+      cardNumber: 1,
+      suggest: ({ effectText }) =>
+        effectText === wording
+          ? createSuggestion({
+              clause: { text: wording },
+              script: JSON.stringify({
+                effects: [{ trigger, actions: [{ kind: "Draw", controller: "mine", amount: 2 }] }],
+              }),
+            })
+          : suggestDraw(),
+    });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await screen.findByRole("button", { name: "Edit sentence" });
+    submitSentence({ label: "Edit sentence", text: wording });
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    clickButton("Confirm effects");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts.effectText).toBe(wording);
+    expect(JSON.parse(savedCards[0]!.script!)).toMatchObject({ effects: [{ trigger, actions: [{ amount: 2 }] }] });
+  });
+
+  it("remembers which rules were removed when a text edit is saved before opening Effects", async () => {
+    const set = createOwnSet();
+    const original = fromMournmon + "\n" + fromMistmon;
+    set.cards[0]!.facts.effectText = original;
+    set.cards[0]!.script = suggestDigivolutions({ effectText: original }).script;
+    const first = openCardEditor({ set, cardNumber: 1 });
+    await screen.findByLabelText("Card name");
+    type("Effect", fromMistmon);
+    clickButton("Save card");
+    await screen.findByText("Saved");
+    expect(first.savedCards[0]?.script).toBeNull();
+    cleanup();
+    set.cards[0] = { ...set.cards[0]!, ...first.savedCards[0]! };
+    const reopened = openCardEditor({ set, cardNumber: 1, suggest: suggestDigivolutions });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    clickButton("Confirm effects");
+    clickButton("Save card");
+    await waitFor(() => expect(reopened.savedCards).toHaveLength(1));
+    expect(JSON.parse(reopened.savedCards[0]!.script!).digivolutionRequirement).toEqual([
+      { namesExact: ["Mistmon"], isAlternate: true, cost: 2 },
+    ]);
+  });
+
   it("adds only the selected alternate rule and preserves the first one", async () => {
     const { savedCards } = await openSavedRule();
     submitSentence({ label: "Add sentence", text: fromMistmon });

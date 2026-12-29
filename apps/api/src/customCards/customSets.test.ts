@@ -2,14 +2,17 @@ import { CustomPublishBlockerCode } from "@aegis/shared/customCards/CustomPublis
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
-import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import type {
+  CustomSetCard,
+  OwnCustomSet,
+  UpdateCustomSetResponse,
+} from "@aegis/shared/customCards/CustomSetContracts";
+import { createCardBody, customCardFacts } from "#api/customCards/createCardBody.fixture";
 import {
-  createCardBody,
-  customCardFacts,
   startCustomCardsServer,
   type CustomCardsServer,
   type CustomCardsUser,
-} from "#api/customCards/customCardsServer.fixture";
+} from "#api/customCards/startCustomCardsServer.fixture";
 
 let server: CustomCardsServer;
 let author: CustomCardsUser;
@@ -159,8 +162,9 @@ describe("custom set cards", () => {
       cards: [card],
       publishBlockers: [{ code: CustomPublishBlockerCode.FACE_MISSING.value, cardNumber: 7 }],
     });
-    expect((await server.call({ method: "DELETE", path: `${cards}/7`, user: author })).status).toBe(204);
-    expect(await server.getFailure({ method: "DELETE", path: `${cards}/7`, user: author })).toEqual({
+    const remove = { method: "DELETE", path: cards + "/7", user: author, body: { expectedUpdatedAt: card.updatedAt } };
+    expect((await server.call(remove)).status).toBe(204);
+    expect(await server.getFailure(remove)).toEqual({
       status: 404,
       error: "card_not_found",
     });
@@ -177,6 +181,12 @@ describe("custom set cards", () => {
     });
     expect(saved.updatedAt).toBeGreaterThan(first.updatedAt);
     expect(await server.getFailure(stale)).toEqual({ status: 409, error: CustomCardsError.CARD_CHANGED.value });
+    const remove = { method: "DELETE", path, user: author };
+    expect(await server.getFailure(remove)).toMatchObject({ status: 400 });
+    expect(await server.getFailure({ ...remove, body: { expectedUpdatedAt: first.updatedAt } })).toEqual({
+      status: 409,
+      error: CustomCardsError.CARD_CHANGED.value,
+    });
     expect(await server.getFailure({ ...put, body: { ...put.body, expectedUpdatedAt: null } })).toEqual({
       status: 409,
       error: CustomCardsError.CARD_CHANGED.value,
@@ -184,7 +194,7 @@ describe("custom set cards", () => {
     expect(await server.read({ method: "GET", path: `/account/custom-sets/${setId}`, user: author })).toMatchObject({
       cards: [saved],
     });
-    expect((await server.call({ method: "DELETE", path, user: author })).status).toBe(204);
+    expect((await server.call({ ...remove, body: { expectedUpdatedAt: saved.updatedAt } })).status).toBe(204);
     for (const request of [put, stale]) {
       expect(await server.getFailure(request)).toEqual({ status: 409, error: CustomCardsError.CARD_CHANGED.value });
     }
@@ -194,9 +204,18 @@ describe("custom set cards", () => {
   });
 
   it("wraps batch numbering past 999 without reusing retired cards", async () => {
-    await server.addCard({ user: author, setId, cardNumber: 999 });
+    const last = await server.addCard({ user: author, setId, cardNumber: 999 });
     await server.addCard({ user: author, setId, cardNumber: 2 });
-    expect((await server.call({ method: "DELETE", path: cards + "/999", user: author })).status).toBe(204);
+    expect(
+      (
+        await server.call({
+          method: "DELETE",
+          path: cards + "/999",
+          user: author,
+          body: { expectedUpdatedAt: last.updatedAt },
+        })
+      ).status,
+    ).toBe(204);
     const saved = await server.read<OwnCustomSet>({
       method: "POST",
       path: cards,
@@ -208,9 +227,18 @@ describe("custom set cards", () => {
   });
 
   it("requires new faces after a code change and rejects renders from the previous code", async () => {
-    await server.addCard({ user: author, setId });
+    const previous = await server.addCard({ user: author, setId });
     const path = "/account/custom-sets/" + setId;
-    const changed = await server.read<OwnCustomSet>({ method: "PATCH", path, user: author, body: { setCode: "SEA" } });
+    const changed = await server.read<UpdateCustomSetResponse>({
+      method: "PATCH",
+      path,
+      user: author,
+      body: { setCode: "SEA" },
+    });
+    expect(changed.invalidatedFaces).toEqual([
+      { cardNumber: 1, updatedAt: previous.updatedAt, faceImageHash: previous.faceImageHash },
+    ]);
+    expect(changed.cards[0]!.updatedAt).toBeGreaterThan(previous.updatedAt);
     expect(changed.cards[0]?.faceImageHash).toBeNull();
     expect(changed.publishBlockers).toContainEqual({
       code: CustomPublishBlockerCode.FACE_MISSING.value,

@@ -15,7 +15,12 @@ function findSavedDeck<Deck extends { deckId: string }>({ decks, deckId }: FindS
   return deck;
 }
 
-async function getUsedBuild(setId: string): Promise<CustomBuildReference> {
+type UsedBuildParams = { setId: string; build?: number };
+
+async function getUsedBuild({ setId, build }: UsedBuildParams): Promise<CustomBuildReference> {
+  if (build !== undefined) {
+    return { setId, build };
+  }
   const { libraryBuild, latestBuild } = await customCardsApi.getSetPage({ setId });
   return { setId, build: libraryBuild ?? latestBuild.build };
 }
@@ -33,11 +38,11 @@ export async function loadCustomDeckSource(target: CustomDeckTarget): Promise<Cu
   }
   if (target.kind === "newDeck") {
     const { setId } = target;
-    return { setId, deckId: crypto.randomUUID(), publishedBuild: await getUsedBuild(setId) };
+    return { setId, deckId: crypto.randomUUID(), publishedBuild: await getUsedBuild({ setId, build: target.build }) };
   }
   const { deckId } = target;
   const { decks } = await customCardsApi.listMyDecks();
   const savedContents = findSavedDeck({ decks, deckId });
   const { setId } = savedContents;
-  return { setId, deckId, savedContents, publishedBuild: await getUsedBuild(setId) };
+  return { setId, deckId, savedContents, publishedBuild: await getUsedBuild({ setId, build: target.build }) };
 }

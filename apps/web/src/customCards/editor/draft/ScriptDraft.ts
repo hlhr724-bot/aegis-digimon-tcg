@@ -1,3 +1,4 @@
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { CustomScriptSuggestion } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { CustomScriptTextValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
@@ -16,7 +17,7 @@ type ScriptRevision = {
   text: string;
   origin: ScriptOrigin;
   reading?: ScriptReading;
-  printedChange?: PrintedChange;
+  printedChanges?: readonly PrintedChange[];
 };
 
 export type ScriptDraft = {
@@ -27,6 +28,7 @@ export type ScriptDraft = {
   confirmedKey?: string;
   isKeptManual: boolean;
   isSyncPaused?: boolean;
+  beforeTextEdit?: CustomCardFacts;
   history: readonly ScriptRevision[];
   reading?: ScriptReading;
 };

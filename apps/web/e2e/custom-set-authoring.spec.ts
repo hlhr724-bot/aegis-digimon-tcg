@@ -598,7 +598,7 @@ test("testing a new card against the bot creates a private preview and opens a p
   await expect(page.getByRole("button", { name: "Add Motionmon, 0 in deck", exact: true })).toBeVisible();
 });
 
-test("a second tab keeps its draft without overwriting the newer card", async ({ api, signUp }) => {
+test("a second tab keeps its draft without overwriting or deleting the newer card", async ({ api, signUp }) => {
   const { page, context, account } = await signUp({ name: "Two Editors" });
   const { setId } = await createReviewSet({ api, account });
   await page.goto("/community/custom/sets/" + setId + "/edit");
@@ -614,6 +614,10 @@ test("a second tab keeps its draft without overwriting the newer card", async ({
   await other.getByRole("button", { name: "Save card", exact: true }).click();
   await expect(other.getByText(/This card changed\. Reload the set before saving again\./)).toBeVisible();
   await expect(otherName).toHaveValue("Other draft");
+  await other.getByRole("button", { name: "Delete card", exact: true }).click();
+  const deletion = other.getByRole("dialog", { name: /Delete/ });
+  await deletion.getByRole("button", { name: "Delete card", exact: true }).click();
+  await expect(deletion.getByText(/This card changed\. Reload the set before saving again\./)).toBeVisible();
   const set = await api.request<OwnCustomSet>({ account, path: "/account/custom-sets/" + setId });
   expect(set.cards[0]!.facts.name).toBe("Newer card");
   await other.close();
@@ -635,11 +639,21 @@ test("batch image generation skips a card deleted in another tab", async ({ api,
     attributes: [],
     types: [],
   };
-  await api.request({ account, method: "POST", path: path + "/cards", body: { cards: [facts] } });
+  const created = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: path + "/cards",
+    body: { cards: [facts] },
+  });
   await page.goto("/community/custom/sets/" + setId + "/edit");
   await page.route("**" + cardPath, async (route) => {
     if (route.request().method() === "PUT") {
-      await api.request({ account, method: "DELETE", path: cardPath });
+      await api.request({
+        account,
+        method: "DELETE",
+        path: cardPath,
+        body: { expectedUpdatedAt: created.cards[0]!.updatedAt },
+      });
       const removed = await api.request<OwnCustomSet>({ account, path });
       expect(removed.cards).toHaveLength(0);
     }

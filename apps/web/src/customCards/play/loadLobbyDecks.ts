@@ -13,7 +13,9 @@ export type LobbyDeck = PlayDeck & { key: string; payload: CustomBuildPayload };
 type Params = { library: PlayLibrary; target: CustomPlayTarget; limit: number };
 type Source = PlayLibrary["sets"][number];
 
-async function getBuild(source: Source, target: CustomPlayTarget): Promise<number | undefined> {
+type BuildParams = { source: Source; target: CustomPlayTarget };
+
+async function getBuild({ source, target }: BuildParams): Promise<number | undefined> {
   const { setId, build, isOwn } = source;
   const preview =
     isOwn && target.setId === setId && target.mode === CustomPlayMode.BOT.value && target.build === undefined;
@@ -33,7 +35,7 @@ export async function loadLobbyDecks({ library, target, limit }: Params) {
   const sources = library.sets.slice(0, limit);
   const results = await Promise.allSettled(
     sources.map(async (source): Promise<LobbyDeck[]> => {
-      const build = await getBuild(source, target);
+      const build = await getBuild({ source, target });
       if (build === undefined) return [];
       const reference = { setId: source.setId, build };
       await customBuildStore.load(reference);

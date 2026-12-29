@@ -2,12 +2,13 @@
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
 import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
-import type { CustomSetCardInput } from "@aegis/shared/customCards/CustomSetContracts";
+import type { OwnCustomSet, CustomSetCardInput } from "@aegis/shared/customCards/CustomSetContracts";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceSetCard } from "@/customCards/editor/draft/replaceSetCard";
 import { stubCardEditorBrowser } from "@/customCards/editor/testkit/stubCardEditorBrowser";
 import { stubCanvasEncoder } from "@/customCards/face/testkit/stubCanvasEncoder";
+import { WorkspaceAbout } from "@/customCards/lab/workspace/WorkspaceAbout";
 import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { renderLabScreen } from "@/customCards/lab/testkit/renderLabScreen";
@@ -90,10 +91,66 @@ afterEach(() => {
 });
 
 describe("making the images of saved cards", () => {
+  it.each([true, false])(
+    "uses only the crop of the revision invalidated by a set code change (available %s)",
+    async (available) => {
+      const set = createOwnSet({ latestBuild: null, builds: [], visibility: "draft" });
+      const artImageHash = "b".repeat(64);
+      const oldHash = "a".repeat(64);
+      const recentHash = "c".repeat(64);
+      const key = { setId, cardNumber: 1, artImageHash };
+      const previous = {
+        ...set.cards[0]!,
+        artMode: CustomCardArtMode.FRAMED.value,
+        artImageHash,
+        faceImageHash: oldHash,
+        updatedAt: 21,
+      };
+      set.cards = [previous];
+      const oldCrop = { zoom: 1.2, offsetX: 0, offsetY: 0 };
+      const recentCrop = { zoom: 2.5, offsetX: 0.12, offsetY: 0 };
+      artCropStorage.write({ hash: oldHash, crop: oldCrop });
+      artCropStorage.write({ hash: getDraftCropKey({ ...key, updatedAt: 21 }), crop: oldCrop });
+      if (available) {
+        artCropStorage.write({ hash: recentHash, crop: recentCrop });
+      }
+      const saved = { ...set, setCode: "SEA", cards: [{ ...previous, faceImageHash: null, updatedAt: 23 }] };
+      stubLabFetch({
+        ["PATCH " + SET]: () => ({
+          ...saved,
+          invalidatedFaces: [{ cardNumber: 1, faceImageHash: recentHash, updatedAt: 22 }],
+        }),
+      });
+      const changed = vi.fn<(set: OwnCustomSet) => void>();
+      renderLabScreen({
+        signedIn: true,
+        renderScreen: () => (
+          <WorkspaceAbout
+            set={set}
+            customBuild={{ setId, build: 0 }}
+            onChanged={changed}
+            onSaved={() => undefined}
+            onReload={async () => undefined}
+            onDelete={() => undefined}
+          />
+        ),
+      });
+      fireEvent.change(screen.getByDisplayValue("TBR"), { target: { value: "SEA" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      await waitFor(() => expect(changed).toHaveBeenCalledWith(saved));
+      expect(artCropStorage.read(getDraftCropKey({ ...key, updatedAt: 23 }))).toEqual(
+        available ? recentCrop : undefined,
+      );
+    },
+  );
+
   it("rebuilds framed cards after a code change only when that card's framing is known", async () => {
     const artImageHash = "a".repeat(64);
     const crop = { zoom: 1.2, offsetX: 0.1, offsetY: 0, inherited: { zoom: 2, offsetX: 0, offsetY: 0.2 } };
-    artCropStorage.write({ hash: getDraftCropKey({ setId, cardNumber: 2, artImageHash }), crop });
+    artCropStorage.write({
+      hash: getDraftCropKey({ setId, cardNumber: 2, artImageHash, updatedAt: createOwnSet().cards[0]!.updatedAt }),
+      crop,
+    });
     const { saved, server } = openSet({ count: 2, artImageHash });
     await makeImages(1);
     expect(await screen.findByText("Card images made: 1")).toBeTruthy();

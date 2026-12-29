@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { startCustomCardsServer, type CustomCardsServer } from "#api/customCards/customCardsServer.fixture";
+import { startCustomCardsServer, type CustomCardsServer } from "#api/customCards/startCustomCardsServer.fixture";
 
 let server: CustomCardsServer;
 

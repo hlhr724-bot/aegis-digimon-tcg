@@ -79,7 +79,8 @@ export const customCardsApi = {
     send({ name: "createCards", parameters: { setId }, request }),
   putCard: ({ setId, cardNumber, request }: WithRequest<"putCard", CardParams>) =>
     send({ name: "putCard", parameters: { setId, cardNumber }, request }),
-  deleteCard: ({ setId, cardNumber }: CardParams) => send({ name: "deleteCard", parameters: { setId, cardNumber } }),
+  deleteCard: ({ setId, cardNumber, request }: WithRequest<"deleteCard", CardParams>) =>
+    send({ name: "deleteCard", parameters: { setId, cardNumber }, request }),
   suggestScript: ({ setId, request }: WithRequest<"suggestScript", SetParams>) =>
     send({ name: "suggestScript", parameters: { setId }, request }),
   uploadImage: ({ setId, request }: WithRequest<"uploadImage", SetParams>) =>

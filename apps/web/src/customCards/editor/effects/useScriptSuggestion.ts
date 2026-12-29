@@ -16,7 +16,8 @@ type Params = {
   facts: CustomCardFacts;
   isEnabled: boolean;
   reading?: ScriptReading;
-  onSuggestion: (suggestion: CustomScriptSuggestion) => void;
+  beforeTextEdit?: CustomCardFacts;
+  onSuggestion: (result: { suggestion: CustomScriptSuggestion; previous?: CustomScriptSuggestion }) => void;
 };
 
 export type UsedScriptSuggestion = {
@@ -43,7 +44,14 @@ function getSuggestionRequest(facts: CustomCardFacts): SuggestCustomScriptReques
   return request;
 }
 
-export function useScriptSuggestion({ setId, facts, isEnabled, reading, onSuggestion }: Params): UsedScriptSuggestion {
+export function useScriptSuggestion({
+  setId,
+  facts,
+  isEnabled,
+  reading,
+  beforeTextEdit,
+  onSuggestion,
+}: Params): UsedScriptSuggestion {
   const [response, setAnswer] = useState<ScriptReading>();
   const [failure, setFailure] = useState<Failure>();
   const [attempt, setAttempt] = useState(0);
@@ -51,7 +59,7 @@ export function useScriptSuggestion({ setId, facts, isEnabled, reading, onSugges
   const latest = useRef({ facts, onSuggestion });
   const textKey = getPrintedTextKey(facts);
   const answer = reading?.textKey === textKey ? reading : response;
-  const isAnswered = answer?.textKey === textKey;
+  const isAnswered = !beforeTextEdit && answer?.textKey === textKey;
   const failureStatus = failure?.textKey === textKey ? failure.status : undefined;
 
   useEffect(() => {
@@ -68,6 +76,17 @@ export function useScriptSuggestion({ setId, facts, isEnabled, reading, onSugges
     async function request() {
       nextRequestAt.current = Date.now() + REQUEST_INTERVAL_MS;
       try {
+        let previous: CustomScriptSuggestion | undefined;
+        if (beforeTextEdit) {
+          const oldKey = getPrintedTextKey(beforeTextEdit);
+          const cached = [reading, response].find((entry) => entry?.textKey === oldKey);
+          previous =
+            cached?.suggestion ??
+            (await customCardsApi.suggestScript({ setId, request: getSuggestionRequest(beforeTextEdit) }));
+        }
+        if (!isCurrent) {
+          return;
+        }
         const suggestion = await customCardsApi.suggestScript({
           setId,
           request: getSuggestionRequest(latest.current.facts),
@@ -75,7 +94,7 @@ export function useScriptSuggestion({ setId, facts, isEnabled, reading, onSugges
         if (isCurrent) {
           setFailure(undefined);
           setAnswer({ textKey, suggestion });
-          latest.current.onSuggestion(suggestion);
+          latest.current.onSuggestion({ suggestion, previous });
         }
       } catch (error) {
         if (!isCurrent) {
@@ -97,7 +116,7 @@ export function useScriptSuggestion({ setId, facts, isEnabled, reading, onSugges
       isCurrent = false;
       window.clearTimeout(timeoutId);
     };
-  }, [setId, textKey, isEnabled, isAnswered, attempt]);
+  }, [setId, textKey, isEnabled, isAnswered, attempt, beforeTextEdit, reading, response]);
 
   function getStatus(): SuggestionStatus {
     if (isAnswered) {

@@ -53,7 +53,9 @@ export function CustomDeckPicker({ decks, selectedKey, onSelect, navigate }: Pro
                       variant="secondary"
                       label={t("common.edit")}
                       title={t("common.edit")}
-                      onClick={() => navigate(customCardsRoutes.deck({ deckId: choice.deckId }))}
+                      onClick={() =>
+                        navigate(customCardsRoutes.deck({ deckId: choice.deckId, build: choice.payload.build }))
+                      }
                     >
                       <Icons.FileText size={16} />
                     </IconButton>

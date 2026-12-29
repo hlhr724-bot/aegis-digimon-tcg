@@ -18,6 +18,8 @@ const routes: [string, AppRoute][] = [
   ],
   ["/decks/custom/deck-1", customCardsRoutes.deck({ deckId: "deck-1" })],
   [`/decks/custom/new/${setId}`, customCardsRoutes.newDeck({ setId })],
+  ["/decks/custom/new/" + setId + "/42", customCardsRoutes.newDeck({ setId, build: 42 })],
+  ["/decks/custom/deck-1/42", customCardsRoutes.deck({ deckId: "deck-1", build: 42 })],
   ["/play/custom", customCardsRoutes.play()],
   ["/play/custom/rooms/ABC234", customCardsRoutes.play({ roomCode: "ABC234" })],
 ];
@@ -38,6 +40,10 @@ describe("custom card routes", () => {
   });
 
   it.each([
+    "/decks/custom/new/" + setId + "/0",
+    "/decks/custom/new/" + setId + "/1.5",
+    "/decks/custom/deck-1/abc",
+    "/decks/custom/deck-1/2/more",
     "/community/custom/sets/short",
     `/community/custom/sets/${setId}/cards/0`,
     `/community/custom/sets/${setId}/cards/1.5`,

@@ -1,9 +1,15 @@
 import type { AddressInfo } from "node:net";
 import express from "express";
 import type { CreateCustomBuildResponse, CustomBuildSummary } from "@aegis/shared/customCards/CustomBuildContracts";
-import type { CustomImageUploadResponse, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import type {
+  CustomImageUploadResponse,
+  CustomSetCard,
+  OwnCustomSet,
+} from "@aegis/shared/customCards/CustomSetContracts";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { installAccountRoutes } from "#api/accounts/routes";
+import { createCardBody, type CardBody } from "#api/customCards/createCardBody.fixture";
+import { createFaceImage } from "#api/customCards/createFaceImage.fixture";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 
 export type CustomCardsUser = { id: string; cookie: string };
@@ -70,9 +76,9 @@ export async function startCustomCardsServer() {
 
   async function addCard({ user, setId, cardNumber = 1, ...changes }: SetTarget & Partial<CardBody>) {
     const { hash } = (await (
-      await upload({ user, setId, bytes: createFaceImage(cardNumber) })
+      await upload({ user, setId, bytes: createFaceImage({ seed: cardNumber }) })
     ).json()) as CustomImageUploadResponse;
-    return read({
+    return read<CustomSetCard>({
       method: "PUT",
       path: `/account/custom-sets/${setId}/cards/${cardNumber}`,
       user,
@@ -141,33 +147,3 @@ export async function startCustomCardsServer() {
 }
 
 type SetTarget = { user: CustomCardsUser; setId: string; cardNumber?: number };
-type CardBody = {
-  facts: object;
-  artMode: string;
-  artImageHash: string | null;
-  faceImageHash: string | null;
-  script: string | null;
-};
-
-export const customCardFacts = {
-  name: "Tidemon",
-  kind: "Option",
-  colors: ["Blue"],
-  playCost: 1,
-  effectText: "[Main] Draw 1 card.",
-  evoCosts: [],
-  attributes: [],
-  types: [],
-};
-
-export function createCardBody(changes: Partial<CardBody> = {}): CardBody {
-  return { facts: customCardFacts, artMode: "none", artImageHash: null, faceImageHash: null, script: null, ...changes };
-}
-
-export function createFaceImage(seed = 0, { width = 720, height = 1008, padding = 0 } = {}): Buffer {
-  const frame = Buffer.from([0xff, 0xc0, 0, 11, 8, 0, 0, 0, 0, 1, 1, 0x11, 0]);
-  frame.writeUInt16BE(height, 5);
-  frame.writeUInt16BE(width, 7);
-  const scan = Buffer.from([0xff, 0xda, 0, 2, seed >> 8, seed & 0xff]);
-  return Buffer.concat([Buffer.from([0xff, 0xd8]), frame, scan, Buffer.alloc(padding), Buffer.from([0xff, 0xd9])]);
-}

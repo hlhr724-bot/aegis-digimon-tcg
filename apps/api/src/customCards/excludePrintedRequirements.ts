@@ -2,8 +2,9 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { scriptRequirementKeys } from "@aegis/shared/customCards/ScriptRequirementKey";
 import { serializeRequirement } from "@aegis/shared/customCards/serializeRequirement";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
-import { readGrantedEvolution } from "#api/customCards/suggestion/readGrantedEvolution";
-import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
+import { getOfficialNames } from "#api/customCards/suggestion/getOfficialNames";
+import { normalizePrintedNames } from "#api/customCards/suggestion/normalizePrintedNames";
+import { readPrintedRequirement } from "#api/customCards/suggestion/readPrintedRequirement";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 
 type Params = { script: CompiledCard; effectText?: string };
@@ -17,9 +18,11 @@ export function excludePrintedRequirements({ script, effectText }: Params): Comp
     return script;
   }
   const occurrences = new Map<string, number>();
+  const officialNames = getOfficialNames();
   const legacy = new Set(script.printedOnly);
   const rules = splitCardText(effectText).flatMap(({ text }) => {
-    const piece = readRequirementLine(text) ?? readGrantedEvolution(text);
+    const officialText = normalizePrintedNames({ text, officialNames });
+    const piece = readPrintedRequirement(officialText);
     if (!piece) {
       return [];
     }
@@ -31,7 +34,8 @@ export function excludePrintedRequirements({ script, effectText }: Params): Comp
         (line) =>
           line.section === CustomTextSection.EFFECT.value && line.text === text && line.occurrence === occurrence,
       );
-    return [{ piece, printed }];
+    const literal = text === officialText ? undefined : readPrintedRequirement(text);
+    return [{ piece, printed, literal }];
   });
   const compiled = { ...script };
   for (const key of scriptRequirementKeys) {
@@ -41,9 +45,14 @@ export function excludePrintedRequirements({ script, effectText }: Params): Comp
     }
     const printed = new Set<string>();
     const active = new Map<string, number>();
+    const aliases = new Map<string, string>();
     for (const rule of rules) {
-      for (const item of rule.piece[key] ?? []) {
+      for (const [index, item] of (rule.piece[key] ?? []).entries()) {
         const id = serializeRequirement(item);
+        const original = rule.literal?.[key]?.[index];
+        if (original) {
+          aliases.set(serializeRequirement(original), id);
+        }
         if (rule.printed) {
           printed.add(id);
         } else {
@@ -52,7 +61,8 @@ export function excludePrintedRequirements({ script, effectText }: Params): Comp
       }
     }
     const kept = values.filter((item) => {
-      const id = serializeRequirement(item);
+      const stored = serializeRequirement(item);
+      const id = aliases.get(stored) ?? stored;
       if (!printed.has(id)) {
         return true;
       }

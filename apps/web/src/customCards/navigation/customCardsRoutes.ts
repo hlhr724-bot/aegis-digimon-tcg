@@ -1,6 +1,8 @@
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
 import type { AppRoute } from "@/routes";
 
+type DeckParams = { deckId: string; build?: number };
+type NewDeckParams = { setId: string; build?: number };
 type SetParams = { setId: string };
 type CardParams = SetParams & { cardNumber: number };
 type ShowcaseDeckParams = SetParams & { deckId?: string };
@@ -18,11 +20,14 @@ export const customCardsRoutes = {
     customCards: { kind: "card", setId, cardNumber },
   }),
   newCard: ({ setId }: SetParams): AppRoute => ({ screen: "customLab", customCards: { kind: "card", setId } }),
-  deck: ({ deckId }: { deckId: string }): AppRoute => ({
+  deck: ({ deckId, build }: DeckParams): AppRoute => ({
     screen: "customDeck",
-    customCards: { kind: "deck", deckId },
+    customCards: { kind: "deck", deckId, build },
   }),
-  newDeck: ({ setId }: SetParams): AppRoute => ({ screen: "customDeck", customCards: { kind: "newDeck", setId } }),
+  newDeck: ({ setId, build }: NewDeckParams): AppRoute => ({
+    screen: "customDeck",
+    customCards: { kind: "newDeck", setId, build },
+  }),
   showcaseDeck: ({ setId, deckId }: ShowcaseDeckParams): AppRoute => ({
     screen: "customDeck",
     customCards: { kind: "showcaseDeck", setId, ...(deckId !== undefined && { deckId }) },

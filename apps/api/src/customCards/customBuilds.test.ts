@@ -6,13 +6,12 @@ import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildCo
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
 import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
+import { createCardBody, customCardFacts } from "#api/customCards/createCardBody.fixture";
 import {
-  createCardBody,
-  customCardFacts,
   startCustomCardsServer,
   type CustomCardsServer,
   type CustomCardsUser,
-} from "#api/customCards/customCardsServer.fixture";
+} from "#api/customCards/startCustomCardsServer.fixture";
 
 let server: CustomCardsServer;
 let author: CustomCardsUser;
@@ -94,23 +93,29 @@ describe("custom set builds", () => {
     expect(payload.byteSize).toBeGreaterThan(1000);
   });
 
-  it.each([false, true])(
-    "drops stale printed-only paths on publish and preserves repeated active ones (repeat %s)",
-    async (repeat) => {
-      const printed = "[Digivolve] [Mistmon]: Cost 2";
+  it.each([
+    ["Mistmon", "Mistmon", false],
+    ["Mistmon", "Mistmon", true],
+    ["agumon", "Agumon", false],
+    ["agumon", "Agumon", true],
+    ["agumon", "agumon", false],
+  ] as const)(
+    "drops printed-only %s on publish with stored name %s and repeated active path %s",
+    async (name, storedName, repeat) => {
+      const printed = "[Digivolve] [" + name + "]: Cost 2";
       const active = "[Digivolve] [Mournmon]: Cost 3";
       const effectText = (repeat ? [printed, printed, active] : [printed, active]).join("\n");
-      const mist = { namesExact: ["Mistmon"], isAlternate: true, cost: 2 };
+      const inactive = { namesExact: [storedName], isAlternate: true, cost: 2 };
       const mourn = { namesExact: ["Mournmon"], isAlternate: true, cost: 3 };
       const script = JSON.stringify({
         effects: [],
-        digivolutionRequirement: repeat ? [mist, mist, mourn] : [mist, mourn],
+        digivolutionRequirement: repeat ? [inactive, inactive, mourn] : [inactive, mourn],
         printedOnlyClauses: [{ text: printed, section: CustomTextSection.EFFECT.value, occurrence: 0 }],
       });
       await server.addCard({ user: author, setId, facts: { ...customCardFacts, effectText }, script });
       await server.publish({ user: author, setId });
       expect((await getPayload(1)).cards[0]?.compiled?.digivolutionRequirement).toEqual(
-        repeat ? [mist, mourn] : [mourn],
+        repeat ? [inactive, mourn] : [mourn],
       );
     },
   );

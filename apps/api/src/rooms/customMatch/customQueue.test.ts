@@ -4,14 +4,14 @@ import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { CUSTOM_QUEUE_ANY } from "@aegis/shared/customCards/customQueueAny";
 import { ROOM_TYPE_CUSTOM } from "@aegis/shared/protocol/messages";
 import { BlockStore } from "#api/blocks/BlockStore";
-import type { CustomCardsUser } from "#api/customCards/customCardsServer.fixture";
+import type { CustomCardsUser } from "#api/customCards/startCustomCardsServer.fixture";
 import { roomRegistry } from "#api/rooms/AegisRoom";
+import { openMatchedTable } from "#api/rooms/customMatch/openMatchedTable.fixture";
 import {
-  openMatchedTable,
   startCustomRooms,
   type CustomRoomsServer,
   type RoomPlayer,
-} from "#api/rooms/customMatch/customRooms.fixture";
+} from "#api/rooms/customMatch/startCustomRooms.fixture";
 
 type CustomSet = Awaited<ReturnType<CustomRoomsServer["createSet"]>>;
 
@@ -77,7 +77,7 @@ describe("custom queue", () => {
   });
 
   it("matches players with different sets and shows both builds in seat order", async () => {
-    const { sets, players, room } = await openMatchedTable(rooms);
+    const { sets, players, room } = await openMatchedTable({ rooms });
     expect(players[1].roomId).toBe(players[0].roomId);
     expect(room.state.customBuild).toBe(sets.map(({ customBuild }) => customBuild).join(","));
   });
@@ -153,7 +153,7 @@ describe("custom queue", () => {
   });
 
   it("refuses a spectator when either set is blocked", async () => {
-    const { sets, room } = await openMatchedTable(rooms);
+    const { sets, room } = await openMatchedTable({ rooms });
     const match = Reflect.get(room, "customMatch");
     expect(await match.getRefusal(undefined)).toBeUndefined();
     await block(sets[1]);

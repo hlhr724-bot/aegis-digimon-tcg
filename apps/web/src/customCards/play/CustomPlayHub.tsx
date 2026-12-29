@@ -14,7 +14,7 @@ import { getDeckPlayModes } from "@/customCards/play/getDeckPlayModes";
 import { loadLobbyDecks, type LobbyDeck } from "@/customCards/play/loadLobbyDecks";
 import { loadPlaySets } from "@/customCards/play/loadPlaySets";
 import { PlayForm } from "@/customCards/play/PlayForm";
-import { Button } from "@/design/primitives";
+import { Alert, Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/play/customPlay.css";
 
@@ -26,14 +26,17 @@ type Props = CustomMatchOptions & {
 
 const SETS_PER_PAGE = 4;
 
-function initialChoice(decks: LobbyDeck[], target: CustomPlayTarget) {
+type ChoiceParams = { decks: LobbyDeck[]; target: CustomPlayTarget };
+
+function getInitialChoice({ decks, target }: ChoiceParams): LobbyDeck | undefined {
   const mode = target.mode ?? CustomPlayMode.QUEUE.value;
   const candidates = target.setId ? decks.filter(({ payload }) => payload.setId === target.setId) : decks;
-  return (
-    candidates.find(({ deckId }) => deckId === target.deckId) ??
-    candidates.find(({ deck, payload }) => getDeckPlayModes({ deck, payload }).includes(mode)) ??
-    candidates[0]
-  );
+  if (target.deckId !== undefined) {
+    return candidates.find(
+      ({ deckId, isShowcase }) => deckId === target.deckId && isShowcase === (target.isShowcase ?? false),
+    );
+  }
+  return candidates.find(({ deck, payload }) => getDeckPlayModes({ deck, payload }).includes(mode)) ?? candidates[0];
 }
 
 export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate, onStartMatch, children }: Props) {
@@ -50,7 +53,11 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
   );
   const choices = useRequest(loadDecks);
   const decks = choices.value?.decks ?? [];
-  const selected = decks.find(({ key }) => key === selectedKey) ?? initialChoice(decks, initialTarget);
+  const selected =
+    selectedKey === undefined
+      ? getInitialChoice({ decks, target: initialTarget })
+      : decks.find(({ key }) => key === selectedKey);
+  const isMissingDeck = !selected && (selectedKey !== undefined || initialTarget.deckId !== undefined);
   const room =
     target.mode === CustomPlayMode.PRIVATE_AUTOMATIC.value || target.mode === CustomPlayMode.PRIVATE_MANUAL.value;
   const hasMore = library && library.sets.length > limit;
@@ -61,7 +68,7 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
   function getDeckRoute(setId: string) {
     return deckSet?.isDraft || isTestingOwnSet
       ? customCardsRoutes.showcaseDeck({ setId })
-      : customCardsRoutes.newDeck({ setId });
+      : customCardsRoutes.newDeck({ setId, build: initialTarget.setId === setId ? initialTarget.build : undefined });
   }
   const failed = error || choices.error || choices.value?.failed;
   return (
@@ -87,6 +94,8 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
           />
         ) : !choices.value && !failed ? (
           <LabSkeleton shape="rows" />
+        ) : isMissingDeck && !failed ? (
+          <Alert tone="danger">{t("customCards.error.deckNotFound")}</Alert>
         ) : deckSet || !failed ? (
           <EmptyState
             compact

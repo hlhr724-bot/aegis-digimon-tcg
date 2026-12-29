@@ -34,6 +34,7 @@ import { EditorStep } from "@/customCards/editor/draft/EditorStep";
 import { getConfirmationKey } from "@/customCards/editor/draft/getConfirmationKey";
 import { getDraftKey } from "@/customCards/editor/draft/getDraftKey";
 import { getNextCardNumber } from "@/customCards/editor/draft/getNextCardNumber";
+import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
 import { getPrintedFacts } from "@/customCards/editor/draft/getPrintedFacts";
 import { getScriptStatus } from "@/customCards/editor/draft/getScriptStatus";
 import { getScriptToSave } from "@/customCards/editor/draft/getScriptToSave";
@@ -93,7 +94,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const [script, setScript] = useState(() =>
     createScriptDraft({
       card: savedCard,
-      unconfirmedText: cardNumber === undefined ? null : scriptDraftStorage.read({ setId, cardNumber }),
+      draft: savedCard && scriptDraftStorage.read({ setId, cardNumber: savedCard.cardNumber, facts: savedCard.facts }),
     }),
   );
   const [overflows, setOverflows] = useState<CustomCardTextBlock[]>([]);
@@ -112,7 +113,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     savedFaceHash:
       savedCard?.faceImageHash ??
       (savedCard?.artImageHash
-        ? getDraftCropKey({ setId, cardNumber: savedCard.cardNumber, artImageHash: savedCard.artImageHash })
+        ? getDraftCropKey({
+            setId,
+            cardNumber: savedCard.cardNumber,
+            artImageHash: savedCard.artImageHash,
+            updatedAt: savedCard.updatedAt,
+          })
         : null),
   });
   const { art, crop } = cardArt;
@@ -154,9 +160,11 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const usedSuggestion = useScriptSuggestion({
     setId,
     reading: script.reading,
+    beforeTextEdit: script.beforeTextEdit,
     facts: printedFacts,
     isEnabled: step === EditorStep.EFFECTS.value && hasCustomCardEffectText(printedFacts) && !hasTextProblem,
-    onSuggestion: (suggestion) => setScript((current) => adoptSuggestion({ script: current, suggestion })),
+    onSuggestion: ({ suggestion, previous }) =>
+      setScript((current) => adoptSuggestion({ script: current, suggestion, previous, facts: printedFacts })),
   });
 
   useEffect(() => {
@@ -183,6 +191,20 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
 
   function changeFacts(change: Partial<CustomCardFacts>) {
     setFacts((current) => ({ ...current, ...change }));
+  }
+
+  function changeText(change: Partial<CustomCardFacts>) {
+    const next = getPrintedTextKey(getPrintedFacts({ ...facts, ...change }));
+    if (next !== getPrintedTextKey(printedFacts)) {
+      setScript((current) => {
+        if (current.origin === ScriptOrigin.SUGGESTION.value || !current.validation?.isValid) {
+          return current;
+        }
+        const before = current.beforeTextEdit ?? printedFacts;
+        return { ...current, beforeTextEdit: getPrintedTextKey(before) === next ? undefined : before };
+      });
+    }
+    changeFacts(change);
   }
 
   function confirmScript() {
@@ -246,7 +268,14 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       scriptDraftStorage.write({
         setId,
         cardNumber: targetNumber,
-        text: isOwnDraft && script.text !== "" ? script.text : null,
+        draft:
+          isOwnDraft && script.text !== ""
+            ? {
+                textKey: getPrintedTextKey(card.facts),
+                text: script.text,
+                beforeTextEdit: script.beforeTextEdit,
+              }
+            : undefined,
       });
       if (assignedNumber === undefined) {
         setAssignedNumber(targetNumber);
@@ -422,7 +451,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               displayId={displayId}
               isNumberAssigned={assignedNumber !== undefined}
               problems={problems}
-              onChange={changeFacts}
+              onChange={changeText}
             />
           ) : null}
           {step === EditorStep.ART.value ? (
@@ -442,6 +471,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               usedSuggestion={usedSuggestion}
               confirmation={confirmation}
               onFactsChange={changeFacts}
+              onTextChange={changeText}
               onScriptChange={setScript}
             />
           ) : null}
@@ -522,7 +552,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           <CardPreview card={previewedCard} isAutomatic={isAutomatic} sentences={sentences} />
         </SheetDialog>
       ) : null}
-      {isDeleting && assignedNumber !== undefined ? (
+      {isDeleting && assignedNumber !== undefined && savedVersion !== null ? (
         <ConfirmDialog
           title={t("customCards.editor.delete.title", { card: displayId })}
           body={t("customCards.editor.delete.body")}
@@ -530,8 +560,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           cancelLabel={t("customCards.action.cancel")}
           onClose={() => setIsDeleting(false)}
           onConfirm={async () => {
-            await customCardsApi.deleteCard({ setId, cardNumber: assignedNumber });
-            scriptDraftStorage.write({ setId, cardNumber: assignedNumber, text: null });
+            await customCardsApi.deleteCard({
+              setId,
+              cardNumber: assignedNumber,
+              request: { expectedUpdatedAt: savedVersion },
+            });
+            scriptDraftStorage.write({ setId, cardNumber: assignedNumber });
             leaveGuard.set(undefined);
             navigate(customCardsRoutes.setWorkspace({ setId }));
           }}

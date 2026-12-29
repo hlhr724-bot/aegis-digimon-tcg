@@ -13,9 +13,9 @@ import {
 } from "@aegis/shared/protocol/messages";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { GameMode } from "@aegis/shared/manual/GameMode";
-import type { CustomCardsUser } from "#api/customCards/customCardsServer.fixture";
+import type { CustomCardsUser } from "#api/customCards/startCustomCardsServer.fixture";
 import { roomRegistry } from "#api/rooms/AegisRoom";
-import { startCustomRooms, type CustomRoomsServer } from "#api/rooms/customMatch/customRooms.fixture";
+import { startCustomRooms, type CustomRoomsServer } from "#api/rooms/customMatch/startCustomRooms.fixture";
 
 let rooms: CustomRoomsServer;
 let author: CustomCardsUser;

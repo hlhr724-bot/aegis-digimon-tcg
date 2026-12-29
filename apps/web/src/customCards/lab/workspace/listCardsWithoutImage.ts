@@ -18,7 +18,8 @@ export function listCardsWithoutImage({ setId, cards }: Params): MissingImage[] 
     const artCrop =
       artMode === CustomCardArtMode.NONE.value
         ? defaultCustomCardArtCrop
-        : artImageHash && artCropStorage.read(getDraftCropKey({ setId, cardNumber, artImageHash }));
+        : artImageHash &&
+          artCropStorage.read(getDraftCropKey({ setId, cardNumber, artImageHash, updatedAt: card.updatedAt }));
     if (artCrop) {
       missing.push({ ...card, artCrop });
     }

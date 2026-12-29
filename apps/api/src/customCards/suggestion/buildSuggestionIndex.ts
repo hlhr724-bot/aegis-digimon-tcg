@@ -7,6 +7,7 @@ import { alignOfficialCard } from "#api/customCards/suggestion/alignOfficialCard
 import { cardsWithOwnEngineRules } from "#api/customCards/suggestion/cardsWithOwnEngineRules";
 import { collectKeywordReminders } from "#api/customCards/suggestion/collectKeywordReminders";
 import { collectTimedParts } from "#api/customCards/suggestion/collectTimedParts";
+import { getOfficialNames } from "#api/customCards/suggestion/getOfficialNames";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { groupByBody } from "#api/customCards/suggestion/groupByBody";
 import { groupByTiming } from "#api/customCards/suggestion/groupByTiming";
@@ -29,13 +30,10 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
   const cards = allCards().filter(({ cardId, isToken }) => !isToken && !cardsWithOwnEngineRules.has(cardId));
   const runInSlices = createSlicedRunner();
   const reminders = new Set<string>();
-  const officialNames = new Map<string, string>();
+  const officialNames = getOfficialNames();
   await runInSlices(cards, (card) => {
     for (const reminder of collectKeywordReminders(listTexts(card))) {
       reminders.add(reminder);
-    }
-    for (const name of [card.nameEn, ...(card.forms ?? []), ...(card.attributes ?? []), ...(card.types ?? [])]) {
-      officialNames.set(name.toLowerCase(), name);
     }
   });
 

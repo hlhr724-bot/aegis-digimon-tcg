@@ -39,6 +39,8 @@ import type {
   OwnCustomSet,
   OwnCustomSetsResponse,
   UpdateCustomSetRequest,
+  UpdateCustomSetResponse,
+  DeleteCustomCardRequest,
 } from "#shared/customCards/CustomSetContracts";
 
 type RouteContract = { query?: object; request: unknown; response: unknown };
@@ -51,11 +53,11 @@ export type CustomCardRouteContracts = RouteContracts<{
   addToLibrary: { request: null; response: LibraryCustomSet };
   removeFromLibrary: { request: null; response: null };
   getMySet: { request: null; response: OwnCustomSet };
-  updateSet: { request: UpdateCustomSetRequest; response: OwnCustomSet };
+  updateSet: { request: UpdateCustomSetRequest; response: UpdateCustomSetResponse };
   deleteSet: { request: null; response: null };
   createCards: { request: CreateCustomSetCardsRequest; response: OwnCustomSet };
   putCard: { request: PutCustomCardRequest; response: CustomSetCard };
-  deleteCard: { request: null; response: null };
+  deleteCard: { request: DeleteCustomCardRequest; response: null };
   suggestScript: { request: SuggestCustomScriptRequest; response: CustomScriptSuggestion };
   uploadImage: { request: Uint8Array; response: CustomImageUploadResponse };
   putShowcaseDeck: { request: CustomDeckContents; response: CustomShowcaseDeck };

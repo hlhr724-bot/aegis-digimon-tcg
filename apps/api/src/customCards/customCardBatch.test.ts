@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { createCardBody, customCardFacts } from "#api/customCards/createCardBody.fixture";
 import {
-  createCardBody,
-  customCardFacts,
   startCustomCardsServer,
   type CustomCardsServer,
   type CustomCardsUser,
-} from "#api/customCards/customCardsServer.fixture";
+} from "#api/customCards/startCustomCardsServer.fixture";
 
 let server: CustomCardsServer;
 let author: CustomCardsUser;

@@ -7,18 +7,19 @@ type Params = {
   text: string;
   origin: ScriptOrigin;
   isTyping?: boolean;
-  printedChange?: PrintedChange;
+  printedChanges?: readonly PrintedChange[];
 };
 
 const MAX_REVISIONS = 30;
 
-export function changeScriptText({ script, text, origin, printedChange, isTyping = false }: Params): ScriptDraft {
+export function changeScriptText({ script, text, origin, printedChanges, isTyping = false }: Params): ScriptDraft {
   const isEmpty = text.trim() === "";
   const validation = isEmpty ? undefined : validateCustomScriptText(text);
   const lastValidScript = validation?.isValid ? validation.script : script.lastValidScript;
-  const previous = { text: script.text, origin: script.origin, reading: script.reading, printedChange };
+  const previous = { text: script.text, origin: script.origin, reading: script.reading, printedChanges };
   return {
     ...script,
+    beforeTextEdit: undefined,
     text: isEmpty ? "" : text,
     origin,
     validation,

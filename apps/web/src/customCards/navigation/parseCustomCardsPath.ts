@@ -1,3 +1,4 @@
+import { isCustomBuildNumber } from "@aegis/shared/customCards/isCustomBuildNumber";
 import { isCustomCardNumber } from "@aegis/shared/customCards/isCustomCardNumber";
 import { isCustomSetId } from "@aegis/shared/customCards/isCustomSetId";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
@@ -46,14 +47,26 @@ export function parseCustomCardsPath(pathname: string): AppRoute | undefined {
     }
     return first === "sets" && second ? parseSetPath([second, ...rest]) : undefined;
   }
-  if (section !== "custom" || rest.length > 0) {
+  if (section !== "custom") {
     return undefined;
   }
-  if (area === "decks" && first === "new" && isCustomSetId(second)) {
-    return customCardsRoutes.newDeck({ setId: second });
+  if (area === "decks" && first) {
+    const isNew = first === "new";
+    const version = isNew ? rest[0] : second;
+    if (
+      rest.length > (isNew ? 1 : 0) ||
+      (version !== undefined && (!/^\d+$/.test(version) || !isCustomBuildNumber(Number(version))))
+    ) {
+      return undefined;
+    }
+    const build = version === undefined ? undefined : Number(version);
+    if (isNew) {
+      return isCustomSetId(second) ? customCardsRoutes.newDeck({ setId: second, build }) : undefined;
+    }
+    return customCardsRoutes.deck({ deckId: first, build });
   }
-  if (area === "decks" && first && first !== "new" && second === undefined) {
-    return customCardsRoutes.deck({ deckId: first });
+  if (rest.length > 0) {
+    return undefined;
   }
   if (area === "play" && first === undefined) {
     return customCardsRoutes.play();

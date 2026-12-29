@@ -70,6 +70,7 @@ function LoadedDeck({ target, navigate }: LoadedDeckProps) {
     return <LabSkeleton shape="page" />;
   }
   const { setId, deckId, savedContents, draftSet } = source;
+  const build = target.kind === "showcaseDeck" ? undefined : target.build;
 
   function save(contents: CustomDeckContents): Promise<unknown> {
     return draftSet
@@ -93,10 +94,12 @@ function LoadedDeck({ target, navigate }: LoadedDeckProps) {
       savedContents={savedContents}
       onSave={save}
       onFirstSave={() =>
-        navigate(draftSet ? customCardsRoutes.showcaseDeck({ setId, deckId }) : customCardsRoutes.deck({ deckId }))
+        navigate(
+          draftSet ? customCardsRoutes.showcaseDeck({ setId, deckId }) : customCardsRoutes.deck({ deckId, build }),
+        )
       }
       onDelete={deleteDeck}
-      onPlay={draftSet ? undefined : () => navigate(customCardsRoutes.play({ setId, deckId }))}
+      onPlay={draftSet ? undefined : () => navigate(customCardsRoutes.play({ setId, deckId, build }))}
     />
   );
 }

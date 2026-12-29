@@ -58,7 +58,7 @@ export function RoomDeckChoice({ payload, mode, signedIn, navigate, onJoin, onLe
               signedIn ? (
                 <LabLink
                   className="cc-text-link"
-                  route={customCardsRoutes.newDeck({ setId: payload.setId })}
+                  route={customCardsRoutes.newDeck({ setId: payload.setId, build: payload.build })}
                   navigate={navigate}
                 >
                   {t("customCards.action.buildDeck")}

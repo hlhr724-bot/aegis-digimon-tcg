@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { customCardsConfigurationStore } from "@/customCards/configuration/customCardsConfigurationStore";
 import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
+import { customBuildStore } from "@/customCards/builds/customBuildStore";
+import { loadCustomDeckSource } from "@/customCards/deck/loadCustomDeckSource";
+import { RoomDeckChoice } from "@/customCards/play/RoomDeckChoice";
 import { JoinCustomRoom } from "@/customCards/play/JoinCustomRoom";
 import { createCustomBuildPayload } from "@/customCards/testkit/createCustomBuildPayload";
 import { stubCustomCardsFetch } from "@/customCards/testkit/stubCustomCardsFetch";
+import type { AppRoute } from "@/routes";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { lookupPrivateRoom } from "@/net/client";
 
@@ -52,6 +56,37 @@ function openRoom({ build, canUse = true, target }: RoomParams) {
   );
   return { fetchStub, onStartMatch, navigate, mainDeck };
 }
+
+it("opens the deck editor with the room version even when a newer one exists", async () => {
+  const payload = createCustomBuildPayload({ build: 73 });
+  const { setId, build } = payload;
+  stubCustomCardsFetch({
+    "/custom-decks": { decks: [] },
+    "/builds/73": payload,
+    ["/custom-sets/" + setId]: { setId, latestBuild: { build: 74 }, libraryBuild: null },
+  });
+  await customBuildStore.load({ setId, build });
+  const navigate = vi.fn<(route: AppRoute) => void>();
+  render(
+    <I18nProvider>
+      <RoomDeckChoice
+        signedIn
+        navigate={navigate}
+        payload={payload}
+        mode="private_automatic"
+        onJoin={() => undefined}
+        onLeave={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  const link = await screen.findByRole("link", { name: "Build deck" });
+  expect(link.getAttribute("href")).toBe("/decks/custom/new/" + setId + "/73");
+  fireEvent.click(link);
+  const route = navigate.mock.calls[0]![0].customCards;
+  assert(route?.kind === "newDeck");
+  const source = await loadCustomDeckSource(route);
+  expect(source.publishedBuild).toEqual({ setId, build });
+});
 
 it("shows the set and joins only after the guest accepts and picks a deck", async () => {
   vi.mocked(lookupPrivateRoom).mockResolvedValue({ ...rules, customBuild: "K7M4Q2XP:51" });

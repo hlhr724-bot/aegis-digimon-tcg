@@ -32,7 +32,9 @@ export function SetDecks({ payload, navigate }: Props) {
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => navigate(customCardsRoutes.play({ setId, deckId, mode }))}
+            onClick={() =>
+              navigate(customCardsRoutes.play({ setId, build: payload.build, deckId, mode, isShowcase: true }))
+            }
           >
             {t(hasManualCards ? "cardLab.set.createRoom" : "cardLab.set.playBot")}
           </Button>
