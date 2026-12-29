@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from "react";
-import { customBuildStore } from "@/customCards/builds/customBuildStore";
+import { customBuildVersion } from "@/customCards/builds/customBuildVersion";
 
 export function useCustomBuildVersion(): number {
-  return useSyncExternalStore(customBuildStore.subscribe, customBuildStore.getVersion, customBuildStore.getVersion);
+  return useSyncExternalStore(
+    customBuildVersion.subscribe,
+    customBuildVersion.getVersion,
+    customBuildVersion.getVersion,
+  );
 }

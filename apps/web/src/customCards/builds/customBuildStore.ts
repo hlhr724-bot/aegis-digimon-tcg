@@ -1,3 +1,4 @@
+import { customBuildVersion } from "@/customCards/builds/customBuildVersion";
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { formatCustomBuildReference } from "@aegis/shared/customCards/formatCustomBuildReference";
 import { registerCustomCardDefinitions } from "@aegis/shared/customCards/registerCustomCardDefinitions";
@@ -16,20 +17,10 @@ const entries = new Map<string, CustomBuildEntry>();
 const identities = new Map<string, CustomSetIdentity>();
 const requests = new Map<string, Promise<void>>();
 const draftCardIds = new Map<string, readonly string[]>();
-const listeners = new Set<() => void>();
-let version = 0;
-
-function publishChange(): void {
-  version += 1;
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
 async function requestBuild(reference: CustomBuildReference): Promise<void> {
   const key = formatCustomBuildReference(reference);
   entries.set(key, { status: CustomBuildStatus.LOADING.value });
-  publishChange();
+  customBuildVersion.publishChange();
   try {
     const payload = await customCardsApi.getBuild(reference);
     const definitions = payload.cards.map(({ definition }) => definition);
@@ -41,7 +32,7 @@ async function requestBuild(reference: CustomBuildReference): Promise<void> {
     entries.set(key, { status: CustomBuildStatus.FAILED.value });
   } finally {
     requests.delete(key);
-    publishChange();
+    customBuildVersion.publishChange();
   }
 }
 
@@ -74,19 +65,12 @@ export const customBuildStore = {
       name: draft.name,
       colors: draft.colors.length > 0 ? draft.colors.slice(0, 2) : getMostUsedColors({ cards: definitions }),
     });
-    publishChange();
+    customBuildVersion.publishChange();
   },
   releaseDraft: (setId: string): void => {
     releaseCustomCardDefinitions(draftCardIds.get(setId) ?? []);
     draftCardIds.delete(setId);
     identities.delete(formatCustomBuildReference({ setId, build: draftBuildNumber }));
-    publishChange();
-  },
-  getVersion: (): number => version,
-  subscribe: (listener: () => void) => {
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
+    customBuildVersion.publishChange();
   },
 };
