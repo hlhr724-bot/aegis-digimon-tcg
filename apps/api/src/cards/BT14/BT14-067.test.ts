@@ -102,6 +102,8 @@ describe("BT14-067 Ebemon — KB Q&A rulings", () => {
         s.state.pendingDecision === undefined,
     );
 
+    const deletion = s.decisions.find(({ req }) => req.options?.maxTotalPlayCost === 5);
+    expect(deletion?.req.options).toMatchObject({ min: 1, max: 4 });
     const deletedCosts = s.state.players[1]!.trash.map((card) => getCardDefinition(card.cardId)!.playCost ?? 0);
     expect(deletedCosts.sort()).toEqual([2, 3]);
     expect(deletedCosts.reduce((total, cost) => total + cost, 0)).toBeLessThanOrEqual(5);

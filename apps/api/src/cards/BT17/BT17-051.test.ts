@@ -53,6 +53,24 @@ describe("BT17-051 Argomon", () => {
     expect(compiled.residual).toEqual([]);
   });
 
+  it("requires a target within the level limit even when the placement is declined", async () => {
+    const s = setupEngine(
+      {
+        0: { hand: [{ card: "BT17-051", as: "argomon" }], trash: ["BT17-048"] },
+        1: { battleArea: ["BT17-052"] },
+      },
+      { autoDeclineOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 15;
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("argomon").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.players[1]!.trash.length === 1);
+    expect(s.perm("argomon").stack).toHaveLength(0);
+    expect(s.state.players[1]!.battleArea).toHaveLength(0);
+    expect(s.state.pendingDecision).toBeUndefined();
+  });
+
   it("naturally places Argomon sources before applying the scaled level budget on play", async () => {
     const s = setupEngine(
       {

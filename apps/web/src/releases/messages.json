@@ -1,4 +1,22 @@
 {
+  "releases.1.117.0-beta.summary": {
+    "en": "Mandatory card choices now show how many cards you need to select. You can still skip optional effects.",
+    "pt-BR": "As escolhas obrigatórias agora mostram quantas cartas você precisa selecionar. Você ainda pode pular efeitos opcionais.",
+    "es": "Las elecciones obligatorias ahora muestran cuántas cartas debes seleccionar. Puedes seguir omitiendo los efectos opcionales.",
+    "it": "Le scelte obbligatorie ora indicano quante carte devi selezionare. Puoi ancora saltare gli effetti facoltativi."
+  },
+  "releases.1.117.0-beta.fix.callingFromTheDarkness": {
+    "en": "Calling From the Darkness (BT7-107) now requires you to return 1 or 2 purple Digimon cards from your trash to your hand if any are available. You can choose the Digimon you just deleted.",
+    "pt-BR": "Com Calling From the Darkness (BT7-107), agora você precisa devolver 1 ou 2 cartas de Digimon roxos do descarte à mão se houver alguma disponível. Você pode escolher o Digimon que acabou de excluir.",
+    "es": "Con Calling From the Darkness (BT7-107), ahora debes devolver 1 o 2 cartas de Digimon morados de tu descarte a tu mano si hay alguna disponible. Puedes elegir el Digimon que acabas de eliminar.",
+    "it": "Con Calling From the Darkness (BT7-107), ora devi riprendere in mano 1 o 2 carte Digimon viola dai tuoi scarti se ce ne sono di disponibili. Puoi scegliere il Digimon che hai appena eliminato."
+  },
+  "releases.1.117.0-beta.fix.targetCounts": {
+    "en": "Other affected cards now require the correct number of targets, including when you reveal cards or choose Digimon within a total DP, level, or play cost limit.",
+    "pt-BR": "Outras cartas afetadas agora exigem a quantidade correta de alvos, inclusive ao revelar cartas ou escolher Digimon com um limite total de DP, nível ou custo para jogar.",
+    "es": "Las demás cartas afectadas ahora exigen la cantidad correcta de objetivos, también al revelar cartas o elegir Digimon con un límite total de DP, nivel o coste de juego.",
+    "it": "Le altre carte interessate ora richiedono il numero corretto di bersagli anche quando riveli carte o scegli Digimon con un limite totale di DP, livello o costo di gioco."
+  },
   "releases.1.116.0-beta.summary": {
     "en": "When you order pending effects, the text now highlights which steps you can decline.",
     "pt-BR": "Ao ordenar os efeitos pendentes, você vê em destaque quais etapas pode recusar.",

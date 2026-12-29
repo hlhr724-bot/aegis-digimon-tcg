@@ -28,7 +28,6 @@ const compiled: CompiledCard = {
           target: {
             filter: { controller: "opponent", kind: ["Digimon"], dp: { op: "lte", value: 3000 } },
             count: 1,
-            upTo: true,
           },
           scaling: { per: 1, filter: { isSelfRef: true }, unit: "colors" },
         },

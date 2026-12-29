@@ -114,46 +114,34 @@ describe("BT13-017 Jesmon", () => {
     expect(tooLarge.state.players[1]!.battleArea).toHaveLength(1);
   });
 
-  it("may delete multiple Digimon whose combined DP fits the budget, or choose none", async () => {
-    const s = setupEngine(
-      {
-        0: { hand: [{ card: "BT13-017", as: "jesmon" }] },
-        1: {
-          battleArea: [
-            { card: "BT1-012", as: "first" },
-            { card: "BT1-012", as: "second" },
-          ],
-        },
+  it("requires at least one Digimon and allows multiple targets within the total DP limit", async () => {
+    const s = setupEngine({
+      0: { hand: [{ card: "BT13-017", as: "jesmon" }] },
+      1: {
+        battleArea: [
+          { card: "BT1-012", as: "first" },
+          { card: "BT1-012", as: "second" },
+        ],
       },
-      { autoAcceptOptional: true },
-    );
+    });
     s.state.memory = 10;
     await s.ready();
-
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("jesmon").instanceId })).toEqual({
       ok: true,
     });
+    await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
+    const decision = s.decisions.at(-1)!.req;
+    expect(decision.options).toMatchObject({ min: 1, max: 2, maxTotalDP: 6000 });
+    const respond = (instanceIds: string[]) =>
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: decision.decisionId,
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.perm("first").permanentId, s.perm("second").permanentId])).toEqual({ ok: true });
     await settle(() => s.state.players[1]!.battleArea.length === 0);
-
-    const declined = setupEngine(
-      {
-        0: { hand: [{ card: "BT13-017", as: "jesmon" }] },
-        1: { battleArea: [{ card: "BT1-012", as: "target" }] },
-      },
-      { autoDeclineOptional: true },
-    );
-    declined.state.memory = 10;
-    await declined.ready();
-
-    expect(
-      declined.engine.applyIntent(0, {
-        type: "playCard",
-        instanceId: declined.inst("jesmon").instanceId,
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => declined.state.players[0]!.battleArea.length === 1);
-    await settle();
-    expect(declined.state.players[1]!.battleArea).toHaveLength(1);
+    expect(s.state.players[1]!.trash).toHaveLength(2);
   });
 
   it("gives all allied Digimon +1000 DP for each other Sistermon or Royal Knight", async () => {

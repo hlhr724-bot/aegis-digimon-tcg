@@ -50,7 +50,7 @@ describe("BT5-034 Kotemon", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const choice = s.state.pendingDecision!;
-    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 0, max: 2 });
+    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 1, max: 2 });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
@@ -63,7 +63,7 @@ describe("BT5-034 Kotemon", () => {
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("holyWarrior").instanceId)).toBe(false);
   });
 
-  it("may decline all eligible revealed cards", async () => {
+  it("requires the only eligible revealed Warrior to be added to hand", async () => {
     const s = setupEngine({
       0: {
         hand: [{ card: "BT5-034", as: "source" }],
@@ -76,15 +76,16 @@ describe("BT5-034 Kotemon", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const choice = s.state.pendingDecision!;
-    expect(
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: choice.decisionId,
-        response: { kind: "selectCards", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision === undefined);
-    expect(s.state.players[0]!.hand).toHaveLength(0);
+        response: { kind: "selectCards", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.inst("warrior").instanceId])).toEqual({ ok: true });
+    await settle(() => s.state.players[0]!.hand.length === 1);
+    expect(s.state.players[0]!.hand[0]?.instanceId).toBe(s.inst("warrior").instanceId);
   });
 });
 

@@ -14,7 +14,7 @@ const options: Action[][] = [
   [
     {
       kind: "Delete",
-      target: { filter: { controller: "opponent", kind: ["Digimon"], levels: [3] }, count: 3, upTo: true },
+      target: { filter: { controller: "opponent", kind: ["Digimon"], levels: [3] }, count: 3, upTo: true, minimum: 1 },
     },
   ],
 ];

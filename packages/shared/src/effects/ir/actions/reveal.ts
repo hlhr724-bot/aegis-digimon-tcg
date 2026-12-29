@@ -89,7 +89,6 @@ export interface RevealAddAction extends ActionBase {
      * `count: "all"` takes every match — both forced.
      */
     optional?: boolean;
-    /** Compiler spelling of an explicit "up to N"; equivalent to `optional`. */
     upTo?: boolean;
     /** Resolve only when `digivolveOption` was declined or unavailable. */
     ifDigivolveDeclined?: boolean;

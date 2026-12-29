@@ -33,7 +33,7 @@ describe("EX4-010 BlackWarGrowlmon", () => {
     expect(actions[0]).toMatchObject({ kind: "TrashTopDeck", controller: "both", amount: 3 });
     expect(actions[1]).toMatchObject({
       kind: "Delete",
-      target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 0, upTo: true, totalDpCap: 3000 },
+      target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 0, totalDpCap: 3000 },
       dpCeiling: 3000,
       totalDpCapScaling: { per: 10, amount: 2000, unit: "cards", filter: { zone: "trash" } },
     });

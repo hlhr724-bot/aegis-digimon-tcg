@@ -51,7 +51,7 @@ describe("BT6-044 Dynasmon", () => {
     expect(player.trash).toHaveLength(5);
   });
 
-  it("may add none of the eligible level 6 or lower Digimon after paying the cost", async () => {
+  it("requires at least one eligible Digimon after paying the optional cost", async () => {
     const s = setupEngine(
       {
         0: {
@@ -83,18 +83,19 @@ describe("BT6-044 Dynasmon", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const choice = s.state.pendingDecision!;
-    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 0, max: 2 });
-    expect(
+    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 1, max: 2 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: choice.decisionId,
-        response: { kind: "selectCards", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
+        response: { kind: "selectCards", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.inst("eligibleB").instanceId])).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.trash.some((card) => card.instanceId === s.inst("eligibleA").instanceId));
 
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("eligibleA").instanceId)).toBe(false);
-    expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("eligibleB").instanceId)).toBe(false);
+    expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("eligibleB").instanceId)).toBe(true);
   });
 });
 

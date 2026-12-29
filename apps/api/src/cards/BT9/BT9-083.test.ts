@@ -28,7 +28,7 @@ describe("BT9-083 Omnimon: Merciful Mode", () => {
           trigger: "WhenDigivolving",
           actions: [
             { kind: "Delete", scaling: { unit: "digivolutionCards", filter: { forms: ["Mega"] } } },
-            { kind: "Return", to: "deckBottom", order: "any", target: { count: 10, upTo: true } },
+            { kind: "Return", to: "deckBottom", order: "any", target: { count: 10 } },
           ],
         },
         {
@@ -46,7 +46,7 @@ describe("BT9-083 Omnimon: Merciful Mode", () => {
     });
   });
 
-  it("deletes per Mega source and returns up to 10 opposing trash cards to deck bottom", async () => {
+  it("deletes per Mega source and returns 10 opposing trash cards to deck bottom", async () => {
     const trash = Array.from({ length: 10 }, (_, i) => ({ card: i % 2 ? "BT1-001" : "BT1-002", as: `trash${i}` }));
     const s = setupEngine(
       {
@@ -73,6 +73,8 @@ describe("BT9-083 Omnimon: Merciful Mode", () => {
         s.state.players[1]!.battleArea.length === 0,
     );
     expect(s.state.players[1]!.deck).toHaveLength(0);
+    const selection = s.decisions.find(({ req }) => req.kind === "selectCards" && req.options?.max === 10);
+    expect(selection?.req.options?.min).toBe(10);
     expect(s.state.players[1]!.eggDeck).toHaveLength(10);
     expect(s.state.players[1]!.trash.map((card) => card.cardId)).toEqual(["BT2-047"]);
     expect(s.state.players[1]!.battleArea).toHaveLength(0);

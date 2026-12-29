@@ -317,7 +317,6 @@ export async function resolveTotalDpCapTargets(ctx: EffectContext, target: Targe
   return affectable;
 }
 
-/** Resolve an optional set of permanents whose printed play costs fit one aggregate budget. */
 export async function resolveTotalPlayCostBudgetTargets(ctx: EffectContext, target: Target): Promise<string[]> {
   const budget = target.totalPlayCostBudget;
   if (budget === undefined) return [];
@@ -340,7 +339,7 @@ export async function resolveTotalPlayCostBudgetTargets(ctx: EffectContext, targ
     target.count === "all" ? candidates.length : Math.min(effectiveTargetCount(ctx, target), candidates.length);
   const selected = await ctx.ask.chooseTargets(ctx, {
     candidates: candidates.map(({ permanentId }) => permanentId),
-    min: 0,
+    min: Math.min(target.minimum ?? 0, max),
     max,
     maxTotalPlayCost: budget,
   });
@@ -529,8 +528,9 @@ export async function resolvePermanentTargets(
       (p) => p.permanentId,
     );
   }
-  const min = target.upTo || opts?.allowDecline === true ? 0 : Math.min(want, candidates.length);
   const max = Math.min(want, candidates.length);
+  const required = target.upTo ? Math.min(target.minimum ?? 0, max) : max;
+  const min = opts?.allowDecline === true ? 0 : required;
   const asker = target.chooser === "opponent" ? requireOpponentAsk(ctx) : ctx.ask;
   const chosen = await asker.chooseTargets(ctx, {
     candidates: ids,

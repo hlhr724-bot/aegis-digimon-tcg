@@ -3,6 +3,7 @@ import { registerIrCard } from "../../engine/effects/interpreter.js";
 
 const budgetDelete: Action = {
   kind: "DeleteBudget",
+  minimum: 1,
   filter: { controller: "opponent", kind: ["Digimon", "Tamer"] },
   budget: 3,
   upTo: true,

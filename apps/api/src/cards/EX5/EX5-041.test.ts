@@ -42,7 +42,6 @@ describe("EX5-041 Ebonwumon", () => {
               filter: { controller: "opponent", kind: ["Digimon"] },
               count: 1,
               countModifier: { amount: 1 },
-              upTo: true,
             },
           },
           {

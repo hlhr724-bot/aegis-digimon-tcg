@@ -33,6 +33,7 @@ const compiled: CompiledCard = {
           effectTextPart:
             "Then, delete up to 8 play cost total worth of your opponent's Digimon. For each of your face up security cards, add 2 to the maximum play cost you may choose with this effect.",
           kind: "DeleteBudget",
+          minimum: 1,
           filter: {
             controller: "opponent",
             kind: ["Digimon"],

@@ -51,6 +51,7 @@ export const compiled: CompiledCard = {
             filter: { controller: "opponent", kind: ["Digimon", "Tamer"] },
             count: "all",
             upTo: true,
+            minimum: 1,
             totalPlayCostBudgetFromSelectionRef: "budgetDigimon",
           },
         },

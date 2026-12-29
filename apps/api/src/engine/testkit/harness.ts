@@ -362,6 +362,7 @@ export function setupEngine(boardOrOpts?: BoardSpec | SetupEngineOptions, maybeO
         const selectedCardIds = new Set<string>();
         const selectedNames = new Set<string>();
         let selectedDP = 0;
+        let selectedPlayCost = 0;
         for (const instanceId of ordered) {
           if (ids.length >= cap) break;
           const cardId = visibleCardIds.get(instanceId);
@@ -374,6 +375,14 @@ export function setupEngine(boardOrOpts?: BoardSpec | SetupEngineOptions, maybeO
               : [];
           if (req.options?.distinctNames === true) {
             if (nameDefinition === undefined || names.some((name) => selectedNames.has(name))) continue;
+          }
+          if (req.kind === "chooseTargets" && req.options?.maxTotalPlayCost !== undefined) {
+            const card = findPermanentForDecisionId(state, instanceId)?.topCard;
+            const cost = card === undefined ? undefined : getCardDefinition(card.cardId)?.playCost;
+            if (cost === undefined || selectedPlayCost + cost > req.options.maxTotalPlayCost) {
+              continue;
+            }
+            selectedPlayCost += cost;
           }
           if (req.kind === "chooseTargets" && req.options?.maxTotalDP !== undefined) {
             const permanent = findPermanentForDecisionId(state, instanceId);

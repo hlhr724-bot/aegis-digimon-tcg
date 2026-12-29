@@ -16,6 +16,7 @@ const playFromStack: CardAction = {
     },
     count: 2,
     upTo: true,
+    minimum: 1,
   },
   from: ["digivolutionCards"],
   payCost: false,

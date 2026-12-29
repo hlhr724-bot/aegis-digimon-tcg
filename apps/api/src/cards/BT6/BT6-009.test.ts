@@ -99,7 +99,7 @@ describe("BT6-009 Huckmon", () => {
     expect(player.deck).toHaveLength(3);
   });
 
-  it("may decline every eligible revealed Digimon", async () => {
+  it("requires at least one eligible revealed Digimon", async () => {
     const s = setupEngine({
       0: {
         hand: [{ card: "BT6-009", as: "source" }],
@@ -119,17 +119,18 @@ describe("BT6-009 Huckmon", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const choice = s.state.pendingDecision!;
-    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 0, max: 2 });
-    expect(
+    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 1, max: 2 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: choice.decisionId,
-        response: { kind: "selectCards", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.players[0]!.deck.length === 5);
+        response: { kind: "selectCards", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.inst("huckmon").instanceId])).toEqual({ ok: true });
+    await settle(() => s.state.players[0]!.deck.length === 4);
 
-    expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("huckmon").instanceId)).toBe(false);
+    expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("huckmon").instanceId)).toBe(true);
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("sistermon").instanceId)).toBe(false);
   });
 });

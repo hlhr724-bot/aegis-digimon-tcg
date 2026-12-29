@@ -34,6 +34,7 @@ export const compiled: CompiledCard = {
       actions: [
         {
           kind: "DeleteBudget",
+          minimum: 1,
           filter: {
             controller: "opponent",
             kind: ["Digimon"],
@@ -66,6 +67,7 @@ export const compiled: CompiledCard = {
       actions: [
         {
           kind: "DeleteBudget",
+          minimum: 1,
           filter: {
             controller: "opponent",
             kind: ["Digimon"],
