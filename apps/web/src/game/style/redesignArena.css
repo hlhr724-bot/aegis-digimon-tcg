@@ -204,21 +204,11 @@
   color: var(--ds-on-ink) !important;
 }
 
-.aegis-arena .game-memory-coin--marker {
-  color: var(--ds-on-accent) !important;
-  background: var(--arena-player) !important;
+.aegis-arena .game-memory-coin--marker[data-memory-side] {
+  color: var(--memory-marker-ink) !important;
+  background: var(--memory-marker-sheen) var(--memory-marker-color) !important;
   outline: 0;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--arena-player) 65%, transparent);
-}
-
-.aegis-arena .game-memory-coin--marker[data-memory-side="opp"] {
-  background: var(--arena-opponent) !important;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--arena-opponent) 65%, transparent);
-}
-
-.aegis-arena .game-memory-coin--marker[data-memory-side="zero"] {
-  color: var(--ds-ink) !important;
-  background: var(--ds-on-ink) !important;
+  box-shadow: var(--memory-marker-shadow);
 }
 
 .aegis-arena .game-memory-gauge__phase {
@@ -1013,11 +1003,8 @@ button.game-player-line__name {
   }
 
   .aegis-arena .game-board .game-memory-coin--marker[data-memory-side] {
-    background-color: var(--arena-player) !important;
-  }
-
-  .aegis-arena .game-board .game-memory-coin--marker[data-memory-side="opp"] {
-    background-color: var(--arena-opponent) !important;
+    background: var(--memory-marker-sheen) var(--memory-marker-color) !important;
+    box-shadow: var(--memory-marker-shadow);
   }
 
   .aegis-arena .game-board .game-phase-rail {
@@ -1206,6 +1193,7 @@ button.game-player-line__name {
     .aegis-switch__copy strong,
     .game-arena-settings__choice label,
     .arena-appearance-controls label,
+    .arena-memory-colors legend,
     .custom-music-picker__label,
     .game-arena-audio__track-label,
     .aegis-theme-picker__section legend,

@@ -1539,6 +1539,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "Opaco (predefinito)",
   "settings.transparencySubtle": "Leggera",
   "settings.transparencyClear": "Trasparente",
+  "settings.memoryMarkerColors": "Colori del segnalino memoria",
+  "settings.memoryMarkerCustom": "Personalizzato",
   "settings.resetArenaAppearance": "Ripristina aspetto del campo",
   "game.restriction.protectedFromBattleDeletion": "Protezione in battaglia",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Questo Digimon non può essere eliminato in battaglia.",

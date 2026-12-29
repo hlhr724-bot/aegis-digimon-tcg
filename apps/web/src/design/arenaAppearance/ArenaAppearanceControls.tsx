@@ -4,6 +4,8 @@ import { EffectTransparency } from "@/design/arenaAppearance/EffectTransparency"
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
 import { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
 import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
+import { MemoryMarkerColorPicker } from "@/design/arenaAppearance/MemoryMarkerColorPicker";
+import { Side } from "@/game/side";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/design/arenaAppearance/arenaAppearance.css";
 
@@ -97,6 +99,24 @@ export function ArenaAppearanceControls() {
           ))}
         </select>
         <small id={`${id}-transparency-help`}>{t("settings.promptTransparencyDescription")}</small>
+      </div>
+      <div className="arena-appearance-controls__row">
+        <fieldset className="arena-memory-colors">
+          <legend>{t("settings.memoryMarkerColors")}</legend>
+          {Object.values(Side).map((side) => (
+            <MemoryMarkerColorPicker
+              key={side}
+              label={side === Side.Viewer ? t("game.yourTurn") : t("game.opponentsTurn")}
+              color={appearance.memoryColors[side]}
+              onChange={(color) => {
+                arenaAppearancePreference.setAppearance({
+                  ...appearance,
+                  memoryColors: { ...appearance.memoryColors, [side]: color },
+                });
+              }}
+            />
+          ))}
+        </fieldset>
       </div>
       <button type="button" onClick={arenaAppearancePreference.resetAppearance}>
         {t("settings.resetArenaAppearance")}

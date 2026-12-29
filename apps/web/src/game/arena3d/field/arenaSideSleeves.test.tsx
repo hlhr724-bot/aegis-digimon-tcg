@@ -61,6 +61,7 @@ async function renderScene(): Promise<SceneProps> {
         viewerSeat={0}
         displayedTurnSeat={0}
         memory={0}
+        memoryMarkerColor="#2563eb"
         memoryPrediction={undefined}
         permanents={{ current: {} }}
         attackAnnouncement={null}
