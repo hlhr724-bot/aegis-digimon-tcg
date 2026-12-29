@@ -151,7 +151,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.howTo":
     "Digita [ per gli inneschi, < per le parole chiave o inizia a scrivere un’azione in inglese.",
   "customCards.editor.art.title": "Illustrazione della carta",
-  "customCards.editor.art.framed": "Aegis disegna la cornice",
+  "customCards.editor.art.framed": "Illustrazione",
   "customCards.editor.art.framedBody": "Aggiungi un'immagine. Aegis disegna la cornice e il testo intorno.",
   "customCards.editor.art.full": "La mia immagine è l'intera carta",
   "customCards.editor.art.fullBody": "La tua immagine ha già cornice e testo.",
@@ -190,6 +190,14 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
     "Questa carta non ha testo di effetto, quindi non c'è nulla da impostare. Puoi usarla in tutte le partite personalizzate.",
   "customCards.editor.effects.unusedScript":
     "Questa carta ha uno script ma nessun testo di effetto. Aegis non salva lo script. Aggiungi il testo dell'effetto per usarlo.",
+  "customCards.editor.sync.pause": "Pausa aggiornamenti testo",
+  "customCards.editor.sync.resume": "Riprendi aggiornamenti testo",
+  "customCards.editor.sync.updated": "Testo aggiornato",
+  "customCards.editor.sync.check": "Controlla il testo stampato",
+  "customCards.editor.art.whole": "Carta intera",
+  "customCards.editor.check.ready": "Pronta per giocare",
+  "customCards.editor.check.review": "Controlla prima di salvare",
+  "customCards.editor.check.saveAndReturn": "Salva e torna",
   "customCards.editor.effects.options": "Opzioni",
   "customCards.editor.effects.editText": "Modifica il testo",
   "customCards.editor.effects.closeText": "Chiudi il testo",

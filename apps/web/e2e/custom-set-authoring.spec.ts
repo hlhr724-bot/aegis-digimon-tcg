@@ -186,13 +186,34 @@ test("an author completes an effect, edits its printed sentence and saves the ma
   await expect(printed).toHaveValue("[When Moving] ＜Draw 2＞ ");
   await editor.getByRole("button", { name: "Apply changes" }).click();
   await expect(page.getByRole("article", { name: "Effect 1", exact: true })).toContainText("Draw 2 cards");
+  const amount = page.getByRole("button", { name: "Change: 2", exact: true });
+  await amount.click();
+  await page.getByRole("button", { name: "More: Cards to draw" }).click();
+  await page.getByRole("button", { name: "Use this value" }).click();
+  const sentence = page.getByRole("region", { name: "Effect", exact: true }).locator(".cc-sentence-text");
+  await expect(sentence).toContainText("[When Moving] ＜Draw 3＞");
+  await expect(page.getByText("Text updated", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(sentence).toContainText("[When Moving] ＜Draw 2＞");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await amount.click();
+  await page.getByRole("button", { name: "More: Cards to draw" }).click();
+  await page.getByRole("button", { name: "Use this value" }).click();
+  await expect(sentence).toContainText("[When Moving] ＜Draw 3＞");
   await page.getByRole("button", { name: "Confirm effects", exact: true }).click();
-  await saveCard(page);
+  const steps = page.getByRole("navigation", { name: "Card steps" });
+  await steps.getByRole("button", { name: "Details" }).click();
+  await expect(page.getByRole("textbox", { name: "Effect", exact: true })).toHaveValue("[When Moving] ＜Draw 3＞");
+  await steps.getByRole("button", { name: "Check" }).click();
+  const finish = page.getByRole("button", { name: "Save and return", exact: true });
+  await checkControls({ page, controls: [finish] });
+  await finish.click();
+  await expect(page.getByRole("heading", { name: "Completion", exact: true })).toBeVisible();
   const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
-  expect(cards[0]!.facts.effectText).toBe("[When Moving] ＜Draw 2＞");
+  expect(cards[0]!.facts.effectText).toBe("[When Moving] ＜Draw 3＞");
   expect(cards[0]!.scriptProblems).toEqual([]);
   expect(JSON.parse(cards[0]!.script ?? "null").effects).toMatchObject([
-    { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 2 }] },
+    { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 3 }] },
   ]);
 });
 

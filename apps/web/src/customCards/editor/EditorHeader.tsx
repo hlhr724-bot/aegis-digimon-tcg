@@ -41,6 +41,7 @@ export function EditorHeader({
   onSave,
 }: Props) {
   const { t } = useTranslation();
+  const hasNeighbors = previousNumber !== undefined || nextNumber !== undefined;
   const SaveIcon = SAVE_ICONS[saveState];
   const saveView = Object.values(SaveState).find(({ value }) => value === saveState) ?? SaveState.UNSAVED;
 
@@ -51,7 +52,7 @@ export function EditorHeader({
   }
 
   return (
-    <header className="cc-editor-header">
+    <header className="cc-editor-header" data-neighbors={hasNeighbors || undefined}>
       <LabLink className="cc-back-link" route={customCardsRoutes.setWorkspace({ setId })} navigate={navigate}>
         <Icons.ChevronLeft size={18} />
         <span>{setName}</span>
@@ -65,22 +66,26 @@ export function EditorHeader({
         {t(saveView.labelKey)}
       </p>
       <div className="cc-editor-actions">
-        <IconButton
-          variant="ghost"
-          label={t("customCards.editor.header.previous")}
-          disabled={previousNumber === undefined}
-          onClick={() => openCard(previousNumber)}
-        >
-          <Icons.ChevronLeft size={18} />
-        </IconButton>
-        <IconButton
-          variant="ghost"
-          label={t("customCards.editor.header.next")}
-          disabled={nextNumber === undefined}
-          onClick={() => openCard(nextNumber)}
-        >
-          <Icons.ChevronRight size={18} />
-        </IconButton>
+        {hasNeighbors ? (
+          <>
+            <IconButton
+              variant="ghost"
+              label={t("customCards.editor.header.previous")}
+              disabled={previousNumber === undefined}
+              onClick={() => openCard(previousNumber)}
+            >
+              <Icons.ChevronLeft size={18} />
+            </IconButton>
+            <IconButton
+              variant="ghost"
+              label={t("customCards.editor.header.next")}
+              disabled={nextNumber === undefined}
+              onClick={() => openCard(nextNumber)}
+            >
+              <Icons.ChevronRight size={18} />
+            </IconButton>
+          </>
+        ) : null}
         {onDelete ? (
           <IconButton variant="ghost" label={t("customCards.editor.delete.action")} onClick={onDelete}>
             <Icons.Trash size={18} />

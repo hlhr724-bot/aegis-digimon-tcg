@@ -224,7 +224,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
           />
         </div>
       </div>
-      {isBlocked || tab === WorkspaceTab.ABOUT.value ? null : (
+      {isBlocked || cards.length === 0 || tab === WorkspaceTab.ABOUT.value ? null : (
         <div className="cc-workspace-bar">
           {tab === WorkspaceTab.CARDS.value && cards.length < customCardLimits.cardsPerSet ? (
             <Button

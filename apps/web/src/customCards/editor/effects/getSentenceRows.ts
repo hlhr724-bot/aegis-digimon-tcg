@@ -87,12 +87,14 @@ export function getSentenceRows({ suggestion, script, isDual = false }: Params):
     const unplaced = indexes.filter((index) => {
       const effect = effects[index];
       const matchingRows = rows.filter(({ clause }) => clause.text === effect?.description);
-      const writtenFor = findRowWithRoom({ rows: matchingRows, effect }) ?? matchingRows[0];
-      const suggestionIndex = unusedSuggestions.findIndex((suggested) => isSameEffect(effect, suggested.effect));
-      const suggestedFor = writtenFor
-        ? undefined
-        : unusedSuggestions.splice(suggestionIndex, suggestionIndex < 0 ? 0 : 1);
-      const row = writtenFor ?? suggestedFor?.[0]?.row;
+      const writtenFor = findRowWithRoom({ rows: matchingRows }) ?? matchingRows[0];
+      const suggestionIndex = unusedSuggestions.findIndex((suggested) =>
+        writtenFor ? suggested.row === writtenFor : isSameEffect(effect, suggested.effect),
+      );
+      const row = writtenFor ?? unusedSuggestions[suggestionIndex]?.row;
+      if (suggestionIndex >= 0) {
+        unusedSuggestions.splice(suggestionIndex, 1);
+      }
       row?.effectIndexes.push(index);
       return row === undefined;
     });

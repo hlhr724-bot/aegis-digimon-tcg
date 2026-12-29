@@ -58,7 +58,7 @@ const SCRIPT_CHECKS: Record<ScriptStatus, readonly Omit<CardCheck, "step">[]> = 
       bodyKeys: ["customCards.editor.check.scriptValid"],
     },
     {
-      titleKey: "customCards.editor.check.match",
+      titleKey: "customCards.editor.confirm.action",
       state: CheckState.TODO.value,
       bodyKeys: ["customCards.editor.check.unconfirmed"],
     },

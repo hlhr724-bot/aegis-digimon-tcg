@@ -7,6 +7,7 @@ import type {
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { AccountApiError } from "@/account/client";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
+import type { ScriptReading } from "@/customCards/editor/draft/ScriptDraft";
 import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
 import { SuggestionStatus } from "@/customCards/editor/effects/SuggestionStatus";
 
@@ -14,6 +15,7 @@ type Params = {
   setId: string;
   facts: CustomCardFacts;
   isEnabled: boolean;
+  reading?: ScriptReading;
   onSuggestion: (suggestion: CustomScriptSuggestion) => void;
 };
 
@@ -23,7 +25,6 @@ export type UsedScriptSuggestion = {
   retry: () => void;
 };
 
-type Answer = { textKey: string; suggestion: CustomScriptSuggestion };
 type Failure = { textKey: string; status: SuggestionStatus };
 
 const TYPING_PAUSE_MS = 600;
@@ -42,13 +43,14 @@ function getSuggestionRequest(facts: CustomCardFacts): SuggestCustomScriptReques
   return request;
 }
 
-export function useScriptSuggestion({ setId, facts, isEnabled, onSuggestion }: Params): UsedScriptSuggestion {
-  const [answer, setAnswer] = useState<Answer>();
+export function useScriptSuggestion({ setId, facts, isEnabled, reading, onSuggestion }: Params): UsedScriptSuggestion {
+  const [response, setAnswer] = useState<ScriptReading>();
   const [failure, setFailure] = useState<Failure>();
   const [attempt, setAttempt] = useState(0);
   const nextRequestAt = useRef(0);
   const latest = useRef({ facts, onSuggestion });
   const textKey = getPrintedTextKey(facts);
+  const answer = reading?.textKey === textKey ? reading : response;
   const isAnswered = answer?.textKey === textKey;
   const failureStatus = failure?.textKey === textKey ? failure.status : undefined;
 

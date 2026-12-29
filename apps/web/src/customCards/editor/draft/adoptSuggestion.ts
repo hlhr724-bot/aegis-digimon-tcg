@@ -11,6 +11,6 @@ export function adoptSuggestion({ script, suggestion }: Params): ScriptDraft {
   if (script.isKeptManual || isAuthorWork || text === script.text) {
     return script;
   }
-  const { previousTexts } = script;
-  return { ...changeScriptText({ script, text, origin: ScriptOrigin.SUGGESTION.value }), previousTexts };
+  const { history } = script;
+  return { ...changeScriptText({ script, text, origin: ScriptOrigin.SUGGESTION.value }), history };
 }

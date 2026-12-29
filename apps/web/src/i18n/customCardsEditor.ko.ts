@@ -145,7 +145,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.howTo":
     "[ 를 입력하면 발동 시점이, < 를 입력하면 키워드가 표시됩니다. 행동은 영어로 입력하세요.",
   "customCards.editor.art.title": "카드 일러스트",
-  "customCards.editor.art.framed": "Aegis가 프레임을 그림",
+  "customCards.editor.art.framed": "일러스트",
   "customCards.editor.art.framedBody": "그림을 추가하세요. Aegis가 주변에 프레임과 문구를 그립니다.",
   "customCards.editor.art.full": "내 이미지가 카드 전체임",
   "customCards.editor.art.fullBody": "이미지에 이미 프레임과 문구가 포함되어 있습니다.",
@@ -184,6 +184,14 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
     "이 카드에는 효과 문구가 없어 설정할 내용이 없습니다. 모든 커스텀 대전에서 사용할 수 있습니다.",
   "customCards.editor.effects.unusedScript":
     "이 카드에는 스크립트가 있지만 효과 문구가 없습니다. Aegis는 이 스크립트를 저장하지 않습니다. 사용하려면 효과 문구를 추가하세요.",
+  "customCards.editor.sync.pause": "텍스트 자동 업데이트 중지",
+  "customCards.editor.sync.resume": "텍스트 자동 업데이트 재개",
+  "customCards.editor.sync.updated": "텍스트 업데이트됨",
+  "customCards.editor.sync.check": "인쇄된 텍스트를 확인하세요",
+  "customCards.editor.art.whole": "카드 전체",
+  "customCards.editor.check.ready": "플레이 가능",
+  "customCards.editor.check.review": "저장 전 확인",
+  "customCards.editor.check.saveAndReturn": "저장 후 돌아가기",
   "customCards.editor.effects.options": "옵션",
   "customCards.editor.effects.editText": "문구 편집",
   "customCards.editor.effects.closeText": "문구 닫기",

@@ -57,12 +57,12 @@ export function ArtStep({ artMode, cardArt, onArtModeChange, onOpenInheritedArt 
     <div className="cc-art">
       <h2 className="cc-step-title">{t("customCards.editor.art.title")}</h2>
       <ArtModeChoices value={artMode} onChange={onArtModeChange} />
-      {artMode === CustomCardArtMode.FULL.value ? null : <CustomCardFrameCredits />}
       {artMode === CustomCardArtMode.NONE.value ? null : (
         <>
           <div
             className="cc-art-drop"
             data-over={isDraggedOver || undefined}
+            data-empty={!artUrl || undefined}
             onDragOver={(event) => {
               event.preventDefault();
               setIsDraggedOver(true);
@@ -72,6 +72,7 @@ export function ArtStep({ artMode, cardArt, onArtModeChange, onOpenInheritedArt 
           >
             {artUrl ? <img src={artUrl} alt={t("customCards.editor.art.current")} /> : null}
             <div>
+              {artUrl ? null : <Icons.Upload size={24} />}
               <h3>{t(artUrl ? "customCards.editor.art.current" : "customCards.editor.art.add")}</h3>
               {artUrl ? null : <p>{t("customCards.editor.art.addBody")}</p>}
               <ArtStatusLine art={art} onRetry={retry} />
@@ -97,16 +98,11 @@ export function ArtStep({ artMode, cardArt, onArtModeChange, onOpenInheritedArt 
                   }
                 }}
               />
-              <Button variant="secondary" icon={Icons.Upload} onClick={() => inputRef.current?.click()}>
+              <Button variant={artUrl ? "secondary" : "primary"} onClick={() => inputRef.current?.click()}>
                 {t(artUrl ? "customCards.editor.art.replace" : "customCards.editor.art.choose")}
               </Button>
             </div>
           </div>
-          <ul className="cc-art-rules" aria-label={t("customCards.editor.art.rules")}>
-            {RULE_KEYS.map((key) => (
-              <li key={key}>{t(key)}</li>
-            ))}
-          </ul>
           {isPositionKnown ? null : <Alert tone="info">{t("customCards.editor.art.positionUnknown")}</Alert>}
           {blob ? (
             <ArtPosition crop={crop} onChange={(position) => setCrop({ ...position, inherited: crop.inherited })} />
@@ -116,8 +112,14 @@ export function ArtStep({ artMode, cardArt, onArtModeChange, onOpenInheritedArt 
               {t("customCards.editor.art.inherited")}
             </Button>
           ) : null}
+          <ul className="cc-art-rules" aria-label={t("customCards.editor.art.rules")}>
+            {RULE_KEYS.map((key) => (
+              <li key={key}>{t(key)}</li>
+            ))}
+          </ul>
         </>
       )}
+      {artMode === CustomCardArtMode.FULL.value ? null : <CustomCardFrameCredits />}
     </div>
   );
 }

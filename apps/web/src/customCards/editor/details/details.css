@@ -414,8 +414,11 @@
 
 .cc-design-review {
   color: var(--ds-accent-strong);
-  justify-self: start;
-  min-height: 32px;
+  justify-self: end;
+  min-height: 38px;
+  padding-inline: var(--ds-space-3);
+  background: var(--ds-accent-soft);
+  border-radius: var(--ds-radius-md);
 }
 
 .cc-design-tabs button:focus-visible,
@@ -442,6 +445,13 @@
   pointer-events: none;
 }
 
+.cc-design-primary .cc-effect-completions {
+  position: static;
+  margin-top: var(--ds-space-2);
+  box-shadow: none;
+}
+
+.cc-design-primary .cc-text-field:has(.cc-effect-completions) output,
 .cc-design-text .cc-text-field:has(.cc-field-problem) output {
   display: none;
 }

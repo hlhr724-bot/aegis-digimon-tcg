@@ -30,6 +30,7 @@ import { SentenceChangeNotice } from "@/customCards/editor/effects/SentenceChang
 import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
 import { SentenceItem } from "@/customCards/editor/effects/SentenceItem";
 import { SuggestionStatus } from "@/customCards/editor/effects/SuggestionStatus";
+import { syncPrintedSentence } from "@/customCards/editor/effects/syncPrintedSentence";
 import { useReadbackMessages } from "@/customCards/editor/effects/useReadbackMessages";
 import type { UsedScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { Icons } from "@/design/icons";
@@ -75,6 +76,18 @@ type ChangeSentenceParams = {
   wording: string;
 };
 
+type EditEffectParams = Pick<ChangeSentenceParams, "textKey" | "rows" | "index"> & {
+  edited: CompiledCard;
+  removedIndex?: number;
+};
+type SyncNotice = {
+  textKey: CustomTextKey;
+  index: number;
+  scriptText: string;
+  printedText: string;
+  label: TranslationKey;
+};
+
 type StartFromParams = { section: CustomTextSection; sentence: string; officialScript: string };
 
 const EMPTY_SCRIPT: CompiledCard = { coverage: "full", effects: [], residual: [] };
@@ -100,6 +113,11 @@ export function EffectsStep({
   const [sentenceTarget, setSentenceTarget] = useState<SentenceTarget>();
   const [isEditingText, setIsEditingText] = useState(false);
   const [view, setView] = useState<"words" | "json">("words");
+  const [syncNotice, setSyncNotice] = useState<SyncNotice>();
+  const currentNotice =
+    syncNotice?.scriptText === script.text && syncNotice.printedText === facts[syncNotice.textKey]
+      ? syncNotice
+      : undefined;
   const [isCopying, setIsCopying] = useState(false);
   const [openCardId, setOpenCardId] = useState<string>();
   const [sentenceChange, setSentenceChange] = useState<SentenceChange>();
@@ -118,7 +136,7 @@ export function EffectsStep({
     suggestion?.isComplete === true &&
     suggestion.script !== null &&
     suggestion.script.trim() !== script.text.trim() &&
-    !script.previousTexts.includes(suggestion.script);
+    !script.history.some(({ text }) => text === suggestion.script);
   const sectionRows = getSentenceRows({ suggestion, script: shownScript, isDual: isDualDraft(facts) });
   const sentences = sectionRows.flatMap(({ section, rows }) =>
     rows.map((row, index) => ({ id: `cc-sentence-${section}-${index}`, row })),
@@ -129,6 +147,15 @@ export function EffectsStep({
     onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value }));
   }
 
+  function undoEdit() {
+    setSyncNotice(undefined);
+    const change = script.history.at(-1)?.printedChange;
+    if (change && facts[change.textKey] === change.after) {
+      onFactsChange({ [change.textKey]: change.before });
+    }
+    onScriptChange(undoScriptChange(script));
+  }
+
   function keepManual() {
     const cleared = changeScriptText({ script, text: "", origin: ScriptOrigin.SUGGESTION.value });
     setView("words");
@@ -136,6 +163,10 @@ export function EffectsStep({
   }
 
   function makeAutomatic() {
+    if (script.reading?.suggestion === suggestion && script.history.at(-1)?.text && !isStale) {
+      undoEdit();
+      return;
+    }
     const automatic = { ...script, isKeptManual: false };
     onScriptChange(suggestion && !isStale ? adoptSuggestion({ script: automatic, suggestion }) : automatic);
   }
@@ -293,6 +324,84 @@ export function EffectsStep({
   const onEdited =
     isInvalid || script.isKeptManual ? undefined : (edited: CompiledCard) => changeByAuthor(formatCustomScript(edited));
 
+  function editSentenceEffect({ edited, removedIndex, textKey, rows, index }: EditEffectParams) {
+    const row = rows[index];
+    const synced =
+      !script.isSyncPaused &&
+      row &&
+      suggestion &&
+      !isStale &&
+      syncPrintedSentence({
+        facts,
+        textKey,
+        row,
+        suggestion,
+        previous: shownScript,
+        edited,
+        removedIndex,
+        previousClauses: getSentencePosition({ rows, index }).previousClauses,
+      });
+    if (!synced || !synced.printedChange) {
+      const scriptText = synced ? synced.text : formatCustomScript(edited);
+      if (
+        !synced &&
+        row?.effectIndexes.length &&
+        removedIndex === undefined &&
+        edited.effects.length === shownScript.effects.length
+      ) {
+        setSyncNotice({
+          textKey,
+          index,
+          scriptText,
+          printedText: facts[textKey] ?? "",
+          label: "customCards.editor.sync.check",
+        });
+      }
+      changeByAuthor(scriptText);
+      return;
+    }
+    const { text, printedChange, reading } = synced;
+    setSyncNotice({
+      textKey,
+      index,
+      scriptText: text,
+      printedText: printedChange.after,
+      label: "customCards.editor.sync.updated",
+    });
+    onScriptChange({
+      ...changeScriptText({ script, text, printedChange, origin: ScriptOrigin.AUTHOR.value }),
+      reading,
+    });
+    onFactsChange({ [textKey]: printedChange.after });
+  }
+
+  const options = [
+    {
+      key: "text",
+      label: t("customCards.editor.effects.editText"),
+      onSelect: () => setIsEditingText(true),
+      hidden: isTextOpen,
+    },
+    { key: "copy", label: t("customCards.editor.copy.title"), onSelect: () => setIsCopying(true) },
+    {
+      key: "json",
+      label: t("customCards.editor.json.advanced"),
+      onSelect: () => setView("json"),
+      hidden: view === "json",
+    },
+    {
+      key: "sync",
+      label: t(script.isSyncPaused ? "customCards.editor.sync.resume" : "customCards.editor.sync.pause"),
+      onSelect: () => onScriptChange({ ...script, isSyncPaused: !script.isSyncPaused }),
+      hidden: script.isKeptManual,
+    },
+    {
+      key: "manual",
+      label: t("customCards.editor.decision.manual"),
+      onSelect: keepManual,
+      hidden: script.isKeptManual,
+    },
+  ];
   const showReviewAfterEffects =
     status === ScriptStatus.AUTOMATIC.value || (confirmation !== undefined && !confirmation.blocker);
   const banner = (
@@ -320,16 +429,6 @@ export function EffectsStep({
           {t("customCards.editor.json.open")}
         </Button>
       ) : null}
-      {script.previousTexts.length > 0 ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={Icons.RotateCcw}
-          onClick={() => onScriptChange(undoScriptChange(script))}
-        >
-          {t("customCards.action.undo")}
-        </Button>
-      ) : null}
     </ScriptBanner>
   );
 
@@ -337,43 +436,15 @@ export function EffectsStep({
     <div className="cc-effects">
       <header className="cc-effects-header">
         <h2 className="cc-step-title">{t("customCards.editor.step.effects")}</h2>
+        {script.history.length > 0 ? (
+          <Button variant="ghost" size="sm" icon={Icons.RotateCcw} onClick={undoEdit}>
+            {t("customCards.action.undo")}
+          </Button>
+        ) : null}
         <MenuButton
           label={t("customCards.editor.effects.options")}
           menuLabel={t("customCards.editor.effects.options")}
-          items={[
-            ...(!isTextOpen
-              ? [
-                  {
-                    key: "text",
-                    label: t("customCards.editor.effects.editText"),
-                    onSelect: () => setIsEditingText(true),
-                  },
-                ]
-              : []),
-            {
-              key: "copy",
-              label: t("customCards.editor.copy.title"),
-              onSelect: () => setIsCopying(true),
-            },
-            ...(view === "words"
-              ? [
-                  {
-                    key: "json",
-                    label: t("customCards.editor.json.advanced"),
-                    onSelect: () => setView("json"),
-                  },
-                ]
-              : []),
-            ...(script.isKeptManual
-              ? []
-              : [
-                  {
-                    key: "manual",
-                    label: t("customCards.editor.decision.manual"),
-                    onSelect: keepManual,
-                  },
-                ]),
-          ]}
+          items={options.filter(({ hidden }) => !hidden)}
         />
       </header>
       {showReviewAfterEffects ? null : banner}
@@ -425,10 +496,15 @@ export function EffectsStep({
                 {rows.map((row, index) =>
                   section === removedRow?.section && index === removedRow.removedRowIndex ? null : (
                     <SentenceItem
-                      key={`${index}:${row.clause.text}`}
+                      key={index}
                       id={`cc-sentence-${section}-${index}`}
                       row={row}
                       hasOtherSentences={sentences.length > 1}
+                      syncLabel={
+                        currentNotice?.textKey === textKey && currentNotice.index === index
+                          ? currentNotice.label
+                          : undefined
+                      }
                       isStale={isStale}
                       isKeptManual={script.isKeptManual}
                       onOpenCard={setOpenCardId}
@@ -455,7 +531,11 @@ export function EffectsStep({
                           showsCardDetails={row === cardDetailRow}
                           isPrintedOnly={row.isPrintedOnly}
                           messages={messages}
-                          onEdited={onEdited}
+                          onEdited={
+                            onEdited &&
+                            ((edited, removedIndex) =>
+                              editSentenceEffect({ edited, removedIndex, textKey, rows, index }))
+                          }
                         />
                       )}
                     </SentenceItem>

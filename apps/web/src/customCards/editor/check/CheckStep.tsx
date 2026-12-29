@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { CardCheck } from "@/customCards/editor/check/CardCheck";
 import { CheckState } from "@/customCards/editor/check/CheckState";
-import type { EditorStep } from "@/customCards/editor/draft/EditorStep";
+import { EditorStep } from "@/customCards/editor/draft/EditorStep";
 import { Icons, type IconComponent } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -17,35 +17,56 @@ const STATE_ICONS: Record<CheckState, IconComponent> = {
 
 export function CheckStep({ checks, onOpenStep, children }: Props) {
   const { t } = useTranslation();
+  const done = checks.filter(({ state }) => state === CheckState.DONE.value);
+  const pending = checks.filter(({ state }) => state !== CheckState.DONE.value);
+  const ready = !pending.length;
   return (
     <div className="cc-check">
-      <h2 className="cc-step-title">{t("customCards.editor.step.check")}</h2>
+      <header>
+        <h2 className="cc-step-title">
+          {t(ready ? "customCards.editor.check.ready" : "customCards.editor.check.review")}
+        </h2>
+        <span data-ready={ready || undefined}>
+          {done.length}/{checks.length}
+        </span>
+      </header>
       <ul aria-label={t("customCards.editor.check.list")}>
-        {checks.map(({ titleKey, state, bodyKeys, counts = [], step }) => {
+        {[...pending, ...done].map(({ titleKey, state, bodyKeys, counts = [], step }) => {
           const Icon = STATE_ICONS[state];
+          const complete = state === CheckState.DONE.value;
           const stateView = Object.values(CheckState).find(({ value }) => value === state) ?? CheckState.TODO;
           return (
             <li key={titleKey} data-state={state}>
-              <Icon size={20} />
+              <Icon size={18} />
               <div>
                 <h3>
-                  {t(titleKey)} <small>{t(stateView.labelKey)}</small>
+                  {t(titleKey)} <span className="aegis-sr-only">{t(stateView.labelKey)}</span>
                 </h3>
                 {bodyKeys.map((key) => (
-                  <p key={key}>{t(key)}</p>
+                  <p
+                    key={key}
+                    className={complete && titleKey !== "customCards.editor.check.art" ? "aegis-sr-only" : undefined}
+                  >
+                    {t(key)}
+                  </p>
                 ))}
                 {counts.map(({ labelKey, count }) => (
                   <p key={labelKey}>{t(labelKey, { count })}</p>
                 ))}
               </div>
-              {state === CheckState.DONE.value ? null : (
+              {complete ? null : (
                 <Button
                   variant="secondary"
                   size="sm"
                   aria-label={t("customCards.editor.check.openNamed", { name: t(titleKey) })}
                   onClick={() => onOpenStep(step)}
                 >
-                  {t("customCards.editor.check.open")}
+                  {t(
+                    step === EditorStep.EFFECTS.value
+                      ? "customCards.editor.design.review"
+                      : "customCards.editor.check.open",
+                  )}
+                  <Icons.ArrowRight size={14} />
                 </Button>
               )}
             </li>

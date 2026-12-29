@@ -38,7 +38,7 @@ export function WorkspaceHeader({ set, isLocked, isTesting, onTest, onShare, onP
           <span>{draftLine}</span>
         </p>
       </div>
-      {isLocked ? null : (
+      {isLocked || (!cards.length && !latestBuild) ? null : (
         <div className="cc-workspace-header__actions">
           <Button variant="secondary" icon={Icons.Bot} disabled={isTesting || cards.length === 0} onClick={onTest}>
             {t(isTesting ? "cardLab.workspace.testing" : "cardLab.workspace.test")}

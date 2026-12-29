@@ -1,15 +1,22 @@
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
-import type { ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
+import type { PrintedChange, ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import type { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 
-type Params = { script: ScriptDraft; text: string; origin: ScriptOrigin; isTyping?: boolean };
+type Params = {
+  script: ScriptDraft;
+  text: string;
+  origin: ScriptOrigin;
+  isTyping?: boolean;
+  printedChange?: PrintedChange;
+};
 
-const PREVIOUS_TEXTS_MAX = 30;
+const MAX_REVISIONS = 30;
 
-export function changeScriptText({ script, text, origin, isTyping = false }: Params): ScriptDraft {
+export function changeScriptText({ script, text, origin, printedChange, isTyping = false }: Params): ScriptDraft {
   const isEmpty = text.trim() === "";
   const validation = isEmpty ? undefined : validateCustomScriptText(text);
   const lastValidScript = validation?.isValid ? validation.script : script.lastValidScript;
+  const previous = { text: script.text, origin: script.origin, reading: script.reading, printedChange };
   return {
     ...script,
     text: isEmpty ? "" : text,
@@ -17,6 +24,6 @@ export function changeScriptText({ script, text, origin, isTyping = false }: Par
     validation,
     lastValidScript: isEmpty ? undefined : lastValidScript,
     isKeptManual: script.isKeptManual && isEmpty,
-    previousTexts: isTyping ? script.previousTexts : [...script.previousTexts, script.text].slice(-PREVIOUS_TEXTS_MAX),
+    history: isTyping ? script.history : [...script.history, previous].slice(-MAX_REVISIONS),
   };
 }

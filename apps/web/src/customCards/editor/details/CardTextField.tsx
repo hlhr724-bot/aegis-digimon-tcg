@@ -32,7 +32,7 @@ export function CardTextField({ section, text, totalLength = text.length, focusO
   const { common } = useMemo(() => listInsertMarkers(section), [section]);
   const matches = useMemo(() => cursor && findEffectCompletions({ text, section, ...cursor }), [cursor, section, text]);
   const selected = matches?.options[active];
-  const isOpen = Boolean(matches);
+  const isBrowsing = Boolean(matches && cursor?.browse);
 
   useEffect(() => {
     if (!focusOnOpen) {
@@ -79,7 +79,7 @@ export function CardTextField({ section, text, totalLength = text.length, focusO
       return;
     }
     field.focus();
-    if (isOpen) {
+    if (isBrowsing) {
       hide();
       return;
     }
@@ -155,15 +155,15 @@ export function CardTextField({ section, text, totalLength = text.length, focusO
         <button
           type="button"
           className="cc-insert-more"
-          aria-expanded={isOpen}
+          aria-expanded={isBrowsing}
           aria-controls={matches ? listId : undefined}
-          aria-label={t(isOpen ? "customCards.editor.text.fewerNamed" : "customCards.editor.text.moreNamed", {
+          aria-label={t(isBrowsing ? "customCards.editor.text.fewerNamed" : "customCards.editor.text.moreNamed", {
             label,
           })}
           onMouseDown={(event) => event.preventDefault()}
           onClick={toggleList}
         >
-          {t(isOpen ? "customCards.editor.text.fewer" : "customCards.editor.text.more")}
+          {t(isBrowsing ? "customCards.editor.text.fewer" : "customCards.editor.text.more")}
         </button>
       </div>
       <div className="cc-completion-anchor">
@@ -172,6 +172,7 @@ export function CardTextField({ section, text, totalLength = text.length, focusO
           id={id}
           className="aegis-field__control"
           rows={3}
+          placeholder={common[0] ? `${common[0]} ＜Draw 1＞` : undefined}
           value={text}
           autoComplete="off"
           aria-autocomplete="list"

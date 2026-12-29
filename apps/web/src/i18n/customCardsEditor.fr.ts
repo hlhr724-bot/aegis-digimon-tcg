@@ -153,7 +153,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.howTo":
     "Tapez [ pour les déclencheurs, < pour les mots-clés ou commencez à écrire une action en anglais.",
   "customCards.editor.art.title": "Illustration de la carte",
-  "customCards.editor.art.framed": "Aegis dessine le cadre",
+  "customCards.editor.art.framed": "Illustration",
   "customCards.editor.art.framedBody": "Ajoutez une image. Aegis dessine le cadre et le texte autour.",
   "customCards.editor.art.full": "Mon image contient toute la carte",
   "customCards.editor.art.fullBody": "Votre image comporte déjà un cadre et du texte.",
@@ -193,6 +193,14 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
     "Cette carte n’a aucun texte d’effet, il n’y a donc rien à configurer. Vous pouvez l’utiliser dans tous les matchs personnalisés.",
   "customCards.editor.effects.unusedScript":
     "Cette carte a un script mais aucun texte d’effet. Aegis n’enregistre pas le script. Ajoutez un texte d’effet pour l’utiliser.",
+  "customCards.editor.sync.pause": "Suspendre la mise à jour du texte",
+  "customCards.editor.sync.resume": "Réactiver la mise à jour du texte",
+  "customCards.editor.sync.updated": "Texte à jour",
+  "customCards.editor.sync.check": "Vérifiez le texte imprimé",
+  "customCards.editor.art.whole": "Carte entière",
+  "customCards.editor.check.ready": "Prête à jouer",
+  "customCards.editor.check.review": "Vérifiez avant d’enregistrer",
+  "customCards.editor.check.saveAndReturn": "Enregistrer et revenir",
   "customCards.editor.effects.options": "Options",
   "customCards.editor.effects.editText": "Modifier le texte",
   "customCards.editor.effects.closeText": "Fermer le texte",

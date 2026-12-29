@@ -150,7 +150,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.howTo":
     "Escribe [ para ver los disparadores, < para las palabras clave o empieza a escribir una acción en inglés.",
   "customCards.editor.art.title": "Arte de la carta",
-  "customCards.editor.art.framed": "Aegis dibuja el marco",
+  "customCards.editor.art.framed": "Ilustración",
   "customCards.editor.art.framedBody": "Añade una imagen. Aegis dibuja el marco y el texto alrededor.",
   "customCards.editor.art.full": "Mi imagen es la carta completa",
   "customCards.editor.art.fullBody": "Tu imagen ya tiene marco y texto.",
@@ -189,6 +189,14 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
     "Esta carta no tiene texto de efecto, así que no hay nada que configurar. Puedes usarla en cualquier partida personalizada.",
   "customCards.editor.effects.unusedScript":
     "Esta carta tiene un script pero no tiene texto de efecto. Aegis no guarda el script. Añade texto de efecto para usarlo.",
+  "customCards.editor.sync.pause": "Pausar cambios de texto",
+  "customCards.editor.sync.resume": "Reanudar cambios de texto",
+  "customCards.editor.sync.updated": "Texto actualizado",
+  "customCards.editor.sync.check": "Revisa el texto impreso",
+  "customCards.editor.art.whole": "Carta completa",
+  "customCards.editor.check.ready": "Lista para jugar",
+  "customCards.editor.check.review": "Revisa antes de guardar",
+  "customCards.editor.check.saveAndReturn": "Guardar y volver",
   "customCards.editor.effects.options": "Opciones",
   "customCards.editor.effects.editText": "Editar el texto",
   "customCards.editor.effects.closeText": "Cerrar el texto",

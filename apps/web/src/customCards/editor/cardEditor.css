@@ -27,6 +27,14 @@
 .cc-editor-header .cc-back-link {
   justify-self: start;
   grid-area: back;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cc-editor-header .cc-back-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cc-editor-title {
@@ -99,7 +107,8 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--ds-space-2);
-  margin-top: var(--ds-space-8);
+  margin-top: var(--ds-space-5);
+  align-items: center;
 }
 
 @media (width >= 960px) {
@@ -141,7 +150,7 @@
 }
 
 @media (width < 600px) {
-  .cc-editor:has([data-design]) {
+  .cc-editor {
     gap: 4px;
   }
 
@@ -149,19 +158,54 @@
     padding-top: 4px;
   }
 
-  .cc-editor:has([data-design]) .cc-editor-header:has(.cc-editor-actions > :first-child:disabled + :disabled) {
+  .cc-editor-header:not([data-neighbors]) {
     grid-template-areas: "back state" "title actions";
   }
 
-  .cc-editor:has([data-design]) .cc-editor-actions:has(> :first-child:disabled + :disabled) > :nth-child(-n + 2) {
+  .cc-editor-title code {
     display: none;
   }
 
-  .cc-editor:has([data-design]) .cc-editor-title code {
-    display: none;
-  }
-
-  .cc-editor:has([data-design]) .cc-editor-actions {
+  .cc-editor-header:not([data-neighbors]) .cc-editor-actions {
     justify-self: end;
   }
+
+  .cc-editor-columns {
+    padding-top: var(--ds-space-2);
+  }
+
+  .cc-editor-actions > .aegis-button:last-child {
+    padding-inline: var(--ds-space-3);
+  }
+}
+
+.cc-editor-steps .aegis-button,
+.cc-editor .cc-preview-dock > .aegis-button {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+@media (width < 480px) {
+  .cc-editor .cc-wizard-steps li {
+    flex: 1 1 25%;
+    min-width: 0;
+  }
+
+  .cc-editor .cc-wizard-steps button {
+    gap: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cc-editor .cc-wizard-steps button i {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.cc-editor .cc-wizard-steps button[data-done]:not([aria-current]) i {
+  color: var(--ds-success);
+  background: var(--ds-success-soft);
+  box-shadow: none;
 }

@@ -148,7 +148,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.text.howTo":
     "Digite [ para ver gatilhos, < para palavras-chave ou comece a escrever uma ação em inglês.",
   "customCards.editor.art.title": "Arte da carta",
-  "customCards.editor.art.framed": "O Aegis desenha a moldura",
+  "customCards.editor.art.framed": "Ilustração",
   "customCards.editor.art.framedBody": "Adicione uma imagem. O Aegis desenha a moldura e o texto em volta.",
   "customCards.editor.art.full": "Minha imagem já é a carta inteira",
   "customCards.editor.art.fullBody": "Sua imagem já tem moldura e texto.",
@@ -187,6 +187,14 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
     "Esta carta não tem texto de efeito, então não há nada para configurar. Você pode usá-la em qualquer partida customizada.",
   "customCards.editor.effects.unusedScript":
     "Esta carta tem um script, mas nenhum texto de efeito. O Aegis não salva o script. Adicione texto de efeito para usá-lo.",
+  "customCards.editor.sync.pause": "Pausar atualização do texto",
+  "customCards.editor.sync.resume": "Retomar atualização do texto",
+  "customCards.editor.sync.updated": "Texto atualizado",
+  "customCards.editor.sync.check": "Confira o texto impresso",
+  "customCards.editor.art.whole": "Carta inteira",
+  "customCards.editor.check.ready": "Pronta para jogar",
+  "customCards.editor.check.review": "Revise antes de salvar",
+  "customCards.editor.check.saveAndReturn": "Salvar e voltar",
   "customCards.editor.effects.options": "Opções",
   "customCards.editor.effects.editText": "Editar todo o texto",
   "customCards.editor.effects.closeText": "Fechar texto",

@@ -65,7 +65,12 @@ export function CardEffectEditor({
       ))}
       <p className="cc-section-note">{t("customCards.editor.text.howTo")}</p>
       {hasText ? (
-        <button type="button" className="cc-design-review" onClick={onOpenEffects}>
+        <button
+          type="button"
+          className="cc-design-review"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onOpenEffects}
+        >
           {t("customCards.editor.design.review")}
           <Icons.ArrowRight size={15} />
         </button>

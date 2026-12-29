@@ -517,7 +517,7 @@
   font-weight: 600;
 }
 
-.cc-sentence[data-covered] .cc-clause-state {
+.cc-sentence[data-covered] .cc-clause-state:not([data-review]) {
   color: var(--ds-success);
 }
 

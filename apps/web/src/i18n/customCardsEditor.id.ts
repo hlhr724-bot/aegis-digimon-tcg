@@ -147,7 +147,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.howTo":
     "Ketik [ untuk pemicu, < untuk kata kunci, atau mulai ketik aksi dalam bahasa Inggris.",
   "customCards.editor.art.title": "Ilustrasi kartu",
-  "customCards.editor.art.framed": "Aegis menggambar bingkai",
+  "customCards.editor.art.framed": "Ilustrasi",
   "customCards.editor.art.framedBody": "Tambahkan gambar. Aegis menggambar bingkai dan teks di sekitarnya.",
   "customCards.editor.art.full": "Gambar saya sudah berupa kartu utuh",
   "customCards.editor.art.fullBody": "Gambar Anda sudah memiliki bingkai dan teks.",
@@ -186,6 +186,14 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
     "Kartu ini tidak memiliki teks efek, jadi tidak ada yang perlu diatur. Anda dapat memakainya di semua pertandingan kustom.",
   "customCards.editor.effects.unusedScript":
     "Kartu ini memiliki skrip tetapi tanpa teks efek. Aegis tidak menyimpan skripnya. Tambahkan teks efek untuk menggunakannya.",
+  "customCards.editor.sync.pause": "Jeda pembaruan teks",
+  "customCards.editor.sync.resume": "Lanjutkan pembaruan teks",
+  "customCards.editor.sync.updated": "Teks diperbarui",
+  "customCards.editor.sync.check": "Periksa teks yang dicetak",
+  "customCards.editor.art.whole": "Kartu lengkap",
+  "customCards.editor.check.ready": "Siap dimainkan",
+  "customCards.editor.check.review": "Periksa sebelum menyimpan",
+  "customCards.editor.check.saveAndReturn": "Simpan dan kembali",
   "customCards.editor.effects.options": "Opsi",
   "customCards.editor.effects.editText": "Edit teks",
   "customCards.editor.effects.closeText": "Tutup teks",

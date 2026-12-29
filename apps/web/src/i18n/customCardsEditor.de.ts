@@ -154,7 +154,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.howTo":
     "Geben Sie [ für Auslöser oder < für Schlüsselwörter ein oder beginnen Sie, eine Aktion auf Englisch zu schreiben.",
   "customCards.editor.art.title": "Kartenbild",
-  "customCards.editor.art.framed": "Aegis zeichnet den Rahmen",
+  "customCards.editor.art.framed": "Illustration",
   "customCards.editor.art.framedBody": "Fügen Sie ein Bild hinzu. Aegis zeichnet Rahmen und Text darum herum.",
   "customCards.editor.art.full": "Mein Bild ist die ganze Karte",
   "customCards.editor.art.fullBody": "Ihr Bild enthält bereits Rahmen und Text.",
@@ -193,6 +193,14 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
     "Diese Karte hat keinen Effekttext, daher muss nichts eingerichtet werden. Sie können sie in jedem Custom-Match spielen.",
   "customCards.editor.effects.unusedScript":
     "Diese Karte hat ein Skript, aber keinen Effekttext. Aegis speichert das Skript nicht. Fügen Sie Effekttext hinzu, um es zu nutzen.",
+  "customCards.editor.sync.pause": "Textänderungen pausieren",
+  "customCards.editor.sync.resume": "Textänderungen fortsetzen",
+  "customCards.editor.sync.updated": "Text aktualisiert",
+  "customCards.editor.sync.check": "Kartentext prüfen",
+  "customCards.editor.art.whole": "Ganze Karte",
+  "customCards.editor.check.ready": "Spielbereit",
+  "customCards.editor.check.review": "Vor dem Speichern prüfen",
+  "customCards.editor.check.saveAndReturn": "Speichern und zurück",
   "customCards.editor.effects.options": "Optionen",
   "customCards.editor.effects.editText": "Text bearbeiten",
   "customCards.editor.effects.closeText": "Text schließen",

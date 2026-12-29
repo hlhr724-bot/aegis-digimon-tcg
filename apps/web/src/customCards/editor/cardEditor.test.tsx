@@ -217,10 +217,39 @@ describe("card effects", () => {
     clickButton("Use this value");
     const value = await screen.findByRole("button", { name: "Change: 2" });
     expect(document.activeElement).toBe(value);
+    expect(screen.getByText("Text updated")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Effect" }).textContent).toContain("[On Play] Draw 2.");
     clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts.effectText).toBe("[On Play] Draw 2.");
     expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({ effects: [{ actions: [{ amount: 2 }] }] });
+  });
+
+  it("undoes each printed change together with the edited effect without asking for a new suggestion", async () => {
+    const suggest = vi.fn<typeof suggestDraw>(suggestDraw);
+    openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await screen.findByText("Understood");
+    selectEffectOption("Edit the text");
+    const printed = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" });
+    clickButton("Add a limit");
+    expect(printed.value).toBe("[On Play][Once Per Turn] Draw 1.");
+    clickButton("Change: 1");
+    clickButton("More: Cards to draw");
+    clickButton("Use this value");
+    expect(printed.value).toBe("[On Play][Once Per Turn] Draw 2.");
+    selectEffectOption("Keep it Manual");
+    clickButton("Make it automatic");
+    expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toContain("Draw 2 cards");
+    clickButton("Undo");
+    expect(printed.value).toBe("[On Play][Once Per Turn] Draw 1.");
+    expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toContain("Draw 1 card");
+    clickButton("Undo");
+    expect(printed.value).toBe("[On Play] Draw 1.");
+    expect(screen.getByText("Runs automatically")).toBeTruthy();
+    expect(suggest).toHaveBeenCalledTimes(1);
   });
 
   it("removes just the opponent draw inside a trash condition and can undo and save it", async () => {
@@ -251,6 +280,7 @@ describe("card effects", () => {
     expect(block.textContent).toContain("If your trash has at least 10 cards");
     expect(block.textContent).toContain("Draw 1 card");
     expect(block.textContent).not.toMatch(/opponent draws/);
+    expect(screen.queryByText("Check the printed text")).toBeNull();
     clickButton("Undo");
     expect(block.textContent).toContain("Your opponent draws 2 cards");
     remove();
@@ -298,15 +328,18 @@ describe("card effects", () => {
         }),
     });
     await screen.findByLabelText("Card name");
+    type("Effect", "[On Play] Everyone sings.");
     openStep(/Effects/);
     expect(await screen.findByText("When this card is played")).toBeTruthy();
     expect(screen.queryByRole("article", { name: "Effect 1" })).toBeNull();
     clickButton("Add an action");
     expect(screen.getByRole("dialog", { name: "What happens?" })).toBeTruthy();
     clickButton(/^Draw cards/);
+    expect(screen.getByText("You built this effect")).toBeTruthy();
     clickButton("Add a limit");
-    const row = screen.getAllByRole("listitem").find((item) => item.textContent?.includes("Everyone sings"));
-    expect(row?.textContent).toMatch(/You built this effect.*When this card is played.*Once per turn.*Draw 1 card/i);
+    const row = screen.getByRole("region", { name: "Effect" });
+    expect(row.textContent).toContain("[On Play][Once Per Turn] Everyone sings.");
+    expect(row.textContent).toMatch(/Text updated.*When this card is played.*Once per turn.*Draw 1 card/i);
     expect(getConfirmButton().disabled).toBe(false);
   });
 
@@ -414,7 +447,7 @@ describe("card effects", () => {
     expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" }).value).toBe(both);
   });
 
-  it("keeps an author’s changed action while correcting the printed sentence to match", async () => {
+  it("can pause automatic wording while correcting the printed sentence by hand", async () => {
     const { savedCards } = openCardEditor({
       set: createSetWithScript(DRAW_SCRIPT),
       cardNumber: 1,
@@ -423,11 +456,13 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     await screen.findByText("Understood");
+    selectEffectOption("Pause text updates");
     clickButton("Change: 1");
     clickButton("More: Cards to draw");
     clickButton("Use this value");
     clickButton("Edit sentence");
     const dialog = within(screen.getByRole("dialog", { name: "Edit sentence" }));
+    expect(dialog.getByRole<HTMLTextAreaElement>("textbox").value).toBe("[On Play] Draw 1.");
     fireEvent.change(dialog.getByRole("textbox"), { target: { value: "[On Play] Draw 2." } });
     fireEvent.click(dialog.getByRole("button", { name: "Apply changes" }));
     await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });

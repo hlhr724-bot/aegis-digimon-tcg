@@ -10,7 +10,7 @@ const EMPTY_SCRIPT: ScriptDraft = {
   text: "",
   origin: ScriptOrigin.SUGGESTION.value,
   isKeptManual: false,
-  previousTexts: [],
+  history: [],
 };
 
 export function createScriptDraft({ card, unconfirmedText }: Params): ScriptDraft {
@@ -23,7 +23,7 @@ export function createScriptDraft({ card, unconfirmedText }: Params): ScriptDraf
   const script = changeScriptText({ script: EMPTY_SCRIPT, text, origin });
   return {
     ...script,
-    previousTexts: [],
+    history: [],
     ...(isSaved && { confirmedKey: getConfirmationKey({ facts: card.facts, scriptText: text }) }),
   };
 }

@@ -21,7 +21,7 @@ const CHOICES: readonly {
   {
     artMode: CustomCardArtMode.FULL.value,
     icon: Icons.Cards,
-    titleKey: "customCards.editor.art.full",
+    titleKey: "customCards.editor.art.whole",
     bodyKey: "customCards.editor.art.fullBody",
   },
   {
@@ -34,20 +34,20 @@ const CHOICES: readonly {
 
 export function ArtModeChoices({ value, onChange }: Props) {
   const { t } = useTranslation();
+  const selected = CHOICES.find(({ artMode }) => artMode === value);
   return (
-    <div className="cc-art-modes" role="group" aria-label={t("customCards.editor.art.title")}>
-      {CHOICES.map(({ artMode, icon: Icon, titleKey, bodyKey }) => (
-        <button key={artMode} type="button" aria-pressed={artMode === value} onClick={() => onChange(artMode)}>
-          <i aria-hidden="true">
-            <Icon size={20} />
-          </i>
-          <span>
-            <b>{t(titleKey)}</b>
-            <small>{t(bodyKey)}</small>
-          </span>
-          {artMode === value ? <Icons.CircleCheck size={20} /> : null}
-        </button>
-      ))}
+    <div className="cc-art-selector">
+      <div className="cc-art-modes" role="group" aria-label={t("customCards.editor.art.title")}>
+        {CHOICES.map(({ artMode, icon: Icon, titleKey }) => (
+          <button key={artMode} type="button" aria-pressed={artMode === value} onClick={() => onChange(artMode)}>
+            <i aria-hidden="true">
+              <Icon size={20} />
+            </i>
+            <span>{t(titleKey)}</span>
+          </button>
+        ))}
+      </div>
+      {selected ? <p>{t(selected.bodyKey)}</p> : null}
     </div>
   );
 }

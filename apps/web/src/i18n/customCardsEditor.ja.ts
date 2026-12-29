@@ -145,7 +145,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.howTo":
     "[ で発揮タイミング、< でキーワードを検索できます。アクションは英語で入力してください。",
   "customCards.editor.art.title": "カードイラスト",
-  "customCards.editor.art.framed": "Aegisが枠を描画する",
+  "customCards.editor.art.framed": "イラスト",
   "customCards.editor.art.framedBody": "画像を追加してください。Aegisがその周りに枠とテキストを描画します。",
   "customCards.editor.art.full": "画像がカード全体になっている",
   "customCards.editor.art.fullBody": "画像にすでに枠とテキストが含まれています。",
@@ -184,6 +184,14 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
     "このカードには効果テキストがないため、設定は不要です。すべてのカスタム対戦で使えます。",
   "customCards.editor.effects.unusedScript":
     "このカードにはスクリプトがありますが効果テキストがありません。Aegisはこのスクリプトを保存しません。使うには効果テキストを追加してください。",
+  "customCards.editor.sync.pause": "テキストの自動更新を一時停止",
+  "customCards.editor.sync.resume": "テキストの自動更新を再開",
+  "customCards.editor.sync.updated": "テキストを更新しました",
+  "customCards.editor.sync.check": "カードのテキストを確認してください",
+  "customCards.editor.art.whole": "カード全体",
+  "customCards.editor.check.ready": "プレイ可能",
+  "customCards.editor.check.review": "保存前に確認",
+  "customCards.editor.check.saveAndReturn": "保存して戻る",
   "customCards.editor.effects.options": "オプション",
   "customCards.editor.effects.editText": "テキストを編集",
   "customCards.editor.effects.closeText": "テキストを閉じる",

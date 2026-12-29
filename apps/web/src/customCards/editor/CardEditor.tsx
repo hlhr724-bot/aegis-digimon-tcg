@@ -17,6 +17,7 @@ import { InheritedArtDialog } from "@/customCards/editor/art/InheritedArtDialog"
 import { getCardFootLayout } from "@/customCards/face/getCardFootLayout";
 import { ArtStep } from "@/customCards/editor/art/ArtStep";
 import { useCardArt } from "@/customCards/editor/art/useCardArt";
+import { CheckState } from "@/customCards/editor/check/CheckState";
 import { CheckStep } from "@/customCards/editor/check/CheckStep";
 import { listCardChecks } from "@/customCards/editor/check/listCardChecks";
 import { DetailsStep } from "@/customCards/editor/details/DetailsStep";
@@ -137,6 +138,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
 
   const usedSuggestion = useScriptSuggestion({
     setId,
+    reading: script.reading,
     facts: printedFacts,
     isEnabled: step === EditorStep.EFFECTS.value && hasCustomCardEffectText(printedFacts) && !hasTextProblem,
     onSuggestion: (suggestion) => setScript((current) => adoptSuggestion({ script: current, suggestion })),
@@ -311,6 +313,24 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const stepIndex = STEPS.findIndex(({ value }) => value === step);
   const previousStep = STEPS[stepIndex - 1];
   const nextStep = STEPS[stepIndex + 1];
+  const advance = nextStep ? (
+    <Button variant="secondary" onClick={() => openStep(nextStep.value)}>
+      {t(nextStep.labelKey)}
+      <Icons.ArrowRight size={16} />
+    </Button>
+  ) : null;
+  const shouldSave = isDirty || assignedNumber === undefined;
+  const finish =
+    step === EditorStep.CHECK.value ? (
+      <Button
+        variant="primary"
+        icon={shouldSave ? Icons.Check : Icons.ArrowLeft}
+        disabled={isSaving}
+        onClick={() => void saveThen(() => navigate(customCardsRoutes.setWorkspace({ setId })))}
+      >
+        {t(shouldSave ? "customCards.editor.check.saveAndReturn" : "customCards.editor.check.backToSet")}
+      </Button>
+    ) : null;
 
   return (
     <div ref={editorRef} className="cc-editor">
@@ -335,9 +355,11 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       )}
       <WizardSteps
         label={t("customCards.editor.steps")}
-        steps={STEPS.map(({ value, labelKey }) => ({
+        steps={STEPS.map(({ value, labelKey }, index) => ({
           value,
           label: t(labelKey),
+          isDone:
+            index < stepIndex && checks.every((check) => check.step !== value || check.state === CheckState.DONE.value),
           hasProblem:
             (value === EditorStep.DETAILS.value && problems.length > 0) ||
             (value === EditorStep.ART.value && art.error !== undefined) ||
@@ -353,7 +375,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               card={previewedCard}
               onOverflowsChange={setOverflows}
               onOpenPreview={() => setIsPreviewOpen(true)}
-              onOpenArt={() => openStep(EditorStep.ART.value)}
+              onOpenArt={() => {
+                if (artMode === CustomCardArtMode.NONE.value) {
+                  setArtMode(CustomCardArtMode.FRAMED.value);
+                }
+                openStep(EditorStep.ART.value);
+              }}
               onOpenInheritedArt={openInheritedArt}
               onOpenEffects={() => openStep(EditorStep.EFFECTS.value)}
               textSection={textSection}
@@ -387,6 +414,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           ) : null}
           {step === EditorStep.CHECK.value ? (
             <CheckStep checks={checks} onOpenStep={openStep}>
+              {isWide ? finish : null}
               <Button
                 variant="secondary"
                 icon={Icons.Bot}
@@ -397,9 +425,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               >
                 {t("customCards.editor.check.testBot")}
               </Button>
-              {isAutomatic ? null : <p>{t("customCards.editor.check.testBotManual")}</p>}
               <Button
-                variant="secondary"
+                variant="ghost"
+                icon={nextNumber ? Icons.ArrowRight : Icons.Plus}
                 disabled={isSaving}
                 onClick={() =>
                   void saveThen(() =>
@@ -409,23 +437,17 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               >
                 {t(nextNumber ? "customCards.editor.check.nextCard" : "customCards.editor.check.newCard")}
               </Button>
-              <Button variant="ghost" onClick={() => guardNavigate(customCardsRoutes.setWorkspace({ setId }))}>
-                {t("customCards.editor.check.backToSet")}
-              </Button>
+              {isAutomatic ? null : <p>{t("customCards.editor.check.testBotManual")}</p>}
             </CheckStep>
           ) : null}
-          {isWide || isDetails ? (
+          {(isWide || isDetails) && nextStep ? (
             <div className="cc-editor-steps">
               {previousStep ? (
-                <Button variant="ghost" onClick={() => openStep(previousStep.value)}>
-                  {t("customCards.action.back")}
+                <Button variant="ghost" icon={Icons.ArrowLeft} onClick={() => openStep(previousStep.value)}>
+                  {t(previousStep.labelKey)}
                 </Button>
               ) : null}
-              {nextStep ? (
-                <Button variant="secondary" onClick={() => openStep(nextStep.value)}>
-                  {t("customCards.action.next")}
-                </Button>
-              ) : null}
+              {advance}
             </div>
           ) : null}
         </div>
@@ -449,11 +471,8 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           onOpen={() => setIsPreviewOpen(true)}
         >
           {confirmation ? <ConfirmScriptButton {...confirmation} /> : null}
-          {nextStep && !needsConfirmation ? (
-            <Button variant="secondary" onClick={() => openStep(nextStep.value)}>
-              {t("customCards.action.next")}
-            </Button>
-          ) : null}
+          {needsConfirmation ? null : advance}
+          {finish ? <div className="cc-confirm">{finish}</div> : null}
         </PreviewDock>
       )}
       {isEditingInheritedArt && art.blob && canCropInheritedArt ? (

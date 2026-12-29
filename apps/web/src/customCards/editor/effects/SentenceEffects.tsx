@@ -43,7 +43,7 @@ type Props = {
   showsCardDetails?: boolean;
   isPrintedOnly?: boolean;
   messages: ReadbackMessages;
-  onEdited?: (script: CompiledCard) => void;
+  onEdited?: (script: CompiledCard, removedIndex?: number) => void;
 };
 
 type OpenDialog =
@@ -110,12 +110,12 @@ export function SentenceEffects({
       setDialog({ kind: "value", segment, token });
     });
 
-  function apply(validation: CustomScriptValidation) {
+  function apply(validation: CustomScriptValidation, removedIndex?: number) {
     setDialog(undefined);
     setIsRefused(!validation.isValid);
     if (validation.isValid) {
       const addedEffect = validation.script.effects.length > script.effects.length;
-      onEdited?.(validation.script);
+      onEdited?.(validation.script, removedIndex);
       requestAnimationFrame(() => {
         const root = rootRef.current;
         if (document.activeElement === document.body || (addedEffect && root?.contains(document.activeElement))) {
@@ -196,7 +196,7 @@ export function SentenceEffects({
             ? setCustomScriptValue({ script, path: listPath, value: undefined })
             : removeCustomScriptAction({ script, listPath, index: actionIndex }),
         ),
-      onRemoveEffect: () => apply(removeCustomScriptEffect({ script, index })),
+      onRemoveEffect: () => apply(removeCustomScriptEffect({ script, index }), index),
     };
   }
 

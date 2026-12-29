@@ -18,6 +18,7 @@ type Props = {
   id: string;
   row: SentenceRow;
   hasOtherSentences: boolean;
+  syncLabel?: TranslationKey;
   isStale: boolean;
   isKeptManual: boolean;
   onOpenCard: (cardId: string) => void;
@@ -66,6 +67,7 @@ export function SentenceItem({
   id,
   row,
   hasOtherSentences,
+  syncLabel,
   isStale,
   isKeptManual,
   onOpenCard,
@@ -89,12 +91,13 @@ export function SentenceItem({
   const isCollapsible = isCovered && hasOtherSentences && !isWide;
   const isOpen = isExpanded || !isCollapsible;
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
-  const StateIcon = isCovered ? Icons.CircleCheck : Icons.CircleAlert;
+  const reviewPrint = syncLabel === "customCards.editor.sync.check";
+  const StateIcon = isCovered && !reviewPrint ? Icons.CircleCheck : Icons.CircleAlert;
   const shortStateKey = getShortStateKey(row);
   const state = (
-    <span className="cc-clause-state">
+    <span className="cc-clause-state" data-review={reviewPrint || undefined} aria-live="polite">
       <StateIcon size={16} />
-      <span>{t(isOpen ? getStateKey(row) : shortStateKey)}</span>
+      <span>{t((isCovered && syncLabel) || (isOpen ? getStateKey(row) : shortStateKey))}</span>
     </span>
   );
 

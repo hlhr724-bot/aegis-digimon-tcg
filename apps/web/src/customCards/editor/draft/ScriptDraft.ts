@@ -1,6 +1,23 @@
+import type { CustomScriptSuggestion } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
+import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { CustomScriptTextValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import type { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
+
+export type PrintedChange = {
+  textKey: (typeof CustomTextSection)[keyof typeof CustomTextSection]["textKey"];
+  before: string;
+  after: string;
+};
+
+export type ScriptReading = { textKey: string; suggestion: CustomScriptSuggestion };
+
+type ScriptRevision = {
+  text: string;
+  origin: ScriptOrigin;
+  reading?: ScriptReading;
+  printedChange?: PrintedChange;
+};
 
 export type ScriptDraft = {
   text: string;
@@ -9,5 +26,7 @@ export type ScriptDraft = {
   lastValidScript?: CompiledCard;
   confirmedKey?: string;
   isKeptManual: boolean;
-  previousTexts: readonly string[];
+  isSyncPaused?: boolean;
+  history: readonly ScriptRevision[];
+  reading?: ScriptReading;
 };
