@@ -440,10 +440,6 @@ it.each<{ event: ServerEvent; text: string | undefined }>([
     text: "Grademon (EX13-057): chose “Delete 1 Digimon.”",
   },
   {
-    event: { kind: "effectOptionChosen", seat: 1, sourceCardId: "EX13-057", clause: "Sing a song.", isByHand: true },
-    text: "Grademon (EX13-057): resolving by hand “Sing a song.”",
-  },
-  {
     event: { kind: "blocked", blockerPermanentId: "perm-4", blockerCardId: "EX13-060" },
     text: "Alphamon (EX13-060) #4 blocked the attack",
   },

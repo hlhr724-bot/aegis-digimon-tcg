@@ -264,7 +264,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.manual.cost":
     "Vous ne pouvez jouer une carte manuelle que sur une table manuelle en salon privé. Elle est inutilisable contre le bot ou dans la file Custom.",
   "customCards.editor.manual.undo": "Rendre automatique",
-  "customCards.editor.manual.byHand": "Vous résolvez cela à la main sur la table.",
+  "customCards.editor.manual.atTable": "Vous résolvez cela à la main sur la table.",
   "customCards.editor.effect.label": "Effet {number}",
   "customCards.editor.effect.add": "Ajouter un effet",
   "customCards.editor.effect.addAnother": "Ajouter un autre effet",
@@ -499,11 +499,6 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "Quelqu’un l’a peut-être supprimée, ou le lien est incorrect.",
   "customCards.editor.missing.load": "Aegis n’a pas pu charger cette carte",
   "customCards.editor.missing.signIn": "Connectez-vous pour modifier des cartes",
-  "customCards.editor.byHand.choose": "Résoudre à la main",
-  "customCards.editor.byHand.state": "Vous résolvez ceci à la main",
-  "customCards.editor.byHand.whenTitle": "Quand résolvez-vous cette phrase ?",
-  "customCards.editor.byHand.note":
-    "À ce moment, le match s’arrête et vous montre la phrase et une liste d’outils. Vous l’exécutez vous-même.",
   "customCards.editor.printedOnly.choose": "Imprimée seulement : jamais exécutée",
   "customCards.editor.printedOnly.state": "Imprimée seulement : jamais exécutée",
   "customCards.editor.printedOnly.meaning":

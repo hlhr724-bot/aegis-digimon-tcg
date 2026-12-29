@@ -264,7 +264,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.manual.cost":
     "Sie können eine manuelle Karte nur an einem privaten manuellen Tisch spielen. Gegen den Bot oder in der Custom-Warteschlange ist sie nicht nutzbar.",
   "customCards.editor.manual.undo": "Automatisch machen",
-  "customCards.editor.manual.byHand": "Sie handeln dies am Tisch von Hand ab.",
+  "customCards.editor.manual.atTable": "Sie handeln dies am Tisch von Hand ab.",
   "customCards.editor.effect.label": "Effekt {number}",
   "customCards.editor.effect.add": "Effekt hinzufügen",
   "customCards.editor.effect.addAnother": "Weiteren Effekt hinzufügen",
@@ -503,11 +503,6 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "Vielleicht wurde sie gelöscht oder der Link ist falsch.",
   "customCards.editor.missing.load": "Aegis konnte diese Karte nicht laden",
   "customCards.editor.missing.signIn": "Melden Sie sich an, um Karten zu bearbeiten",
-  "customCards.editor.byHand.choose": "Von Hand ausführen",
-  "customCards.editor.byHand.state": "Sie führen dies selbst aus",
-  "customCards.editor.byHand.whenTitle": "Wann führen Sie diesen Satz aus?",
-  "customCards.editor.byHand.note":
-    "In diesem Moment hält das Match an und zeigt Ihnen den Satz und eine Liste von Werkzeugen. Sie führen ihn selbst aus.",
   "customCards.editor.printedOnly.choose": "Nur gedruckt: läuft nie",
   "customCards.editor.printedOnly.state": "Nur gedruckt: läuft nie",
   "customCards.editor.printedOnly.meaning":

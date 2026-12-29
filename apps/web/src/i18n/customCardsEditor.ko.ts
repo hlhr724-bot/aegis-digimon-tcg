@@ -251,7 +251,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.manual.cost":
     "수동 카드는 비공개 방의 수동 테이블에서만 플레이할 수 있습니다. 봇과 대전이나 Custom 대기열에서는 사용할 수 없습니다.",
   "customCards.editor.manual.undo": "자동으로 전환",
-  "customCards.editor.manual.byHand": "테이블에서 직접 처리합니다.",
+  "customCards.editor.manual.atTable": "테이블에서 직접 처리합니다.",
   "customCards.editor.effect.label": "효과 {number}",
   "customCards.editor.effect.add": "효과 추가",
   "customCards.editor.effect.addAnother": "다른 효과 추가",
@@ -484,10 +484,6 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "누군가 삭제했거나 링크가 잘못되었을 수 있습니다.",
   "customCards.editor.missing.load": "Aegis가 이 카드를 불러오지 못했습니다",
   "customCards.editor.missing.signIn": "카드를 편집하려면 로그인하세요",
-  "customCards.editor.byHand.choose": "직접 처리하기",
-  "customCards.editor.byHand.state": "직접 처리합니다",
-  "customCards.editor.byHand.whenTitle": "이 문장을 언제 처리하나요?",
-  "customCards.editor.byHand.note": "이 시점에 대전이 멈추고 문장과 도구 목록이 표시됩니다. 내용은 직접 실행합니다.",
   "customCards.editor.printedOnly.choose": "표기만: 실행되지 않음",
   "customCards.editor.printedOnly.state": "표기만: 실행되지 않음",
   "customCards.editor.printedOnly.meaning":

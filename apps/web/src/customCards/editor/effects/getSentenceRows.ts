@@ -4,7 +4,6 @@ import type {
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
-import { isByHandEffect } from "@aegis/shared/customCards/script/isByHandEffect";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
 import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
@@ -17,7 +16,6 @@ export type SentenceRow = {
   suggestedEffects: readonly CardEffect[];
   isUnderstood: boolean;
   isUnfinished: boolean;
-  isByHand: boolean;
   isPrintedOnly: boolean;
   missingDetails?: CompiledCard;
 };
@@ -55,7 +53,6 @@ function listRows({ suggestion, script }: Omit<Params, "isDual">): SentenceRow[]
       suggestedEffects: effects,
       isUnderstood: UNDERSTOOD_MATCHES.has(clause.match),
       isUnfinished: false,
-      isByHand: false,
       isPrintedOnly: script?.printedOnly?.includes(clause.text) === true,
       ...(clause.effectCount === 0 && { missingDetails }),
     };
@@ -100,10 +97,6 @@ export function getSentenceRows({ suggestion, script, isDual = false }: Params):
     });
     rows.forEach((row) => {
       row.effectIndexes.sort((first, second) => first - second);
-      row.isByHand = row.effectIndexes.some((index) => {
-        const effect = effects[index];
-        return effect !== undefined && isByHandEffect(effect);
-      });
       row.isUnfinished = row.effectIndexes.some((index) => {
         const effect = effects[index];
         return effect !== undefined && !hasScriptBehavior({ coverage: "full", residual: [], effects: [effect] });

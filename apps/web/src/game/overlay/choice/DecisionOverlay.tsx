@@ -23,7 +23,6 @@ import { playerFacingEffectClause, playerFacingPromptText } from "../effectText"
 import type { TriggerDetail } from "../types";
 import { DecisionBoardReturn } from "./DecisionBoardReturn";
 import { abstractTargetLabel } from "./decisionCandidateLabels";
-import { DecisionByHandTools } from "@/game/overlay/choice/DecisionByHandTools";
 import { DecisionCandidateGrid } from "./DecisionCandidateGrid";
 import { DecisionChoiceCards } from "./DecisionChoiceCards";
 import { DecisionChooseFooter } from "./DecisionChooseFooter";
@@ -154,7 +153,6 @@ export function DecisionOverlay({
   const choiceClauses = request.options?.choiceClauses;
   const isOptional = request.kind === "optional";
   const isChoose = request.kind === "chooseOption";
-  const isByHand = isChoose && request.options?.selectionContext === "resolveByHand";
   const isCardChoice =
     isChoose &&
     choiceEffects === undefined &&
@@ -261,7 +259,6 @@ export function DecisionOverlay({
 
   const sourceClause =
     contextText ??
-    (isByHand ? request.options?.effectText : undefined) ??
     (sourceCardId
       ? playerFacingEffectClause({
           cardId: request.options?.effectTextCardId ?? sourceCardId,
@@ -343,9 +340,6 @@ export function DecisionOverlay({
   ) : undefined;
 
   let headerTitle = translateCardText({ text: promptText, cardId: request.options?.effectTextCardId ?? sourceCardId });
-  if (isByHand) {
-    headerTitle = t("overlay.byHand.title");
-  }
   if (isResolutionPlan) {
     headerTitle = t("overlay.orderPendingEffects");
   }
@@ -577,14 +571,7 @@ export function DecisionOverlay({
             <DecisionChoiceCards candidates={candidates} wideDialog={wideDialog} largeCards={isCardChoice} />
           ) : null}
 
-          {isByHand ? (
-            <DecisionByHandTools
-              choices={choices}
-              doneIndex={declineIndex ?? 0}
-              onRespond={onRespond}
-              onOpenBoard={() => setIsViewingBoard(true)}
-            />
-          ) : isChoose && choiceEffects !== undefined ? (
+          {isChoose && choiceEffects !== undefined ? (
             <DecisionEffectChoice
               choices={choices}
               choiceEffects={choiceEffects}

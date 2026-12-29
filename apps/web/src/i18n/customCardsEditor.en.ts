@@ -249,7 +249,7 @@ export const customCardsEditorEn = {
   "customCards.editor.manual.cost":
     "You can play a Manual card only on a private manual table. You cannot use it against the bot or in the custom queue.",
   "customCards.editor.manual.undo": "Make it automatic",
-  "customCards.editor.manual.byHand": "You do this by hand at the table.",
+  "customCards.editor.manual.atTable": "You do this by hand at the table.",
   "customCards.editor.effect.label": "Effect {number}",
   "customCards.editor.effect.add": "Add an effect",
   "customCards.editor.effect.addAnother": "Add another effect",
@@ -481,11 +481,6 @@ export const customCardsEditorEn = {
   "customCards.editor.missing.body": "Someone may have deleted it, or the link is wrong.",
   "customCards.editor.missing.load": "Aegis could not load this card",
   "customCards.editor.missing.signIn": "Sign in to edit cards",
-  "customCards.editor.byHand.choose": "Resolve by hand",
-  "customCards.editor.byHand.state": "You resolve this by hand",
-  "customCards.editor.byHand.whenTitle": "When do you resolve this sentence?",
-  "customCards.editor.byHand.note":
-    "At this moment the match stops and shows you the sentence and a list of tools. You carry it out yourself.",
   "customCards.editor.printedOnly.choose": "Printed only: never runs",
   "customCards.editor.printedOnly.state": "Printed only: never runs",
   "customCards.editor.printedOnly.meaning":

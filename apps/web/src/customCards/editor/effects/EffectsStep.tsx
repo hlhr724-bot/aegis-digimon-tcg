@@ -375,7 +375,7 @@ export function EffectsStep({
                       }
                     >
                       {script.isKeptManual ? (
-                        <p className="cc-section-empty">{t("customCards.editor.manual.byHand")}</p>
+                        <p className="cc-section-empty">{t("customCards.editor.manual.atTable")}</p>
                       ) : (
                         <SentenceEffects
                           script={shownScript}

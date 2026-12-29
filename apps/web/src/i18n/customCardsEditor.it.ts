@@ -259,7 +259,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.manual.cost":
     "Puoi giocare una carta Manuale solo su un tavolo manuale in una stanza privata. Non puoi usarla contro il bot o in Coda Custom.",
   "customCards.editor.manual.undo": "Rendila automatica",
-  "customCards.editor.manual.byHand": "Risolvi questo a mano al tavolo.",
+  "customCards.editor.manual.atTable": "Risolvi questo a mano al tavolo.",
   "customCards.editor.effect.label": "Effetto {number}",
   "customCards.editor.effect.add": "Aggiungi un effetto",
   "customCards.editor.effect.addAnother": "Aggiungi un altro effetto",
@@ -493,11 +493,6 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "Qualcuno potrebbe averla eliminata, oppure il link è sbagliato.",
   "customCards.editor.missing.load": "Aegis non è riuscito a caricare questa carta",
   "customCards.editor.missing.signIn": "Accedi per modificare le carte",
-  "customCards.editor.byHand.choose": "Risolvi a mano",
-  "customCards.editor.byHand.state": "Risolvi questo a mano",
-  "customCards.editor.byHand.whenTitle": "Quando risolvi questa frase?",
-  "customCards.editor.byHand.note":
-    "In quel momento la partita si ferma e ti mostra la frase e un elenco di strumenti. La esegui tu.",
   "customCards.editor.printedOnly.choose": "Solo stampata: non si attiva mai",
   "customCards.editor.printedOnly.state": "Solo stampata: non si attiva mai",
   "customCards.editor.printedOnly.meaning":

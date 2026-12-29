@@ -256,7 +256,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.manual.cost":
     "Você só pode jogar uma carta Manual em uma sala privada na mesa manual. Ela não pode ser usada contra o bot nem na Fila Custom.",
   "customCards.editor.manual.undo": "Tornar automática",
-  "customCards.editor.manual.byHand": "Você mesmo resolve isso na mesa.",
+  "customCards.editor.manual.atTable": "Você mesmo resolve isso na mesa.",
   "customCards.editor.effect.label": "Efeito {number}",
   "customCards.editor.effect.add": "Adicionar efeito",
   "customCards.editor.effect.addAnother": "Adicionar outro efeito",
@@ -490,11 +490,6 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.missing.body": "Alguém pode tê-la excluído ou o link está errado.",
   "customCards.editor.missing.load": "O Aegis não conseguiu carregar esta carta",
   "customCards.editor.missing.signIn": "Entre para editar cartas",
-  "customCards.editor.byHand.choose": "Resolver à mão",
-  "customCards.editor.byHand.state": "Você resolve isto à mão",
-  "customCards.editor.byHand.whenTitle": "Quando você resolve esta frase?",
-  "customCards.editor.byHand.note":
-    "Nesse momento a partida para e mostra a frase e uma lista de ferramentas. Você mesmo a executa.",
   "customCards.editor.printedOnly.choose": "Só impressa: nunca é executada",
   "customCards.editor.printedOnly.state": "Só impressa: nunca é executada",
   "customCards.editor.printedOnly.meaning":

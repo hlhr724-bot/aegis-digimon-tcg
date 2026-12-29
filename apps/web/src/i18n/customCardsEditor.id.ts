@@ -257,7 +257,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.manual.cost":
     "Anda hanya bisa memainkan kartu Manual di meja manual dalam ruang pribadi. Anda tidak bisa memakainya melawan bot atau di antrean Custom.",
   "customCards.editor.manual.undo": "Jadikan otomatis",
-  "customCards.editor.manual.byHand": "Anda menyelesaikan ini sendiri di meja.",
+  "customCards.editor.manual.atTable": "Anda menyelesaikan ini sendiri di meja.",
   "customCards.editor.effect.label": "Efek {number}",
   "customCards.editor.effect.add": "Tambah efek",
   "customCards.editor.effect.addAnother": "Tambah efek lain",
@@ -491,11 +491,6 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.missing.body": "Mungkin seseorang sudah menghapusnya, atau tautannya salah.",
   "customCards.editor.missing.load": "Aegis tidak dapat memuat kartu ini",
   "customCards.editor.missing.signIn": "Masuk untuk mengedit kartu",
-  "customCards.editor.byHand.choose": "Selesaikan secara manual",
-  "customCards.editor.byHand.state": "Anda menyelesaikan ini secara manual",
-  "customCards.editor.byHand.whenTitle": "Kapan Anda menyelesaikan kalimat ini?",
-  "customCards.editor.byHand.note":
-    "Pada saat ini pertandingan berhenti dan menampilkan kalimat serta daftar alat. Anda menjalankannya sendiri.",
   "customCards.editor.printedOnly.choose": "Hanya tercetak: tidak pernah berjalan",
   "customCards.editor.printedOnly.state": "Hanya tercetak: tidak pernah berjalan",
   "customCards.editor.printedOnly.meaning":

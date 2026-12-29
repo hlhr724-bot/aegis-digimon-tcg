@@ -1,4 +1,3 @@
-import { getByHandToolLabel } from "@/game/overlay/choice/getByHandToolLabel";
 import { getLogCardName } from "@/game/log/getLogCardName";
 import { CardMovePosition } from "@aegis/shared/protocol/CardMovePosition";
 import { Zone, type Seat } from "@aegis/shared/schema/enums";
@@ -297,9 +296,9 @@ export function describeEvent({
       };
     case "effectOptionChosen":
       return {
-        text: t(event.isByHand ? "log.resolvesByHand" : "log.effectOptionChosen", {
+        text: t("log.effectOptionChosen", {
           card: getLogCardName({ cardId: event.sourceCardId, permanentId: event.sourcePermanentId }),
-          clause: getByHandToolLabel({ label: event.clause, t }),
+          clause: event.clause,
         }),
         kind: "sys",
         cardIds: [event.sourceCardId],
