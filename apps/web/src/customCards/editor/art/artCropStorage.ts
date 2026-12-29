@@ -1,8 +1,8 @@
-import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
+import type { CardArtPosition, CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
 
 const KEY_PREFIX = "aegis.custom-card-art-position.";
 
-function isArtCrop(value: unknown): value is CustomCardArtCrop {
+function isPosition(value: unknown): value is CardArtPosition {
   return (
     typeof value === "object" &&
     value !== null &&
@@ -14,7 +14,14 @@ export const artCropStorage = {
   read(hash: string): CustomCardArtCrop | undefined {
     try {
       const crop: unknown = JSON.parse(localStorage.getItem(`${KEY_PREFIX}${hash}`) ?? "null");
-      return isArtCrop(crop) ? crop : undefined;
+      if (!isPosition(crop)) {
+        return undefined;
+      }
+      if ("inherited" in crop && !isPosition(crop.inherited)) {
+        const { zoom, offsetX, offsetY } = crop;
+        return { zoom, offsetX, offsetY };
+      }
+      return crop;
     } catch {
       return undefined;
     }

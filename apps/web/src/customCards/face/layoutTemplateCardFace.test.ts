@@ -72,6 +72,34 @@ const link: Partial<CustomCardFacts> = {
 const threeColors = [CardColor.Blue, CardColor.Red, CardColor.Green];
 
 describe("template card face", () => {
+  it.each([
+    { kind: CardKind.Digimon },
+    { kind: CardKind.DigiEgg },
+    { kind: CardKind.Tamer },
+    { kind: CardKind.Digimon, securityEffectText: "[Security] Draw 1." },
+    { kind: CardKind.Digimon, ...ace },
+  ])("reuses the art inside the inherited window of $kind", (facts) => {
+    const { commands } = layout(facts);
+    const images = commands.filter((command) => command.kind === CustomCardFaceCommandKind.IMAGE.value);
+    expect(images).toHaveLength(2);
+    const [main, inherited] = images;
+    expect(main!.isInherited).toBeUndefined();
+    expect(inherited!.isInherited).toBe(true);
+    expect(inherited!.y).toBeGreaterThan(main!.y + main!.height);
+    expect(inherited!.y + inherited!.height).toBeLessThan(customCardLimits.faceHeight);
+    expect(inherited!.x + inherited!.width).toBeLessThan(customCardLimits.faceWidth / 4);
+  });
+
+  it("only places a thumbnail in a framed card with an inherited window", () => {
+    const images = (facts: Partial<CustomCardFacts>, mode: CustomCardArtMode) =>
+      layout(facts, mode).commands.filter((command) => command.kind === CustomCardFaceCommandKind.IMAGE.value);
+    expect(images({}, CustomCardArtMode.NONE.value)).toHaveLength(0);
+    expect(images({}, CustomCardArtMode.FULL.value)).toHaveLength(1);
+    for (const facts of [link, optionSide, { level: 6 }, { securityEffectText: "[Security] Draw 1." }]) {
+      expect(images({ ...facts, inheritedEffectText: undefined }, CustomCardArtMode.FRAMED.value)).toHaveLength(1);
+    }
+  });
+
   it("prints the facts over the frame layers of its color", () => {
     const { texts, layerNames, overflows } = layout();
     expect(texts.map((command) => command.text)).toEqual(

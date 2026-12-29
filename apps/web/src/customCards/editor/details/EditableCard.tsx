@@ -10,6 +10,7 @@ import type { PreviewedCard } from "@/customCards/editor/preview/PreviewedCard";
 import { CustomCardFacePreview } from "@/customCards/face/CustomCardFacePreview";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
 import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
+import { getCardFootLayout } from "@/customCards/face/getCardFootLayout";
 import { getCardSignature } from "@/customCards/face/getCardSignature";
 import { getCustomCardTemplateShape } from "@/customCards/face/getCustomCardTemplateShape";
 import { Icons } from "@/design/icons";
@@ -32,30 +33,12 @@ type Props = {
   onOpenEffect: (section: CustomTextSection) => void;
   onOpenPreview: () => void;
   onOpenArt: () => void;
+  onOpenInheritedArt?: () => void;
   onOpenEvolution?: () => void;
   onOpenKind: () => void;
   onOpenSpecial: () => void;
   onOpenTraits: () => void;
 };
-
-const { EFFECT, INHERITED, SECURITY, LINK, OPTION } = CustomTextSection;
-
-function getFootSections({ facts }: PreviewedCard) {
-  if (facts.optionName !== undefined) {
-    return [OPTION];
-  }
-  if (facts.linkDp !== undefined) {
-    return [LINK];
-  }
-  if (facts.overflowMemory !== undefined) {
-    return [INHERITED];
-  }
-  const filled = [INHERITED, SECURITY].filter(({ textKey }) => facts[textKey]?.trim());
-  if (filled.length) {
-    return filled;
-  }
-  return [facts.kind === CardKind.Option || facts.kind === CardKind.Tamer ? SECURITY : INHERITED];
-}
 
 export function EditableCard({
   card,
@@ -71,6 +54,7 @@ export function EditableCard({
   onOpenEffect,
   onOpenPreview,
   onOpenArt,
+  onOpenInheritedArt,
   onOpenEvolution,
   onOpenKind,
   onOpenSpecial,
@@ -82,7 +66,8 @@ export function EditableCard({
   const [effectTop, setEffectTop] = useState<number>();
   const { facts, artMode } = card;
   const full = artMode === CustomCardArtMode.FULL.value;
-  const { shapes, height } = customCardTemplateMetrics;
+  const { shapes, height, width } = customCardTemplateMetrics;
+  const { sections, inheritedBox } = getCardFootLayout(facts);
   const layout = shapes[getCustomCardTemplateShape(facts)];
   const mainBottom = layout.effectBottom / height;
   const mainTop = Math.min(mainBottom - 0.11, effectTop ?? mainBottom);
@@ -195,9 +180,26 @@ export function EditableCard({
                 {hasArt ? t("customCards.editor.step.art") : t("customCards.editor.art.add")}
               </span>
             </button>
-            <div className="cc-face-main">{renderEffect(EFFECT)}</div>
-            {layout.footHeight > 0 ? (
-              <div className="cc-face-foot">{getFootSections(card).map(renderEffect)}</div>
+            <div className="cc-face-main">{renderEffect(CustomTextSection.EFFECT)}</div>
+            {layout.footHeight > 0 ? <div className="cc-face-foot">{sections.map(renderEffect)}</div> : null}
+            {onOpenInheritedArt && inheritedBox ? (
+              <button
+                className="cc-face-action cc-face-inherited-art"
+                type="button"
+                title={t("customCards.editor.art.inherited")}
+                aria-label={t("customCards.editor.art.inherited")}
+                onClick={onOpenInheritedArt}
+                style={{
+                  top: (inheritedBox.y / height) * 100 + "%",
+                  left: (inheritedBox.x / width) * 100 + "%",
+                  width: (inheritedBox.width / width) * 100 + "%",
+                  height: (inheritedBox.height / height) * 100 + "%",
+                }}
+              >
+                <span className="cc-edit-dot">
+                  <Icons.Pencil size={12} />
+                </span>
+              </button>
             ) : null}
             {facts.form || facts.secondForm || facts.attributes.length || facts.types.length ? (
               <button

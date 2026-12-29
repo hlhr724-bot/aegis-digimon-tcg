@@ -605,3 +605,15 @@
     top: 12px;
   }
 }
+
+.cc-face-inherited-art {
+  z-index: 1;
+  border-radius: 0;
+}
+
+.cc-face-inherited-art .cc-edit-dot {
+  width: clamp(14px, 4.5cqi, 18px);
+  bottom: -5px;
+  right: -4px;
+  pointer-events: auto;
+}

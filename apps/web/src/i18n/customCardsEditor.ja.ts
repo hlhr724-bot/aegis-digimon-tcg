@@ -164,6 +164,9 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.art.ruleContent": "性的表現、過激な暴力、ヘイト、実在の人物は禁止です。",
   "customCards.editor.art.ruleCheck": "Aegisは受け入れる前にすべての画像をチェックします。",
   "customCards.editor.art.ruleFormat": "サイズ上限に収まるよう、大きい画像はAegisが縮小します。",
+  "customCards.editor.art.inherited": "進化元効果の画像",
+  "customCards.editor.art.inheritedHint":
+    "ドラッグでサムネイルの位置を調整します。拡大すると移動範囲が広がります。メイン画像には影響しません。",
   "customCards.editor.art.position": "画像の位置調整",
   "customCards.editor.art.resetPosition": "リセット",
   "customCards.editor.art.zoom": "ズーム",

@@ -144,3 +144,28 @@
     width: 84px;
   }
 }
+
+.cc-inherited-crop {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.cc-inherited-stage {
+  justify-self: center;
+  width: min(100%, 32dvh, 240px);
+  aspect-ratio: 1;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-fill);
+  box-shadow: var(--ds-shadow-card);
+  cursor: grab;
+  touch-action: none;
+}
+
+.cc-inherited-stage:active {
+  cursor: grabbing;
+}
+
+.cc-inherited-crop p {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}

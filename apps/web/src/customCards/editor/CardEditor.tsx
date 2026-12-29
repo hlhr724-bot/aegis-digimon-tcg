@@ -13,6 +13,8 @@ import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { WizardSteps } from "@/customCards/components/WizardSteps";
 import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
+import { InheritedArtDialog } from "@/customCards/editor/art/InheritedArtDialog";
+import { getCardFootLayout } from "@/customCards/face/getCardFootLayout";
 import { ArtStep } from "@/customCards/editor/art/ArtStep";
 import { useCardArt } from "@/customCards/editor/art/useCardArt";
 import { CheckStep } from "@/customCards/editor/check/CheckStep";
@@ -93,7 +95,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const [isDeleting, setIsDeleting] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-  const cardArt = useCardArt({ setId, savedHash: savedCard?.artImageHash ?? null });
+  const [isEditingInheritedArt, setIsEditingInheritedArt] = useState(false);
+  const cardArt = useCardArt({
+    setId,
+    savedHash: savedCard?.artImageHash ?? null,
+    savedFaceHash: savedCard?.faceImageHash ?? null,
+  });
   const { art, crop } = cardArt;
   const printedFacts = useMemo(() => getPrintedFacts(facts), [facts]);
   const parsedFacts = useMemo(() => parseCustomCardFacts(printedFacts), [printedFacts]);
@@ -109,6 +116,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const shownNumber = assignedNumber ?? getNextCardNumber(set.cards);
   const displayId = formatCustomCardDisplayId({ setCode, cardNumber: shownNumber });
   const shownArtMode = art.blob === null && art.hash === null ? CustomCardArtMode.NONE.value : artMode;
+
+  const canCropInheritedArt =
+    art.blob !== null &&
+    shownArtMode === CustomCardArtMode.FRAMED.value &&
+    !!getCardFootLayout(printedFacts).inheritedBox;
+  const openInheritedArt = canCropInheritedArt ? () => setIsEditingInheritedArt(true) : undefined;
 
   const draftKey = getDraftKey({
     facts: printedFacts,
@@ -213,7 +226,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         text: isOwnDraft && script.text !== "" ? script.text : null,
       });
       if (acceptedArt) {
-        artCropStorage.write({ hash: acceptedArt.hash, crop });
+        artCropStorage.write({ hash: card.faceImageHash ?? acceptedArt.hash, crop });
       }
       if (assignedNumber === undefined) {
         setAssignedNumber(targetNumber);
@@ -334,6 +347,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               onOverflowsChange={setOverflows}
               onOpenPreview={() => setIsPreviewOpen(true)}
               onOpenArt={() => openStep(EditorStep.ART.value)}
+              onOpenInheritedArt={openInheritedArt}
               onOpenEffects={() => openStep(EditorStep.EFFECTS.value)}
               textSection={textSection}
               onSelectSection={setTextSection}
@@ -345,7 +359,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
             />
           ) : null}
           {step === EditorStep.ART.value ? (
-            <ArtStep artMode={artMode} cardArt={cardArt} onArtModeChange={setArtMode} />
+            <ArtStep
+              onOpenInheritedArt={openInheritedArt}
+              artMode={artMode}
+              cardArt={cardArt}
+              onArtModeChange={setArtMode}
+            />
           ) : null}
           {step === EditorStep.EFFECTS.value ? (
             <EffectsStep
@@ -438,6 +457,17 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           ) : null}
         </PreviewDock>
       )}
+      {isEditingInheritedArt && art.blob && canCropInheritedArt ? (
+        <InheritedArtDialog
+          art={art.blob}
+          position={crop.inherited}
+          onClose={() => setIsEditingInheritedArt(false)}
+          onApply={(inherited) => {
+            cardArt.setCrop({ ...crop, inherited });
+            setIsEditingInheritedArt(false);
+          }}
+        />
+      ) : null}
       {isPreviewOpen && (!isWide || isDetails) ? (
         <SheetDialog title={t("customCards.editor.preview.title")} onClose={() => setIsPreviewOpen(false)}>
           <CardPreview card={previewedCard} isAutomatic={isAutomatic} sentences={sentences} />

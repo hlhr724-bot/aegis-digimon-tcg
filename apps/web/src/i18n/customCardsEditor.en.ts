@@ -161,6 +161,9 @@ export const customCardsEditorEn = {
   "customCards.editor.art.ruleContent": "No nudity, gore, hate, or real people.",
   "customCards.editor.art.ruleCheck": "Aegis checks every image before it accepts it.",
   "customCards.editor.art.ruleFormat": "Aegis makes large images smaller to fit the size limit.",
+  "customCards.editor.art.inherited": "Inherited effect image",
+  "customCards.editor.art.inheritedHint":
+    "Drag to frame the thumbnail. Zoom in to move it further. The main image stays in place.",
   "customCards.editor.art.position": "Position the image",
   "customCards.editor.art.resetPosition": "Reset",
   "customCards.editor.art.zoom": "Zoom",

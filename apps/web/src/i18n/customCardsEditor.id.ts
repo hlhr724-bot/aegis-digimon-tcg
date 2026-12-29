@@ -166,6 +166,9 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.art.ruleContent": "Tanpa ketelanjangan, kekerasan ekstrem, kebencian, atau orang nyata.",
   "customCards.editor.art.ruleCheck": "Aegis memeriksa setiap gambar sebelum menerimanya.",
   "customCards.editor.art.ruleFormat": "Aegis memperkecil gambar besar agar sesuai batas ukuran.",
+  "customCards.editor.art.inherited": "Gambar Inherited Effect",
+  "customCards.editor.art.inheritedHint":
+    "Seret untuk mengatur gambar mini. Perbesar agar bisa menggeser lebih jauh. Gambar utama tidak berubah.",
   "customCards.editor.art.position": "Atur posisi gambar",
   "customCards.editor.art.resetPosition": "Reset",
   "customCards.editor.art.zoom": "Perbesar",

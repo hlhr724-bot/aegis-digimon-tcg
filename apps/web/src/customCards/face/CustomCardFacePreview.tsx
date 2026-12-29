@@ -6,7 +6,7 @@ import { createCanvasTextMeasure } from "@/customCards/face/createCanvasTextMeas
 import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
 import type { CustomCardFaceInput } from "@/customCards/face/CustomCardFaceInput";
 import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
-import { decodeCustomArt } from "@/customCards/face/decodeCustomArt";
+import { useDecodedArt } from "@/customCards/face/useDecodedArt";
 import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
 import { layoutLoadedCardFace } from "@/customCards/face/layoutLoadedCardFace";
 import { loadCustomCardFaceFonts } from "@/customCards/face/loadCustomCardFaceFonts";
@@ -19,29 +19,6 @@ type Props = CustomCardFaceInput & {
   onEffectTopChange?: (top: number | undefined) => void;
   onOverflowsChange?: (overflows: CustomCardTextBlock[]) => void;
 };
-
-function useDecodedArt(art: Blob | string | null): ImageBitmap | null {
-  const [image, setImage] = useState<ImageBitmap | null>(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-    const decoding = art ? decodeCustomArt(art).catch(() => null) : Promise.resolve(null);
-    void decoding.then((decoded) => {
-      if (isCurrent) {
-        setImage(decoded);
-      } else {
-        decoded?.close();
-      }
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, [art]);
-
-  useEffect(() => () => image?.close(), [image]);
-
-  return image;
-}
 
 export function CustomCardFacePreview({
   facts,
@@ -58,7 +35,6 @@ export function CustomCardFacePreview({
   const reportedOverflowsRef = useRef<string | undefined>(undefined);
   const [displayWidth, setDisplayWidth] = useState(0);
   const image = useDecodedArt(artMode === CustomCardArtMode.NONE.value ? null : art);
-  const { zoom, offsetX, offsetY } = artCrop;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -93,7 +69,7 @@ export function CustomCardFacePreview({
         canvas.width = width;
         canvas.height = height;
       }
-      paintCustomCardFace({ context, commands, scale, art: image, crop: { zoom, offsetX, offsetY }, frameLayers });
+      paintCustomCardFace({ context, commands, scale, art: image, crop: artCrop, frameLayers });
       onEffectTopChange?.(effectTop);
       const overflowKey = overflows.join();
       if (reportedOverflowsRef.current !== overflowKey) {
@@ -132,9 +108,7 @@ export function CustomCardFacePreview({
     cardNumber,
     artMode,
     image,
-    zoom,
-    offsetX,
-    offsetY,
+    artCrop,
     displayWidth,
     onOverflowsChange,
     onEffectTopChange,

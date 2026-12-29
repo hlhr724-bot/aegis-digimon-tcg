@@ -15,6 +15,7 @@ import "@/customCards/editor/art/art.css";
 type Props = {
   artMode: CustomCardArtMode;
   cardArt: UsedCardArt;
+  onOpenInheritedArt?: () => void;
   onArtModeChange: (artMode: CustomCardArtMode) => void;
 };
 
@@ -26,7 +27,7 @@ const RULE_KEYS = [
   "customCards.editor.art.ruleFormat",
 ] as const;
 
-export function ArtStep({ artMode, cardArt, onArtModeChange }: Props) {
+export function ArtStep({ artMode, cardArt, onArtModeChange, onOpenInheritedArt }: Props) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDraggedOver, setIsDraggedOver] = useState(false);
@@ -107,7 +108,14 @@ export function ArtStep({ artMode, cardArt, onArtModeChange }: Props) {
             ))}
           </ul>
           {isPositionKnown ? null : <Alert tone="info">{t("customCards.editor.art.positionUnknown")}</Alert>}
-          {blob ? <ArtPosition crop={crop} onChange={setCrop} /> : null}
+          {blob ? (
+            <ArtPosition crop={crop} onChange={(position) => setCrop({ ...position, inherited: crop.inherited })} />
+          ) : null}
+          {onOpenInheritedArt ? (
+            <Button variant="secondary" icon={Icons.Pencil} onClick={onOpenInheritedArt}>
+              {t("customCards.editor.art.inherited")}
+            </Button>
+          ) : null}
         </>
       )}
     </div>

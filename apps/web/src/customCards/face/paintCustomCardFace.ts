@@ -1,3 +1,4 @@
+import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
 import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
 import type { CustomCardFaceCommand, FaceFill } from "@/customCards/face/CustomCardFaceCommand";
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
@@ -55,7 +56,11 @@ export function paintCustomCardFace({ context, commands, scale, art, crop, frame
       }
       case CustomCardFaceCommandKind.IMAGE.value:
         if (art) {
-          const source = getArtSourceBox({ image: art, slot: command, crop });
+          const source = getArtSourceBox({
+            image: art,
+            slot: command,
+            crop: command.isInherited ? (crop.inherited ?? defaultCustomCardArtCrop) : crop,
+          });
           context.drawImage(
             art,
             source.x,

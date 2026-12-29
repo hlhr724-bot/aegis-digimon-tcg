@@ -156,6 +156,8 @@ export const customCardsEditorZhTW: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.art.ruleContent": "禁止裸露、極端暴力、仇恨內容或真人照片。",
   "customCards.editor.art.ruleCheck": "Aegis 在採用前會檢查每一張圖片。",
   "customCards.editor.art.ruleFormat": "Aegis 會將較大的圖片縮小以符合大小限制。",
+  "customCards.editor.art.inherited": "繼承效果圖片",
+  "customCards.editor.art.inheritedHint": "拖曳圖片調整縮圖。放大後可移動的範圍更大。主圖保持不變。",
   "customCards.editor.art.position": "調整圖片位置",
   "customCards.editor.art.resetPosition": "重設",
   "customCards.editor.art.zoom": "縮放",

@@ -173,6 +173,9 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.art.ruleContent": "Keine Nacktheit, keine extreme Gewalt, kein Hass und keine echten Personen.",
   "customCards.editor.art.ruleCheck": "Aegis prüft jedes Bild vor der Annahme.",
   "customCards.editor.art.ruleFormat": "Aegis verkleinert große Bilder, damit sie ins Größenlimit passen.",
+  "customCards.editor.art.inherited": "Bild für den vererbten Effekt",
+  "customCards.editor.art.inheritedHint":
+    "Ziehen Sie das Bild, um den Ausschnitt zu wählen. Vergrößern Sie es für mehr Spielraum. Das Hauptbild bleibt unverändert.",
   "customCards.editor.art.position": "Bild ausrichten",
   "customCards.editor.art.resetPosition": "Zurücksetzen",
   "customCards.editor.art.zoom": "Zoom",

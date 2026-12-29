@@ -5,12 +5,15 @@ import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceComm
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
 import { getTemplateBox } from "@/customCards/face/getTemplateBox";
 
-type Params = { box: FaceBox; setName: string; glyphColors: { top: string; bottom: string } };
+type Params = { isArtShown: boolean; box: FaceBox; setName: string; glyphColors: { top: string; bottom: string } };
 
 const GLYPH_SHARE = 0.72;
 
-export function buildTemplateSetEmblem({ box, setName, glyphColors }: Params): CustomCardFaceCommand[] {
+export function buildTemplateSetEmblem({ box, setName, glyphColors, isArtShown }: Params): CustomCardFaceCommand[] {
   const window = getTemplateBox(box);
+  if (isArtShown) {
+    return [{ kind: CustomCardFaceCommandKind.IMAGE.value, ...window, isInherited: true }];
+  }
   const size = window.height * GLYPH_SHARE;
   const glyph = {
     seed: setName,

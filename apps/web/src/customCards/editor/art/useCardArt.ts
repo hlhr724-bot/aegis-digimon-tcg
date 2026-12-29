@@ -9,7 +9,7 @@ import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
 import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
 import { normalizeCustomArtImage } from "@/customCards/face/normalizeCustomArtImage";
 
-type Params = { setId: string; savedHash: string | null };
+type Params = { setId: string; savedHash: string | null; savedFaceHash: string | null };
 type AcceptedArt = { blob: Blob; hash: string };
 
 export type UsedCardArt = {
@@ -24,14 +24,18 @@ export type UsedCardArt = {
 
 const EMPTY_ART: CardArt = { blob: null, hash: null, status: ArtStatus.EMPTY.value };
 
-export function useCardArt({ setId, savedHash }: Params): UsedCardArt {
+export function useCardArt({ setId, savedHash, savedFaceHash }: Params): UsedCardArt {
   const [art, setArt] = useState<CardArt>(() =>
     savedHash === null ? EMPTY_ART : { blob: null, hash: savedHash, status: ArtStatus.LOADING.value },
   );
-  const [crop, setCrop] = useState(() => (savedHash && artCropStorage.read(savedHash)) || defaultCustomCardArtCrop);
-  const [isPositionKnown, setIsPositionKnown] = useState(
-    () => savedHash === null || artCropStorage.read(savedHash) !== undefined,
-  );
+  const [savedCrop] = useState(() => {
+    if (!savedHash) {
+      return undefined;
+    }
+    return (savedFaceHash && artCropStorage.read(savedFaceHash)) || artCropStorage.read(savedHash);
+  });
+  const [crop, setCrop] = useState(savedCrop ?? defaultCustomCardArtCrop);
+  const [isPositionKnown, setIsPositionKnown] = useState(savedHash === null || savedCrop !== undefined);
   const latestRequest = useRef(0);
   const pendingArt = useRef<Promise<AcceptedArt>>(undefined);
 

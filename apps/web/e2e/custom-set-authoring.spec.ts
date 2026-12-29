@@ -403,3 +403,76 @@ test("an author edits the card face and its effects at desktop and phone widths"
   const saved = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
   expect(saved.cards[0]!.facts).not.toHaveProperty("creatorName");
 });
+
+test("the inherited thumbnail can be reframed without moving the main art", async ({ api, signUp }) => {
+  const { page, account } = await signUp({ name: "Art Designer" });
+  const { setId } = await api.request<OwnCustomSet>({
+    account,
+    method: "POST",
+    path: "/account/custom-sets",
+    body: { setCode: "ART", name: "Tricolor", description: "" },
+  });
+  await page.setViewportSize({ width: 1360, height: 920 });
+  await page.goto(`/community/custom/sets/${setId}/edit`);
+  await openNewCard({ page, name: "Prismon" });
+  const face = page.getByRole("region", { name: "Card preview" });
+  const thumbnail = face.getByRole("button", { name: "Inherited effect image" });
+  const steps = page.getByRole("navigation", { name: "Card steps" });
+  const dialog = page.getByRole("dialog", { name: "Inherited effect image" });
+  const zoom = dialog.getByRole("slider", { name: "Zoom" });
+  await expect(thumbnail).toHaveCount(0);
+  await steps.getByRole("button", { name: "Art" }).click();
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 600;
+    const context = canvas.getContext("2d")!;
+    ["#ff0000", "#00ff00", "#0000ff"].forEach((color, column) => {
+      context.fillStyle = color;
+      context.fillRect(column * 200, 0, 200, 600);
+    });
+    return canvas.toDataURL().split(",")[1]!;
+  });
+  await page.getByLabel("Image file", { exact: true }).setInputFiles({
+    name: "stripes.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(data, "base64"),
+  });
+  await expect(page.getByText("Image accepted")).toBeVisible();
+  await page.getByRole("button", { name: "Inherited effect image" }).click();
+  await zoom.press("End");
+  await dialog.getByRole("slider", { name: "Move left or right" }).press("End");
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("slider", { name: "Zoom" })).toHaveValue("1");
+  await steps.getByRole("button", { name: "Details" }).click();
+  const readColors = () =>
+    face.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+      const channel = (x: number, y: number) => {
+        const pixel = canvas.getContext("2d")!.getImageData(canvas.width * x, canvas.height * y, 1, 1).data;
+        return pixel.findIndex((value) => value > 220);
+      };
+      return [channel(0.5, 0.38), channel(0.138, 0.935)];
+    });
+  await expect.poll(readColors).toEqual([1, 2]);
+  await saveCard(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.reload();
+  await page.evaluate(() => document.documentElement.classList.toggle("dark", true));
+  await expect.poll(readColors).toEqual([1, 2]);
+  await thumbnail.click();
+  await expect(zoom).toHaveValue("3");
+  await expect(dialog.getByRole("button", { name: "Done" })).toBeEnabled();
+  await dialog.getByRole("button", { name: "Reset" }).click();
+  await expect(zoom).toHaveValue("1");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await thumbnail.click();
+  await expect(zoom).toHaveValue("3");
+  const stage = dialog.getByRole("img", { name: "Inherited effect image" });
+  await expect(dialog.getByRole("button", { name: "Done" })).toBeEnabled();
+  const bounds = (await stage.boundingBox())!;
+  await stage.hover({ position: { x: 8, y: 20 } });
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width - 8, bounds.y + 20);
+  await page.mouse.up();
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect.poll(readColors).toEqual([1, 1]);
+});

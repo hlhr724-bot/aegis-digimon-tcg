@@ -170,6 +170,9 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.art.ruleContent": "Niente nudità, violenza estrema, odio o persone reali.",
   "customCards.editor.art.ruleCheck": "Aegis controlla ogni immagine prima di accettarla.",
   "customCards.editor.art.ruleFormat": "Aegis riduce le immagini grandi per rispettare il limite di dimensione.",
+  "customCards.editor.art.inherited": "Immagine dell’effetto ereditato",
+  "customCards.editor.art.inheritedHint":
+    "Trascina per inquadrare la miniatura. Ingrandisci per spostarla di più. L’immagine principale resta al suo posto.",
   "customCards.editor.art.position": "Posiziona l'immagine",
   "customCards.editor.art.resetPosition": "Ripristina",
   "customCards.editor.art.zoom": "Zoom",

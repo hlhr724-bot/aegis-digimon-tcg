@@ -164,6 +164,9 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.art.ruleContent": "노출, 극단적인 폭력, 혐오, 실존 인물은 허용되지 않습니다.",
   "customCards.editor.art.ruleCheck": "Aegis는 승인하기 전에 모든 이미지를 검사합니다.",
   "customCards.editor.art.ruleFormat": "크기 제한에 맞추기 위해 큰 이미지는 Aegis가 축소합니다.",
+  "customCards.editor.art.inherited": "진화원 효과 이미지",
+  "customCards.editor.art.inheritedHint":
+    "드래그해서 썸네일 위치를 조정하세요. 확대하면 더 많이 움직일 수 있습니다. 메인 이미지는 그대로 유지됩니다.",
   "customCards.editor.art.position": "이미지 위치 조정",
   "customCards.editor.art.resetPosition": "초기화",
   "customCards.editor.art.zoom": "확대/축소",

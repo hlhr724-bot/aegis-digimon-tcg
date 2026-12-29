@@ -37,7 +37,7 @@ export type FaceTextCommand = {
   isSideways?: boolean;
 };
 
-export type FaceImageCommand = FaceBox & { kind: typeof CustomCardFaceCommandKind.IMAGE.value };
+export type FaceImageCommand = FaceBox & { kind: typeof CustomCardFaceCommandKind.IMAGE.value; isInherited?: boolean };
 
 export type FaceLayerCommand = FaceBox & {
   kind: typeof CustomCardFaceCommandKind.LAYER.value;

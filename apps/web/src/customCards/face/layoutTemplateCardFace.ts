@@ -3,6 +3,8 @@ import { buildCustomCardBackdropCommands } from "@/customCards/face/buildCustomC
 import { buildTemplateCostCircle } from "@/customCards/face/buildTemplateCostCircle";
 import { buildTemplateEvoCosts } from "@/customCards/face/buildTemplateEvoCosts";
 import { buildTemplateFrame } from "@/customCards/face/buildTemplateFrame";
+import { buildTemplateSetEmblem } from "@/customCards/face/buildTemplateSetEmblem";
+import { getCardFootLayout } from "@/customCards/face/getCardFootLayout";
 import { buildTemplateHeader } from "@/customCards/face/buildTemplateHeader";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
@@ -38,7 +40,7 @@ type Params = {
   measure: FaceTextMeasurer;
 };
 type Result = { effectTop: number; commands: CustomCardFaceCommand[]; overflows: CustomCardTextBlock[] };
-type FootParams = Pick<Params, "facts" | "setName" | "glyphColors" | "measure"> & {
+type FootParams = Pick<Params, "facts" | "measure"> & {
   shape: CustomCardTemplateShape;
   colors: readonly CustomCardFrameColor[];
   optionColors: readonly CustomCardFrameColor[];
@@ -79,7 +81,11 @@ export function layoutTemplateCardFace({
   const effect = layoutTemplateEffect({ facts, shape, colors, minTop, measure });
   const name = layoutTemplateNameBand({ facts, displayId, shape, colors, measure });
   const traits = layoutTemplateTraits({ facts, shape, colors, measure });
-  const foot = layoutFoot({ facts, shape, colors, optionColors, setName, glyphColors, measure });
+  const foot = layoutFoot({ facts, shape, colors, optionColors, measure });
+  const { inheritedBox } = getCardFootLayout(facts);
+  const inheritedArt = inheritedBox
+    ? buildTemplateSetEmblem({ box: inheritedBox, setName, glyphColors, isArtShown })
+    : [];
   const artSlot = getTemplateBox({
     x: WINDOW.left,
     y: WINDOW.top,
@@ -95,6 +101,7 @@ export function layoutTemplateCardFace({
       ...buildTemplateFrame({ facts, shape, colors, optionColors }),
       ...effect.text,
       ...foot.commands,
+      ...inheritedArt,
       ...name.commands,
       ...traits.commands,
       ...buildTemplateEvoCosts(getEvoRingLayout({ groups, effectTop: effect.top })),

@@ -37,6 +37,7 @@ type Props = {
   card: PreviewedCard;
   onOverflowsChange: (overflows: CustomCardTextBlock[]) => void;
   onOpenArt: () => void;
+  onOpenInheritedArt?: () => void;
   onOpenEffects: () => void;
   onOpenPreview: () => void;
   textSection: CustomTextSection;
@@ -59,6 +60,7 @@ export function DetailsStep({
   onOverflowsChange,
   onOpenPreview,
   onOpenArt,
+  onOpenInheritedArt,
   onOpenEffects,
   textSection,
   onSelectSection,
@@ -130,6 +132,7 @@ export function DetailsStep({
         onOverflowsChange={onOverflowsChange}
         onOpenPreview={onOpenPreview}
         onOpenArt={onOpenArt}
+        onOpenInheritedArt={onOpenInheritedArt}
         onOpenKind={() => kindRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()}
         onOpenSpecial={() => openGroup(specialRef.current)}
         onOpenTraits={() => openGroup(traitsRef.current)}

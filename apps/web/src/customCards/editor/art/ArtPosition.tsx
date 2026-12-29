@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { CustomCardArtCrop } from "@/customCards/face/CustomCardArtCrop";
+import type { CardArtPosition } from "@/customCards/face/CustomCardArtCrop";
 import { defaultCustomCardArtCrop } from "@/customCards/face/defaultCustomCardArtCrop";
 import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
@@ -7,9 +7,9 @@ import type { TranslationKey } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/art/art.css";
 
-type Props = { crop: CustomCardArtCrop; onChange: (crop: CustomCardArtCrop) => void };
+type Props = { crop: CardArtPosition; onChange: (crop: CardArtPosition) => void };
 
-const CONTROLS: readonly { field: keyof CustomCardArtCrop; labelKey: TranslationKey; min: number; max: number }[] = [
+const CONTROLS: readonly { field: keyof CardArtPosition; labelKey: TranslationKey; min: number; max: number }[] = [
   { field: "zoom", labelKey: "customCards.editor.art.zoom", min: 1, max: 3 },
   { field: "offsetX", labelKey: "customCards.editor.art.horizontal", min: -1, max: 1 },
   { field: "offsetY", labelKey: "customCards.editor.art.vertical", min: -1, max: 1 },

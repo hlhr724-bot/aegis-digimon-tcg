@@ -2,7 +2,6 @@ import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts"
 import { buildFaceText } from "@/customCards/face/buildFaceText";
 import { buildSectionTextCommands } from "@/customCards/face/buildSectionTextCommands";
 import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
-import { buildTemplateSetEmblem } from "@/customCards/face/buildTemplateSetEmblem";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
@@ -21,8 +20,6 @@ type Params = {
   facts: CustomCardFacts;
   overflowMemory: number;
   colors: readonly CustomCardFrameColor[];
-  setName: string;
-  glyphColors: { top: string; bottom: string };
   measure: FaceTextMeasurer;
 };
 type Result = { commands: CustomCardFaceCommand[]; cutBlocks: CustomCardTextBlock[] };
@@ -37,7 +34,6 @@ const REMINDER = {
     { x: 640, baseline: 3777 },
   ],
 } as const;
-const EMBLEM = { x: 283, y: 3850, width: 231, height: 226 };
 const INHERITED = { left: 590, top: 3842, bottom: 4095 };
 const PRINTED_DASH = { x: 600, y: 3900, width: 140, height: 130, cleanX: 760 };
 
@@ -55,14 +51,7 @@ function buildDashCover(color: CustomCardFrameColor): CustomCardFaceCommand {
   });
 }
 
-export function layoutTemplateAceFoot({
-  facts,
-  overflowMemory,
-  colors,
-  setName,
-  glyphColors,
-  measure,
-}: Params): Result {
+export function layoutTemplateAceFoot({ facts, overflowMemory, colors, measure }: Params): Result {
   const text = facts.inheritedEffectText?.trim() ?? "";
   const height = getTemplateY(INHERITED.bottom - INHERITED.top);
   const fit = fitCustomCardSections({
@@ -95,7 +84,6 @@ export function layoutTemplateAceFoot({
           align: "left",
         }),
       ),
-      ...buildTemplateSetEmblem({ box: EMBLEM, setName, glyphColors }),
       ...(text === "" ? [] : [buildDashCover(colors[0] ?? "white")]),
       ...fit.sections.flatMap((section) =>
         buildSectionTextCommands({
