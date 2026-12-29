@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.114.0-beta",
+    "releasedAt": "2026-12-28",
+    "summaryKey": "releases.1.114.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.114.0-beta.feature.replayFriend"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.114.0-beta.fix.matchAnswerOnRight"
+      },
+      {
+        "textKey": "releases.1.114.0-beta.fix.acceptOnRight"
+      },
+      {
+        "textKey": "releases.1.114.0-beta.fix.pageLoadLinks"
+      }
+    ]
+  },
+  {
     "version": "1.113.0-beta",
     "releasedAt": "2026-12-28",
     "summaryKey": "releases.1.113.0-beta.summary",
