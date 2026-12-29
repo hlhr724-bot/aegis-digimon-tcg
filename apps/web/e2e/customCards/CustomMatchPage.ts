@@ -69,6 +69,22 @@ export class CustomMatchPage {
     await expect(this.ownField.getByRole("img", { name }).first()).toBeVisible();
   }
 
+  async dragToBattleArea(name: string): Promise<Locator> {
+    await this.waitForOwnTurn();
+    await this.game.endBreeding();
+    const confirmation = this.page.getByRole("dialog", { name: "Confirm action", exact: true });
+    await expect(async () => {
+      if (!(await confirmation.isVisible())) {
+        await this.hand
+          .getByRole("button", { name: `Select ${name}` })
+          .last()
+          .dragTo(this.page.locator('[data-drop="battle-you"]').first(), { timeout: 5_000 });
+      }
+      await expect(confirmation).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    return confirmation;
+  }
+
   async surrender(): Promise<void> {
     await this.page.getByRole("button", { name: "Surrender", exact: true }).click();
     await this.page
