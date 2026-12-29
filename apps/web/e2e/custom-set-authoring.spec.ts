@@ -347,6 +347,17 @@ test("an author edits the card face and its effects at desktop and phone widths"
   await expect(text).toHaveValue("[On Play] ＜Draw 1＞ ");
   await text.blur();
   await checkControls({ page, controls: [name, creator, level, dp, cost, purple, effect, inherited] });
+  const evolution = face.getByRole("button", { name: "Edit Digivolution costs" });
+  const addCost = page.getByRole("button", { name: "Add a digivolution cost" });
+  await evolution.click();
+  await addCost.click();
+  const memoryCosts = page.getByRole("textbox", { name: "Memory cost", exact: true });
+  await memoryCosts.first().fill("4");
+  await addCost.click();
+  await expect(memoryCosts.nth(1)).toHaveValue("4");
+  const levels = page.getByText(/^Digivolution costs/);
+  await expect(levels).toHaveText(/^Digivolution costs\s*Lv\.3$/);
+  await levels.click();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.evaluate(() => document.documentElement.classList.toggle("dark", true));
   await creator.click();
@@ -359,8 +370,13 @@ test("an author edits the card face and its effects at desktop and phone widths"
   await expect(field).toBeFocused();
   await field.fill("[When Attacking] Gain 1 memory.");
   await sheet.getByRole("button", { name: "Done" }).click();
-  await face.getByRole("button", { name: "Edit Digivolution costs" }).click();
-  await page.getByRole("button", { name: "Add a digivolution cost" }).click();
+  await evolution.click();
+  const secondCost = memoryCosts.nth(1);
+  await secondCost.fill("3");
+  await secondCost.press("Enter");
+  await levels.click();
+  await evolution.locator(".cc-face-evo-strip").click();
+  await expect(secondCost).toHaveValue("3");
   await saveCard(page);
   const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
   expect(cards[0]!.facts).toMatchObject({
@@ -373,7 +389,10 @@ test("an author edits the card face and its effects at desktop and phone widths"
     colors: ["Purple", "Black"],
     effectText: "[On Play] ＜Draw 1＞",
     inheritedEffectText: "[When Attacking] Gain 1 memory.",
-    evoCosts: [{ level: 3, memoryCost: 2 }],
+    evoCosts: [
+      { color: "Purple", level: 3, memoryCost: 4 },
+      { color: "Black", level: 3, memoryCost: 3 },
+    ],
   });
   await page.reload();
   await expect(creator).toHaveValue("Maré Roxa");

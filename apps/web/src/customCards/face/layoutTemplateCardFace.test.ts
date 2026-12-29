@@ -135,8 +135,64 @@ describe("template card face", () => {
     expect(second?.x).toBeCloseTo((first?.x ?? 0) + (first?.width ?? 0));
   });
 
+  it("shares one number and one ring across all colors at the same level and cost", () => {
+    const evoCosts = [CardColor.Purple, CardColor.Black].map((color) => ({ color, level: 3, memoryCost: 2 }));
+    const { texts, layers, layerNames } = layout({ evoCosts });
+    expect(layerNames.filter((name) => name.startsWith("evo-ring"))).toEqual(["evo-ring-first"]);
+    const discs = layers.filter(({ layer }) => layer.startsWith("evo-disc"));
+    expect(discs.map(({ layer }) => layer)).toEqual(["evo-disc-purple", "evo-disc-black"]);
+    expect(discs[0]!.clipPath).toBeTruthy();
+    expect(discs[0]!.clipPath).not.toEqual(discs[1]!.clipPath);
+    const numbers = texts.filter(({ text }) => text === "Lv.3" || text === "2");
+    expect(numbers.map(({ text }) => text)).toEqual(["Lv.3", "2"]);
+    expect(numbers[0]!.x).toEqual(numbers[1]!.x);
+  });
+
+  it("keeps different costs next to their level and combines colors sharing a price", () => {
+    const { commands, texts, layerNames } = layout({
+      evoCosts: [
+        { color: CardColor.Blue, level: 4, memoryCost: 0 },
+        { color: CardColor.Red, level: 3, memoryCost: 2 },
+        { color: CardColor.Yellow, level: 4, memoryCost: 20 },
+        { color: CardColor.Purple, level: 4, memoryCost: 0 },
+      ],
+    });
+    expect(layerNames.filter((name) => name.startsWith("evo-ring"))).toEqual(["evo-ring-first", "evo-ring"]);
+    const levels = texts.filter(({ text }) => text.startsWith("Lv.") && text.length > 3);
+    expect(levels.map(({ text }) => text)).toEqual(["Lv.4", "Lv.3"]);
+    const costs = texts.filter(({ text }) => ["0", "20", "2"].includes(text));
+    expect(costs.map(({ text }) => text)).toEqual(["0", "20", "2"]);
+    expect(costs[0]!.x).toBeGreaterThan(levels[0]!.x);
+    expect(costs[1]!.x).toBeGreaterThan(costs[0]!.x);
+    expect(costs[2]!.x).toEqual(levels[1]!.x);
+    const fills = commands.flatMap((command) =>
+      command.kind === CustomCardFaceCommandKind.PATH.value ? [command.fill] : [],
+    );
+    expect(fills).toEqual(
+      expect.arrayContaining([customCardFrameFills.blue, customCardFrameFills.purple, customCardFrameFills.yellow]),
+    );
+  });
+
+  it("fits seven different two-digit costs on one level without reaching the signature", () => {
+    const evoCosts = COLORS.filter((color) => color !== CardColor.None).map((color, index) => ({
+      color,
+      level: 3,
+      memoryCost: customCardLimits.evoMemoryCostMax - index,
+    }));
+    const { texts, layerNames } = layout({ evoCosts });
+    expect(layerNames.filter((name) => name.startsWith("evo-ring"))).toEqual(["evo-ring-first"]);
+    const costs = texts.filter(({ text }) => /^\d{2}$/.test(text));
+    expect(costs.map(({ text }) => text)).toEqual(evoCosts.map(({ memoryCost }) => String(memoryCost)));
+    expect(costs).toHaveLength(customCardLimits.evoCostsMax);
+    for (const [index, cost] of costs.entries()) {
+      const right = cost.x + cost.font.size / 2;
+      const next = costs[index + 1];
+      expect(right).toBeLessThan(next ? next.x - next.font.size / 2 : customCardLimits.faceWidth * 0.9);
+    }
+  });
+
   it("keeps a full-length effect text below four digivolution costs", () => {
-    const evoCosts = [3, 4, 5, 6].map((memoryCost) => ({ color: CardColor.Blue, level: 4, memoryCost }));
+    const evoCosts = [3, 4, 5, 6].map((level) => ({ color: CardColor.Blue, level, memoryCost: 3 }));
     const text = longText(1000);
     const { texts, layers, overflows } = layout({ effectText: text, evoCosts });
     const lines = texts.filter(

@@ -1,24 +1,19 @@
-import type { EvoCost } from "@aegis/shared/cards/types";
+import { buildEvoCostStrip } from "@/customCards/face/buildEvoCostStrip";
 import { buildFaceText } from "@/customCards/face/buildFaceText";
 import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
 import type { CustomCardFaceCommand, FaceBox } from "@/customCards/face/CustomCardFaceCommand";
-import { customCardEvoRingMetrics } from "@/customCards/face/customCardEvoRingMetrics";
-import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
 import { getCenteredBaseline } from "@/customCards/face/getCenteredBaseline";
 import { getCustomCardFrameColors } from "@/customCards/face/getCustomCardFrameColors";
-import { getEvoCostsScale } from "@/customCards/face/getEvoCostsScale";
+import type { EvoRingLayout } from "@/customCards/face/getEvoRingLayout";
 import { getTemplateBox } from "@/customCards/face/getTemplateBox";
 import { getTemplateFont } from "@/customCards/face/getTemplateFont";
 import { getTemplateInk } from "@/customCards/face/getTemplateInk";
 import { getTemplateY } from "@/customCards/face/getTemplateY";
-import { groupEvoCosts, type EvoCostGroup } from "@/customCards/face/groupEvoCosts";
 
-type Params = { evoCosts: readonly EvoCost[]; bottom: number };
-type GroupParams = { group: EvoCostGroup; index: number; scale: number };
 type SectorParams = { disc: FaceBox; index: number; count: number };
 
-const CENTER_X = 339;
 const DISC = { x: 115, y: 108, size: 272 };
+const LEVEL_ONLY = { centerY: 244, size: 102 };
 const LEVEL = { centerY: 178, size: 66 };
 const COST = { centerY: 282, size: 158 };
 const TEXT_CENTER_X = 251;
@@ -29,22 +24,20 @@ function buildSectorPath({ disc, index, count }: SectorParams): string {
   const centerX = x + width / 2;
   const centerY = y + height / 2;
   const getPoint = (step: number) => {
-    const angle = FIRST_SECTOR_ANGLE + (step * 2 * Math.PI) / count;
+    const angle = (count === 2 ? Math.PI / 2 : FIRST_SECTOR_ANGLE) + (step * 2 * Math.PI) / count;
     return `${centerX + Math.cos(angle) * width} ${centerY + Math.sin(angle) * width}`;
   };
   return `M${centerX} ${centerY}L${getPoint(index)}A${width} ${width} 0 0 1 ${getPoint(index + 1)}Z`;
 }
 
-function buildGroup({ group, index, scale }: GroupParams): CustomCardFaceCommand[] {
-  const colors = getCustomCardFrameColors(group.colors);
-  const top = customCardTemplateMetrics.evoTop + index * customCardEvoRingMetrics.step * scale;
+function buildGroup({ group, ring, scale, strip }: EvoRingLayout, index: number): CustomCardFaceCommand[] {
+  const colors = getCustomCardFrameColors(group.costs.flatMap((cost) => cost.colors));
   const place = (x: number, y: number, size: number): FaceBox => ({
-    x: CENTER_X + (x - customCardEvoRingMetrics.centerX) * scale,
-    y: top + y * scale,
+    x: ring.x + x * scale,
+    y: ring.y + y * scale,
     width: size * scale,
     height: size * scale,
   });
-  const ring = place(0, 0, customCardEvoRingMetrics.size);
   const disc = place(DISC.x, DISC.y, DISC.size);
   const ink = getTemplateInk(colors);
   const buildText = (text: string, { centerY, size: templateSize }: { centerY: number; size: number }) => {
@@ -60,6 +53,7 @@ function buildGroup({ group, index, scale }: GroupParams): CustomCardFaceCommand
     });
   };
   return [
+    ...(strip ? buildEvoCostStrip({ costs: group.costs, box: getTemplateBox(strip) }) : []),
     ...colors.map((color, colorIndex) =>
       buildTemplateLayer({
         layer: `evo-disc-${color}`,
@@ -70,13 +64,11 @@ function buildGroup({ group, index, scale }: GroupParams): CustomCardFaceCommand
     ),
     buildTemplateLayer({ layer: index === 0 ? "evo-ring-first" : "evo-ring", box: ring }),
     ...colors.map((color) => buildTemplateLayer({ layer: `evo-wedge-${color}`, box: ring })),
-    buildText(`Lv.${group.level}`, LEVEL),
-    buildText(String(group.memoryCost), COST),
+    buildText(`Lv.${group.level}`, strip ? LEVEL_ONLY : LEVEL),
+    ...(strip ? [] : [buildText(String(group.costs[0]!.memoryCost), COST)]),
   ];
 }
 
-export function buildTemplateEvoCosts({ evoCosts, bottom }: Params): CustomCardFaceCommand[] {
-  const groups = groupEvoCosts(evoCosts);
-  const scale = getEvoCostsScale({ count: groups.length, height: bottom - customCardTemplateMetrics.evoTop });
-  return groups.flatMap((group, index) => buildGroup({ group, index, scale }));
+export function buildTemplateEvoCosts(layout: readonly EvoRingLayout[]): CustomCardFaceCommand[] {
+  return layout.flatMap(buildGroup);
 }

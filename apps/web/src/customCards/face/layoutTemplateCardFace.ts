@@ -9,12 +9,14 @@ import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCom
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
 import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
 import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
+import { customCardEvoRingMetrics } from "@/customCards/face/customCardEvoRingMetrics";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
 import { CustomCardTemplateShape } from "@/customCards/face/CustomCardTemplateShape";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { getCustomCardFrameColors } from "@/customCards/face/getCustomCardFrameColors";
 import { getCustomCardTemplateShape } from "@/customCards/face/getCustomCardTemplateShape";
 import { getEvoCostsMinHeight } from "@/customCards/face/getEvoCostsMinHeight";
+import { getEvoRingLayout } from "@/customCards/face/getEvoRingLayout";
 import { getTemplateBox } from "@/customCards/face/getTemplateBox";
 import { groupEvoCosts } from "@/customCards/face/groupEvoCosts";
 import { layoutTemplateAceFoot } from "@/customCards/face/layoutTemplateAceFoot";
@@ -43,7 +45,6 @@ type FootParams = Pick<Params, "facts" | "setName" | "glyphColors" | "measure"> 
 };
 
 const WINDOW = { left: 165, right: 2805, top: 145 };
-const EVO_GAP = 20;
 
 function layoutFoot({ optionColors, ...params }: FootParams) {
   const { facts, shape, measure } = params;
@@ -73,8 +74,8 @@ export function layoutTemplateCardFace({
   const shape = getCustomCardTemplateShape(facts);
   const colors = getCustomCardFrameColors(facts.colors);
   const optionColors = getCustomCardFrameColors(facts.optionColors ?? []);
-  const evoCount = groupEvoCosts(facts.evoCosts).length;
-  const minTop = evoTop + getEvoCostsMinHeight(evoCount) + EVO_GAP;
+  const groups = groupEvoCosts(facts.evoCosts);
+  const minTop = evoTop + getEvoCostsMinHeight(groups.length) + customCardEvoRingMetrics.effectGap;
   const effect = layoutTemplateEffect({ facts, shape, colors, minTop, measure });
   const name = layoutTemplateNameBand({ facts, displayId, shape, colors, measure });
   const traits = layoutTemplateTraits({ facts, shape, colors, measure });
@@ -96,7 +97,7 @@ export function layoutTemplateCardFace({
       ...foot.commands,
       ...name.commands,
       ...traits.commands,
-      ...buildTemplateEvoCosts({ evoCosts: facts.evoCosts, bottom: effect.top - EVO_GAP }),
+      ...buildTemplateEvoCosts(getEvoRingLayout({ groups, effectTop: effect.top })),
       ...buildTemplateCostCircle({ facts, shape, colors }),
       ...buildTemplateHeader({ facts, shape, colors }),
       ...mark,

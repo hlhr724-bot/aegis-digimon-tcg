@@ -96,15 +96,19 @@ describe("card face fields", () => {
     expect(printed).toEqual(expect.arrayContaining(["SECURITY EFFECT", "Security"]));
   });
 
-  it("merges digivolution costs that differ only by color", () => {
-    const { printed } = layout({
+  it("prints each level once and keeps the colors of every cost without a template", () => {
+    const { printed, texts } = layout({
       evoCosts: [
         { color: CardColor.Blue, level: 4, memoryCost: 3 },
         { color: CardColor.Yellow, level: 4, memoryCost: 3 },
-        { color: CardColor.Red, level: 4, memoryCost: 5 },
+        { color: CardColor.Red, level: 4, memoryCost: 0 },
       ],
     });
-    expect(printed.filter((text) => text === "Lv.4")).toHaveLength(2);
+    expect(printed.filter((text) => text === "Lv.4")).toHaveLength(1);
+    const costs = texts.filter(({ text }) => text === "3" || text === "0");
+    expect(costs.map(({ text }) => text)).toEqual(["3", "0"]);
+    expect(costs[0]!.y).toEqual(costs[1]!.y);
+    expect(costs[0]!.x).toBeLessThan(costs[1]!.x);
   });
 });
 

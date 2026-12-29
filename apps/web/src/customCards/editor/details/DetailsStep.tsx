@@ -7,7 +7,7 @@ import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSect
 import { getDefaultAceOverflow } from "@aegis/shared/customCards/getDefaultAceOverflow";
 import { hasPrintedCopyLimit } from "@aegis/shared/customCards/hasPrintedCopyLimit";
 import { PackRarity } from "@aegis/shared/packOpening/PackRarity";
-import { CardColor, CardKind } from "@aegis/shared/schema/enums";
+import { CardKind } from "@aegis/shared/schema/enums";
 import { SegmentedControl } from "@/customCards/components/SegmentedControl";
 import { CardEffectEditor } from "@/customCards/editor/details/CardEffectEditor";
 import { ColorField } from "@/customCards/editor/details/ColorField";
@@ -25,6 +25,7 @@ import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import type { PreviewedCard } from "@/customCards/editor/preview/PreviewedCard";
 import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
+import { groupEvoCosts } from "@/customCards/face/groupEvoCosts";
 import { Icons } from "@/design/icons";
 import { Button, Field, Switch } from "@/design/primitives";
 import { useMediaQuery } from "@/design/useMediaQuery";
@@ -242,17 +243,18 @@ export function DetailsStep({
             <summary>
               <Icons.ArrowUp size={18} />
               {t("customCards.editor.evo.title")}
-              <small>{facts.evoCosts.length || null}</small>
+              <small>
+                {groupEvoCosts(facts.evoCosts)
+                  .map((group) => `Lv.${group.level}`)
+                  .join(" · ")}
+              </small>
               <Icons.ChevronDown size={18} />
             </summary>
             <div className="cc-design-fold">
               <EvoCostRows
                 costs={facts.evoCosts}
-                newCost={{
-                  color: facts.colors[facts.evoCosts.length] ?? facts.colors[0] ?? CardColor.Red,
-                  level: Math.max(customCardLimits.evoLevelMin, level - 1),
-                  memoryCost: 2,
-                }}
+                colors={facts.colors}
+                level={Math.max(customCardLimits.evoLevelMin, level - 1)}
                 problems={problems}
                 onChange={(evoCosts) => onChange({ evoCosts })}
               />

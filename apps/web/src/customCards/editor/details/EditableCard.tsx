@@ -3,6 +3,7 @@ import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { CardKind } from "@aegis/shared/schema/enums";
+import { EditEvoCostsButton } from "@/customCards/editor/details/EditEvoCostsButton";
 import { FieldProblem } from "@/customCards/editor/details/FieldProblem";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import type { PreviewedCard } from "@/customCards/editor/preview/PreviewedCard";
@@ -89,7 +90,6 @@ export function EditableCard({
   const creatorLabel = t("customCards.editor.details.creatorName");
   const signature = getCardSignature(facts.creatorName);
   const art = t("customCards.editor.art.title");
-  const hasEvolution = facts.evoCosts.length > 0;
   const hasArt = artMode !== CustomCardArtMode.NONE.value;
   const variables = {
     "--cc-frame-color": paletteFor(facts.colors).base,
@@ -177,25 +177,11 @@ export function EditableCard({
               onClick={onOpenKind}
             />
             {onOpenEvolution ? (
-              <button
-                className="cc-face-action cc-face-evo"
-                data-filled={hasEvolution || undefined}
-                type="button"
-                title={t("customCards.editor.evo.title")}
-                aria-label={t("customCards.editor.design.edit", { field: t("customCards.editor.evo.title") })}
-                onClick={onOpenEvolution}
-              >
-                {hasEvolution ? (
-                  <span className="cc-edit-dot">
-                    <Icons.Pencil size={12} />
-                  </span>
-                ) : (
-                  <>
-                    <Icons.Plus size={14} />
-                    {t("game.fate.digivolve")}
-                  </>
-                )}
-              </button>
+              <EditEvoCostsButton
+                costs={facts.evoCosts}
+                effectTop={(effectTop ?? mainBottom) * height}
+                onOpen={onOpenEvolution}
+              />
             ) : null}
             <button
               className="cc-face-action cc-face-art"

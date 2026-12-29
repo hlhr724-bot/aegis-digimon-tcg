@@ -1,7 +1,7 @@
 import type { EvoCost } from "@aegis/shared/cards/types";
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
-import type { CardColor } from "@aegis/shared/schema/enums";
+import { CardColor } from "@aegis/shared/schema/enums";
 import { FieldProblem } from "@/customCards/editor/details/FieldProblem";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
@@ -13,13 +13,22 @@ import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
   costs: readonly EvoCost[];
-  newCost: EvoCost;
+  colors: readonly CardColor[];
+  level: number;
   problems: readonly CustomCardFactsProblem[];
   onChange: (costs: EvoCost[]) => void;
 };
 
-export function EvoCostRows({ costs, newCost, problems, onChange }: Props) {
+export function EvoCostRows({ costs, colors, level, problems, onChange }: Props) {
   const { t } = useTranslation();
+
+  function addCost() {
+    const atLevel = costs.filter((cost) => cost.level === level);
+    const choices = [...colors, ...(COLOR_KEYS as readonly CardColor[])];
+    const color = choices.find((choice) => !atLevel.some((cost) => cost.color === choice)) ?? CardColor.Red;
+    const memoryCost = atLevel.at(-1)?.memoryCost ?? 2;
+    onChange([...costs, { color, level, memoryCost }]);
+  }
 
   function changeCost(index: number, change: Partial<EvoCost>) {
     onChange(costs.map((cost, position) => (position === index ? { ...cost, ...change } : cost)));
@@ -49,7 +58,7 @@ export function EvoCostRows({ costs, newCost, problems, onChange }: Props) {
             value={cost.level}
             min={customCardLimits.evoLevelMin}
             max={customCardLimits.evoLevelMax}
-            onChange={(level) => changeCost(index, { level })}
+            onChange={(nextLevel) => changeCost(index, { level: nextLevel })}
           />
           <Stepper
             label={t("customCards.editor.evo.cost")}
@@ -71,7 +80,7 @@ export function EvoCostRows({ costs, newCost, problems, onChange }: Props) {
         </fieldset>
       ))}
       {costs.length < customCardLimits.evoCostsMax ? (
-        <Button variant="secondary" size="sm" icon={Icons.Plus} onClick={() => onChange([...costs, newCost])}>
+        <Button variant="secondary" size="sm" icon={Icons.Plus} onClick={addCost}>
           {t("customCards.editor.evo.add")}
         </Button>
       ) : null}

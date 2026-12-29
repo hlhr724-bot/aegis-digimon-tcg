@@ -171,8 +171,9 @@
 }
 
 .cc-face-evo {
+  --cc-evo-left: 3cqi;
   top: 17%;
-  left: 3%;
+  left: var(--cc-evo-left);
   z-index: 1;
 }
 
@@ -189,11 +190,28 @@
 
 .cc-face-evo[data-filled] {
   width: 18%;
-  bottom: max(55%, calc(100% - var(--cc-effect-y)));
 }
 
-.cc-face-evo .cc-edit-dot {
+.cc-face-evo-strip {
+  position: absolute;
+  border-radius: 0 4px 4px 0;
+}
+
+.cc-face-evo:is(:hover, :focus-visible) .cc-face-evo-strip {
+  outline: 2px solid var(--ds-ink-accent);
+  outline-offset: 1px;
+}
+
+.cc-face-evo > .cc-edit-dot {
   top: 10cqi;
+  pointer-events: auto;
+}
+
+.cc-face-evo-strip .cc-edit-dot {
+  top: 50%;
+  left: calc(100% + 3px);
+  transform: translateY(-50%);
+  pointer-events: auto;
 }
 
 .cc-face-main,
