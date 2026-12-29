@@ -933,6 +933,17 @@ export class AegisRoom extends Room<{
       }
     }
     if (account) {
+      if (this.customMatch && !this.isPrivate && !this.isBotRoom && this.accountByClient.size > 0) {
+        try {
+          const blockedIds = await findBlockedAccountIds({ db: this.accounts().pool, accountId: account.id });
+          if ([...this.accountByClient.values()].some((id) => blockedIds.has(id))) {
+            return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_FULL.value });
+          }
+        } catch (error) {
+          await this.releaseAccountRoom(account.id);
+          throw error;
+        }
+      }
       this.accountByClient.set(client.sessionId, account.id);
       if (account.avatarUrl) {
         this.liveAvatarUrlByClient.set(client.sessionId, account.avatarUrl);
@@ -3024,17 +3035,10 @@ export class AegisRoom extends Room<{
   }
 
   getQuickMatchAccountId(): string | undefined {
-    if (
-      this.isPrivate ||
-      this.isBotRoom ||
-      this.isRankedRoom ||
-      this.isTournamentRoom ||
-      this.customMatch ||
-      this.matchStartRequested
-    ) {
+    if (this.isPrivate || this.isBotRoom || this.isRankedRoom || this.isTournamentRoom || this.matchStartRequested) {
       return undefined;
     }
-    return this.deckOwnerBySeat.get(0);
+    return this.customMatch ? this.accountByClient.values().next().value : this.deckOwnerBySeat.get(0);
   }
 
   /** Idempotent: only the first caller (ready-gate or timeout) actually starts the match. */

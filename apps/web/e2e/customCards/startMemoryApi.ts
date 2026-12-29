@@ -23,7 +23,6 @@ export async function startMemoryApi() {
       NODE_ENV: "test",
       NODE_OPTIONS: "--max-old-space-size=2048",
       PORT: API_PORT,
-      AEGIS_CUSTOM_CARDS: "everyone",
       AEGIS_TRUSTED_PROXY_HOPS: "0",
       AEGIS_WEB_URL: `http://127.0.0.1:${WEB_PORT}`,
     },

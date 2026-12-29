@@ -54,10 +54,12 @@ describe("custom cards audience", () => {
     expect((await server.call({ method: "GET", path: "/account/custom-sets", user: staff })).status).toBe(200);
   });
 
-  it("lets signed-out guests read published sets while the audience is everyone", async () => {
+  it.each([undefined, "everyone"])("opens published sets to guests with audience %s", async (audience) => {
+    vi.stubEnv("AEGIS_CUSTOM_CARDS", audience);
     const author = await server.createUser("Author");
     const setId = await server.createPublishedSet({ user: author });
     expect(await server.read({ method: "GET", path: "/community/custom-sets/configuration" })).toMatchObject({
+      audience: "everyone",
       canUse: true,
     });
     expect(await server.read({ method: "GET", path: `/community/custom-sets/${setId}` })).toMatchObject({

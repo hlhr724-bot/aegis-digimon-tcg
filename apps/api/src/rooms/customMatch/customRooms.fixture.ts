@@ -13,6 +13,7 @@ import type { GameEngine } from "#api/engine/GameEngine";
 import { RED_DECK } from "#api/engine/testDecks";
 import { AegisRoom, roomRegistry } from "#api/rooms/AegisRoom";
 import { defineAegisRooms } from "#api/rooms/defineAegisRooms";
+import { installQuickMatchPreference } from "#api/rooms/installQuickMatchPreference";
 import { installPrivateRoomRoutes } from "#api/rooms/privateRoomRoutes";
 import { installSpectatorRoutes } from "#api/rooms/spectatorRoutes";
 
@@ -36,6 +37,7 @@ export async function startCustomRooms() {
   const server = new Server({ transport: createGameTransport({ server: http }), gracefullyShutdown: false });
   defineAegisRooms(server);
   await server.listen(0, "127.0.0.1");
+  const restorePreference = installQuickMatchPreference({ accounts: cards.accounts, canCreate: () => true });
   const app = express();
   app.use(express.json());
   installPrivateRoomRoutes(app);
@@ -107,6 +109,7 @@ export async function startCustomRooms() {
   }
 
   async function close(): Promise<void> {
+    restorePreference();
     for (const socket of sockets) {
       socket.close();
     }

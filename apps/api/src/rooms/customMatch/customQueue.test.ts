@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { CUSTOM_QUEUE_ANY } from "@aegis/shared/customCards/customQueueAny";
 import { ROOM_TYPE_CUSTOM } from "@aegis/shared/protocol/messages";
+import { BlockStore } from "#api/blocks/BlockStore";
 import type { CustomCardsUser } from "#api/customCards/customCardsServer.fixture";
 import { roomRegistry } from "#api/rooms/AegisRoom";
 import {
@@ -47,6 +48,34 @@ function leave({ room, sessionId }: RoomPlayer): void {
 }
 
 describe("custom queue", () => {
+  it.each([false, true])("keeps blocked accounts apart with the same-version limit set to %s", async (limited) => {
+    vi.stubEnv("AEGIS_CUSTOM_CARDS", undefined);
+    const options = limited ? { customQueue: first.customBuild } : {};
+    const waiting = await play(first, author, options);
+    const blocker = limited ? other : author;
+    const blocked = limited ? author : other;
+    await new BlockStore(rooms.cards.accounts).block({ accountId: blocker.id, otherId: blocked.id });
+    const separated = await play(limited ? first : second, other, options);
+    expect(separated.roomId).not.toBe(waiting.roomId);
+    const third = await rooms.cards.createUser("Third");
+    const matched = await play(first, third, options);
+    expect([waiting.roomId, separated.roomId]).toContain(matched.roomId);
+  });
+
+  it("checks a new block again between reservation and connection and leaves the seat open", async () => {
+    const waiting = await play(first, author);
+    const reservation = await rooms.reserve({
+      roomType: ROOM_TYPE_CUSTOM,
+      user: other,
+      options: { customBuild: second.customBuild, deck: second.deck },
+    });
+    expect(reservation.roomId).toBe(waiting.roomId);
+    await new BlockStore(rooms.cards.accounts).block({ accountId: author.id, otherId: other.id });
+    await expect(rooms.connect(reservation)).rejects.toThrow("AEGIS_ROOM_FULL");
+    const third = await rooms.cards.createUser("Third");
+    expect((await play(second, third)).roomId).toBe(waiting.roomId);
+  });
+
   it("matches players with different sets and shows both builds in seat order", async () => {
     const { sets, players, room } = await openMatchedTable(rooms);
     expect(players[1].roomId).toBe(players[0].roomId);
