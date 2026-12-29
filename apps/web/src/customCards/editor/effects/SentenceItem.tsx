@@ -39,7 +39,7 @@ function getStateKey(row: SentenceRow): TranslationKey {
     return "customCards.editor.clause.built";
   }
   if (clause.match === CustomClauseMatch.COMBINED.value) {
-    return "customCards.editor.clause.combined";
+    return clause.cardIds.length > 0 ? "customCards.editor.clause.combined" : "customCards.editor.clause.exact";
   }
   return clause.match === CustomClauseMatch.ADAPTED.value
     ? "customCards.editor.clause.adapted"

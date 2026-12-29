@@ -23,6 +23,75 @@ function suggest(request: SuggestCustomScriptRequest) {
 
 const tidefolk = { match: "trait", tokens: ["Tidefolk"] };
 
+describe("composing printed reactions", () => {
+  it("preserves an inherited attack response's cost and turn limit", () => {
+    const { effects } = suggest({
+      inheritedEffectText:
+        "[Opponent's Turn][Once Per Turn] When one of your opponent's Digimon attacks, by deleting 1 of your other [Tidefolk] trait Digimon or Tamers, end the attack.",
+    });
+    expect(effects).toMatchObject([
+      {
+        trigger: "OpponentsTurn",
+        isInherited: true,
+        frequency: "OncePerTurn",
+        actions: [
+          {
+            kind: "SubTrigger",
+            event: "whenOpponentAttacks",
+            actions: [
+              {
+                kind: "EndAttack",
+                optional: true,
+                abortOnDecline: true,
+                cost: {
+                  kind: "deleteOwn",
+                  raw: "by deleting 1 of your other [Tidefolk] trait Digimon or Tamers",
+                  target: {
+                    count: 1,
+                    filter: {
+                      controller: "mine",
+                      excludeSelf: true,
+                      kind: ["Digimon", "Tamer"],
+                      nameOrTrait: [tidefolk],
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("keeps the condition on the second action across both timings", () => {
+    const { effects } = suggest({
+      effectText:
+        "[On Play][When Digivolving] You may play 1 [Tidefolk] trait Tamer card from your trash without paying the cost. Then, if you have 2 or more Tamers, delete 1 of your Tamers.",
+    });
+    expect(effects?.map(({ trigger }) => trigger)).toEqual(["OnPlay", "WhenDigivolving"]);
+    for (const { actions } of effects ?? []) {
+      expect(actions[0]).not.toHaveProperty("condition");
+      expect(actions[1]).toMatchObject({
+        kind: "Delete",
+        condition: { kind: "youHave", count: 2 },
+        target: { filter: { controller: "mine", kind: ["Tamer"] }, count: 1 },
+      });
+    }
+  });
+
+  it.each([
+    "[Start of Your Turn] If your battle area has 3 or more placed [Tide Beacon]s, you win the game unless the opponent has a Tamer.",
+    "[On Play] Delete 1 of your opponent's level 4 or lower Digimon. For each placed [Tide Beacon] in your battle area, add 2 to this effect's level maximum.",
+    "[All Turns] When any of your Tamers are deleted, you may place 1 [Tide Beacon] from your hand in the battle area. Then, invent a token.",
+    "[On Play] You may place 1 [Tide Beacon] from your opponent's trash in the battle area.",
+    "When trashed from the security stack, you may play this card without paying the cost if you have 2 Tamers.",
+    "[On Play] " + "gain 1 memory and ".repeat(35) + "open a portal.",
+  ])("leaves unsupported text unresolved in %s", (effectText) => {
+    expect(suggest({ effectText }).effects).toBeUndefined();
+  });
+});
+
 describe("suggesting a script for a known sentence about other cards", () => {
   it("reads a trait and a play cost limit", () => {
     const { matches, effects } = suggest({

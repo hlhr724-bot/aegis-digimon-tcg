@@ -25,6 +25,10 @@ function suggest(request: SuggestCustomScriptRequest) {
 describe("suggesting a script from printed rules", () => {
   it.each<[effectText: string, requirement: Omit<ScriptPiece, "effects">]>([
     [
+      "([Digivolve] Lv 5 or higher Digimon w/ [Tidelord] in name: Cost 4)",
+      { digivolutionRequirement: [{ levelMin: 5, names: ["Tidelord"], cost: 4, isAlternate: true }] },
+    ],
+    [
       "[Digivolve] [Mournmon]: Cost 3",
       { digivolutionRequirement: [{ namesExact: ["Mournmon"], cost: 3, isAlternate: true }] },
     ],

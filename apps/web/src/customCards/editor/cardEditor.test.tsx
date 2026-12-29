@@ -96,6 +96,21 @@ describe("card details", () => {
 });
 
 describe("card effects", () => {
+  it("shows a recognized effect without attributing it to an official card when there is no source", async () => {
+    openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      suggest: () =>
+        createSuggestion({ script: DRAW_SCRIPT, clause: { match: CustomClauseMatch.COMBINED.value, cardIds: [] } }),
+    });
+    await screen.findByLabelText("Card name");
+    openStep(/Effects/);
+    await openSentence(/^Understood .*Draw 1/);
+    expect(screen.getByText("Understood")).toBeTruthy();
+    expect(screen.queryByText(/combined from official cards/i)).toBeNull();
+    expect(getConfirmButton().disabled).toBe(false);
+  });
+
   it("asks the author to confirm an understood text and then saves the script", async () => {
     const { savedCards, navigate } = openCardEditor({
       set: createOwnSet(),

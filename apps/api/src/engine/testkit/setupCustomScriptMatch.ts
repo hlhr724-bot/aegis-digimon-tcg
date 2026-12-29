@@ -11,9 +11,15 @@ type Params<Key extends string> = {
   cards: Record<Key, CustomCard>;
   board: (cardIds: Record<Key, string>) => BoardSpec;
   memory?: number;
+  autoDeclineOptional?: boolean;
 };
 
-export function setupCustomScriptMatch<Key extends string>({ cards, board, memory = 5 }: Params<Key>) {
+export function setupCustomScriptMatch<Key extends string>({
+  cards,
+  board,
+  memory = 5,
+  autoDeclineOptional = false,
+}: Params<Key>) {
   const entries = Object.entries<CustomCard>(cards);
   for (const [, { effects }] of entries) {
     if (effects !== undefined) {
@@ -27,7 +33,8 @@ export function setupCustomScriptMatch<Key extends string>({ cards, board, memor
     entries.map(([key], index) => [key, payload.cards[index]!.definition.cardId]),
   ) as Record<Key, string>;
   const setup = setupEngine(board(cardIds), {
-    autoAcceptOptional: true,
+    autoAcceptOptional: !autoDeclineOptional,
+    autoDeclineOptional,
     autoSelectCards: true,
     customMatch: { builds: [payload] },
   });

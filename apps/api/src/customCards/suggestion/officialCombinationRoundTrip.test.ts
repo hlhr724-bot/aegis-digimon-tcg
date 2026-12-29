@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import { addToGroup } from "#api/customCards/suggestion/addToGroup";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import { findBodyActions } from "#api/customCards/suggestion/findBodyActions";
 import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
@@ -26,7 +27,10 @@ let roundTrips: RoundTrip[];
 beforeAll(async () => {
   const index = await getSuggestionIndex();
   const sentences = listSentences(index.templates);
-  const sentencesByBody = Map.groupBy(sentences, ({ body }) => body);
+  const sentencesByBody = new Map<string, Sentence[]>();
+  for (const sentence of sentences) {
+    addToGroup({ groups: sentencesByBody, key: sentence.body, item: sentence });
+  }
   const wordingsByTiming = groupByTiming(index.templates);
 
   function hideSentence(hidden: Sentence): SuggestionIndex {

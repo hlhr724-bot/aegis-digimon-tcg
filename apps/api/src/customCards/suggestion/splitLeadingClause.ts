@@ -10,7 +10,7 @@ const partByWord: Readonly<Record<string, SentencePart>> = {
   if: CONDITION.value,
   by: COST.value,
 };
-const leadingClause = /^(when|if|by) [^.:・"]*?,(?!\[|or |and )/;
+const leadingClause = /^(when|if|by)(?: |(?=\[\*\]))[^.:・"]*?,(?!\[|or |and )/;
 
 export function splitLeadingClause(clause: ClauseTemplate): LeadingClause | undefined {
   const [lead, word = ""] = leadingClause.exec(clause.template) ?? [];

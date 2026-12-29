@@ -10,5 +10,6 @@ export const suggestionLimits = {
   partSourcesMin: 3,
   partAgreementMin: 0.9,
   chainPartsMax: 4,
+  partAttemptsMax: 64,
   cardPhrasesMax: 3,
 } as const;

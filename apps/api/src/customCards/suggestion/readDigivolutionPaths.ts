@@ -32,7 +32,7 @@ function listPaths({
   const { kind, colors, level, references, excludedTraits } = material;
   const isReadable =
     hasOnlyMaterialFacts({ material, facts: ["kind", "colors", "level", "references", "excludedTraits"] }) &&
-    kind !== "Digimon" &&
+    (kind !== "Digimon" || level !== undefined) &&
     (level !== undefined || references !== undefined) &&
     references?.some(({ match }) => fieldByMatch[match] === undefined) !== true;
   if (!isReadable) {
@@ -43,7 +43,7 @@ function listPaths({
     ...(colors && { colors }),
     ...(reference && { [fieldByMatch[reference.match] ?? ""]: listTokens(reference) }),
     ...(excludedTraits && { excludeTraits: excludedTraits }),
-    ...(kind && { baseIsTamer: true }),
+    ...(kind === "Tamer" && { baseIsTamer: true }),
     cost,
     isAlternate: true,
   }));
