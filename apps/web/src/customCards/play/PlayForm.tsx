@@ -56,12 +56,14 @@ export function PlayForm({ selectedDeck, decks, target, launchSlot, onChooseDeck
     ({ isShowcase, deck, payload: source }) =>
       source === payload && isShowcase && getDeckPlayModes({ deck, payload }).includes(CustomPlayMode.BOT.value),
   );
+  const showcaseOpponent = showcaseDecks.find(({ key }) => key === opponent);
+  const isMirrorMatch = opponent === BotOpponent.MIRROR.value;
+  if (!showcaseOpponent && !isMirrorMatch && opponent !== BotOpponent.OFFICIAL.value) {
+    setOpponent(BotOpponent.OFFICIAL.value);
+  }
 
   function startMatch(playDeck: PlayDeck) {
-    const botDeck =
-      opponent === BotOpponent.MIRROR.value
-        ? playDeck
-        : showcaseDecks.find((candidate) => candidate.deckId === opponent);
+    const botDeck = isMirrorMatch ? playDeck : showcaseOpponent;
     onStartMatch({
       customBuild: { setId, build },
       mode,

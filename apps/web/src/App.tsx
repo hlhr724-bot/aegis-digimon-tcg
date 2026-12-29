@@ -263,6 +263,12 @@ function ScreenFallback() {
 
 const PROFILE_ROUTE: AppRoute = { screen: "settings", profile: true };
 
+const DEFAULT_TIMER_OPTIONS = {
+  matchTimer: true,
+  timerStartSeconds: MATCH_TIMER_START_SECONDS,
+  timerRefillSeconds: 60,
+};
+
 const NAV_SCREENS: Screen[] = [
   "friends",
   "home",
@@ -670,11 +676,7 @@ function LoadedAegisClient({
       hasReconnectSession: loadReconnectSession() !== undefined,
     });
   });
-  const [timerOptions, setTimerOptions] = useState(() => ({
-    matchTimer: true,
-    timerStartSeconds: MATCH_TIMER_START_SECONDS,
-    timerRefillSeconds: 60,
-  }));
+  const [timerOptions, setTimerOptions] = useState(DEFAULT_TIMER_OPTIONS);
   const [gameMode, setGameMode] = useState<GameMode>(GameMode.AUTOMATIC.value);
   const [allowRollback, setAllowRollback] = useState(false);
   const [requireGuestApproval, setRequireGuestApproval] = useState(false);
@@ -951,9 +953,10 @@ function LoadedAegisClient({
       : gameMode;
   const effectiveGameMode = customMatch ? customGameMode : standardGameMode;
   const joinBestOf = startMode === "ranked" ? rankedBestOf : bestOf;
+  const hostsOfficialRoom = startMode === "private_host" && !customMatch;
   const joinOptions = useMemo<AegisJoinOptions>(
     () => ({
-      ...timerOptions,
+      ...(customMatch ? DEFAULT_TIMER_OPTIONS : timerOptions),
       privateSealedGame,
       tournamentGameId: tournamentGame?.gameId,
       tournamentGameToken: tournamentGame?.token,
@@ -968,11 +971,11 @@ function LoadedAegisClient({
         ? { controlsBothSeats: true }
         : {}),
       gameMode: effectiveGameMode,
-      allowRollback: effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
-      ...(startMode === "private_host" && requireGuestApproval ? { requireApproval: true } : {}),
-      ...(startMode === "private_host" && spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
-      ...(startMode === "private_host" && spectatorsCanChat ? { spectatorsCanChat: true } : {}),
-      ...(startMode === "private_host" && effectiveGameMode !== GameMode.MANUAL.value ? { turnOrder } : {}),
+      allowRollback: !customMatch && effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
+      ...(hostsOfficialRoom && requireGuestApproval ? { requireApproval: true } : {}),
+      ...(hostsOfficialRoom && spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+      ...(hostsOfficialRoom && spectatorsCanChat ? { spectatorsCanChat: true } : {}),
+      ...(hostsOfficialRoom && effectiveGameMode !== GameMode.MANUAL.value ? { turnOrder } : {}),
       bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : joinBestOf,
       format: deckFormat,
       displayName: effectivePlayer.name,
@@ -1024,6 +1027,7 @@ function LoadedAegisClient({
       storyOwnDeck,
       replayPractice,
       startMode,
+      hostsOfficialRoom,
       effectivePlayer.name,
       effectivePlayer.avatarId,
       matchDeck,
@@ -1738,7 +1742,9 @@ function LoadedAegisClient({
                     }
                     clearReconnectSession();
                     setSeriesGame(undefined);
-                    setGameMode(roomGameMode ?? GameMode.AUTOMATIC.value);
+                    if (!customMatch) {
+                      setGameMode(roomGameMode ?? GameMode.AUTOMATIC.value);
+                    }
                     if (privateRoomCode && customMatch) {
                       navigate(
                         customCardsRoutes.play({

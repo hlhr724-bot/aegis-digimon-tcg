@@ -38,6 +38,24 @@ function parseSetPath([setId, section, target, ...rest]: string[]): AppRoute | u
   return undefined;
 }
 
+function parsePlaySetPath([setId, ...choices]: string[]): AppRoute | undefined {
+  const build = /^\d+$/.test(choices[0] ?? "") ? Number(choices.shift()) : undefined;
+  const isShowcase = choices[0] === "showcase";
+  const [section, deckId] = isShowcase || choices[0] === "decks" ? choices.splice(0, 2) : [];
+  const [modeSegment, ...rest] = choices;
+  const mode = Object.values(CustomPlayMode).find(({ value }) => value === modeSegment)?.value;
+  if (
+    !isCustomSetId(setId) ||
+    (build !== undefined && !isCustomBuildNumber(build)) ||
+    (section && !deckId) ||
+    (modeSegment && !mode) ||
+    rest.length > 0
+  ) {
+    return undefined;
+  }
+  return customCardsRoutes.play({ setId, build, deckId, ...(isShowcase && { isShowcase }), mode });
+}
+
 export function parseCustomCardsPath(pathname: string): AppRoute | undefined {
   const [area, section, first, second, ...rest] = decodeSegments(pathname) ?? [];
   if (area === "community" && section === "custom") {
@@ -77,6 +95,9 @@ export function parseCustomCardsPath(pathname: string): AppRoute | undefined {
       return isCustomSetId(second) ? customCardsRoutes.newDeck({ setId: second, build, room }) : undefined;
     }
     return customCardsRoutes.deck({ deckId: first, build, room });
+  }
+  if (area === "play" && first === "sets" && second) {
+    return parsePlaySetPath([second, ...rest]);
   }
   if (rest.length > 0) {
     return undefined;

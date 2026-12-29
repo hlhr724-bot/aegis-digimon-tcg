@@ -85,7 +85,6 @@ export function CustomPlayHub({ target, launchSlot, signedIn, onSignIn, navigate
     if (selected) {
       return (
         <PlayForm
-          key={JSON.stringify([selected.payload.setId, selected.payload.build])}
           selectedDeck={selected}
           decks={decks}
           target={target}

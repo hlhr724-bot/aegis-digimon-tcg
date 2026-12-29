@@ -1,9 +1,23 @@
-import type { CustomCardsRoute } from "@/customCards/navigation/CustomCardsRoute";
+import type { CustomCardsRoute, CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
 
 const CUSTOM_PATH = "/community/custom";
+const PLAY_PATH = "/play/custom";
 
 function getSetPath(setId: string): string {
   return `${CUSTOM_PATH}/sets/${encodeURIComponent(setId)}`;
+}
+
+function getPlayPath({ setId, build, deckId, isShowcase, mode, roomCode }: CustomPlayTarget): string {
+  if (roomCode) {
+    return `${PLAY_PATH}/rooms/${encodeURIComponent(roomCode)}`;
+  }
+  if (setId === undefined) {
+    return PLAY_PATH;
+  }
+  const version = build === undefined ? "" : `/${build}`;
+  const deck = deckId === undefined ? "" : `/${isShowcase ? "showcase" : "decks"}/${encodeURIComponent(deckId)}`;
+  const playMode = mode === undefined ? "" : `/${mode}`;
+  return `${PLAY_PATH}/sets/${encodeURIComponent(setId)}${version}${deck}${playMode}`;
 }
 
 export function getCustomCardsPath(route: CustomCardsRoute): string {
@@ -29,6 +43,6 @@ export function getCustomCardsPath(route: CustomCardsRoute): string {
       return "/decks/custom/" + target + version + invite;
     }
     case "play":
-      return route.roomCode ? `/play/custom/rooms/${encodeURIComponent(route.roomCode)}` : "/play/custom";
+      return getPlayPath(route);
   }
 }

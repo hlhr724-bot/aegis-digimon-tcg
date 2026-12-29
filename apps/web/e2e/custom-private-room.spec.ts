@@ -1,6 +1,7 @@
 import type { CustomDecksResponse } from "@aegis/shared/customCards/CustomDeckContracts";
 import { RED_DECK } from "../../api/dist/engine/testDecks.js";
 import { expect } from "@playwright/test";
+import type { PrivateRoomRules } from "@/net/client";
 import { CustomMatchPage } from "./customCards/CustomMatchPage";
 import { customCardsTest as test } from "./customCards/customCardsTest";
 import { seedCustomDeck } from "./customCards/seedCustomDeck";
@@ -33,6 +34,28 @@ test("a guest joins a custom private room with its code", async ({ api, signUp }
     await expect(match.hand.getByRole("img", { name: "Embermon" }).first()).toBeVisible();
     await expect(match.hand.locator("[data-custom-mark]").first()).toBeVisible();
   }
+});
+
+test("a custom room keeps hands hidden after the official format let spectators see them", async ({ api, signUp }) => {
+  const { page, account } = await signUp({ name: "Room Host" });
+  await seedCustomSet({ api, account, page, name: "Embermon", setCode: "EMB" });
+  await page.goto("/play");
+  await page.getByRole("button", { name: /^Private Match/ }).click();
+  await page.getByText("Advanced settings", { exact: true }).click();
+  const handsSwitch = page.getByRole("switch", { name: "Spectators can see hands", exact: true });
+  await handsSwitch.click();
+  await expect(handsSwitch).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "Custom", exact: true }).click();
+  await expect(handsSwitch).toHaveCount(0);
+  const roomRequest = page.waitForRequest((request) => request.url().includes("/matchmake/create/"));
+  await page.getByRole("button", { name: "Create room", exact: true }).click();
+  expect((await roomRequest).postDataJSON()).not.toHaveProperty("spectatorsSeeHands");
+  const tiles = page.locator(".room-invite__tile");
+  await expect(tiles).toHaveCount(6);
+  const roomCode = (await tiles.allInnerTexts()).join("");
+  const room = await api.request<PrivateRoomRules>({ method: "POST", path: "/room/lookup", body: { roomCode } });
+  expect(room.customBuild).toBeTruthy();
+  expect(room).not.toHaveProperty("spectatorsSeeHands");
 });
 
 test("finishing a deck after reloading the editor returns the guest to the same invitation", async ({

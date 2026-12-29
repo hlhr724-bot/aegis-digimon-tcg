@@ -39,6 +39,28 @@ const routes: [string, AppRoute][] = [
   ],
   ["/play/custom", customCardsRoutes.play()],
   ["/play/custom/rooms/ABC234", customCardsRoutes.play({ roomCode: "ABC234" })],
+  [`/play/custom/sets/${setId}`, customCardsRoutes.play({ setId })],
+  ...Object.values(CustomPlayMode).map(({ value: mode }): [string, AppRoute] => [
+    `/play/custom/sets/${setId}/${mode}`,
+    customCardsRoutes.play({ setId, mode }),
+  ]),
+  [`/play/custom/sets/${setId}/42/bot`, customCardsRoutes.play({ setId, build: 42, mode: CustomPlayMode.BOT.value })],
+  [`/play/custom/sets/${setId}/decks/deck-1`, customCardsRoutes.play({ setId, deckId: "deck-1" })],
+  [`/play/custom/sets/${setId}/42/decks/deck-1`, customCardsRoutes.play({ setId, build: 42, deckId: "deck-1" })],
+  [
+    `/play/custom/sets/${setId}/42/decks/bot/bot`,
+    customCardsRoutes.play({ setId, build: 42, deckId: "bot", mode: CustomPlayMode.BOT.value }),
+  ],
+  [
+    `/play/custom/sets/${setId}/42/showcase/starter%20deck/private_manual`,
+    customCardsRoutes.play({
+      setId,
+      build: 42,
+      deckId: "starter deck",
+      isShowcase: true,
+      mode: CustomPlayMode.PRIVATE_MANUAL.value,
+    }),
+  ],
 ];
 
 describe("custom card routes", () => {
@@ -52,8 +74,10 @@ describe("custom card routes", () => {
     expect(pathForRoute({ screen: "customLab" })).toBe("/community/custom");
   });
 
-  it("keeps prefilled play choices out of the address", () => {
-    expect(pathForRoute(customCardsRoutes.play({ setId, deckId: "deck-1", mode: "bot" }))).toBe("/play/custom");
+  it("keeps a room link free of the choices of the player who opens the room", () => {
+    const mode = CustomPlayMode.PRIVATE_AUTOMATIC.value;
+    const route = customCardsRoutes.play({ setId, build: 42, mode, roomCode: "ABC234", hostsRoom: true });
+    expect(pathForRoute(route)).toBe("/play/custom/rooms/ABC234");
   });
 
   it.each([
@@ -75,6 +99,18 @@ describe("custom card routes", () => {
     "/decks/custom",
     "/decks/custom/new",
     "/play/custom/rooms/no",
+    "/play/custom/rooms/ABC234/bot",
+    "/play/custom/bot",
+    "/play/custom/sets",
+    "/play/custom/sets/short",
+    `/play/custom/sets/${setId}/0`,
+    `/play/custom/sets/${setId}/1.5`,
+    `/play/custom/sets/${setId}/ranked`,
+    `/play/custom/sets/${setId}/constructor`,
+    `/play/custom/sets/${setId}/42/decks`,
+    `/play/custom/sets/${setId}/42/showcase`,
+    `/play/custom/sets/${setId}/bot/42`,
+    `/play/custom/sets/${setId}/42/decks/deck-1/bot/more`,
     "/community/custom/sets/%E0%A4%A",
   ])("rejects %s", (path) => {
     expect(routeFromPathname(path)).toBeUndefined();

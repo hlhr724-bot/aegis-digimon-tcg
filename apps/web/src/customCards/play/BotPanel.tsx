@@ -2,11 +2,11 @@ import { useId } from "react";
 import { BotDifficulty } from "@aegis/shared/bot/BotDifficulty";
 import { SegmentedControl } from "@/customCards/components/SegmentedControl";
 import { BotOpponent } from "@/customCards/play/BotOpponent";
-import type { PlayDeck } from "@/customCards/play/PlayDeck";
+import type { LobbyDeck } from "@/customCards/play/loadLobbyDecks";
 import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
-  showcaseDecks: readonly PlayDeck[];
+  showcaseDecks: readonly LobbyDeck[];
   opponent: string;
   onOpponentChange: (opponent: string) => void;
   difficulty: BotDifficulty;
@@ -35,8 +35,8 @@ export function BotPanel({ showcaseDecks, opponent, onOpponentChange, difficulty
               {t(labelKey)}
             </option>
           ))}
-          {showcaseDecks.map(({ deckId, name }) => (
-            <option key={deckId} value={deckId}>
+          {showcaseDecks.map(({ key, name }) => (
+            <option key={key} value={key}>
               {t("customCards.bot.showcaseNamed", { name })}
             </option>
           ))}

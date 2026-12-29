@@ -50,7 +50,7 @@ type HubParams = {
   kind?: CustomBuildPayload["kind"];
   target?: Partial<CustomPlayTarget>;
   signedIn?: boolean;
-  secondDeck?: boolean;
+  showcaseIds?: string[];
 };
 
 function openHub({
@@ -59,15 +59,20 @@ function openHub({
   kind = "published",
   target,
   signedIn = true,
-  secondDeck = false,
+  showcaseIds = ["tide"],
 }: HubParams) {
   const setId = "K7M4Q2XP";
   const version = kind === "preview" ? null : 3;
   const base = createCustomBuildPayload({ build, kind, version, cards: [{ cardNumber: 6, isScripted }] });
   const customCardId = base.cards[0]!.definition.cardId;
   const mainDeck = buildMainDeck(customCardId);
-  const showcase = { deckId: "tide", name: "High Tide", mainDeck, eggDeck: [] };
-  const showcaseDecks = secondDeck ? [showcase, { ...showcase, deckId: "low", name: "Low Tide" }] : [showcase];
+  const showcaseNames = ["High Tide", "Low Tide"];
+  const showcaseDecks = showcaseIds.map((deckId, index) => ({
+    deckId,
+    name: showcaseNames[index],
+    mainDeck,
+    eggDeck: [],
+  }));
   const summary = { setId, build, version, kind, notes: "", cardCount: 1, manualCount: 0, byteSize: 1, createdAt: 1 };
   const profile = { setId, name: base.name, authorName: base.authorName, colors: [], latestBuild: summary };
   stubCustomCardsFetch({
@@ -94,6 +99,11 @@ function openHub({
   return { onStartMatch, deck: { name: "High Tide", mainDeck, eggDeck: [] }, customBuild: { setId, build } };
 }
 
+function chooseBotDeck(name: string) {
+  const { value } = screen.getByRole<HTMLOptionElement>("option", { name });
+  fireEvent.change(screen.getByLabelText("Bot deck"), { target: { value } });
+}
+
 it("enters the open queue unless the player limits the match to the same set and version", async () => {
   const { onStartMatch, deck, customBuild } = openHub({ build: 41 });
   const start = await screen.findByRole("button", { name: "Enter queue" });
@@ -108,7 +118,7 @@ it("enters the open queue unless the player limits the match to the same set and
 });
 
 it("picks a custom deck using the regular lobby deck tiles", async () => {
-  const { onStartMatch, deck } = openHub({ build: 48, secondDeck: true });
+  const { onStartMatch, deck } = openHub({ build: 48, showcaseIds: ["tide", "low"] });
   const select = await screen.findByRole("button", { name: "Low Tide" });
   fireEvent.click(select);
   expect(select.getAttribute("aria-pressed")).toBe("true");
@@ -190,7 +200,7 @@ it("requires another explicit selection when the requested deck is unavailable",
   expect(screen.getByRole("button", { name: "Enter queue" })).toBeTruthy();
 });
 
-it("queues with the selected deck's saved version across sets with matching showcase IDs", async () => {
+function openTwoSets(target: Partial<CustomPlayTarget> = {}) {
   const first = createCustomBuildPayload({ setId: "K7M4Q2XP", build: 65 });
   const second = createCustomBuildPayload({ setId: "M5TK9W2P", build: 67 });
   const builds = [first, second].map((payload, index) => ({
@@ -225,20 +235,74 @@ it("queues with the selected deck's saved version across sets with matching show
         signedIn
         onSignIn={() => undefined}
         navigate={() => undefined}
-        target={{ kind: "play", setId: first.setId, deckId: "starter", isShowcase: true }}
+        target={{ kind: "play", setId: first.setId, deckId: "starter", isShowcase: true, ...target }}
         onStartMatch={onStartMatch}
       />
     </I18nProvider>,
   );
+  return { builds, onStartMatch };
+}
+
+it("queues with the selected deck's saved version across sets with matching showcase IDs", async () => {
+  const { builds, onStartMatch } = openTwoSets();
   expect((await screen.findByRole("button", { name: "First starter" })).getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "Second starter" }));
   fireEvent.click(screen.getByRole("button", { name: "Enter queue" }));
   expect(onStartMatch).toHaveBeenCalledWith({
-    customBuild: { setId: second.setId, build: second.build },
+    customBuild: { setId: builds[1]!.setId, build: builds[1]!.build },
     mode: "queue",
     deck: expect.objectContaining({ name: "Second starter", mainDeck: builds[1]!.showcaseDecks[0]!.mainDeck }),
     queueScope: "any_set",
   });
+});
+
+it.each([
+  ["queue", "switch", /Same set and version only/, "Enter queue", { queueScope: "same_build" }],
+  ["bot", "button", "Beginner", "Play the bot", { botDifficulty: "beginner" }],
+  ["private_automatic", "button", "Manual table", "Create room", { mode: "private_manual" }],
+] as const)(
+  "keeps the chosen %s setting when the player picks a deck of another set",
+  async (mode, role, name, start, expected) => {
+    const { builds, onStartMatch } = openTwoSets({ mode });
+    fireEvent.click(await screen.findByText("Advanced settings"));
+    fireEvent.click(screen.getByRole(role, { name }));
+    fireEvent.click(screen.getByRole("button", { name: "Second starter" }));
+    fireEvent.click(screen.getByRole("button", { name: start }));
+    const { setId, build } = builds[1]!;
+    expect(onStartMatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ customBuild: { setId, build }, ...expected }),
+    );
+  },
+);
+
+it("returns the bot to the official deck when the next set lacks the chosen showcase deck", async () => {
+  const { onStartMatch } = openTwoSets({ mode: "bot" });
+  fireEvent.click(await screen.findByText("Advanced settings"));
+  chooseBotDeck("Showcase deck: First starter");
+  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  expect(onStartMatch.mock.lastCall![0]).toHaveProperty("botDeck.name", "First starter");
+  for (const name of ["Second starter", "First starter"]) {
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(screen.getByLabelText("Bot deck")).toHaveProperty("value", "official");
+    fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+    expect(onStartMatch.mock.lastCall![0]).not.toHaveProperty("botDeck");
+  }
+});
+
+it("tells the official and mirror bot decks apart from showcase decks with the same ids", async () => {
+  const { onStartMatch } = openHub({ build: 49, showcaseIds: ["official", "mirror"], target: { mode: "bot" } });
+  fireEvent.click(await screen.findByText("Advanced settings"));
+  fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+  expect(onStartMatch.mock.lastCall![0]).not.toHaveProperty("botDeck");
+  for (const [option, botDeck] of [
+    ["Mirror my deck", "High Tide"],
+    ["Showcase deck: Low Tide", "Low Tide"],
+    ["Showcase deck: High Tide", "High Tide"],
+  ] as const) {
+    chooseBotDeck(option);
+    fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
+    expect(onStartMatch.mock.lastCall![0]).toHaveProperty("botDeck.name", botDeck);
+  }
 });
 
 it("starts a bot match with the chosen opponent deck and strength", async () => {
