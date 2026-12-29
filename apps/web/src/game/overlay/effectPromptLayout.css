@@ -625,8 +625,14 @@ body:has(.game-modal__panel[data-prompt-surface="center"]:not([hidden] *), .evo-
   }
   .board-prompt[data-prompt-surface="left"][data-variant="selection"] .board-prompt__actions {
     display: grid;
+    grid-auto-flow: dense;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--ds-space-2);
+  }
+  .board-prompt[data-prompt-surface="left"][data-variant="selection"]
+    .board-prompt__actions
+    > button:first-child:nth-last-child(2) {
+    grid-column: 2;
   }
   .board-prompt[data-prompt-surface="left"][data-variant="selection"]
     .board-prompt__actions
@@ -857,10 +863,16 @@ body:has(.game-modal__panel[data-prompt-surface="center"]:not([hidden] *), .evo-
   .game-modal__panel.effect-prompt-family.decision-overlay--card-choice[data-prompt-surface] .decision-overlay__footer {
     position: static;
     display: grid;
+    grid-auto-flow: dense;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0;
     padding: 0;
     gap: var(--ds-space-2);
+  }
+  .game-modal__panel.effect-prompt-family.decision-overlay--card-choice[data-prompt-surface]
+    .decision-overlay__footer
+    > .aegis-button--primary:first-child {
+    grid-column: 2;
   }
   .game-modal__panel.effect-prompt-family.decision-overlay--card-choice[data-prompt-surface]
     .decision-overlay__footer
