@@ -43,7 +43,7 @@ describe("half-scripted sentences in the card editor", () => {
     const { savedCards, steps } = await openUnknownSentence();
     clickButton("Printed only: never runs");
     expect(screen.getByText(/it will never run in a match/)).toBeTruthy();
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     fireEvent.click(steps.getByRole("button", { name: /Check/ }));
     expect(screen.getAllByText("Printed only: 1").length).toBeGreaterThan(1);
     clickButton("Save card");

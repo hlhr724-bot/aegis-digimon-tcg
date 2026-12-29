@@ -163,7 +163,10 @@ test("an author completes an effect, edits its printed sentence and saves the ma
   await expect(field).toHaveValue("[When Moving] ＜Draw 1＞ ");
   await expect(field).toBeFocused();
   await dialog.getByRole("button", { name: "Add sentence", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Understood [When Moving] ＜Draw 1＞" })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Effect 1", exact: true })).toContainText("Draw 1 card");
+  await page.getByRole("button", { name: "Add sentence", exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   const edit = page.getByRole("button", { name: "Edit sentence", exact: true });
   await edit.click();
   const editor = page.getByRole("dialog", { name: "Edit sentence" });
@@ -174,7 +177,7 @@ test("an author completes an effect, edits its printed sentence and saves the ma
   await printed.press("Enter");
   await expect(printed).toHaveValue("[When Moving] ＜Draw 3＞ ");
   await editor.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Understood [When Moving] ＜Draw 1＞" })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Effect 1", exact: true })).toContainText("Draw 1 card");
   await checkControls({ page, controls: [edit] });
   await page.getByRole("region", { name: "Effect", exact: true }).locator(".cc-sentence-text").click();
   await expect(printed).toBeFocused();
@@ -183,7 +186,7 @@ test("an author completes an effect, edits its printed sentence and saves the ma
   await expect(printed).toHaveValue("[When Moving] ＜Draw 2＞ ");
   await editor.getByRole("button", { name: "Apply changes" }).click();
   await expect(page.getByRole("article", { name: "Effect 1", exact: true })).toContainText("Draw 2 cards");
-  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm effects", exact: true }).click();
   await saveCard(page);
   const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
   expect(cards[0]!.facts.effectText).toBe("[When Moving] ＜Draw 2＞");
@@ -217,7 +220,7 @@ test("a move can draw without an official wording and another trigger can take a
   await checkControls({ page, controls: [shortcut] });
   await shortcut.click();
   await expect(page.getByRole("article", { name: "Effect 2", exact: true })).toContainText("Draw 1 card");
-  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm effects", exact: true }).click();
   await saveCard(page);
   const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
   expect(cards[0]!.facts.effectText).toBe(effectText);
@@ -248,7 +251,7 @@ test("an author can complete an unpriced DNA line without changing the rest of t
   await checkControls({ page, controls: [preview, apply] });
   await apply.click();
   await expect(apply).toHaveCount(0);
-  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm effects", exact: true }).click();
   await saveCard(page);
   const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
   expect(cards[0]!.facts.effectText).toBe(
@@ -272,7 +275,24 @@ test("a card runs automatically once its author confirms the effect Aegis read",
   await openNewCard({ page, name: "Signalmon" });
   await page.getByRole("textbox", { name: "Effect", exact: true }).fill("[On Play] Gain 1 memory.");
   await page.getByRole("navigation", { name: "Card steps" }).getByRole("button", { name: "Effects" }).click();
-  await page.getByRole("button", { name: "Yes, both say the same", exact: true }).click();
+  const options = page.getByRole("button", { name: "Options", exact: true });
+  const addSentence = page.getByRole("button", { name: "Add sentence", exact: true });
+  const confirm = page.getByRole("button", { name: "Confirm effects", exact: true });
+  await expect(addSentence).toHaveCount(1);
+  await expect(page.getByRole("menuitem")).toHaveCount(0);
+  await expect(confirm).toBeEnabled();
+  await options.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Edit the text" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Copy from an official card" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "JSON (advanced)" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Script JSON", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close JSON" }).click();
+  const effect = page.getByRole("article", { name: "Effect 1", exact: true });
+  await checkControls({ page, controls: [options, effect, addSentence, confirm] });
+  await confirm.click();
   await saveCard(page);
 
   const { cards } = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });

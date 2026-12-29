@@ -17,6 +17,7 @@ import "@/customCards/editor/effects/effects.css";
 type Props = {
   id: string;
   row: SentenceRow;
+  hasOtherSentences: boolean;
   isStale: boolean;
   isKeptManual: boolean;
   onOpenCard: (cardId: string) => void;
@@ -64,6 +65,7 @@ function getShortStateKey(row: SentenceRow): TranslationKey {
 export function SentenceItem({
   id,
   row,
+  hasOtherSentences,
   isStale,
   isKeptManual,
   onOpenCard,
@@ -84,7 +86,7 @@ export function SentenceItem({
   const { clause, isUnderstood, isUnfinished } = row;
   const isCovered = isSentenceCovered(row);
   const [isExpanded, setIsExpanded] = useState(!isCovered);
-  const isCollapsible = isCovered && !isWide;
+  const isCollapsible = isCovered && hasOtherSentences && !isWide;
   const isOpen = isExpanded || !isCollapsible;
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
   const StateIcon = isCovered ? Icons.CircleCheck : Icons.CircleAlert;

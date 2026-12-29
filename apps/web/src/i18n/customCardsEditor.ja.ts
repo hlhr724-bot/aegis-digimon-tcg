@@ -184,6 +184,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
     "このカードには効果テキストがないため、設定は不要です。すべてのカスタム対戦で使えます。",
   "customCards.editor.effects.unusedScript":
     "このカードにはスクリプトがありますが効果テキストがありません。Aegisはこのスクリプトを保存しません。使うには効果テキストを追加してください。",
+  "customCards.editor.effects.options": "オプション",
   "customCards.editor.effects.editText": "テキストを編集",
   "customCards.editor.effects.closeText": "テキストを閉じる",
   "customCards.editor.effects.printed": "カードに記載された内容",
@@ -242,9 +243,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.replaced": "文を更新しました",
   "customCards.editor.clause.undoChange": "この変更を元に戻す",
   "customCards.editor.confirm.title": "Aegisの処理はカードの内容どおりですか？",
-  "customCards.editor.confirm.body":
-    "各文とその効果を確認してください。違っている場合は、ハイライトされた値を選んで変更できます。",
-  "customCards.editor.confirm.action": "はい、どちらも同じ内容です",
+  "customCards.editor.confirm.action": "効果を確定",
   "customCards.editor.confirm.saveNote": "確認するまで、このカードは手動になります。",
   "customCards.editor.confirm.nothing": "Aegisはまだ何もしません",
   "customCards.editor.confirm.nothingBody": "次へ: 効果に処理を追加してください。",
@@ -417,8 +416,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.copy.replaceNote": "カードのスクリプトが置き換わります。元に戻すこともできます。",
   "customCards.editor.copy.texts": "カードテキストもこのカードのテキストで置き換える",
   "customCards.editor.copy.unavailable": "このカードのスクリプトはコピーできません。別のカードを選んでください。",
-  "customCards.editor.json.view": "スクリプト表示",
-  "customCards.editor.json.words": "わかりやすい説明",
+  "customCards.editor.json.close": "JSONを閉じる",
   "customCards.editor.json.advanced": "JSON（上級者向け）",
   "customCards.editor.json.open": "JSONを開く",
   "customCards.editor.json.title": "JSON形式のスクリプト",

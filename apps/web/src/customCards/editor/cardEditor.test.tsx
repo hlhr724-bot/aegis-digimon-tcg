@@ -42,9 +42,14 @@ function createSetWithScript(script: string): OwnCustomSet {
   return { ...set, cards: set.cards.map((card) => ({ ...card, script })) };
 }
 
+function selectEffectOption(name: string) {
+  clickButton("Options");
+  fireEvent.click(screen.getByRole("menuitem", { name }));
+}
+
 const suggestDraw = () => createSuggestion({ script: DRAW_SCRIPT });
-const openSentence = async (words: RegExp) => fireEvent.click(await screen.findByRole("button", { name: words }));
-const getConfirmButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Yes, both say the same" });
+
+const getConfirmButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Confirm effects" });
 
 beforeEach(stubCardEditorBrowser);
 
@@ -105,8 +110,8 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await openSentence(/^Understood .*Draw 1/);
-    expect(screen.getByText("Understood")).toBeTruthy();
+    expect(await screen.findByText("Understood")).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toContain("Draw 1 card");
     expect(screen.queryByText(/combined from official cards/i)).toBeNull();
     expect(getConfirmButton().disabled).toBe(false);
   });
@@ -121,7 +126,7 @@ describe("card effects", () => {
     openStep(/Effects/);
     expect(await screen.findByText("Understood")).toBeTruthy();
     expect(screen.getByText("Does Aegis do what your card says?")).toBeTruthy();
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     expect(screen.getByText("Runs automatically")).toBeTruthy();
     expect(document.activeElement?.textContent).toMatch(/Runs automatically/);
     clickButton("Save card");
@@ -185,7 +190,7 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    fireEvent.click(await screen.findByRole("button", { name: "Keep it Manual" }));
+    selectEffectOption("Keep it Manual");
     expect(screen.getByText(/only on a private manual table/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Build this effect" })).toBeNull();
     clickButton("Save card");
@@ -204,7 +209,7 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     expect(screen.getByText("Runs automatically")).toBeTruthy();
-    await openSentence(/Draw 1/);
+    await screen.findByText("Understood");
     clickButton("Change: 1");
     const sheet = screen.getByRole("dialog", { name: "Cards to draw" });
     await waitFor(() => expect(document.activeElement).toBe(within(sheet).getByRole("textbox")));
@@ -212,7 +217,7 @@ describe("card effects", () => {
     clickButton("Use this value");
     const value = await screen.findByRole("button", { name: "Change: 2" });
     expect(document.activeElement).toBe(value);
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({ effects: [{ actions: [{ amount: 2 }] }] });
@@ -238,7 +243,7 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await openSentence(/^Understood .*Draw 1/);
+    await screen.findByText("Understood");
     const block = screen.getByRole("article", { name: "Effect 1" });
     const remove = () =>
       fireEvent.click(within(block).getByRole("button", { name: "Remove: Your opponent draws 2 cards" }));
@@ -249,7 +254,7 @@ describe("card effects", () => {
     clickButton("Undo");
     expect(block.textContent).toContain("Your opponent draws 2 cards");
     remove();
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.facts.effectText).toBe(effectText);
@@ -270,13 +275,13 @@ describe("card effects", () => {
     openCardEditor({ set: createSetWithScript(script), cardNumber: 1, suggest: () => createSuggestion({ script }) });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await openSentence(/^Understood .*Draw 1/);
+    await screen.findByText("Understood");
     expect(screen.getByText("Otherwise")).toBeTruthy();
     clickButton("Remove: Your opponent draws 2 cards");
     expect(screen.queryByText("Otherwise")).toBeNull();
     clickButton("Add action to this group");
     clickButton(/^Draw cards/);
-    clickButton("JSON (advanced)");
+    selectEffectOption("JSON (advanced)");
     const current = JSON.parse(screen.getByLabelText<HTMLTextAreaElement>("Script JSON").value);
     const [action] = current.effects[0].actions;
     expect(action.ifTrue).toEqual([draw, draw]);
@@ -331,7 +336,7 @@ describe("card effects", () => {
     expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toMatch(
       /When moving.*Once per turn.*Draw 1 card/i,
     );
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.facts.effectText).toBe(sentence);
@@ -405,7 +410,7 @@ describe("card effects", () => {
     fireEvent.click(apply);
     await waitFor(() => expect(seen.at(-1)).toBe(original + "\n" + updated), { timeout: 4000 });
     clickButton("Undo this change");
-    clickButton("Edit the text");
+    selectEffectOption("Edit the text");
     expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" }).value).toBe(both);
   });
 
@@ -417,7 +422,7 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await openSentence(/Draw 1/);
+    await screen.findByText("Understood");
     clickButton("Change: 1");
     clickButton("More: Cards to draw");
     clickButton("Use this value");
@@ -425,9 +430,9 @@ describe("card effects", () => {
     const dialog = within(screen.getByRole("dialog", { name: "Edit sentence" }));
     fireEvent.change(dialog.getByRole("textbox"), { target: { value: "[On Play] Draw 2." } });
     fireEvent.click(dialog.getByRole("button", { name: "Apply changes" }));
-    fireEvent.click(await screen.findByRole("button", { name: /Understood .*Draw 2/ }, { timeout: 4000 }));
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
     expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toContain("Draw 2 cards");
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.facts.effectText).toBe("[On Play] Draw 2.");
@@ -491,6 +496,9 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     await screen.findByText("Understood");
+    expect(screen.getAllByRole("button", { name: "Add sentence" })).toHaveLength(1);
+    expect(screen.queryByText("Edit the text")).toBeNull();
+    expect(screen.queryByText("JSON (advanced)")).toBeNull();
     const mainSection = within(screen.getByRole("region", { name: "Effect" }));
     fireEvent.click(mainSection.getByRole("button", { name: "Add sentence" }));
     const dialog = within(screen.getByRole("dialog", { name: "Add sentence" }));
@@ -502,13 +510,12 @@ describe("card effects", () => {
     fireEvent.change(text, { target: { value: "[When Attacking] Draw 2." } });
     fireEvent.click(add);
     expect(screen.queryByRole("dialog")).toBeNull();
-    clickButton("Edit the text");
+    selectEffectOption("Edit the text");
     const main = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" });
     expect(main.value).toBe("[On Play] Draw 1.\n[When Attacking] Draw 2.");
     clickButton("Undo this change");
     expect(main.value).toBe("[On Play] Draw 1.");
-    const tools = within(screen.getByRole("group", { name: "Effects" }));
-    fireEvent.click(tools.getByRole("button", { name: "Add sentence" }));
+    fireEvent.click(mainSection.getByRole("button", { name: "Add sentence" }));
     clickButton("Inherited effect");
     const inherited = within(screen.getByRole("dialog")).getByRole("textbox", { name: "Inherited effect" });
     fireEvent.change(inherited, { target: { value: "[When Attacking] Draw 1." } });
@@ -533,21 +540,21 @@ describe("card effects", () => {
     openCardEditor({ set: createSetWithScript(authored), cardNumber: 1, suggest: suggestWithSong });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await openSentence(/Draw 1/);
+    await screen.findByText("Understood");
     const section = within(screen.getByRole("region", { name: "Effect" }));
     fireEvent.click(section.getByRole("button", { name: "Add sentence" }));
     const dialog = within(screen.getByRole("dialog"));
     fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Everyone sings." } });
     fireEvent.click(dialog.getByRole("button", { name: "Add sentence" }));
     await screen.findByText("Not understood", {}, { timeout: 4_000 });
-    clickButton("Edit the text");
+    selectEffectOption("Edit the text");
     expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" }).value).toBe(
       "Everyone sings.\n[On Play] Draw 1.",
     );
     fireEvent.click(section.getByRole("button", { name: /Draw 1/ }));
     expect(section.getByRole("article", { name: "Effect 1" }).textContent).toMatch(/Draw 2 cards/);
     expect(getConfirmButton().disabled).toBe(true);
-    clickButton("JSON (advanced)");
+    selectEffectOption("JSON (advanced)");
     const script = screen.getByLabelText<HTMLTextAreaElement>("Script JSON");
     expect(script.value).toBe(authored);
     clickButton("Undo this change");
@@ -572,7 +579,7 @@ describe("card effects", () => {
     openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraw });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await openSentence(/Draw 1/);
+    await screen.findByText("Understood");
     expect(screen.queryByRole("button", { name: /^More:/ })).toBeNull();
     clickButton("Add effect to this sentence");
     const first = screen.getByRole("article", { name: "Effect 1" });
@@ -618,7 +625,7 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
     expect(await screen.findByText("Aegis understands 1 of 2 sentences")).toBeTruthy();
-    await openSentence(/Draw 1/);
+    fireEvent.click(await screen.findByRole("button", { name: /Understood .*Draw 1/ }));
     clickButton("Change: 1");
     clickButton("More: Cards to draw");
     clickButton("Use this value");
@@ -648,7 +655,7 @@ describe("card effects", () => {
     expect(await screen.findByText("Not understood", {}, { timeout: 4_000 })).toBeTruthy();
     clickButton("Remove this sentence");
     await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4_000 });
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.facts.effectText).toBe("[On Play] Draw 1.");
@@ -659,7 +666,7 @@ describe("card effects", () => {
     openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1, suggest: suggestDraw });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    await openSentence(/Draw 1/);
+    await screen.findByText("Understood");
     clickButton("Remove this sentence");
     expect(await screen.findByText("Runs automatically: no effect text")).toBeTruthy();
     expect(screen.queryByText(/has a script but no effect text/)).toBeNull();
@@ -671,7 +678,7 @@ describe("card effects", () => {
     openCardEditor({ set: createOwnSet(), cardNumber: 1 });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    clickButton("Copy from an official card");
+    selectEffectOption("Copy from an official card");
     const dialog = within(await screen.findByRole("dialog", {}, { timeout: 4_000 }));
     const search = dialog.getByRole("searchbox");
     fireEvent.change(search, { target: { value: "BT21-00" } });
@@ -700,7 +707,7 @@ describe("card effects", () => {
     openCardEditor({ set: createSetWithScript(DRAW_SCRIPT), cardNumber: 1 });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    clickButton("JSON (advanced)");
+    selectEffectOption("JSON (advanced)");
     type("Script JSON", DRAW_SCRIPT.replace('"OnPlay"', '"OnPlya"'));
     expect(screen.getByText("1 problem in the script")).toBeTruthy();
     expect(screen.getByText(/show the last version that worked/)).toBeTruthy();

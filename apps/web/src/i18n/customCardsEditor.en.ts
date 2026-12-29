@@ -181,6 +181,7 @@ export const customCardsEditorEn = {
     "This card has no effect text, so there is nothing to set up. You can use it in every custom match.",
   "customCards.editor.effects.unusedScript":
     "This card has a script but no effect text. Aegis does not save the script. Add effect text to use it.",
+  "customCards.editor.effects.options": "Options",
   "customCards.editor.effects.editText": "Edit the text",
   "customCards.editor.effects.closeText": "Close the text",
   "customCards.editor.effects.printed": "Printed on the card",
@@ -237,9 +238,7 @@ export const customCardsEditorEn = {
   "customCards.editor.clause.replaced": "Sentence updated",
   "customCards.editor.clause.undoChange": "Undo this change",
   "customCards.editor.confirm.title": "Does Aegis do what your card says?",
-  "customCards.editor.confirm.body":
-    "Read each sentence and its effect. If they differ, select a highlighted value to change it.",
-  "customCards.editor.confirm.action": "Yes, both say the same",
+  "customCards.editor.confirm.action": "Confirm effects",
   "customCards.editor.confirm.saveNote": "Until you confirm, the card is Manual.",
   "customCards.editor.confirm.nothing": "Aegis does nothing yet",
   "customCards.editor.confirm.nothingBody": "Next: add an action to the effect.",
@@ -412,8 +411,7 @@ export const customCardsEditorEn = {
   "customCards.editor.copy.replaceNote": "This replaces the script on your card. You can undo it.",
   "customCards.editor.copy.texts": "Also replace my card text with this card’s text",
   "customCards.editor.copy.unavailable": "You cannot copy this card’s script. Choose another card.",
-  "customCards.editor.json.view": "Script view",
-  "customCards.editor.json.words": "Plain words",
+  "customCards.editor.json.close": "Close JSON",
   "customCards.editor.json.advanced": "JSON (advanced)",
   "customCards.editor.json.open": "Open the JSON",
   "customCards.editor.json.title": "Script as JSON",

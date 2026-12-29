@@ -11,7 +11,7 @@ import type { UsedScriptSuggestion } from "@/customCards/editor/effects/useScrip
 import type { TranslationKey } from "@/i18n/translationTypes";
 
 type Params = { facts: CustomCardFacts; script?: CompiledCard; usedSuggestion: UsedScriptSuggestion };
-type ConfirmationBlocker = { reasonKey: TranslationKey; left: number };
+export type ConfirmationBlocker = { reasonKey: TranslationKey; left: number };
 
 export function getConfirmationBlocker({ facts, script, usedSuggestion }: Params): ConfirmationBlocker | undefined {
   const { suggestion, status } = usedSuggestion;

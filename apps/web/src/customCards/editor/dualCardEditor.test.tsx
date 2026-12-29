@@ -143,7 +143,7 @@ describe("Option side of a card", () => {
     expect(await screen.findByText("Does Aegis do what your card says?")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Option effect" })).toBeTruthy();
     expect(requests).toEqual([expect.objectContaining({ optionEffectText: OPTION_TEXT })]);
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     expect(screen.getByText("Runs automatically")).toBeTruthy();
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
@@ -154,7 +154,8 @@ describe("Option side of a card", () => {
     const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1 });
     await screen.findByLabelText("Card name");
     openEffects();
-    clickButton("Copy from an official card");
+    clickButton("Options");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy from an official card" }));
     const dialog = within(await screen.findByRole("dialog", {}, { timeout: 4_000 }));
     fireEvent.change(dialog.getByLabelText("Search by name, number, or text"), { target: { value: "BT25-043" } });
     fireEvent.click(dialog.getByRole("button", { name: /Habakirimon/ }));

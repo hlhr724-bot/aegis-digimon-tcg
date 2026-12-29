@@ -5,7 +5,6 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CustomCardZoomDialog } from "@/customCards/components/CustomCardZoomDialog";
-import { SegmentedControl } from "@/customCards/components/SegmentedControl";
 import { CardTextFields } from "@/customCards/editor/details/CardTextFields";
 import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
@@ -18,7 +17,7 @@ import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { undoScriptChange } from "@/customCards/editor/draft/undoScriptChange";
 import { SentenceDialog, type SentenceTarget } from "@/customCards/editor/effects/SentenceDialog";
 import { addOfficialEffect } from "@/customCards/editor/effects/addOfficialEffect";
-import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
+import { ConfirmScriptButton, type ScriptConfirmation } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
@@ -34,6 +33,7 @@ import { SuggestionStatus } from "@/customCards/editor/effects/SuggestionStatus"
 import { useReadbackMessages } from "@/customCards/editor/effects/useReadbackMessages";
 import type { UsedScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { Icons } from "@/design/icons";
+import { MenuButton } from "@/design/MenuButton";
 import { Alert, Button } from "@/design/primitives";
 import { EffectText } from "@/game/EffectText";
 import { useMediaQuery } from "@/design/useMediaQuery";
@@ -50,10 +50,9 @@ type Props = {
   script: ScriptDraft;
   status: ScriptStatus;
   usedSuggestion: UsedScriptSuggestion;
-  needsConfirmation: boolean;
+  confirmation?: ScriptConfirmation;
   onFactsChange: (change: Partial<CustomCardFacts>) => void;
   onScriptChange: (script: ScriptDraft) => void;
-  onConfirm: () => void;
 };
 
 type SentenceChange = {
@@ -91,10 +90,9 @@ export function EffectsStep({
   script,
   status,
   usedSuggestion,
-  needsConfirmation,
+  confirmation,
   onFactsChange,
   onScriptChange,
-  onConfirm,
 }: Props) {
   const { t } = useTranslation();
   const messages = useReadbackMessages();
@@ -220,40 +218,28 @@ export function EffectsStep({
     />
   ) : null;
 
-  const addSentence = (
-    <>
-      <Button
-        size="sm"
-        icon={Icons.Plus}
-        aria-haspopup="dialog"
-        onClick={() => setSentenceTarget({ section: CustomTextSection.EFFECT.value })}
-      >
-        {t("customCards.editor.effects.addSentence")}
-      </Button>
-      {sentenceTarget ? (
-        <SentenceDialog
-          facts={facts}
-          target={sentenceTarget}
-          onClose={() => setSentenceTarget(undefined)}
-          onApply={({ section: { value, textKey }, text }) => {
-            setSentenceTarget(undefined);
-            onFactsChange({ [textKey]: text });
-            setSentenceChange({
-              id: (sentenceChange?.id ?? 0) + 1,
-              section: value,
-              textKey,
-              before: facts[textKey],
-              after: text,
-              messageKey: sentenceTarget.edit
-                ? "customCards.editor.clause.replaced"
-                : "customCards.editor.clause.effectAdded",
-              scripts: { before: script, after: script },
-            });
-          }}
-        />
-      ) : null}
-    </>
-  );
+  const sentenceDialog = sentenceTarget ? (
+    <SentenceDialog
+      facts={facts}
+      target={sentenceTarget}
+      onClose={() => setSentenceTarget(undefined)}
+      onApply={({ section: { value, textKey }, text }) => {
+        setSentenceTarget(undefined);
+        onFactsChange({ [textKey]: text });
+        setSentenceChange({
+          id: (sentenceChange?.id ?? 0) + 1,
+          section: value,
+          textKey,
+          before: facts[textKey],
+          after: text,
+          messageKey: sentenceTarget.edit
+            ? "customCards.editor.clause.replaced"
+            : "customCards.editor.clause.effectAdded",
+          scripts: { before: script, after: script },
+        });
+      }}
+    />
+  ) : null;
 
   if (status === ScriptStatus.NO_TEXT.value) {
     return (
@@ -270,7 +256,14 @@ export function EffectsStep({
         {changeNotice}
         <p>{t("customCards.editor.effects.noTextBody")}</p>
         {script.text === "" ? null : <Alert tone="warning">{t("customCards.editor.effects.unusedScript")}</Alert>}
-        {addSentence}
+        <Button
+          icon={Icons.Plus}
+          aria-haspopup="dialog"
+          onClick={() => setSentenceTarget({ section: CustomTextSection.EFFECT.value })}
+        >
+          {t("customCards.editor.effects.addSentence")}
+        </Button>
+        {sentenceDialog}
       </div>
     );
   }
@@ -300,51 +293,91 @@ export function EffectsStep({
   const onEdited =
     isInvalid || script.isKeptManual ? undefined : (edited: CompiledCard) => changeByAuthor(formatCustomScript(edited));
 
+  const showReviewAfterEffects =
+    status === ScriptStatus.AUTOMATIC.value || (confirmation !== undefined && !confirmation.blocker);
+  const banner = (
+    <ScriptBanner
+      status={status}
+      isKeptManual={script.isKeptManual}
+      hasBehavior={hasScriptBehavior(shownScript) || needsNoEffect(sentences.map(({ row }) => row))}
+      problemCount={scriptProblems.length}
+      sentences={sentences}
+      suggestionStatus={suggestionStatus}
+    >
+      {confirmation && isWide ? <ConfirmScriptButton {...confirmation} /> : null}
+      {script.isKeptManual ? (
+        <Button variant="secondary" size="sm" onClick={makeAutomatic}>
+          {t("customCards.editor.manual.undo")}
+        </Button>
+      ) : null}
+      {suggestionStatus === SuggestionStatus.FAILED.value ? (
+        <Button variant="secondary" size="sm" icon={Icons.RotateCcw} onClick={retry}>
+          {t("customCards.action.retry")}
+        </Button>
+      ) : null}
+      {isInvalid && view === "words" ? (
+        <Button variant="secondary" size="sm" onClick={() => setView("json")}>
+          {t("customCards.editor.json.open")}
+        </Button>
+      ) : null}
+      {script.previousTexts.length > 0 ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={Icons.RotateCcw}
+          onClick={() => onScriptChange(undoScriptChange(script))}
+        >
+          {t("customCards.action.undo")}
+        </Button>
+      ) : null}
+    </ScriptBanner>
+  );
+
   return (
     <div className="cc-effects">
-      <h2 className="cc-step-title">{t("customCards.editor.step.effects")}</h2>
-      <ScriptBanner
-        status={status}
-        isKeptManual={script.isKeptManual}
-        hasBehavior={hasScriptBehavior(shownScript) || needsNoEffect(sentences.map(({ row }) => row))}
-        problemCount={scriptProblems.length}
-        sentences={sentences}
-        suggestionStatus={suggestionStatus}
-      >
-        {needsConfirmation && isWide ? (
-          <ConfirmScriptButton
-            facts={facts}
-            script={shownScript}
-            usedSuggestion={usedSuggestion}
-            onConfirm={onConfirm}
-          />
-        ) : null}
-        {script.isKeptManual ? (
-          <Button variant="secondary" size="sm" onClick={makeAutomatic}>
-            {t("customCards.editor.manual.undo")}
-          </Button>
-        ) : null}
-        {suggestionStatus === SuggestionStatus.FAILED.value ? (
-          <Button variant="secondary" size="sm" icon={Icons.RotateCcw} onClick={retry}>
-            {t("customCards.action.retry")}
-          </Button>
-        ) : null}
-        {isInvalid && view === "words" ? (
-          <Button variant="secondary" size="sm" onClick={() => setView("json")}>
-            {t("customCards.editor.json.open")}
-          </Button>
-        ) : null}
-        {script.previousTexts.length > 0 ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={Icons.RotateCcw}
-            onClick={() => onScriptChange(undoScriptChange(script))}
-          >
-            {t("customCards.action.undo")}
-          </Button>
-        ) : null}
-      </ScriptBanner>
+      <header className="cc-effects-header">
+        <h2 className="cc-step-title">{t("customCards.editor.step.effects")}</h2>
+        <MenuButton
+          label={t("customCards.editor.effects.options")}
+          menuLabel={t("customCards.editor.effects.options")}
+          items={[
+            ...(!isTextOpen
+              ? [
+                  {
+                    key: "text",
+                    label: t("customCards.editor.effects.editText"),
+                    onSelect: () => setIsEditingText(true),
+                  },
+                ]
+              : []),
+            {
+              key: "copy",
+              label: t("customCards.editor.copy.title"),
+              onSelect: () => setIsCopying(true),
+            },
+            ...(view === "words"
+              ? [
+                  {
+                    key: "json",
+                    label: t("customCards.editor.json.advanced"),
+                    onSelect: () => setView("json"),
+                  },
+                ]
+              : []),
+            ...(script.isKeptManual
+              ? []
+              : [
+                  {
+                    key: "manual",
+                    label: t("customCards.editor.decision.manual"),
+                    onSelect: keepManual,
+                  },
+                ]),
+          ]}
+        />
+      </header>
+      {showReviewAfterEffects ? null : banner}
+      {sentenceDialog}
       {canUseSuggestion ? (
         <Alert tone="info" title={t("customCards.editor.suggestion.different")}>
           <Button variant="secondary" size="sm" onClick={() => changeByAuthor(suggestion.script ?? "")}>
@@ -352,38 +385,16 @@ export function EffectsStep({
           </Button>
         </Alert>
       ) : null}
-      <div className="cc-effects-tools" role="group" aria-label={t("customCards.editor.step.effects")}>
-        {addSentence}
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={isTextOpen ? Icons.Check : Icons.Pencil}
-          aria-expanded={isTextOpen}
-          onClick={() => setIsEditingText(!isEditingText)}
-        >
-          {t(isTextOpen ? "customCards.editor.effects.closeText" : "customCards.editor.effects.editText")}
-        </Button>
-        {script.isKeptManual ? null : (
-          <Button variant="ghost" size="sm" icon={Icons.Hand} onClick={keepManual}>
-            {t("customCards.editor.decision.manual")}
-          </Button>
-        )}
-        <Button variant="ghost" size="sm" icon={Icons.Copy} onClick={() => setIsCopying(true)}>
-          {t("customCards.editor.copy.title")}
-        </Button>
-        <SegmentedControl
-          label={t("customCards.editor.json.view")}
-          options={[
-            { value: "words", label: t("customCards.editor.json.words") },
-            { value: "json", label: t("customCards.editor.json.advanced") },
-          ]}
-          value={view}
-          onChange={setView}
-        />
-      </div>
       {isTextOpen ? (
         <div className="cc-effects-text">
-          <p>{t("customCards.editor.text.howTo")}</p>
+          <header>
+            <p>{t("customCards.editor.text.howTo")}</p>
+            {hasTextProblem ? null : (
+              <Button variant="ghost" size="sm" icon={Icons.Check} onClick={() => setIsEditingText(false)}>
+                {t("customCards.editor.effects.closeText")}
+              </Button>
+            )}
+          </header>
           <CardTextFields facts={facts} problems={problems} onChange={onFactsChange} />
         </div>
       ) : null}
@@ -397,7 +408,14 @@ export function EffectsStep({
               aria-label={t(getTextSectionKey(section))}
               data-dimmed={isInvalid || undefined}
             >
-              <h3 id={`cc-section-${section}`}>{t(getTextSectionKey(section))}</h3>
+              <h3
+                id={`cc-section-${section}`}
+                className={
+                  sections.length === 1 && section === CustomTextSection.EFFECT.value ? "aegis-sr-only" : undefined
+                }
+              >
+                {t(getTextSectionKey(section))}
+              </h3>
               {section === sentenceChange?.section ? changeNotice : null}
               <div className="cc-sentence-heads" aria-hidden="true">
                 <span>{t("customCards.editor.effects.printed")}</span>
@@ -410,6 +428,7 @@ export function EffectsStep({
                       key={`${index}:${row.clause.text}`}
                       id={`cc-sentence-${section}-${index}`}
                       row={row}
+                      hasOtherSentences={sentences.length > 1}
                       isStale={isStale}
                       isKeptManual={script.isKeptManual}
                       onOpenCard={setOpenCardId}
@@ -483,6 +502,7 @@ export function EffectsStep({
         </div>
         {view === "json" ? (
           <ScriptJsonEditor
+            onClose={() => setView("words")}
             text={script.text}
             problems={scriptProblems}
             hasLastValidScript={script.lastValidScript !== undefined}
@@ -492,6 +512,7 @@ export function EffectsStep({
           />
         ) : null}
       </div>
+      {showReviewAfterEffects ? banner : null}
       {isCopying ? (
         <Suspense fallback={null}>
           <CopyOfficialDialog

@@ -190,6 +190,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
     "Questa carta non ha testo di effetto, quindi non c'è nulla da impostare. Puoi usarla in tutte le partite personalizzate.",
   "customCards.editor.effects.unusedScript":
     "Questa carta ha uno script ma nessun testo di effetto. Aegis non salva lo script. Aggiungi il testo dell'effetto per usarlo.",
+  "customCards.editor.effects.options": "Opzioni",
   "customCards.editor.effects.editText": "Modifica il testo",
   "customCards.editor.effects.closeText": "Chiudi il testo",
   "customCards.editor.effects.printed": "Stampato sulla carta",
@@ -247,9 +248,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.replaced": "Frase aggiornata",
   "customCards.editor.clause.undoChange": "Annulla questa modifica",
   "customCards.editor.confirm.title": "Aegis fa quello che dice la tua carta?",
-  "customCards.editor.confirm.body":
-    "Leggi ogni frase e il suo effetto. Se differiscono, seleziona un valore evidenziato per cambiarlo.",
-  "customCards.editor.confirm.action": "Sì, dicono la stessa cosa",
+  "customCards.editor.confirm.action": "Conferma effetti",
   "customCards.editor.confirm.saveNote": "Finché non confermi, la carta è Manuale.",
   "customCards.editor.confirm.nothing": "Aegis non fa ancora nulla",
   "customCards.editor.confirm.nothingBody": "Avanti: aggiungi un'azione all'effetto.",
@@ -422,8 +421,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.copy.replaceNote": "Questo sostituisce lo script della tua carta. Puoi annullare.",
   "customCards.editor.copy.texts": "Sostituisci anche il testo della mia carta con il testo di questa carta",
   "customCards.editor.copy.unavailable": "Non puoi copiare lo script di questa carta. Scegli un'altra carta.",
-  "customCards.editor.json.view": "Vista script",
-  "customCards.editor.json.words": "Parole semplici",
+  "customCards.editor.json.close": "Chiudi JSON",
   "customCards.editor.json.advanced": "JSON (avanzato)",
   "customCards.editor.json.open": "Apri il JSON",
   "customCards.editor.json.title": "Script in JSON",

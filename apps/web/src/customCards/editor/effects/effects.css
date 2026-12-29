@@ -11,7 +11,7 @@
 }
 
 .cc-effects > p,
-.cc-effects-text > p {
+.cc-effects-text > header p {
   max-width: 62ch;
   margin: 0;
 }
@@ -27,6 +27,50 @@
 .cc-effects-text {
   display: grid;
   gap: var(--ds-space-4);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-sheet);
+}
+
+.cc-effects-text > header,
+.cc-json-editor > header,
+.cc-effects-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  gap: var(--ds-space-2);
+}
+
+.cc-effects-text > header p {
+  flex: 1 1 16rem;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-json-editor > header h3,
+.cc-effects-header .cc-step-title {
+  margin-inline-end: auto;
+}
+
+.cc-effects-header .aegis-button,
+.cc-json-editor > header .aegis-button,
+.cc-effects-text > header .aegis-button {
+  font: 600 var(--ds-text-sm)/1.35 var(--ds-font-body);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ds-text-2);
+}
+
+.cc-effects-header .aegis-menu-button .aegis-button {
+  border-color: var(--ds-line);
+  background: var(--ds-sheet);
+}
+
+.cc-effects-header .aegis-menu-button .aegis-button:is(:hover, [aria-expanded="true"]) {
+  color: var(--ds-accent-strong);
+  border-color: var(--ds-accent);
 }
 
 .cc-script-status {
@@ -78,7 +122,16 @@
 }
 
 .cc-script-status[data-status="unconfirmed"] {
-  background: var(--ds-accent-soft);
+  border: 1px solid var(--ds-line);
+  background: var(--ds-sheet);
+}
+
+.cc-script-status[data-status="unconfirmed"] > svg {
+  color: var(--ds-accent-strong);
+}
+
+.cc-script-status-actions:empty {
+  display: none;
 }
 
 .cc-script-status[data-status="invalid"] {
@@ -89,19 +142,6 @@
   color: var(--ds-danger);
 }
 
-.cc-effects-tools {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ds-space-1);
-}
-
-.cc-effects-tools > .cc-segmented {
-  margin-left: auto;
-}
-
-.cc-effects-tools > .aegis-button,
 .cc-effect-tools > .aegis-button {
   max-width: 100%;
   line-height: 1.35;
@@ -124,16 +164,23 @@
 
 .cc-effects-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-3);
-  padding-top: var(--ds-space-4);
+}
+
+.cc-effects-section + .cc-effects-section {
+  padding-top: var(--ds-space-5);
   border-top: 1px solid var(--ds-line);
 }
 
 .cc-effects-section > .cc-add-sentence {
   justify-self: start;
   max-width: 100%;
-  line-height: 1.35;
+  font: 600 var(--ds-text-sm)/1.35 var(--ds-font-body);
+  letter-spacing: normal;
+  text-transform: none;
   white-space: normal;
+  color: var(--ds-accent-strong);
 }
 
 .cc-effects-section > h3,
@@ -147,6 +194,8 @@
 
 .cc-sentence-heads {
   display: none;
+  padding-block: var(--ds-space-2);
+  border-bottom: 1px solid var(--ds-line);
   color: var(--ds-text-2);
   font-size: var(--ds-text-sm);
   font-weight: 600;
@@ -164,7 +213,11 @@
 }
 
 .cc-sentence:first-child {
-  padding-top: var(--ds-space-1);
+  padding-top: 0;
+}
+
+.cc-sentence:last-child {
+  padding-bottom: 0;
 }
 
 .cc-sentence-printed,
@@ -1151,17 +1204,20 @@
 }
 
 @media (width >= 960px) {
-  .cc-script-status[data-status="unconfirmed"] {
-    position: sticky;
-    z-index: 3;
-    top: var(--ds-space-2);
+  .cc-script-status {
     align-items: center;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    box-shadow: 0 0 0 var(--ds-space-2) var(--ds-paper);
   }
 
-  .cc-script-status[data-status="unconfirmed"] > .cc-script-status-actions {
+  .cc-script-status-actions {
     grid-column: auto;
+    max-width: min(30vw, 360px);
+    justify-content: end;
+  }
+
+  .cc-confirm .aegis-button {
+    max-width: 100%;
+    white-space: normal;
   }
 }
 
@@ -1198,15 +1254,6 @@
 
   .cc-wording-actions button,
   .cc-parts button {
-    min-height: var(--ds-touch-target);
-  }
-
-  .cc-effects-tools > .cc-segmented {
-    width: 100%;
-    margin: 0;
-  }
-
-  .cc-effects-tools > .cc-segmented button {
     min-height: var(--ds-touch-target);
   }
 }

@@ -71,7 +71,7 @@ function getUnconfirmedMessage({ hasBehavior, understood, total }: MessageParams
   const left = total - understood;
   const note = "customCards.editor.confirm.saveNote";
   if (left === 0) {
-    return { title: "customCards.editor.confirm.title", body: "customCards.editor.confirm.body", note };
+    return { title: "customCards.editor.confirm.title", note };
   }
   return {
     title: left === 1 ? "customCards.editor.confirm.oneLeft" : "customCards.editor.confirm.manyLeft",

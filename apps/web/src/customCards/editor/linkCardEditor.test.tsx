@@ -132,7 +132,7 @@ describe("Link cards in the card editor", () => {
     expect(await screen.findByText("Does Aegis do what your card says?")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Link effect" })).toBeTruthy();
     expect(requests).toEqual([{ linkEffectText: LINK_TEXT }]);
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({
@@ -144,7 +144,8 @@ describe("Link cards in the card editor", () => {
     const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1 });
     await screen.findByLabelText("Card name");
     openEffects();
-    clickButton("Copy from an official card");
+    clickButton("Options");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy from an official card" }));
     const dialog = within(await screen.findByRole("dialog", {}, { timeout: 4_000 }));
     fireEvent.change(dialog.getByLabelText("Search by name, number, or text"), { target: { value: "BT21-009" } });
     fireEvent.click(dialog.getByRole("button", { name: /BT21-009/ }));

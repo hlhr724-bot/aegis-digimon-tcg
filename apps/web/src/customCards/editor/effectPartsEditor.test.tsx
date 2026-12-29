@@ -70,7 +70,7 @@ describe("building an effect from parts", () => {
     expect(getEffect().textContent).toMatch(/Delete 1 of your opponent's Digimon/);
     expect(document.activeElement?.textContent).toContain(SENTENCE);
     expect(screen.queryByRole("button", { name: /^Start from this effect/ })).toBeNull();
-    clickButton("Yes, both say the same");
+    clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.facts.effectText).toBe(SENTENCE);

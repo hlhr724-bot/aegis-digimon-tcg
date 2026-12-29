@@ -186,6 +186,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
     "Kartu ini tidak memiliki teks efek, jadi tidak ada yang perlu diatur. Anda dapat memakainya di semua pertandingan kustom.",
   "customCards.editor.effects.unusedScript":
     "Kartu ini memiliki skrip tetapi tanpa teks efek. Aegis tidak menyimpan skripnya. Tambahkan teks efek untuk menggunakannya.",
+  "customCards.editor.effects.options": "Opsi",
   "customCards.editor.effects.editText": "Edit teks",
   "customCards.editor.effects.closeText": "Tutup teks",
   "customCards.editor.effects.printed": "Tercetak di kartu",
@@ -244,9 +245,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.replaced": "Kalimat diperbarui",
   "customCards.editor.clause.undoChange": "Urungkan perubahan ini",
   "customCards.editor.confirm.title": "Apakah Aegis melakukan sesuai teks kartu Anda?",
-  "customCards.editor.confirm.body":
-    "Baca setiap kalimat dan efeknya. Jika berbeda, pilih nilai yang disorot untuk mengubahnya.",
-  "customCards.editor.confirm.action": "Ya, keduanya sama",
+  "customCards.editor.confirm.action": "Konfirmasi efek",
   "customCards.editor.confirm.saveNote": "Sebelum Anda mengonfirmasi, kartu ini Manual.",
   "customCards.editor.confirm.nothing": "Aegis belum melakukan apa pun",
   "customCards.editor.confirm.nothingBody": "Berikutnya: tambahkan aksi ke efek ini.",
@@ -421,8 +420,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.copy.replaceNote": "Ini mengganti skrip di kartu Anda. Anda dapat mengurungkannya.",
   "customCards.editor.copy.texts": "Ganti juga teks kartu saya dengan teks kartu ini",
   "customCards.editor.copy.unavailable": "Anda tidak dapat menyalin skrip kartu ini. Pilih kartu lain.",
-  "customCards.editor.json.view": "Tampilan skrip",
-  "customCards.editor.json.words": "Bahasa biasa",
+  "customCards.editor.json.close": "Tutup JSON",
   "customCards.editor.json.advanced": "JSON (lanjutan)",
   "customCards.editor.json.open": "Buka JSON",
   "customCards.editor.json.title": "Skrip sebagai JSON",

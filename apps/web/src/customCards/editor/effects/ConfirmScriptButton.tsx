@@ -1,24 +1,18 @@
 import { useId } from "react";
-import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
-import type { CompiledCard } from "@aegis/shared/effects/ir/card";
-import { getConfirmationBlocker } from "@/customCards/editor/effects/getConfirmationBlocker";
-import type { UsedScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
+import type { ConfirmationBlocker } from "@/customCards/editor/effects/getConfirmationBlocker";
 import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
-type Props = {
-  facts: CustomCardFacts;
-  script?: CompiledCard;
-  usedSuggestion: UsedScriptSuggestion;
+export type ScriptConfirmation = {
+  blocker: ConfirmationBlocker | undefined;
   onConfirm: () => void;
 };
 
-export function ConfirmScriptButton({ facts, script, usedSuggestion, onConfirm }: Props) {
+export function ConfirmScriptButton({ blocker, onConfirm }: ScriptConfirmation) {
   const { t } = useTranslation();
   const reasonId = useId();
-  const blocker = getConfirmationBlocker({ facts, script, usedSuggestion });
   return (
     <div className="cc-confirm">
       <Button

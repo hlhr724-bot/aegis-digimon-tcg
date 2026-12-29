@@ -41,6 +41,7 @@ import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { EditorHeader } from "@/customCards/editor/EditorHeader";
 import { ConfirmScriptButton } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { EffectsStep } from "@/customCards/editor/effects/EffectsStep";
+import { getConfirmationBlocker } from "@/customCards/editor/effects/getConfirmationBlocker";
 import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { useScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { getCardEditorErrorKey } from "@/customCards/editor/getCardEditorErrorKey";
@@ -300,6 +301,12 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const needsConfirmation =
     step === EditorStep.EFFECTS.value &&
     (status === ScriptStatus.UNCONFIRMED.value || (status === ScriptStatus.MANUAL.value && !script.isKeptManual));
+  const confirmation = needsConfirmation
+    ? {
+        blocker: getConfirmationBlocker({ facts: printedFacts, script: shownScript, usedSuggestion }),
+        onConfirm: confirmScript,
+      }
+    : undefined;
   const isDetails = step === EditorStep.DETAILS.value;
   const stepIndex = STEPS.findIndex(({ value }) => value === step);
   const previousStep = STEPS[stepIndex - 1];
@@ -373,10 +380,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               script={script}
               status={status}
               usedSuggestion={usedSuggestion}
-              needsConfirmation={needsConfirmation}
+              confirmation={confirmation}
               onFactsChange={changeFacts}
               onScriptChange={setScript}
-              onConfirm={confirmScript}
             />
           ) : null}
           {step === EditorStep.CHECK.value ? (
@@ -442,14 +448,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           onOverflowsChange={setOverflows}
           onOpen={() => setIsPreviewOpen(true)}
         >
-          {needsConfirmation ? (
-            <ConfirmScriptButton
-              facts={printedFacts}
-              script={shownScript}
-              usedSuggestion={usedSuggestion}
-              onConfirm={confirmScript}
-            />
-          ) : null}
+          {confirmation ? <ConfirmScriptButton {...confirmation} /> : null}
           {nextStep && !needsConfirmation ? (
             <Button variant="secondary" onClick={() => openStep(nextStep.value)}>
               {t("customCards.action.next")}
