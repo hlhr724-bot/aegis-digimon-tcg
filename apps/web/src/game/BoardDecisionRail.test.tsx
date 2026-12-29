@@ -45,6 +45,34 @@ function renderIn(node: React.ReactNode) {
 }
 
 describe("BoardSelectionRail", () => {
+  it("separates printed timings, the Digi-Burst cost and the target effect without changing the clause", () => {
+    const printed = getCardDefinition("BT7-040")!.effectText!;
+    const clause = printed.slice(printed.indexOf("[Main]"));
+    const { container } = renderIn(
+      <BoardSelectionRail
+        fieldSelection
+        sourceCardId="BT7-040"
+        prompt="Rasenmon"
+        clause={clause}
+        min={1}
+        max={1}
+        pickCount={0}
+        canConfirm={false}
+        onConfirm={noop}
+        onNoSelection={noop}
+      />,
+    );
+    const detail = container.querySelector(".board-prompt__clause")!;
+    expect(detail.textContent).toBe(clause);
+    expect([...detail.querySelectorAll("mark")].map((mark) => mark.textContent)).toEqual([
+      "[Main]",
+      "[Once Per Turn]",
+      "＜Digi-Burst up to 4＞",
+    ]);
+    expect(detail.querySelector(".board-prompt__reminder")?.textContent).toContain("Trash up to 4");
+    expect(detail.querySelector(".board-prompt__effect .board-prompt__dp")?.textContent).toBe("-3000 DP");
+  });
+
   it("reserves selection lift without moving confirmation buttons when cards are picked", () => {
     vi.stubGlobal("matchMedia", () => ({
       matches: true,
