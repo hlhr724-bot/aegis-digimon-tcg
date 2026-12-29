@@ -1370,6 +1370,7 @@ export const en = {
   "settings.transparencySubtle": "Subtle",
   "settings.transparencyClear": "Clear",
   "settings.memoryMarkerColors": "Memory marker colors",
+  "settings.memoryMarkerCustom": "Custom",
   "settings.resetArenaAppearance": "Reset board appearance",
   "game.restriction.protectedFromBattleDeletion": "Battle protection",
   "redesign.arena.restriction.protectedFromBattleDeletion": "This Digimon cannot be deleted in battle.",

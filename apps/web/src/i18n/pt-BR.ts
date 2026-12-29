@@ -1387,6 +1387,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.transparencySubtle": "Sutil",
   "settings.transparencyClear": "Transparente",
   "settings.memoryMarkerColors": "Cores do marcador de memória",
+  "settings.memoryMarkerCustom": "Personalizada",
   "settings.resetArenaAppearance": "Restaurar aparência do tabuleiro",
   "game.restriction.protectedFromBattleDeletion": "Protegido em batalha",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Este Digimon não pode ser deletado em batalha.",

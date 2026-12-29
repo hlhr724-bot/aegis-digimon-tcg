@@ -29,15 +29,18 @@ for (const dark of [false, true]) {
       }
       await page.getByRole("button", { name: "Match settings", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "Match settings" });
-      const yours = dialog.getByLabel("Your turn", { exact: true });
-      const opponents = dialog.getByLabel("Opponent's turn", { exact: true });
+      const yours = dialog.getByRole("group", { name: "Your turn" });
+      const opponents = dialog.getByRole("group", { name: "Opponent's turn" });
       if (!portrait) {
-        await yours.fill("#112233");
+        await expect(yours.getByRole("radio", { name: "Blue" })).toBeChecked();
+        await yours.getByRole("radio", { name: "Green" }).check();
+        await expect(yours.getByRole("radio", { name: "Green" })).toBeChecked();
+        await yours.getByLabel("Custom").fill("#112233");
       } else {
-        await opponents.fill("#ffddbb");
+        await opponents.getByRole("textbox", { name: "HEX" }).fill("#FFddBB");
       }
-      await expect(yours).toHaveValue("#112233");
-      await expect(opponents).toHaveValue(portrait ? "#ffddbb" : "#ff9066");
+      await expect(yours.getByLabel("Custom")).toHaveValue("#112233");
+      await expect(opponents.getByLabel("Custom")).toHaveValue(portrait ? "#ffddbb" : "#ffc342");
       await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
       await expect(dialog).toBeHidden();
       await expect(number).toHaveCSS("color", "rgb(255, 255, 255)");

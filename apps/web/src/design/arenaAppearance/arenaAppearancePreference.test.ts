@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const defaultMemoryColors = { you: "#53d9ff", opp: "#ff9066" };
+const defaultMemoryColors = { you: "#2563eb", opp: "#ffc342" };
 const customMemoryColors = { you: "#0d1256", opp: "#c1bada" };
 
 let values: Map<string, string>;
@@ -82,6 +82,12 @@ it.each(["#bad", "red", "#abcdefff", 42, null])("rejects an invalid marker color
     you: defaultMemoryColors.you,
     opp: customMemoryColors.opp,
   });
+});
+
+it("keeps saved colors and normalizes uppercase hex for preset matching", async () => {
+  values.set("aegis.arena-appearance", JSON.stringify({ memoryColors: { you: "#2563EB", opp: "#ff9066" } }));
+  const { arenaAppearancePreference } = await import("@/design/arenaAppearance/arenaAppearancePreference");
+  expect(arenaAppearancePreference.getAppearance().memoryColors).toEqual({ you: "#2563eb", opp: "#ff9066" });
 });
 
 it("applies preferences in memory when device storage is blocked", async () => {

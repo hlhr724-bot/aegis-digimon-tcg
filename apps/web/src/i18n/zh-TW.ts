@@ -1573,6 +1573,7 @@ const interfaceMessages = {
   "settings.transparencySubtle": "輕微透明",
   "settings.transparencyClear": "透明",
   "settings.memoryMarkerColors": "記憶標記顏色",
+  "settings.memoryMarkerCustom": "自訂",
   "settings.resetArenaAppearance": "重設棋盤外觀",
   "game.restriction.protectedFromBattleDeletion": "戰鬥消滅保護",
   "redesign.arena.restriction.protectedFromBattleDeletion": "這隻數碼寶貝不會在戰鬥中被消滅。",

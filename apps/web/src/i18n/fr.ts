@@ -1678,6 +1678,7 @@ const interfaceMessages = {
   "settings.transparencySubtle": "Légère",
   "settings.transparencyClear": "Transparente",
   "settings.memoryMarkerColors": "Couleurs du marqueur de mémoire",
+  "settings.memoryMarkerCustom": "Personnalisée",
   "settings.resetArenaAppearance": "Réinitialiser l’apparence du plateau",
   "game.restriction.protectedFromBattleDeletion": "Protection au combat",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Ce Digimon ne peut pas être supprimé au combat.",

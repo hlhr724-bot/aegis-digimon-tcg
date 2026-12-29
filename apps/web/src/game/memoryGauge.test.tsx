@@ -74,18 +74,18 @@ it("keeps the turn color when memory crosses zero and switches on the turn chang
   function getMarkerColor() {
     return marker(container).style.getPropertyValue("--memory-marker-color");
   }
-  expect(getMarkerColor()).toBe("#53d9ff");
+  expect(getMarkerColor()).toBe("#2563eb");
   rerender(<MemoryGauge value={0} turnSide={Side.Viewer} />);
-  expect(getMarkerColor()).toBe("#53d9ff");
+  expect(getMarkerColor()).toBe("#2563eb");
   rerender(<MemoryGauge value={-2} turnSide={Side.Viewer} />);
   expect(marker(container).dataset.memorySide).toBe("opp");
-  expect(getMarkerColor()).toBe("#53d9ff");
+  expect(getMarkerColor()).toBe("#2563eb");
   expect(getByRole("img").getAttribute("aria-description")).toBe("Your turn");
   rerender(<MemoryGauge value={-2} turnSide={Side.Opponent} />);
-  expect(getMarkerColor()).toBe("#ff9066");
+  expect(getMarkerColor()).toBe("#ffc342");
   expect(getByRole("img").getAttribute("aria-description")).toBe("Opponent's turn");
   rerender(<MemoryGauge value={0} turnSide={Side.Opponent} />);
-  expect(getMarkerColor()).toBe("#ff9066");
+  expect(getMarkerColor()).toBe("#ffc342");
 });
 
 it("updates the marker and keeps the number readable when colors change during a game", () => {

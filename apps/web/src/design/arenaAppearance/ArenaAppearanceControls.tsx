@@ -4,8 +4,7 @@ import { EffectTransparency } from "@/design/arenaAppearance/EffectTransparency"
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
 import { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
 import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
-import { getMemoryMarkerInk } from "@/design/arenaAppearance/getMemoryMarkerInk";
-import { Icons } from "@/design/icons";
+import { MemoryMarkerColorPicker } from "@/design/arenaAppearance/MemoryMarkerColorPicker";
 import { Side } from "@/game/side";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/design/arenaAppearance/arenaAppearance.css";
@@ -104,26 +103,19 @@ export function ArenaAppearanceControls() {
       <div className="arena-appearance-controls__row">
         <fieldset className="arena-memory-colors">
           <legend>{t("settings.memoryMarkerColors")}</legend>
-          {Object.values(Side).map((side) => {
-            const color = appearance.memoryColors[side];
-            return (
-              <label key={side}>
-                <span aria-hidden="true" style={{ backgroundColor: color, color: getMemoryMarkerInk(color) }} />
-                {side === Side.Viewer ? t("game.yourTurn") : t("game.opponentsTurn")}
-                <Icons.Pencil size={14} />
-                <input
-                  type="color"
-                  value={color}
-                  onChange={(event) => {
-                    arenaAppearancePreference.setAppearance({
-                      ...appearance,
-                      memoryColors: { ...appearance.memoryColors, [side]: event.target.value },
-                    });
-                  }}
-                />
-              </label>
-            );
-          })}
+          {Object.values(Side).map((side) => (
+            <MemoryMarkerColorPicker
+              key={side}
+              label={side === Side.Viewer ? t("game.yourTurn") : t("game.opponentsTurn")}
+              color={appearance.memoryColors[side]}
+              onChange={(color) => {
+                arenaAppearancePreference.setAppearance({
+                  ...appearance,
+                  memoryColors: { ...appearance.memoryColors, [side]: color },
+                });
+              }}
+            />
+          ))}
         </fieldset>
       </div>
       <button type="button" onClick={arenaAppearancePreference.resetAppearance}>

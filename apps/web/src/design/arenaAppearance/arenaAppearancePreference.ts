@@ -3,6 +3,8 @@ import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { EffectTransparency } from "@/design/arenaAppearance/EffectTransparency";
 import { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
 import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
+import { MemoryMarkerColor } from "@/design/arenaAppearance/MemoryMarkerColor";
+import { parseMemoryMarkerColor } from "@/design/arenaAppearance/parseMemoryMarkerColor";
 import { Side } from "@/game/side";
 
 type Appearance = {
@@ -14,7 +16,7 @@ type Appearance = {
 const STORAGE_KEY = "aegis.arena-appearance";
 const defaults: Appearance = {
   alignment: FieldCardAlignment.CENTER.value,
-  memoryColors: { [Side.Viewer]: "#53d9ff", [Side.Opponent]: "#ff9066" },
+  memoryColors: { [Side.Viewer]: MemoryMarkerColor.BLUE.value, [Side.Opponent]: MemoryMarkerColor.YELLOW.value },
   scale: ArenaUiScale.DEFAULT.value,
   transparency: EffectTransparency.OPAQUE.value,
 };
@@ -27,7 +29,7 @@ function parseAppearance(value: unknown): Appearance {
   const memoryColors: unknown = Reflect.get(value, "memoryColors");
   function readColor(side: Side) {
     const color: unknown = memoryColors && typeof memoryColors === "object" ? Reflect.get(memoryColors, side) : null;
-    return typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color : defaults.memoryColors[side];
+    return parseMemoryMarkerColor(color) ?? defaults.memoryColors[side];
   }
   const scale = Object.values(ArenaUiScale).find((entry) => entry.value === Reflect.get(value, "scale"));
   const transparency = Object.values(EffectTransparency).find(
