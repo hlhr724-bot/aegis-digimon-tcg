@@ -34,7 +34,7 @@ describe("BT17-078 Omnimon", () => {
           {
             kind: "SelectBind",
             condition: { kind: "isDnaDigivolving" },
-            target: { bindAs: "dnaReturnLevel", upTo: true },
+            target: { bindAs: "dnaReturnLevel", count: 1 },
           },
           {
             kind: "Return",

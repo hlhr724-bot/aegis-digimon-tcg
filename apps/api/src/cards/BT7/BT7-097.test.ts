@@ -73,7 +73,7 @@ describe("BT7-097 Tidal Wave", () => {
     expect(s.state.memory).toBe(2);
   });
 
-  it("allows choosing zero cards because the printed count is up to two", async () => {
+  it("requires a Digimon card from the chosen stack when available", async () => {
     const s = setupEngine({
       0: {
         battleArea: [{ card: "BT7-018", as: "host", under: [{ card: "BT7-019", as: "source" }] }],
@@ -87,17 +87,19 @@ describe("BT7-097 Tidal Wave", () => {
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
 
     const decision = s.decisions.at(-1)!.req;
-    expect(decision.options).toMatchObject({ min: 0, max: 1 });
-    expect(
+    expect(decision.options).toMatchObject({ min: 1, max: 1 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "selectCards", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision === undefined);
-
-    expect(s.perm("host").stack.map((card) => card.instanceId)).toContain(s.inst("source").instanceId);
-    expect(s.state.players[0]!.battleArea).toHaveLength(1);
+        response: { kind: "selectCards", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.inst("source").instanceId])).toEqual({ ok: true });
+    await settle(() => s.state.players[0]!.battleArea.length === 2);
+    expect(s.perm("host").stack).toHaveLength(0);
+    expect(s.state.players[0]!.battleArea.map(({ topCard }) => topCard.instanceId)).toContain(
+      s.inst("source").instanceId,
+    );
   });
 });

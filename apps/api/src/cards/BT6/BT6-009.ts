@@ -27,7 +27,7 @@ const compiled: CompiledCard = {
               },
               count: 2,
               to: "hand",
-              optional: true,
+              upTo: true,
             },
           ],
           rest: "deckBottom",

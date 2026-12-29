@@ -20,10 +20,10 @@ describe("BT15-027", () => {
     });
   });
 
-  it("reveals four to add up to two level 6 or higher cards", () =>
+  it("reveals four and adds two level 6 or higher cards when available", () =>
     expect(compiled.effects?.[0]).toMatchObject({
       trigger: "OnPlay",
-      actions: [{ kind: "RevealAdd", revealCount: 4, rest: "deckBottom", add: [{ count: 2, upTo: true }] }],
+      actions: [{ kind: "RevealAdd", revealCount: 4, rest: "deckBottom", add: [{ count: 2 }] }],
     }));
   it("may delete a Digimon to play a Dark Masters into breeding at end of turn", () =>
     expect(compiled.effects?.[1]).toMatchObject({
@@ -61,6 +61,8 @@ describe("BT15-027", () => {
       ok: true,
     });
     await settle(() => s.state.players[0]!.hand.length === 2);
+    const selection = s.decisions.find(({ req }) => req.kind === "selectCards");
+    expect(selection?.req.options).toMatchObject({ min: 2, max: 2 });
 
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toEqual(
       expect.arrayContaining([s.inst("hitOne").instanceId, s.inst("hitTwo").instanceId]),

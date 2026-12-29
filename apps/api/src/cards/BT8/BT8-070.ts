@@ -14,6 +14,7 @@ const compiled: CompiledCard = {
       actions: [
         {
           kind: "DeleteBudget",
+          minimum: 1,
           filter: { controller: "opponent", kind: ["Digimon", "Tamer"] },
           budget: 6,
           upTo: true,
@@ -21,6 +22,7 @@ const compiled: CompiledCard = {
         },
         {
           kind: "DeleteBudget",
+          minimum: 1,
           filter: { controller: "opponent", kind: ["Digimon"] },
           budget: 6,
           upTo: true,
@@ -28,6 +30,7 @@ const compiled: CompiledCard = {
         },
         {
           kind: "DeleteBudget",
+          minimum: 1,
           filter: { controller: "opponent", kind: ["Tamer"] },
           budget: 6,
           upTo: true,

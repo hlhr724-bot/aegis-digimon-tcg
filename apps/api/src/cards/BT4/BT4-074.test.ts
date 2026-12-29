@@ -69,7 +69,7 @@ describe("BT4-074 Darkdramon", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const selection = s.decisions.at(-1)!.req;
-    expect(selection.options).toMatchObject({ min: 0, max: 3 });
+    expect(selection.options).toMatchObject({ min: 1, max: 3 });
     expect(selection.options?.candidateInstanceIds).toEqual(chosenIds);
     expect(
       s.engine.applyIntent(0, {

@@ -22,6 +22,7 @@ export const compiled: CompiledCard = {
                   filter: { controller: "opponent", kind: ["Digimon"] },
                   count: "all" as const,
                   totalPlayCostBudget: 6,
+                  minimum: 1,
                 },
                 to: "deckBottom" as const,
               },

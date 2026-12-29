@@ -44,7 +44,7 @@ describe("BT6-111 Alphamon", () => {
     expect(observe(s.engine).isRestricted(s.perm("restricted"), "attackPlayers")).toBe(true);
   });
 
-  it("offers the security restriction as an up-to target decision using permanent ids", async () => {
+  it("requires at least one eligible target for the security restriction", async () => {
     const s = setupEngine({
       0: {
         battleArea: [{ card: "BT6-016", as: "royalKnight" }],
@@ -80,18 +80,19 @@ describe("BT6-111 Alphamon", () => {
 
     const decision = s.decisions.at(-1)!.req;
     expect(decision.kind).toBe("chooseTargets");
-    expect(decision.options).toMatchObject({ min: 0, max: 2 });
+    expect(decision.options).toMatchObject({ min: 1, max: 2 });
     expect(decision.options?.candidateInstanceIds).toEqual(candidateIds);
-    expect(
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "chooseTargets", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.perm("firstChoice").permanentId])).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);
 
-    expect(observe(s.engine).isRestricted(s.perm("firstChoice"), "attackPlayers")).toBe(false);
+    expect(observe(s.engine).isRestricted(s.perm("firstChoice"), "attackPlayers")).toBe(true);
     expect(observe(s.engine).isRestricted(s.perm("secondChoice"), "attackPlayers")).toBe(false);
   });
 

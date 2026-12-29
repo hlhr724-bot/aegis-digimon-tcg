@@ -37,6 +37,8 @@ it("adds up to two differently colored Save Digimon from the reveal", async () =
   s.state.memory = 10;
   expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("clock").instanceId })).toEqual({ ok: true });
   await settle(() => s.state.players[0]!.deck.length === 1);
+  const selection = s.decisions.find(({ req }) => req.kind === "selectCards");
+  expect(selection?.req.options).toMatchObject({ min: 1, max: 2, differentColors: true });
   expect(s.state.players[0]!.hand.map(({ cardId }) => cardId)).toEqual(
     expect.arrayContaining(["BT12-008", "BT12-035"]),
   );

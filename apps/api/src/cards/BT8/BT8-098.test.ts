@@ -82,7 +82,7 @@ describe("BT8-098 Innocence Blizzard", () => {
 
     const choice = s.decisions.find(({ req }) => req.kind === "chooseTargets")!.req;
     expect(choice.sourceCardId).toBe("BT8-098");
-    expect(choice.options?.min).toBe(0);
+    expect(choice.options?.min).toBe(1);
     expect(choice.options?.max).toBe(3);
     expect(choice.options?.candidateInstanceIds).toEqual([...selectedIds, unselectedBareId]);
     expect(choice.options?.candidateInstanceIds).not.toContain(stillStackedId);

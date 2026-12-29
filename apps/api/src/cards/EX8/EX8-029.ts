@@ -16,6 +16,7 @@ export const compiled: CompiledCard = {
             count: "all",
             totalPlayCostBudget: 14,
             upTo: true,
+            minimum: 1,
           },
           to: "deckBottom",
         },

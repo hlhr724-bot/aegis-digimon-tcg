@@ -28,6 +28,7 @@ export const compiled: CompiledCard = {
             },
             count: 10,
             upTo: true,
+            minimum: 1,
           },
           to: "deckBottom",
         },

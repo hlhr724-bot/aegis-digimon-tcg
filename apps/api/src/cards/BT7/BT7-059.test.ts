@@ -44,7 +44,7 @@ describe("BT7-059 DeadlyAxemon", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const choice = s.state.pendingDecision!;
-    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 0, max: 2 });
+    expect(JSON.parse(choice.payloadJson)).toMatchObject({ min: 1, max: 2 });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",

@@ -47,7 +47,6 @@ const compiled: CompiledCard = {
               playCostOneOf: [7],
             },
             count: 1,
-            upTo: true,
           },
           to: "hand",
         },

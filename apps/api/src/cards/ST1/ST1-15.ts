@@ -13,6 +13,7 @@ export const compiled: CompiledCard = {
             filter: { controller: "opponent", kind: ["Digimon"], dp: { op: "lte", value: 4000 } },
             count: 2,
             upTo: true,
+            minimum: 1,
           },
         },
       ],

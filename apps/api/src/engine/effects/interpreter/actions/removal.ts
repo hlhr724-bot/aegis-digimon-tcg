@@ -426,30 +426,27 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
         budget += units * (action.scaling.budgetAdd ?? 1);
       }
       const candidates = candidatePermanents(ctx, { filter: action.filter, count: "all" } as Target);
-      const byLevel = candidates
+      let eligible = candidates
         .map((p) => ({
           permanentId: p.permanentId,
           level: p.topCard !== undefined ? (ctx.game.definitionOf(p.topCard).level ?? 0) : 0,
         }))
-        .filter((c) => c.level > 0)
+        .filter((candidate) => candidate.level > 0 && candidate.level <= budget)
         .sort((a, b) => a.level - b.level);
       const selected: string[] = [];
-      let spent = 0;
-      for (const candidate of byLevel) {
-        if (spent + candidate.level > budget) {
-          if (action.upTo) continue;
+      while (eligible.length > 0) {
+        const [id] = await ctx.ask.chooseTargets(ctx, {
+          candidates: eligible.map(({ permanentId }) => permanentId),
+          min: selected.length === 0 || !action.upTo ? 1 : 0,
+          max: 1,
+        });
+        const chosen = eligible.find(({ permanentId }) => permanentId === id);
+        if (chosen === undefined) {
           break;
         }
-        const yes = action.upTo
-          ? await ctx.ask.optional(
-              ctx,
-              `Delete ${candidate.permanentId} (level ${candidate.level}, spent ${spent}/${budget})?`,
-            )
-          : true;
-        if (yes) {
-          selected.push(candidate.permanentId);
-          spent += candidate.level;
-        }
+        selected.push(chosen.permanentId);
+        budget -= chosen.level;
+        eligible = eligible.filter(({ permanentId, level }) => permanentId !== chosen.permanentId && level <= budget);
       }
       ctx.lastDeleteCount = selected.length > 0 ? await ctx.fx.deletePermanent(selected) : 0;
       return false;
@@ -462,7 +459,6 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
       const sourcePerm = ctx.source.permanent();
       const dedicatedBudgetBonus =
         sourcePerm !== undefined ? (ctx.fx.dpDeleteBudgetBonus?.(sourcePerm.permanentId) ?? 0) : 0;
-      const genericDeletionMaxBonus = ctx.fx.deletionMaxDpBonus?.(ctx.source.ownerSeat, sourcePerm?.permanentId) ?? 0;
       const scaledBonus = action.budgetBonus
         ? action.budgetBonus.per *
           Math.floor(
@@ -471,29 +467,10 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
               : countMatching(ctx, action.budgetBonus.filter ?? {})) / (action.budgetBonus.perCount ?? 1),
           )
         : 0;
-      const effectiveBudget = action.baseBudget + dedicatedBudgetBonus + genericDeletionMaxBonus + scaledBonus;
-      const candidates = candidatePermanents(ctx, { filter: action.target.filter, count: "all" } as Target);
-      if (candidates.length === 0) {
-        ctx.lastDeleteCount = 0;
-        ctx.lastDeletedByThisEffectIds = [];
-        ctx.lastDeletedPermanentSnapshots = [];
-        return false;
-      }
-      // Sort ascending by live DP so the greedy pass picks cheapest first.
-      const byDP = candidates.map((p) => ({ permanentId: p.permanentId, dp: p.currentDP })).sort((a, b) => a.dp - b.dp);
-      const selected: string[] = [];
-      let spent = 0;
-      for (const candidate of byDP) {
-        if (spent + candidate.dp > effectiveBudget) continue; // skip; another may still fit
-        const yes = await ctx.ask.optional(
-          ctx,
-          `Delete ${candidate.permanentId} (DP ${candidate.dp}, spent ${spent}/${effectiveBudget})?`,
-        );
-        if (yes) {
-          selected.push(candidate.permanentId);
-          spent += candidate.dp;
-        }
-      }
+      const selected = await resolveTotalDpCapTargets(ctx, {
+        ...action.target,
+        totalDpCap: action.baseBudget + dedicatedBudgetBonus + scaledBonus,
+      });
       const selectedSnapshots = deletedPermanentSnapshots(ctx, selected);
       const deleted = selected.length > 0 ? await ctx.fx.deletePermanent(selected) : 0;
       ctx.lastDeleteCount = deleted;

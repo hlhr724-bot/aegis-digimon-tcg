@@ -32,7 +32,7 @@ describe("BT2-095 River of Power", () => {
     expect(s.state.players[0]!.battleArea[0]!.topCard.instanceId).toBe(s.perm("ownDigimon").topCard.instanceId);
   });
 
-  it("offers only opposing level 3 Digimon with bounds from zero through three", async () => {
+  it("offers only opposing level 3 Digimon with bounds from one through three", async () => {
     const s = setupEngine({
       0: {
         battleArea: [{ card: "BT2-021", as: "ownLevelThree" }],
@@ -60,10 +60,10 @@ describe("BT2-095 River of Power", () => {
       expect.arrayContaining([s.perm("first").permanentId, s.perm("second").permanentId, s.perm("third").permanentId]),
     );
     expect(request.options!.candidateInstanceIds).toHaveLength(3);
-    expect(request.options).toMatchObject({ min: 0, max: 3 });
+    expect(request.options).toMatchObject({ min: 1, max: 3 });
   });
 
-  it("may return no Digimon because the effect says up to three", async () => {
+  it("requires the only eligible Digimon to return to hand", async () => {
     const s = setupEngine({
       0: { battleArea: ["BT2-021"], hand: [{ card: "BT2-095", as: "option" }] },
       1: { battleArea: [{ card: "BT2-033", as: "target" }] },
@@ -75,15 +75,17 @@ describe("BT2-095 River of Power", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const decision = s.state.pendingDecision!;
-    expect(
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "chooseTargets", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision === undefined);
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.perm("target").permanentId])).toEqual({ ok: true });
+    await settle(() => s.state.players[1]!.hand.length === 1);
 
-    expect(s.state.players[1]!.battleArea).toHaveLength(1);
+    expect(s.state.players[1]!.battleArea).toHaveLength(0);
+    expect(s.state.players[1]!.hand[0]?.cardId).toBe("BT2-033");
   });
 });

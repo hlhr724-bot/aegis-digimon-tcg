@@ -24,10 +24,10 @@ describe("BT15-077", () => {
       isInherited: true,
       actions: [{ kind: "Delete", target: { sourceRef: "battleOpponent" } }],
     }));
-  it("reveals four to add up to two level 6 or higher cards", () =>
+  it("reveals four and adds two level 6 or higher cards when available", () =>
     expect(compiled.effects?.[0]).toMatchObject({
       trigger: "OnPlay",
-      actions: [{ kind: "RevealAdd", revealCount: 4, rest: "deckBottom", add: [{ count: 2, upTo: true }] }],
+      actions: [{ kind: "RevealAdd", revealCount: 4, rest: "deckBottom", add: [{ count: 2 }] }],
     }));
   it("may delete a Digimon to play a Dark Masters into breeding and unsuspends as inherited", () => {
     expect(compiled.effects?.[1]).toMatchObject({

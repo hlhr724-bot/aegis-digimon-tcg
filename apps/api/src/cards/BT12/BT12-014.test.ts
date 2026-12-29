@@ -80,7 +80,7 @@ describe("BT12-014 OmniShoutmon", () => {
           ],
         },
       },
-      { autoAcceptOptional: true },
+      { autoSelectCards: true },
     );
     await advance(s.engine).fire(EffectTiming.WhenDigivolving, s.perm("omni"));
     await settle(() => s.state.players[1]!.battleArea.length === 1);

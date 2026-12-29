@@ -97,6 +97,27 @@ describe("BT11-071 MusouKnightmon", () => {
     ]);
   });
 
+  it("allows declining the optional recovery with eligible Digimon in the trash", async () => {
+    const s = setupEngine({
+      0: { battleArea: [{ card: "BT11-071", as: "musou" }], trash: ["BT11-061", "BT11-082"] },
+    });
+    const deletion = advance(s.engine).verb.deletePermanent([s.perm("musou").permanentId]);
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    const recovery = s.decisions.at(-1)!.req;
+    expect(recovery.options).toMatchObject({ min: 0, max: 2 });
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: recovery.decisionId,
+        response: { kind: "selectCards", instanceIds: [] },
+      }),
+    ).toEqual({ ok: true });
+    await deletion;
+    await settle(() => s.state.pendingDecision === undefined);
+    expect(s.state.players[0]!.hand).toHaveLength(0);
+    expect(s.state.players[0]!.trash).toHaveLength(3);
+  });
+
   it("returns up to 2 black or purple Digimon from trash on deletion", async () => {
     const s = setupEngine(
       {

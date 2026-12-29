@@ -43,7 +43,6 @@ export const compiled: CompiledCard = {
                 unit: "cards",
               },
             },
-            upTo: true,
           },
         },
         {
@@ -90,7 +89,6 @@ export const compiled: CompiledCard = {
                 unit: "cards",
               },
             },
-            upTo: true,
           },
         },
         {
