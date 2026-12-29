@@ -117,24 +117,6 @@ describe("deck sleeve dialog", () => {
     expect(onChange).toHaveBeenLastCalledWith({ main: "alphamon", egg: undefined });
   });
 
-  it("selects the two starter deck sleeves independently for the main deck and Digi-Eggs", () => {
-    const onChange = vi.fn<(ids: SleeveIds) => void>();
-    renderPicker(undefined, onChange);
-    const dialog = within(openDialog());
-
-    fireEvent.click(dialog.getByRole("button", { name: /^Double Typhoon,/ }));
-    fireEvent.click(dialog.getByRole("tab", { name: en["redesign.decks.editor.sleeveTabEgg"] }));
-    fireEvent.click(dialog.getByRole("button", { name: /^Amethyst Mandala,/ }));
-
-    expect(onChange).toHaveBeenLastCalledWith({ main: "st17-double-typhoon", egg: "st22-amethyst-mandala" });
-    expect(screen.getByTestId("deck-sleeve-main").querySelector("img")?.getAttribute("src")).toBe(
-      "/sleeves/st17-double-typhoon.webp",
-    );
-    expect(screen.getByTestId("deck-sleeve-egg").querySelector("img")?.getAttribute("src")).toBe(
-      "/sleeves/st22-amethyst-mandala.webp",
-    );
-  });
-
   it("marks the Settings tile while the deck follows Settings", () => {
     renderPicker();
     const dialog = openDialog();

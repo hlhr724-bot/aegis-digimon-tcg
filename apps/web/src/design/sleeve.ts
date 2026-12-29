@@ -27,18 +27,6 @@ export const CARD_SLEEVES: readonly CardSleeve[] = [
     collection: "Original",
   },
   {
-    id: "st17-double-typhoon",
-    label: "Double Typhoon",
-    collection: "Aegis Original · ST17",
-    src: "/sleeves/st17-double-typhoon.webp",
-  },
-  {
-    id: "st22-amethyst-mandala",
-    label: "Amethyst Mandala",
-    collection: "Aegis Original · ST22",
-    src: "/sleeves/st22-amethyst-mandala.webp",
-  },
-  {
     id: "omnimon",
     label: "Omnimon",
     collection: "Official Card Sleeves",
