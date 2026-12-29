@@ -32,6 +32,8 @@ import { ReplayLogCopyButton } from "@/replays/ReplayLogCopyButton";
 import type { DeckListing } from "@/game/decks";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
 import { buildReplayPosition } from "@/replays/practice/buildReplayPosition";
+import { ReplayPracticeButtons } from "@/replays/practice/ReplayPracticeButtons";
+import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
 import { isArenaTypingTarget } from "@/game/input/isArenaTypingTarget";
 
 const emptyDeck = { mainDeck: [], eggDeck: [] };
@@ -56,7 +58,7 @@ export function ReplayPlayer({
   initialIndex?: number;
   shareId?: string;
   onCopyDeck?: (deck: DeckListing) => void;
-  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
+  onPlayFromHere?: (position: ReplayPosition, opponent: ReplayPracticeOpponent) => void;
 }) {
   const observer = useRef(devProbe);
   observer.current = devProbe;
@@ -794,32 +796,7 @@ export function ReplayPlayer({
                     </Button>
                   ) : null}
                   {onPlayFromHere && replay.decks?.every(Boolean) ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      icon={Icons.Play}
-                      title={t("replay.playFromHereHint")}
-                      disabled={practicePosition === undefined}
-                      onClick={() => {
-                        if (practicePosition) onPlayFromHere(practicePosition, false);
-                      }}
-                    >
-                      {t("replay.playFromHere")}
-                    </Button>
-                  ) : null}
-                  {onPlayFromHere && replay.decks?.every(Boolean) ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      icon={Icons.Users}
-                      title={t("replay.playBothSidesHint")}
-                      disabled={practicePosition === undefined}
-                      onClick={() => {
-                        if (practicePosition) onPlayFromHere(practicePosition, true);
-                      }}
-                    >
-                      {t("replay.playBothSides")}
-                    </Button>
+                    <ReplayPracticeButtons position={practicePosition} onPlay={onPlayFromHere} />
                   ) : null}
                 </div>
                 {replay.decks?.some(Boolean) ? (

@@ -31,6 +31,9 @@ export function TournamentDropControl({ tournamentName, busy, onDrop }: Tourname
       <b>{t("tournaments.detail.dropConfirm", { name: tournamentName })}</b>
       <p>{t("tournaments.detail.dropConfirmCopy")}</p>
       <div className="tournaments-detail__actions">
+        <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+          {t("common.cancel")}
+        </Button>
         <Button
           variant="danger"
           size="sm"
@@ -41,9 +44,6 @@ export function TournamentDropControl({ tournamentName, busy, onDrop }: Tourname
           }}
         >
           {t("tournaments.detail.dropConfirmYes")}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
-          {t("common.cancel")}
         </Button>
       </div>
     </div>

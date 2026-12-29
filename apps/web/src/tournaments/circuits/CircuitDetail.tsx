@@ -130,11 +130,11 @@ export function CircuitDetail({ id, accountIsAdmin, onBack, onOpenTournament }: 
                 {confirmingCancel ? (
                   <>
                     <span>{t("tournaments.circuits.cancelConfirm")}</span>
-                    <Button variant="danger" disabled={cancelling} onClick={() => void cancel()}>
-                      {t("tournaments.circuits.cancelYes")}
-                    </Button>
                     <Button variant="ghost" onClick={() => setConfirmingCancel(false)}>
                       {t("tournaments.circuits.cancelNo")}
+                    </Button>
+                    <Button variant="danger" disabled={cancelling} onClick={() => void cancel()}>
+                      {t("tournaments.circuits.cancelYes")}
                     </Button>
                   </>
                 ) : (

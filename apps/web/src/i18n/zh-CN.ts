@@ -440,6 +440,9 @@ const interfaceMessages = {
   "replay.playBothSides": "操控双方",
   "replay.playBothSidesHint":
     "独自从这个局面开始对战，并操控双方玩家。视角会跟随需要行动的一方，双方手牌都可见。回合会从头开始，隐藏的卡牌会按卡组列表重新洗牌，持续效果会被清除。这局不计入你的战绩。",
+  "replay.playWithFriend": "和朋友对战",
+  "replay.playWithFriendHint":
+    "用这个局面开一个私人房间，并分享链接或房间码。你操控当前查看的一方，朋友操控另一方。回合会从头开始，隐藏的卡牌会按卡组列表重新洗牌，持续效果会被清除。这局不计入你的战绩。",
   "replay.log": "操作历史",
   "replay.copyLog": "复制操作历史",
   "replay.copyLogFailed": "复制失败，请重试。",

@@ -669,6 +669,9 @@ function OrganizerControls({
             <>
               <p className="tournaments-note">{t("tournaments.detail.deleteConfirm")}</p>
               <div className="tournaments-detail__actions">
+                <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
+                  {t("common.cancel")}
+                </Button>
                 <Button
                   variant="danger"
                   onClick={() =>
@@ -683,9 +686,6 @@ function OrganizerControls({
                   }
                 >
                   {t("tournaments.detail.deleteConfirmYes")}
-                </Button>
-                <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
-                  {t("common.cancel")}
                 </Button>
               </div>
             </>

@@ -139,6 +139,9 @@ export function ManualCombatControls({ state, seat, send, spectating, compact }:
                       ))}
                     </select>
                   </label>
+                  <button type="button" onClick={advance}>
+                    {t("manual.combat.skipBlock")}
+                  </button>
                   <button
                     type="button"
                     disabled={!selectedBlocker}
@@ -151,9 +154,6 @@ export function ManualCombatControls({ state, seat, send, spectating, compact }:
                     }
                   >
                     {t("manual.combat.confirmBlock")}
-                  </button>
-                  <button type="button" onClick={advance}>
-                    {t("manual.combat.skipBlock")}
                   </button>
                 </>
               ) : null}

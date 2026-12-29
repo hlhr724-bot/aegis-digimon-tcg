@@ -10,6 +10,7 @@ import { replayApi } from "./library";
 import { ReplayViewer } from "./ReplayViewer";
 import type { DeckListing } from "@/game/decks";
 import { readReplayMomentIndex } from "@/replays/annotations/readReplayMomentIndex";
+import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
 import { CloudAuthError, CloudRequestError, useCloudReplays, withCloudSession } from "./cloud";
 import "./replays.css";
 
@@ -29,7 +30,7 @@ export function ReplaysScreen({
   onCopyDeck,
   onPlayFromHere,
 }: {
-  onPlayFromHere?: (position: ReplayPosition, controlsBothSeats: boolean) => void;
+  onPlayFromHere?: (position: ReplayPosition, opponent: ReplayPracticeOpponent) => void;
   onViewingChange?: (viewing: boolean) => void;
   replayId: string;
   tournamentReplay?: boolean;

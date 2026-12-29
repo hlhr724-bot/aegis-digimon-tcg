@@ -79,9 +79,6 @@ export function FriendListItem({ friend, tab, busy, onAction, onMessage, selecte
         ) : null}
         {direction === FriendRequestDirection.INCOMING.value ? (
           <>
-            <Button size="sm" disabled={busy} onClick={() => void onAction(() => friendsApi.accept(friend.accountId))}>
-              {t("friends.accept")}
-            </Button>
             <Button
               size="sm"
               variant="ghost"
@@ -89,6 +86,9 @@ export function FriendListItem({ friend, tab, busy, onAction, onMessage, selecte
               onClick={() => void onAction(() => friendsApi.decline(friend.accountId))}
             >
               {t("friends.decline")}
+            </Button>
+            <Button size="sm" disabled={busy} onClick={() => void onAction(() => friendsApi.accept(friend.accountId))}>
+              {t("friends.accept")}
             </Button>
           </>
         ) : null}
