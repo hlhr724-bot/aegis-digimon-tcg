@@ -17,6 +17,7 @@ import type { PoolClient } from "pg";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
 import { notify } from "#api/notifications/NotificationStore";
+import { attachReplayCustomBuilds } from "#api/replays/inputs/attachReplayCustomBuilds";
 import type { ReplayRecord } from "#api/replays/inputs/types";
 import type { FiledBugReport, NewBugReport } from "#api/bugs/GitHubIssueTracker";
 import { replayRetentionMs } from "#api/bugs/replayRetentionMs";
@@ -504,8 +505,9 @@ export class FeedbackStore {
       "SELECT record FROM feedback_report_replays WHERE report_id=$1",
       [reportId],
     );
-    const record = rows[0]?.record;
-    return typeof record === "string" ? (JSON.parse(record) as ReplayRecord) : record;
+    const stored = rows[0]?.record;
+    const record = typeof stored === "string" ? (JSON.parse(stored) as ReplayRecord) : stored;
+    return record && attachReplayCustomBuilds({ database: this.accounts.pool, record });
   }
 
   async playback(reportId: number): Promise<Buffer | undefined> {

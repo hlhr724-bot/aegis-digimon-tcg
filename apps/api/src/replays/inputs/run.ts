@@ -10,6 +10,7 @@ import { parseCustomBuildReferences } from "@aegis/shared/customCards/parseCusto
 import { showCustomMatchFailure } from "#api/rooms/customMatch/showCustomMatchFailure";
 import { GameEngine } from "../../engine/GameEngine.js";
 import type { ReplayDivergence, ReplayInput, ReplayRecord, ReplaySite } from "./types.js";
+import { acquireReplayCustomBuilds } from "#api/replays/inputs/acquireReplayCustomBuilds";
 import { translateLegacySubTriggerKeys } from "#api/replays/inputs/translateLegacySubTriggerKeys";
 import "../../cards/index.js";
 
@@ -51,6 +52,7 @@ export interface ReplayRun {
    * `onBatch`), and wait for the engine to go idle again.
    */
   applyIntent(seat: Seat, intent: Intent): Promise<IntentResult>;
+  releaseCustomBuilds(): void;
 }
 
 /** Macrotask turns allowed for the engine to go quiet before an input is applied anyway. */
@@ -77,6 +79,19 @@ const MAX_IDLE_TURNS = 1_000;
  * so every engine event lands in a broadcast batch and there is nothing here to exclude.
  */
 export async function runReplay(record: ReplayRecord, options: RunReplayOptions = {}): Promise<ReplayRun> {
+  const releaseCustomBuilds = acquireReplayCustomBuilds(record);
+  try {
+    return { ...(await runInputs(record, options)), releaseCustomBuilds };
+  } catch (error) {
+    releaseCustomBuilds();
+    throw error;
+  }
+}
+
+async function runInputs(
+  record: ReplayRecord,
+  options: RunReplayOptions,
+): Promise<Omit<ReplayRun, "releaseCustomBuilds">> {
   let state = new GameState();
   state.rulesPolicy = record.rules.rulesPolicy ?? GameRulesPolicy.CONSTRUCTED.value;
   state.gameMode = record.rules.gameMode ?? GameMode.AUTOMATIC.value;

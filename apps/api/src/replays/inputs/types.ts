@@ -1,3 +1,4 @@
+import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import type { OpeningHands } from "#api/engine/random/OpeningHands";
 import type { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
@@ -28,6 +29,7 @@ export interface ReplayRecord {
   firstSeat?: Seat;
   /** Room-level rules mirrored into the state, and the dev scenario a non-production bot room laid. */
   rules: ReplayRules;
+  customBuilds?: CustomBuildPayload[];
   /** The deck each seat started the match with (the last seating of each seat). */
   seats: [ReplaySeat, ReplaySeat];
   /** Every input that changed engine state, in the order the room applied it. */
