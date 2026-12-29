@@ -61,7 +61,7 @@
   position: absolute;
   top: calc(50% - var(--ds-space-3) / 2);
   z-index: 2;
-  display: none;
+  display: grid;
   place-items: center;
   width: 36px;
   height: 44px;
@@ -87,9 +87,18 @@
   outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
 }
-@media (any-pointer: fine) {
-  .decision-scroll-row__button {
-    display: grid;
+@media (any-pointer: coarse) {
+  .decision-scroll-row:has(> .decision-scroll-row__button) {
+    padding-inline: 44px;
+  }
+  .decision-scroll-row > :is(.decision-overlay__grid--scroll, .trash-sheet__row) {
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .decision-scroll-row img {
+    -webkit-user-drag: none;
   }
 }
 

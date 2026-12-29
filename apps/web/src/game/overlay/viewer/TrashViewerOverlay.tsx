@@ -1,3 +1,4 @@
+import { DecisionScrollRow } from "@/game/overlay/choice/DecisionScrollRow";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslatedCardText } from "@/i18n/useTranslatedCardText";
 import { useState } from "react";
@@ -272,7 +273,7 @@ export function TrashViewerOverlay({
             {ordered.length === 0 ? (
               <p className="trash-sheet__empty">{emptyText}</p>
             ) : (
-              <div className="trash-sheet__row">
+              <DecisionScrollRow className="trash-sheet__row">
                 {ordered.map((cardId, i) => (
                   <div key={entries[i]?.key} className="trash-sheet__slot">
                     <button
@@ -299,7 +300,7 @@ export function TrashViewerOverlay({
                     {setAsideButtonFor(i)}
                   </div>
                 ))}
-              </div>
+              </DecisionScrollRow>
             )}
             {menuIndex !== null ? confirmDialog(menuIndex) : null}
             <div className="card-action-sheet__actions">
