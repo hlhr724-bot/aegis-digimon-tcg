@@ -173,7 +173,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.effects.noTextBody": "此卡牌没有效果文字，无需配置。你可以在所有自定义对局中使用它。",
   "customCards.editor.effects.unusedScript":
     "此卡牌有脚本但没有效果文字。Aegis 不会保存该脚本。请添加效果文字后再使用。",
-  "customCards.editor.sync.pause": "暂停自动更新文本",
+  "customCards.editor.sync.pause": "关闭文本自动更新",
   "customCards.editor.sync.resume": "恢复自动更新文本",
   "customCards.editor.sync.updated": "文本已更新",
   "customCards.editor.sync.check": "请检查卡面文本",

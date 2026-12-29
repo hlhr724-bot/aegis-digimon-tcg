@@ -184,7 +184,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
     "このカードには効果テキストがないため、設定は不要です。すべてのカスタム対戦で使えます。",
   "customCards.editor.effects.unusedScript":
     "このカードにはスクリプトがありますが効果テキストがありません。Aegisはこのスクリプトを保存しません。使うには効果テキストを追加してください。",
-  "customCards.editor.sync.pause": "テキストの自動更新を一時停止",
+  "customCards.editor.sync.pause": "テキストの自動更新を止める",
   "customCards.editor.sync.resume": "テキストの自動更新を再開",
   "customCards.editor.sync.updated": "テキストを更新しました",
   "customCards.editor.sync.check": "カードのテキストを確認してください",

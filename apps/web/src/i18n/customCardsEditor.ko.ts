@@ -143,7 +143,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.moreNamed": "{label}에 삽입할 항목 더 보기",
   "customCards.editor.text.fewerNamed": "{label}에 삽입할 항목 줄여서 보기",
   "customCards.editor.text.howTo":
-    "[ 를 입력하면 발동 시점이, < 를 입력하면 키워드가 표시됩니다. 행동은 영어로 입력하세요.",
+    "‘[’를 입력하면 발동 시점이, 여는 꺾쇠괄호를 입력하면 키워드가 표시됩니다. 동작은 영어로 입력하세요.",
   "customCards.editor.art.title": "카드 일러스트",
   "customCards.editor.art.framed": "일러스트",
   "customCards.editor.art.framedBody": "그림을 추가하세요. Aegis가 주변에 프레임과 문구를 그립니다.",
