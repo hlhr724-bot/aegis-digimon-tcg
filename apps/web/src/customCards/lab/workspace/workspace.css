@@ -69,6 +69,10 @@
   gap: var(--ds-space-3);
 }
 
+.cc-workspace-cards__paste {
+  justify-self: start;
+}
+
 .cc-workspace-cards__aside {
   display: grid;
   min-width: 0;

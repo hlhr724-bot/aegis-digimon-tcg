@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CustomPublishBlocker } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
@@ -17,6 +17,7 @@ import { LabTabs } from "@/customCards/lab/shared/LabTabs";
 import { useAction } from "@/customCards/lab/shared/useAction";
 import { BlockerList } from "@/customCards/lab/workspace/BlockerList";
 import { getNextVersion } from "@/customCards/lab/workspace/getNextVersion";
+import { PasteCardsDialog } from "@/customCards/lab/workspace/PasteCardsDialog";
 import { PublishDialog } from "@/customCards/lab/workspace/PublishDialog";
 import { SetSharing } from "@/customCards/lab/workspace/SetSharing";
 import { WorkspaceAbout } from "@/customCards/lab/workspace/WorkspaceAbout";
@@ -49,6 +50,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const [dialog, setDialog] = useState<WorkspaceDialog>();
   const [testBlockers, setTestBlockers] = useState<CustomPublishBlocker[]>([]);
   const [deletion, setDeletion] = useState<Deletion>();
+  const [firstAddedIndex, setFirstAddedIndex] = useState<number>();
   const [message, setMessage] = useState<string>();
   const dismissMessage = useCallback(() => setMessage(undefined), []);
   const { isPending: isTesting, error: testError, run: runTest } = useAction();
@@ -59,6 +61,19 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const openShare = () => setDialog(WorkspaceDialog.SHARE.value);
   const closeDialog = () => setDialog(undefined);
   const cancelDeletion = () => setDeletion(undefined);
+
+  useEffect(() => {
+    if (firstAddedIndex !== undefined) {
+      panelRef.current?.querySelectorAll<HTMLElement>(".cc-card-tile__open")[firstAddedIndex]?.focus();
+    }
+  }, [firstAddedIndex]);
+
+  function showAddedCards({ set: changedSet, count }: { set: OwnCustomSet; count: number }) {
+    onChanged(changedSet);
+    setFirstAddedIndex(changedSet.cards.length - count);
+    setMessage(t("cardLab.pasteCards.added", { count }));
+    closeDialog();
+  }
 
   const testWithBot = () =>
     void runTest(async () => {
@@ -165,10 +180,12 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
       <div className="cc-workspace-panel" ref={panelRef} tabIndex={-1}>
         {tab === WorkspaceTab.CARDS.value ? (
           <WorkspaceCards
+            key={firstAddedIndex}
             set={set}
             customBuild={customBuild}
             navigate={navigate}
             onDelete={(card) => setDeletion({ kind: "card", card })}
+            onPasteCards={() => setDialog(WorkspaceDialog.PASTE_CARDS.value)}
             onSeeProblems={openPublish}
           />
         ) : null}
@@ -208,6 +225,9 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
           </Button>
         </div>
       )}
+      {dialog === WorkspaceDialog.PASTE_CARDS.value ? (
+        <PasteCardsDialog set={set} onAdded={showAddedCards} onClose={closeDialog} />
+      ) : null}
       {dialog === WorkspaceDialog.PUBLISH.value ? (
         <PublishDialog set={set} navigate={navigate} onChanged={onChanged} onReload={onReload} onClose={closeDialog} />
       ) : null}

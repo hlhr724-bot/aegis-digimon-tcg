@@ -1,7 +1,10 @@
 import type { EvoCost } from "#shared/cards/types";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import { customCardLimits } from "#shared/customCards/customCardLimits";
+import { communityCardColors } from "#shared/customCards/import/communityCardColors";
+import { communityCardPatterns } from "#shared/customCards/import/communityCardPatterns";
 import { dropRefusedFacts } from "#shared/customCards/import/dropRefusedFacts";
+import { normalizeCommunityCardText } from "#shared/customCards/import/normalizeCommunityCardText";
 import { CardColor, CardKind } from "#shared/schema/enums";
 
 type Result = { facts: Partial<CustomCardFacts>; unplacedLines: string[] };
@@ -11,28 +14,12 @@ type ReadPart = { facts: Facts; rest: string; unplaced: string[] };
 type TextSection = "effectText" | "inheritedEffectText" | "securityEffectText" | "linkEffectText";
 type SourceParams = { field: keyof CustomCardFacts; value: unknown };
 
-const COLOR_EMOJI: readonly (readonly [string, CardColor])[] = [
-  ["🔴", CardColor.Red],
-  ["🔵", CardColor.Blue],
-  ["🟡", CardColor.Yellow],
-  ["🟢", CardColor.Green],
-  ["⚫", CardColor.Black],
-  ["🟣", CardColor.Purple],
-  ["⚪", CardColor.White],
-];
 const SECTION_FIELDS: Readonly<Record<string, TextSection>> = {
   Inherited: "inheritedEffectText",
   Security: "securityEffectText",
   Link: "linkEffectText",
 };
-const DUAL_COST = "D";
-const colorRun = `(?:${COLOR_EMOJI.map(([emoji]) => emoji).join("|")})+`;
-const costStart = new RegExp(`\\((\\d+|${DUAL_COST})\\)\\s*(${colorRun})\\s*`, "u");
-const costlessStart = new RegExp(`^[ ]*()(${colorRun})\\s*(?=[^\\n]*(?:\\n[^\\n]*){0,3}?\\bLv\\.?\\s*\\d)`, "mu");
-const optionStart = new RegExp(
-  `(?:^|\\s)\\((\\d+)\\)\\s*(${colorRun})?\\s*(\\p{Lu}[^\\n:]*?)\\s*(?::|\\n|$)\\s*(${colorRun})?`,
-  "u",
-);
+const { dualCost, colorRun, costStart, costlessStart, optionStart } = communityCardPatterns;
 const evoCost = new RegExp(`(?<!\\d)(\\d{1,2})\\s*(${colorRun})`, "gu");
 const levelLine = /(?:^[ ]*|\s(?=Lv[^\n[<＜|]*\|))Lv\.?\s*(\d+|-)(?:[ ]+([^\n[<＜]+?))?(?=[ ]*(?:\n|\(?\[|[<＜]|$))/m;
 const nameLine = /^(.*?)(?:\s+(0|\d{3,})(?:\s*DP)?)?$/;
@@ -49,14 +36,14 @@ export function parseCommunityCardText(text: string): Result | undefined {
   if (text.length > customCardLimits.pastedCardTextMaxLength) {
     return undefined;
   }
-  const start = findCardStart(normalizeText(text));
+  const start = findCardStart(normalizeCommunityCardText(text));
   if (start === undefined) {
     return undefined;
   }
   const { before, cost, colors } = start;
   const { card, after } = separateComments(start.rest);
   const level = levelLine.exec(getHeaderArea(card));
-  const isDual = cost === DUAL_COST;
+  const isDual = cost === dualCost;
   const header = level ? readDigimonHeader({ card, level }) : readTraitHeader(card);
   const option = isDual ? readOptionSide({ text: header.rest, colors }) : undefined;
   const effects = readEffects(option?.rest ?? header.rest);
@@ -73,17 +60,6 @@ export function parseCommunityCardText(text: string): Result | undefined {
   return { facts, unplacedLines: listLines([...unplaced, ...after].join("\n")) };
 }
 
-function normalizeText(text: string): string {
-  const withEmoji = COLOR_EMOJI.reduce(
-    (current, [emoji, color]) => current.replaceAll(`:${color.toLowerCase()}_circle:`, emoji),
-    text,
-  );
-  return withEmoji
-    .replaceAll(/\r\n?/g, "\n")
-    .replaceAll(/[\t\p{Zs}]/gu, " ")
-    .replaceAll(/[^\P{C}\n]|\uFE0F/gu, "");
-}
-
 function listLines(text: string): string[] {
   return text
     .split("\n")
@@ -92,7 +68,7 @@ function listLines(text: string): string[] {
 }
 
 function readColorRun(run = ""): CardColor[] {
-  return [...run].flatMap((character) => COLOR_EMOJI.find(([emoji]) => emoji === character)?.[1] ?? []);
+  return [...run].flatMap((character) => communityCardColors.find(([emoji]) => emoji === character)?.[1] ?? []);
 }
 
 function findCardStart(text: string): CardStart | undefined {
@@ -281,7 +257,7 @@ function readParagraphs(text: string): { kept: string; unplaced: string[] } {
 }
 
 function getSource({ field, value }: SourceParams): string {
-  const getEmoji = (color: CardColor) => COLOR_EMOJI.find((entry) => entry[1] === color)?.[0] ?? "";
+  const getEmoji = (color: CardColor) => communityCardColors.find((entry) => entry[1] === color)?.[0] ?? "";
   if (field === "evoCosts") {
     const { color, memoryCost } = value as EvoCost;
     return `${memoryCost}${getEmoji(color)}`;

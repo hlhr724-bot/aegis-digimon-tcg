@@ -3,6 +3,7 @@ import { customCardsEn } from "@/i18n/customCards.en";
 import { customCardsLabEn } from "@/i18n/customCardsLab.en";
 import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
 import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
 import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
 import { homeAboutEn } from "@/i18n/homeAbout.en";
@@ -136,6 +137,7 @@ export const en = {
   ...customCardsLabEn,
   ...customCardsEditorEn,
   ...customCardsDeckEn,
+  ...customCardsPasteEn,
   ...customCardsPlayEn,
   ...customCardsStaffEn,
   ...lessonCatalogEn,

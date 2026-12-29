@@ -23,6 +23,7 @@ import type {
   SuggestCustomScriptRequest,
 } from "#shared/customCards/CustomScriptSuggestionContracts";
 import type {
+  CreateCustomSetCardsRequest,
   CreateCustomSetRequest,
   CustomCardsConfiguration,
   CustomImageUploadResponse,
@@ -52,6 +53,7 @@ export type CustomCardRouteContracts = RouteContracts<{
   getMySet: { request: null; response: OwnCustomSet };
   updateSet: { request: UpdateCustomSetRequest; response: OwnCustomSet };
   deleteSet: { request: null; response: null };
+  createCards: { request: CreateCustomSetCardsRequest; response: OwnCustomSet };
   putCard: { request: CustomSetCardInput; response: CustomSetCard };
   deleteCard: { request: null; response: null };
   suggestScript: { request: SuggestCustomScriptRequest; response: CustomScriptSuggestion };

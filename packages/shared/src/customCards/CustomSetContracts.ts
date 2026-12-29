@@ -50,6 +50,10 @@ export interface CustomSetCardInput {
   script: string | null;
 }
 
+export interface CreateCustomSetCardsRequest {
+  cards: CustomCardFacts[];
+}
+
 export interface CustomSetCard extends CustomSetCardInput {
   cardNumber: number;
   scriptProblems: CustomCardScriptProblem[];
@@ -127,4 +131,5 @@ export interface CustomCardsConfiguration {
 export interface CustomCardsErrorResponse {
   error: CustomCardsError;
   problems?: CustomCardFactsProblem[];
+  freeCardSlots?: number;
 }

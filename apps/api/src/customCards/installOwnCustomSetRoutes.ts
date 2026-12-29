@@ -49,6 +49,7 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
   const limitWrite = tokenBucketLimiter({ capacity: 120, refillMs: 500 });
   const limitImage = tokenBucketLimiter({ capacity: 300, refillMs: 2_000 });
   const limitCreateSet = tokenBucketLimiter({ capacity: 10, refillMs: 60_000 });
+  const limitCreateCards = tokenBucketLimiter({ capacity: 10, refillMs: 15_000 });
   const limitSuggestion = tokenBucketLimiter({ capacity: 30, refillMs: 1_000 });
   const limitBuild = tokenBucketLimiter({ capacity: 10, refillMs: 15_000 });
 
@@ -99,6 +100,16 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
       await sets.delete({ accountId: viewer.id, setId: getCustomSetIdParameter(req) });
       return null;
     },
+  });
+  installAccountRoute({
+    name: "createCards",
+    limiter: limitCreateCards,
+    handler: ({ req, viewer }) =>
+      sets.createCards({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        cards: parseCreateCards(req.body),
+      }),
   });
   installAccountRoute({
     name: "putCard",
@@ -263,6 +274,14 @@ function parseImageHash(value: unknown): string | null {
     throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
   }
   return value;
+}
+
+function parseCreateCards(body: unknown): unknown[] {
+  const { cards } = parseCustomRequestBody(body);
+  if (!Array.isArray(cards) || cards.length === 0) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
+  return cards;
 }
 
 function parseCard(body: unknown): CustomSetCardInput {

@@ -3,6 +3,7 @@ import { customCardsPtBR } from "@/i18n/customCards.pt-BR";
 import { customCardsLabPtBR } from "@/i18n/customCardsLab.pt-BR";
 import { customCardsEditorPtBR } from "@/i18n/customCardsEditor.pt-BR";
 import { customCardsDeckPtBR } from "@/i18n/customCardsDeck.pt-BR";
+import { customCardsPastePtBR } from "@/i18n/customCardsPaste.pt-BR";
 import { customCardsPlayPtBR } from "@/i18n/customCardsPlay.pt-BR";
 import { customCardsStaffPtBR } from "@/i18n/customCardsStaff.pt-BR";
 import { homeAboutPtBR } from "@/i18n/homeAbout.pt-BR";
@@ -139,6 +140,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...customCardsLabPtBR,
   ...customCardsEditorPtBR,
   ...customCardsDeckPtBR,
+  ...customCardsPastePtBR,
   ...customCardsPlayPtBR,
   ...customCardsStaffPtBR,
   ...lessonCatalogPtBR,

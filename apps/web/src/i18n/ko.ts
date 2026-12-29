@@ -3,6 +3,7 @@ import { customCardsKo } from "@/i18n/customCards.ko";
 import { customCardsLabKo } from "@/i18n/customCardsLab.ko";
 import { customCardsEditorKo } from "@/i18n/customCardsEditor.ko";
 import { customCardsDeckKo } from "@/i18n/customCardsDeck.ko";
+import { customCardsPasteKo } from "@/i18n/customCardsPaste.ko";
 import { customCardsPlayKo } from "@/i18n/customCardsPlay.ko";
 import { customCardsStaffKo } from "@/i18n/customCardsStaff.ko";
 import { homeAboutKo } from "@/i18n/homeAbout.ko";
@@ -171,6 +172,7 @@ const interfaceMessages = {
   ...customCardsLabKo,
   ...customCardsEditorKo,
   ...customCardsDeckKo,
+  ...customCardsPasteKo,
   ...customCardsPlayKo,
   ...customCardsStaffKo,
   ...manualEn,

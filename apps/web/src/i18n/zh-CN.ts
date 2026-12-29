@@ -3,6 +3,7 @@ import { customCardsZhCN } from "@/i18n/customCards.zh-CN";
 import { customCardsLabZhCN } from "@/i18n/customCardsLab.zh-CN";
 import { customCardsEditorZhCN } from "@/i18n/customCardsEditor.zh-CN";
 import { customCardsDeckZhCN } from "@/i18n/customCardsDeck.zh-CN";
+import { customCardsPasteZhCN } from "@/i18n/customCardsPaste.zh-CN";
 import { customCardsPlayZhCN } from "@/i18n/customCardsPlay.zh-CN";
 import { customCardsStaffZhCN } from "@/i18n/customCardsStaff.zh-CN";
 import { homeAboutZhCN } from "@/i18n/homeAbout.zh-CN";
@@ -172,6 +173,7 @@ const interfaceMessages = {
   ...customCardsLabZhCN,
   ...customCardsEditorZhCN,
   ...customCardsDeckZhCN,
+  ...customCardsPasteZhCN,
   ...customCardsPlayZhCN,
   ...customCardsStaffZhCN,
   ...manualEn,

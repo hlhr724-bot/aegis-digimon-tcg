@@ -30,6 +30,7 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   set: OwnCustomSet;
   customBuild: CustomBuildReference;
   onDelete: (card: CustomSetCard) => void;
+  onPasteCards: () => void;
   onSeeProblems: () => void;
 };
 
@@ -68,7 +69,7 @@ function matchesSearch({ set: { setCode }, card: { cardNumber, facts }, search }
     .includes(search.trim().toLowerCase());
 }
 
-export function WorkspaceCards({ set, customBuild, navigate, onDelete, onSeeProblems }: Props) {
+export function WorkspaceCards({ set, customBuild, navigate, onDelete, onPasteCards, onSeeProblems }: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<CardListFilter>(CardListFilter.ALL.value);
@@ -89,9 +90,14 @@ export function WorkspaceCards({ set, customBuild, navigate, onDelete, onSeeProb
         title={t("cardLab.workspace.emptyTitle")}
         body={t("cardLab.workspace.emptyBody")}
         actions={
-          <Button icon={Icons.Plus} onClick={addCard}>
-            {t("cardLab.workspace.addCard")}
-          </Button>
+          <>
+            <Button icon={Icons.Plus} onClick={addCard}>
+              {t("cardLab.workspace.addCard")}
+            </Button>
+            <Button variant="secondary" onClick={onPasteCards}>
+              {t("cardLab.pasteCards.title")}
+            </Button>
+          </>
         }
       />
     );
@@ -176,7 +182,13 @@ export function WorkspaceCards({ set, customBuild, navigate, onDelete, onSeeProb
             ))}
           </ChipRow>
         </div>
-        {isFull ? <p className="cc-lab-lead">{t("cardLab.workspace.cardLimit", { count: cards.length })}</p> : null}
+        {isFull ? (
+          <p className="cc-lab-lead">{t("cardLab.workspace.cardLimit", { count: cards.length })}</p>
+        ) : (
+          <Button variant="secondary" size="sm" className="cc-workspace-cards__paste" onClick={onPasteCards}>
+            {t("cardLab.pasteCards.title")}
+          </Button>
+        )}
         {shownCards.length === 0 ? (
           <EmptyState
             compact

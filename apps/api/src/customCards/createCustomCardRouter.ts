@@ -39,8 +39,12 @@ export function createCustomCardRouter({ app, session }: RouterParams): CustomCa
         sendResponse({ res, body: await handler({ req, res, viewer }) });
       })().catch((error: unknown) => {
         if (error instanceof CustomCardsFailure) {
-          const { code, problems } = error;
-          res.status(getCustomCardsFailureStatus(error)).json({ error: code, ...(problems && { problems }) });
+          const { code, problems, freeCardSlots } = error;
+          res.status(getCustomCardsFailureStatus(error)).json({
+            error: code,
+            ...(problems && { problems }),
+            ...(freeCardSlots !== undefined && { freeCardSlots }),
+          });
           return;
         }
         next(error);

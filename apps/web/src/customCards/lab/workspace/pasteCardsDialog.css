@@ -1,0 +1,71 @@
+.cc-paste-card .cc-pasted-cards {
+  padding: 0;
+  list-style: none;
+}
+
+.cc-pasted-cards > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3) 0;
+  border-top: 1px solid var(--ds-line);
+}
+
+.cc-pasted-cards > li > div {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: var(--ds-space-1);
+}
+
+.cc-pasted-cards input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ds-accent);
+}
+
+.cc-pasted-cards input:focus-visible,
+.cc-pasted-lines summary:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.cc-pasted-cards label {
+  width: 100%;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cc-pasted-cards li[data-left-out] label {
+  color: var(--ds-text-3);
+}
+
+.cc-pasted-cards em {
+  display: block;
+  color: var(--ds-danger);
+  font-style: normal;
+}
+
+.cc-pasted-lines {
+  min-width: 0;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-pasted-lines summary {
+  padding-block: var(--ds-space-2);
+  cursor: pointer;
+}
+
+.cc-paste-cards-status {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 100%;
+  gap: var(--ds-space-2);
+}
+
+.cc-paste-cards-status > p {
+  margin: 0;
+  font-size: var(--ds-text-sm);
+}

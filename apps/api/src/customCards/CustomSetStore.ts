@@ -1,3 +1,5 @@
+import { countFreeCustomCardSlots } from "@aegis/shared/customCards/countFreeCustomCardSlots";
+import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomDeckContents, CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
@@ -23,6 +25,7 @@ import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomT
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { requireOwnCustomImage } from "#api/customCards/requireOwnCustomImage";
 import { reviewCustomCard } from "#api/customCards/reviewCustomCard";
+import { reviewCustomCardBatch } from "#api/customCards/reviewCustomCardBatch";
 import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
 
 type SetTarget = { accountId: string; setId: string };
@@ -114,6 +117,40 @@ export class CustomSetStore {
     if (deleted.rowCount !== 1) {
       throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
     }
+  }
+
+  async createCards({ accountId, setId, cards }: SetTarget & { cards: readonly unknown[] }): Promise<OwnCustomSet> {
+    if (cards.length > customCardLimits.cardsPerSet) {
+      const set = await this.get({ accountId, setId });
+      throw createCardLimitFailure(set.cards.map(({ cardNumber }) => cardNumber));
+    }
+    const reviewedFacts = reviewCustomCardBatch(cards);
+    return runCustomCardsTransaction({
+      accounts: this.accounts,
+      accountId,
+      work: async (database) => {
+        await requireOwnCustomSet({ database, accountId, setId });
+        const { rows } = await database.query<{ card_number: number }>(
+          "SELECT card_number FROM custom_set_cards WHERE set_id=$1",
+          [setId],
+        );
+        const cardNumbers = rows.map((row) => row.card_number);
+        if (reviewedFacts.length > countFreeCustomCardSlots(cardNumbers)) {
+          throw createCardLimitFailure(cardNumbers);
+        }
+        const firstNumber = Math.max(0, ...cardNumbers) + 1;
+        const updatedAt = Date.now();
+        for (const [index, facts] of reviewedFacts.entries()) {
+          await database.query(
+            `INSERT INTO custom_set_cards (set_id, card_number, facts, art_mode, script_problems, updated_at)
+             VALUES ($1,$2,$3,$4,'[]',$5)`,
+            [setId, firstNumber + index, JSON.stringify(facts), CustomCardArtMode.NONE.value, updatedAt],
+          );
+        }
+        await markCustomSetUpdated({ database, setId });
+        return readOwnCustomSet({ database, accountId, setId });
+      },
+    });
   }
 
   async putCard({
@@ -277,6 +314,10 @@ export class CustomSetStore {
       },
     });
   }
+}
+
+function createCardLimitFailure(cardNumbers: readonly number[]): CustomCardsFailure {
+  return new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value, undefined, countFreeCustomCardSlots(cardNumbers));
 }
 
 function requirePublishedSet(set: OwnCustomSet): void {
