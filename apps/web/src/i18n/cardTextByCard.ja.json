@@ -15875,5 +15875,12 @@
   "EX14-071": {
     "Whenthiscardwouldbeplayed,ifyouhaveaDigimonwith[Lucemon]initstextonthefield,reducethecostby2.[YourTurn]WhenoneofyourDigimonwith[Lucemon]initsnameattacks,bysuspendingthisTamer,1ofyoursuchDigimonmaydigivolveintosuchaDigimoncardinthehandortrashwiththecostreducedby2.": "このカードが登場するとき、エリアに「ルーチェモン」の記述がある自分のデジモンがいるなら、支払うコスト-2。\n【自分のターン】名称に「ルーチェモン」を含む自分のデジモンがアタックしたとき、このテイマーをレストさせることで、名称に「ルーチェモン」を含む自分のデジモン1体を手札/トラッシュの名称に「ルーチェモン」を含むデジモンカードに支払うコスト-2で進化できる。",
     "[Security]Playthiscardwithoutpayingthecost.": "【セキュリティ】このカードをコストを支払わず登場させる。"
+  },
+  "EX14-035": {
+    "[Digivolve]BlackLv.4w/<Blocker>intext:Cost3<Blocker><Retaliation>[OnPlay][WhenDigivolving]Delete1ofyouropponent'slevel4orlowerDigimon.Then,1ofyourDigimongets+3000DPuntilyourturnends.": "【進化】≪ブロッカー≫の記述がある黒のLv.4：コスト3\n≪ブロッカー≫ ≪道連れ≫\n【登場時】【進化時】Lv.4以下の相手のデジモン1体を消滅させる。その後、自分のターン終了まで、自分のデジモン1体をDP+3000。",
+    "[Opponent'sTurn][OncePerTurn]WhenanyofyourDigimonsuspend,trashyouropponent'stopsecuritycard.": "【相手のターン】［ターン1回］自分のデジモンがレストしたとき、相手のセキュリティを上から1枚破棄する。"
+  },
+  "EX14-036": {
+    "[DNADigivolve]Lv.6w/[Craniamon]inname+[Enbarrmon]:Cost0<Execute><Reboot><Blocker>[OnPlay][WhenDigivolving]Delete1ofyouropponent'shighestlevelDigimon.Then,bysuspending1ofyourDigimonwith<Blocker>,youropponent'seffectsdon'taffectthisDigimonuntiltheirturnends.[AllTurns][OncePerTurn]WhenanyofyourDigimonwith<Blocker>suspend,byunsuspendingthisDigimon,untilyourturnends,thisDigimoncan'tbedeletedandgets+3000DP.<Assembly-6>[Craniamon]×[Enbarrmon]": "【ジョグレス】名称に「クレニアムモン」を含むLv.6+「アンヴァルモン」：コスト0\n≪エグゼキュート≫ ≪再起動≫ ≪ブロッカー≫\n【登場時】【進化時】最もLv.の高い相手のデジモン1体を消滅させる。その後、≪ブロッカー≫を持つ自分のデジモン1体をレストさせることで、相手のターン終了まで、このデジモンは相手の効果を受けない。\n【お互いのターン】［ターン1回］≪ブロッカー≫を持つ自分のデジモンがレストしたとき、このデジモンをアクティブにすることで、自分のターン終了まで、このデジモンは消滅せず、DP+3000。\nアセンブリ-6：「クレニアムモン」×「アンヴァルモン」"
   }
 }
