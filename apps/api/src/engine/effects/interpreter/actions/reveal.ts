@@ -10,7 +10,12 @@ import { DefinitionFacts, definitionMatches } from "../matching/definition.js";
 import { scaleFactor } from "../scaling.js";
 import { permanentMatchesFilter } from "../matching/permanent.js";
 import { type LooseCandidate, candidateLooseInstances, pickLoose } from "../targeting/loose.js";
-import { candidatePermanents, effectiveTargetCount, resolvePermanentTargets } from "../targeting/permanents.js";
+import {
+  candidatePermanents,
+  effectiveTargetCount,
+  resolvePermanentTargets,
+  resolveTotalPlayCostBudgetTargets,
+} from "#api/engine/effects/interpreter/targeting/permanents";
 import { CardKind, filterToDistinctColors, isDigimon } from "@aegis/shared";
 import type { Action, Filter, Target } from "@aegis/shared";
 import { playEffectInstances, prepareEffectPlayAssembly } from "./effectPlayAssembly.js";
@@ -516,11 +521,8 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     }
     const want = capacity ?? matches.length;
     let chosen = matches.slice(0, want);
-    // A bounded reveal selection is confirmed even when only one card is eligible. This keeps
-    // every disposition (hand, play, security, place-under, etc.) on the same UI path and lets
-    // the player inspect the full reveal, including ineligible cards shown as disabled. Slots
-    // that take every matching card remain forced; optional/up-to slots still allow 0.
     if (matches.length > 0 && (spec.optional || spec.upTo || spec.count !== "all")) {
+      const required = spec.upTo ? Math.min(1, want) : Math.min(want, matches.length);
       const ids = await ctx.ask.selectCards(selectionCtx, {
         ...(selectionGoal === undefined ? {} : { selectionGoal }),
         candidates: matches.map((c) => c.instanceId),
@@ -530,18 +532,12 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
           cardId: c.cardId,
           ...(c.artId ? { artId: c.artId } : {}),
         })),
-        min: minimum ?? (spec.optional || spec.upTo ? 0 : Math.min(want, matches.length)),
+        min: minimum ?? (spec.optional ? 0 : required),
         max: want,
         differentColors: requireDifferentColors,
       });
       chosen = matches.filter((c) => ids.includes(c.instanceId));
     }
-    // Selection responses are untrusted, and the testkit's deterministic auto-picker does not
-    // infer every card-level constraint.  Sanitize a distinct-colors pick through the same
-    // bipartite-matching helper used by loose-card targeting, retaining the controller's order
-    // while dropping only picks that make the set illegal. `upTo` remains optional: a legal
-    // shorter selection is preserved rather than padded with an unchosen card. An optional
-    // exact-count slot may choose zero, but a non-empty partial response is not an exact count.
     if (requireDifferentColors) {
       chosen = filterToDistinctColors(chosen, (card) => revealedDefinition(ctx, card).colors ?? []);
       // A distinct-color constraint may sanitize an untrusted response to a legal SHORTER
@@ -961,11 +957,8 @@ export async function runRevealChooseDeleteBudget(
     });
     const reference = referenceCandidates.find((card) => card.instanceId === chosen[0]);
     const budget = reference !== undefined ? (ctx.game.definitionOf(reference).playCost ?? 0) : 0;
-    const candidates = candidatePermanents(ctx, {
-      filter: action.deleteFilter,
-      count: "all",
-    } as Target);
     if (action.deleteCount !== undefined) {
+      const candidates = candidatePermanents(ctx, { filter: action.deleteFilter, count: "all" });
       const eligible = candidates.filter((permanent) => {
         const cost = permanent.topCard !== undefined ? (ctx.game.definitionOf(permanent.topCard).playCost ?? 0) : 0;
         return cost <= budget;
@@ -982,30 +975,12 @@ export async function runRevealChooseDeleteBudget(
           : [];
       ctx.lastDeleteCount = chosenTargets.length > 0 ? await ctx.fx.deletePermanent(chosenTargets) : 0;
     } else {
-      const byCost = candidates
-        .map((permanent) => {
-          const cost = permanent.topCard !== undefined ? (ctx.game.definitionOf(permanent.topCard).playCost ?? 0) : 0;
-          return { permanentId: permanent.permanentId, cost };
-        })
-        .sort((a, b) => a.cost - b.cost);
-      const selected: string[] = [];
-      let spent = 0;
-      for (const candidate of byCost) {
-        if (spent + candidate.cost > budget) {
-          if (action.upTo) continue;
-          break;
-        }
-        const yes = action.upTo
-          ? await ctx.ask.optional(
-              ctx,
-              `Delete ${candidate.permanentId} (cost ${candidate.cost}, spent ${spent}/${budget})?`,
-            )
-          : true;
-        if (yes) {
-          selected.push(candidate.permanentId);
-          spent += candidate.cost;
-        }
-      }
+      const selected = await resolveTotalPlayCostBudgetTargets(ctx, {
+        filter: action.deleteFilter,
+        count: "all",
+        totalPlayCostBudget: budget,
+        minimum: 1,
+      });
       ctx.lastDeleteCount = selected.length > 0 ? await ctx.fx.deletePermanent(selected) : 0;
     }
   } else {

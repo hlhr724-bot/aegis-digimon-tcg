@@ -9545,8 +9545,7 @@
                   "nameOrTrait": [{ "tokens": ["Bagra Army"], "match": "trait" }]
                 },
                 "count": 1,
-                "to": "hand",
-                "optional": true
+                "to": "hand"
               }
             ],
             "rest": "trash"
@@ -11351,7 +11350,8 @@
               },
               "from": ["trash"],
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "underFilter": { "controller": "mine", "kind": ["Tamer"] },
             "condition": {
@@ -13818,7 +13818,8 @@
                 "nameOrTrait": [{ "tokens": ["Bagra Army"], "match": "traitContains" }]
               },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "to": "hand"
           },
@@ -13833,7 +13834,8 @@
                 "nameOrTrait": [{ "tokens": ["Bagra Army"], "match": "trait" }]
               },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "underFilter": { "controller": "mine", "kind": ["Tamer"] },
             "condition": { "kind": "ifThisEffectActed", "raw": "if you added cards to your hand" }
@@ -15199,6 +15201,7 @@
               "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] },
               "count": "all",
               "upTo": true,
+              "minimum": 1,
               "totalPlayCostBudgetFromSelectionRef": "budgetDigimon"
             }
           },
@@ -29489,6 +29492,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 7,
             "upTo": true
@@ -31169,6 +31173,7 @@
           },
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 6,
             "upTo": true,
@@ -32478,7 +32483,6 @@
               {
                 "filter": { "controllerDefault": "mine", "levelComparison": { "op": "gte", "value": 6 } },
                 "count": 2,
-                "upTo": true,
                 "to": "hand"
               }
             ],
@@ -33665,7 +33669,6 @@
               {
                 "filter": { "controllerDefault": "mine", "levelComparison": { "op": "gte", "value": 6 } },
                 "count": 2,
-                "upTo": true,
                 "to": "hand"
               }
             ],
@@ -34399,7 +34402,6 @@
               {
                 "filter": { "controllerDefault": "mine", "levelComparison": { "op": "gte", "value": 6 } },
                 "count": 2,
-                "upTo": true,
                 "to": "hand"
               }
             ],
@@ -35277,7 +35279,6 @@
               {
                 "filter": { "controllerDefault": "mine", "levelComparison": { "op": "gte", "value": 6 } },
                 "count": 2,
-                "upTo": true,
                 "to": "hand"
               }
             ],
@@ -46226,8 +46227,7 @@
               "filter": { "controllerDefault": "mine", "nameOrTrait": [{ "tokens": ["Argomon"], "match": "name" }] },
               "unit": "digivolutionCards",
               "budgetAdd": 1
-            },
-            "optional": true
+            }
           }
         ]
       },
@@ -46262,8 +46262,7 @@
               "filter": { "controllerDefault": "mine", "nameOrTrait": [{ "tokens": ["Argomon"], "match": "name" }] },
               "unit": "digivolutionCards",
               "budgetAdd": 1
-            },
-            "optional": true
+            }
           }
         ]
       },
@@ -46609,6 +46608,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 7,
             "upTo": true,
@@ -46634,6 +46634,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 7,
             "upTo": true,
@@ -46887,6 +46888,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 15,
             "upTo": true,
@@ -46899,6 +46901,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 15,
             "upTo": true,
@@ -48199,8 +48202,7 @@
             "target": {
               "filter": { "controller": "opponent", "kind": ["Digimon"] },
               "count": 1,
-              "bindAs": "dnaReturnLevel",
-              "upTo": true
+              "bindAs": "dnaReturnLevel"
             },
             "condition": { "kind": "isDnaDigivolving" }
           },
@@ -48233,8 +48235,7 @@
             "target": {
               "filter": { "controller": "opponent", "kind": ["Digimon"] },
               "count": 1,
-              "bindAs": "dnaReturnLevel",
-              "upTo": true
+              "bindAs": "dnaReturnLevel"
             },
             "condition": { "kind": "isDnaDigivolving" }
           },
@@ -62604,6 +62605,7 @@
           {
             "effectTextPart": "Then, delete up to 8 play cost total worth of your opponent's Digimon. For each of your face up security cards, add 2 to the maximum play cost you may choose with this effect.",
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 8,
             "upTo": true,
@@ -63621,7 +63623,8 @@
                 "levelComparison": { "op": "lte", "value": 4 }
               },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "to": "hand"
           }
@@ -65050,7 +65053,12 @@
           {
             "effectTextPart": "[Main] Up to 2 of your Digimon gain ＜Security Attack +1＞ (This Digimon checks 1 additional security card) for the turn.",
             "kind": "GainKeyword",
-            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "mine", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "keyword": { "keyword": "SecurityAttack", "amount": 1, "raw": "＜Security Attack +1＞" },
             "duration": "forTheTurn"
           }
@@ -65135,7 +65143,8 @@
             "target": {
               "filter": { "controller": "opponent", "kind": ["Digimon"], "levels": [3] },
               "count": 3,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "to": "hand"
           }
@@ -65482,7 +65491,8 @@
                 "levelComparison": { "op": "lte", "value": 4 }
               },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "cost": {
               "kind": "deleteOwn",
@@ -111560,7 +111570,12 @@
         "actions": [
           {
             "kind": "GainKeyword",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 5, "upTo": true },
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 5,
+              "upTo": true,
+              "minimum": 1
+            },
             "keyword": { "keyword": "SecurityAttack", "amount": -2, "raw": "＜Security Attack -2＞" },
             "duration": "untilOpponentTurnEnd"
           }
@@ -112883,7 +112898,12 @@
         "actions": [
           {
             "kind": "Restrict",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "restriction": "attackOrBlock",
             "duration": "untilOpponentTurnEnd"
           },
@@ -112905,7 +112925,12 @@
         "actions": [
           {
             "kind": "Restrict",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "restriction": "attack",
             "duration": "forTheTurn"
           },
@@ -114377,7 +114402,12 @@
         "actions": [
           {
             "kind": "Suspend",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 2, "upTo": true }
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            }
           }
         ]
       }
@@ -114645,7 +114675,8 @@
                 "nameOrTrait": [{ "tokens": ["D-Brigade"], "match": "trait" }]
               },
               "count": 5,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "order": "any",
             "trackCount": "returnedDBrigade",
@@ -115453,7 +115484,8 @@
                 "levelComparison": { "op": "lte", "value": 4 }
               },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "to": "hand"
           }
@@ -116810,7 +116842,7 @@
                 },
                 "count": 2,
                 "to": "hand",
-                "optional": true
+                "upTo": true
               }
             ],
             "rest": "deckBottom"
@@ -117841,7 +117873,8 @@
                   "target": {
                     "filter": { "controller": "opponent", "kind": ["Digimon"], "levels": [3] },
                     "count": 3,
-                    "upTo": true
+                    "upTo": true,
+                    "minimum": 1
                   }
                 }
               ]
@@ -117871,7 +117904,8 @@
                   "target": {
                     "filter": { "controller": "opponent", "kind": ["Digimon"], "levels": [3] },
                     "count": 3,
-                    "upTo": true
+                    "upTo": true,
+                    "minimum": 1
                   }
                 }
               ]
@@ -118721,7 +118755,12 @@
         "actions": [
           {
             "kind": "Restrict",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "restriction": "attackOrBlock",
             "duration": "untilOpponentTurnEnd"
           },
@@ -118747,7 +118786,12 @@
         "actions": [
           {
             "kind": "Restrict",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "restriction": "attack",
             "duration": "forTheTurn"
           },
@@ -119343,7 +119387,7 @@
                 },
                 "count": 2,
                 "to": "hand",
-                "optional": true
+                "upTo": true
               }
             ],
             "rest": "deckBottom"
@@ -120479,7 +120523,8 @@
                 "target": {
                   "filter": { "controller": "opponent", "kind": ["Digimon"], "excludeKeywords": ["Blocker"] },
                   "count": 2,
-                  "upTo": true
+                  "upTo": true,
+                  "minimum": 1
                 }
               }
             ]
@@ -122491,7 +122536,12 @@
               {
                 "effectTextPart": "Then, if a Digimon with [Royal Knight] or [X-Antibody] in its type is in play, up to 12 of your opponent's Digimon can't attack players for the turn.",
                 "kind": "Restrict",
-                "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 12, "upTo": true },
+                "target": {
+                  "filter": { "controller": "opponent", "kind": ["Digimon"] },
+                  "count": 12,
+                  "upTo": true,
+                  "minimum": 1
+                },
                 "restriction": "attackPlayers",
                 "duration": "forTheTurn",
                 "condition": {
@@ -122566,8 +122616,7 @@
             "kind": "Return",
             "target": {
               "filter": { "zone": "trash", "controller": "mine", "kind": ["Option"], "playCostOneOf": [7] },
-              "count": 1,
-              "upTo": true
+              "count": 1
             },
             "to": "hand"
           },
@@ -124557,7 +124606,7 @@
                 },
                 "count": 2,
                 "to": "hand",
-                "optional": true
+                "upTo": true
               }
             ],
             "rest": "deckBottom"
@@ -124845,7 +124894,8 @@
                 "playCostLteScaling": { "per": 1, "unit": "digivolutionCards", "filter": { "isSelfRef": true } }
               },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "condition": { "kind": "ifThisEffectActed" }
           }
@@ -126036,7 +126086,8 @@
             "target": {
               "filter": { "controller": "opponent", "kind": ["Digimon"], "dp": { "op": "lte", "value": 8000 } },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             }
           }
         ]
@@ -126161,7 +126212,8 @@
                 "hostFilter": { "boundRef": "chosenHost" }
               },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "from": ["digivolutionCards"],
             "payCost": false,
@@ -126560,7 +126612,8 @@
             "target": {
               "filter": { "zone": "trash", "controller": "mine", "kind": ["Digimon"], "colors": ["Purple"] },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "to": "hand"
           }
@@ -127743,7 +127796,8 @@
             "target": {
               "filter": { "controller": "opponent", "suspended": true, "kind": ["Digimon"] },
               "count": 3,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "amount": -5000,
             "duration": "forTheTurn"
@@ -128717,6 +128771,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] },
             "budget": 6,
             "upTo": true,
@@ -128730,6 +128785,7 @@
           },
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 6,
             "upTo": true,
@@ -128746,6 +128802,7 @@
           },
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Tamer"] },
             "budget": 6,
             "upTo": true,
@@ -129154,7 +129211,12 @@
           {
             "effectTextPart": "Then, up to 4 of your opponent's Digimon get -1000 DP for each of this Digimon's colors until the end of your opponent's next turn.",
             "kind": "ModifyDP",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 4, "upTo": true },
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 4,
+              "upTo": true,
+              "minimum": 1
+            },
             "amount": -1000,
             "duration": "untilOpponentTurnEnd",
             "scaling": { "per": 1, "unit": "selfAndDigivolutionCardColors" }
@@ -129996,7 +130058,8 @@
             "target": {
               "filter": { "digivolutionCards": "none", "controller": "opponent", "kind": ["Digimon"] },
               "count": 3,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "restriction": "attackOrBlock",
             "duration": "untilOpponentTurnEnd"
@@ -130023,7 +130086,8 @@
             "target": {
               "filter": { "controller": "opponent", "suspended": true, "kind": ["Digimon"] },
               "count": 10,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "to": "deckBottom"
           }
@@ -132798,7 +132862,7 @@
           {
             "effectTextPart": "[When Digivolving] Unsuspend up to 2 Digimon and/or Tamers.",
             "kind": "Unsuspend",
-            "target": { "filter": { "kind": ["Digimon", "Tamer"] }, "count": 2, "upTo": true }
+            "target": { "filter": { "kind": ["Digimon", "Tamer"] }, "count": 2, "upTo": true, "minimum": 1 }
           },
           {
             "effectTextPart": "Then, gain 1 memory for each of your opponent's unsuspended Digimon and Tamers.",
@@ -133514,7 +133578,7 @@
           },
           {
             "kind": "Return",
-            "target": { "filter": { "zone": "trash", "controller": "opponent" }, "count": 10, "upTo": true },
+            "target": { "filter": { "zone": "trash", "controller": "opponent" }, "count": 10 },
             "to": "deckBottom",
             "order": "any"
           }
@@ -134865,7 +134929,7 @@
           {
             "effectTextPart": "[Main] Trash up to 3 cards in your hand. For each card trashed by this effect, ＜De-Digivolve 1＞ 1 of your opponent's Digimon. (Trash 1 card from the top of one of your opponent's Digimon. If it has no digivolution cards, or becomes a level 3 Digimon, you can't trash any more cards.)",
             "kind": "Trash",
-            "target": { "filter": { "zone": "hand", "controller": "mine" }, "count": 3, "upTo": true },
+            "target": { "filter": { "zone": "hand", "controller": "mine" }, "count": 3, "upTo": true, "minimum": 1 },
             "trackCount": "metalImpulseDiscarded"
           },
           {
@@ -135417,7 +135481,8 @@
             "target": {
               "filter": { "controller": "opponent", "kind": ["Digimon"], "dp": { "op": "lte", "value": 3000 } },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             }
           }
         ]
@@ -145723,6 +145788,7 @@
           {
             "effectTextPart": "Then, delete up to 8 play cost's total worth of your opponent's Digimon. For each of your face-up security cards, add 2 to this effect's play cost maximum.",
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 8,
             "upTo": true,
@@ -145761,6 +145827,7 @@
           {
             "effectTextPart": "Then, delete up to 8 play cost's total worth of your opponent's Digimon. For each of your face-up security cards, add 2 to this effect's play cost maximum.",
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 8,
             "upTo": true,
@@ -145799,6 +145866,7 @@
           {
             "effectTextPart": "Then, delete up to 8 play cost's total worth of your opponent's Digimon. For each of your face-up security cards, add 2 to this effect's play cost maximum.",
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon"] },
             "budget": 8,
             "upTo": true,
@@ -163658,12 +163726,7 @@
           {
             "effectTextPart": "Then, choose any number of your opponent's Digimon so that their DP total is up to 3000 and delete them. For every 10 total cards in both players' trashes, add 2000 to the maximum this DP-based deletion effect can delete.",
             "kind": "Delete",
-            "target": {
-              "filter": { "controller": "opponent", "kind": ["Digimon"] },
-              "count": 0,
-              "upTo": true,
-              "totalDpCap": 3000
-            },
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 0, "totalDpCap": 3000 },
             "dpCeiling": 3000,
             "totalDpCapScaling": { "per": 10, "amount": 2000, "filter": { "zone": "trash" }, "unit": "cards" }
           }
@@ -165611,7 +165674,8 @@
                   "target": {
                     "filter": { "controller": "opponent", "kind": ["Digimon"] },
                     "count": "all",
-                    "totalPlayCostBudget": 6
+                    "totalPlayCostBudget": 6,
+                    "minimum": 1
                   },
                   "to": "deckBottom"
                 }
@@ -169519,8 +169583,7 @@
                   },
                   "unit": "cards"
                 }
-              },
-              "upTo": true
+              }
             }
           },
           {
@@ -169556,8 +169619,7 @@
                   },
                   "unit": "cards"
                 }
-              },
-              "upTo": true
+              }
             }
           },
           {
@@ -182779,7 +182841,8 @@
               "filter": { "controller": "opponent", "kind": ["Digimon"] },
               "count": "all",
               "totalPlayCostBudget": 14,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "to": "deckBottom"
           },
@@ -196555,7 +196618,8 @@
             "target": {
               "filter": { "digivolutionCards": "none", "controller": "opponent", "kind": ["Digimon"] },
               "count": 3,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             },
             "restriction": "attack",
             "duration": "untilOpponentTurnEnd",
@@ -197278,11 +197342,7 @@
         "actions": [
           {
             "kind": "Return",
-            "target": {
-              "filter": { "controller": "opponent", "kind": ["Digimon"], "levels": [3] },
-              "count": 2,
-              "upTo": true
-            },
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"], "levels": [3] }, "count": 2 },
             "to": "hand",
             "condition": {
               "kind": "youHave",
@@ -197443,8 +197503,7 @@
             "kind": "Delete",
             "target": {
               "filter": { "controller": "opponent", "kind": ["Digimon"], "dp": { "op": "lte", "value": 3000 } },
-              "count": 1,
-              "upTo": true
+              "count": 1
             },
             "scaling": { "per": 1, "filter": { "isSelfRef": true }, "unit": "colors" }
           }
@@ -198065,6 +198124,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] },
             "budget": 3,
             "upTo": true,
@@ -198082,6 +198142,7 @@
         "actions": [
           {
             "kind": "DeleteBudget",
+            "minimum": 1,
             "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] },
             "budget": 3,
             "upTo": true,
@@ -209669,7 +209730,8 @@
             "target": {
               "filter": { "controller": "opponent", "kind": ["Digimon"], "dp": { "op": "lte", "value": 4000 } },
               "count": 2,
-              "upTo": true
+              "upTo": true,
+              "minimum": 1
             }
           }
         ]
@@ -210497,7 +210559,12 @@
             "actions": [
               {
                 "kind": "DeDigivolve",
-                "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+                "target": {
+                  "filter": { "controller": "opponent", "kind": ["Digimon"] },
+                  "count": 2,
+                  "upTo": true,
+                  "minimum": 1
+                },
                 "amount": 1
               }
             ],
@@ -221127,7 +221194,12 @@
         "actions": [
           {
             "kind": "GainKeyword",
-            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "mine", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "keyword": { "keyword": "Reboot", "raw": "＜Reboot＞" },
             "duration": "untilOpponentTurnEnd"
           }
@@ -221214,7 +221286,12 @@
           {
             "effectTextPart": "[Main] Trigger ＜De-Digivolve 1＞ on up to 2 of your opponent's Digimon. (Trash a card from the top of one of your opponent's Digimon. If it has no digivolution cards, or becomes a level 3 Digimon, you can't trash any more cards.)",
             "kind": "DeDigivolve",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "amount": 1,
             "stopAtLevel": 3
           }
@@ -221389,7 +221466,12 @@
         "actions": [
           {
             "kind": "GainKeyword",
-            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 2, "upTo": true },
+            "target": {
+              "filter": { "controller": "mine", "kind": ["Digimon"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            },
             "keyword": { "keyword": "Retaliation", "raw": "＜Retaliation＞" },
             "duration": "untilOpponentTurnEnd"
           }
@@ -248270,7 +248352,12 @@
           {
             "kind": "Suspend",
             "effectTextPart": "Suspend up to 2 of your opponent's Digimon or Tamers.",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 2, "upTo": true }
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            }
           },
           {
             "kind": "Restrict",
@@ -248289,7 +248376,12 @@
           {
             "kind": "Suspend",
             "effectTextPart": "Suspend up to 2 of your opponent's Digimon or Tamers.",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 2, "upTo": true }
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] },
+              "count": 2,
+              "upTo": true,
+              "minimum": 1
+            }
           },
           {
             "kind": "Restrict",

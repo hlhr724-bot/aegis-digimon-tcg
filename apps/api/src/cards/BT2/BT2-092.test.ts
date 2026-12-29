@@ -54,10 +54,10 @@ describe("BT2-092 Radiation Blade", () => {
       expect.arrayContaining([s.perm("first").permanentId, s.perm("second").permanentId]),
     );
     expect(request.options!.candidateInstanceIds).not.toContain(s.perm("opponent").permanentId);
-    expect(request.options).toMatchObject({ min: 0, max: 2 });
+    expect(request.options).toMatchObject({ min: 1, max: 2 });
   });
 
-  it("may select no Digimon because the effect says up to two", async () => {
+  it("requires at least one eligible Digimon to gain Security Attack", async () => {
     const s = setupEngine({
       0: {
         battleArea: [
@@ -74,16 +74,17 @@ describe("BT2-092 Radiation Blade", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const decision = s.state.pendingDecision!;
-    expect(
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "chooseTargets", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.perm("first").permanentId])).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision === undefined);
 
-    expect(observe(s.engine).hasKeyword(s.perm("first"), "SecurityAttack")).toBe(false);
+    expect(observe(s.engine).hasKeyword(s.perm("first"), "SecurityAttack")).toBe(true);
     expect(observe(s.engine).hasKeyword(s.perm("second"), "SecurityAttack")).toBe(false);
   });
 });

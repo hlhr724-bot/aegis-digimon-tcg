@@ -50,7 +50,7 @@ describe("ST1-15 Giga Destroyer", () => {
     );
   });
 
-  it("may decline to delete any eligible Digimon", async () => {
+  it("requires deletion when an eligible Digimon is available", async () => {
     const s = setupEngine({
       0: { battleArea: ["ST1-03"], hand: [{ card: "ST1-15", as: "option" }] },
       1: { battleArea: [{ card: "ST1-04", as: "eligible" }] },
@@ -62,18 +62,18 @@ describe("ST1-15 Giga Destroyer", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const decision = s.state.pendingDecision!;
-    expect(
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "chooseTargets", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.perm("eligible").permanentId])).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.trash.some(({ cardId }) => cardId === "ST1-15"));
 
-    expect(s.state.players[1]!.battleArea.map(({ permanentId }) => permanentId)).toEqual([
-      s.perm("eligible").permanentId,
-    ]);
+    expect(s.state.players[1]!.battleArea).toHaveLength(0);
+    expect(s.state.players[1]!.trash.map(({ cardId }) => cardId)).toContain("ST1-04");
   });
 
   it("activates the same deletion effect from security", async () => {

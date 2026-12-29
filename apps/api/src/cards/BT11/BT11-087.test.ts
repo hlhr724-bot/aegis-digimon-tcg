@@ -75,6 +75,11 @@ describe("BT11-087 Lilithmon [On Play]", () => {
 
     expect(p0.hand.filter((c) => c.cardId === "BT10-076" || c.cardId === "BT10-073")).toHaveLength(2);
     expect(s.perm("tamer").stack).toHaveLength(2);
+    const selections = s.decisions.filter(({ req }) => req.kind === "selectCards" && req.sourceCardId === "BT11-087");
+    expect(selections.map(({ req }) => req.options)).toMatchObject([
+      { min: 1, max: 2 },
+      { min: 1, max: 2 },
+    ]);
 
     expect(p0.battleArea.some((p) => p.topCard?.cardId === "BT11-087")).toBe(true);
   });
@@ -170,66 +175,57 @@ describe("BT11-087 Lilithmon [Opponent's Turn] — real engine: breeding move gr
 });
 
 describe("BT11-087 Lilithmon — KB Q&A rulings", () => {
-  it("cannot place cards under a Tamer when [On Play] added no [Bagra Army] card to hand (Q2112)", async () => {
-    async function playLilithmonAndAdd(addAliases: string[]) {
-      const s = setupEngine({
-        0: {
-          battleArea: [{ card: "BT12-094", as: "tamer" }],
-          hand: [{ card: "BT11-087", as: "lilithmon" }],
-          deck: ["BT1-009", "BT1-009", "BT1-009", "BT1-009"],
-          trash: [
-            { card: "BT10-076", as: "troopmon" },
-            { card: "BT10-073", as: "chuumon" },
-          ],
-        },
-      });
-      s.state.memory = 11;
-      expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("lilithmon").instanceId })).toEqual({
-        ok: true,
-      });
+  it("requires at least one eligible card for each Bagra Army selection (Q2112)", async () => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT12-094", as: "tamer" }],
+        hand: [{ card: "BT11-087", as: "lilithmon" }],
+        deck: ["BT1-009", "BT1-009", "BT1-009", "BT1-009"],
+        trash: [
+          { card: "BT10-076", as: "troopmon" },
+          { card: "BT10-073", as: "chuumon" },
+        ],
+      },
+    });
+    s.state.memory = 11;
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("lilithmon").instanceId })).toEqual({
+      ok: true,
+    });
+    for (const alias of ["troopmon", "chuumon"]) {
       await settle(() => s.state.pendingDecision?.kind === "selectCards");
-
-      const addDecision = s.decisions.at(-1)!.req;
-      expect(addDecision.options?.candidateInstanceIds).toEqual(
-        expect.arrayContaining([s.inst("troopmon").instanceId, s.inst("chuumon").instanceId]),
-      );
-      expect(
+      const request = s.decisions.at(-1)!.req;
+      const respond = (instanceIds: string[]) =>
         s.engine.applyIntent(0, {
           type: "respondDecision",
-          decisionId: addDecision.decisionId,
-          response: { kind: "selectCards", instanceIds: addAliases.map((alias) => s.inst(alias).instanceId) },
-        }),
-      ).toEqual({ ok: true });
-      await settle(
-        () =>
-          s.state.pendingDecision === undefined ||
-          (s.state.pendingDecision.kind === "selectCards" && s.decisions.at(-1)!.req !== addDecision),
-      );
-      return { s, addDecision };
+          decisionId: request.decisionId,
+          response: { kind: "selectCards", instanceIds },
+        });
+      expect(request.options?.min).toBe(1);
+      expect(respond([]).ok).toBe(false);
+      expect(respond([s.inst(alias).instanceId])).toEqual({ ok: true });
+      await settle(() => s.state.pendingDecision?.decisionId !== request.decisionId);
     }
+    await settle(() => s.perm("tamer").stack.length === 1);
+    expect(s.state.players[0]!.hand[0]?.instanceId).toBe(s.inst("troopmon").instanceId);
+    expect(s.perm("tamer").stack[0]?.instanceId).toBe(s.inst("chuumon").instanceId);
+  });
 
-    const declined = await playLilithmonAndAdd([]);
-    expect(declined.s.state.pendingDecision).toBeUndefined();
-    expect(declined.s.decisions.at(-1)!.req).toBe(declined.addDecision);
-    expect(declined.s.perm("tamer").stack).toHaveLength(0);
-    expect(declined.s.state.players[0]!.trash.map(({ cardId }) => cardId)).toEqual(
-      expect.arrayContaining(["BT10-076", "BT10-073"]),
-    );
-
-    const added = await playLilithmonAndAdd(["troopmon"]);
-    const placeDecision = added.s.decisions.at(-1)!.req;
-    expect(placeDecision).not.toBe(added.addDecision);
-    expect(placeDecision.options?.candidateInstanceIds).toContain(added.s.inst("chuumon").instanceId);
-    expect(
-      added.s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: placeDecision.decisionId,
-        response: { kind: "selectCards", instanceIds: [added.s.inst("chuumon").instanceId] },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => added.s.perm("tamer").stack.length === 1);
-    expect(added.s.perm("tamer").stack.map(({ instanceId }) => instanceId)).toContain(
-      added.s.inst("chuumon").instanceId,
-    );
+  it("skips both selections when there is no Bagra Army card in the trash (Q2112)", async () => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT12-094", as: "tamer" }],
+        hand: [{ card: "BT11-087", as: "lilithmon" }],
+        deck: ["BT1-009", "BT1-009", "BT1-009", "BT1-009"],
+      },
+    });
+    s.state.memory = 11;
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("lilithmon").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.players[0]!.trash.length === 4);
+    await settle();
+    expect(s.decisions.some(({ req }) => req.kind === "selectCards")).toBe(false);
+    expect(s.perm("tamer").stack).toHaveLength(0);
+    expect(s.state.pendingDecision).toBeUndefined();
   });
 });

@@ -54,6 +54,7 @@ const compiled: CompiledCard = {
             },
             count: 3,
             upTo: true,
+            minimum: 1,
           },
           amount: -5000,
           duration: "forTheTurn",

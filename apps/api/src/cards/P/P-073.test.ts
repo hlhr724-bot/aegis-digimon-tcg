@@ -70,7 +70,7 @@ describe("P-073 WereGarurumon: Sagittarius Mode", () => {
     expect(s.state.players[1]!.battleArea.some((p) => p.permanentId === level4Id)).toBe(true);
   });
 
-  it("lets the UI choose only 1 target for the up-to-2 return", async () => {
+  it("requires exactly two targets when three level 3 Digimon are available", async () => {
     const s = setupEngine(
       {
         0: {
@@ -84,6 +84,7 @@ describe("P-073 WereGarurumon: Sagittarius Mode", () => {
           battleArea: [
             { card: "BT1-009", as: "chosen" },
             { card: "BT1-010", as: "unchosen" },
+            { card: "BT1-011", as: "second" },
           ],
         },
       },
@@ -102,22 +103,19 @@ describe("P-073 WereGarurumon: Sagittarius Mode", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const decision = s.decisions.at(-1)!.req;
-    expect(decision.options?.min).toBe(0);
-    expect(decision.options?.max).toBe(2);
-
-    expect(
+    expect(decision.options).toMatchObject({ min: 2, max: 2 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "chooseTargets", instanceIds: [s.perm("chosen").permanentId] },
-      }),
-    ).toEqual({ ok: true });
-    await settle(() => s.state.players[1]!.hand.some((card) => card.instanceId === chosenCardId));
-
-    expect(s.state.players[1]!.hand.some((card) => card.instanceId === chosenCardId)).toBe(true);
-    expect(s.state.players[1]!.battleArea.some((permanent) => permanent.permanentId === unchosenPermanentId)).toBe(
-      true,
-    );
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    const chosen = s.perm("chosen").permanentId;
+    expect(respond([chosen]).ok).toBe(false);
+    expect(respond([chosen, s.perm("second").permanentId])).toEqual({ ok: true });
+    await settle(() => s.state.players[1]!.hand.length === 2);
+    expect(s.state.players[1]!.hand.map(({ instanceId }) => instanceId)).toContain(chosenCardId);
+    expect(s.state.players[1]!.battleArea.map(({ permanentId }) => permanentId)).toEqual([unchosenPermanentId]);
   });
 
   it("does not return level 3 Digimon without a Tamer", async () => {

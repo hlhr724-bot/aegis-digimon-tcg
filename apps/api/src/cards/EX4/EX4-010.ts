@@ -21,7 +21,6 @@ export const compiled: CompiledCard = {
               kind: ["Digimon"],
             },
             count: 0,
-            upTo: true,
             totalDpCap: 3000,
           },
           ...{ dpCeiling: 3000 },

@@ -89,7 +89,7 @@ describe("BT11-107 Hades Force", () => {
     );
     expect(picks).toHaveLength(1);
     const { seat, req } = picks[0]!;
-    expect(req.options).toMatchObject({ min: 0, max: 2, maxTotalPlayCost: 5, targetFate: "delete" });
+    expect(req.options).toMatchObject({ min: 1, max: 2, maxTotalPlayCost: 5, targetFate: "delete" });
     expect(req.options?.candidateInstanceIds).toEqual(
       expect.arrayContaining([s.perm("cheap").permanentId, s.perm("tamer").permanentId]),
     );
@@ -142,9 +142,6 @@ describe("BT11-107 Hades Force — KB Q&A rulings", () => {
 
   const isBudgetDeletionPrompt = (req: DecisionRequest) =>
     req.kind === "chooseTargets" && req.options?.maxTotalPlayCost !== undefined;
-
-  const keepOpponentBoard: Answer = (req) =>
-    isBudgetDeletionPrompt(req) ? { kind: "chooseTargets", instanceIds: [] } : acceptEverything(req);
 
   async function answerAll(s: Setup, answer: Answer): Promise<void> {
     let handled = 0;
@@ -260,7 +257,7 @@ describe("BT11-107 Hades Force — KB Q&A rulings", () => {
           ],
           security: 3,
         },
-        1: { battleArea: [{ card: "BT1-010", as: "unsuspendedTarget", dp: 20000 }], security: 3 },
+        1: { battleArea: [{ card: "BT1-084", as: "unsuspendedTarget", dp: 20000 }], security: 3 },
       },
       options,
     );
@@ -272,7 +269,7 @@ describe("BT11-107 Hades Force — KB Q&A rulings", () => {
     await settle(() => observe(s.engine).canAttackUnsuspended(s.perm("greymon")));
 
     options.autoSelectCards = false;
-    await useHadesForce(s, keepOpponentBoard);
+    await useHadesForce(s, acceptEverything);
 
     const targetRequests = attackTargetRequests(s);
     expect(targetRequests).toHaveLength(1);

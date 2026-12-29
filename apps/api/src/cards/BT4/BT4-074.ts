@@ -18,6 +18,7 @@ export const compiled: CompiledCard = {
             },
             count: 5,
             upTo: true,
+            minimum: 1,
           },
           order: "any",
           trackCount: "returnedDBrigade",

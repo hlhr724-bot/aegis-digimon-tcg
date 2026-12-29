@@ -64,7 +64,7 @@ describe("BT2-109 Heat Viper", () => {
     expect(s.state.players[1]!.battleArea).toHaveLength(1);
   });
 
-  it("may choose no opposing target after the delete-own cost is paid", async () => {
+  it("requires at least one opposing target after paying the optional deletion cost", async () => {
     const s = setupEngine({
       0: { battleArea: [{ card: "BT2-067", as: "own" }], hand: [{ card: "BT2-109", as: "option" }] },
       1: {
@@ -96,14 +96,17 @@ describe("BT2-109 Heat Viper", () => {
     );
     const targetDecision = s.state.pendingDecision!;
     const targetRequest = s.decisions.findLast(({ req }) => req.decisionId === targetDecision.decisionId)?.req;
-    expect(targetRequest?.options).toMatchObject({ min: 0, max: 2 });
-    expect(
+    expect(targetRequest?.options).toMatchObject({ min: 1, max: 2 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: targetDecision.decisionId,
-        response: { kind: "chooseTargets", instanceIds: [] },
-      }),
-    ).toMatchObject({ ok: true });
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.perm("firstOpponent").permanentId])).toEqual({ ok: true });
+    await settle(() => s.state.players[1]!.battleArea.length === 1);
+    expect(s.state.players[1]!.battleArea[0]?.permanentId).toBe(s.perm("secondOpponent").permanentId);
   });
 
   it("adds itself to its owner's hand from security", async () => {
