@@ -947,12 +947,13 @@ body:has(.decision-overlay--selection) .narration-slot {
   color: var(--ds-accent);
 }
 .evo-cost-prompt__options {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  display: flex;
+  flex-direction: row-reverse;
   gap: var(--ds-space-2);
 }
 .evo-cost-prompt__option.aegis-button {
+  flex: 1 1 0;
+  min-width: 0;
   height: auto;
   flex-direction: column;
   gap: var(--ds-space-1);

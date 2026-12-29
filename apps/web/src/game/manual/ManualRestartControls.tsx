@@ -33,6 +33,13 @@ export function ManualRestartControls({ state, seat, send, disabled, spectating,
         <p className="manual-table__hint">{t("manual.restart.warning")}</p>
         {!spectating ? (
           <div className="manual-restart__actions">
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => send({ action: ManualAction.ANSWER_RESTART.value, accept: false })}
+            >
+              {t(table.restartRequester === seat ? "manual.restart.cancel" : "manual.decline")}
+            </button>
             {table.restartRequester !== seat ? (
               <button
                 type="button"
@@ -42,13 +49,6 @@ export function ManualRestartControls({ state, seat, send, disabled, spectating,
                 {t("manual.restart.accept")}
               </button>
             ) : null}
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => send({ action: ManualAction.ANSWER_RESTART.value, accept: false })}
-            >
-              {t(table.restartRequester === seat ? "manual.restart.cancel" : "manual.decline")}
-            </button>
           </div>
         ) : null}
       </section>

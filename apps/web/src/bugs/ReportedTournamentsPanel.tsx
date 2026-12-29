@@ -124,6 +124,9 @@ function ReportedTournamentItem({ group, onResolved }: GroupProps) {
         <div className="reported-tournaments__confirm">
           <p>{t("tournaments.detail.deleteConfirm")}</p>
           <div className="reported-tournaments__actions">
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => setConfirmingDelete(false)}>
+              {t("common.cancel")}
+            </Button>
             <Button
               variant="danger"
               size="sm"
@@ -131,9 +134,6 @@ function ReportedTournamentItem({ group, onResolved }: GroupProps) {
               onClick={() => resolve(TournamentReportAction.DELETE_TOURNAMENT.value)}
             >
               {t("tournaments.detail.deleteConfirmYes")}
-            </Button>
-            <Button variant="secondary" size="sm" disabled={busy} onClick={() => setConfirmingDelete(false)}>
-              {t("common.cancel")}
             </Button>
           </div>
         </div>

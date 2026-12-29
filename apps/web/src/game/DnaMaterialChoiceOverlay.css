@@ -26,6 +26,7 @@
 
 .board-prompt.dna-material-choice[data-prompt-surface][data-variant="field-selection"] .board-prompt__actions {
   display: grid;
+  grid-auto-flow: dense;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: var(--ds-space-2);
@@ -45,6 +46,11 @@
   line-height: 1.25;
   white-space: normal;
   grid-column: auto;
+}
+.board-prompt.dna-material-choice[data-prompt-surface][data-variant="field-selection"]
+  .dna-material-choice__actions
+  > button:last-child {
+  grid-column: 2;
 }
 .dna-material-choice__cost {
   grid-column: 1 / -1;

@@ -27,16 +27,6 @@ export function SocialInvites({ canAccept }: SocialInvitesParams) {
       <div className="friends-actions">
         <Button
           size="sm"
-          disabled={!canAccept || !social.connected || answering === invite.id}
-          onClick={() => {
-            setAnswering(invite.id);
-            social.answer(invite.id, true);
-          }}
-        >
-          {t("friends.invite.accept")}
-        </Button>
-        <Button
-          size="sm"
           variant="ghost"
           disabled={!social.connected || answering === invite.id}
           onClick={() => {
@@ -45,6 +35,16 @@ export function SocialInvites({ canAccept }: SocialInvitesParams) {
           }}
         >
           {t("friends.decline")}
+        </Button>
+        <Button
+          size="sm"
+          disabled={!canAccept || !social.connected || answering === invite.id}
+          onClick={() => {
+            setAnswering(invite.id);
+            social.answer(invite.id, true);
+          }}
+        >
+          {t("friends.invite.accept")}
         </Button>
       </div>
       {!canAccept ? <small>{t("friends.invite.busy")}</small> : null}
