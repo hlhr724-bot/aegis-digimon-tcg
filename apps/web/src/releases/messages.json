@@ -1,4 +1,34 @@
 {
+  "releases.1.114.0-beta.summary": {
+    "en": "This update lets you play a replay moment with a friend, puts the confirming button on the right across the game, and stops pages from showing a plain list of links while they load.",
+    "pt-BR": "Esta atualização permite jogar um momento do replay com um amigo, coloca o botão de confirmação à direita em todo o jogo e impede que as páginas mostrem uma lista simples de links enquanto carregam.",
+    "es": "Esta actualización te permite jugar un momento de un replay con un amigo, coloca el botón de confirmación a la derecha en todo el juego y evita que las páginas muestren una lista simple de enlaces mientras cargan.",
+    "it": "Questo aggiornamento ti permette di giocare un momento di un replay con un amico, mette il pulsante di conferma a destra in tutto il gioco ed evita che le pagine mostrino un semplice elenco di link durante il caricamento."
+  },
+  "releases.1.114.0-beta.feature.replayFriend": {
+    "en": "Replays: Play with a friend opens a private room on the board you are watching. You play the side you are viewing and your friend plays the other. Find it under Playback options, next to Play from here and Play both sides.",
+    "pt-BR": "Replays: Jogar com um amigo abre uma sala privada no tabuleiro que você está assistindo. Você joga o lado que está vendo e seu amigo joga o outro. Fica em Opções de reprodução, ao lado de Jogar daqui e Jogar os dois lados.",
+    "es": "Replays: Jugar con un amigo abre una sala privada en el tablero que estás viendo. Tú juegas el lado que estás viendo y tu amigo juega el otro. Está en Opciones de reproducción, junto a Jugar desde aquí y Jugar ambos lados.",
+    "it": "Replay: Gioca con un amico apre una stanza privata sulla plancia che stai guardando. Tu giochi il lato che stai guardando e il tuo amico gioca l'altro. Lo trovi in Opzioni di riproduzione, accanto a Gioca da qui e Gioca entrambi i lati."
+  },
+  "releases.1.114.0-beta.fix.matchAnswerOnRight": {
+    "en": "Match prompts now show the main answer on the right, as other windows do. This covers the digivolution cost choice, Barrier, Evade, hand and card selection, DNA digivolution materials, and the match result.",
+    "pt-BR": "Os avisos da partida agora mostram a resposta principal à direita, como as outras janelas. Isso vale para a escolha do custo de digievolução, Barrier, Evade, seleção da mão e de cartas, materiais de digievolução DNA e o resultado da partida.",
+    "es": "Los avisos de la partida ahora muestran la respuesta principal a la derecha, como las demás ventanas. Esto incluye la elección del coste de digievolución, Barrier, Evade, la selección de la mano y de cartas, los materiales de digievolución DNA y el resultado de la partida.",
+    "it": "Gli avvisi della partita ora mostrano la risposta principale a destra, come le altre finestre. Vale per la scelta del costo di digievoluzione, Barrier, Evade, la selezione della mano e delle carte, i materiali di digievoluzione DNA e il risultato della partita."
+  },
+  "releases.1.114.0-beta.fix.acceptOnRight": {
+    "en": "Accept and confirm buttons now sit to the right of decline and cancel across the app, including friend requests, invites, manual match controls, and tournaments.",
+    "pt-BR": "Os botões de aceitar e confirmar agora ficam à direita de recusar e cancelar em todo o app, incluindo pedidos de amizade, convites, controles da partida manual e torneios.",
+    "es": "Los botones de aceptar y confirmar ahora quedan a la derecha de rechazar y cancelar en toda la app, incluidas las solicitudes de amistad, las invitaciones, los controles de la partida manual y los torneos.",
+    "it": "I pulsanti per accettare e confermare ora si trovano a destra di quelli per rifiutare e annullare in tutta l'app, inclusi le richieste di amicizia, gli inviti, i comandi della partita manuale e i tornei."
+  },
+  "releases.1.114.0-beta.fix.pageLoadLinks": {
+    "en": "Pages no longer show a plain list of links for a moment while they load.",
+    "pt-BR": "As páginas não mostram mais uma lista simples de links por um instante enquanto carregam.",
+    "es": "Las páginas ya no muestran una lista simple de enlaces por un instante mientras cargan.",
+    "it": "Le pagine non mostrano più per un istante un semplice elenco di link durante il caricamento."
+  },
   "releases.1.113.0-beta.summary": {
     "en": "This update gives moderators tools to handle chat abuse, makes blocks apply to matchmaking and match chat, and fixes two display issues.",
     "pt-BR": "Esta atualização dá aos moderadores ferramentas contra abusos no chat, faz os bloqueios funcionarem no pareamento e no chat das partidas e corrige dois problemas visuais.",
