@@ -21,6 +21,7 @@ import {
   nestedTriggerSourceStillResident,
   parkedEntryCollected,
   pendingWindowCollected,
+  pendingWindowWatchersCollected,
 } from "./subTriggers.js";
 import {
   beginResolvingWindow,
@@ -119,6 +120,7 @@ export async function engineRunSecurityCheck(
       // Effects parked while the [Security] effect resolves are derived from it.
       const parkedBeforeSecurityEffect = new Set(engine.pendingNestedTimingEffects);
       const watchersParkedBeforeSecurityEffect = new Set(engine.parkedEntrySubTriggers);
+      const watchersPendingBeforeSecurityEffect = new Set([...engine.pendingWindowSubTriggers, ...armed]);
       const securityRemovalsBeforeEffect = new Set(engine.deferredSecurityRemovalTriggers);
       const outermost = beginResolvingWindow(engine);
       return async () => {
@@ -142,6 +144,7 @@ export async function engineRunSecurityCheck(
                   !parkedBeforeSecurityEffect.has(pending) && nestedTriggerSourceStillResident(engine, pending),
               ),
               ...parkedEntryCollected(engine, watchersParkedBeforeSecurityEffect),
+              ...pendingWindowWatchersCollected(engine, watchersPendingBeforeSecurityEffect),
             ];
             await withPendingPoolDrain(engine, outermost, async () => {
               // CR §15-4-5-2/3: the [Security] effect's derived triggers activate before the
