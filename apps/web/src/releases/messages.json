@@ -1,4 +1,16 @@
 {
+  "releases.1.116.0-beta.summary": {
+    "en": "When you order pending effects, the text now highlights which steps you can decline.",
+    "pt-BR": "Ao ordenar os efeitos pendentes, você vê em destaque quais etapas pode recusar.",
+    "es": "Al ordenar los efectos pendientes, verás resaltados los pasos que puedes rechazar.",
+    "it": "Quando ordini gli effetti in sospeso, vedi evidenziati i passaggi che puoi rifiutare."
+  },
+  "releases.1.116.0-beta.fix.optionalSteps": {
+    "en": "For Akihiro Kurata (BT13-103), the highlight starts at the choice to place him under a Belphemon. Even if you choose No, you still draw 1 card and trash 1 card from your hand.",
+    "pt-BR": "Em Akihiro Kurata (BT13-103), o destaque começa na escolha de colocá-lo sob um Belphemon. Mesmo se escolher Não, você ainda compra 1 carta e descarta 1 carta da mão.",
+    "es": "Con Akihiro Kurata (BT13-103), el resaltado empieza en la opción de colocarlo debajo de un Belphemon. Aunque elijas No, sigues robando 1 carta y descartando 1 carta de tu mano.",
+    "it": "Per Akihiro Kurata (BT13-103), il testo evidenziato inizia dalla scelta di metterlo sotto un Belphemon. Anche se scegli No, peschi comunque 1 carta e scarti 1 carta dalla mano."
+  },
   "releases.1.115.0-beta.summary": {
     "en": "Two EX14 cards join the game. You can now choose Rasenmon’s Digi-Burst cards and browse the trash with a tap.",
     "pt-BR": "Duas cartas de EX14 chegam ao jogo. Agora você pode escolher as cartas do Digi-Burst de Rasenmon e percorrer o descarte com um toque.",
