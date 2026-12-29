@@ -1372,6 +1372,7 @@ export const es: Record<keyof typeof en, string> = {
   "settings.transparencyOpaque": "Opaco (predeterminado)",
   "settings.transparencySubtle": "Sutil",
   "settings.transparencyClear": "Transparente",
+  "settings.memoryMarkerColors": "Colores del marcador de memoria",
   "settings.resetArenaAppearance": "Restablecer apariencia del tablero",
   "game.restriction.protectedFromBattleDeletion": "Protegido en batalla",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Este Digimon no puede ser eliminado en batalla.",

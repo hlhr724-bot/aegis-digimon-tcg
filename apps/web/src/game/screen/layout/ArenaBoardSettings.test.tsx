@@ -61,7 +61,7 @@ it("keeps the move buttons off until the player turns them on and remembers the 
   fireEvent.click(toggle);
 });
 
-it("shares and resets card alignment, board scale and effect transparency", () => {
+it("shares and resets board appearance and both memory marker colors", () => {
   arenaAppearancePreference.resetAppearance();
   render(
     <I18nProvider>
@@ -79,13 +79,22 @@ it("shares and resets card alignment, board scale and effect transparency", () =
   const transparencies = screen.getAllByRole("combobox", { name: "Effect window transparency" });
   fireEvent.change(transparencies[1]!, { target: { value: "clear" } });
   expect((transparencies[0] as HTMLSelectElement).value).toBe("clear");
+  const yours = screen.getAllByLabelText<HTMLInputElement>("Your turn");
+  const opponents = screen.getAllByLabelText<HTMLInputElement>("Opponent's turn");
+  fireEvent.change(yours[0]!, { target: { value: "#012345" } });
+  fireEvent.change(opponents[1]!, { target: { value: "#fedcba" } });
+  expect(yours[1]!.value).toBe("#012345");
+  expect(opponents[0]!.value).toBe("#fedcba");
   expect(JSON.parse(localStorage.getItem("aegis.arena-appearance")!)).toEqual({
+    memoryColors: { you: "#012345", opp: "#fedcba" },
     alignment: "right",
     scale: "larger",
     transparency: "clear",
   });
   expect(document.documentElement.style.getPropertyValue("--arena-ui-scale")).toBe("1.3");
   fireEvent.click(screen.getAllByRole("button", { name: "Reset board appearance" })[0]!);
+  expect(yours[1]!.value).toBe("#53d9ff");
+  expect(opponents[0]!.value).toBe("#ff9066");
   expect(alignments[1]!.value).toBe("center");
   expect((scales[1] as HTMLSelectElement).value).toBe("default");
   expect((transparencies[0] as HTMLSelectElement).value).toBe("opaque");

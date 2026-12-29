@@ -44,6 +44,7 @@ type Props = {
   viewerSeat: number;
   displayedTurnSeat: number | undefined;
   memory: number;
+  memoryMarkerColor: string;
   memoryPrediction: number | undefined;
   permanents: RefObject<Record<string, HTMLDivElement | null>>;
   attackAnnouncement: AttackAnnouncement | null;
@@ -239,6 +240,7 @@ function Arena3dLayerScene(props: Props) {
             deleteBursts={props.deleteBursts}
             backUrl={backUrl}
             memory={props.memory}
+            memoryMarkerColor={props.memoryMarkerColor}
             memoryPrediction={props.memoryPrediction}
             fieldEffects={fieldEffects}
             breedingFocus={props.breedingFocus}

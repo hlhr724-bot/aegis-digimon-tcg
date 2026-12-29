@@ -23,6 +23,7 @@ const FRAGMENT_SHADER = `
   uniform sampler2D uDigits;
   uniform vec3 uPlayer;
   uniform vec3 uOpponent;
+  uniform vec3 uMarkerColor;
   uniform vec3 uZero;
   uniform vec3 uBase;
   uniform vec3 uZeroInk;
@@ -59,8 +60,7 @@ const FRAGMENT_SHADER = `
     bool isZero = abs(vValue) < 0.5;
     vec3 side = getSideColor(vValue);
     vec3 idle = isZero ? uZero * 0.82 : mix(uBase, side, 0.4);
-    vec3 lit = isZero ? uZero : side * 1.18;
-    vec3 fill = mix(idle, lit, vMarker);
+    vec3 fill = mix(idle, uMarkerColor, vMarker);
     float bevel = smoothstep(radius * 0.6, radius, dist);
     fill *= 1.0 - bevel * 0.32;
     float rim = smoothstep(radius * 0.8, radius * 0.88, dist) * (1.0 - smoothstep(radius * 0.9, radius, dist));
@@ -70,6 +70,10 @@ const FRAGMENT_SHADER = `
     float digit = floor(abs(vValue) + 0.5);
     float glyph = texture2D(uDigits, vec2((digit + clamp(glyphUv.x, 0.0, 1.0)) / uCells, glyphUv.y)).a * inside;
     vec3 ink = isZero ? uZeroInk : vec3(1.0);
+    if (vMarker > 0.0) {
+      float luminance = dot(fill, vec3(0.2126, 0.7152, 0.0722));
+      ink = luminance > 0.179 ? vec3(0.0) : vec3(1.0);
+    }
     fill = mix(fill, ink, glyph * mix(0.82, 1.0, vMarker));
     vec3 ringColor = getSideColor(uPrediction) * 1.6 + 0.25;
     vec3 color = mix(ringColor, fill, disc);
@@ -96,6 +100,7 @@ export function buildArenaMemoryCoinMaterial(digits: Texture): ShaderMaterial {
       uRadius: { value: ARENA_MEMORY_TRACK.coinRadius },
       uMarkerScale: { value: ARENA_MEMORY_TRACK.markerScale },
       uMarker: { value: 0 },
+      uMarkerColor: { value: new Color() },
       uPrediction: { value: 99 },
       uTime: { value: 0 },
       uCells: { value: ARENA_MEMORY_DIGIT_CELLS },

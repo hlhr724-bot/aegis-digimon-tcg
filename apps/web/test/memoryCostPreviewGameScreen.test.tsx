@@ -6,6 +6,7 @@
    over the battle area, the digivolution onto a base over that base — which is why these
    assertions read the marker's position rather than the module's return value. */
 
+import type { intents } from "@/net/intents";
 import { afterEach, expect, it, vi } from "vitest";
 import { setupEngine, type EngineSetup } from "@aegis-api/engine/testkit/harness.js";
 import { act, cleanup, render, screen, within } from "./scenarioHarness/testingLibrary";
@@ -14,9 +15,9 @@ import { memoryCellCenterFraction, predictedMemory } from "../src/game/memoryArc
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
   room: { roomId: "memory-preview-room", onMessage: () => () => {}, send: () => {} },
-  digivolve: vi.fn(),
-  dnaDigivolve: vi.fn(),
-  playCard: vi.fn(),
+  digivolve: vi.fn<typeof intents.digivolve>(),
+  dnaDigivolve: vi.fn<typeof intents.dnaDigivolve>(),
+  playCard: vi.fn<typeof intents.playCard>(),
 }));
 
 vi.mock("../src/net/useRoom", () => ({
@@ -24,7 +25,12 @@ vi.mock("../src/net/useRoom", () => ({
 }));
 
 vi.mock("../src/net/intents", () => ({
-  intents: { digivolve: mocked.digivolve, dnaDigivolve: mocked.dnaDigivolve, playCard: mocked.playCard },
+  intents: {
+    showNothingToDoPrompts: vi.fn<typeof intents.showNothingToDoPrompts>(),
+    digivolve: mocked.digivolve,
+    dnaDigivolve: mocked.dnaDigivolve,
+    playCard: mocked.playCard,
+  },
 }));
 
 afterEach(() => {
@@ -112,6 +118,22 @@ function previewedMemory(): number | undefined {
   }
   throw new Error(`preview marker at an unrecognised position: ${marker.style.left}`);
 }
+
+it("keeps the turn indicator on the active player when the memory cost has crossed zero", async () => {
+  const s = setupEngine({
+    0: { deck: ["BT1-010"], security: 5 },
+    1: { deck: ["BT1-029"], security: 5 },
+  });
+  s.state.memory = -2;
+  const mounted = await mountGame(s);
+  const gauge = screen.getByRole("img", { name: "Memory: -2" });
+  expect(gauge.getAttribute("aria-description")).toBe("Your turn");
+  expect(gauge.querySelector(".game-memory-coin--marker")?.getAttribute("data-memory-side")).toBe("opp");
+  s.state.turnSeat = 1;
+  await s.ready();
+  mounted.refresh();
+  expect(gauge.getAttribute("aria-description")).toBe("Opponent's turn");
+});
 
 it("previews nothing while no card is held", async () => {
   const s = setupEngine({

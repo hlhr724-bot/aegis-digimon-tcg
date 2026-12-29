@@ -2,16 +2,19 @@
    turn control. The ribbon is announced here rather than over the board because it is
    the boundary between the two halves that the phase actually moves. */
 
-import { Phase } from "@aegis/shared";
-import { useTranslation } from "../../../i18n";
-import { MemoryGauge, TurnControl } from "../../piece";
-import type { PhaseBanner } from "../../phaseBanner";
-import type { TurnControlState } from "../../turnControl";
-import { PHASES } from "../constants";
+import { Phase } from "@aegis/shared/schema/enums";
+import type { PhaseBanner } from "@/game/phaseBanner";
+import { MemoryGauge } from "@/game/piece/MemoryGauge";
+import { TurnControl } from "@/game/piece/TurnControl";
+import { PHASES } from "@/game/screen/constants";
+import type { Side } from "@/game/side";
+import type { TurnControlState } from "@/game/turnControl";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export function MemoryBand({
   phaseBanner,
   memory,
+  turnSide,
   compact,
   displayedPhase,
   phaseSweeping,
@@ -22,6 +25,7 @@ export function MemoryBand({
 }: {
   phaseBanner: PhaseBanner | null;
   memory: number;
+  turnSide: Side;
   compact: boolean;
   displayedPhase: Phase;
   /** The unsuspend sweep is running, which the gauge's phase label animates with. */
@@ -49,6 +53,7 @@ export function MemoryBand({
 
       <MemoryGauge
         value={memory}
+        turnSide={turnSide}
         compact={compact}
         phaseLabel={t(`game.phase.${displayedPhase}` as `game.phase.${Phase}`)}
         phaseSweeping={phaseSweeping}

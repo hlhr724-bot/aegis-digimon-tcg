@@ -3,32 +3,47 @@ import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { EffectTransparency } from "@/design/arenaAppearance/EffectTransparency";
 import { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
 import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
+import { Side } from "@/game/side";
 
-type Appearance = { scale: ArenaUiScale; transparency: EffectTransparency; alignment: FieldCardAlignment };
+type Appearance = {
+  scale: ArenaUiScale;
+  transparency: EffectTransparency;
+  alignment: FieldCardAlignment;
+  memoryColors: Record<Side, string>;
+};
 const STORAGE_KEY = "aegis.arena-appearance";
 const defaults: Appearance = {
   alignment: FieldCardAlignment.CENTER.value,
+  memoryColors: { [Side.Viewer]: "#53d9ff", [Side.Opponent]: "#ff9066" },
   scale: ArenaUiScale.DEFAULT.value,
   transparency: EffectTransparency.OPAQUE.value,
 };
 const listeners = new Set<() => void>();
 
+function parseAppearance(value: unknown): Appearance {
+  if (!value || typeof value !== "object") {
+    return defaults;
+  }
+  const memoryColors: unknown = Reflect.get(value, "memoryColors");
+  function readColor(side: Side) {
+    const color: unknown = memoryColors && typeof memoryColors === "object" ? Reflect.get(memoryColors, side) : null;
+    return typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color : defaults.memoryColors[side];
+  }
+  const scale = Object.values(ArenaUiScale).find((entry) => entry.value === Reflect.get(value, "scale"));
+  const transparency = Object.values(EffectTransparency).find(
+    (entry) => entry.value === Reflect.get(value, "transparency"),
+  );
+  return {
+    alignment: getFieldCardAlignment(Reflect.get(value, "alignment")).value,
+    memoryColors: { [Side.Viewer]: readColor(Side.Viewer), [Side.Opponent]: readColor(Side.Opponent) },
+    scale: scale?.value ?? defaults.scale,
+    transparency: transparency?.value ?? defaults.transparency,
+  };
+}
+
 function readAppearance(): Appearance {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    if (!stored || typeof stored !== "object") {
-      return defaults;
-    }
-    const scale = Object.values(ArenaUiScale).find((entry) => entry.value === Reflect.get(stored, "scale"));
-    const transparency = Object.values(EffectTransparency).find(
-      (entry) => entry.value === Reflect.get(stored, "transparency"),
-    );
-    const alignment = getFieldCardAlignment(Reflect.get(stored, "alignment")).value;
-    return {
-      alignment,
-      scale: scale?.value ?? defaults.scale,
-      transparency: transparency?.value ?? defaults.transparency,
-    };
+    return parseAppearance(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null"));
   } catch {
     return defaults;
   }
@@ -57,13 +72,7 @@ function getAppearance() {
 }
 
 function setAppearance(next: Appearance) {
-  current = {
-    alignment: getFieldCardAlignment(next.alignment).value,
-    scale: Object.values(ArenaUiScale).find((entry) => entry.value === next.scale)?.value ?? defaults.scale,
-    transparency:
-      Object.values(EffectTransparency).find((entry) => entry.value === next.transparency)?.value ??
-      defaults.transparency,
-  };
+  current = parseAppearance(next);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
   } catch {

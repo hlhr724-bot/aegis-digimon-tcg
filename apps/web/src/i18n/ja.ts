@@ -1636,6 +1636,7 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "不透明（標準）",
   "settings.transparencySubtle": "わずかに透過",
   "settings.transparencyClear": "透過",
+  "settings.memoryMarkerColors": "メモリーマーカーの色",
   "settings.resetArenaAppearance": "盤面の外観をリセット",
   "game.restriction.protectedFromBattleDeletion": "バトル消滅耐性",
   "redesign.arena.restriction.protectedFromBattleDeletion": "このデジモンはバトルで消滅しません。",

@@ -34,18 +34,77 @@
 .arena-appearance-controls button {
   cursor: pointer;
 }
-.arena-appearance-controls :is(button, select):focus-visible {
+.arena-appearance-controls :is(button, select):focus-visible,
+.arena-memory-colors label:has(:focus-visible) {
   outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
 }
 @container (max-width: 23rem) {
-  .arena-appearance-controls :is(label, select) {
+  .arena-appearance-controls__row > :is(label, select) {
     grid-column: 1 / -1;
     min-width: 0;
   }
-  .arena-appearance-controls label {
+  .arena-appearance-controls__row > label {
     margin-top: var(--ds-space-1);
   }
+}
+.arena-memory-colors {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--ds-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.arena-memory-colors legend {
+  padding: 0;
+  margin-bottom: var(--ds-space-2);
+  font-weight: 700;
+}
+.arena-memory-colors label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: 44px;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-sheet);
+  overflow-wrap: anywhere;
+  font-size: var(--ds-text-sm);
+}
+.arena-memory-colors label:hover {
+  border-color: var(--ds-accent);
+}
+.arena-memory-colors span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ds-line-strong);
+  font: 800 0.95rem/1 var(--ds-font-mono);
+}
+.arena-memory-colors span::before {
+  content: "3";
+}
+.arena-memory-colors svg {
+  margin-inline-start: auto;
+  flex: none;
+  color: var(--ds-text-2);
+}
+.arena-memory-colors input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 .arena-alignment-preview {
   display: grid;
