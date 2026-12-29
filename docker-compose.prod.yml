@@ -36,8 +36,7 @@
 # OPENAI_API_KEY (first avatar screening layer; the image's bundled model is the fallback),
 # AVATAR_NSFW_THRESHOLD and AVATAR_MODERATION_TIMEOUT_MS (default 0.7 and 8000),
 # AEGIS_RANKED_ENABLED (default false; "true" opens ranked, see docs/RANKED.md),
-# AEGIS_CUSTOM_CARDS (default off; "staff" opens custom cards to admins, "testers" to admins and
-# accounts with the custom cards tester role, "everyone" to all players),
+# AEGIS_CUSTOM_CARDS (default off; "staff" opens custom cards to admins, "everyone" to all players),
 # AEGIS_REUSE_CONTINUOUS_RECOMPUTES (default true; "false" makes live matches recompute
 # continuous effects on every request, see docs/ARCHITECTURE.md),
 # AEGIS_BOT_SEARCH_WORKERS (default 1; bot search worker threads per API process).

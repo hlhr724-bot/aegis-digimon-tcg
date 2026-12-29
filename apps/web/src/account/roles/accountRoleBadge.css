@@ -13,11 +13,6 @@
   --account-role-color: #34d399;
 }
 
-.account-role-badge[data-role="custom_cards_tester"],
-.account-role-tooltip[data-role="custom_cards_tester"] {
-  --account-role-color: #c084fc;
-}
-
 .account-role-badge {
   position: absolute;
   right: -5px;

@@ -398,9 +398,7 @@ export interface AegisJoinOptions extends SeatJoinOptions {
  * `commit` returning false is a rejection like any other.
  */
 type JoinIdentity = {
-  account:
-    | { id: string; displayName: string; avatarUrl?: string | null; isAdmin: boolean; roles: Account["roles"] }
-    | undefined;
+  account: { id: string; displayName: string; avatarUrl?: string | null; isAdmin: boolean } | undefined;
   commit: () => Promise<boolean>;
 };
 
@@ -944,7 +942,7 @@ export class AegisRoom extends Room<{
     return true;
   }
 
-  private async refuseCustomCardsJoin(account: Pick<Account, "id" | "isAdmin" | "roles"> | undefined): Promise<void> {
+  private async refuseCustomCardsJoin(account: Pick<Account, "id" | "isAdmin"> | undefined): Promise<void> {
     const refusal = await this.customMatch?.getRefusal(account);
     if (refusal) {
       refuseJoin({ roomId: this.roomId, reason: refusal, accountId: account?.id });
@@ -1106,7 +1104,7 @@ export class AegisRoom extends Room<{
       options.deckId = deck.deckId ?? undefined;
       options.deckName = deck.name;
       return {
-        account: { id: accountId, displayName, isAdmin: false, roles: [] },
+        account: { id: accountId, displayName, isAdmin: false },
         commit: async () => {
           // Claiming binds this room to the game exactly once; the opponent's own authorization
           // then finds it already bound to this room and is admitted to it.

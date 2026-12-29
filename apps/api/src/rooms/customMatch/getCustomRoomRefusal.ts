@@ -7,7 +7,7 @@ import { CustomRoomRefusal } from "#api/rooms/customMatch/CustomRoomRefusal";
 
 type Params = {
   accounts: AccountStore;
-  account: Pick<Account, "id" | "isAdmin" | "roles"> | undefined;
+  account: Pick<Account, "id" | "isAdmin"> | undefined;
   build: CustomBuildReference;
   playMode: CustomPlayMode;
 };

@@ -60,30 +60,6 @@ describe("custom room admission", () => {
     );
   });
 
-  it("admits only staff and testers while custom cards are limited to testers", async () => {
-    const { customBuild, deck } = await rooms.createSet({ user: author });
-    const staff = await rooms.cards.createUser("Staff", { isAdmin: true });
-    const tester = await rooms.cards.createUser("Tester");
-    await rooms.cards.read({
-      method: "PUT",
-      path: `/account/admin/roles/${tester.id}`,
-      user: staff,
-      body: { roles: ["custom_cards_tester"] },
-    });
-    vi.stubEnv("AEGIS_CUSTOM_CARDS", "testers");
-    const options = { customBuild, deck };
-    for (const user of [author, undefined]) {
-      await expect(rooms.join({ roomType: ROOM_TYPE_CUSTOM, user, options })).rejects.toThrow(
-        "custom_cards_not_available",
-      );
-    }
-    const { roomId } = await rooms.join({ roomType: ROOM_TYPE_CUSTOM, user: tester, options });
-    await expect(rooms.join({ roomType: ROOM_TYPE_CUSTOM, user: other, options })).rejects.toThrow(
-      "custom_cards_not_available",
-    );
-    expect((await rooms.join({ roomType: ROOM_TYPE_CUSTOM, user: staff, options })).roomId).toBe(roomId);
-  });
-
   it.each([undefined, 7, "nonsense", "K7M4Q2XP:1", "K7M4Q2XP:0"])("refuses the build %j", async (customBuild) => {
     await expect(rooms.join({ roomType: ROOM_TYPE_CUSTOM, user: author, options: { customBuild } })).rejects.toThrow(
       "custom_build_not_found",

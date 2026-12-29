@@ -351,7 +351,7 @@ Migration [050-account-roles](apps/api/src/db/migrations/050-account-roles.ts) r
 
 | Table                | Ownership and purpose                                                                                                                                                                                                                                         |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accounts` (columns) | `roles` (`text[]`, default empty) holds `admin`, `judge`, `organizer` and `custom_cards_tester`, as defined by the shared `AccountRole` enum. The migration gives `admin` to every account that had `is_admin`, then drops `is_admin`. The API ignores unknown values when it reads. |
+| `accounts` (columns) | `roles` (`text[]`, default empty) holds `admin`, `judge` and `organizer`, as defined by the shared `AccountRole` enum. The migration gives `admin` to every account that had `is_admin`, then drops `is_admin`. The API ignores unknown values when it reads. |
 
 ## Account sanctions
 
