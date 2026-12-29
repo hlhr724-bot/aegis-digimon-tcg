@@ -1,18 +1,19 @@
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { CARD_SLEEVES, cardSleeveById, DEFAULT_EGG_SLEEVE } from "./sleeve";
+import { cardSleeveById, EGG_SLEEVES } from "@/design/sleeve";
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../../public");
 
 describe("card sleeve catalog", () => {
-  it("ships an image for every sleeve", () => {
-    const missing = [DEFAULT_EGG_SLEEVE, ...CARD_SLEEVES].filter(
-      ({ src }) => src !== undefined && !existsSync(join(publicDir, src)),
-    );
+  it("matches each bundled sleeve image to exactly one catalog entry", () => {
+    const images = readdirSync(join(publicDir, "sleeves"))
+      .filter((file) => file.endsWith(".webp"))
+      .map((file) => `/sleeves/${file}`);
+    const sources = EGG_SLEEVES.flatMap(({ src }) => (src ? [src] : []));
 
-    expect(missing.map(({ id }) => id)).toEqual([]);
+    expect(sources.sort()).toEqual(images.sort());
   });
 
   it("names Official Card Sleeves 03 after their series while keeping saved ids", () => {
