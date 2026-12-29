@@ -14,11 +14,19 @@ export const customCardsPasteKo: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.manualNote":
     "효과 문구가 있는 카드는 수동으로 시작합니다. Aegis가 효과를 실행하게 하려면 카드를 열고 효과 단계로 이동하세요.",
   "cardLab.pasteCards.imageNote":
-    "새 카드에는 아직 카드 이미지가 없습니다. 게시하기 전에 새 카드를 하나씩 열어 저장하세요.",
+    "Aegis가 카드를 추가한 뒤 카드 이미지를 만듭니다. 완료될 때까지 이 페이지를 열어 두세요.",
   "cardLab.pasteCards.tooMany": "이 세트에는 이 카드를 모두 넣을 자리가 없습니다. 제외할 카드: {count}장.",
   "cardLab.pasteCards.noRoom": "추가된 카드가 없습니다. 이 세트의 빈자리: {count}장.",
   "cardLab.pasteCards.refused":
     "추가된 카드가 없습니다. “{name}”에 허용되지 않는 문구나 값이 있습니다. 수정하거나 이 카드를 제외하세요.",
   "cardLab.pasteCards.add": "카드 추가",
   "cardLab.pasteCards.added": "추가한 카드: {count}장",
+  "cardLab.cardImages.title": "카드 이미지 만들기",
+  "cardLab.cardImages.running": "Aegis가 카드를 하나씩 그려 이미지를 저장합니다. 이 페이지를 열어 두세요.",
+  "cardLab.cardImages.progress": "{total}장 중 {done}장",
+  "cardLab.cardImages.left":
+    "이미지가 없는 카드: {count}장. 이 카드들은 저장되었습니다. 모든 카드에 이미지가 있어야 세트를 게시하거나 테스트할 수 있습니다. 나중에 만들려면 카드 목록 위의 “카드 이미지 만들기”를 선택하세요.",
+  "cardLab.cardImages.continue": "계속하기",
+  "cardLab.cardImages.stop": "중지하고 닫기",
+  "cardLab.cardImages.done": "만든 카드 이미지: {count}장",
 };

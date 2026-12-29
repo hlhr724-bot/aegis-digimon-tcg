@@ -17,6 +17,7 @@ import { LimitMeter } from "@/customCards/lab/shared/LimitMeter";
 import { SearchField } from "@/customCards/lab/shared/SearchField";
 import { isCardChanged } from "@/customCards/lab/workspace/isCardChanged";
 import { isManualCard } from "@/customCards/lab/workspace/isManualCard";
+import { listCardsWithoutImage } from "@/customCards/lab/workspace/listCardsWithoutImage";
 import { ReadyPanel } from "@/customCards/lab/workspace/ReadyPanel";
 import { SetBreakdown } from "@/customCards/lab/workspace/SetBreakdown";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
@@ -30,6 +31,7 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   set: OwnCustomSet;
   customBuild: CustomBuildReference;
   onDelete: (card: CustomSetCard) => void;
+  onMakeImages: () => void;
   onPasteCards: () => void;
   onSeeProblems: () => void;
 };
@@ -69,7 +71,15 @@ function matchesSearch({ set: { setCode }, card: { cardNumber, facts }, search }
     .includes(search.trim().toLowerCase());
 }
 
-export function WorkspaceCards({ set, customBuild, navigate, onDelete, onPasteCards, onSeeProblems }: Props) {
+export function WorkspaceCards({
+  set,
+  customBuild,
+  navigate,
+  onDelete,
+  onMakeImages,
+  onPasteCards,
+  onSeeProblems,
+}: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<CardListFilter>(CardListFilter.ALL.value);
@@ -82,6 +92,7 @@ export function WorkspaceCards({ set, customBuild, navigate, onDelete, onPasteCa
     [publishBlockers],
   );
   const isFull = cards.length >= customCardLimits.cardsPerSet;
+  const missingImageCount = listCardsWithoutImage(cards).length;
   const addCard = () => navigate(customCardsRoutes.newCard({ setId }));
 
   if (cards.length === 0) {
@@ -182,12 +193,20 @@ export function WorkspaceCards({ set, customBuild, navigate, onDelete, onPasteCa
             ))}
           </ChipRow>
         </div>
-        {isFull ? (
-          <p className="cc-lab-lead">{t("cardLab.workspace.cardLimit", { count: cards.length })}</p>
-        ) : (
-          <Button variant="secondary" size="sm" className="cc-workspace-cards__paste" onClick={onPasteCards}>
-            {t("cardLab.pasteCards.title")}
-          </Button>
+        {isFull ? <p className="cc-lab-lead">{t("cardLab.workspace.cardLimit", { count: cards.length })}</p> : null}
+        {isFull && missingImageCount === 0 ? null : (
+          <div className="cc-workspace-cards__actions">
+            {isFull ? null : (
+              <Button variant="secondary" size="sm" onClick={onPasteCards}>
+                {t("cardLab.pasteCards.title")}
+              </Button>
+            )}
+            {missingImageCount === 0 ? null : (
+              <Button variant="secondary" size="sm" onClick={onMakeImages}>
+                {`${t("cardLab.cardImages.title")} (${missingImageCount})`}
+              </Button>
+            )}
+          </div>
         )}
         {shownCards.length === 0 ? (
           <EmptyState

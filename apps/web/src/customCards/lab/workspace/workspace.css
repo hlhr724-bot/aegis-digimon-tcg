@@ -69,8 +69,11 @@
   gap: var(--ds-space-3);
 }
 
-.cc-workspace-cards__paste {
-  justify-self: start;
+.cc-workspace-cards__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  grid-column: 1 / -1;
 }
 
 .cc-workspace-cards__aside {

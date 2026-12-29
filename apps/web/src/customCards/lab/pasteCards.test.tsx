@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
-import type { CreateCustomSetCardsRequest, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import type {
+  CreateCustomSetCardsRequest,
+  CustomSetCardInput,
+  OwnCustomSet,
+} from "@aegis/shared/customCards/CustomSetContracts";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { replaceSetCard } from "@/customCards/editor/draft/replaceSetCard";
+import { stubCardEditorBrowser } from "@/customCards/editor/testkit/stubCardEditorBrowser";
 import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { refuseRequest } from "@/customCards/lab/testkit/refuseRequest";
@@ -32,12 +38,28 @@ function addToSet({ cards }: CreateCustomSetCardsRequest, set: OwnCustomSet): Ow
 function openWorkspace(createCards: CreateCards, cards?: OwnCustomSet["cards"]) {
   const set = createOwnSet(cards && { cards });
   const sent: CreateCustomSetCardsRequest[] = [];
+  const server = { set };
   stubLabFetch({
-    [`GET ${SET}`]: () => set,
+    [`GET ${SET}`]: () => server.set,
     [`POST ${SET}/cards`]: ({ body }) => {
       sent.push(body as CreateCustomSetCardsRequest);
-      return createCards(body as CreateCustomSetCardsRequest, set);
+      const answer = createCards(body as CreateCustomSetCardsRequest, set);
+      if (!(answer instanceof Response)) {
+        server.set = answer as OwnCustomSet;
+      }
+      return answer;
     },
+    [`POST ${SET}/images`]: () => ({ hash: "b".repeat(64) }),
+    ...Object.fromEntries(
+      [3, 4].map((cardNumber) => [
+        `PUT ${SET}/cards/${cardNumber}`,
+        ({ body }: { body: unknown }) => {
+          const card = { ...(body as CustomSetCardInput), cardNumber, scriptProblems: [], updatedAt: 1 };
+          server.set = replaceSetCard({ set: server.set, card });
+          return card;
+        },
+      ]),
+    ),
   });
   renderLabScreen({ signedIn: true, renderScreen: (props) => <SetWorkspaceScreen setId={setId} {...props} /> });
   return sent;
@@ -55,9 +77,13 @@ type DialogQueries = Awaited<ReturnType<typeof pasteCards>>;
 const getAddButton = (dialog: DialogQueries) => dialog.getByRole<HTMLButtonElement>("button", { name: "Add cards" });
 const getCard = (dialog: DialogQueries, name: string) => dialog.getByRole<HTMLInputElement>("checkbox", { name });
 
+beforeEach(stubCardEditorBrowser);
+
 afterEach(() => {
   cleanup();
+  Reflect.deleteProperty(document, "fonts");
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("pasting many cards into a set", () => {
@@ -83,8 +109,10 @@ describe("pasting many cards into a set", () => {
     expect(dialog.getByText("Cards to add: 2. Free places in this set: 118.")).toBeTruthy();
     fireEvent.click(getAddButton(dialog));
 
-    expect(await screen.findByText("Cards added: 2")).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Make card images" })).toBeTruthy();
+    expect(await screen.findByText("Card images made: 2")).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Make card images/ })).toBeNull();
     expect(sent.map(({ cards }) => cards.map(({ name }) => name))).toEqual([["Lexamon", "Embermon"]]);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit Lexamon" }));
     expect(screen.getByRole("button", { name: "Edit Embermon" })).toBeTruthy();

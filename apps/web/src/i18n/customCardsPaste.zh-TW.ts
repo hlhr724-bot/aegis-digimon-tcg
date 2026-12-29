@@ -12,10 +12,18 @@ export const customCardsPasteZhTW: Record<keyof typeof customCardsPasteEn, strin
   "cardLab.pasteCards.missing": "Aegis 無法新增這張卡牌。缺少：{fields}",
   "cardLab.pasteCards.manualNote":
     "有效果文字的卡牌一開始是「手動」。要讓 Aegis 執行效果，請開啟卡牌並前往「效果」步驟。",
-  "cardLab.pasteCards.imageNote": "新卡牌還沒有卡牌圖片。發布之前，請逐一開啟並儲存每張新卡牌。",
+  "cardLab.pasteCards.imageNote": "新增卡牌後，Aegis 會產生卡牌圖片。請保持此頁面開啟，直到全部完成。",
   "cardLab.pasteCards.tooMany": "此系列放不下所有這些卡牌。需要排除的卡牌：{count} 張。",
   "cardLab.pasteCards.noRoom": "沒有新增任何卡牌。此系列的空位：{count} 個。",
   "cardLab.pasteCards.refused": "沒有新增任何卡牌。「{name}」含有不允許的文字或數值。請修改或排除這張卡牌。",
   "cardLab.pasteCards.add": "新增卡牌",
   "cardLab.pasteCards.added": "已新增的卡牌：{count} 張",
+  "cardLab.cardImages.title": "產生卡牌圖片",
+  "cardLab.cardImages.running": "Aegis 正在逐一繪製卡牌並儲存圖片。請保持此頁面開啟。",
+  "cardLab.cardImages.progress": "{done} / {total}",
+  "cardLab.cardImages.left":
+    "沒有圖片的卡牌：{count} 張。這些卡牌已儲存。所有卡牌都有圖片後，才能發布或測試此系列。若要稍後產生，請選擇卡牌列表上方的「產生卡牌圖片」。",
+  "cardLab.cardImages.continue": "繼續",
+  "cardLab.cardImages.stop": "停止並關閉",
+  "cardLab.cardImages.done": "已產生的卡牌圖片：{count} 張",
 };

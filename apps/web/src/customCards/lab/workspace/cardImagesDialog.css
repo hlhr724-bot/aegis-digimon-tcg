@@ -1,0 +1,15 @@
+.cc-card-images {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-3);
+}
+
+.cc-card-images:focus {
+  outline: none;
+}
+
+.cc-card-images progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--ds-accent);
+}

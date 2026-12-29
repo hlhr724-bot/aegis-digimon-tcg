@@ -14,7 +14,7 @@ export const customCardsPasteEs: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.manualNote":
     "Las cartas con texto de efecto empiezan como Manual. Para que Aegis ejecute los efectos, abre la carta y ve al paso Efectos.",
   "cardLab.pasteCards.imageNote":
-    "Las cartas nuevas aún no tienen imagen. Antes de publicar, abre cada carta nueva y guárdala.",
+    "Aegis crea las imágenes después de añadir las cartas. Deja esta página abierta hasta que estén listas.",
   "cardLab.pasteCards.tooMany":
     "El set no tiene espacio para todas estas cartas. Cartas que debes dejar fuera: {count}.",
   "cardLab.pasteCards.noRoom": "No se añadió ninguna carta. Espacios libres en este set: {count}.",
@@ -22,4 +22,12 @@ export const customCardsPasteEs: Record<keyof typeof customCardsPasteEn, string>
     "No se añadió ninguna carta. “{name}” tiene un texto o un valor que no está permitido. Cámbialo o deja la carta fuera.",
   "cardLab.pasteCards.add": "Añadir cartas",
   "cardLab.pasteCards.added": "Cartas añadidas: {count}",
+  "cardLab.cardImages.title": "Crear imágenes de las cartas",
+  "cardLab.cardImages.running": "Aegis dibuja cada carta y guarda su imagen. Deja esta página abierta.",
+  "cardLab.cardImages.progress": "{done} de {total}",
+  "cardLab.cardImages.left":
+    "Cartas sin imagen: {count}. Estas cartas están guardadas. No puedes publicar ni probar el set hasta que todas las cartas tengan imagen. Para crear las imágenes más tarde, selecciona “Crear imágenes de las cartas” encima de la lista de cartas.",
+  "cardLab.cardImages.continue": "Continuar",
+  "cardLab.cardImages.stop": "Detener y cerrar",
+  "cardLab.cardImages.done": "Imágenes de cartas creadas: {count}",
 };

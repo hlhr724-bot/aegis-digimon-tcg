@@ -14,7 +14,7 @@ export const customCardsPasteJa: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.manualNote":
     "効果テキストがあるカードは「手動」で始まります。Aegisに効果を処理させるには、カードを開いて「効果」のステップに進んでください。",
   "cardLab.pasteCards.imageNote":
-    "新しいカードにはまだカード画像がありません。公開する前に、新しいカードを1枚ずつ開いて保存してください。",
+    "カードを追加した後、Aegisがカード画像を作成します。完了するまでこのページを開いたままにしてください。",
   "cardLab.pasteCards.tooMany":
     "このセットにはすべてのカードを入れる空きがありません。外す必要があるカード：{count}枚。",
   "cardLab.pasteCards.noRoom": "カードは追加されませんでした。このセットの空き：{count}枚。",
@@ -22,4 +22,13 @@ export const customCardsPasteJa: Record<keyof typeof customCardsPasteEn, string>
     "カードは追加されませんでした。「{name}」に使用できないテキストまたは値があります。修正するか、このカードを外してください。",
   "cardLab.pasteCards.add": "カードを追加",
   "cardLab.pasteCards.added": "追加したカード：{count}枚",
+  "cardLab.cardImages.title": "カード画像を作成",
+  "cardLab.cardImages.running":
+    "Aegisがカードを1枚ずつ描いて画像を保存しています。このページを開いたままにしてください。",
+  "cardLab.cardImages.progress": "{total}枚中{done}枚",
+  "cardLab.cardImages.left":
+    "画像がないカード：{count}枚。これらのカードは保存済みです。すべてのカードに画像がそろうまで、セットの公開やテストはできません。後で作成するには、カード一覧の上にある「カード画像を作成」を選んでください。",
+  "cardLab.cardImages.continue": "続ける",
+  "cardLab.cardImages.stop": "停止して閉じる",
+  "cardLab.cardImages.done": "作成したカード画像：{count}枚",
 };

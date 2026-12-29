@@ -16,6 +16,7 @@ import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
 import { LabTabs } from "@/customCards/lab/shared/LabTabs";
 import { useAction } from "@/customCards/lab/shared/useAction";
 import { BlockerList } from "@/customCards/lab/workspace/BlockerList";
+import { CardImagesDialog } from "@/customCards/lab/workspace/CardImagesDialog";
 import { getNextVersion } from "@/customCards/lab/workspace/getNextVersion";
 import { PasteCardsDialog } from "@/customCards/lab/workspace/PasteCardsDialog";
 import { PublishDialog } from "@/customCards/lab/workspace/PublishDialog";
@@ -51,6 +52,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const [testBlockers, setTestBlockers] = useState<CustomPublishBlocker[]>([]);
   const [deletion, setDeletion] = useState<Deletion>();
   const [firstAddedIndex, setFirstAddedIndex] = useState<number>();
+  const addedFocusIndex = useRef<number>(undefined);
   const [message, setMessage] = useState<string>();
   const dismissMessage = useCallback(() => setMessage(undefined), []);
   const { isPending: isTesting, error: testError, run: runTest } = useAction();
@@ -58,20 +60,28 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const isBlocked = moderation.state === CustomSetModerationState.BLOCKED.value;
   const publishedCount = builds.filter(({ kind }) => kind === CustomBuildKind.PUBLISHED.value).length;
   const openPublish = () => setDialog(WorkspaceDialog.PUBLISH.value);
+  const openCardImages = () => setDialog(WorkspaceDialog.CARD_IMAGES.value);
   const openShare = () => setDialog(WorkspaceDialog.SHARE.value);
   const closeDialog = () => setDialog(undefined);
   const cancelDeletion = () => setDeletion(undefined);
 
   useEffect(() => {
-    if (firstAddedIndex !== undefined) {
-      panelRef.current?.querySelectorAll<HTMLElement>(".cc-card-tile__open")[firstAddedIndex]?.focus();
+    if (dialog === undefined && addedFocusIndex.current !== undefined) {
+      panelRef.current?.querySelectorAll<HTMLElement>(".cc-card-tile__open")[addedFocusIndex.current]?.focus();
+      addedFocusIndex.current = undefined;
     }
-  }, [firstAddedIndex]);
+  }, [dialog]);
 
   function showAddedCards({ set: changedSet, count }: { set: OwnCustomSet; count: number }) {
     onChanged(changedSet);
-    setFirstAddedIndex(changedSet.cards.length - count);
+    addedFocusIndex.current = changedSet.cards.length - count;
+    setFirstAddedIndex(addedFocusIndex.current);
     setMessage(t("cardLab.pasteCards.added", { count }));
+    openCardImages();
+  }
+
+  function finishCardImages(madeCount: number) {
+    setMessage(t("cardLab.cardImages.done", { count: madeCount }));
     closeDialog();
   }
 
@@ -185,6 +195,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
             customBuild={customBuild}
             navigate={navigate}
             onDelete={(card) => setDeletion({ kind: "card", card })}
+            onMakeImages={openCardImages}
             onPasteCards={() => setDialog(WorkspaceDialog.PASTE_CARDS.value)}
             onSeeProblems={openPublish}
           />
@@ -227,6 +238,15 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
       )}
       {dialog === WorkspaceDialog.PASTE_CARDS.value ? (
         <PasteCardsDialog set={set} onAdded={showAddedCards} onClose={closeDialog} />
+      ) : null}
+      {dialog === WorkspaceDialog.CARD_IMAGES.value ? (
+        <CardImagesDialog
+          set={set}
+          navigate={navigate}
+          onReload={onReload}
+          onFinished={finishCardImages}
+          onClose={closeDialog}
+        />
       ) : null}
       {dialog === WorkspaceDialog.PUBLISH.value ? (
         <PublishDialog set={set} navigate={navigate} onChanged={onChanged} onReload={onReload} onClose={closeDialog} />

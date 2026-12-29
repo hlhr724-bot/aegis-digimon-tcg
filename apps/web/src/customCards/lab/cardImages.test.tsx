@@ -1,0 +1,215 @@
+// @vitest-environment jsdom
+import type { CustomSetCardInput } from "@aegis/shared/customCards/CustomSetContracts";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { replaceSetCard } from "@/customCards/editor/draft/replaceSetCard";
+import { stubCardEditorBrowser } from "@/customCards/editor/testkit/stubCardEditorBrowser";
+import { stubCanvasEncoder } from "@/customCards/face/testkit/stubCanvasEncoder";
+import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
+import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
+import { renderLabScreen } from "@/customCards/lab/testkit/renderLabScreen";
+import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
+
+const setId = "K7M4Q2XP";
+const SET = `/account/custom-sets/${setId}`;
+const IMAGES = `POST ${SET}/images`;
+const HASH = "b".repeat(64);
+
+type AnswerParams = { attempt: number };
+type Params = {
+  count: number;
+  answerImage?: (params: AnswerParams) => unknown;
+  answerSave?: (params: AnswerParams & { cardNumber: number }) => unknown;
+};
+
+const refuse = (status: number, error: string) => new Response(JSON.stringify({ error }), { status });
+
+function openSet({ count, answerImage, answerSave }: Params) {
+  const [template] = createOwnSet().cards;
+  const cards = Array.from({ length: count }, (_, index) => ({
+    ...template!,
+    facts: { ...template!.facts, name: `Tidemon ${index + 1}` },
+    cardNumber: index + 1,
+    faceImageHash: null,
+  }));
+  const server = { set: createOwnSet({ cards }) };
+  const saved: (CustomSetCardInput & { cardNumber: number })[] = [];
+  let imageAttempts = 0;
+  let saveAttempts = 0;
+  const requests = stubLabFetch({
+    [`GET ${SET}`]: () => server.set,
+    [IMAGES]: () => {
+      imageAttempts += 1;
+      return answerImage?.({ attempt: imageAttempts }) ?? { hash: HASH };
+    },
+    ...Object.fromEntries(
+      cards.map(({ cardNumber }) => [
+        `PUT ${SET}/cards/${cardNumber}`,
+        ({ body }: { body: unknown }) => {
+          saveAttempts += 1;
+          const refusal = answerSave?.({ attempt: saveAttempts, cardNumber });
+          if (refusal) {
+            return refusal;
+          }
+          const input = body as CustomSetCardInput;
+          saved.push({ ...input, cardNumber });
+          const card = { ...input, cardNumber, scriptProblems: [], updatedAt: 1 };
+          server.set = replaceSetCard({ set: server.set, card });
+          return card;
+        },
+      ]),
+    ),
+  });
+  renderLabScreen({ signedIn: true, renderScreen: (props) => <SetWorkspaceScreen setId={setId} {...props} /> });
+  return { requests, saved, server, countImages: () => requests.filter((request) => request === IMAGES).length };
+}
+
+async function makeImages(count: number) {
+  fireEvent.click(await screen.findByRole("button", { name: `Make card images (${count})` }));
+  return within(screen.getByRole("dialog", { name: "Make card images" }));
+}
+
+beforeEach(stubCardEditorBrowser);
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  Reflect.deleteProperty(document, "fonts");
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("making the images of saved cards", () => {
+  it("draws, uploads and saves many cards one after another", async () => {
+    const count = 30;
+    let openUploads = 0;
+    let mostOpenUploads = 0;
+    const { requests, saved, server, countImages } = openSet({
+      count,
+      answerImage: () => {
+        openUploads += 1;
+        mostOpenUploads = Math.max(mostOpenUploads, openUploads);
+        return undefined;
+      },
+      answerSave: () => {
+        openUploads -= 1;
+        return undefined;
+      },
+    });
+    const originalFacts = server.set.cards.map(({ facts }) => facts);
+    const dialog = await makeImages(count);
+    expect(await dialog.findByText(`1 of ${count}`)).toBeTruthy();
+    expect(await screen.findByText(`Card images made: ${count}`, undefined, { timeout: 4_000 })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Make card images/ })).toBeNull();
+    expect(saved.map(({ cardNumber }) => cardNumber)).toEqual(originalFacts.map((_, index) => index + 1));
+    expect(saved.map(({ facts }) => facts)).toEqual(originalFacts);
+    expect(saved[0]).toMatchObject({ artMode: "none", artImageHash: null, faceImageHash: HASH, script: null });
+    expect([countImages(), mostOpenUploads]).toEqual([count, 1]);
+    expect(requests.filter((request) => request === `GET ${SET}`)).toHaveLength(3);
+  });
+
+  it("lists the card whose image failed, keeps the others, and tries only that card again", async () => {
+    const { saved, server, countImages } = openSet({
+      count: 3,
+      answerImage: ({ attempt }) => (attempt === 2 ? refuse(422, "nsfw_image") : undefined),
+    });
+    const dialog = await makeImages(3);
+    expect((await dialog.findByRole("alert")).textContent).toContain("Cards without an image: 1.");
+    const items = dialog.getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(items[0]!.textContent).toContain("Tidemon 2");
+    expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([1, 3]);
+    expect(server.set.cards).toHaveLength(3);
+
+    fireEvent.click(dialog.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([1, 3, 2]);
+    expect(countImages()).toBe(4);
+  });
+
+  it("reports an image that the browser cannot draw without a request for it", async () => {
+    const { countImages } = openSet({ count: 1 });
+    stubCanvasEncoder({ getSize: () => null });
+    const dialog = await makeImages(1);
+    expect(await dialog.findByRole("alert")).toBeTruthy();
+    expect(dialog.getByRole("listitem").textContent).toContain("Tidemon 1");
+    expect(countImages()).toBe(0);
+  });
+
+  it.each([
+    ["upload", IMAGES],
+    ["save", `PUT ${SET}/cards/1`],
+  ])("waits and tries again when the %s limit answers 429", async (step, limitedRequest) => {
+    const answer = ({ attempt }: AnswerParams) => (attempt <= 2 ? refuse(429, "too_many_requests") : undefined);
+    const { requests, saved } = openSet({
+      count: 2,
+      ...(step === "upload" ? { answerImage: answer } : { answerSave: answer }),
+    });
+    const countAttempts = () => requests.filter((request) => request === limitedRequest).length;
+    await screen.findByRole("button", { name: "Make card images (2)" });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
+    const dialog = await makeImages(2);
+    await waitFor(() => expect(countAttempts()).toBe(1));
+    await vi.advanceTimersByTimeAsync(2_000);
+    await waitFor(() => expect(countAttempts()).toBe(2));
+    expect(dialog.queryByRole("alert")).toBeNull();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(await screen.findByText("Card images made: 2")).toBeTruthy();
+    expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([1, 2]);
+  });
+
+  it("stops after three failures in a row and starts the next try with the cards it did not reach", async () => {
+    let isDown = true;
+    const { saved, countImages } = openSet({
+      count: 5,
+      answerImage: () => (isDown ? refuse(503, "moderation_unavailable") : undefined),
+    });
+    const dialog = await makeImages(5);
+    expect((await dialog.findByRole("alert")).textContent).toContain("Cards without an image: 5.");
+    expect(countImages()).toBe(3);
+    isDown = false;
+    fireEvent.click(dialog.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Card images made: 5")).toBeTruthy();
+    expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([4, 5, 1, 2, 3]);
+  });
+
+  it("says what is left before it closes, stops there, and continues later from the card list", async () => {
+    let releaseImage: (response: Response) => void = () => undefined;
+    const heldImage = new Promise<Response>((resolve) => {
+      releaseImage = resolve;
+    });
+    const { saved, countImages } = openSet({ count: 3 });
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation((input, init) =>
+      String(input).endsWith("/images") && countImages() === 1
+        ? answer(input, init).then(() => heldImage)
+        : answer(input, init),
+    );
+    const dialog = await makeImages(3);
+    expect(await dialog.findByText("1 of 3")).toBeTruthy();
+    await waitFor(() => expect(countImages()).toBe(2));
+    fireEvent.click(dialog.getAllByRole("button", { name: "Close" }).at(-1)!);
+    expect(dialog.getByText(/Cards without an image: 2\. These cards are saved\./)).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Keep going" }));
+    expect(dialog.queryByText(/Cards without an image/)).toBeNull();
+    fireEvent.click(dialog.getAllByRole("button", { name: "Close" }).at(-1)!);
+    fireEvent.click(dialog.getByRole("button", { name: "Stop and close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    releaseImage(new Response(JSON.stringify({ hash: HASH })));
+
+    await makeImages(1);
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([1, 2, 3]);
+  });
+
+  it("explains a set that cannot be loaded and tries again", async () => {
+    openSet({ count: 1 });
+    await screen.findByRole("button", { name: "Make card images (1)" });
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const dialog = await makeImages(1);
+    expect((await dialog.findByRole("alert")).textContent).toContain("Check your connection");
+    fireEvent.click(dialog.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+  });
+});
