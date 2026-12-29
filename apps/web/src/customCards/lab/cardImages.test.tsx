@@ -69,6 +69,9 @@ async function makeImages(count: number) {
   return within(screen.getByRole("dialog", { name: "Make card images" }));
 }
 
+const getAnnouncement = () =>
+  screen.getByRole("dialog", { name: "Make card images" }).querySelector(".aegis-sr-only")!.textContent;
+
 beforeEach(stubCardEditorBrowser);
 
 afterEach(() => {
@@ -109,21 +112,66 @@ describe("making the images of saved cards", () => {
     expect(requests.filter((request) => request === `GET ${SET}`)).toHaveLength(3);
   });
 
+  it("announces the start and then every tenth card", async () => {
+    openSet({ count: 12 });
+    await screen.findByRole("button", { name: "Make card images (12)" });
+    const announcements: (string | null)[] = [];
+    const observer = new MutationObserver(() => {
+      const text = document.querySelector(".cc-card-images .aegis-sr-only")?.textContent ?? null;
+      if (text && text !== announcements.at(-1)) {
+        announcements.push(text);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    const dialog = await makeImages(12);
+    expect(dialog.queryByText("0 of 0")).toBeNull();
+    expect(dialog.getByRole("progressbar").hasAttribute("value")).toBe(false);
+    expect(await screen.findByText("Card images made: 12")).toBeTruthy();
+    observer.disconnect();
+    expect(announcements).toEqual([
+      "Aegis is drawing each card and saving its image. Keep this page open.",
+      "10 of 12",
+    ]);
+  });
+
+  it("keeps the focus in the dialog when the run ends while the stop button has it", async () => {
+    let releaseImage: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      releaseImage = resolve;
+    });
+    openSet({ count: 1, answerImage: () => refuse(422, "nsfw_image") });
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      if (String(input).endsWith("/images")) {
+        await held;
+      }
+      return answer(input, init);
+    });
+    const dialog = await makeImages(1);
+    fireEvent.click(dialog.getAllByRole("button", { name: "Close" }).at(-1)!);
+    dialog.getByRole("button", { name: "Stop and close" }).focus();
+    releaseImage();
+    expect(await dialog.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+  });
+
   it("lists the card whose image failed, keeps the others, and tries only that card again", async () => {
     const { saved, server, countImages } = openSet({
       count: 3,
       answerImage: ({ attempt }) => (attempt === 2 ? refuse(422, "nsfw_image") : undefined),
     });
     const dialog = await makeImages(3);
-    expect((await dialog.findByRole("alert")).textContent).toContain("Cards without an image: 1.");
+    expect((await dialog.findByRole("alert")).textContent).toContain("Cards without an image: 1");
     const items = dialog.getAllByRole("listitem");
     expect(items).toHaveLength(1);
+    expect(dialog.queryByText(/Aegis stopped/)).toBeNull();
+    expect(getAnnouncement()).toBe("Card images made: 2");
     expect(items[0]!.textContent).toContain("Tidemon 2");
     expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([1, 3]);
     expect(server.set.cards).toHaveLength(3);
 
     fireEvent.click(dialog.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(await screen.findByText("Card images made: 3")).toBeTruthy();
     expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([1, 3, 2]);
     expect(countImages()).toBe(4);
   });
@@ -154,6 +202,7 @@ describe("making the images of saved cards", () => {
     await vi.advanceTimersByTimeAsync(2_000);
     await waitFor(() => expect(countAttempts()).toBe(2));
     expect(dialog.queryByRole("alert")).toBeNull();
+    expect(dialog.getByText("The server is busy. Aegis will wait a few seconds and try again.")).toBeTruthy();
     await vi.advanceTimersByTimeAsync(2_000);
     expect(await screen.findByText("Card images made: 2")).toBeTruthy();
     expect(saved.map(({ cardNumber }) => cardNumber)).toEqual([1, 2]);
@@ -166,7 +215,8 @@ describe("making the images of saved cards", () => {
       answerImage: () => (isDown ? refuse(503, "moderation_unavailable") : undefined),
     });
     const dialog = await makeImages(5);
-    expect((await dialog.findByRole("alert")).textContent).toContain("Cards without an image: 5.");
+    expect((await dialog.findByRole("alert")).textContent).toContain("Cards without an image: 5");
+    expect(dialog.getByText("Aegis stopped because 3 cards in a row failed. Cards it did not try: 2.")).toBeTruthy();
     expect(countImages()).toBe(3);
     isDown = false;
     fireEvent.click(dialog.getByRole("button", { name: "Try again" }));
@@ -190,7 +240,11 @@ describe("making the images of saved cards", () => {
     expect(await dialog.findByText("1 of 3")).toBeTruthy();
     await waitFor(() => expect(countImages()).toBe(2));
     fireEvent.click(dialog.getAllByRole("button", { name: "Close" }).at(-1)!);
-    expect(dialog.getByText(/Cards without an image: 2\. These cards are saved\./)).toBeTruthy();
+    expect(dialog.getByText("Cards without an image: 2").closest("[role]")).toBe(screen.getByRole("dialog"));
+    expect(dialog.getByText(/Your cards are saved\./).closest("[role=status]")).toBeTruthy();
+    const stopButton = dialog.getByRole("button", { name: "Stop and close" });
+    const continueButton = dialog.getByRole("button", { name: "Keep going" });
+    expect(stopButton.nextElementSibling).toBe(continueButton);
     fireEvent.click(dialog.getByRole("button", { name: "Keep going" }));
     expect(dialog.queryByText(/Cards without an image/)).toBeNull();
     fireEvent.click(dialog.getAllByRole("button", { name: "Close" }).at(-1)!);

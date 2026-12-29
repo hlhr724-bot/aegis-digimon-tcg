@@ -12,15 +12,30 @@ type State = {
   doneCount: number;
   totalCount: number;
   leftCount: number;
+  madeCount: number;
+  untriedCount: number;
+  failedInARow: number;
+  isBusy: boolean;
   failures: CardImageFailure[];
   error?: unknown;
 };
 
-const STARTED: State = { isRunning: true, doneCount: 0, totalCount: 0, leftCount: 0, failures: [] };
+const STARTED: State = {
+  isRunning: true,
+  doneCount: 0,
+  totalCount: 0,
+  leftCount: 0,
+  madeCount: 0,
+  untriedCount: 0,
+  failedInARow: 0,
+  isBusy: false,
+  failures: [],
+};
 
 export function useCardImages({ setId, onReload, onFinished }: Params): State & { retry: () => void } {
   const [state, setState] = useState<State>(STARTED);
   const controllerRef = useRef<AbortController>(undefined);
+  const madeCountRef = useRef(0);
   const latestCallbacks = useRef({ onReload, onFinished });
 
   useLayoutEffect(() => {
@@ -34,23 +49,24 @@ export function useCardImages({ setId, onReload, onFinished }: Params): State & 
       controllerRef.current = controller;
       setState(STARTED);
       try {
-        const { madeCount, leftCount, failures } = await makeCardImages({
+        const { madeCount, ...result } = await makeCardImages({
           setId,
           lastCardNumbers,
           signal,
           onProgress: (progress) => setState((current) => (signal.aborted ? current : { ...current, ...progress })),
         });
+        madeCountRef.current += madeCount;
         if (madeCount > 0 || !signal.aborted) {
           await latestCallbacks.current.onReload();
         }
         if (signal.aborted) {
           return;
         }
-        if (leftCount === 0) {
-          latestCallbacks.current.onFinished(madeCount);
+        if (result.leftCount === 0) {
+          latestCallbacks.current.onFinished(madeCountRef.current);
           return;
         }
-        setState({ ...STARTED, isRunning: false, leftCount, failures });
+        setState({ ...STARTED, isRunning: false, madeCount: madeCountRef.current, ...result });
       } catch (error) {
         if (!signal.aborted) {
           setState({ ...STARTED, isRunning: false, error });

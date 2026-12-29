@@ -38,6 +38,11 @@
   outline-offset: 2px;
 }
 
+.cc-sheet button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .cc-sheet__body {
   display: grid;
   min-height: 0;

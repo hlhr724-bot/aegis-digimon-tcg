@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type {
   CreateCustomSetCardsRequest,
   CustomSetCardInput,
@@ -8,6 +9,8 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceSetCard } from "@/customCards/editor/draft/replaceSetCard";
 import { stubCardEditorBrowser } from "@/customCards/editor/testkit/stubCardEditorBrowser";
+import { joinRemainingTexts } from "@/customCards/lab/workspace/joinRemainingTexts";
+import { readPastedCards } from "@/customCards/lab/workspace/readPastedCards";
 import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { refuseRequest } from "@/customCards/lab/testkit/refuseRequest";
@@ -51,7 +54,7 @@ function openWorkspace(createCards: CreateCards, cards?: OwnCustomSet["cards"]) 
     },
     [`POST ${SET}/images`]: () => ({ hash: "b".repeat(64) }),
     ...Object.fromEntries(
-      [3, 4].map((cardNumber) => [
+      [3, 4, 5].map((cardNumber) => [
         `PUT ${SET}/cards/${cardNumber}`,
         ({ body }: { body: unknown }) => {
           const card = { ...(body as CustomSetCardInput), cardNumber, scriptProblems: [], updatedAt: 1 };
@@ -75,6 +78,7 @@ async function pasteCards(text: string) {
 type DialogQueries = Awaited<ReturnType<typeof pasteCards>>;
 
 const getAddButton = (dialog: DialogQueries) => dialog.getByRole<HTMLButtonElement>("button", { name: "Add cards" });
+const isAddBlocked = (dialog: DialogQueries) => getAddButton(dialog).getAttribute("aria-disabled") === "true";
 const getCard = (dialog: DialogQueries, name: string) => dialog.getByRole<HTMLInputElement>("checkbox", { name });
 
 beforeEach(stubCardEditorBrowser);
@@ -94,19 +98,20 @@ describe("pasting many cards into a set", () => {
 
     expect(dialog.getByRole("region", { name: "Cards read: 4" })).toBeTruthy();
     expect(dialog.getByText("Digimon · Yellow · Lv.3 · Play cost 3 · 2000 DP")).toBeTruthy();
-    const unplaced = dialog.getByText("Lines not placed: 1").closest("details")!;
+    const unplaced = dialog.getByText("Lines Aegis did not place: 1").closest("details")!;
     expect(unplaced.open).toBe(false);
     expect(within(unplaced).getByText("I like this one")).toBeTruthy();
-    const unread = dialog.getByText("Lines outside the cards: 1").closest("details")!;
+    const unread = dialog.getByText("Lines Aegis did not read: 1").closest("details")!;
     expect(within(unread).getByText("My new set")).toBeTruthy();
     expect(getCard(dialog, "Cindermon").disabled).toBe(true);
-    expect(dialog.getByText("Aegis cannot add this card. Missing: DP")).toBeTruthy();
-    expect(dialog.getAllByText("Manual")).toHaveLength(2);
+    expect(dialog.getByText("Aegis cannot add this card. Missing or not allowed: DP")).toBeTruthy();
+    expect(dialog.getByText("Cards with a problem: 1")).toBeTruthy();
+    expect(dialog.getAllByRole("checkbox")[0]).toBe(getCard(dialog, "Cindermon"));
     expect(dialog.getByText(/start as Manual/)).toBeTruthy();
-    expect(dialog.getByText("Cards to add: 3. Free places in this set: 118.")).toBeTruthy();
+    expect(dialog.getByText("Cards to add: 3. Places left in this set: 118.")).toBeTruthy();
 
     fireEvent.click(getCard(dialog, "Juno Vale"));
-    expect(dialog.getByText("Cards to add: 2. Free places in this set: 118.")).toBeTruthy();
+    expect(dialog.getByText("Cards to add: 2. Places left in this set: 118.")).toBeTruthy();
     fireEvent.click(getAddButton(dialog));
 
     expect(await screen.findByRole("dialog", { name: "Make card images" })).toBeTruthy();
@@ -127,18 +132,18 @@ describe("pasting many cards into a set", () => {
     );
     const dialog = await pasteCards(SET_TEXT);
     expect(dialog.getByText(/Cards to leave out: 2/)).toBeTruthy();
-    expect(getAddButton(dialog).disabled).toBe(true);
+    expect(isAddBlocked(dialog)).toBe(true);
     fireEvent.click(getCard(dialog, "Lexamon"));
     fireEvent.click(getCard(dialog, "Embermon"));
     expect(dialog.queryByText(/Cards to leave out/)).toBeNull();
-    expect(getAddButton(dialog).disabled).toBe(false);
+    expect(isAddBlocked(dialog)).toBe(false);
   });
 
   it.each([
     [
       "how many cards still fit",
       () => new Response(JSON.stringify({ error: "limit_reached", freeCardSlots: 1 }), { status: 409 }),
-      "No card was added. Free places in this set: 1.",
+      "Aegis did not add any cards. Places left in this set: 1.",
     ],
     [
       "which card the server refused",
@@ -163,10 +168,123 @@ describe("pasting many cards into a set", () => {
   ])("says %s and keeps the text", async (_, refuse, message) => {
     openWorkspace(refuse);
     const dialog = await pasteCards(SET_TEXT);
+    getAddButton(dialog).focus();
     fireEvent.click(getAddButton(dialog));
     expect((await dialog.findByRole("alert")).textContent).toMatch(message);
+    expect(document.activeElement).toBe(getAddButton(dialog));
     expect(dialog.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe(SET_TEXT);
     await waitFor(() => expect(dialog.queryByRole("region", { name: "Cards read: 4" })).toBeTruthy());
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens the lines of a card whose value is not allowed", async () => {
+    openWorkspace(addToSet);
+    const dialog = await pasteCards([VANILLA, DIGIMON.replace("2000", "25000")].join("\n\n"));
+    const problem = dialog.getByText(/Missing or not allowed: DP/).closest("li")!;
+    expect(dialog.getAllByRole("listitem")[0]).toBe(problem);
+    expect(problem.querySelector("details")!.open).toBe(true);
+  });
+
+  it("says nothing about problems when every card can be added", async () => {
+    openWorkspace(addToSet);
+    const dialog = await pasteCards(VANILLA);
+    expect(dialog.queryByText(/Cards with a problem/)).toBeNull();
+  });
+
+  it("keeps the cards the author left out when the text changes around them", async () => {
+    openWorkspace(addToSet);
+    const dialog = await pasteCards([DIGIMON, VANILLA].join("\n\n"));
+    const changeText = (value: string) =>
+      fireEvent.change(dialog.getByLabelText("Text of your cards"), { target: { value } });
+    fireEvent.click(getCard(dialog, "Embermon"));
+    changeText([DIGIMON, TAMER, VANILLA].join("\n\n"));
+    expect([getCard(dialog, "Juno Vale").checked, getCard(dialog, "Embermon").checked]).toEqual([true, false]);
+    changeText(VANILLA);
+    expect(getCard(dialog, "Embermon").checked).toBe(false);
+    changeText("");
+    changeText(VANILLA);
+    expect(getCard(dialog, "Embermon").checked).toBe(true);
+  });
+
+  it("keeps the text and the left-out cards for the next opening until the cards are added", async () => {
+    openWorkspace(addToSet);
+    const dialog = await pasteCards([DIGIMON, VANILLA].join("\n\n"));
+    fireEvent.click(getCard(dialog, "Embermon"));
+    fireEvent.keyDown(dialog.getByLabelText("Text of your cards"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
+    const reopened = within(screen.getByRole("dialog", { name: "Paste cards" }));
+    expect(getCard(reopened, "Embermon").checked).toBe(false);
+    fireEvent.click(getAddButton(reopened));
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe("");
+  });
+
+  it("keeps only the text of the card it could not add", async () => {
+    const sent = openWorkspace(addToSet);
+    const dialog = await pasteCards([DIGIMON, NO_DP, VANILLA].join("\n\n"));
+    fireEvent.click(getCard(dialog, "Lexamon"));
+    fireEvent.click(getAddButton(dialog));
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(sent[0]!.cards.map(({ name }) => name)).toEqual(["Embermon"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
+    const reopened = within(screen.getByRole("dialog", { name: "Paste cards" }));
+    expect(reopened.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe(NO_DP);
+    expect(reopened.getByRole("region", { name: "Cards read: 1" })).toBeTruthy();
+    expect(reopened.getByText("Cards with a problem: 1")).toBeTruthy();
+  });
+
+  it("leaves the box empty when only a title line was not read", async () => {
+    openWorkspace(addToSet);
+    const dialog = await pasteCards(["My new set", DIGIMON, VANILLA, TAMER].join("\n\n"));
+    fireEvent.click(getAddButton(dialog));
+    expect(await screen.findByText("Card images made: 3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe("");
+  });
+
+  it("keeps the unread text and the cards with a problem in their original order", () => {
+    const tooLong = `${TAMER}${"x".repeat(customCardLimits.pastedCardTextMaxLength)}`;
+    const laterProblem = NO_DP.replace("Cindermon", "Ashmon");
+    const text = ["My new set", NO_DP, DIGIMON, tooLong, laterProblem].join("\n\n");
+    const { remainingTexts } = readPastedCards(text)!;
+    const remainingText = joinRemainingTexts({ text, remainingTexts });
+    expect(remainingText).toBe(["My new set", NO_DP, tooLong, laterProblem].join("\n\n"));
+    expect(readPastedCards(remainingText)!.remainingTexts).toEqual(remainingTexts);
+  });
+
+  it("stays open and sends one request while the cards are being added", async () => {
+    const sent = openWorkspace(addToSet);
+    const dialog = await pasteCards(VANILLA);
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      if (String(input).endsWith("/cards")) {
+        await held;
+      }
+      return answer(input, init);
+    });
+    const addButton = getAddButton(dialog);
+    addButton.focus();
+    fireEvent.click(addButton);
+    expect(addButton.textContent).toBe("Adding cards…");
+    expect(document.activeElement).toBe(addButton);
+    fireEvent.click(addButton);
+    fireEvent.keyDown(addButton, { key: "Escape" });
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(document.querySelector(".aegis-dialog-layer")!);
+    expect(screen.getByRole("dialog", { name: "Paste cards" })).toBeTruthy();
+    release();
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(sent).toHaveLength(1);
   });
 
   it("explains a text without cards and a text that is too long", async () => {
@@ -174,9 +292,9 @@ describe("pasting many cards into a set", () => {
     const dialog = await pasteCards("Lv.6 - Tidelordmon\nPlay Cost: 12");
     expect(dialog.getByText(/Aegis cannot read this text/)).toBeTruthy();
     expect(dialog.getByRole("figure")).toBeTruthy();
-    expect(getAddButton(dialog).disabled).toBe(true);
+    expect(isAddBlocked(dialog)).toBe(true);
     fireEvent.change(dialog.getByLabelText("Text of your cards"), { target: { value: "a".repeat(240_001) } });
     expect(dialog.getByText("This text is too long. Paste fewer cards at a time.")).toBeTruthy();
-    expect(getAddButton(dialog).disabled).toBe(true);
+    expect(isAddBlocked(dialog)).toBe(true);
   });
 });

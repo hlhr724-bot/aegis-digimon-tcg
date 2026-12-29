@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
@@ -14,6 +14,8 @@ import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/lab/workspace/cardImagesDialog.css";
 import "@/customCards/lab/workspace/workspace.css";
 
+const ANNOUNCEMENT_STEP = 10;
+
 type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   set: OwnCustomSet;
   onReload: () => Promise<void>;
@@ -25,14 +27,49 @@ export function CardImagesDialog({ set, navigate, onReload, onFinished, onClose 
   const { t } = useTranslation();
   const progressId = useId();
   const progressRef = useRef<HTMLDivElement>(null);
-  const { isRunning, doneCount, totalCount, leftCount, failures, error, retry } = useCardImages({
+  const {
+    isRunning,
+    isBusy,
+    doneCount,
+    totalCount,
+    leftCount,
+    madeCount,
+    untriedCount,
+    failedInARow,
+    failures,
+    error,
+    retry,
+  } = useCardImages({
     setId: set.setId,
     onReload,
     onFinished,
   });
   const { isAsking, leave, stay } = useLeaveGuard({ isDirty: isRunning, navigate });
   const isAskingToStop = isRunning && isAsking;
+  const isLoading = isRunning && totalCount === 0;
+  const shownLeftCount = isLoading ? listCardsWithoutImage(set.cards).length : leftCount;
   const close = () => leaveGuard.run(onClose);
+
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      progressRef.current?.focus();
+    }
+  }, [isAskingToStop]);
+
+  function getAnnouncement(): string {
+    if (!isRunning) {
+      return error === undefined ? t("cardLab.cardImages.done", { count: madeCount }) : "";
+    }
+    if (isLoading) {
+      return "";
+    }
+    const announcedCount = doneCount - (doneCount % ANNOUNCEMENT_STEP);
+    const progress =
+      announcedCount === 0
+        ? t("cardLab.cardImages.running")
+        : t("cardLab.cardImages.progress", { done: announcedCount, total: totalCount });
+    return isBusy ? `${t("cardLab.cardImages.busy")} ${progress}` : progress;
+  }
 
   function tryAgain() {
     progressRef.current?.focus();
@@ -47,36 +84,48 @@ export function CardImagesDialog({ set, navigate, onReload, onFinished, onClose 
       onClose={close}
       footer={
         <>
-          <Button variant={isAskingToStop ? "secondary" : "ghost"} onClick={isAskingToStop ? stay : close}>
-            {t(isAskingToStop ? "cardLab.cardImages.continue" : "customCards.action.close")}
-          </Button>
           {isAskingToStop ? (
-            <Button variant="danger" onClick={leave}>
+            <Button variant="danger" className="cc-card-images__stop" onClick={leave}>
               {t("cardLab.cardImages.stop")}
             </Button>
           ) : null}
+          <Button variant={isAskingToStop ? "secondary" : "ghost"} onClick={isAskingToStop ? stay : close}>
+            {t(isAskingToStop ? "cardLab.cardImages.continue" : "customCards.action.close")}
+          </Button>
           {isRunning ? null : <Button onClick={tryAgain}>{t("customCards.action.retry")}</Button>}
         </>
       }
     >
       <div ref={progressRef} className="cc-card-images" tabIndex={-1}>
+        <p role="status" className="aegis-sr-only">
+          {getAnnouncement()}
+        </p>
         {isRunning ? (
           <>
             <p id={progressId}>{t("cardLab.cardImages.running")}</p>
-            <b>{t("cardLab.cardImages.progress", { done: doneCount, total: totalCount })}</b>
-            <progress max={Math.max(1, totalCount)} value={doneCount} aria-labelledby={progressId} />
+            {isLoading ? null : <b>{t("cardLab.cardImages.progress", { done: doneCount, total: totalCount })}</b>}
+            <progress
+              max={Math.max(1, totalCount)}
+              value={isLoading ? undefined : doneCount}
+              aria-labelledby={progressId}
+            />
+            {isBusy ? <p>{t("cardLab.cardImages.busy")}</p> : null}
           </>
         ) : null}
         {isAskingToStop ? (
-          <Alert tone="warning">
-            {t("cardLab.cardImages.left", {
-              count: totalCount === 0 ? listCardsWithoutImage(set.cards).length : leftCount,
-            })}
-          </Alert>
+          <>
+            <b>{t("cardLab.cardImages.leftCount", { count: shownLeftCount })}</b>
+            <Alert tone="warning">{t("cardLab.cardImages.left")}</Alert>
+          </>
         ) : null}
         {error === undefined ? null : <Alert tone="danger">{t(getCardEditorErrorKey(error))}</Alert>}
         {!isRunning && leftCount > 0 ? (
-          <Alert tone="danger">{t("cardLab.cardImages.left", { count: leftCount })}</Alert>
+          <Alert tone="danger" title={t("cardLab.cardImages.leftCount", { count: leftCount })}>
+            {untriedCount > 0 ? (
+              <p>{t("cardLab.cardImages.stopped", { failed: failedInARow, count: untriedCount })}</p>
+            ) : null}
+            <p>{t("cardLab.cardImages.left")}</p>
+          </Alert>
         ) : null}
         {failures.length > 0 ? (
           <ul className="cc-check-list">

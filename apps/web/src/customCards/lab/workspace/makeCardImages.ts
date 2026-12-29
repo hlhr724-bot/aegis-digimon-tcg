@@ -7,14 +7,20 @@ import { listCardsWithoutImage } from "@/customCards/lab/workspace/listCardsWith
 import { retryWhenBusy } from "@/customCards/lab/workspace/retryWhenBusy";
 import { waitFor } from "@/customCards/lab/workspace/waitFor";
 
-type Progress = { doneCount: number; totalCount: number; leftCount: number };
+type Progress = { doneCount: number; totalCount: number; leftCount: number; isBusy: boolean };
 type Params = {
   setId: string;
   lastCardNumbers: readonly number[];
   signal: AbortSignal;
   onProgress: (progress: Progress) => void;
 };
-type Result = { madeCount: number; leftCount: number; failures: CardImageFailure[] };
+type Result = {
+  madeCount: number;
+  leftCount: number;
+  untriedCount: number;
+  failedInARow: number;
+  failures: CardImageFailure[];
+};
 
 const MAX_FAILURES_IN_A_ROW = 3;
 
@@ -24,16 +30,23 @@ export async function makeCardImages({ setId, lastCardNumbers, signal, onProgres
   const queue = listCardsWithoutImage(cards).sort((first, second) => Number(isLast(first)) - Number(isLast(second)));
   const failures: CardImageFailure[] = [];
   let madeCount = 0;
-  let failuresInARow = 0;
+  let failedInARow = 0;
+  let isBusy = false;
   for (const [index, { cardNumber, facts, script }] of queue.entries()) {
-    if (signal.aborted || failuresInARow === MAX_FAILURES_IN_A_ROW) {
+    if (signal.aborted || failedInARow === MAX_FAILURES_IN_A_ROW) {
       break;
     }
-    onProgress({ doneCount: index, totalCount: queue.length, leftCount: queue.length - madeCount });
+    const progress = { doneCount: index, totalCount: queue.length, leftCount: queue.length - madeCount };
+    onProgress({ ...progress, isBusy });
+    isBusy = false;
     await waitFor(0);
     try {
       await retryWhenBusy({
         signal,
+        onBusy: () => {
+          isBusy = true;
+          onProgress({ ...progress, isBusy });
+        },
         work: () =>
           saveCard({
             setId,
@@ -45,11 +58,17 @@ export async function makeCardImages({ setId, lastCardNumbers, signal, onProgres
           }),
       });
       madeCount += 1;
-      failuresInARow = 0;
+      failedInARow = 0;
     } catch (error) {
       failures.push({ cardNumber, name: facts.name, error });
-      failuresInARow += 1;
+      failedInARow += 1;
     }
   }
-  return { madeCount, leftCount: queue.length - madeCount, failures };
+  return {
+    madeCount,
+    leftCount: queue.length - madeCount,
+    untriedCount: queue.length - madeCount - failures.length,
+    failedInARow,
+    failures,
+  };
 }

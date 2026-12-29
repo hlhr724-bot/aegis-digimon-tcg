@@ -17,6 +17,7 @@ import { LabTabs } from "@/customCards/lab/shared/LabTabs";
 import { useAction } from "@/customCards/lab/shared/useAction";
 import { BlockerList } from "@/customCards/lab/workspace/BlockerList";
 import { CardImagesDialog } from "@/customCards/lab/workspace/CardImagesDialog";
+import { emptyPasteCardsDraft } from "@/customCards/lab/workspace/emptyPasteCardsDraft";
 import { getNextVersion } from "@/customCards/lab/workspace/getNextVersion";
 import { PasteCardsDialog } from "@/customCards/lab/workspace/PasteCardsDialog";
 import { PublishDialog } from "@/customCards/lab/workspace/PublishDialog";
@@ -41,6 +42,7 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   onReload: () => Promise<void>;
 };
 
+type AddedCards = { set: OwnCustomSet; count: number; remainingText: string };
 type Deletion = { kind: "card"; card: CustomSetCard } | { kind: "deck"; deck: CustomShowcaseDeck } | { kind: "set" };
 
 export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
@@ -49,6 +51,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<WorkspaceTab>(WorkspaceTab.CARDS.value);
   const [dialog, setDialog] = useState<WorkspaceDialog>();
+  const [pasteDraft, setPasteDraft] = useState(emptyPasteCardsDraft);
   const [testBlockers, setTestBlockers] = useState<CustomPublishBlocker[]>([]);
   const [deletion, setDeletion] = useState<Deletion>();
   const [firstAddedIndex, setFirstAddedIndex] = useState<number>();
@@ -72,8 +75,9 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
     }
   }, [dialog]);
 
-  function showAddedCards({ set: changedSet, count }: { set: OwnCustomSet; count: number }) {
+  function showAddedCards({ set: changedSet, count, remainingText }: AddedCards) {
     onChanged(changedSet);
+    setPasteDraft({ ...emptyPasteCardsDraft, text: remainingText });
     addedFocusIndex.current = changedSet.cards.length - count;
     setFirstAddedIndex(addedFocusIndex.current);
     setMessage(t("cardLab.pasteCards.added", { count }));
@@ -237,7 +241,15 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
         </div>
       )}
       {dialog === WorkspaceDialog.PASTE_CARDS.value ? (
-        <PasteCardsDialog set={set} onAdded={showAddedCards} onClose={closeDialog} />
+        <PasteCardsDialog
+          set={set}
+          initialDraft={pasteDraft}
+          onAdded={showAddedCards}
+          onClose={(draft) => {
+            setPasteDraft(draft);
+            closeDialog();
+          }}
+        />
       ) : null}
       {dialog === WorkspaceDialog.CARD_IMAGES.value ? (
         <CardImagesDialog

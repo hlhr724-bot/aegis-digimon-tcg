@@ -8,7 +8,9 @@ import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { PasteCardExample } from "@/customCards/editor/details/PasteCardExample";
 import { getCardEditorErrorKey } from "@/customCards/editor/getCardEditorErrorKey";
 import { useAction } from "@/customCards/lab/shared/useAction";
+import { joinRemainingTexts } from "@/customCards/lab/workspace/joinRemainingTexts";
 import { PastedCardRow } from "@/customCards/lab/workspace/PastedCardRow";
+import type { PasteCardsDraft } from "@/customCards/lab/workspace/PasteCardsDraft";
 import { PastedLines } from "@/customCards/lab/workspace/PastedLines";
 import { readPastedCards } from "@/customCards/lab/workspace/readPastedCards";
 import { Alert, Button } from "@/design/primitives";
@@ -19,8 +21,9 @@ import "@/customCards/lab/workspace/pasteCardsDialog.css";
 
 type Props = {
   set: OwnCustomSet;
-  onAdded: (added: { set: OwnCustomSet; count: number }) => void;
-  onClose: () => void;
+  initialDraft: PasteCardsDraft;
+  onAdded: (added: { set: OwnCustomSet; count: number; remainingText: string }) => void;
+  onClose: (draft: PasteCardsDraft) => void;
 };
 type ErrorParams = { error: unknown; sentNames: readonly string[]; t: Translate };
 
@@ -37,27 +40,37 @@ function getErrorText({ error, sentNames, t }: ErrorParams): string {
   return t(getCardEditorErrorKey(error));
 }
 
-export function PasteCardsDialog({ set, onAdded, onClose }: Props) {
+export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState("");
-  const [leftOutIndexes, setLeftOutIndexes] = useState<ReadonlySet<number>>(new Set());
+  const [text, setText] = useState(initialDraft.text);
+  const [leftOutKeys, setLeftOutKeys] = useState(initialDraft.leftOutKeys);
   const [sentNames, setSentNames] = useState<string[]>([]);
   const { isPending, error, run } = useAction();
   const pasted = useMemo(() => readPastedCards(text), [text]);
   const cards = pasted?.cards ?? [];
-  const chosenFacts = cards.flatMap(({ completeFacts }, index) =>
-    completeFacts && !leftOutIndexes.has(index) ? [completeFacts] : [],
+  const problemCount = cards.filter(({ completeFacts }) => !completeFacts).length;
+  const chosenFacts = cards.flatMap(({ key, completeFacts }) =>
+    completeFacts && !leftOutKeys.has(key) ? [completeFacts] : [],
   );
   const freeCount =
     (error instanceof CustomCardsApiError ? error.freeCardSlots : undefined) ??
     countFreeCustomCardSlots(set.cards.map(({ cardNumber }) => cardNumber));
   const excessCount = chosenFacts.length - freeCount;
+  const isAddBlocked = isPending || chosenFacts.length === 0 || excessCount > 0;
+
+  function close() {
+    if (!isPending) {
+      onClose({ text, leftOutKeys });
+    }
+  }
 
   function changeText(nextText: string) {
     setText(nextText);
-    setLeftOutIndexes(new Set());
+    if (nextText.trim() === "") {
+      setLeftOutKeys(new Set());
+    }
   }
 
   function fillWithExample(example: string) {
@@ -65,11 +78,11 @@ export function PasteCardsDialog({ set, onAdded, onClose }: Props) {
     textareaRef.current?.focus();
   }
 
-  function toggleCard(index: number) {
-    setLeftOutIndexes((current) => {
+  function toggleCard(key: string) {
+    setLeftOutKeys((current) => {
       const next = new Set(current);
-      if (!next.delete(index)) {
-        next.add(index);
+      if (!next.delete(key)) {
+        next.add(key);
       }
       return next;
     });
@@ -79,7 +92,11 @@ export function PasteCardsDialog({ set, onAdded, onClose }: Props) {
     void run(async () => {
       setSentNames(chosenFacts.map(({ name }) => name));
       const changedSet = await customCardsApi.createCards({ setId: set.setId, request: { cards: chosenFacts } });
-      onAdded({ set: changedSet, count: chosenFacts.length });
+      onAdded({
+        set: changedSet,
+        count: chosenFacts.length,
+        remainingText: joinRemainingTexts({ text, remainingTexts: pasted?.remainingTexts ?? [] }),
+      });
     });
 
   return (
@@ -87,8 +104,8 @@ export function PasteCardsDialog({ set, onAdded, onClose }: Props) {
       size="large"
       eyebrow={set.name}
       title={t("cardLab.pasteCards.title")}
-      closeOnBackdrop={text === ""}
-      onClose={onClose}
+      closeOnBackdrop={text === "" && !isPending}
+      onClose={close}
       footer={
         <>
           {cards.length > 0 ? (
@@ -100,16 +117,16 @@ export function PasteCardsDialog({ set, onAdded, onClose }: Props) {
               {error === undefined ? null : <Alert tone="danger">{getErrorText({ error, sentNames, t })}</Alert>}
             </div>
           ) : null}
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" aria-disabled={isPending} onClick={close}>
             {t("customCards.action.cancel")}
           </Button>
-          <Button disabled={isPending || chosenFacts.length === 0 || excessCount > 0} onClick={addCards}>
-            {t("cardLab.pasteCards.add")}
+          <Button aria-disabled={isAddBlocked} onClick={isAddBlocked ? undefined : addCards}>
+            {t(isPending ? "cardLab.pasteCards.adding" : "cardLab.pasteCards.add")}
           </Button>
         </>
       }
     >
-      <div className="cc-paste-card">
+      <div className="cc-paste-card" data-has-cards={cards.length > 0 || undefined}>
         <div className="aegis-field">
           <label className="aegis-field__label" htmlFor={id}>
             {t("cardLab.pasteCards.label")}
@@ -121,6 +138,7 @@ export function PasteCardsDialog({ set, onAdded, onClose }: Props) {
             rows={4}
             aria-describedby={`${id}-hint`}
             value={text}
+            readOnly={isPending}
             onChange={(event) => changeText(event.target.value)}
           />
           <p id={`${id}-hint`}>{t("cardLab.pasteCards.hint")}</p>
@@ -130,30 +148,35 @@ export function PasteCardsDialog({ set, onAdded, onClose }: Props) {
           <Alert tone="warning">{t("customCards.editor.paste.unknown")}</Alert>
         ) : null}
         {cards.length > 0 ? null : <PasteCardExample onUse={text.trim() === "" ? fillWithExample : undefined} />}
-        {chosenFacts.length > 0 ? (
-          <Alert>
-            {chosenFacts.some(hasCustomCardEffectText) ? <p>{t("cardLab.pasteCards.manualNote")}</p> : null}
-            <p>{t("cardLab.pasteCards.imageNote")}</p>
-          </Alert>
-        ) : null}
         {cards.length > 0 ? (
           <section aria-labelledby={`${id}-cards`}>
-            <h3 id={`${id}-cards`}>{t("cardLab.pasteCards.read", { count: cards.length })}</h3>
+            <div className="cc-paste-card__read">
+              <h3 id={`${id}-cards`}>{t("cardLab.pasteCards.read", { count: cards.length })}</h3>
+              {problemCount > 0 ? (
+                <p className="cc-paste-card__problems">{t("cardLab.pasteCards.problems", { count: problemCount })}</p>
+              ) : null}
+            </div>
             <PastedLines
               title={t("cardLab.pasteCards.unread", { count: pasted?.unreadLines.length ?? 0 })}
               lines={pasted?.unreadLines ?? []}
             />
             <ul className="cc-pasted-cards">
-              {cards.map((card, index) => (
+              {cards.map((card) => (
                 <PastedCardRow
-                  key={index}
+                  key={card.key}
                   card={card}
-                  isIncluded={card.completeFacts !== undefined && !leftOutIndexes.has(index)}
-                  onToggle={() => toggleCard(index)}
+                  isIncluded={card.completeFacts !== undefined && !leftOutKeys.has(card.key)}
+                  onToggle={() => toggleCard(card.key)}
                 />
               ))}
             </ul>
           </section>
+        ) : null}
+        {chosenFacts.length > 0 ? (
+          <Alert>
+            {chosenFacts.some(hasCustomCardEffectText) ? <p>{t("cardLab.pasteCards.manualNote")}</p> : null}
+            <p>{t("cardLab.pasteCards.imageNote")}</p>
+          </Alert>
         ) : null}
       </div>
     </SheetDialog>

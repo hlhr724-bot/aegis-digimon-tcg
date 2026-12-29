@@ -6,10 +6,17 @@
 
 .cc-card-images:focus {
   outline: none;
+  box-shadow: none;
 }
 
 .cc-card-images progress {
   width: 100%;
   height: 8px;
   accent-color: var(--ds-accent);
+}
+
+@media (width < 600px) {
+  .cc-sheet__footer > .cc-card-images__stop {
+    flex-basis: 100%;
+  }
 }

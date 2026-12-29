@@ -1,6 +1,4 @@
 import { useId } from "react";
-import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
-import { ScriptModeBadge } from "@/customCards/components/ScriptModeBadge";
 import { pastedFieldKeys } from "@/customCards/editor/details/pastedFieldKeys";
 import type { PastedCard } from "@/customCards/lab/workspace/PastedCard";
 import { PastedLines } from "@/customCards/lab/workspace/PastedLines";
@@ -31,25 +29,28 @@ export function PastedCardRow({ card, isIncluded, onToggle }: Props) {
   const missingLabels = missingFields.map((field) => t(pastedFieldKeys[field as keyof typeof pastedFieldKeys]));
   return (
     <li data-left-out={!isIncluded || undefined}>
-      <input
-        id={id}
-        type="checkbox"
-        checked={isIncluded}
-        disabled={!completeFacts}
-        aria-describedby={`${id}-summary`}
-        onChange={onToggle}
-      />
-      <div>
-        <label htmlFor={id}>{facts.name ?? t("customCards.name.unnamedCard")}</label>
-        <p id={`${id}-summary`}>
+      <label>
+        <input
+          type="checkbox"
+          checked={isIncluded}
+          disabled={!completeFacts}
+          aria-labelledby={`${id}-name`}
+          aria-describedby={`${id}-summary`}
+          onChange={onToggle}
+        />
+        <b id={`${id}-name`}>{facts.name ?? t("customCards.name.unnamedCard")}</b>
+        <span id={`${id}-summary`}>
           {getFactsSummary({ facts, t })}
           {missingLabels.length > 0 ? (
             <em>{t("cardLab.pasteCards.missing", { fields: missingLabels.join(", ") })}</em>
           ) : null}
-        </p>
-        {hasCustomCardEffectText(facts) ? <ScriptModeBadge isScripted={false} /> : null}
-        <PastedLines title={t("cardLab.pasteCards.unplaced", { count: unplacedLines.length })} lines={unplacedLines} />
-      </div>
+        </span>
+      </label>
+      <PastedLines
+        title={t("cardLab.pasteCards.unplaced", { count: unplacedLines.length })}
+        lines={unplacedLines}
+        isOpen={!completeFacts}
+      />
     </li>
   );
 }
