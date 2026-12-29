@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { getOptionalTriggerPassages } from "@/game/overlay/choice/getOptionalTriggerPassages";
 import { getInspectorMarker } from "@/game/getInspectorMarker";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { useResolvedCardText } from "@/i18n/useResolvedCardText";
@@ -89,6 +91,7 @@ function TimingMark({ marker, inspector }: MarkerParams) {
  */
 type Params = {
   text: string;
+  emphasizeOptional?: boolean;
   asciiBrackets?: boolean;
   inspector?: boolean;
   cardId?: string;
@@ -100,6 +103,7 @@ type Params = {
 
 export function EffectText({
   text,
+  emphasizeOptional = false,
   asciiBrackets = false,
   inspector = false,
   cardId,
@@ -110,6 +114,39 @@ export function EffectText({
 }: Params) {
   const result = useResolvedCardText({ text, cardId, field, surface, allowContext, timing });
   const lines = inlineInspectorKeywordLines(result.text);
+
+  function renderMarkers(value: string) {
+    return value.split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g).map((part, index) => {
+      if (/^\[/.test(part) || (inspector && /^（每回合\d+次）$/.test(part))) {
+        return <TimingMark key={index} marker={part} inspector={inspector} />;
+      }
+      const label = asciiBrackets ? normalizeKeywordBrackets(part) : part;
+      if (/^[＜<].+[＞>]$/.test(part)) {
+        return <KeywordMark key={index} inspector={inspector} keyword={label} />;
+      }
+      return <span key={index}>{label}</span>;
+    });
+  }
+
+  function renderPassages() {
+    if (!emphasizeOptional) return renderMarkers(lines);
+    const passages = getOptionalTriggerPassages({
+      cardId,
+      timing,
+      source: inlineInspectorKeywordLines(text),
+      text: lines,
+    });
+    return passages.map((passage, index) =>
+      passage.emphasized ? (
+        <strong key={index} className="decision-overlay__effect-step">
+          {renderMarkers(passage.text)}
+        </strong>
+      ) : (
+        <Fragment key={index}>{renderMarkers(passage.text)}</Fragment>
+      ),
+    );
+  }
+
   return (
     <span
       key={`${asciiBrackets}:${lines}`}
@@ -118,21 +155,7 @@ export function EffectText({
       data-translation-status={result.status}
       data-translation-source={result.source}
     >
-      {lines
-        .split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g)
-        .map((part, index) =>
-          /^\[/.test(part) || (inspector && /^（每回合\d+次）$/.test(part)) ? (
-            <TimingMark key={index} marker={part} inspector={inspector} />
-          ) : /^[＜<].+[＞>]$/.test(part) ? (
-            <KeywordMark
-              key={index}
-              inspector={inspector}
-              keyword={asciiBrackets ? normalizeKeywordBrackets(part) : part}
-            />
-          ) : (
-            <span key={index}>{asciiBrackets ? normalizeKeywordBrackets(part) : part}</span>
-          ),
-        )}
+      {renderPassages()}
     </span>
   );
 }
