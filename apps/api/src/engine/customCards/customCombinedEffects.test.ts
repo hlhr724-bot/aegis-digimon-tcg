@@ -15,8 +15,8 @@ beforeAll(async () => {
   index = await getSuggestionIndex();
 }, 120_000);
 
-function readCard(request: SuggestCustomScriptRequest) {
-  const result = suggestScript({ index, request });
+async function readCard(request: SuggestCustomScriptRequest) {
+  const result = await suggestScript({ index, request });
   expect(result.isComplete).toBe(true);
   return { ...request, ...(JSON.parse(result.script ?? "{}") as ScriptPiece) };
 }
@@ -31,7 +31,7 @@ const south = { name: "South Tide" };
 
 describe("custom actions and their costs", () => {
   it("draws only for the card that moves from breeding, without an official sample", async () => {
-    const source = readCard({ effectText: "[When Moving] draw 1" });
+    const source = await readCard({ effectText: "[When Moving] draw 1" });
     const match = setupCustomScriptMatch({
       cards: { source, north, south },
       board: (ids) => ({
@@ -53,7 +53,7 @@ describe("custom actions and their costs", () => {
   it.each([true, false])(
     "pays with one of each exact name before playing a card from hand, both available %s",
     async (both) => {
-      const source = readCard({
+      const source = await readCard({
         effectText:
           "[On Deletion] By returning 1 [North Tide] and 1 [South Tide] from your trash to the bottom of the deck, you may play 1 [High Tide] from your hand or trash without paying the cost.",
       });
@@ -81,7 +81,7 @@ describe("custom actions and their costs", () => {
   );
 
   it("counts only the different levels actually returned after DNA digivolution", async () => {
-    const result = readCard({
+    const result = await readCard({
       effectText:
         requirement +
         "\n[When Digivolving] Delete 1 of your opponent's Digimon. Then, if DNA digivolving, by returning 1 of each card with different levels from your opponent's trash to the top of the deck, gain 2 memory for each card returned.",
@@ -117,7 +117,7 @@ describe("custom actions and their costs", () => {
   });
 
   it("returns opposing Digimon before DNA digivolving into the resolving Option", async () => {
-    const result = readCard({
+    const result = await readCard({
       effectText: requirement,
       optionEffectText:
         "[Main] Place 2 of your opponent's Digimon at the top of the deck. Then, 2 of your Digimon may DNA digivolve into this card.",
@@ -145,7 +145,7 @@ describe("custom actions and their costs", () => {
   });
 
   it.each([0, 1, 2, 5])("repeats deletion once per pair of %i named placed Options", async (count) => {
-    const source = readCard({
+    const source = await readCard({
       effectText:
         "[On Play][When Digivolving] Activate the effect below. Then, for every 2 placed [Harbor Signal] in your battle area, activate it again.\n-Delete 1 of your opponent's Digimon.",
     });
@@ -164,7 +164,7 @@ describe("custom actions and their costs", () => {
   });
 
   it.each([1, 2])("rechecks the trash count after milling with %i Options already there", async (count) => {
-    const source = readCard({
+    const source = await readCard({
       effectText:
         "[On Play][When Digivolving] Trash the top 2 cards of your deck. Then, if you have 3 or more Option cards in the trash, you may return 1 card with the [Fleet] or [Watch] trait or an use cost of 7 from your trash to the hand to the hand.",
     });
@@ -186,7 +186,7 @@ describe("custom actions and their costs", () => {
 
 describe("custom continuous effects", () => {
   it("grants both keywords to allied trait Digimon only, for as long as the source remains", async () => {
-    const source = readCard({
+    const source = await readCard({
       effectText: "[All Turns] All of your [Fleet] trait Digimon gain <Blocker> and <Guard>.",
     });
     const match = setupCustomScriptMatch({
@@ -214,7 +214,7 @@ describe("custom continuous effects", () => {
   });
 
   it.each([0, 1] as const)("prevents a removal by seat %i only at the cost of an allied Tamer", async (seat) => {
-    const source = readCard({
+    const source = await readCard({
       effectText:
         "[All Turns][Once per Turn] When any of your [Fleet] trait Digimon or Tamers would leave the battle area other than by your effects, by deleting 1 of your [Fleet] trait Tamers, they don't leave.",
     });
@@ -237,7 +237,7 @@ describe("custom continuous effects", () => {
   });
 
   it("offers only the named trait at a fixed cost despite missing evolution requirements", async () => {
-    const source = readCard({
+    const source = await readCard({
       effectText:
         "[All Turns] This Digimon can digivolve into a [Fleet] trait Digimon card for a digivolution cost of 5, ignoring digivolution requirements.",
     });
@@ -273,7 +273,7 @@ describe("custom effects during attacks", () => {
   it.each([true, false])(
     "an inherited action pays for a discounted evolution from trash only with an eligible Tamer %s",
     async (eligible) => {
-      const source = readCard({
+      const source = await readCard({
         inheritedEffectText:
           "[When Attacking][Once per Turn] By deleting 1 of your [Fleet] trait Tamers, this Digimon may digivolve into a [Fleet] trait Digimon card in your trash with the cost reduced by 3.",
       });
@@ -313,7 +313,7 @@ describe("custom effects during attacks", () => {
   it.each([true, false])(
     "uses a cost-matched Option from trash only after Delay is armed, just placed %s",
     async (enteredThisTurn) => {
-      const source = readCard({
+      const source = await readCard({
         effectText:
           "[Your Turn] When one of your [Fleet] trait Digimon attacks, <Delay>.\n-You may use 1 Option card with an use cost of 7 from your trash ignoring color requirements and without paying the cost.",
       });
@@ -360,7 +360,7 @@ describe("custom effects during attacks", () => {
   it.each([true, false])(
     "only the promoted Digimon attacks without suspending after its own stack is trashed %s",
     async (ownsTrigger) => {
-      const watcher = readCard({
+      const watcher = await readCard({
         effectText:
           "[Your Turn][Once per Turn] When this Digimon's top stacked cards are trashed, it may attack without suspending.",
       });
@@ -389,7 +389,7 @@ describe("custom security searches", () => {
   it.each(["beacon", "ally", "none", "decline", "both"] as const)(
     "recovers only if the optional security choice moves a card: %s",
     async (choice) => {
-      const source = readCard({
+      const source = await readCard({
         effectText:
           "[On Play][When Digivolving] Search your security stack. Among it, you may place 1 [Harbor Signal] in the battle area or play 1 [Fleet] trait Tamer card without paying the cost. Then, shuffle your security stack. If this effect placed or played cards, <Recovery +1>.",
       });

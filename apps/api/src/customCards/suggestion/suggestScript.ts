@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers/promises";
 import { customScriptGrammar } from "@aegis/shared/customCards/script/customScriptGrammar";
 import type { ScriptNumberRange } from "@aegis/shared/customCards/script/ScriptGrammar";
 import { scriptRequirementKeys } from "@aegis/shared/customCards/ScriptRequirementKey";
@@ -29,16 +30,25 @@ type Params = { index: SuggestionIndex; request: SuggestCustomScriptRequest };
 type ClauseParams = Pick<Params, "index"> & Pick<SuggestedClause, "section" | "text"> & Pick<CardTextClause, "labels">;
 type ScriptedClause = { clause: SuggestedClause; piece?: ScriptPiece };
 
-export function suggestScript({ index, request }: Params): CustomScriptSuggestion {
+export async function suggestScript({ index, request }: Params): Promise<CustomScriptSuggestion> {
   const hasOptionSide = Boolean(request.optionEffectText?.trim());
-  const scripted = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) =>
-    splitCardText(request[textKey] ?? "").map(({ text, labels }) => {
-      const suggested = suggestClause({ index, section, text, labels });
-      return hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })
-        ? { clause: withoutScript(suggested.clause) }
-        : suggested;
-    }),
+  const printed = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) =>
+    splitCardText(request[textKey] ?? "").map(({ text, labels }) => ({ section, text, labels })),
   );
+  const scripted: ScriptedClause[] = [];
+  for (const [position, { section, text, labels }] of printed.entries()) {
+    if (position >= suggestionLimits.clausesMax) {
+      scripted.push({ clause: createUnreadClause({ section, text }) });
+      continue;
+    }
+    await setImmediate();
+    const suggested = suggestClause({ index, section, text, labels });
+    scripted.push(
+      hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })
+        ? { clause: withoutScript(suggested.clause) }
+        : suggested,
+    );
+  }
   const pieces = scripted.flatMap(({ piece }) => piece ?? []);
   const keptPieces = new Set(pieces.slice(0, countPiecesThatFit(pieces)));
   const clauses = scripted.map(({ clause, piece }) =>
@@ -123,15 +133,12 @@ function findValidCombination(params: Omit<ClauseParams, "labels">): ClauseScrip
   return assembled && canCombine([assembled.piece]) ? assembled : undefined;
 }
 
+function createUnreadClause({ section, text }: Pick<SuggestedClause, "section" | "text">): SuggestedClause {
+  return { section, text, similar: [], match: CustomClauseMatch.NONE.value, effectCount: 0, cardIds: [] };
+}
+
 function withoutScript(clause: SuggestedClause): SuggestedClause {
-  return {
-    section: clause.section,
-    text: clause.text,
-    similar: clause.similar,
-    match: CustomClauseMatch.NONE.value,
-    effectCount: 0,
-    cardIds: [],
-  };
+  return { ...createUnreadClause(clause), similar: clause.similar };
 }
 
 function canCombine(pieces: readonly ScriptPiece[]): boolean {

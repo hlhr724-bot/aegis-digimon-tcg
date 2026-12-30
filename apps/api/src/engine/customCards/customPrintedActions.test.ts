@@ -14,8 +14,8 @@ beforeAll(async () => {
   index = await getSuggestionIndex();
 }, 120_000);
 
-function readPrinted(effectText: string) {
-  const { isComplete, script } = suggestScript({ index, request: { effectText } });
+async function readPrinted(effectText: string) {
+  const { isComplete, script } = await suggestScript({ index, request: { effectText } });
   expect(isComplete).toBe(true);
   return { effectText, effects: (JSON.parse(script ?? "{}") as ScriptPiece).effects };
 }
@@ -35,7 +35,7 @@ const tamer = { kind: CardKind.Tamer, level: undefined, dp: undefined };
 
 describe("printed effects that count named Options", () => {
   it.each([0, 1, 3])("reduces the play cost for exactly %i matching placed Options", async (count) => {
-    const source = readPrinted(
+    const source = await readPrinted(
       "When this card would be played, reduce the paid play cost by 2 for each placed [Tide Beacon] in your battle area.",
     );
     const match = setupCustomScriptMatch({
@@ -54,7 +54,7 @@ describe("printed effects that count named Options", () => {
   });
 
   it.each([1, 2])("checks victory at the start of turn with %i placed Options", async (count) => {
-    const source = readPrinted(
+    const source = await readPrinted(
       "[Start of Your Turn] If your battle area has 2 or more placed [Tide Beacon]s, you win the game.",
     );
     const match = setupCustomScriptMatch({
@@ -74,7 +74,7 @@ describe("printed effects that count named Options", () => {
   });
 
   it.each([0, 1])("increases a deletion level maximum once for each of %i placed Options", async (count) => {
-    const source = readPrinted(
+    const source = await readPrinted(
       "[On Play] Delete 1 of your opponent's level 4 or lower Digimon. For each placed [Tide Beacon] in your battle area, add 1 to this effect's level maximum.",
     );
     const match = setupCustomScriptMatch({
@@ -97,7 +97,7 @@ describe("printed effects that count named Options", () => {
     [2, 4, true],
     [4, 5, false],
   ] as const)("applies the level bonus only once with %i Options and level %i", async (count, level, succeeds) => {
-    const source = readPrinted(
+    const source = await readPrinted(
       "[On Play][When Digivolving] You may play 1 level 3 or lower Digimon card with the [Tidefolk] trait from your trash without paying the cost. If your battle area has 2 or more placed [Tide Beacon]s, add 1 to this effect's level maximum.",
     );
     const match = setupCustomScriptMatch({
@@ -121,10 +121,12 @@ describe("printed effects that count named Options", () => {
 
 describe("printed triggers and card destinations", () => {
   it("places a named Option from trash and fires the matching watcher", async () => {
-    const watcher = readPrinted(
+    const watcher = await readPrinted(
       "[All Turns][Once Per Turn] When [Tide Beacon] is placed in the battle area, gain 2 memory.",
     );
-    const source = readPrinted("[On Play] You may place 1 [Tide Beacon] from your hand or trash in the battle area.");
+    const source = await readPrinted(
+      "[On Play] You may place 1 [Tide Beacon] from your hand or trash in the battle area.",
+    );
     const match = setupCustomScriptMatch({
       cards: { source, watcher, beacon, imitation },
       board: (ids) => ({
@@ -145,7 +147,7 @@ describe("printed triggers and card destinations", () => {
   });
 
   it("reacts to an allied Tamer deletion, chooses the right trait and stops after the first activation", async () => {
-    const watcher = readPrinted(
+    const watcher = await readPrinted(
       "[All Turns][Once Per Turn] When any of your Tamers are deleted, you may place 1 [Tidefolk] trait card from your trash as your top security card.",
     );
     const match = setupCustomScriptMatch({
@@ -171,7 +173,7 @@ describe("printed triggers and card destinations", () => {
   });
 
   it("checks a used Option's cost before trashing the opponent's security", async () => {
-    const watcher = readPrinted(
+    const watcher = await readPrinted(
       "[Your Turn][Once Per Turn] When you use a 3 use cost Option card, trash 1 of your opponent's security cards.",
     );
     const match = setupCustomScriptMatch({
@@ -195,7 +197,9 @@ describe("printed triggers and card destinations", () => {
   });
 
   it.each([true, false])("plays the card trashed from security only on acceptance, declined %s", async (declined) => {
-    const source = readPrinted("When trashed from the security stack, you may play this card without paying the cost.");
+    const source = await readPrinted(
+      "When trashed from the security stack, you may play this card without paying the cost.",
+    );
     const match = setupCustomScriptMatch({
       autoDeclineOptional: declined,
       cards: { source },
@@ -211,7 +215,7 @@ describe("printed triggers and card destinations", () => {
   });
 
   it("keeps both actions in one deletion trigger and respects the second card's trait and level", async () => {
-    const watcher = readPrinted(
+    const watcher = await readPrinted(
       "[All Turns][Once Per Turn] When any other Digimon or Tamers are deleted, you may place 1 [Tide Beacon] from your hand or trash in the battle area. Then, you may play 1 level 4 or lower Digimon card with the [Tidefolk] trait from your trash without paying the cost.",
     );
     const match = setupCustomScriptMatch({
@@ -238,7 +242,7 @@ describe("printed triggers and card destinations", () => {
   it.each(["trait", "text"] as const)(
     "takes the %s match and returns the rest above the unrevealed deck",
     async (key) => {
-      const source = readPrinted(
+      const source = await readPrinted(
         "[On Play] Reveal the top 3 cards of your deck. Add 1 card with the [Tidefolk] trait or [Tide Beacon] in its text among them to the hand. Return the rest to the top of the deck.",
       );
       const match = setupCustomScriptMatch({

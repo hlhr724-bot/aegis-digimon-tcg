@@ -13,8 +13,8 @@ beforeAll(async () => {
   index = await getSuggestionIndex();
 });
 
-function suggest(request: SuggestCustomScriptRequest) {
-  const { script, clauses, isComplete } = suggestScript({ index, request });
+async function suggest(request: SuggestCustomScriptRequest) {
+  const { script, clauses, isComplete } = await suggestScript({ index, request });
   return {
     script: script === null ? undefined : (JSON.parse(script) as ScriptPiece),
     matches: clauses.map(({ match }) => match),
@@ -23,16 +23,18 @@ function suggest(request: SuggestCustomScriptRequest) {
 }
 
 describe("suggesting a script from printed rules", () => {
-  it("asks for a missing DNA cost and keeps both names when the author supplies it", () => {
+  it("asks for a missing DNA cost and keeps both names when the author supplies it", async () => {
     const title = "([DNA Digivolve] [North Tide] + [South Tide])";
-    const found = suggestScript({ index, request: { effectText: title } });
+    const found = await suggestScript({ index, request: { effectText: title } });
     expect(found).toMatchObject({
       script: null,
       isComplete: false,
       clauses: [{ digivolutionCostRange: { min: 0, max: 0 } }],
     });
-    expect(suggest({ effectText: "([DNA Digivolve] [North Tide] + [South Tide]: Cost 2)" }).isComplete).toBe(false);
-    const { script } = suggest({ effectText: "([DNA Digivolve] [North Tide] + [South Tide]: Cost 0)" });
+    expect((await suggest({ effectText: "([DNA Digivolve] [North Tide] + [South Tide]: Cost 2)" })).isComplete).toBe(
+      false,
+    );
+    const { script } = await suggest({ effectText: "([DNA Digivolve] [North Tide] + [South Tide]: Cost 0)" });
     expect(script?.dnaDigivolveRequirement).toEqual([
       { cost: 0, materials: [{ namesExact: ["North Tide"] }, { namesExact: ["South Tide"] }] },
     ]);
@@ -42,28 +44,28 @@ describe("suggesting a script from printed rules", () => {
     "[DNA Digivolve] [North Tide]",
     "[DNA Digivolve] [North Tide] + [South Tide]: Cost X",
     "[On Play] Draw an extra card.",
-  ])("does not offer a cost as the solution to other wording problems: %s", (effectText) => {
-    expect(suggestScript({ index, request: { effectText } }).clauses[0]?.digivolutionCostRange).toBeUndefined();
+  ])("does not offer a cost as the solution to other wording problems: %s", async (effectText) => {
+    expect((await suggestScript({ index, request: { effectText } })).clauses[0]?.digivolutionCostRange).toBeUndefined();
   });
 
-  it("offers only the supported range for a missing alternate digivolution cost", () => {
-    const result = suggestScript({ index, request: { effectText: "[Digivolve] Red Lv.4" } });
+  it("offers only the supported range for a missing alternate digivolution cost", async () => {
+    const result = await suggestScript({ index, request: { effectText: "[Digivolve] Red Lv.4" } });
     expect(result.clauses[0]?.digivolutionCostRange).toEqual({ min: 0, max: 14 });
     expect(result.isComplete).toBe(false);
   });
 
   it.each([true, false])(
     "reads a copy allowance without a rule header before or after a timed action, rule first %s",
-    (first) => {
+    async (first) => {
       const lines = ["You can include up to 50 cards with this card's card number in your deck.", "[On Play] Draw 1."];
-      const { script, isComplete } = suggest({ effectText: (first ? lines : lines.reverse()).join("\n") });
+      const { script, isComplete } = await suggest({ effectText: (first ? lines : lines.reverse()).join("\n") });
       expect(isComplete).toBe(true);
       expect(script?.effects).toMatchObject([{ trigger: "OnPlay", actions: [{ kind: "Draw", amount: 1 }] }]);
     },
   );
 
-  it("keeps the granting card's turn, source zone and condition alongside its actions", () => {
-    const { script, isComplete } = suggest({
+  it("keeps the granting card's turn, source zone and condition alongside its actions", async () => {
+    const { script, isComplete } = await suggest({
       effectText:
         "[Your Turn] While you have a Tamer with [Voyage] in its text, this Digimon may digivolve into a [Fleet] trait Digimon card in your hand for a digivolution cost of 3, ignoring digivolution requirements.\n[On Play] Gain 1 memory.",
     });
@@ -132,8 +134,8 @@ describe("suggesting a script from printed rules", () => {
         ],
       },
     ],
-  ])("reads the author's names and numbers in: %s", (effectText, requirement) => {
-    expect(suggest({ effectText })).toEqual({
+  ])("reads the author's names and numbers in: %s", async (effectText, requirement) => {
+    expect(await suggest({ effectText })).toEqual({
       script: { effects: [], ...requirement },
       matches: ["adapted"],
       isComplete: true,
@@ -150,23 +152,23 @@ describe("suggesting a script from printed rules", () => {
     "[Rule] Name: Not treated as including [Mournmon].",
     "＜Decoy (Tidal)＞",
     "＜Decode (Blue Lv.4)＞ (When this Digimon would leave the battle area other than in battle, you may play 1 Red Level 5 Digimon card from its digivolution cards.)",
-  ])("gives no script for a rule it cannot hold: %s", (effectText) => {
-    expect(suggest({ effectText })).toMatchObject({ script: undefined, isComplete: false });
+  ])("gives no script for a rule it cannot hold: %s", async (effectText) => {
+    expect(await suggest({ effectText })).toMatchObject({ script: undefined, isComplete: false });
   });
 
   it.each([
     "([Digivolve] Lv.2 w/[Tidefolk] trait: Cost 0)",
     "[Digivolve] Lv 2 w/ [Tidefolk] trait: Cost 0",
     "([Digivolve] Lv. 2 w/ [Tidefolk] trait: Cost 0)",
-  ])("reads the loosely written requirement %s as the printed form", (effectText) => {
-    const printed = suggest({ effectText: "[Digivolve] Lv.2 w/[Tidefolk] trait: Cost 0" });
+  ])("reads the loosely written requirement %s as the printed form", async (effectText) => {
+    const printed = await suggest({ effectText: "[Digivolve] Lv.2 w/[Tidefolk] trait: Cost 0" });
 
     expect(printed.isComplete).toBe(true);
-    expect(suggest({ effectText })).toEqual(printed);
+    expect(await suggest({ effectText })).toEqual(printed);
   });
 
-  it("keeps the text that follows a requirement on the same line", () => {
-    const { script, isComplete } = suggest({
+  it("keeps the text that follows a requirement on the same line", async () => {
+    const { script, isComplete } = await suggest({
       effectText:
         "[Digivolve] [Mournmon]: Cost 3＜Blocker＞\n[App Fusion] [Mournmon] & [Tidemon]: Cost 0[On Play] ＜Draw 1＞.",
     });
@@ -178,8 +180,8 @@ describe("suggesting a script from printed rules", () => {
     });
   });
 
-  it("gives one DigiXros requirement at most, because a card plays only its first", () => {
-    const { script, isComplete } = suggest({ effectText: "[DigiXros -2] [A] x [B]\n[DigiXros -3] [C] x [D]" });
+  it("gives one DigiXros requirement at most, because a card plays only its first", async () => {
+    const { script, isComplete } = await suggest({ effectText: "[DigiXros -2] [A] x [B]\n[DigiXros -3] [C] x [D]" });
     expect(isComplete).toBe(false);
     expect(script?.digiXrosRequirement).toHaveLength(1);
   });
@@ -187,24 +189,24 @@ describe("suggesting a script from printed rules", () => {
   it.each([
     "[Hand] [Counter] ＜Blast Digivolve＞ (Your Digimon may digivolve into this card without paying the cost.)",
     "[Hand] [Counter] ＜Blast Digivolve＞ (Your Digimon may digivolve into this card without paying the cost).",
-  ])("reads a reminder with other punctuation: %s", (effectText) => {
-    const { script, matches } = suggest({ effectText });
+  ])("reads a reminder with other punctuation: %s", async (effectText) => {
+    const { script, matches } = await suggest({ effectText });
     expect(matches).toEqual(["exact"]);
     expect(script?.effects).toMatchObject([
       { trigger: "Counter", isFromHand: true, keywords: [{ keyword: "BlastDigivolve" }] },
     ]);
   });
 
-  it("understands the 50-copy rule without an effect", () => {
+  it("understands the 50-copy rule without an effect", async () => {
     expect(
-      suggest({
+      await suggest({
         effectText: "[Rule] You can include up to 50 copies of cards with this card's card number in your deck.",
       }),
     ).toEqual({ script: { effects: [] }, matches: ["exact"], isComplete: true });
   });
 
-  it("reads name and trait rules with the author's words", () => {
-    const { script, isComplete } = suggest({
+  it("reads name and trait rules with the author's words", async () => {
+    const { script, isComplete } = await suggest({
       effectText: "[Rule] Name: Also treated as [Mournmon]/[Tidemon].\n[Rule] Trait: Has the [Tidal Court] type.",
     });
     expect(isComplete).toBe(true);
@@ -214,8 +216,8 @@ describe("suggesting a script from printed rules", () => {
     ]);
   });
 
-  it("marks a keyword with a specifier as inherited in the inherited text", () => {
-    const { script } = suggest({ inheritedEffectText: "＜Partition (Red Lv.4 & [Mournmon])＞" });
+  it("marks a keyword with a specifier as inherited in the inherited text", async () => {
+    const { script } = await suggest({ inheritedEffectText: "＜Partition (Red Lv.4 & [Mournmon])＞" });
     expect(script?.effects).toMatchObject([{ isInherited: true, keywords: [{ keyword: "Partition" }] }]);
   });
 
@@ -225,9 +227,12 @@ describe("suggesting a script from printed rules", () => {
       "[When Digivolving] ＜Digi-Burst 2＞ (Trash 2 of this Digimon's digivolution cards to activate the effect below.)・Delete 1 of your opponent's Digimon with 8000 DP or less.",
       "WhenDigivolving",
     ],
-  ])("reads an official keyword line that official scripts write in more than one way: %s", (effectText, trigger) => {
-    const { script, matches } = suggest({ effectText });
-    expect(matches).toEqual(["exact"]);
-    expect(script?.effects).toMatchObject([{ trigger }]);
-  });
+  ])(
+    "reads an official keyword line that official scripts write in more than one way: %s",
+    async (effectText, trigger) => {
+      const { script, matches } = await suggest({ effectText });
+      expect(matches).toEqual(["exact"]);
+      expect(script?.effects).toMatchObject([{ trigger }]);
+    },
+  );
 });

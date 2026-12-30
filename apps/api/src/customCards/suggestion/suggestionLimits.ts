@@ -1,4 +1,5 @@
 export const suggestionLimits = {
+  clausesMax: 30,
   similarClausesMax: 3,
   similarityMin: 0.4,
   cardIdsMax: 5,

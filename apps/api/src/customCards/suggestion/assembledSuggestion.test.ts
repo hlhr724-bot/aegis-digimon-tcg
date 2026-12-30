@@ -13,8 +13,8 @@ beforeAll(async () => {
   index = await getSuggestionIndex();
 });
 
-function suggest(request: SuggestCustomScriptRequest) {
-  const { script, clauses } = suggestScript({ index, request });
+async function suggest(request: SuggestCustomScriptRequest) {
+  const { script, clauses } = await suggestScript({ index, request });
   return {
     matches: clauses.map(({ match }) => match),
     effects: script === null ? undefined : (JSON.parse(script) as ScriptPiece).effects,
@@ -26,21 +26,23 @@ const tidefolk = { match: "trait", tokens: ["Tidefolk"] };
 describe("composing printed reactions", () => {
   it.each(["draw 1", "Draw 1 card.", "<Draw 1>", "＜Draw 1＞.", "draw a card", "Draw one", "Draw +1"])(
     "combines a single move trigger with %s",
-    (wording) => {
-      expect(suggest({ effectText: "[When Moving] " + wording }).effects).toEqual([
+    async (wording) => {
+      expect((await suggest({ effectText: "[When Moving] " + wording })).effects).toEqual([
         { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] },
       ]);
     },
   );
 
-  it("keeps an optional draw optional", () => {
-    expect(suggest({ effectText: "[When Moving] You may draw 2 cards." }).effects).toEqual([
+  it("keeps an optional draw optional", async () => {
+    expect((await suggest({ effectText: "[When Moving] You may draw 2 cards." })).effects).toEqual([
       { trigger: "WhenMoving", actions: [{ kind: "Draw", controller: "mine", amount: 2, optional: true }] },
     ]);
   });
 
-  it("preserves a new event combination, a common use limit, and the inherited section", () => {
-    const { effects } = suggest({ inheritedEffectText: "[When Moving][On Deletion][Once Per Turn] Draw 2 cards." });
+  it("preserves a new event combination, a common use limit, and the inherited section", async () => {
+    const { effects } = await suggest({
+      inheritedEffectText: "[When Moving][On Deletion][Once Per Turn] Draw 2 cards.",
+    });
     expect(effects).toMatchObject(
       ["WhenMoving", "OnDeletion"].map((trigger) => ({
         trigger,
@@ -53,14 +55,14 @@ describe("composing printed reactions", () => {
     expect(effects?.[0]?.sharedUseKey).toEqual(effects?.[1]?.sharedUseKey);
   });
 
-  it("keeps a new timing on a learned effect body without finding an identical card", () => {
-    expect(suggest({ effectText: "[When Moving] Delete 1 of your opponent's Digimon." }).effects).toMatchObject([
-      { trigger: "WhenMoving", actions: [{ kind: "Delete", target: { filter: { controller: "opponent" } } }] },
-    ]);
+  it("keeps a new timing on a learned effect body without finding an identical card", async () => {
+    expect((await suggest({ effectText: "[When Moving] Delete 1 of your opponent's Digimon." })).effects).toMatchObject(
+      [{ trigger: "WhenMoving", actions: [{ kind: "Delete", target: { filter: { controller: "opponent" } } }] }],
+    );
   });
 
-  it("preserves the opponent as the player drawing on a link trigger", () => {
-    expect(suggest({ linkEffectText: "[When Linking] Your opponent draws 2 cards." }).effects).toMatchObject([
+  it("preserves the opponent as the player drawing on a link trigger", async () => {
+    expect((await suggest({ linkEffectText: "[When Linking] Your opponent draws 2 cards." })).effects).toMatchObject([
       { trigger: "WhenLinking", isLinked: true, actions: [{ kind: "Draw", controller: "opponent", amount: 2 }] },
     ]);
   });
@@ -72,8 +74,8 @@ describe("composing printed reactions", () => {
     "[When Moving][When Moving] draw 1",
     "[Digivolve] Draw 1.",
     "[All Turns] draw 1",
-  ])("does not invent a move action or ignore an extra condition in %s", (effectText) => {
-    expect(suggestScript({ index, request: { effectText } }).isComplete).toBe(false);
+  ])("does not invent a move action or ignore an extra condition in %s", async (effectText) => {
+    expect((await suggestScript({ index, request: { effectText } })).isComplete).toBe(false);
   });
 
   it.each([
@@ -84,14 +86,14 @@ describe("composing printed reactions", () => {
     "[Your Turn] When one of your [Fleet] trait Digimon attacks, <Delay>.\n-You may use 2 Option cards with a use cost of 7 from your trash ignoring color requirements and without paying the cost.",
     "[On Play] Search your security stack. Among it, you may place 1 [Beacon] in the battle area or play 1 [Fleet] trait Tamer card without paying the cost. Then, shuffle your security stack. If this effect placed or played cards, <Recovery +1> and gain 3 memory.",
     "[When Attacking] This Digimon may digivolve into a [Fleet] trait Digimon card in your trash ignoring color requirements. For every 2 colors among your 7 use cost Option cards in your trash, reduce this effect's paid cost by 1.",
-  ])("does not silently drop a restriction, cost or second action: %s", (effectText) => {
-    const result = suggestScript({ index, request: { effectText } });
+  ])("does not silently drop a restriction, cost or second action: %s", async (effectText) => {
+    const result = await suggestScript({ index, request: { effectText } });
     expect(result.isComplete).toBe(false);
     expect(result.script).toBeNull();
   });
 
-  it("preserves an inherited attack response's cost and turn limit", () => {
-    const { effects } = suggest({
+  it("preserves an inherited attack response's cost and turn limit", async () => {
+    const { effects } = await suggest({
       inheritedEffectText:
         "[Opponent's Turn][Once Per Turn] When one of your opponent's Digimon attacks, by deleting 1 of your other [Tidefolk] trait Digimon or Tamers, end the attack.",
     });
@@ -130,8 +132,8 @@ describe("composing printed reactions", () => {
     ]);
   });
 
-  it("keeps the condition on the second action across both timings", () => {
-    const { effects } = suggest({
+  it("keeps the condition on the second action across both timings", async () => {
+    const { effects } = await suggest({
       effectText:
         "[On Play][When Digivolving] You may play 1 [Tidefolk] trait Tamer card from your trash without paying the cost. Then, if you have 2 or more Tamers, delete 1 of your Tamers.",
     });
@@ -153,14 +155,14 @@ describe("composing printed reactions", () => {
     "[On Play] You may place 1 [Tide Beacon] from your opponent's trash in the battle area.",
     "When trashed from the security stack, you may play this card without paying the cost if you have 2 Tamers.",
     "[On Play] " + "gain 1 memory and ".repeat(35) + "open a portal.",
-  ])("leaves unsupported text unresolved in %s", (effectText) => {
-    expect(suggest({ effectText }).effects).toBeUndefined();
+  ])("leaves unsupported text unresolved in %s", async (effectText) => {
+    expect((await suggest({ effectText })).effects).toBeUndefined();
   });
 });
 
 describe("suggesting a script for a known sentence about other cards", () => {
-  it("reads a trait and a play cost limit", () => {
-    const { matches, effects } = suggest({
+  it("reads a trait and a play cost limit", async () => {
+    const { matches, effects } = await suggest({
       securityEffectText:
         "[Security] You may play 1 [Tidefolk] trait card with a play cost of 5 or less from your hand or trash without paying the cost.",
     });
@@ -182,8 +184,8 @@ describe("suggesting a script for a known sentence about other cards", () => {
     ]);
   });
 
-  it("reads the cards that a reveal adds to the hand", () => {
-    const { matches, effects } = suggest({
+  it("reads the cards that a reveal adds to the hand", async () => {
+    const { matches, effects } = await suggest({
       effectText:
         "[On Play] Reveal the top 3 cards of your deck. Add 1 [Tidefolk] trait card among them to the hand. Trash the rest.",
     });
@@ -203,8 +205,8 @@ describe("suggesting a script for a known sentence about other cards", () => {
     ]);
   });
 
-  it("reads the kind of a card next to its trait", () => {
-    const { effects } = suggest({
+  it("reads the kind of a card next to its trait", async () => {
+    const { effects } = await suggest({
       effectText:
         "[On Deletion] You may play 1 Tamer card with the [Tidefolk] trait from your hand without paying the cost.",
     });
@@ -218,8 +220,8 @@ describe("suggesting a script for a known sentence about other cards", () => {
 });
 
 describe("suggesting a script for a new combination of known parts", () => {
-  it("runs two joined actions in order", () => {
-    const { matches, effects } = suggest({ effectText: "[Main] <Draw 2> and trash 2 cards in your hand." });
+  it("runs two joined actions in order", async () => {
+    const { matches, effects } = await suggest({ effectText: "[Main] <Draw 2> and trash 2 cards in your hand." });
     expect(matches).toEqual(["combined"]);
     expect(effects).toMatchObject([
       {
@@ -232,8 +234,8 @@ describe("suggesting a script for a new combination of known parts", () => {
     ]);
   });
 
-  it("puts one cost in front of every action it pays for and keeps the author's wording of it", () => {
-    const { matches, effects } = suggest({
+  it("puts one cost in front of every action it pays for and keeps the author's wording of it", async () => {
+    const { matches, effects } = await suggest({
       effectText:
         "[Start of Your Main Phase] By trashing 1 card with the [Tidefolk] trait or [Mournmon] in its text from your hand, <Draw 1> and gain 1 memory.",
     });
@@ -264,8 +266,8 @@ describe("suggesting a script for a new combination of known parts", () => {
     ]);
   });
 
-  it("puts a condition only on the action it introduces", () => {
-    const { effects } = suggest({
+  it("puts a condition only on the action it introduces", async () => {
+    const { effects } = await suggest({
       effectText: "[On Play] <Draw 1>. Then, if you have 2 or more Tamers, gain 1 memory.",
     });
     const [draw, gain] = effects?.[0]?.actions ?? [];
@@ -276,8 +278,8 @@ describe("suggesting a script for a new combination of known parts", () => {
     });
   });
 
-  it("asks before an optional action that follows a required one", () => {
-    const { effects } = suggest({
+  it("asks before an optional action that follows a required one", async () => {
+    const { effects } = await suggest({
       effectText:
         "[On Play] Trash the top 3 cards of your deck. Then, you may delete 1 of your opponent's level 4 or lower Digimon.",
     });
@@ -298,7 +300,10 @@ describe("suggesting a script for a new combination of known parts", () => {
     ["a reference to an earlier choice", "You may trash 1 card in your hand. If you do, <Draw 2>."],
     ["an unknown part", "<Draw 1> and shuffle 2 cards into the tide."],
     ["an unknown description of cards", "<Draw 1> and trash 2 soaked cards in your hand."],
-  ])("gives no script for %s", (_reason, body) => {
-    expect(suggest({ effectText: `[On Play] ${body}` })).toMatchObject({ effects: undefined, matches: ["similar"] });
+  ])("gives no script for %s", async (_reason, body) => {
+    expect(await suggest({ effectText: `[On Play] ${body}` })).toMatchObject({
+      effects: undefined,
+      matches: ["similar"],
+    });
   });
 });

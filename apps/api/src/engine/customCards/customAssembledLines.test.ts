@@ -13,7 +13,7 @@ const outsider = { types: ["Ash Court"] };
 const tamer = { kind: CardKind.Tamer, level: undefined, dp: undefined };
 
 async function readPrinted(effectText: string) {
-  const { script, clauses } = suggestScript({ index: await getSuggestionIndex(), request: { effectText } });
+  const { script, clauses } = await suggestScript({ index: await getSuggestionIndex(), request: { effectText } });
   expect(clauses).toMatchObject([{ match: "combined" }]);
   return { effectText, effects: (JSON.parse(script ?? "{}") as ScriptPiece).effects };
 }
