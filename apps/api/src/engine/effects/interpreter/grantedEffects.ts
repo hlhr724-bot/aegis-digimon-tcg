@@ -1,5 +1,7 @@
 // The library of effects a card can grant by name.
 
+import { isCustomKeywordToken } from "@aegis/shared/customCards/isCustomKeywordToken";
+import { getEffectModule } from "#api/engine/effects/registry";
 import type { CardSource } from "../CardSource.js";
 import type { Effect } from "../Effect.js";
 import { describeEffect } from "./describe.js";
@@ -532,6 +534,7 @@ export function grantForcesAttackAtStartOfMainPhase(token: string): boolean {
 }
 
 export function grantedTokenEffectsForTiming(token: string, timing: EffectTiming, source: CardSource): Effect[] {
+  if (isCustomKeywordToken(token)) return getEffectModule(token)?.effectsForTiming(timing, source) ?? [];
   const libraryEntry = GRANTED_EFFECT_LIBRARY[token];
   if (libraryEntry === undefined) {
     throw new Error(

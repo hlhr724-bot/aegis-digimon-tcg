@@ -142,12 +142,11 @@ Security Effect:
     expect(readCard(collapse(LINK)).facts).toEqual(facts);
   });
 
-  it("reports the inherited and security texts that a Link card cannot print", () => {
+  it("keeps the security text of a Link card and reports the inherited text", () => {
     const { facts, unplacedLines } = readCard(`${DIGIMON}\n\n([Link] [Tidefolk] trait: Cost 1)\n+2000`);
-    expect(facts).toMatchObject({ linkDp: 2000 });
+    expect(facts).toMatchObject({ linkDp: 2000, securityEffectText: DIGIMON_FACTS.securityEffectText });
     expect(facts).not.toHaveProperty("inheritedEffectText");
-    expect(facts).not.toHaveProperty("securityEffectText");
-    expect(unplacedLines).toEqual([DIGIMON_FACTS.inheritedEffectText, DIGIMON_FACTS.securityEffectText]);
+    expect(unplacedLines).toEqual([DIGIMON_FACTS.inheritedEffectText]);
   });
 
   it("reports a link part without a link DP", () => {

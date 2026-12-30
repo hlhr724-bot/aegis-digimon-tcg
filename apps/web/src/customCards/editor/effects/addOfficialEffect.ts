@@ -1,9 +1,11 @@
-import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { isFaceUpSecuritySentence } from "@aegis/shared/customCards/isFaceUpSecuritySentence";
 import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
+import { isMainSecuritySentence } from "@/customCards/editor/effects/isMainSecuritySentence";
 
 type Params = {
   script: CompiledCard;
@@ -29,7 +31,14 @@ export function addOfficialEffect({
   isDual,
 }: Params): CompiledCard | undefined {
   const official = validateCustomScriptText(officialScript);
-  if (!official.isValid || official.script.effects.some((effect) => getEffectSection({ effect, isDual }) !== section)) {
+  const isSecurityInMainText = isMainSecuritySentence({ section, text: sentence });
+  const isFaceUpInSecurityText = section === CustomTextSection.SECURITY.value && isFaceUpSecuritySentence(sentence);
+  if (
+    !official.isValid ||
+    official.script.effects.some(
+      (effect) => getEffectSection({ effect, isDual, isSecurityInMainText, isFaceUpInSecurityText }) !== section,
+    )
+  ) {
     return undefined;
   }
   const isStorable = sentence.length <= customScriptLimits.proseMaxLength;

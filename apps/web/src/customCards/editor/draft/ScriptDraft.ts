@@ -1,9 +1,10 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type {
   CustomScriptSuggestion,
-  SuggestCustomScriptRequest,
+  CustomScriptTexts,
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import type { CustomScriptTextValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import type { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
@@ -14,12 +15,12 @@ export type PrintedChange = {
   after: string;
 };
 
-export type CopiedFacts = SuggestCustomScriptRequest &
+export type CopiedFacts = CustomScriptTexts &
   Pick<CustomCardFacts, "optionName" | "optionColors" | "linkDp" | "linkRequirementText">;
 
 export type CopiedFactsChange = { before: CopiedFacts; after: CopiedFacts };
 
-export type PrintedText = SuggestCustomScriptRequest & Pick<CustomCardFacts, "kind" | "optionName">;
+export type PrintedText = CustomScriptTexts & Pick<CustomCardFacts, "kind" | "optionName">;
 
 export type ScriptReading = { textKey: string; suggestion: CustomScriptSuggestion };
 
@@ -34,6 +35,7 @@ type ScriptRevision = {
 };
 
 export type ScriptDraft = {
+  rules?: CustomScriptRules;
   text: string;
   origin: ScriptOrigin;
   validation?: CustomScriptTextValidation;

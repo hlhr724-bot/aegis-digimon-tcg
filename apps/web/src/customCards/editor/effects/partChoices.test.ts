@@ -98,12 +98,14 @@ describe("parts an author can add to an effect", () => {
         effectIndex: 0,
       })
         .filter(({ kind }) => kind === "cards")
-        .flatMap(listCardsChanges)
+        .flatMap((place) => listCardsChanges({ place }))
         .flatMap(({ changes }) => Object.entries(changes))
         .flatMap(([key, value]) => [value].flat().map((entry) => `${key}:${getSortedJson(entry)}`)),
     ].filter((part) => !found.has(part));
     const missingZones = zonePlaces.flatMap(({ zone, places }) =>
-      places.map((place) => `${place}:${zone}`).filter((entry) => !zones.has(entry)),
+      places
+        .map((place) => `${place.replace("GainCustomKeyword.", "GainKeyword.")}:${zone}`)
+        .filter((entry) => !zones.has(entry)),
     );
     expect({ missing, missingZones }).toEqual({ missing: [], missingZones: [] });
   });
@@ -136,12 +138,12 @@ describe("parts an author can add to an effect", () => {
   it("narrows the chosen cards and shows the new sentence", () => {
     const script = createScript([deleteAction]);
     const { note, script: changed } = choose({ script, kind: "cards", value: "levelAtMost" });
-    expect(note).toBe("1 of your opponent's Digimon with a level of at most 4");
+    expect(note).toBe("1 of your opponent's Digimon of level 4 or lower");
     expect(openPlace({ script: changed, kind: "cards" }).choices.map(({ value }) => value)).not.toContain(
       "levelAtLeast",
     );
     const removal = openPlace({ script: changed, kind: "cards" }).removals.find(({ label }) => /level/.test(label));
-    expect(removal?.label).toBe("A card with a level of at most 4");
+    expect(removal?.label).toBe("A card of level 4 or lower");
     expect(removal?.script).toEqual(script);
   });
 

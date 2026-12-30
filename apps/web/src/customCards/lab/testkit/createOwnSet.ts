@@ -44,6 +44,7 @@ export function createOwnSet(overrides: Partial<OwnCustomSet> = {}): OwnCustomSe
     cardCount: cards.length,
     updatedAt: EDITED_AT,
     showcaseDecks: [],
+    keywords: [],
     builds: [createBuildSummary()],
     publishBlockers: [],
     ...overrides,

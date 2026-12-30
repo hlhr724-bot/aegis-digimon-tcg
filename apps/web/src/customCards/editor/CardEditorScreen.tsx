@@ -21,11 +21,12 @@ type Props = CustomCardsScreenProps & { setId: string; cardNumber?: number };
 function CardLoader({ setId, cardNumber, navigate }: Pick<Props, "setId" | "cardNumber" | "navigate">) {
   const { t } = useTranslation();
   const [session, setSession] = useState(0);
+  const [currentNumber, setCurrentNumber] = useState(cardNumber);
   const loadSet = useCallback(() => customCardsApi.getMySet({ setId }), [setId]);
   const { value: set, error, reload, replace } = useRequest(loadSet);
   const isSetMissing = hasCustomCardsError({ error, code: CustomCardsError.SET_NOT_FOUND.value });
   const isCardMissing =
-    set !== undefined && cardNumber !== undefined && !set.cards.some((card) => card.cardNumber === cardNumber);
+    set !== undefined && cardNumber !== undefined && !set.cards.some((card) => card.cardNumber === currentNumber);
 
   if (isSetMissing || isCardMissing) {
     const route = isSetMissing ? customCardsRoutes.cardLab() : customCardsRoutes.setWorkspace({ setId });
@@ -61,7 +62,10 @@ function CardLoader({ setId, cardNumber, navigate }: Pick<Props, "setId" | "card
       set={set}
       cardNumber={cardNumber}
       navigate={navigate}
-      onSetChanged={replace}
+      onSetChanged={(changed, savedNumber) => {
+        setCurrentNumber(savedNumber);
+        replace(changed);
+      }}
       onNewCard={() => {
         setSession((current) => current + 1);
         navigate(customCardsRoutes.newCard({ setId }));

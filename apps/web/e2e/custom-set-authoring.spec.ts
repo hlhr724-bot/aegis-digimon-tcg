@@ -271,7 +271,7 @@ test("a move can draw without an official wording and another trigger can take a
   await page.getByRole("textbox", { name: "Effect", exact: true }).fill(effectText);
   await page.getByRole("navigation", { name: "Card steps" }).getByRole("button", { name: "Effects" }).click();
   const first = page.getByRole("article", { name: "Effect 1", exact: true });
-  await expect(first).toContainText("When moving");
+  await expect(first).toContainText("[When Moving]");
   await expect(first).toContainText("Draw 1 card");
   await expect(page.getByText("Not understood", { exact: true })).toHaveCount(0);
   const shortcut = page.getByRole("button", { name: "Draw 1 card", exact: true });

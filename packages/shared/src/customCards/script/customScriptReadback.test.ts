@@ -77,7 +77,7 @@ describe("custom script readback", () => {
     const uncovered = new Map<string, number>();
     let total = 0;
     for (const [, script] of officialScripts) {
-      for (const { familyName, value } of checkScriptGrammar(script as unknown as ScriptValue).nodes) {
+      for (const { familyName, value } of checkScriptGrammar({ script: script as unknown as ScriptValue }).nodes) {
         const family = officialScriptGrammar.families[familyName];
         if (familyName !== "Action" || family === undefined) {
           continue;
@@ -114,7 +114,7 @@ describe("custom script readback", () => {
     };
     expect(readText(script)).toBe(
       [
-        "When this card is played | Once per turn",
+        "[On Play] | Once per turn",
         "- You may delete 1 of your opponent's Digimon.",
         "- If it is your turn, draw 2 cards.",
       ].join("\n"),
@@ -155,12 +155,40 @@ describe("custom script readback", () => {
       },
     ],
     [
-      "Give this card <Security Attack +1> for the turn",
+      "This card gains <Security Attack +1> for the turn",
       {
         kind: "GainKeyword",
         target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
         keyword: { keyword: "SecurityAttack", amount: 1 },
         duration: "forTheTurn",
+      },
+    ],
+    [
+      "By suspending this card, 1 of your opponent's Digimon gets -2000 DP for the turn",
+      {
+        kind: "ModifyDP",
+        target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },
+        amount: -2000,
+        duration: "forTheTurn",
+        cost: { kind: "suspend", target: { filter: { isSelfRef: true }, count: 1, isSelf: true } },
+      },
+    ],
+    [
+      "When one of your Tamers is played, gain 1 memory",
+      {
+        kind: "SubTrigger",
+        event: "whenPlayed",
+        sourceFilter: { controller: "mine", kind: ["Tamer"] },
+        actions: [{ kind: "GainMemory", amount: 1 }],
+      },
+    ],
+    [
+      "When this card would leave the battle area, gain 1 memory",
+      {
+        kind: "Replacement",
+        event: "wouldLeavePlay",
+        sourceFilter: { isSelfRef: true },
+        actions: [{ kind: "GainMemory", amount: 1 }],
       },
     ],
     [
@@ -173,7 +201,7 @@ describe("custom script readback", () => {
       },
     ],
   ])("reads an action as: %s", (sentence, action) => {
-    expect(readText({ effects: [{ trigger: "Main", actions: [action] }] })).toBe(`Main effect\n- ${sentence}.`);
+    expect(readText({ effects: [{ trigger: "Main", actions: [action] }] })).toBe(`[Main]\n- ${sentence}.`);
   });
 
   it.each<[sentence: string, cardFields: object]>([
@@ -291,13 +319,13 @@ describe("custom script readback", () => {
     ["Place this card as digivolution cards (shed own cards)", { shedOwnCards: true }],
   ])("reads a yes or no setting as: %s", (sentence, setting) => {
     const place = { kind: "PlaceUnder", target: { filter: { isSelfRef: true }, count: 1, isSelf: true }, ...setting };
-    expect(readText({ effects: [{ trigger: "Main", actions: [place] }] })).toBe(`Main effect\n- ${sentence}.`);
+    expect(readText({ effects: [{ trigger: "Main", actions: [place] }] })).toBe(`[Main]\n- ${sentence}.`);
   });
 
   it("keeps values that no sentence mentions", () => {
     const script = {
       effects: [{ trigger: "Main", actions: [{ kind: "SetTurnEndMemory", minimum: 1 }] }],
     };
-    expect(readText(script)).toBe("Main effect\n- Set turn end memory (minimum: 1).");
+    expect(readText(script)).toBe("[Main]\n- The turn ends at 1 memory.");
   });
 });

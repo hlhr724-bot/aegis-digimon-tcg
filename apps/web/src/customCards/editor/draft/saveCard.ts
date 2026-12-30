@@ -15,6 +15,7 @@ type Params = {
   artCrop: CustomCardArtCrop;
   script: string | null;
   expectedUpdatedAt: number | null;
+  previousCardNumber?: number;
 };
 
 export async function saveCard({
@@ -25,6 +26,7 @@ export async function saveCard({
   artCrop,
   script,
   expectedUpdatedAt,
+  previousCardNumber,
 }: Params): Promise<CustomSetCard> {
   const image = await exportCustomCardFace({ ...face, facts, art: art?.blob ?? null, artCrop });
   const faceImageHash = await uploadCustomImage({ setId, image });
@@ -39,6 +41,7 @@ export async function saveCard({
       artImageHash: art?.hash ?? null,
       faceImageHash,
       script,
+      ...(previousCardNumber !== undefined && { previousCardNumber }),
     },
   });
   if (art) {

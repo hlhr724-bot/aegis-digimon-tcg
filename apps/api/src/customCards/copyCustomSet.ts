@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
+import type { CustomKeyword } from "@aegis/shared/customCards/CustomKeywordContracts";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
@@ -21,6 +22,7 @@ type SourceSet = {
   cover_image_hash: string | null;
   icon_image_hash: string | null;
   showcase_decks: CustomShowcaseDeck[];
+  keywords: CustomKeyword[];
   allows_copies: boolean;
   published_build: number;
   updated_at: string;
@@ -47,12 +49,13 @@ export async function copyCustomSet({ accounts, accountId, setId: sourceId }: Pa
         [setId, now, sourceId],
       );
       await database.query(
-        "UPDATE custom_sets SET cover_image_hash=$2, icon_image_hash=$3, showcase_decks=$4 WHERE id=$1",
+        "UPDATE custom_sets SET cover_image_hash=$2, icon_image_hash=$3, showcase_decks=$4, keywords=$5 WHERE id=$1",
         [
           setId,
           source.cover_image_hash,
           source.icon_image_hash,
           JSON.stringify(source.showcase_decks.map((deck) => ({ ...deck, deckId: randomUUID() }))),
+          JSON.stringify(source.keywords),
         ],
       );
       await database.query(
@@ -74,6 +77,7 @@ export async function copyCustomSet({ accounts, accountId, setId: sourceId }: Pa
 async function lockSource({ database, setId }: SourceParams): Promise<SourceSet> {
   const { rows } = await database.query<SourceSet>(
     `SELECT s.set_code, s.name, s.description, s.cover_image_hash, s.icon_image_hash, s.showcase_decks,
+       s.keywords,
        s.allows_copies, s.published_build, s.updated_at
      FROM custom_sets s WHERE s.id=$3 AND ${customSetSharedCondition.sql} FOR UPDATE`,
     [...customSetSharedCondition.values, setId],

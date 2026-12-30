@@ -13,6 +13,7 @@ type RouteResponse<Name extends RouteName> = CustomCardRouteContracts[Name]["res
 type SetParams = { setId: string };
 type CardParams = SetParams & { cardNumber: number };
 type DeckParams = { deckId: string };
+type KeywordParams = SetParams & { keywordId: string };
 type ShowcaseDeckParams = SetParams & DeckParams;
 type WithRequest<Name extends RouteName, Params = object> = Params & { request: RouteRequest<Name> };
 
@@ -82,6 +83,10 @@ export const customCardsApi = {
     send({ name: "putCard", parameters: { setId, cardNumber }, request }),
   deleteCard: ({ setId, cardNumber, request }: WithRequest<"deleteCard", CardParams>) =>
     send({ name: "deleteCard", parameters: { setId, cardNumber }, request }),
+  putKeyword: ({ setId, keywordId, request }: WithRequest<"putKeyword", KeywordParams>) =>
+    send({ name: "putKeyword", parameters: { setId, keywordId }, request }),
+  deleteKeyword: ({ setId, keywordId }: KeywordParams) =>
+    send({ name: "deleteKeyword", parameters: { setId, keywordId } }),
   suggestScript: ({ setId, request }: WithRequest<"suggestScript", SetParams>) =>
     send({ name: "suggestScript", parameters: { setId }, request }),
   uploadImage: ({ setId, request }: WithRequest<"uploadImage", SetParams>) =>

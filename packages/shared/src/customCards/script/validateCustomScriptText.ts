@@ -1,11 +1,12 @@
 import { CustomScriptProblemCode } from "#shared/customCards/script/CustomScriptProblemCode";
 import { customScriptLimits } from "#shared/customCards/script/customScriptLimits";
 import type { CustomScriptTextValidation } from "#shared/customCards/script/CustomScriptValidation";
+import type { CustomScriptRules } from "#shared/customCards/script/CustomScriptRules";
 import { formatCustomScript } from "#shared/customCards/script/formatCustomScript";
 import { parseJsonWithPositions } from "#shared/customCards/script/parseJsonWithPositions";
 import { validateCustomScript } from "#shared/customCards/script/validateCustomScript";
 
-export function validateCustomScriptText(text: string): CustomScriptTextValidation {
+export function validateCustomScriptText(text: string, rules?: CustomScriptRules): CustomScriptTextValidation {
   if (text.length > customScriptLimits.textMaxLength) {
     return {
       isValid: false,
@@ -24,7 +25,7 @@ export function validateCustomScriptText(text: string): CustomScriptTextValidati
   if (!parsed.isParsed) {
     return { isValid: false, problems: [parsed.problem] };
   }
-  const validation = validateCustomScript(parsed.value);
+  const validation = validateCustomScript(parsed.value, rules);
   const problems = [
     ...parsed.problems,
     ...(validation.isValid ? [] : validation.problems.map((problem) => ({ ...problem, ...parsed.locate(problem) }))),

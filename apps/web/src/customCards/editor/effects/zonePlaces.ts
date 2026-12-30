@@ -11,6 +11,7 @@ export const zonePlaces: readonly ZonePlaces[] = [
       "Delete.target",
       "Digivolve.target",
       "GainKeyword.target",
+      "GainCustomKeyword.target",
       "ModifyDP.target",
       "Replacement.sourceFilter",
       "Restrict.target",

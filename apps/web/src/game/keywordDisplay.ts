@@ -1,5 +1,11 @@
+import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistry";
+
 /** Convert a normalized server keyword into compact printed spelling for the UI. */
 export function formatKeyword(keyword: string): string {
+  const customKeyword = customKeywordRegistry.get(keyword);
+  if (customKeyword) {
+    return customKeyword.name;
+  }
   return keyword
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/^De Digivolve$/, "De-Digivolve")

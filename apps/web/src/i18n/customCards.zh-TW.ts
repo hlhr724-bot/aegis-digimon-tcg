@@ -103,6 +103,10 @@ export const customCardsZhTW: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "請先發布此系列。",
   "customCards.error.ownSet": "這是你自己的系列。",
   "customCards.error.copyNotAllowed": "目前無法複製此系列。",
+  "customCards.error.cardNumberTaken": "其他卡牌正在使用此編號，或已刪除的卡牌曾使用過。請選擇其他編號。",
+  "customCards.error.cardNumberLocked": "已發布的卡牌保留原編號。",
+  "customCards.error.invalidKeyword": "此關鍵字無效。請檢查名稱和效果。",
+  "customCards.error.keywordNotFound": "此關鍵字不在該系列中。",
   "customCards.mode.printedOnlyCount": "僅印刷：{count}",
   "customCards.halfScripted.printedOnly": "僅印刷：在對戰中永遠不會執行",
 };

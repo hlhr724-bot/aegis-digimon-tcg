@@ -1,4 +1,5 @@
 import type { ReadbackSegment } from "@aegis/shared/customCards/script/CustomScriptReadback";
+import { isFaceUpSecurityEffect } from "@aegis/shared/customCards/isFaceUpSecurityEffect";
 import { customScriptReadbackMessages } from "@aegis/shared/customCards/script/customScriptReadbackMessages";
 import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
 import { renderReadbackSegments } from "@aegis/shared/customCards/script/renderReadbackSegments";
@@ -21,13 +22,16 @@ function printSegments(segments: readonly ReadbackSegment[]): string {
     .join("")
     .replace(/<([^<>]+)>/g, "＜$1＞")
     .replace(/\b1 cards\b/g, "1 card")
+    .replaceAll(" (if you decline, stop here)", "")
+    .replaceAll(" while this effect is active", "")
     .trim();
 }
 
 function printTiming(effect: CardEffect): string {
   const label = PRINTED_TIMING_LABELS[effect.trigger];
   const limit = effect.frequency ? FREQUENCIES[effect.frequency] : "";
-  return (label ? `[${label}]` : "") + limit;
+  const place = isFaceUpSecurityEffect(effect) && label ? "[Security] " : "";
+  return place + (label ? `[${label}]` : "") + limit;
 }
 
 function printBody(effect: CardEffect): string {
@@ -49,7 +53,7 @@ function printBody(effect: CardEffect): string {
     body = `${printSegments(readback.optional)}: ${body}`;
   }
   if (readback.cost) {
-    body = `by paying this cost: ${printSegments(readback.cost)}, ${body}`;
+    body = `by ${printSegments(readback.cost)}, ${body}`;
   }
   if (readback.condition) {
     body = `if ${printSegments(readback.condition)}, ${body}`;

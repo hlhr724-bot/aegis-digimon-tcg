@@ -1,6 +1,7 @@
+import { randomUUID } from "node:crypto";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
-import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { expect, onTestFinished } from "vitest";
 import type { BoardSpec } from "#api/engine/scenario/types";
 import { buildCustomPayload } from "#api/engine/testkit/buildCustomPayload";
@@ -11,8 +12,10 @@ type CustomCard = Partial<CustomCardFacts> & { effects?: unknown[] } & Pick<
     CompiledCard,
     "dnaDigivolveRequirement" | "baseGrantedDigivolve"
   >;
+type KeywordSpec = { reminder?: string; effects: unknown[] };
 type Params<Key extends string> = {
   cards: Record<Key, CustomCard>;
+  keywords?: Record<string, KeywordSpec>;
   board: (cardIds: Record<Key, string>) => BoardSpec;
   memory?: number;
   autoDeclineOptional?: boolean;
@@ -21,23 +24,41 @@ type Params<Key extends string> = {
 
 export function setupCustomScriptMatch<Key extends string>({
   cards,
+  keywords = {},
   board,
   memory = 5,
   autoDeclineOptional = false,
   preferOptionIndex,
 }: Params<Key>) {
   const entries = Object.entries<CustomCard>(cards);
+  const cardList = Object.values<CustomCard>(cards);
   const cardsWithScripts = entries.map(([, { effects, dnaDigivolveRequirement, baseGrantedDigivolve, ...facts }]) => {
     const requirements = {
       ...(dnaDigivolveRequirement && { dnaDigivolveRequirement }),
       ...(baseGrantedDigivolve && { baseGrantedDigivolve }),
     };
     if (effects !== undefined) {
-      expect(validateCustomScript({ effects, ...requirements })).toMatchObject({ isValid: true });
+      expect(
+        validateCustomScript(
+          { effects, ...requirements },
+          {
+            keywordNames: Object.keys(keywords),
+            tokenNames: cardList.flatMap(({ isToken, name = "" }) => (isToken ? [name] : [])),
+          },
+        ),
+      ).toMatchObject({ isValid: true });
     }
     return { facts, effects, requirements };
   });
-  const payload = buildCustomPayload({ cards: cardsWithScripts });
+  const payload = buildCustomPayload({
+    cards: cardsWithScripts,
+    keywords: Object.entries(keywords).map(([name, { reminder = "", effects }]) => ({
+      keywordId: randomUUID(),
+      name,
+      reminder,
+      effects: effects as CardEffect[],
+    })),
+  });
   const { release } = loadCustomPayload(payload);
   onTestFinished(release);
   const cardIds = Object.fromEntries(

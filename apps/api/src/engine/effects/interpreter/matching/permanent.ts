@@ -964,7 +964,7 @@ export function permanentMatchesFilter(
     };
     if (!filter.keywords.every(hasKeyword)) return false;
     const { keywords: _omit, ...rest } = filter;
-    return definitionMatches(rest, def);
+    filter = rest;
   }
   if (filter.excludeKeywords && filter.excludeKeywords.length > 0) {
     const granted = new Set((ctx.fx.grantedKeywords?.(permanent.permanentId) ?? []).map((g) => g.keyword));

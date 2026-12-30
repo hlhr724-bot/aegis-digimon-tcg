@@ -355,6 +355,10 @@
   flex-wrap: wrap;
 }
 
+.cc-kind-field + .aegis-switch {
+  margin-top: var(--ds-space-4);
+}
+
 .cc-kind-field .cc-segmented button {
   padding: 4px 9px;
 }

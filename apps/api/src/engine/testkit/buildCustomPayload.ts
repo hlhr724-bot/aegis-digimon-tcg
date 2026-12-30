@@ -13,9 +13,9 @@ type CustomCardSpec = {
   printedOnly?: string[];
   requirements?: Pick<CompiledCard, "dnaDigivolveRequirement" | "baseGrantedDigivolve">;
 };
-type Params = { setId?: string; build?: number; cards: CustomCardSpec[] };
+type Params = { setId?: string; build?: number; cards: CustomCardSpec[]; keywords?: CustomBuildPayload["keywords"] };
 
-export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Params): CustomBuildPayload {
+export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards, keywords }: Params): CustomBuildPayload {
   return {
     setId,
     build,
@@ -26,6 +26,7 @@ export function buildCustomPayload({ setId = "TESTSET2", build = 1, cards }: Par
     authorName: "Author",
     showcaseDecks: [],
     byteSize: 0,
+    ...(keywords && { keywords }),
     cards: cards.map(({ facts, effects, printedOnly, requirements }, index) => {
       const compiled =
         effects === undefined

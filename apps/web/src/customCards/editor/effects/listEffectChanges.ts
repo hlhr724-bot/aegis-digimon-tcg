@@ -6,7 +6,8 @@ import { conditionParts } from "@/customCards/editor/effects/conditionParts";
 import { costParts } from "@/customCards/editor/effects/costParts";
 import type { PartChange } from "@/customCards/editor/effects/PartChange";
 
-type Params = { place: ScriptPlace; effect: CardEffect };
+type EffectPlace = { place: ScriptPlace; effect: CardEffect };
+type Params = EffectPlace & { keywordName?: string };
 
 const CONTINUOUS_TRIGGERS: ReadonlySet<EffectTrigger> = new Set([
   "Static",
@@ -17,7 +18,7 @@ const CONTINUOUS_TRIGGERS: ReadonlySet<EffectTrigger> = new Set([
 ]);
 const EVENT_ACTIONS: ReadonlySet<unknown> = new Set(["SubTrigger", "Replacement"]);
 
-function canBeActivated({ place, effect }: Params): boolean {
+function canBeActivated({ place, effect }: EffectPlace): boolean {
   if (!CONTINUOUS_TRIGGERS.has(effect.trigger)) {
     return true;
   }
@@ -27,7 +28,7 @@ function canBeActivated({ place, effect }: Params): boolean {
   );
 }
 
-export function listEffectChanges({ place, effect }: Params): PartChange[] {
+export function listEffectChanges({ place, effect, keywordName }: Params): PartChange[] {
   const { path, value } = place.node;
   const isEffect = place.kind === ScriptPlaceKind.EFFECT.value;
   const isActivated = canBeActivated({ place, effect });
@@ -65,6 +66,17 @@ export function listEffectChanges({ place, effect }: Params): PartChange[] {
         changes: { condition },
         readKey: "condition",
       })),
+    ...(value.condition === undefined && keywordName !== undefined
+      ? [
+          {
+            value: "selfCustomKeyword",
+            labelKey: "customCards.editor.part.selfKeyword" as const,
+            path,
+            changes: { condition: { kind: "selfHasCustomKeyword", customKeyword: keywordName } },
+            readKey: "condition",
+          },
+        ]
+      : []),
     ...(isActivated && value.cost === undefined ? costParts : []).map(({ value: name, labelKey, cost }) => ({
       value: name,
       labelKey,

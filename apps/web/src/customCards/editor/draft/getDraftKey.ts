@@ -11,9 +11,18 @@ type Params = {
   artHash: string | null;
   artCrop: CustomCardArtCrop;
   script: ScriptDraft;
+  cardNumber: number | undefined;
 };
 
-export function getDraftKey({ facts, artMode, artHash, artCrop, script }: Params): string {
+export function getDraftKey({ facts, artMode, artHash, artCrop, script, cardNumber }: Params): string {
   const authorScript = script.origin === ScriptOrigin.SUGGESTION.value ? "" : script.text;
-  return JSON.stringify([facts, artMode, artHash, artCrop, authorScript, getScriptToSave({ facts, script })]);
+  return JSON.stringify([
+    facts,
+    artMode,
+    artHash,
+    artCrop,
+    authorScript,
+    getScriptToSave({ facts, script }),
+    cardNumber,
+  ]);
 }

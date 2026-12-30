@@ -1,4 +1,52 @@
 {
+  "releases.1.125.0-beta.summary": {
+    "en": "In Card Lab, your set can now have its own keywords and Tokens, and effects read like the text on a card.",
+    "pt-BR": "No Card Lab, seu set agora pode ter palavras-chave e Tokens próprios, e os efeitos aparecem como no texto de uma carta.",
+    "es": "En Card Lab, tu set ahora puede tener sus propias palabras clave y Tokens, y los efectos se leen como el texto de una carta.",
+    "it": "In Card Lab, il tuo set ora può avere parole chiave e Token propri, e gli effetti si leggono come il testo di una carta."
+  },
+  "releases.1.125.0-beta.feature.setKeywords": {
+    "en": "Create your own keywords in the Keywords tab of your set. Write the explanation in English, such as \"When this Digimon attacks, draw 1 card.\", and Aegis fills in the effects. Your cards can print the keyword, give it or look for it.",
+    "pt-BR": "Crie suas próprias palavras-chave na aba Palavras-chave do seu set. Escreva a explicação em inglês, como \"When this Digimon attacks, draw 1 card.\", e o Aegis preenche os efeitos. Suas cartas podem ter a palavra-chave, dar ela ou procurar por ela.",
+    "es": "Crea tus propias palabras clave en la pestaña Palabras clave de tu set. Escribe la explicación en inglés, como \"When this Digimon attacks, draw 1 card.\", y Aegis completa los efectos. Tus cartas pueden tener la palabra clave, darla o buscarla.",
+    "it": "Crea le tue parole chiave nella scheda Parole chiave del tuo set. Scrivi la spiegazione in inglese, come \"When this Digimon attacks, draw 1 card.\", e Aegis compila gli effetti. Le tue carte possono avere la parola chiave, darla o cercarla."
+  },
+  "releases.1.125.0-beta.feature.setTokens": {
+    "en": "A Digimon card in your set can be a Token, and effects of the same set can play it.",
+    "pt-BR": "Uma carta de Digimon do seu set pode ser um Token, e os efeitos do mesmo set podem jogar esse Token.",
+    "es": "Una carta de Digimon de tu set puede ser un Token, y los efectos del mismo set pueden jugarlo.",
+    "it": "Una carta Digimon del tuo set può essere un Token, e gli effetti dello stesso set possono giocarlo."
+  },
+  "releases.1.125.0-beta.feature.cardWording": {
+    "en": "The effect builder now uses the wording of official cards, such as \"[On Play]\" and \"By suspending this card\". Each timing also explains when it happens.",
+    "pt-BR": "O editor de efeitos agora usa o texto das cartas oficiais, como \"[On Play]\" e \"By suspending this card\". Cada momento também explica quando acontece.",
+    "es": "El editor de efectos ahora usa el texto de las cartas oficiales, como \"[On Play]\" y \"By suspending this card\". Cada momento también explica cuándo ocurre.",
+    "it": "L'editor degli effetti ora usa il testo delle carte ufficiali, come \"[On Play]\" e \"By suspending this card\". Ogni momento spiega anche quando avviene."
+  },
+  "releases.1.125.0-beta.feature.cardNumber": {
+    "en": "You can choose the number of a custom card until you publish it.",
+    "pt-BR": "Você pode escolher o número de uma carta customizada até publicar ela.",
+    "es": "Puedes elegir el número de una carta personalizada hasta que la publiques.",
+    "it": "Puoi scegliere il numero di una carta personalizzata finché non la pubblichi."
+  },
+  "releases.1.125.0-beta.feature.faceUpSecurity": {
+    "en": "Effects that work while the card is face up in security, such as \"[Security] [All Turns]\", now show the [Security] label in pink, on official and custom cards.",
+    "pt-BR": "Efeitos que funcionam com a carta virada para cima na segurança, como \"[Security] [All Turns]\", agora mostram [Security] em rosa, em cartas oficiais e customizadas.",
+    "es": "Los efectos que funcionan con la carta boca arriba en la seguridad, como \"[Security] [All Turns]\", ahora muestran [Security] en rosa, en cartas oficiales y personalizadas.",
+    "it": "Gli effetti che funzionano con la carta a faccia in su nella sicurezza, come \"[Security] [All Turns]\", ora mostrano [Security] in rosa, sulle carte ufficiali e personalizzate."
+  },
+  "releases.1.125.0-beta.fix.linkSecurity": {
+    "en": "Custom Link cards can now have a security effect.",
+    "pt-BR": "Cartas Link customizadas agora podem ter um efeito de segurança.",
+    "es": "Las cartas Link personalizadas ahora pueden tener un efecto de seguridad.",
+    "it": "Le carte Link personalizzate ora possono avere un effetto di sicurezza."
+  },
+  "releases.1.125.0-beta.fix.readingText": {
+    "en": "The Effects step in Card Lab no longer waits a long time on \"Reading your text…\" after an update of the site.",
+    "pt-BR": "A etapa Efeitos do Card Lab não demora mais para ler o texto depois de uma atualização do site.",
+    "es": "El paso Efectos de Card Lab ya no tarda mucho en leer el texto después de una actualización del sitio.",
+    "it": "Il passaggio Effetti di Card Lab non impiega più molto tempo a leggere il testo dopo un aggiornamento del sito."
+  },
   "releases.1.124.0-beta.summary": {
     "en": "\"Play from here\" in a replay now continues with the real order of the deck, Digi-Eggs and security stack.",
     "pt-BR": "\"Jogar daqui\" em um replay agora continua com a ordem real do deck, dos Digi-Eggs e da segurança.",

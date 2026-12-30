@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReadbackValueSegment } from "@aegis/shared/customCards/script/CustomScriptReadback";
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { setCustomScriptValue } from "@aegis/shared/customCards/script/setCustomScriptValue";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
@@ -18,6 +19,7 @@ import "@/customCards/editor/effects/effects.css";
 
 type Props = {
   script: CompiledCard;
+  rules?: CustomScriptRules;
   segment: ReadbackValueSegment;
   anchor: HTMLElement;
   messages: ReadbackMessages;
@@ -26,27 +28,39 @@ type Props = {
 };
 
 const DP_STEP = 1_000;
+const SET_KEYWORD_FIELDS: ReadonlySet<string> = new Set(["customKeyword", "customKeywords", "excludeCustomKeywords"]);
 
-export function ValueDialog({ script, segment, anchor, messages, onChoose, onClose }: Props) {
+export function ValueDialog({ script, rules, segment, anchor, messages, onChoose, onClose }: Props) {
   const { t, locale } = useTranslation();
   const isWide = useMediaQuery("(width >= 960px)");
   const { allowed, path, value } = segment;
   const { number: range, text: typed } = allowed;
   const [amount, setAmount] = useState(typeof value === "number" ? value : (range?.min ?? 0));
   const [text, setText] = useState(typeof value === "string" ? value : "");
+  const setNames = useMemo(() => {
+    const field = path.filter((part) => typeof part === "string").at(-1) ?? "";
+    if (field === "customTokens") {
+      return rules?.tokenNames;
+    }
+    return SET_KEYWORD_FIELDS.has(field) ? rules?.keywordNames : undefined;
+  }, [path, rules]);
   const choices = useMemo(
     () =>
       (path.at(-1) === "trigger"
-        ? listTriggerChoices(messages).map((trigger) => trigger.value)
-        : [...(allowed.values ?? []), ...(allowed.booleans ?? [])]
+        ? listTriggerChoices({ messages, rules }).map((trigger) => ({ choice: trigger.value, note: trigger.note }))
+        : [...(setNames ?? allowed.values ?? []), ...(allowed.booleans ?? [])].map((choice) => ({
+            choice,
+            note: undefined,
+          }))
       )
-        .filter((choice) => choice === value || setCustomScriptValue({ script, path, value: choice }).isValid)
-        .map((choice) => ({
+        .filter(({ choice }) => choice === value || setCustomScriptValue({ script, path, value: choice }).isValid)
+        .map(({ choice, note }) => ({
           choice,
+          note,
           value: String(choice),
           label: getValueLabel({ segment, value: choice, messages }),
         })),
-    [allowed, messages, path, script, segment, value],
+    [allowed, messages, path, rules, script, segment, setNames, value],
   );
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -59,7 +73,7 @@ export function ValueDialog({ script, segment, anchor, messages, onChoose, onClo
   }, []);
   const isDpAmount = Math.abs(amount) >= DP_STEP && amount % DP_STEP === 0;
   const formatNumber = (number: number) => number.toLocaleString(locale);
-  const canType = typed !== undefined;
+  const canType = typed !== undefined && !setNames?.length;
   const typedValue = text.trim();
 
   const title = t(getValueName({ script, path }));

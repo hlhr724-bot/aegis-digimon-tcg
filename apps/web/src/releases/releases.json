@@ -1,5 +1,35 @@
 [
   {
+    "version": "1.125.0-beta",
+    "releasedAt": "2026-12-30",
+    "summaryKey": "releases.1.125.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.125.0-beta.feature.setKeywords"
+      },
+      {
+        "textKey": "releases.1.125.0-beta.feature.setTokens"
+      },
+      {
+        "textKey": "releases.1.125.0-beta.feature.cardWording"
+      },
+      {
+        "textKey": "releases.1.125.0-beta.feature.cardNumber"
+      },
+      {
+        "textKey": "releases.1.125.0-beta.feature.faceUpSecurity"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.125.0-beta.fix.linkSecurity"
+      },
+      {
+        "textKey": "releases.1.125.0-beta.fix.readingText"
+      }
+    ]
+  },
+  {
     "version": "1.124.0-beta",
     "releasedAt": "2026-12-30",
     "summaryKey": "releases.1.124.0-beta.summary",

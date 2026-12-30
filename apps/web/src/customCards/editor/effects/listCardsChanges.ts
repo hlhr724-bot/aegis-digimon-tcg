@@ -6,6 +6,7 @@ import type { PartChange } from "@/customCards/editor/effects/PartChange";
 import { zonePlaces } from "@/customCards/editor/effects/zonePlaces";
 import type { TranslationKey } from "@/i18n/translationTypes";
 
+type Params = { place: ScriptPlace; keywordName?: string };
 type Facet = { value: string; labelKey: TranslationKey; changes: Readonly<Record<string, unknown>> };
 
 const OWNERS: readonly Facet[] = [
@@ -71,7 +72,7 @@ function listZones({ parent, owner, node }: ScriptPlace): Facet[] {
     .map(({ zone, labelKey }) => ({ value: `zone.${zone}`, labelKey, changes: { zone } }));
 }
 
-function listFilterFacets(place: ScriptPlace): Facet[] {
+function listFilterFacets({ place, keywordName }: Params): Facet[] {
   const { value: filter } = place.node;
   const lacks = (...keys: string[]) => keys.every((key) => filter[key] === undefined);
   const isCondition = place.parent?.familyName === "Condition";
@@ -106,6 +107,15 @@ function listFilterFacets(place: ScriptPlace): Facet[] {
             changes: { colors: [...colors, newColor] },
           },
         ]),
+    ...(keywordName !== undefined && lacks("customKeywords")
+      ? [
+          {
+            value: "customKeyword",
+            labelKey: "customCards.editor.part.keyword" as const,
+            changes: { customKeywords: [keywordName] },
+          },
+        ]
+      : []),
     ...listZones(place),
     ...(lacks("excludeSelf") && filter.controller !== "opponent" && filter.controllerDefault !== "opponent"
       ? [OTHER]
@@ -134,6 +144,9 @@ function listCountChanges({ parent }: ScriptPlace): PartChange[] {
     : [];
 }
 
-export function listCardsChanges(place: ScriptPlace): PartChange[] {
-  return [...listCountChanges(place), ...listFilterFacets(place).map((facet) => ({ ...facet, path: place.node.path }))];
+export function listCardsChanges({ place, keywordName }: Params): PartChange[] {
+  return [
+    ...listCountChanges(place),
+    ...listFilterFacets({ place, keywordName }).map((facet) => ({ ...facet, path: place.node.path })),
+  ];
 }

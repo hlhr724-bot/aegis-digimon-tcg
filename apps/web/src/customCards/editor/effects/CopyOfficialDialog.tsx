@@ -168,7 +168,13 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
                         script={script}
                         section={value}
                         effectIndexes={script.effects.flatMap((effect, index) =>
-                          getEffectSection({ effect, isDual: card.isDualCard === true }) === value ? [index] : [],
+                          getEffectSection({
+                            effect,
+                            isDual: card.isDualCard === true,
+                            isSecurityInMainText: !printedTexts.securityEffectText,
+                          }) === value
+                            ? [index]
+                            : [],
                         )}
                         showsCardDetails={value === CustomTextSection.EFFECT.value}
                         messages={messages}

@@ -24,6 +24,15 @@ it("adds official effects under the sentence of the author without sharing a use
   expect(new Set(second?.effects.map(({ sharedUseKey }) => sharedUseKey)).size).toBe(2);
 });
 
+it("adds a security effect under a [Security] sentence of the main text", () => {
+  const officialScript = JSON.stringify({
+    effects: [{ ...officialEffect, trigger: "Security", isSecurity: true, description: undefined }],
+  });
+  const security = { ...params, script: empty, officialScript };
+  expect(addOfficialEffect({ ...security, sentence: "[Security] Sing." })?.effects).toHaveLength(1);
+  expect(addOfficialEffect({ ...security, sentence: "[Main] Sing." })).toBeUndefined();
+});
+
 it("refuses an effect that would land in another section or that is not valid", () => {
   expect(addOfficialEffect({ ...params, script: empty, sentence: "Sing.", isDual: true })).toBeUndefined();
   expect(addOfficialEffect({ ...params, script: empty, sentence: "Sing.", officialScript: "{" })).toBeUndefined();

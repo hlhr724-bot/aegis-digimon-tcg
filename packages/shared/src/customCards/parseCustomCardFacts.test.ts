@@ -188,6 +188,11 @@ describe("special card types", () => {
     expect(definition).not.toHaveProperty("linkEffectText");
   });
 
+  it("accepts a security effect on a Link card", () => {
+    const securityEffectText = "[Security] Activate this card's [Main] effects.";
+    expect(build({ ...digimon, ...linkSide, securityEffectText })).toMatchObject({ securityEffectText, linkDp: 2000 });
+  });
+
   it.each([1000, 7000, 10_000])("accepts a link DP of %i and no link effect", (linkDp) => {
     const { linkEffectText: _linkEffectText, ...withoutEffect } = linkSide;
     const definition = build({ ...digimon, ...withoutEffect, linkDp });
@@ -224,6 +229,13 @@ describe("special card types", () => {
 
   it("raises the copy limit to the official value", () => {
     expect(build({ ...digimon, maxCountInDeck: 50 })?.maxCountInDeck).toBe(50);
+  });
+
+  it("lets a Token leave out its play cost and level, and keeps it out of decks", () => {
+    const { playCost: _playCost, ...printed } = digimonWithoutLevel;
+    const token = build({ ...printed, isToken: true });
+    expect(token).toMatchObject({ isToken: true, playCost: -1, maxCountInDeck: 0 });
+    expect(parseCustomCardFacts({ ...digimon, isToken: false })).not.toHaveProperty("facts.isToken");
   });
 
   it("uses a printed copy rule only as a complete line of the main effect", () => {
@@ -271,6 +283,9 @@ describe("rejected facts", () => {
     [{ secondForm: "Ultimate" }, ["secondForm"], "duplicate"],
     [{ secondForm: "Appmon", form: "" }, ["form"], "required"],
     [{ secondForm: "x".repeat(31) }, ["secondForm"], "too_long"],
+    [{ isToken: "yes" }, ["isToken"], "invalid_type"],
+    [{ isToken: true }, ["evoCosts"], "not_applicable"],
+    [{ isToken: true, evoCosts: [], maxCountInDeck: 50 }, ["maxCountInDeck"], "not_applicable"],
     [{ maxCountInDeck: 5 }, ["maxCountInDeck"], "out_of_range"],
     [{ maxCountInDeck: 51 }, ["maxCountInDeck"], "out_of_range"],
     [{ ...optionSide, optionName: " " }, ["optionName"], "required"],
@@ -299,7 +314,6 @@ describe("rejected facts", () => {
     [{ ...linkSide, linkRequirementText: `[Link] [${"x".repeat(90)}]: Cost 1` }, ["linkRequirementText"], "too_long"],
     [{ ...linkSide, linkEffectText: "x".repeat(1001) }, ["linkEffectText"], "too_long"],
     [{ ...linkSide, inheritedEffectText: "Draw 1." }, ["inheritedEffectText"], "not_applicable"],
-    [{ ...linkSide, securityEffectText: "Draw 1." }, ["securityEffectText"], "not_applicable"],
     [{ linkDp: 2000, ...optionSide }, ["linkDp"], "not_applicable"],
     [{ linkDp: 2000, overflowMemory: 3 }, ["linkDp"], "not_applicable"],
   ])("reports %j at %j as %s", (change, path, code) => {

@@ -11,6 +11,7 @@ import { useBotPreview } from "@/customCards/lab/workspace/useBotPreview";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
+import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
 import { getHalfScriptedSentences } from "@aegis/shared/customCards/getHalfScriptedSentences";
 import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
 import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardFacts";
@@ -36,6 +37,7 @@ import { getDraftKey } from "@/customCards/editor/draft/getDraftKey";
 import { getNextCardNumber } from "@/customCards/editor/draft/getNextCardNumber";
 import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
 import { getPrintedFacts } from "@/customCards/editor/draft/getPrintedFacts";
+import { isCardNumberTaken } from "@/customCards/editor/draft/isCardNumberTaken";
 import { getScriptStatus } from "@/customCards/editor/draft/getScriptStatus";
 import { getScriptToSave } from "@/customCards/editor/draft/getScriptToSave";
 import { listTextSections } from "@/customCards/editor/draft/listTextSections";
@@ -74,7 +76,7 @@ type Props = {
   cardNumber?: number;
   navigate: (route: AppRoute) => void;
   onNewCard: () => void;
-  onSetChanged: (set: OwnCustomSet) => void;
+  onSetChanged: (set: OwnCustomSet, savedNumber: number) => void;
 };
 
 const STEPS = Object.values(EditorStep);
@@ -86,6 +88,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const editorRef = useRef<HTMLDivElement>(null);
   const [savedCard] = useState(() => set.cards.find((card) => card.cardNumber === cardNumber));
   const [assignedNumber, setAssignedNumber] = useState(cardNumber);
+  const [chosenNumber, setChosenNumber] = useState(cardNumber);
   const [savedVersion, setSavedVersion] = useState(savedCard?.updatedAt ?? null);
   const [step, setStep] = useState<EditorStep>(EditorStep.DETAILS.value);
   const [textSection, setTextSection] = useState<CustomTextSection>(CustomTextSection.EFFECT.value);
@@ -95,6 +98,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const [artMode, setArtMode] = useState<CustomCardArtMode>(savedCard?.artMode ?? CustomCardArtMode.FRAMED.value);
   const [script, setScript] = useState(() =>
     createScriptDraft({
+      rules: getCustomScriptRules(set),
       card: savedCard,
       draft: savedCard && scriptDraftStorage.read({ setId, cardNumber: savedCard.cardNumber, facts: savedCard.facts }),
     }),
@@ -136,7 +140,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     ({ path, code }) => code !== CustomCardFactsProblemCode.REQUIRED.value && String(path[0]).endsWith("Text"),
   );
   const status = getScriptStatus({ facts: printedFacts, script });
-  const shownNumber = assignedNumber ?? getNextCardNumber(set) ?? 1;
+  const shownNumber = chosenNumber ?? assignedNumber ?? getNextCardNumber(set) ?? 1;
+  const isNumberTaken =
+    chosenNumber !== undefined && isCardNumberTaken({ set, cardNumber: chosenNumber, ownNumber: assignedNumber });
   const displayId = formatCustomCardDisplayId({ setCode, cardNumber: shownNumber });
   const shownArtMode = art.blob === null && art.hash === null ? CustomCardArtMode.NONE.value : artMode;
 
@@ -152,6 +158,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     artHash: art.hash ?? (art.blob && "pending"),
     artCrop: crop,
     script,
+    cardNumber: chosenNumber,
   });
   const [savedKey, setSavedKey] = useState(draftKey);
   const isDirty = draftKey !== savedKey;
@@ -253,10 +260,14 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     try {
       const acceptedArt = artMode === CustomCardArtMode.NONE.value ? null : await cardArt.requireAccepted();
       const latestSet = assignedNumber === undefined ? await customCardsApi.getMySet({ setId }) : set;
-      const targetNumber = assignedNumber ?? getNextCardNumber(latestSet);
+      const targetNumber = chosenNumber ?? assignedNumber ?? getNextCardNumber(latestSet);
       if (targetNumber === undefined) {
         throw new CustomCardsApiError({ status: 409, response: { error: CustomCardsError.LIMIT_REACHED.value } });
       }
+      if (isCardNumberTaken({ set: latestSet, cardNumber: targetNumber, ownNumber: assignedNumber })) {
+        throw new CustomCardsApiError({ status: 409, response: { error: CustomCardsError.CARD_NUMBER_TAKEN.value } });
+      }
+      const isNewNumber = targetNumber !== assignedNumber;
       const scriptToSave = getScriptToSave({ facts: printedFacts, script });
       const card = await saveCard({
         setId,
@@ -271,6 +282,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         artCrop: crop,
         script: scriptToSave,
         expectedUpdatedAt: savedVersion,
+        previousCardNumber: isNewNumber ? assignedNumber : undefined,
       });
       setSavedVersion(card.updatedAt);
       const isOwnDraft = scriptToSave === null && script.origin !== ScriptOrigin.SUGGESTION.value;
@@ -286,7 +298,10 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               }
             : undefined,
       });
-      if (assignedNumber === undefined) {
+      if (isNewNumber) {
+        if (assignedNumber !== undefined) {
+          scriptDraftStorage.write({ setId, cardNumber: assignedNumber });
+        }
         setAssignedNumber(targetNumber);
         window.history.replaceState(
           null,
@@ -300,9 +315,10 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         artHash: acceptedArt?.hash ?? art.hash ?? (art.blob && "pending"),
         artCrop: crop,
         script,
+        cardNumber: chosenNumber,
       });
       setSavedKey(nextKey);
-      onSetChanged(replaceSetCard({ set: latestSet, card }));
+      onSetChanged(replaceSetCard({ set: latestSet, card, previousCardNumber: assignedNumber }), card.cardNumber);
       return currentKey.current === nextKey;
     } catch (error) {
       setSaveError(error);
@@ -458,7 +474,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               onSelectSection={setTextSection}
               facts={facts}
               displayId={displayId}
-              isNumberAssigned={assignedNumber !== undefined}
+              cardNumber={shownNumber}
+              isNumberTaken={isNumberTaken}
+              onNumberChange={setChosenNumber}
               problems={problems}
               onChange={changeText}
             />
@@ -563,7 +581,9 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       ) : null}
       {isDeleting && assignedNumber !== undefined && savedVersion !== null ? (
         <ConfirmDialog
-          title={t("customCards.editor.delete.title", { card: displayId })}
+          title={t("customCards.editor.delete.title", {
+            card: formatCustomCardDisplayId({ setCode, cardNumber: assignedNumber }),
+          })}
           body={t("customCards.editor.delete.body")}
           confirmLabel={t("customCards.editor.delete.action")}
           cancelLabel={t("customCards.action.cancel")}

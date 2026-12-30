@@ -7,6 +7,7 @@ import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
 type Params = {
   set: OwnCustomSet;
   cardNumber?: number;
+  savedNumber?: number;
   suggest?: (request: Record<string, string>) => CustomScriptSuggestion | Response;
   answerSave?: () => Response | undefined;
   waitForSave?: () => Promise<void>;
@@ -15,10 +16,17 @@ type Params = {
 
 const NEW_CARD_NUMBER = 3;
 
-export function openCardEditor({ set, cardNumber, suggest, answerSave, waitForSave, answerImage }: Params) {
+export function openCardEditor({
+  set,
+  cardNumber,
+  savedNumber = cardNumber ?? NEW_CARD_NUMBER,
+  suggest,
+  answerSave,
+  waitForSave,
+  answerImage,
+}: Params) {
   const { setId } = set;
   const setPath = `/account/custom-sets/${setId}`;
-  const savedNumber = cardNumber ?? NEW_CARD_NUMBER;
   const savedCards: PutCustomCardRequest[] = [];
   const requests = stubLabFetch({
     [`GET ${setPath}`]: () => set,

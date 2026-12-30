@@ -1,6 +1,7 @@
 import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import type { MissingRequirement, RequirementRange } from "@/customCards/editor/effects/bindSentenceRequirements";
+import { isFaceUpSecurityEffect } from "@aegis/shared/customCards/isFaceUpSecurityEffect";
 import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { useMemo, useRef, useState } from "react";
@@ -9,6 +10,7 @@ import { addCustomScriptAction } from "@aegis/shared/customCards/script/addCusto
 import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import type { CustomScriptPath } from "@aegis/shared/customCards/script/CustomScriptProblem";
 import type { ReadbackValueSegment } from "@aegis/shared/customCards/script/CustomScriptReadback";
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import type { CustomScriptValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
 import { listScriptPlaces } from "@aegis/shared/customCards/script/listScriptPlaces";
 import { ScriptPlaceKind } from "@aegis/shared/customCards/script/ScriptPlaceKind";
@@ -38,6 +40,7 @@ import "@/customCards/editor/effects/effects.css";
 
 type Props = {
   script: CompiledCard;
+  rules?: CustomScriptRules;
   section: CustomTextSection;
   effectIndexes: readonly number[];
   sentence?: string;
@@ -67,6 +70,7 @@ const SECTION_TRIGGERS: Partial<Record<CustomTextSection, EffectTrigger>> = {
 
 export function SentenceEffects({
   script,
+  rules,
   section,
   effectIndexes,
   sentence,
@@ -85,7 +89,7 @@ export function SentenceEffects({
   const [dialog, setDialog] = useState<OpenDialog>();
   const [isRefused, setIsRefused] = useState(false);
   const readback = useMemo(() => readCustomScript(script), [script]);
-  const triggerChoices = useMemo(() => listTriggerChoices(messages), [messages]);
+  const triggerChoices = useMemo(() => listTriggerChoices({ messages, rules }), [messages, rules]);
   const effects = effectIndexes.flatMap((index) => {
     const effect = readback.effects[index];
     return effect ? [{ effect, index }] : [];
@@ -110,8 +114,8 @@ export function SentenceEffects({
   const firstTrigger = timing?.triggers.length === 1 ? timing.triggers[0] : undefined;
   const showsActions = !!firstTrigger || dialog?.kind === "action" || dialog?.kind === "firstAction";
   const actionChoices = useMemo(
-    () => rankActionChoices({ choices: showsActions ? listActionChoices({ messages, t }) : [], sentence }),
-    [showsActions, messages, sentence, t],
+    () => rankActionChoices({ choices: showsActions ? listActionChoices({ messages, t, rules }) : [], sentence }),
+    [showsActions, messages, sentence, t, rules],
   );
   const shortcuts = actionChoices.matches.length
     ? actionChoices.matches.filter((choice) => choice.note.length <= 80).slice(0, 3)
@@ -130,7 +134,8 @@ export function SentenceEffects({
       setDialog({ kind: "value", segment: target, token });
     });
 
-  function apply(validation: CustomScriptValidation, removedIndex?: number) {
+  function apply(change: CustomScriptValidation, removedIndex?: number) {
+    const validation = change.isValid && rules ? validateCustomScript(change.script, rules) : change;
     setDialog(undefined);
     setIsRefused(!validation.isValid);
     if (validation.isValid) {
@@ -242,7 +247,14 @@ export function SentenceEffects({
   return (
     <div ref={rootRef} className="cc-section-effects" tabIndex={-1}>
       {effects.map(({ effect, index }) => (
-        <EffectBlock key={index} effect={effect} number={index + 1} messages={messages} editing={getEditing(index)} />
+        <EffectBlock
+          key={index}
+          effect={effect}
+          number={index + 1}
+          isFaceUpSecurity={script.effects[index] && isFaceUpSecurityEffect(script.effects[index])}
+          messages={messages}
+          editing={getEditing(index)}
+        />
       ))}
       {cardDetails.map(({ path, segments }) => (
         <p key={path.join(".")} className="cc-card-detail">
@@ -323,6 +335,7 @@ export function SentenceEffects({
       {dialog?.kind === "value" ? (
         <ValueDialog
           script={script}
+          rules={rules}
           segment={dialog.segment}
           anchor={dialog.token}
           messages={messages}
@@ -351,6 +364,7 @@ export function SentenceEffects({
       {dialog?.kind === "parts" ? (
         <PartsDialog
           script={script}
+          rules={rules}
           effectIndex={dialog.effectIndex}
           messages={messages}
           onChange={(changed) => apply({ isValid: true, script: changed })}
@@ -363,11 +377,25 @@ export function SentenceEffects({
             label={t("customCards.editor.effect.whenTitle")}
             choices={[
               ...triggerChoices,
-              { value: KEYWORD_CHOICE, label: t("customCards.editor.effect.keyword"), note: "＜Blocker＞, ＜Rush＞…" },
+              ...(rules?.isKeywordBody
+                ? []
+                : [
+                    {
+                      value: KEYWORD_CHOICE,
+                      label: t("customCards.editor.effect.keyword"),
+                      note: "＜Blocker＞, ＜Rush＞…",
+                    },
+                  ]),
+              ...(rules?.keywordNames ?? []).map((name) => ({
+                value: `${KEYWORD_CHOICE}:${name}`,
+                label: t("customCards.editor.effect.keyword"),
+                note: `＜${name}＞`,
+              })),
             ]}
             onChoose={(chosen) => {
               const trigger = triggerChoices.find(({ value }) => value === chosen)?.value ?? null;
-              addEffects([createSectionEffect({ section, trigger, sentence })]);
+              const customKeyword = rules?.keywordNames?.find((name) => chosen === `${KEYWORD_CHOICE}:${name}`);
+              addEffects([createSectionEffect({ section, trigger, sentence, customKeyword })]);
             }}
           />
         </SheetDialog>

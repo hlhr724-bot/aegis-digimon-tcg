@@ -437,6 +437,15 @@ describe("template card face", () => {
     expect(overflows).toEqual([]);
   });
 
+  it.each([CardKind.Digimon, CardKind.Option])("prints the security text of a Link %s in the main box", (kind) => {
+    const { texts, layerNames, overflows } = layout({ ...link, kind, securityEffectText: "[Security] Gain 1 memory." });
+    const security = texts.find(({ text }) => text === "Security")?.y ?? 0;
+    expect(security).toBeGreaterThan(0);
+    expect(security).toBeLessThan(texts.find(({ text }) => text === "Draw 2")?.y ?? 0);
+    expect(layerNames.filter((name) => /^(inherited|security)-/.test(name))).toEqual([]);
+    expect(overflows).toEqual([]);
+  });
+
   it("uses only stored layers for a Link card of any color and cost", () => {
     const missing = [CardKind.Digimon, CardKind.Option]
       .flatMap((kind) =>

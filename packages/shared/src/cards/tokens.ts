@@ -1,3 +1,4 @@
+import { customCardDefinitions } from "#shared/customCards/customCardDefinitions";
 import { CardColor, CardKind } from "../schema/enums.js";
 import type { CardDefinition } from "./types.js";
 
@@ -142,6 +143,7 @@ function tok(
 
 /** Map PlayToken IR name tokens to synthetic card ids. */
 export function resolveTokenCardId(tokenName: string): string | undefined {
+  if (customCardDefinitions.get(tokenName)?.isToken) return tokenName;
   const slug = tokenName.replace(/\s+/g, "-");
   const direct = `TOKEN-${slug}`;
   if (tokenDefinitions.some((t) => t.cardId === direct)) return direct;
