@@ -367,6 +367,72 @@ function addSpectator({ room, accountId }: AddSpectatorParams): Client {
   return client;
 }
 
+describe("hidden cards in replays", () => {
+  const everySent = (room: AegisRoom, clients: Client[]) =>
+    JSON.stringify([
+      vi.mocked(room.broadcast).mock.calls,
+      ...clients.map((client) => vi.mocked(client.send).mock.calls),
+    ]);
+
+  it("delivers the real card order to players and spectators only after the match ends", async () => {
+    const { room, players, send } = await start();
+    const spectator = addSpectator({ room });
+    const clients = [...players, spectator];
+    const orders = room.state.players.map(({ deck, eggDeck, security }) =>
+      [deck, eggDeck, security].map((zone) => zone.map(({ cardId, instanceId }) => ({ cardId, instanceId }))),
+    );
+    const hiddenIds = orders.flat(2).map(({ instanceId }) => instanceId);
+    const sentDuringMatch = everySent(room, clients);
+    expect(hiddenIds.length).toBeGreaterThan(80);
+    expect(hiddenIds.filter((instanceId) => sentDuringMatch.includes(instanceId))).toEqual([]);
+    expect(sentDuringMatch).not.toContain(REPLAY_CHANNEL + '"');
+
+    send(players[0]!, "surrender");
+    for (const client of clients) {
+      await vi.waitFor(() => expect(replayOf(client)).toBeDefined());
+      const { hiddenCards } = replayOf(client)!;
+      const recorded = hiddenCards!.map(({ cards, changes }) => {
+        const last = (zone: "deck" | "eggDeck" | "security") => changes.filter((change) => change[zone]).at(-1)![zone]!;
+        return (["deck", "eggDeck", "security"] as const).map((zone) =>
+          last(zone).map((index) => ({ cardId: cards[index]!.cardId, instanceId: cards[index]!.instanceId })),
+        );
+      });
+      expect(recorded).toEqual(orders);
+    }
+  });
+
+  it.each([
+    { match: "a running series", bestOf: 3, mark: () => undefined },
+    { match: "a tournament", bestOf: 1, mark: (room: AegisRoom) => Reflect.set(room, "isTournamentRoom", true) },
+    {
+      match: "a private sealed game",
+      bestOf: 1,
+      mark: (room: AegisRoom) => Reflect.set(room, "privateSealedGameId", "g"),
+    },
+    {
+      match: "a match whose opponent does not share the deck",
+      bestOf: 1,
+      mark: (room: AegisRoom) => {
+        (Reflect.get(room, "deckOwnerBySeat") as Map<number, string>).set(1, "private-opponent");
+        Reflect.set(room, "accounts", () => ({
+          preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
+          recordRecentMatch: vi.fn<AccountStore["recordRecentMatch"]>(async () => {}),
+          pool: { query: async () => ({ rows: [] }) },
+        }));
+      },
+    },
+  ])("keeps the card order out of $match", async ({ bestOf, mark }) => {
+    const { room, players, send } = await start(bestOf);
+    const spectator = addSpectator({ room });
+    mark(room);
+    send(players[1]!, "surrender");
+    for (const client of [players[0]!, spectator]) {
+      await vi.waitFor(() => expect(replayOf(client)).toBeDefined());
+      expect(replayOf(client)).not.toHaveProperty("hiddenCards");
+    }
+  });
+});
+
 describe("spectator replay saving", () => {
   it("indexes a signed-in spectator's public recording and reuses the export on retry", async () => {
     const { room, players, send } = await start();

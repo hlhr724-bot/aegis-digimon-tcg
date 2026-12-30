@@ -301,7 +301,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "この報告はもう存在しません。",
   "settings.shareDeckAfterMatch": "対戦後にデッキを共有",
   "settings.shareDeckAfterMatchDesc":
-    "対戦終了後、対戦相手が開始時のデッキリストを閲覧・コピーできるようにします。初期設定で有効です。",
+    "対戦終了後、対戦相手が開始時のデッキリストを閲覧・コピーできるようにします。対戦のリプレイには、デッキの順番とセキュリティのカードも含まれます。初期設定で有効です。",
   "settings.shareDeckAfterMatchFailed": "設定を読み込むか保存できませんでした。再試行するか設定を開き直してください。",
   "overlay.useNegamon": "ネガーモンを使う",
   "overlay.negamonPlayDetail":

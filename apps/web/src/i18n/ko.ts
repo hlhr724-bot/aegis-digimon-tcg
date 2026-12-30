@@ -302,7 +302,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "이 신고는 더 이상 존재하지 않습니다.",
   "settings.shareDeckAfterMatch": "경기 후 내 덱 공유",
   "settings.shareDeckAfterMatchDesc":
-    "경기 종료 후 상대가 시작 덱 목록을 보고 복사할 수 있습니다. 기본으로 활성화됩니다.",
+    "경기 종료 후 상대가 시작 덱 목록을 보고 복사할 수 있습니다. 경기 리플레이에는 덱 순서와 시큐리티 카드도 포함됩니다. 기본으로 활성화됩니다.",
   "settings.shareDeckAfterMatchFailed": "설정을 불러오거나 저장하지 못했습니다. 다시 시도하거나 설정을 다시 여세요.",
   "overlay.useNegamon": "네거몬 사용",
   "overlay.negamonPlayDetail":

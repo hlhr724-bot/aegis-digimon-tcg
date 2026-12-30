@@ -7,6 +7,7 @@ import type {
   ReplayPositionSeat,
 } from "@aegis/shared/replays/practice/ReplayPosition";
 import { getReplayCardTimeline } from "@/replays/practice/getReplayCardTimeline";
+import { getReplayHiddenZones } from "@/replays/practice/getReplayHiddenZones";
 import { getUpcomingReplayCards } from "@/replays/practice/getUpcomingReplayCards";
 import type { ReplayFrameCard, ReplayFramePermanent, ReplayFramePlayer } from "@/replays/practice/ReplayFramePlayer";
 
@@ -66,7 +67,8 @@ function fillDeck(pool: Printing[], known: readonly (Printing | undefined)[]): R
 function buildSeat({ replay, index, owner, deck, random }: SeatParams): ReplayPositionSeat | undefined {
   const player = replay.frames[index]!.state.players[owner] as ReplayFramePlayer;
   const { identities } = getReplayCardTimeline(replay);
-  const upcoming = getUpcomingReplayCards({ replay, index, seat: owner });
+  const upcoming =
+    getReplayHiddenZones({ replay, index, seat: owner }) ?? getUpcomingReplayCards({ replay, index, seat: owner });
 
   const readUnder = (card: ReplayFrameCard): Printing => {
     if (card.cardId) return toPrinting(card);
