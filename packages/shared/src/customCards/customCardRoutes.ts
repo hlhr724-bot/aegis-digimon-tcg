@@ -7,6 +7,7 @@ export const customCardRoutes = {
   getMySet: { method: "GET", path: "/account/custom-sets/:setId" },
   updateSet: { method: "PATCH", path: "/account/custom-sets/:setId" },
   deleteSet: { method: "DELETE", path: "/account/custom-sets/:setId" },
+  copySet: { method: "POST", path: "/account/custom-sets/:setId/copies" },
   createCards: { method: "POST", path: "/account/custom-sets/:setId/cards" },
   putCard: { method: "PUT", path: "/account/custom-sets/:setId/cards/:cardNumber" },
   deleteCard: { method: "DELETE", path: "/account/custom-sets/:setId/cards/:cardNumber" },

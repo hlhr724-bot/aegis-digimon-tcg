@@ -14,6 +14,8 @@ export type CustomSetSummaryRow = CustomBuildSummaryRow & {
   visibility: CustomSetVisibility;
   listing_requested_at: string | null;
   moderation_state: CustomSetModerationState;
+  allows_copies: boolean;
+  updated_at: string;
   author_name: string;
   colors: CardColor[];
 };

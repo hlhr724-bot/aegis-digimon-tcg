@@ -20,8 +20,8 @@ import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetMod
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
-import { createCustomSetId } from "#api/customCards/createCustomSetId";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
+import { insertCustomSet } from "#api/customCards/insertCustomSet";
 import { readOwnCustomSet } from "#api/customCards/readOwnCustomSet";
 import { readOwnCustomSets } from "#api/customCards/readOwnCustomSets";
 import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomText";
@@ -58,21 +58,11 @@ export class CustomSetStore {
 
   async create({ accountId, input }: CreateSetParams): Promise<OwnCustomSet> {
     requireAllowedCustomText([input.setCode, input.name, input.description]);
-    const setId = createCustomSetId();
     return runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
-        const inserted = await database.query(
-          `INSERT INTO custom_sets (id, account_id, set_code, name, description, created_at, updated_at)
-           SELECT $1::text, $2::uuid, $3::text, $4::text, $5::text, $6::bigint, $6::bigint
-           FROM (SELECT count(*) AS total FROM custom_sets WHERE account_id=$2::uuid AND deleted_at IS NULL) owned
-           WHERE owned.total < $7::integer`,
-          [setId, accountId, input.setCode, input.name, input.description, Date.now(), customCardLimits.setsPerAccount],
-        );
-        if (inserted.rowCount !== 1) {
-          throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
-        }
+        const setId = await insertCustomSet({ database, accountId, input });
         return readOwnCustomSet({ database, accountId, setId });
       },
     });
@@ -105,7 +95,8 @@ export class CustomSetStore {
         const codeChanged = input.setCode !== undefined && input.setCode !== set.setCode;
         const hasNewContent = codeChanged || (input.name !== undefined && input.name !== set.name);
         await database.query(
-          `UPDATE custom_sets SET set_code=$2, name=$3, description=$4, cover_image_hash=$5, updated_at=$6 WHERE id=$1`,
+          `UPDATE custom_sets SET set_code=$2, name=$3, description=$4, cover_image_hash=$5, updated_at=$6,
+             allows_copies=$7 WHERE id=$1`,
           [
             setId,
             input.setCode ?? set.setCode,
@@ -113,6 +104,7 @@ export class CustomSetStore {
             input.description ?? set.description,
             input.coverImageHash === undefined ? set.coverImageHash : input.coverImageHash,
             hasNewContent ? Math.max(Date.now(), set.updatedAt + 1) : set.updatedAt,
+            input.allowsCopies ?? set.allowsCopies,
           ],
         );
         if (codeChanged) {

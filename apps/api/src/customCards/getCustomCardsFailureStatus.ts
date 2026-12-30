@@ -22,6 +22,7 @@ const statuses: Record<CustomCardsFailure["code"], number> = {
   [CustomCardsError.SCRIPT_TOO_LARGE.value]: 413,
   [CustomCardsError.NOT_PUBLISHED.value]: 409,
   [CustomCardsError.OWN_SET.value]: 403,
+  [CustomCardsError.COPY_NOT_ALLOWED.value]: 403,
   [CustomCardsError.REPORTS_CHANGED.value]: 409,
   [CustomCardsRouteError.AUTHENTICATION_REQUIRED.value]: 401,
   [CustomCardsRouteError.ADMIN_REQUIRED.value]: 403,

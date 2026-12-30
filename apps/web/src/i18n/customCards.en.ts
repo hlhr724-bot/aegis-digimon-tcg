@@ -100,6 +100,7 @@ export const customCardsEn = {
   "customCards.error.scriptTooLarge": "This script is too large. Remove actions you do not need.",
   "customCards.error.notPublished": "Publish this set first.",
   "customCards.error.ownSet": "This is your own set.",
+  "customCards.error.copyNotAllowed": "This set cannot be copied right now.",
   "customCards.mode.printedOnlyCount": "Printed only: {count}",
   "customCards.halfScripted.printedOnly": "Printed only: this never runs in a match",
 } as const;

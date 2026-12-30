@@ -23,6 +23,7 @@ type SetRow = {
   moderation_state: CustomSetModerationState;
   moderation_note: string | null;
   retired_card_numbers: number[];
+  allows_copies: boolean;
   updated_at: string;
 };
 
@@ -32,7 +33,7 @@ export async function readOwnCustomSets({ database, accountId }: Params): Promis
   const { rows: sets } = await database.query<SetRow>(
     `SELECT s.id, s.set_code, s.name, s.description, a.display_name AS author_name, s.cover_image_hash,
        s.last_played_at, s.visibility, s.listing_status, s.listing_note, s.moderation_state, s.moderation_note,
-       s.updated_at, s.retired_card_numbers
+       s.updated_at, s.retired_card_numbers, s.allows_copies
      FROM custom_sets s JOIN accounts a ON a.id=s.account_id
      WHERE s.account_id=$1 AND s.deleted_at IS NULL ORDER BY s.created_at, s.id`,
     [accountId],
@@ -66,6 +67,7 @@ export async function readOwnCustomSets({ database, accountId }: Params): Promis
       visibility: set.visibility,
       listing: { status: set.listing_status, note: set.listing_note },
       moderation: { state: set.moderation_state, note: set.moderation_note },
+      allowsCopies: set.allows_copies,
       cardCount: setCards.length,
       ...(set.retired_card_numbers.length > 0 ? { retiredCardNumbers: set.retired_card_numbers } : {}),
       updatedAt: Number(set.updated_at),

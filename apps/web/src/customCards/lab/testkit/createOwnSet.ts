@@ -40,6 +40,7 @@ export function createOwnSet(overrides: Partial<OwnCustomSet> = {}): OwnCustomSe
     visibility: CustomSetVisibility.UNLISTED.value,
     listing: { status: CustomListingStatus.NONE.value, note: null },
     moderation: { state: CustomSetModerationState.OK.value, note: null },
+    allowsCopies: false,
     cardCount: cards.length,
     updatedAt: EDITED_AT,
     showcaseDecks: [],

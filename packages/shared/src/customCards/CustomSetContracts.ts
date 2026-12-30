@@ -38,6 +38,7 @@ export interface OwnCustomSetSummary extends CustomSetProfile {
   visibility: CustomSetVisibility;
   listing: CustomListing;
   moderation: { state: CustomSetModerationState; note: string | null };
+  allowsCopies: boolean;
   cardCount: number;
   retiredCardNumbers?: number[];
   updatedAt: number;
@@ -84,6 +85,7 @@ export interface UpdateCustomSetResponse extends OwnCustomSet {
 export interface CustomSetPage extends CustomSetSummary {
   visibility: CustomSetVisibility;
   isOwner: boolean;
+  canCopy: boolean;
   libraryBuild: number | null;
   builds: CustomBuildSummary[];
 }
@@ -110,6 +112,7 @@ export interface UpdateCustomSetRequest {
   name?: string;
   description?: string;
   coverImageHash?: string | null;
+  allowsCopies?: boolean;
   visibility?: Exclude<CustomSetVisibility, typeof CustomSetVisibility.LISTED.value>;
 }
 

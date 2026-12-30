@@ -102,6 +102,7 @@ export const customCardsPtBR: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.scriptTooLarge": "Este script é grande demais. Remova as ações de que você não precisa.",
   "customCards.error.notPublished": "Publique este set primeiro.",
   "customCards.error.ownSet": "Este é o seu próprio set.",
+  "customCards.error.copyNotAllowed": "Este set não pode ser copiado agora.",
   "customCards.mode.printedOnlyCount": "Só impressas: {count}",
   "customCards.halfScripted.printedOnly": "Só impresso: isto nunca é executado na partida",
 };

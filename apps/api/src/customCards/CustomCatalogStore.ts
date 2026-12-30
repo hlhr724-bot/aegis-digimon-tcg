@@ -11,6 +11,7 @@ import { customBuildSummaryColumns } from "#api/customCards/customBuildSummaryCo
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { customSetSharedCondition } from "#api/customCards/customSetSharedCondition";
 import { customSetSummarySql } from "#api/customCards/customSetSummarySql";
+import { isCustomSetCopyable } from "#api/customCards/isCustomSetCopyable";
 import { toCustomBuildSummary, type CustomBuildSummaryRow } from "#api/customCards/toCustomBuildSummary";
 import { toCustomSetSummary, type CustomSetSummaryRow } from "#api/customCards/toCustomSetSummary";
 
@@ -60,6 +61,14 @@ export class CustomCatalogStore {
       ...toCustomSetSummary(set),
       visibility: set.visibility,
       isOwner,
+      canCopy:
+        !isOwner &&
+        isShared(set) &&
+        isCustomSetCopyable({
+          allowsCopies: set.allows_copies,
+          updatedAt: Number(set.updated_at),
+          publishedAt: Number(set.created_at),
+        }),
       libraryBuild: viewer === undefined ? null : await this.findLibraryBuild({ setId, accountId: viewer.id }),
       builds: await this.listPublishedBuilds(setId),
     };

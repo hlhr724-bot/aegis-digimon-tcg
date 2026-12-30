@@ -22,6 +22,7 @@ const ERROR_KEYS: Record<CustomCardsError, TranslationKey> = {
   [CustomCardsError.SCRIPT_TOO_LARGE.value]: "customCards.error.scriptTooLarge",
   [CustomCardsError.NOT_PUBLISHED.value]: "customCards.error.notPublished",
   [CustomCardsError.OWN_SET.value]: "customCards.error.ownSet",
+  [CustomCardsError.COPY_NOT_ALLOWED.value]: "customCards.error.copyNotAllowed",
   [CustomCardsError.REPORTS_CHANGED.value]: "customCards.error.reportsChanged",
 };
 

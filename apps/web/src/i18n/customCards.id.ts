@@ -104,6 +104,7 @@ export const customCardsId: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.scriptTooLarge": "Skrip ini terlalu besar. Hapus aksi yang tidak diperlukan.",
   "customCards.error.notPublished": "Terbitkan set ini terlebih dahulu.",
   "customCards.error.ownSet": "Ini set milik Anda sendiri.",
+  "customCards.error.copyNotAllowed": "Set ini tidak dapat disalin saat ini.",
   "customCards.mode.printedOnlyCount": "Hanya tercetak: {count}",
   "customCards.halfScripted.printedOnly": "Hanya tercetak: ini tidak pernah berjalan dalam pertandingan",
 };

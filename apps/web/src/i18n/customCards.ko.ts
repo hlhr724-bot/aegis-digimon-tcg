@@ -104,6 +104,7 @@ export const customCardsKo: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.scriptTooLarge": "스크립트가 너무 큽니다. 필요 없는 동작을 제거하세요.",
   "customCards.error.notPublished": "먼저 이 세트를 게시하세요.",
   "customCards.error.ownSet": "본인이 만든 세트입니다.",
+  "customCards.error.copyNotAllowed": "지금은 이 세트를 복사할 수 없습니다.",
   "customCards.mode.printedOnlyCount": "표기만: {count}",
   "customCards.halfScripted.printedOnly": "표기만: 대전에서 절대 실행되지 않습니다",
 };

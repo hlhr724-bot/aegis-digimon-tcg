@@ -55,6 +55,7 @@ export type CustomCardRouteContracts = RouteContracts<{
   getMySet: { request: null; response: OwnCustomSet };
   updateSet: { request: UpdateCustomSetRequest; response: UpdateCustomSetResponse };
   deleteSet: { request: null; response: null };
+  copySet: { request: null; response: OwnCustomSet };
   createCards: { request: CreateCustomSetCardsRequest; response: OwnCustomSet };
   putCard: { request: PutCustomCardRequest; response: CustomSetCard };
   deleteCard: { request: DeleteCustomCardRequest; response: null };

@@ -112,6 +112,7 @@ export const customCardsFr: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.scriptTooLarge": "Ce script est trop volumineux. Retirez les actions inutiles.",
   "customCards.error.notPublished": "Publiez d’abord ce set.",
   "customCards.error.ownSet": "C’est votre propre set.",
+  "customCards.error.copyNotAllowed": "Ce set ne peut pas être copié pour le moment.",
   "customCards.mode.printedOnlyCount": "Imprimé seulement : {count}",
   "customCards.halfScripted.printedOnly": "Imprimé seulement : ceci ne s’exécute jamais en match",
 };

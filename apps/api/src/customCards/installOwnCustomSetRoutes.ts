@@ -18,6 +18,7 @@ import { isCustomImageHash } from "@aegis/shared/customCards/isCustomImageHash";
 import { isCustomSetCode } from "@aegis/shared/customCards/isCustomSetCode";
 import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import type { AccountStore } from "#api/accounts/AccountStore";
+import { copyCustomSet } from "#api/customCards/copyCustomSet";
 import type { CustomCardRouter } from "#api/customCards/createCustomCardRouter";
 import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
@@ -62,6 +63,12 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
     name: "createSet",
     limiter: limitCreateSet,
     handler: ({ req, viewer }) => sets.create({ accountId: viewer.id, input: parseCreateSet(req.body) }),
+  });
+  installAccountRoute({
+    name: "copySet",
+    limiter: limitCreateSet,
+    handler: ({ req, viewer }) =>
+      copyCustomSet({ accounts, accountId: viewer.id, setId: getCustomSetIdParameter(req) }),
   });
   installAccountRoute({
     name: "listLibrary",
@@ -243,8 +250,12 @@ function parseCreateSet(body: unknown): CreateCustomSetRequest {
 }
 
 function parseUpdateSet(body: unknown): UpdateCustomSetRequest {
-  const { expectedDetails, setCode, name, description, coverImageHash, visibility } = parseCustomRequestBody(body);
+  const { expectedDetails, setCode, name, description, coverImageHash, visibility, allowsCopies } =
+    parseCustomRequestBody(body);
   const { DRAFT, UNLISTED } = CustomSetVisibility;
+  if (allowsCopies !== undefined && typeof allowsCopies !== "boolean") {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
   return {
     ...(expectedDetails !== undefined && { expectedDetails: parseCreateSet(expectedDetails) }),
     ...(setCode !== undefined && { setCode: parseSetCode(setCode) }),
@@ -254,6 +265,7 @@ function parseUpdateSet(body: unknown): UpdateCustomSetRequest {
     ...(visibility !== undefined && {
       visibility: parseCustomChoice({ value: visibility, entries: { DRAFT, UNLISTED } }),
     }),
+    ...(allowsCopies !== undefined && { allowsCopies }),
   };
 }
 

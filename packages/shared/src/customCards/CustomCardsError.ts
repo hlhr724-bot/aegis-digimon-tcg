@@ -18,6 +18,7 @@ export const CustomCardsError = {
   SCRIPT_TOO_LARGE: { name: "SCRIPT_TOO_LARGE", value: "script_too_large" },
   NOT_PUBLISHED: { name: "NOT_PUBLISHED", value: "not_published" },
   OWN_SET: { name: "OWN_SET", value: "own_set" },
+  COPY_NOT_ALLOWED: { name: "COPY_NOT_ALLOWED", value: "copy_not_allowed" },
   REPORTS_CHANGED: { name: "REPORTS_CHANGED", value: "reports_changed" },
 } as const;
 

@@ -6,19 +6,16 @@ import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { Account, AccountStore } from "#api/accounts/AccountStore";
 import { AvatarImageError, inspectAvatarImage, type AvatarImage } from "#api/accounts/avatarImage";
 import { moderateAvatarImage } from "#api/accounts/moderateAvatarImage";
-import type { Queryable } from "#api/db/migrator";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { CustomCardsRouteError } from "#api/customCards/CustomCardsRouteError";
 import { customSetSharedCondition } from "#api/customCards/customSetSharedCondition";
-import { customStorageLimits } from "#api/customCards/customStorageLimits";
-import { deleteUnusedCustomImages } from "#api/customCards/deleteUnusedCustomImages";
+import { requireCustomImageQuota } from "#api/customCards/requireCustomImageQuota";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
 
 type SetTarget = { accountId: string; setId: string };
 type SaveParams = { accountId: string; bytes: Buffer };
 type ReadParams = { hash: string; viewer: Pick<Account, "id" | "isAdmin"> | undefined };
-type QuotaParams = { accountId: string; hash: string; byteSize: number; database: Queryable };
 type StoredImage = { bytes: Buffer; contentType: string; isPublic: boolean };
 
 export class CustomImageStore {
@@ -35,7 +32,8 @@ export class CustomImageStore {
     await runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
-      work: (database) => requireQuota({ accountId, hash, byteSize: image.bytes.length, database }),
+      work: (database) =>
+        requireCustomImageQuota({ database, accountId, newImage: { hash, byteSize: image.bytes.length } }),
     });
     await requireAllowedImage(image);
     await runCustomCardsTransaction({
@@ -43,7 +41,7 @@ export class CustomImageStore {
       accountId,
       work: async (database) => {
         const now = Date.now();
-        await requireQuota({ accountId, hash, byteSize: image.bytes.length, database });
+        await requireCustomImageQuota({ database, accountId, newImage: { hash, byteSize: image.bytes.length } });
         await database.query(
           `INSERT INTO custom_images (hash, content_type, bytes, byte_size, width, height, created_at)
            VALUES ($1,$2,decode($3,'base64'),$4,$5,$6,$7) ON CONFLICT (hash) DO NOTHING`,
@@ -99,25 +97,6 @@ export class CustomImageStore {
     );
     return rows.length > 0;
   }
-}
-
-async function requireQuota(params: QuotaParams): Promise<void> {
-  if (await hasQuota(params)) {
-    return;
-  }
-  await deleteUnusedCustomImages(params);
-  if (!(await hasQuota(params))) {
-    throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
-  }
-}
-
-async function hasQuota({ accountId, hash, byteSize, database }: QuotaParams): Promise<boolean> {
-  const { rows } = await database.query<{ total: string | null }>(
-    `SELECT sum(i.byte_size) AS total FROM custom_image_uploads u JOIN custom_images i ON i.hash=u.hash
-     WHERE u.account_id=$1 AND u.hash<>$2`,
-    [accountId, hash],
-  );
-  return Number(rows[0]?.total ?? 0) + byteSize <= customStorageLimits.imageBytesPerAccount;
 }
 
 function inspectCustomImage(bytes: Buffer): AvatarImage {
