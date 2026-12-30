@@ -14,6 +14,7 @@ import type {
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
 import { isCustomCardNumber } from "@aegis/shared/customCards/isCustomCardNumber";
 import { isCustomImageHash } from "@aegis/shared/customCards/isCustomImageHash";
 import { isCustomSetCode } from "@aegis/shared/customCards/isCustomSetCode";
@@ -36,6 +37,7 @@ import { parseCustomRequestBody } from "#api/customCards/parseCustomRequestBody"
 import { parseCustomRevision } from "#api/customCards/parseCustomRevision";
 import { parseCustomText } from "#api/customCards/parseCustomText";
 import { readCustomImageBody } from "#api/customCards/readCustomImageBody";
+import { readCustomSetCards } from "#api/customCards/readCustomSetCards";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
 import { suggestScript } from "#api/customCards/suggestion/suggestScript";
@@ -150,9 +152,14 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
     limiter: limitSuggestion,
     handler: async ({ req, viewer }) => {
       const setId = getCustomSetIdParameter(req);
-      await requireOwnCustomSet({ database: accounts.pool, accountId: viewer.id, setId });
+      const { keywords } = await requireOwnCustomSet({ database: accounts.pool, accountId: viewer.id, setId });
       const request = parseSuggestScript(req.body);
-      return suggestScript({ index: await getSuggestionIndex(), request });
+      const cards = await readCustomSetCards({ database: accounts.pool, setId });
+      return suggestScript({
+        index: await getSuggestionIndex(),
+        request,
+        rules: getCustomScriptRules({ keywords, cards }),
+      });
     },
   });
   installAccountRoute({
