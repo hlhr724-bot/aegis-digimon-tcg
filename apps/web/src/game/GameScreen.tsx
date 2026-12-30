@@ -106,6 +106,7 @@ import { presentedSeats } from "./screen/model/presentedSeats";
 import { visibleBoard } from "./screen/model/visibleBoard";
 import { appFusionLive } from "./screen/model/appFusionLive";
 import { memoryPreviewInputs } from "./screen/model/memoryPreviewInputs";
+import { orderHandCandidatesFirst } from "@/game/screen/model/orderHandCandidatesFirst";
 import { spotlightRequest } from "./screen/model/spotlightRequest";
 import { triggerDetailsFor } from "./screen/model/triggerDetails";
 import { combatAnswers } from "./screen/combatAnswers";
@@ -1741,6 +1742,12 @@ function GameScreenSession({
             onInspect: setHandPreview,
           }
         : undefined;
+  const handPickCandidateIds = combatWindows.counterWindow
+    ? eligibleCounterHandIds
+    : (decisionView.viewerDecision?.options?.candidateInstanceIds ?? []);
+  const dockHandEntries = handSelection
+    ? orderHandCandidatesFirst({ entries: shownHandEntries, candidateInstanceIds: handPickCandidateIds })
+    : shownHandEntries;
   if (enlargedHandCount !== null && enlargedHandCount !== shownHandEntries.length)
     setEnlargedHandCount(shownHandEntries.length < enlargedHandCount ? null : shownHandEntries.length);
   const foldsHandForBoard = isViewingBoard && handSelection !== undefined;
@@ -2239,7 +2246,7 @@ function GameScreenSession({
       mainActionBlocked={mainActionBlocked || dnaChoosing}
       linkTargetsOfPermanent={linkTargetsOfPermanent}
       handEntries={handEntries}
-      shownHandEntries={shownHandEntries}
+      shownHandEntries={dockHandEntries}
       effectSourceMarks={effectSourceMarks}
       viewerTurnOrder={viewerTurnOrder}
       boardRef={boardRef}
@@ -2373,7 +2380,7 @@ function GameScreenSession({
         shownOpponent: shownOpp,
         breedingViewer: breedingYou,
         breedingOpponent: breedingOpp,
-        shownHandEntries,
+        shownHandEntries: dockHandEntries,
         shownHandCount,
         shownOpponentHandCount,
         revealed,

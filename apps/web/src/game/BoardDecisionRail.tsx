@@ -364,7 +364,9 @@ export function BoardSelectionRail({
 
   useEffect(() => {
     if (fieldSelection || attackSelection || isViewingBoard) return;
-    document.querySelector<HTMLElement>(".game-hand-dock .game-hand-card--pickable")?.focus({ preventScroll: true });
+    const candidate = document.querySelector<HTMLElement>(".game-hand-dock .game-hand-card--pickable");
+    candidate?.focus({ preventScroll: true });
+    candidate?.scrollIntoView?.({ inline: "center", block: "nearest", behavior: "instant" });
   }, [fieldSelection, attackSelection, isViewingBoard]);
 
   useEffect(() => {
