@@ -2,6 +2,7 @@
    badges and the card text. A keyword the glossary does not cover points at the card's
    own effect text instead. */
 
+import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistry";
 import { translator, type Translate } from "../i18n";
 import { KEYWORD_GLOSSARY, OFFICIAL_COMPREHENSIVE_RULES_URL } from "./keywordGlossary";
 
@@ -34,6 +35,10 @@ export function keywordBaseName(keyword: string): string {
  * modifier the permanent carries, or else the one its printed text names.
  */
 export function keywordReminder(keyword: string, t: Translate, securityAttackModifier?: number): string {
+  const customReminder = customKeywordRegistry.get(keyword)?.reminder;
+  if (customReminder) {
+    return customReminder;
+  }
   const name = keywordBaseName(keyword);
   const modifier = securityAttackModifier || Number(/[+-]\d+/.exec(keyword)?.[0] ?? 0);
   if (name === "SecurityAttack" && modifier) {

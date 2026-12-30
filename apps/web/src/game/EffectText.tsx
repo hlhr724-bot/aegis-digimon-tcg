@@ -9,18 +9,23 @@ import { getTranslatedKeywordReminder } from "@/i18n/getTranslatedKeywordReminde
 import "./EffectText.css";
 import { inlineInspectorKeywordLines } from "./arenaInspectorModel";
 import { KEYWORD_GLOSSARY, OFFICIAL_COMPREHENSIVE_RULES_URL } from "./keywordGlossary";
+import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistry";
 import { findCardMechanic } from "@/game/findCardMechanic";
 import { keywordRuleHintLink, normalizeKeywordBrackets } from "./keywordReminders";
 import { BadgeHint } from "./piece/BadgeHint";
 
 /** A printed keyword, explained on tap when the Comprehensive Rules define it. */
-type KeywordParams = { keyword: string; inspector: boolean };
+type KeywordParams = { keyword: string; inspector: boolean; cardId?: string };
 
-function KeywordMark({ keyword, inspector }: KeywordParams) {
+function KeywordMark({ keyword, inspector, cardId }: KeywordParams) {
   const translations = useCardTranslations();
   const resolved = resolveTranslatedKeyword({ keyword, translations });
-  const label = resolved.label;
-  const entry = Object.hasOwn(KEYWORD_GLOSSARY, resolved.base) ? KEYWORD_GLOSSARY[resolved.base] : undefined;
+  const name = keyword.replace(/^[＜<]|[＞>]$/g, "");
+  const tokenKeyword = customKeywordRegistry.get(name);
+  const label = tokenKeyword ? keyword.replace(name, () => tokenKeyword.name) : resolved.label;
+  const customKeyword = tokenKeyword ?? (cardId ? customKeywordRegistry.findPrinted({ cardId, name }) : undefined);
+  const officialEntry = Object.hasOwn(KEYWORD_GLOSSARY, resolved.base) ? KEYWORD_GLOSSARY[resolved.base] : undefined;
+  const entry = customKeyword?.reminder ? customKeyword : officialEntry;
   if (!entry) return <mark data-kind="keyword">{label}</mark>;
   return (
     <BadgeHint
@@ -122,7 +127,7 @@ export function EffectText({
       }
       const label = asciiBrackets ? normalizeKeywordBrackets(part) : part;
       if (/^[＜<].+[＞>]$/.test(part)) {
-        return <KeywordMark key={index} inspector={inspector} keyword={label} />;
+        return <KeywordMark key={index} inspector={inspector} keyword={label} cardId={cardId} />;
       }
       return <span key={index}>{label}</span>;
     });
