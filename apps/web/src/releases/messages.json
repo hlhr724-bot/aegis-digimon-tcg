@@ -1,4 +1,40 @@
 {
+  "releases.1.121.0-beta.summary": {
+    "en": "You can now make your own cards in Card Lab, publish them as a set and play them in the Custom queue, against the bot or in a private room.",
+    "pt-BR": "Agora você pode criar suas próprias cartas no Card Lab, publicar como um set e jogar com elas na Fila Custom, contra o bot ou em uma sala privada.",
+    "es": "Ahora puedes crear tus propias cartas en Card Lab, publicarlas como un set y jugarlas en la Cola Custom, contra el bot o en una sala privada.",
+    "it": "Ora puoi creare le tue carte in Card Lab, pubblicarle come set e giocarle nella Coda Custom, contro il bot o in una stanza privata."
+  },
+  "releases.1.121.0-beta.feature.cardLab": {
+    "en": "In Card Lab, you can make cards and group them into sets. Write the effect text, and Aegis suggests how the effect works in a match. You can also paste many cards at once.",
+    "pt-BR": "No Card Lab, você cria cartas e junta elas em sets. Escreva o texto do efeito, e o Aegis sugere como ele funciona na partida. Também dá para colar várias cartas de uma vez.",
+    "es": "En Card Lab, puedes crear cartas y agruparlas en sets. Escribe el texto del efecto y Aegis sugiere cómo funciona en la partida. También puedes pegar varias cartas a la vez.",
+    "it": "In Card Lab puoi creare carte e raggrupparle in set. Scrivi il testo dell'effetto e Aegis suggerisce come funziona in partita. Puoi anche incollare più carte insieme."
+  },
+  "releases.1.121.0-beta.feature.customPlay": {
+    "en": "Play with custom cards in the Custom queue, against the bot or in a private room. These matches do not count for Ranked.",
+    "pt-BR": "Jogue com cartas customizadas na Fila Custom, contra o bot ou em uma sala privada. Essas partidas não contam para a Ranked.",
+    "es": "Juega con cartas personalizadas en la Cola Custom, contra el bot o en una sala privada. Estas partidas no cuentan para Ranked.",
+    "it": "Gioca con carte personalizzate nella Coda Custom, contro il bot o in una stanza privata. Queste partite non contano per la Ranked."
+  },
+  "releases.1.121.0-beta.feature.shareSets": {
+    "en": "Share your set with a link, or ask the staff to show it in Browse sets. If you allow copies, other players can use \"Copy and edit\" to start from your set.",
+    "pt-BR": "Compartilhe seu set com um link ou peça à equipe para mostrar ele em Explorar sets. Se você permitir cópias, outros jogadores podem usar \"Copiar e editar\" para começar a partir do seu set.",
+    "es": "Comparte tu set con un enlace o pide al equipo que lo muestre en Explorar sets. Si permites copias, otros jugadores pueden usar \"Copiar y editar\" para empezar desde tu set.",
+    "it": "Condividi il tuo set con un link o chiedi allo staff di mostrarlo in Esplora i set. Se permetti le copie, altri giocatori possono usare \"Copia e modifica\" per partire dal tuo set."
+  },
+  "releases.1.121.0-beta.fix.lalamonDp": {
+    "en": "Lalamon (ST24-08) now has 2000 DP, as printed on the card. Before, it had 1000 DP.",
+    "pt-BR": "Lalamon (ST24-08) agora tem 2000 DP, como está impresso na carta. Antes, tinha 1000 DP.",
+    "es": "Lalamon (ST24-08) ahora tiene 2000 DP, como está impreso en la carta. Antes tenía 1000 DP.",
+    "it": "Lalamon (ST24-08) ora ha 2000 DP, come stampato sulla carta. Prima aveva 1000 DP."
+  },
+  "releases.1.121.0-beta.fix.hardWord": {
+    "en": "The word filter no longer refuses the English word \"hard\" in deck names, comments and the forum.",
+    "pt-BR": "O filtro de palavras não recusa mais a palavra inglesa \"hard\" em nomes de deck, comentários e no fórum.",
+    "es": "El filtro de palabras ya no rechaza la palabra inglesa \"hard\" en nombres de decks, comentarios y el foro.",
+    "it": "Il filtro delle parole non rifiuta più la parola inglese \"hard\" nei nomi dei mazzi, nei commenti e nel forum."
+  },
   "releases.1.120.0-beta.summary": {
     "en": "Shakamon (EX14-025) is now playable. Artiomon and three other cards show the right effect text in prompts, and long keywords fit inside effect notices.",
     "pt-BR": "Shakamon (EX14-025) já está disponível para jogar. Artiomon e mais três cartas mostram o texto de efeito certo nos pedidos, e palavras-chave longas cabem nos avisos de efeito.",
