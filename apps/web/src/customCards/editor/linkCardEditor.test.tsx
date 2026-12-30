@@ -158,7 +158,7 @@ describe("Link cards in the card editor", () => {
       openEffects();
     };
     const expectOneSection = async () => {
-      expect(await screen.findByText("When this card is checked in security")).toBeTruthy();
+      expect((await screen.findByRole("article", { name: "Effect 1" })).textContent).toContain("[Security]");
       expect(screen.queryByRole("region", { name: "Security effect" })).toBeNull();
     };
 
@@ -204,7 +204,7 @@ describe("Link cards in the card editor", () => {
     openEffects();
     const main = within(await screen.findByRole("region", { name: "Effect" }));
     fireEvent.click(await main.findByRole("button", { name: "Build this effect" }));
-    expect(await main.findByText("During all turns")).toBeTruthy();
+    expect((await main.findByRole("article", { name: "Effect 1" })).textContent).toContain("[All Turns]");
     expect(main.getByText("Works while this card is face up in security.")).toBeTruthy();
     expect(main.getByText("[Security]").dataset["faceUpSecurity"]).toBe("true");
     const security = within(screen.getByRole("region", { name: "Security effect" }));

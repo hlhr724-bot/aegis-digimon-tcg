@@ -70,12 +70,22 @@ const SUBJECT_FIRST_ACTIONS: ReadonlySet<string> = new Set([
   "Battle",
   "ConditionalBranch",
   "CostModifier",
+  "GainCustomKeyword",
+  "GainKeyword",
   "GrantCanAttackUnsuspended",
   "GrantImmunity",
   "GrantStatic",
+  "ModifyDP",
   "Replacement",
   "Restrict",
   "SubTrigger",
+]);
+const TARGET_COUNTED_ACTIONS: ReadonlySet<string> = new Set([
+  "GainCustomKeyword",
+  "GainKeyword",
+  "GrantImmunity",
+  "GrantStatic",
+  "ModifyDP",
 ]);
 const ACTION_WRAPPERS = [
   "scaling",
@@ -281,9 +291,16 @@ function readDetail({ node, key }: FieldParams): ReadbackSegment[] {
     : [buildText({ name: "generic.field", params: { name: [{ type: "name", name: key }], value: segments } })];
 }
 
+function isRepeatedZone({ node, key }: FieldParams): boolean {
+  const { target, from } = node.value;
+  const zone = isScriptObject(target) && isScriptObject(target.filter) ? target.filter.zone : undefined;
+  const places = Array.isArray(from) ? from : [from];
+  return key === "from" && OWNED_ZONES.has(zone) && places.length === 1 && places[0] === zone;
+}
+
 function readRemainingDetails(node: ReadbackNode): ReadbackSegment[][] {
   return Object.keys(node.value)
-    .filter((key) => !node.consumed.has(key) && !ANNOTATION_KEYS.has(key))
+    .filter((key) => !node.consumed.has(key) && !ANNOTATION_KEYS.has(key) && !isRepeatedZone({ node, key }))
     .map((key) => readDetail({ node, key }));
 }
 
@@ -295,7 +312,7 @@ function isPluralNode({ node, placeholders }: { node: ReadbackNode; placeholders
   if (node.familyName === "AuraAction.effect") {
     return node.phrase.isPlural === true;
   }
-  if (node.variantName.startsWith("GrantStatic") || node.variantName === "GrantImmunity") {
+  if (TARGET_COUNTED_ACTIONS.has(node.variantName.split("/")[0] ?? "")) {
     return hasPluralTarget(node.value);
   }
   const quantity = placeholders
@@ -333,15 +350,41 @@ function getImpliedOwner({
   return isImplied ? "mine" : undefined;
 }
 
+function readSubjectEvent(node: ReadbackNode): ReadbackSegment[] | undefined {
+  const { event, sourceFilter } = node.value;
+  const labelName = `value.subjectEvent.${String(event)}`;
+  if (node.familyName !== "Action" || !isScriptObject(sourceFilter) || !getReadbackMessageKey(labelName)) {
+    return undefined;
+  }
+  const { controller = sourceFilter.controllerDefault, isSelfRef, zone } = sourceFilter;
+  const isOwned = !isSelfRef && !OWNED_ZONES.has(zone) && (controller === "mine" || controller === "opponent");
+  const subject = readField({ node, key: "sourceFilter", phrase: { isCounted: isOwned } });
+  const [verb] = readField({ node, key: "event" });
+  return verb?.type === "value"
+    ? [
+        buildText({
+          name: isOwned ? "subjectEvent.owned" : "subjectEvent",
+          params: { subject, event: [{ ...verb, labelKey: getReadbackMessageKey(labelName) }] },
+        }),
+      ]
+    : undefined;
+}
+
 function readTemplate(node: ReadbackNode): ReadbackSegment[] {
-  const template = findReadbackTemplate(node);
+  const subjectEvent = readSubjectEvent(node);
+  const { sourceFilter: _subject, ...valueWithoutSubject } = node.value;
+  const template = findReadbackTemplate(subjectEvent ? { ...node, value: valueWithoutSubject } : node);
   const { discriminator } = node.family;
   if (discriminator !== undefined) {
     node.consumed.add(discriminator);
   }
   if (template === undefined) {
-    return discriminator === undefined || node.value[discriminator] === undefined
-      ? []
+    if (discriminator === undefined || node.value[discriminator] === undefined) {
+      return [];
+    }
+    const plainName = `actionName.${node.variantName.split("/")[0]}`;
+    return node.familyName === "Action" && getReadbackMessageKey(plainName) !== undefined
+      ? [buildText({ name: plainName })]
       : [buildText({ name: "generic.action", params: { kind: [{ type: "name", name: node.variantName }] } })];
   }
   const { key, placeholders } = template;
@@ -356,6 +399,9 @@ function readTemplate(node: ReadbackNode): ReadbackSegment[] {
   const isCounted = isNone || placeholders.some((placeholder) => QUANTITY_KEYS.has(placeholder));
   const params = Object.fromEntries(
     placeholders.map((placeholder) => {
+      if (placeholder === "event" && subjectEvent) {
+        return [placeholder, subjectEvent];
+      }
       const impliedOwner = getImpliedOwner({ node, placeholder, placeholders });
       return [placeholder, readField({ node, key: placeholder, phrase: { isPlural, isCounted, impliedOwner } })];
     }),
@@ -491,13 +537,22 @@ function readTarget(node: ReadbackNode): ReadbackSegment[] {
   return withDetails({ node, sentence: [buildText({ name: template?.key ?? "Target", params })] });
 }
 
+type WrapperParams = { key: (typeof ACTION_WRAPPERS)[number]; value?: ScriptValue; isSubjectFirst: boolean };
+
+function getWrapperName({ key, value, isSubjectFirst }: WrapperParams): string {
+  if (key === "cost" && typeof value === "number") {
+    return "wrap.memoryCost";
+  }
+  return key === "optional" && isSubjectFirst ? "wrap.optionalClause" : `wrap.${key}`;
+}
+
 function wrapAction({ node, sentence }: { node: ReadbackNode; sentence: ReadbackSegment[] }): ReadbackSegment[] {
   const isSubjectFirst =
     SUBJECT_FIRST_ACTIONS.has(node.variantName.split("/")[0] ?? "") || node.value.controller === "opponent";
   return ACTION_WRAPPERS.filter((key) => node.value[key] !== undefined && !node.consumed.has(key)).reduce(
     (wrapped, key) => [
       buildText({
-        name: key === "optional" && isSubjectFirst ? "wrap.optionalClause" : `wrap.${key}`,
+        name: getWrapperName({ key, value: node.value[key], isSubjectFirst }),
         params: { sentence: wrapped, value: readField({ node, key }) },
       }),
     ],

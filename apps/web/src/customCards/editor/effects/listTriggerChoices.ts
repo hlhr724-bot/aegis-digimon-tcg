@@ -1,7 +1,6 @@
 import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { customKeywordTriggers } from "@aegis/shared/customCards/script/customKeywordTriggers";
 import { listCustomScriptTriggers } from "@aegis/shared/customCards/script/listCustomScriptTriggers";
-import { PRINTED_TIMING_LABELS } from "@aegis/shared/effects/printedClauses";
 import type { EffectTrigger } from "@aegis/shared/effects/ir/triggers";
 import { capitalizeFirst } from "@/customCards/editor/effects/capitalizeFirst";
 import type { ReadbackMessages } from "@/customCards/editor/effects/ReadbackMessages";
@@ -29,11 +28,11 @@ export function listTriggerChoices({ messages, rules }: Params): TriggerChoice[]
   const keywordTriggers: readonly EffectTrigger[] = customKeywordTriggers;
   const usable = rules?.isKeywordBody ? triggers.filter((trigger) => keywordTriggers.includes(trigger)) : triggers;
   return usable.map((trigger) => {
-    const printed = PRINTED_TIMING_LABELS[trigger];
+    const meaning = messages[`customCards.readback.triggerMeaning.${trigger}`];
     return {
       value: trigger,
       label: capitalizeFirst(messages[`customCards.readback.value.trigger.${trigger}`] ?? trigger),
-      ...(printed !== undefined && { note: `[${printed}]` }),
+      ...(meaning !== undefined && { note: capitalizeFirst(meaning) }),
     };
   });
 }

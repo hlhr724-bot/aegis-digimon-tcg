@@ -58,7 +58,7 @@ describe("custom keywords in card scripts", () => {
     const script = { effects: [printed, { trigger: "OnPlay", actions: [gained] }] };
     const text = renderCustomScriptReadback({ readback: readCustomScript(script as unknown as AuthorScript) });
     expect(text).toContain("Has <Berserk>");
-    expect(text).toContain("Give 1 of your Digimon without <Last Stand> <Last Stand> for the turn.");
+    expect(text).toContain("1 of your Digimon without <Last Stand> gains <Last Stand> for the turn.");
   });
 });
 

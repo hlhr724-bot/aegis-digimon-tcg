@@ -22,6 +22,8 @@ function printSegments(segments: readonly ReadbackSegment[]): string {
     .join("")
     .replace(/<([^<>]+)>/g, "＜$1＞")
     .replace(/\b1 cards\b/g, "1 card")
+    .replaceAll(" (if you decline, stop here)", "")
+    .replaceAll(" while this effect is active", "")
     .trim();
 }
 
@@ -51,7 +53,7 @@ function printBody(effect: CardEffect): string {
     body = `${printSegments(readback.optional)}: ${body}`;
   }
   if (readback.cost) {
-    body = `by paying this cost: ${printSegments(readback.cost)}, ${body}`;
+    body = `by ${printSegments(readback.cost)}, ${body}`;
   }
   if (readback.condition) {
     body = `if ${printSegments(readback.condition)}, ${body}`;

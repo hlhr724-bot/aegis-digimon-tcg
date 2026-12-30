@@ -1,7 +1,6 @@
 import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { listCustomScriptActions } from "@aegis/shared/customCards/script/listCustomScriptActions";
 import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
-import { renderReadbackSegments } from "@aegis/shared/customCards/script/renderReadbackSegments";
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import { capitalizeFirst } from "@/customCards/editor/effects/capitalizeFirst";
@@ -135,13 +134,10 @@ export function listActionChoices({ messages, t, rules = {} }: Params): ActionCh
       return [];
     }
     const { effects } = readCustomScript({ effects: [{ trigger: "Main", actions: [action] }] });
-    const name = renderReadbackSegments({ segments: [{ type: "name", name: kind }] })
-      .map(({ text }) => text)
-      .join("");
     return [
       {
         value: kind,
-        label: known ? t(known.labelKey) : capitalizeFirst(name),
+        label: known ? t(known.labelKey) : capitalizeFirst(messages[`customCards.readback.actionName.${kind}`] ?? kind),
         note: getReadbackText({ segments: effects[0]?.actions[0]?.segments ?? [], messages }),
         action,
       },

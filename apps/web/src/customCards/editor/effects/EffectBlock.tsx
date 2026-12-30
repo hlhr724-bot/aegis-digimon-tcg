@@ -6,6 +6,7 @@ import type {
   ReadbackValueSegment,
 } from "@aegis/shared/customCards/script/CustomScriptReadback";
 import { getEffectDetails } from "@/customCards/editor/effects/getEffectDetails";
+import { getPartSegments } from "@/customCards/editor/effects/getPartSegments";
 import { getReadbackText } from "@/customCards/editor/effects/getReadbackText";
 import type { ReadbackMessages } from "@/customCards/editor/effects/ReadbackMessages";
 import { ReadbackSentence } from "@/customCards/editor/effects/ReadbackSentence";
@@ -64,10 +65,11 @@ export function EffectBlock({ effect, number, isFaceUpSecurity = false, messages
       </header>
       {isFaceUpSecurity ? <p>{t("customCards.editor.effect.faceUpSecurity")}</p> : null}
       {PART_KEYS.map((key) => {
-        const segments = effect[key];
-        if (!segments) {
+        const value = effect[key];
+        if (!value) {
           return null;
         }
+        const segments = getPartSegments({ key, segments: value });
         const removeLabel =
           key === "frequency"
             ? t("customCards.editor.effect.removeLimit")

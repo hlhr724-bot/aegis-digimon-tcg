@@ -13,6 +13,13 @@ it("offers only actions that Aegis can run, most used first", () => {
   expect(choices.slice(0, 2).map(({ note }) => note)).toEqual(["Draw 1 card", "Delete 1 of your opponent's Digimon"]);
 });
 
+it("names every action in plain words", () => {
+  const isPlainName = ({ value, label }: { value: string; label: string }) =>
+    label.startsWith("customCards.editor.actionName.") ||
+    (label !== value && !/[a-z][A-Z]/.test(label.replace("DigiXros", "")));
+  expect(choices.filter((choice) => !isPlainName(choice)).map(({ value }) => value)).toEqual([]);
+});
+
 it("offers the keywords and Tokens of the set only when it has them", () => {
   const rules = { keywordNames: ["Berserk"], tokenNames: ["Sparkling"] };
   const setActions = ["PlayCustomToken", "GainCustomKeyword"];

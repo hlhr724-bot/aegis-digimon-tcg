@@ -138,12 +138,12 @@ describe("parts an author can add to an effect", () => {
   it("narrows the chosen cards and shows the new sentence", () => {
     const script = createScript([deleteAction]);
     const { note, script: changed } = choose({ script, kind: "cards", value: "levelAtMost" });
-    expect(note).toBe("1 of your opponent's Digimon with a level of at most 4");
+    expect(note).toBe("1 of your opponent's Digimon of level 4 or lower");
     expect(openPlace({ script: changed, kind: "cards" }).choices.map(({ value }) => value)).not.toContain(
       "levelAtLeast",
     );
     const removal = openPlace({ script: changed, kind: "cards" }).removals.find(({ label }) => /level/.test(label));
-    expect(removal?.label).toBe("A card with a level of at most 4");
+    expect(removal?.label).toBe("A card of level 4 or lower");
     expect(removal?.script).toEqual(script);
   });
 
