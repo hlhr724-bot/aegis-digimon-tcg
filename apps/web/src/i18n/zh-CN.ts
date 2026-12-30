@@ -294,7 +294,8 @@ const interfaceMessages = {
   "roadmap.admin.failure.already_published": "此报告已在路线图上。",
   "roadmap.admin.failure.source_not_found": "此报告已不存在。",
   "settings.shareDeckAfterMatch": "对局结束后分享我的卡组",
-  "settings.shareDeckAfterMatchDesc": "允许对手在对局结束后查看并复制我的初始卡组列表。默认开启。",
+  "settings.shareDeckAfterMatchDesc":
+    "允许对手在对局结束后查看并复制我的初始卡组列表。对局回放还会包含我的卡组顺序和安防卡。默认开启。",
   "settings.shareDeckAfterMatchFailed": "无法加载或保存此设置。请重试或重新打开设置。",
   "overlay.useNegamon": "使用尼格兽",
   "overlay.negamonPlayDetail":

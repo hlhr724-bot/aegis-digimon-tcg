@@ -298,7 +298,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "Laporan ini sudah tidak ada.",
   "settings.shareDeckAfterMatch": "Bagikan deck saya setelah pertandingan",
   "settings.shareDeckAfterMatchDesc":
-    "Izinkan lawan melihat dan menyalin daftar deck awal setelah pertandingan. Aktif secara bawaan.",
+    "Izinkan lawan melihat dan menyalin daftar deck awal setelah pertandingan. Replay pertandingan juga memuat urutan deck dan kartu Security Anda. Aktif secara bawaan.",
   "settings.shareDeckAfterMatchFailed": "Gagal memuat atau menyimpan pengaturan. Coba lagi atau buka ulang pengaturan.",
   "overlay.useNegamon": "Gunakan Negamon",
   "overlay.negamonPlayDetail":

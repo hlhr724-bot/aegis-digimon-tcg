@@ -137,6 +137,24 @@ it("accepts legacy replays and bounded optional deck snapshots but rejects malfo
   ).toBe(false);
 });
 
+it("accepts recorded hidden cards but rejects orders that point outside the card list", () => {
+  const replay = buildReplay();
+  const cards = [{ instanceId: "a", cardId: "BT1-010", artId: "" }];
+  const withHidden = (changes: unknown, listed: unknown = cards) => ({
+    ...replay,
+    hiddenCards: [
+      { cards: listed, changes },
+      { cards: [], changes: [] },
+    ],
+  });
+  expect(validateReplay(withHidden([{ frame: 0, deck: [0], eggDeck: [], security: [] }]))).toBe(true);
+  expect(validateReplay(withHidden([{ frame: 0, deck: [1] }]))).toBe(false);
+  expect(validateReplay(withHidden([{ frame: 0, security: ["0"] }]))).toBe(false);
+  expect(validateReplay(withHidden([{ deck: [0] }]))).toBe(false);
+  expect(validateReplay(withHidden([], [{ instanceId: "a", cardId: 1, artId: "" }]))).toBe(false);
+  expect(validateReplay({ ...replay, hiddenCards: [{ cards, changes: [] }] })).toBe(false);
+});
+
 it("waits for final animations when stepping to the last action while paused", () => {
   vi.useFakeTimers();
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });

@@ -1,4 +1,22 @@
 {
+  "releases.1.124.0-beta.summary": {
+    "en": "\"Play from here\" in a replay now continues with the real order of the deck, Digi-Eggs and security stack.",
+    "pt-BR": "\"Jogar daqui\" em um replay agora continua com a ordem real do deck, dos Digi-Eggs e da segurança.",
+    "es": "\"Jugar desde aquí\" en un replay ahora continúa con el orden real del deck, los Digi-Eggs y la seguridad.",
+    "it": "\"Gioca da qui\" in un replay ora continua con l'ordine reale del mazzo, dei Digi-Egg e della sicurezza."
+  },
+  "releases.1.124.0-beta.feature.replayCardOrder": {
+    "en": "\"Play from here\" now keeps cards that the replay never showed in their real place. This works in matches played from this version on.",
+    "pt-BR": "\"Jogar daqui\" agora mantém no lugar real as cartas que o replay nunca mostrou. Isso vale para partidas jogadas a partir desta versão.",
+    "es": "\"Jugar desde aquí\" ahora mantiene en su lugar real las cartas que el replay nunca mostró. Funciona en partidas jugadas a partir de esta versión.",
+    "it": "\"Gioca da qui\" ora mantiene al loro posto reale le carte che il replay non ha mai mostrato. Vale per le partite giocate da questa versione in poi."
+  },
+  "releases.1.124.0-beta.feature.sharedOrder": {
+    "en": "The replay includes the deck order and security cards only after the match ends, and only when both players share their decks. Tournaments and private sealed games never include them.",
+    "pt-BR": "O replay só inclui a ordem do deck e as cartas de segurança depois que a partida termina, e só quando os dois jogadores compartilham o deck. Torneios e partidas de sealed privado nunca incluem esses dados.",
+    "es": "El replay solo incluye el orden del deck y las cartas de seguridad cuando la partida termina, y solo si ambos jugadores comparten su deck. Los torneos y las partidas de sealed privado nunca los incluyen.",
+    "it": "Il replay include l'ordine del mazzo e le carte di sicurezza solo dopo la fine della partita, e solo se entrambi i giocatori condividono il mazzo. I tornei e le partite sealed private non li includono mai."
+  },
   "releases.1.123.1-beta.summary": {
     "en": "This version brings the v1.123.0-BETA changes to the site. The v1.123.0-BETA build stopped before it went live.",
     "pt-BR": "Esta versão leva ao site as mudanças da v1.123.0-BETA. A publicação da v1.123.0-BETA parou antes de entrar no ar.",

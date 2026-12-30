@@ -14,6 +14,9 @@ export function getReplayCardTimeline(replay: MatchReplay): ReplayCardTimeline {
   const cached = timelines.get(replay);
   if (cached) return cached;
   const identities = new Map<string, ReplayCardIdentity>();
+  replay.hiddenCards?.forEach(({ cards }, seat) => {
+    for (const { instanceId, cardId, artId } of cards) identities.set(instanceId, { card: cardId, artId, seat });
+  });
   const appearances: string[][] = [];
   let visible = new Set<string>();
   for (const frame of replay.frames) {

@@ -21,9 +21,11 @@ export function buildSpectatorReplayFile({
     string,
     string,
   ];
+  const { hiddenCards, ...visibleReplay } = replay;
   const visibleHandSeats = ([0, 1] as const).filter((seat) => !closedSeat(seat));
   const copy: MatchReplay = {
-    ...replay,
+    ...visibleReplay,
+    ...(hiddenCards && visibleHandSeats.length === 2 ? { hiddenCards } : {}),
     viewerSeat: SPECTATOR_REPLAY_SEAT,
     visibleHandSeats,
     players,
@@ -53,6 +55,7 @@ export function buildSpectatorReplayFile({
   };
   const {
     decks: _decks,
+    hiddenCards: _hiddenCards,
     frames: _frames,
     format: _format,
     version: _version,

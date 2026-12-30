@@ -242,7 +242,7 @@ const interfaceMessages = {
 
   "settings.shareDeckAfterMatch": "Condividi il mio mazzo dopo la partita",
   "settings.shareDeckAfterMatchDesc":
-    "Consenti all’avversario di vedere e copiare la lista iniziale del tuo mazzo dopo la partita. Attivo per impostazione predefinita.",
+    "Consenti all’avversario di vedere e copiare la lista iniziale del tuo mazzo dopo la partita. I replay della partita includono anche l’ordine del tuo mazzo e le tue carte sicurezza. Attivo per impostazione predefinita.",
   "settings.shareDeckAfterMatchFailed":
     "Impossibile caricare o salvare questa opzione. Riprova o riapri le impostazioni.",
   "overlay.useNegamon": "Usa Negamon",

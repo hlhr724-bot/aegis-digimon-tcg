@@ -301,7 +301,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "Dieser Bericht existiert nicht mehr.",
   "settings.shareDeckAfterMatch": "Mein Deck nach dem Spiel teilen",
   "settings.shareDeckAfterMatchDesc":
-    "Erlauben Sie Ihrem Gegner, Ihre ursprüngliche Deckliste nach dem Spiel anzusehen und zu kopieren. Standardmäßig aktiviert.",
+    "Erlauben Sie Ihrem Gegner, Ihre ursprüngliche Deckliste nach dem Spiel anzusehen und zu kopieren. Replays des Spiels enthalten auch die Reihenfolge Ihres Decks und Ihre Security-Karten. Standardmäßig aktiviert.",
   "settings.shareDeckAfterMatchFailed":
     "Diese Einstellung konnte nicht geladen oder gespeichert werden. Versuchen Sie es erneut oder öffnen Sie die Einstellungen neu.",
   "overlay.useNegamon": "Negamon verwenden",
