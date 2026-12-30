@@ -7,7 +7,12 @@ const LEARNED_KEY = "aegis.hand-size.learned";
 
 export type HandSizeControl = { expanded: boolean; onToggle: () => void; onDismiss: () => void };
 
-type Props = HandSizeControl & { dockRef: RefObject<HTMLElement | null>; hasCards: boolean };
+type Props = HandSizeControl & {
+  dockRef: RefObject<HTMLElement | null>;
+  hasCards: boolean;
+  trashCount: number;
+  onOpenTrash?: () => void;
+};
 
 function readLearned(): boolean {
   try {
@@ -25,7 +30,7 @@ function rememberLearned(): void {
   }
 }
 
-export function HandSizeToggle({ expanded, onToggle, onDismiss, dockRef, hasCards }: Props) {
+export function HandSizeToggle({ expanded, onToggle, onDismiss, dockRef, hasCards, trashCount, onOpenTrash }: Props) {
   const { t } = useTranslation();
   const [learned, setLearned] = useState(readLearned);
   useDismissOnOutsidePress(dockRef, null, onDismiss);
@@ -56,6 +61,18 @@ export function HandSizeToggle({ expanded, onToggle, onDismiss, dockRef, hasCard
           <Icons.Maximize size={16} aria-hidden="true" />
         )}
       </button>
+      {expanded && onOpenTrash ? (
+        <button
+          type="button"
+          className="game-hand-trash"
+          aria-label={t("game.counter.trash", { count: trashCount })}
+          title={t("game.yourTrash")}
+          onClick={onOpenTrash}
+        >
+          <Icons.Trash size={16} aria-hidden="true" />
+          {trashCount}
+        </button>
+      ) : null}
     </>
   );
 }

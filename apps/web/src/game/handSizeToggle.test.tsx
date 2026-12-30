@@ -135,6 +135,23 @@ it("shrinks the hand on a press outside it, but not while its card is open", () 
   expect(screen.getByRole("button", { name: "Enlarge hand" })).toBeTruthy();
 });
 
+it("opens the trash that the enlarged hand covers and keeps the hand enlarged behind it", () => {
+  const { state, refresh } = mountHand();
+  const discarded = new CardInstance();
+  discarded.instanceId = "discarded";
+  discarded.cardId = "BT1-010";
+  state.players[0]!.trash.push(discarded);
+  refresh();
+  const trashButton = () => document.querySelector<HTMLButtonElement>(".game-hand-trash");
+  expect(trashButton()).toBeNull();
+  tap();
+  expect(trashButton()?.getAttribute("aria-label")).toBe("Trash: 1 discarded cards");
+  fireEvent.pointerDown(trashButton()!);
+  fireEvent.click(trashButton()!);
+  fireEvent.pointerDown(screen.getByRole("dialog"));
+  expect(isHandEnlarged()).toBe(true);
+});
+
 it("steps the hand aside while its card needs a base and brings it back on a tap", () => {
   const { state, refresh } = mountHand();
   const base = new CardInstance();

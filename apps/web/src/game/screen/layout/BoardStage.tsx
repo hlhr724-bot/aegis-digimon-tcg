@@ -396,6 +396,9 @@ export function BoardStage({
         onClose={() => overlays.setSurrenderConfirmOpen(false)}
       />
     ) : null;
+  const openViewerTrash =
+    chrome.chooseTrashSource?.(viewerSeat) ??
+    (shownViewer.trash.length ? () => overlays.setTrashView(Side.Viewer) : undefined);
   const viewerPiles = (
     <ViewerPiles
       viewer={shownViewer}
@@ -406,10 +409,7 @@ export function BoardStage({
       viewerDeckRiffling={cues.deckRiffles.get(`${viewerSeat}:deck`) ?? false}
       viewerTrashClassName={chrome.trashEffectSource(viewerSeat) ?? ""}
       viewerTrashEffectCard={trashEffectCardFromSources(cues.effectSources, viewerSeat, shownViewer.trash)}
-      onOpenViewerTrash={
-        chrome.chooseTrashSource?.(viewerSeat) ??
-        (shownViewer.trash.length ? () => overlays.setTrashView(Side.Viewer) : undefined)
-      }
+      onOpenViewerTrash={openViewerTrash}
       onOpenViewerDeck={
         seats.revealed ? () => overlays.setRevealedZoneView({ side: Side.Viewer, zone: "deck" }) : undefined
       }
@@ -1005,6 +1005,7 @@ export function BoardStage({
             handCount={spectating ? shownViewer.handCount : seats.shownHandCount}
             deckCount={shownViewer.deckCount}
             trashCount={shownViewer.trash.length}
+            onOpenTrash={openViewerTrash}
             startDrag={onStartHandDrag}
             selectCard={(index) => {
               const entry = seats.shownHandEntries[index];

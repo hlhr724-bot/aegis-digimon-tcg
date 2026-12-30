@@ -57,6 +57,7 @@ export function PlayerDock({
   handCount,
   deckCount,
   trashCount,
+  onOpenTrash,
   startDrag,
   selectCard,
   onHoverChange,
@@ -117,6 +118,7 @@ export function PlayerDock({
   handCount: number;
   deckCount: number;
   trashCount: number;
+  onOpenTrash?: () => void;
   startDrag: (index: number, event: React.PointerEvent, origin?: HTMLElement) => void;
   selectCard: (index: number) => void;
   onHoverChange: (instanceId: string | undefined) => void;
@@ -207,7 +209,15 @@ export function PlayerDock({
             />
           ) : null}
           {fieldOrderHint}
-          {handSize ? <HandSizeToggle {...handSize} dockRef={handDockRef} hasCards={cards.length > 0} /> : null}
+          {handSize ? (
+            <HandSizeToggle
+              {...handSize}
+              dockRef={handDockRef}
+              hasCards={cards.length > 0}
+              trashCount={trashCount}
+              onOpenTrash={onOpenTrash}
+            />
+          ) : null}
         </div>
       </div>
       {pileDock ? (

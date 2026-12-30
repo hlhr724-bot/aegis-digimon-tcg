@@ -2477,7 +2477,7 @@ function GameScreenSession({
                 expanded: handSize.enlarged,
                 onToggle: () => setEnlargedHandCount(handSize.compact ? shownHandEntries.length : null),
                 onDismiss: () => {
-                  if (!handPreview) setEnlargedHandCount(null);
+                  if (!handPreview && !overlayState.trashView) setEnlargedHandCount(null);
                 },
               },
       }}
