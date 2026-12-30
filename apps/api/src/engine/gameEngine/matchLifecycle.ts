@@ -1,3 +1,6 @@
+import { parseCustomBuildReference } from "@aegis/shared/customCards/parseCustomBuildReference";
+import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
+import { containCustomMatchRejection } from "#api/engine/customCards/containCustomMatchRejection";
 import { applyScenarioEffects } from "../scenario/effects.js";
 import type { Client } from "colyseus";
 import {
@@ -55,6 +58,9 @@ export function seatPlayer(engine: GameEngine, seat: Seat, sessionId: string, op
       unlimited: options.unlimited === true,
       format: options.format,
       banlistCards: options.banlistCards,
+      customBuild:
+        engine.customMatch && (parseCustomBuildReference(options.customBuild) ?? engine.customMatch.builds[0]),
+      allowsUnscriptedCards: engine.manual !== undefined,
     });
     if (!verdict.ok) throw new Error(`illegal deck: ${verdict.reason}`);
   }
@@ -99,7 +105,7 @@ export function clearReady(engine: GameEngine, seat: Seat): void {
  */
 export function startMatch(engine: GameEngine): void {
   engine.matchSetupStarted = true;
-  void runMatch(engine);
+  containCustomMatchRejection({ state: engine.state, settled: runMatch(engine) });
 }
 
 export async function runMatch(engine: GameEngine): Promise<void> {
@@ -233,6 +239,9 @@ export async function startTurnLoop(engine: GameEngine): Promise<void> {
   try {
     await engine.turnMachine.run();
   } catch (err) {
+    if (containCustomMatchError({ state: engine.state, error: err })) {
+      return;
+    }
     logError("[engine] turn loop fatal error:", err);
     engine.hooks.emit({
       kind: "actionRejected",

@@ -79,6 +79,12 @@ describe("ST24-08 Lalamon", () => {
     expect(s.state.memory).toBe(8);
   });
 
+  it("has the printed 2000 DP in the battle area", async () => {
+    const s = setupEngine({ 0: { battleArea: [{ card: "ST24-08", as: "lalamon" }] } });
+    await s.ready();
+    expect(s.perm("lalamon").currentDP).toBe(2000);
+  });
+
   it("applies inherited +1000 DP when Lalamon is under a battle-area Digimon", async () => {
     const s = setupEngine({
       0: { battleArea: [{ card: "ST24-09", as: "host", under: [{ card: "ST24-08", as: "lalomon" }] }] },

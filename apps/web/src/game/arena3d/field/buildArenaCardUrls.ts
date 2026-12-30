@@ -1,4 +1,5 @@
-import { cardImageUrls } from "@aegis/shared/cards/images";
+import { isCustomCardId } from "@aegis/shared/customCards/isCustomCardId";
+import { getCardImageUrls } from "@/customCards/images/getCardImageUrls";
 
 type Params = {
   cardId: string | undefined;
@@ -11,6 +12,6 @@ export function buildArenaCardUrls({ cardId, artId, faceUp, backUrl }: Params): 
   if (!faceUp || !cardId) {
     return [backUrl];
   }
-  const sameOrigin = cardImageUrls(cardId, artId).filter((url) => url.startsWith("/"));
-  return sameOrigin.length > 0 ? sameOrigin : [backUrl];
+  const loadable = getCardImageUrls({ cardId, artId }).filter((url) => isCustomCardId(cardId) || url.startsWith("/"));
+  return loadable.length > 0 ? loadable : [backUrl];
 }

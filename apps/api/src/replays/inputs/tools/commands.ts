@@ -3,8 +3,11 @@ import { hasDatabaseConfig } from "#api/db/hasDatabaseConfig";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { formatCustomBuildReferences } from "@aegis/shared/customCards/formatCustomBuildReferences";
+import { attachReplayCustomBuilds } from "#api/replays/inputs/attachReplayCustomBuilds";
 import { extractReplayFromLogDir } from "#api/replays/inputs/extract";
 import { exportPlayerReplay } from "#api/replays/inputs/export";
+import { listMissingCustomBuilds } from "#api/replays/inputs/listMissingCustomBuilds";
 import { runReplay } from "#api/replays/inputs/run";
 import type { ReplayCommand } from "#api/replays/inputs/tools/args";
 import { usageFor } from "#api/replays/inputs/tools/args";
@@ -14,6 +17,7 @@ import { fetchAttachedReplayFromDb } from "#api/replays/inputs/tools/fetchAttach
 import { readRecord, ReplayRecordError, writeJson } from "#api/replays/inputs/tools/records";
 import { renderScaffold, writeScaffold } from "#api/replays/inputs/tools/scaffold";
 import { formatSummary, summarizeRun, type RunSummary } from "#api/replays/inputs/tools/summary";
+import type { ReplayRecord } from "#api/replays/inputs/types";
 
 /** Everything a command touches outside the file system, so tests can run commands in-process. */
 export interface CommandIo {
@@ -39,6 +43,34 @@ async function connectPostgres(env: NodeJS.ProcessEnv) {
   const { Pool } = await import("pg");
   const pool = env.DATABASE_URL ? new Pool({ connectionString: env.DATABASE_URL }) : new Pool({});
   return { db: pool as unknown as Queryable, close: () => pool.end() };
+}
+
+type AttachParams = { record: ReplayRecord; io: CommandIo };
+
+async function attachCustomBuilds({ record, io }: AttachParams): Promise<ReplayRecord> {
+  if (listMissingCustomBuilds(record).length === 0) {
+    return record;
+  }
+  if (!hasDatabaseConfig(io.env)) {
+    io.err(
+      `warning: ${describeMissingBuilds(record)}, and replay run cannot replay the file without it. Set DATABASE_URL (or PGHOST/PGDATABASE) and run this command again to add it.`,
+    );
+    return record;
+  }
+  const { db, close } = await (io.connect ?? connectPostgres)(io.env);
+  try {
+    const attached = await attachReplayCustomBuilds({ database: db, record });
+    if (listMissingCustomBuilds(attached).length > 0) {
+      io.err(`warning: ${describeMissingBuilds(attached)}, and this database does not have it either.`);
+    }
+    return attached;
+  } finally {
+    await close();
+  }
+}
+
+function describeMissingBuilds(record: ReplayRecord): string {
+  return `the replay does not carry custom build ${formatCustomBuildReferences(listMissingCustomBuilds(record))}`;
 }
 
 /** Run one parsed command; resolves to the process exit code. */
@@ -84,15 +116,16 @@ export async function runCommand(command: ReplayCommand, io: CommandIo): Promise
         }
       }
       if (fetched.warning) io.err(`warning: ${fetched.warning}`);
-      writeJson(out, fetched.record);
-      io.out(`Wrote ${out} (match ${fetched.record.matchId}, ${fetched.record.inputs.length} inputs)`);
+      const record = await attachCustomBuilds({ record: fetched.record, io });
+      writeJson(out, record);
+      io.out(`Wrote ${out} (match ${record.matchId}, ${record.inputs.length} inputs)`);
       return 0;
     }
 
     case "extract": {
       const logDir = path(command.logDir ?? io.env.AEGIS_LOG_DIR ?? DEFAULT_LOG_DIR);
       const out = command.out ? path(command.out) : resolve(REPLAYS_DIR, `${command.matchId}.json`);
-      const record = await extractReplayFromLogDir(logDir, command.matchId);
+      const record = await attachCustomBuilds({ record: await extractReplayFromLogDir(logDir, command.matchId), io });
       writeJson(out, record);
       io.out(`Wrote ${out} (match ${record.matchId}, ${record.inputs.length} inputs, from ${logDir})`);
       return 0;
@@ -123,11 +156,9 @@ export async function runCommand(command: ReplayCommand, io: CommandIo): Promise
         note(`Exported ${exported.frames} frames to ${out}`);
         if (exported.endedBy === "surrender") note("Ended by surrender for the viewer");
       } else {
-        summary = summarizeRun(
-          record,
-          await runReplay(record, command.until !== undefined ? { untilInput: command.until } : {}),
-          command.until,
-        );
+        const run = await runReplay(record, command.until !== undefined ? { untilInput: command.until } : {});
+        summary = summarizeRun(record, run, command.until);
+        run.releaseCustomBuilds();
       }
       if (!summary) throw new Error("unreachable: the replay ran without a summary");
       if (command.json) io.out(JSON.stringify(summary, null, 2));

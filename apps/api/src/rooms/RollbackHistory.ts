@@ -1,5 +1,6 @@
 import { rollbackStateFingerprint } from "#api/rooms/rollbackStateFingerprint";
 import { RollbackKind } from "@aegis/shared/protocol/RollbackKind";
+import { getSeatedCustomBuilds } from "#api/replays/inputs/getSeatedCustomBuilds";
 import { runReplay } from "#api/replays/inputs/run";
 import { REPLAY_FORMAT, type ReplayInput, type ReplayRecord } from "#api/replays/inputs/types";
 import type { GameState } from "@aegis/shared/schema/GameState";
@@ -69,9 +70,11 @@ export class RollbackHistory {
       if (!input || input.kind !== "seat") throw new Error("Missing rollback deck");
       return { deck: input.deck, ...(input.bot ? { bot: true as const } : {}) };
     });
+    const customBuild = getSeatedCustomBuilds(this.inputs);
     const rebuilt = await runReplay(
       {
         ...this.record,
+        rules: { ...this.record.rules, ...(customBuild && { customBuild }) },
         format: REPLAY_FORMAT,
         seats: [seats[0]!, seats[1]!],
         inputs: this.inputs.slice(0, target.index),

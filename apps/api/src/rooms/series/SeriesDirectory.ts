@@ -35,6 +35,7 @@ export interface SeriesRecord {
   timerStartSeconds: number;
   unlimited?: boolean;
   format?: import("@aegis/shared").DeckFormat;
+  customBuild?: string;
   /** A private series reopens every game under the same code. */
   roomCode?: string;
   spectatorCode?: string;

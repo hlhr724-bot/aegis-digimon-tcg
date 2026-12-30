@@ -106895,7 +106895,7 @@
     "kinds": ["Digimon"],
     "level": 3,
     "playCost": 3,
-    "dp": 1000,
+    "dp": 2000,
     "evoCosts": [
       {
         "color": "Green",

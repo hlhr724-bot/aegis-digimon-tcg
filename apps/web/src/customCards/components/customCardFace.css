@@ -1,0 +1,16 @@
+.cc-card-face {
+  position: relative;
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  place-items: center;
+  border: 2px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-fill);
+  aspect-ratio: 5 / 7;
+}
+
+.cc-card-face > :not(svg) {
+  position: absolute !important;
+  inset: 0;
+}

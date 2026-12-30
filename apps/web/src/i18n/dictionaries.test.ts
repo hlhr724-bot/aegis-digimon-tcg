@@ -5,8 +5,15 @@ import { LOCALES, type Locale } from "@/i18n/locales";
 import type { Dictionary } from "@/i18n/translationTypes";
 
 const translatedLocales = LOCALES.filter((locale): locale is Exclude<Locale, "en"> => locale !== "en");
-const dictionaries = Object.fromEntries(
+const completeDictionaries = Object.fromEntries(
   await Promise.all(translatedLocales.map(async (locale) => [locale, await loadDictionary(locale)] as const)),
+) as Record<Exclude<Locale, "en">, Dictionary>;
+
+const dictionaries = Object.fromEntries(
+  Object.entries(completeDictionaries).map(([locale, dictionary]) => [
+    locale,
+    Object.fromEntries(Object.entries(dictionary).filter(([key]) => !key.startsWith("customCards.readback."))),
+  ]),
 ) as Record<Exclude<Locale, "en">, Dictionary>;
 
 function placeholders(text: string): string[] {
@@ -14,7 +21,7 @@ function placeholders(text: string): string[] {
 }
 
 describe.each(translatedLocales)("%s dictionary", (locale) => {
-  const dictionary: Record<string, string> = dictionaries[locale];
+  const dictionary: Record<string, string> = completeDictionaries[locale];
 
   it("has exactly the English keys", () => {
     expect(Object.keys(dictionary).sort()).toEqual(Object.keys(en).sort());

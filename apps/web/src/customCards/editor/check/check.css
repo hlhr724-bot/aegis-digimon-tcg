@@ -1,0 +1,120 @@
+.cc-check {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-4);
+}
+
+.cc-check > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.cc-check > header span {
+  padding: 4px 10px;
+  color: var(--ds-text-2);
+  background: var(--ds-fill);
+  border-radius: var(--ds-radius-md);
+  font: 600 var(--ds-text-sm)/1.4 var(--ds-font-mono);
+}
+
+.cc-check > header [data-ready] {
+  color: var(--ds-success);
+  background: var(--ds-success-soft);
+}
+
+.cc-check > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-sheet);
+  border-radius: var(--ds-radius-lg);
+  overflow: hidden;
+}
+
+.cc-check li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3) var(--ds-space-4);
+}
+
+.cc-check li + li {
+  border-top: 1px solid var(--ds-line);
+}
+
+.cc-check li > svg {
+  color: var(--ds-warning);
+}
+
+.cc-check li[data-state="done"] > svg {
+  color: var(--ds-success);
+}
+
+.cc-check li[data-state="problem"] > svg {
+  color: var(--ds-danger);
+}
+
+.cc-check li:not([data-state="done"]) {
+  background: var(--ds-fill);
+  padding-block: var(--ds-space-4);
+}
+
+.cc-check h3,
+.cc-check p {
+  margin: 0;
+}
+
+.cc-check h3 {
+  font-size: var(--ds-text-base);
+}
+
+.cc-check [data-state="done"] h3 {
+  font-size: var(--ds-text-sm);
+  font-weight: 600;
+}
+
+.cc-check p {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.cc-check-actions p {
+  flex-basis: 100%;
+}
+
+.cc-check .aegis-button {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+@media (width < 600px) {
+  .cc-check li[data-state="done"] {
+    padding-block: var(--ds-space-2);
+  }
+
+  .cc-check li > button {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .cc-check-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cc-check-actions p {
+    text-align: center;
+  }
+}

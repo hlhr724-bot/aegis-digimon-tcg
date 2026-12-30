@@ -1,4 +1,6 @@
 import { CardKind, isTamer, type CardDefinition } from "@aegis/shared";
+import { parseLinkCategories } from "@aegis/shared/cards/parseLinkCategories";
+import type { LinkCategory } from "@aegis/shared/cards/parseLinkCategory";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter.js";
 import type { CardInstance } from "@aegis/shared/schema/CardInstance.js";
 import type { Permanent } from "@aegis/shared/schema/Permanent.js";
@@ -19,40 +21,6 @@ export function linkEligible(targetDef: CardDefinition): boolean {
   return typeof req === "string" && req.length > 0 && req !== "-";
 }
 
-/**
- * §17-1-3-2-6/§17-1-3-2-7's category gate, parsed from the printed
- * `CardDefinition.linkRequirement` header ("[Link] [Appmon] trait: Cost 1"). The
- * STRUCTURED `LinkRequirement[]` array on `CompiledCard` (packages/shared/src/effects/ir/requirements.ts)
- * exists but is populated only on the 2 hand-authored cards that reference it in an
- * effect body (BT25-045, EX10-029) — every AUTO-GENERATED card (BT21-009 among them,
- * the fixture this rule check is proven against) carries the requirement ONLY as this
- * flat string, so that array cannot be the source of truth for a check meant to cover
- * all ~70 real link cards. Every observed printed form (`node tools/kb/query.mjs rules
- * "link"` + a full scan of `cards.json.linkRequirement`) is one of four shapes:
- *   "[Link] [<Trait>] trait: Cost N"   -> trait
- *   "[Link] [<Name>] in text: Cost N"  -> name/trait/text union ("has X in its text")
- *   "[Link] [<Name>]: Cost N"          -> name
- *   "[Link] Lv.N or higher: Cost N"    -> level floor
- * The printed cost is enforced at declaration time (existing `canLinkToTargetPermanent`
- * / `linkCostOf` seams), not re-checked here — this gate only re-evaluates the CATEGORY
- * against the live host, which is what §17-1-3-2-6/§17-1-3-2-7 asks a rule-check sweep
- * to keep honest when the host's name or traits change after linking (EX13-031 rewriting
- * a Vulcanusmon into [Sukamon] must shed BT25-101's "[Link] [Vulcanusmon]" card).
- */
-export function parseLinkCategory(
-  req: string,
-): { tokens: string[]; match: "trait" | "name" | "text" } | { minLevel: number } | undefined {
-  const trait = /^\[Link\]\s*\[(.+?)\]\s*trait\s*:/i.exec(req);
-  if (trait?.[1] !== undefined) return { tokens: [trait[1]], match: "trait" };
-  const inText = /^\[Link\]\s*\[(.+?)\]\s*in text\s*:/i.exec(req);
-  if (inText?.[1] !== undefined) return { tokens: [inText[1]], match: "text" };
-  const name = /^\[Link\]\s*\[(.+?)\]\s*:/i.exec(req);
-  if (name?.[1] !== undefined) return { tokens: [name[1]], match: "name" };
-  const level = /^\[Link\]\s*Lv\.(\d+)\s*or higher\s*:/i.exec(req);
-  if (level?.[1] !== undefined) return { minLevel: Number(level[1]) };
-  return undefined;
-}
-
 /** The live identity of a Digimon a link card is, or would be, plugged into. */
 export interface LinkHost {
   definition: CardDefinition;
@@ -69,8 +37,11 @@ export interface LinkHost {
 export function linkCategoryAllowsHost(host: LinkHost, linkDef: CardDefinition): boolean {
   const req = linkDef.linkRequirement;
   if (typeof req !== "string" || req.length === 0 || req === "-") return true;
-  const parsed = parseLinkCategory(req);
-  if (parsed === undefined) return true;
+  const categories = parseLinkCategories(req);
+  return categories === undefined || categories.some((category) => linkCategoryAdmitsHost(host, category));
+}
+
+function linkCategoryAdmitsHost(host: LinkHost, parsed: LinkCategory): boolean {
   const { definition } = host;
   if ("minLevel" in parsed) return definition.level !== undefined && definition.level >= parsed.minLevel;
 

@@ -138,7 +138,16 @@ export interface ReplaySummary {
   deckIcons?: [string | null, string | null];
   id: string;
   players: [string, string];
-  mode: "casual" | "private" | "ranked" | "bot" | "tournament" | "unlimited" | "beta" | typeof GameMode.MANUAL.value;
+  mode:
+    | "casual"
+    | "private"
+    | "ranked"
+    | "bot"
+    | "tournament"
+    | "unlimited"
+    | "beta"
+    | "custom"
+    | typeof GameMode.MANUAL.value;
   startedAt: number;
   finishedAt: number;
   winnerSeat: number;

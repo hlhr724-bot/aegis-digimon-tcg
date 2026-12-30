@@ -85,6 +85,10 @@ import { rankedPairsHeartbeatIndex } from "#api/db/migrations/083-ranked-pairs-h
 import { rankedReportGame } from "#api/db/migrations/084-ranked-report-game";
 import { accountReplaysMatchIndex } from "#api/db/migrations/085-account-replays-match-index";
 import { accountSanctions } from "#api/db/migrations/086-account-sanctions";
+import { customCards } from "#api/db/migrations/087-custom-cards";
+import { retiredCustomCardNumbers } from "#api/db/migrations/088-retired-custom-card-numbers";
+import { customImageReferencesIndex } from "#api/db/migrations/089-custom-image-references-index";
+import { customSetCopies } from "#api/db/migrations/090-custom-set-copies";
 import { replayArchetypes } from "#api/db/migrations/091-replay-archetypes";
 import { matchAbandonCooldowns } from "#api/db/migrations/070-match-abandon-cooldowns";
 import { deckFolder } from "#api/db/migrations/071-deck-folder";
@@ -178,5 +182,9 @@ export const migrations: readonly Migration[] = [
   rankedReportGame,
   accountReplaysMatchIndex,
   accountSanctions,
+  customCards,
+  retiredCustomCardNumbers,
+  customImageReferencesIndex,
+  customSetCopies,
   replayArchetypes,
 ];

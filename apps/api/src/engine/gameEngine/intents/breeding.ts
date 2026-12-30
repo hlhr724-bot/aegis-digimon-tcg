@@ -1,3 +1,4 @@
+import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { EffectTiming, type IntentResult, type RejectReason, type Seat } from "@aegis/shared";
 import { logError } from "../../../logger.js";
@@ -28,6 +29,9 @@ export function handleHatchEgg(engine: GameEngine, seat: Seat, intent: HatchEggI
   // engine sync intent handler without awaiting; the breeding window stays open until the
   // fire settles (see handleMoveFromBreeding).
   const fired = engine.fireSubTrigger("whenHatch", { subjectPermanentId: result.outcome.permanentId }).catch((err) => {
+    if (containCustomMatchError({ state: engine.state, error: err })) {
+      return;
+    }
     logError("[engine] hatchEgg fire failed:", err);
   });
   engine.breeding.actionTaken(seat, fired);
@@ -76,6 +80,9 @@ export function handleMoveFromBreeding(engine: GameEngine, seat: Seat, intent: M
       );
     })
     .catch((err) => {
+      if (containCustomMatchError({ state: engine.state, error: err })) {
+        return;
+      }
       logError("[engine] moveFromBreeding fire failed:", err);
     });
   engine.breeding.actionTaken(seat, fired);

@@ -1,3 +1,4 @@
+import { printedKeywordCache } from "#api/engine/combat/printedKeywordCache";
 import {
   digiXrosRequirementFor,
   effectiveExactNames,
@@ -64,14 +65,6 @@ const GLOBAL_PRINTED_MATCHERS: ReadonlyArray<readonly [Keyword, RegExp]> = PRINT
   ([name, matcher]) =>
     [name, new RegExp(matcher.source, matcher.flags.includes("g") ? matcher.flags : `${matcher.flags}g`)] as const,
 );
-
-/**
- * Printed keywords are a pure function of the card's printed text, and a match reads the same
- * few thousand card texts over and over, so the scan is memoized on the text itself. The key
- * space is bounded by the card pool; entries are immutable and shared, so callers must treat
- * the returned array as read-only.
- */
-const printedKeywordCache = new Map<string, readonly string[]>();
 
 const GRANT_CLAUSE = /\b(?:gain|gains|gained|getting|gets|has|give|gives|giving)\b/i;
 /** "Change ＜Security Attack -＞ to ＜Security Attack +＞" (EX6-031) rewrites other Digimon's keywords. */

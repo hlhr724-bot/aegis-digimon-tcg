@@ -2,7 +2,7 @@
    filled in, so the guest never types it. The code is still shown next to the link for
    anyone who prefers to type. */
 
-import { SCREEN_PATHS } from "./routes";
+import { SCREEN_PATHS } from "@/routes";
 
 export const ROOM_INVITE_PARAM = "room";
 

@@ -1,0 +1,66 @@
+.cc-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
+.cc-chip-row[data-scrollable] {
+  flex-wrap: nowrap;
+  padding-block: var(--ds-space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cc-chip {
+  display: inline-flex;
+  min-height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  color: var(--ds-text-2);
+  font: 550 var(--ds-text-sm) / 1.2 var(--ds-font-body);
+  white-space: nowrap;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-sheet);
+  cursor: pointer;
+  transition:
+    border-color var(--ds-motion-fast),
+    background var(--ds-motion-fast);
+}
+
+.cc-chip:hover:not(:disabled) {
+  border-color: var(--ds-line-strong);
+}
+
+.cc-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.cc-chip:disabled {
+  color: var(--ds-text-off);
+  cursor: not-allowed;
+}
+
+.cc-chip[aria-pressed="true"] {
+  color: var(--ds-accent);
+  border-color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+}
+
+.cc-chip b {
+  color: var(--ds-text-3);
+  font: 500 var(--ds-text-xs) / 1 var(--ds-font-mono);
+}
+
+.cc-chip[aria-pressed="true"] b {
+  color: inherit;
+}
+
+@media (pointer: coarse) {
+  .cc-chip {
+    min-height: var(--ds-touch-target);
+  }
+}

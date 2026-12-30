@@ -1,0 +1,51 @@
+.cc-empty-state {
+  display: grid;
+  overflow: hidden;
+  justify-items: center;
+  text-align: center;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-sheet);
+}
+
+.cc-empty-state[data-compact] {
+  border-style: dashed;
+  border-color: var(--ds-line-strong);
+  background: transparent;
+}
+
+.cc-empty-state__art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+}
+
+.cc-empty-state__copy {
+  display: grid;
+  max-width: 480px;
+  justify-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-8) var(--ds-space-5);
+}
+
+.cc-empty-state h2 {
+  margin: 0;
+  font-size: var(--ds-text-xl);
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.cc-empty-state p {
+  margin: 0;
+  color: var(--ds-text-3);
+}
+
+.cc-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-3);
+}

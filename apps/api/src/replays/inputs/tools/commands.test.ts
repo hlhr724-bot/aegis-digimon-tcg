@@ -194,6 +194,8 @@ describe("run", () => {
       /not a replay record: format is "aegis-replay-inputs\/0"/,
     );
     expect(() => readRecord(join(dir, "missing.json"))).toThrow(ReplayRecordError);
+    writeJson(join(dir, "builds.json"), { ...record, customBuilds: {} });
+    expect(() => readRecord(join(dir, "builds.json"))).toThrow("customBuilds is not an array");
   });
 });
 

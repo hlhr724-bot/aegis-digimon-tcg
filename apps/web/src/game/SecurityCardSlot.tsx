@@ -1,5 +1,6 @@
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { memo, useEffect, useState, type CSSProperties } from "react";
+import { CustomCardMark } from "@/customCards/mark/CustomCardMark";
 import { useCardImageUrls } from "@/design/tokenArt/useCardImageUrls";
 import { CardBack } from "../design/cards";
 import { securityCardEffects } from "./securityCardEffects";
@@ -52,6 +53,7 @@ export const SecurityCardSlot = memo(function SecurityCardSlot({
             alt={getCardName(publicCard.cardId)}
             onError={() => setImageIndex((index) => index + 1)}
           />
+          <CustomCardMark cardId={publicCard.cardId} />
           {turningDown ? (
             <span className="game-security-card__back">
               <CardBack width={64} useSelectedSleeve={useSelectedSleeve} />

@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsIt } from "@/i18n/customCards.it";
+import { customCardsLabIt } from "@/i18n/customCardsLab.it";
+import { customCardsEditorIt } from "@/i18n/customCardsEditor.it";
+import { customCardsDeckIt } from "@/i18n/customCardsDeck.it";
+import { customCardsPasteIt } from "@/i18n/customCardsPaste.it";
+import { customCardsPlayIt } from "@/i18n/customCardsPlay.it";
+import { customCardsStaffIt } from "@/i18n/customCardsStaff.it";
 import { homeAboutIt } from "@/i18n/homeAbout.it";
 import { ideaForumIt } from "@/i18n/ideaForum.it";
 import { bugForumIt } from "@/i18n/bugForum.it";
@@ -150,6 +158,14 @@ const interfaceMessages = {
   "home.decks.description": "{count} mazzi salvati",
   "home.decks.empty": "Non hai ancora mazzi salvati.",
   "home.decks.edit": "Modifica {name}",
+  ...customCardsReadbackEn,
+  ...customCardsIt,
+  ...customCardsLabIt,
+  ...customCardsEditorIt,
+  ...customCardsDeckIt,
+  ...customCardsPasteIt,
+  ...customCardsPlayIt,
+  ...customCardsStaffIt,
   ...manualEn,
   "settings.arenaInput": "Tastiera e controller",
   "settings.arenaInputDesc": "Muovi un cursore con le frecce o un controller e mostra il tasto di ogni azione.",

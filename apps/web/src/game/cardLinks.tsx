@@ -1,5 +1,6 @@
 import type { CardTranslationData } from "@/i18n/cardTranslationTypes";
 import type { LogSegment } from "@/game/matchLogLinks";
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
 import { CardZoomPreview } from "@/design/CardZoomPreview";
@@ -56,7 +57,7 @@ function namedCards(cardIds: readonly (string | undefined)[] | undefined): Named
   for (const cardId of cardIds ?? []) {
     const name = cardId ? getCardDefinition(cardId)?.nameEn : undefined;
     if (cardId && name) {
-      named.push({ name: `${name} (${cardId})`, cardId }, { name, cardId });
+      named.push({ name: `${name} (${getCardDisplayId(cardId)})`, cardId }, { name, cardId });
     }
   }
   return named;
@@ -69,7 +70,7 @@ function getTranslatedReference({ segment, translations }: TranslatedReferencePa
     return segment.text;
   }
   const name = getCardDefinition(segment.cardId)?.nameEn ?? segment.text;
-  return `${getTranslatedCardName({ name, translations })} (${segment.cardId})`;
+  return `${getTranslatedCardName({ name, translations })} (${getCardDisplayId(segment.cardId)})`;
 }
 
 function CardLinkButton({
@@ -139,7 +140,7 @@ export function CardLink({
   const translations = useCardTranslations();
   const openCard = useCardOpener();
   const name = label ?? getTranslatedCardName({ name: cardDisplayName(cardId, t), translations });
-  const text = cardId && getCardDefinition(cardId) ? `${name} (${cardId})` : name;
+  const text = cardId && getCardDefinition(cardId) ? `${name} (${getCardDisplayId(cardId)})` : name;
   if (!openCard || !cardId || !getCardDefinition(cardId)) return <span className={className}>{text}</span>;
   return <CardLinkButton cardId={cardId} artId={artId} text={text} className={className} onOpenCard={openCard} />;
 }

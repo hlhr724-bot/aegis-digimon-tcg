@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsId } from "@/i18n/customCards.id";
+import { customCardsLabId } from "@/i18n/customCardsLab.id";
+import { customCardsEditorId } from "@/i18n/customCardsEditor.id";
+import { customCardsDeckId } from "@/i18n/customCardsDeck.id";
+import { customCardsPasteId } from "@/i18n/customCardsPaste.id";
+import { customCardsPlayId } from "@/i18n/customCardsPlay.id";
+import { customCardsStaffId } from "@/i18n/customCardsStaff.id";
 import { homeAboutId } from "@/i18n/homeAbout.id";
 import { ideaForumId } from "@/i18n/ideaForum.id";
 import { bugForumId } from "@/i18n/bugForum.id";
@@ -160,6 +168,14 @@ const interfaceMessages = {
   "replay.timeline.group": "{count} peristiwa di dekat aksi {action}",
   "replay.timeline.seek": "Ke aksi {action}",
 
+  ...customCardsReadbackEn,
+  ...customCardsId,
+  ...customCardsLabId,
+  ...customCardsEditorId,
+  ...customCardsDeckId,
+  ...customCardsPasteId,
+  ...customCardsPlayId,
+  ...customCardsStaffId,
   ...manualEn,
   "settings.arenaInput": "Keyboard dan pengontrol",
   "settings.arenaInputDesc":

@@ -170,6 +170,7 @@
   gap: var(--ds-space-1);
 }
 .play-log__card {
+  position: relative;
   display: block;
   flex: none;
   width: 2.25rem;

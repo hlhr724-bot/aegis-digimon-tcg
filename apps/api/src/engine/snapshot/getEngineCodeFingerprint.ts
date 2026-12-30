@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isCustomCardId } from "@aegis/shared/customCards/isCustomCardId";
 import type { CompiledCard } from "@aegis/shared";
 import { registeredCompiledCards } from "#api/engine/effects/interpreter/compiledCards";
 
@@ -49,6 +50,9 @@ export function getEngineCodeFingerprint(): string {
     const immutableHash = createHash("sha256");
     mutableCompiledCards = [];
     for (const [cardId, program] of [...registeredCompiledCards].sort(([left], [right]) => left.localeCompare(right))) {
+      if (isCustomCardId(cardId)) {
+        continue;
+      }
       const compiledFingerprint = registeredCompiledCardFingerprints.get({ compiled: program });
       if (compiledFingerprint === undefined) {
         mutableCompiledCards.push([cardId, program]);

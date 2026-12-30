@@ -5,6 +5,7 @@ import { CardAceBadge } from "@/design/CardAceBadge";
 import { CardZoomPreview } from "@/design/CardZoomPreview";
 import { useBoardHoverZoom } from "@/game/piece/useBoardHoverZoom";
 import { memo, useRef, useState, type CSSProperties } from "react";
+import { useCustomBuildVersion } from "@/customCards/builds/useCustomBuildVersion";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { useBoardFieldReferences } from "@/design/fieldReference/useBoardFieldReferences";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
@@ -165,6 +166,7 @@ function PermanentViewBody({
     trailingOverhang > 0 ? `calc(${reservedTurnMargin} + ${trailingOverhang}px)` : reservedTurnMargin;
   const { t } = useTranslation();
   const translations = useCardTranslations();
+  useCustomBuildVersion();
   const beginInspection = usePermanentInspection(onInspect);
   const { references: fieldReferences, visible: fieldReferenceVisible } = useBoardFieldReferences(
     fieldReferenceIds ?? [perm.permanentId],

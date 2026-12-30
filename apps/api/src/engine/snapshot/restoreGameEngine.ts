@@ -76,6 +76,15 @@ export function restoreGameEngine({ snapshot, hooks, prepared }: Params): Restor
               hooks.onActionSettled?.(seat, intentType);
             }
           },
+          ...(hooks.customMatch !== undefined && {
+            customMatch: {
+              ...hooks.customMatch,
+              onYield: () => {
+                progress++;
+                hooks.customMatch?.onYield?.();
+              },
+            },
+          }),
         };
   const objects = new RuntimeObjectRegistry();
   registerEngineSchemaFactories({ objects });

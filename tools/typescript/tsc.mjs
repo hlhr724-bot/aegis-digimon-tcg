@@ -4,7 +4,7 @@ import { runBoundedTsc } from "./runBoundedTsc.mjs";
 
 const profiles = {
   api: { maxRssMiB: 1536, heapMiB: 768 },
-  web: { maxRssMiB: 1536, heapMiB: 512 },
+  web: { maxRssMiB: 2048, heapMiB: 512 },
   small: { maxRssMiB: 768, heapMiB: 384 },
 };
 

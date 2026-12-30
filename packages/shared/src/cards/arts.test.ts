@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { CardImageLanguage } from "#shared/cards/CardImageLanguage";
+import { findCardArtForLanguage } from "#shared/cards/findCardArtForLanguage";
 import { getCardArts, resolveCardArt } from "./arts.js";
 import { cardImageUrls } from "./images.js";
 
@@ -35,6 +37,13 @@ it("offers the Japanese printing, where Sistermon Ciel is still Sistermon Noir",
   expect(artIds).toEqual(expect.arrayContaining(["BT6-084-J", "BT6-084_P1-J"]));
   expect(resolveCardArt("BT6-084", "BT6-084-J").imageId).toBe("BT6-084-J");
   expect(cardImageUrls("BT6-084", "BT6-084-J")[0]).toContain("/BT6-084-J.webp");
+});
+
+it("offers the Chinese printings of the ST24 Lalamon", () => {
+  expect(getCardArts("ST24-08").map((art) => art.artId)).toEqual(expect.arrayContaining(["ST24-08-C", "ST24-08_P1-C"]));
+  expect(findCardArtForLanguage({ cardId: "ST24-08", language: CardImageLanguage.CHINESE.value })?.artId).toBe(
+    "ST24-08-C",
+  );
 });
 
 it("offers Atratusmon alternate artwork in both languages while keeping original printings", () => {

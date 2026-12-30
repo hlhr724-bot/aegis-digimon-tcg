@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsEs } from "@/i18n/customCards.es";
+import { customCardsLabEs } from "@/i18n/customCardsLab.es";
+import { customCardsEditorEs } from "@/i18n/customCardsEditor.es";
+import { customCardsDeckEs } from "@/i18n/customCardsDeck.es";
+import { customCardsPasteEs } from "@/i18n/customCardsPaste.es";
+import { customCardsPlayEs } from "@/i18n/customCardsPlay.es";
+import { customCardsStaffEs } from "@/i18n/customCardsStaff.es";
 import { homeAboutEs } from "@/i18n/homeAbout.es";
 import { ideaForumEs } from "@/i18n/ideaForum.es";
 import { bugForumEs } from "@/i18n/bugForum.es";
@@ -121,6 +129,14 @@ export const es: Record<keyof typeof en, string> = {
   "sealed.submit": "Listo",
   "sealed.error": "No se pudo guardar el mazo. Actualiza tu reserva y reintenta.",
 
+  ...customCardsReadbackEn,
+  ...customCardsEs,
+  ...customCardsLabEs,
+  ...customCardsEditorEs,
+  ...customCardsDeckEs,
+  ...customCardsPasteEs,
+  ...customCardsPlayEs,
+  ...customCardsStaffEs,
   ...lessonCatalogEs,
   ...rulesLayoutEs,
   ...advancedBattlesEs,

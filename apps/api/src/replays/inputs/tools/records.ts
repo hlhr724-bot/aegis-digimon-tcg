@@ -27,6 +27,9 @@ export function asReplayRecord(value: unknown, source: string): ReplayRecord {
     if (typeof input !== "object" || input === null || typeof (input as { kind?: unknown }).kind !== "string")
       fail(`input #${index} has no kind`);
   }
+  if (record.customBuilds !== undefined && !Array.isArray(record.customBuilds)) {
+    fail("customBuilds is not an array");
+  }
   return value as ReplayRecord;
 }
 

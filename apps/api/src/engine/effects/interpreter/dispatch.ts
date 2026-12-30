@@ -6,6 +6,7 @@
 // module graph acyclic, so the layering is a property a linter can check rather than a
 // convention, and a missing install fails loudly instead of as `undefined is not a function`.
 
+import { findCustomMatchGuard } from "#api/engine/customCards/findCustomMatchGuard";
 import type { Action, CardEffect } from "@aegis/shared";
 import type { EffectContext } from "../EffectContext.js";
 
@@ -48,7 +49,11 @@ export const runAction: ActionRunner = (ctx, action) => {
         "interpreter through ./interpreter.js so every layer is loaded.",
     );
   }
-  return actionRunner(ctx, action);
+  const runner = actionRunner;
+  const guard = findCustomMatchGuard(ctx);
+  return guard === undefined
+    ? runner(ctx, action)
+    : guard.run({ cardId: ctx.source.cardId, isEffect: false, start: () => runner(ctx, action) });
 };
 
 export const runEffect: EffectRunner = (ctx, effect) => {
@@ -58,5 +63,9 @@ export const runEffect: EffectRunner = (ctx, effect) => {
         "interpreter through ./interpreter.js so every layer is loaded.",
     );
   }
-  return effectRunner(ctx, effect);
+  const runner = effectRunner;
+  const guard = findCustomMatchGuard(ctx);
+  return guard === undefined
+    ? runner(ctx, effect)
+    : guard.run({ cardId: ctx.source.cardId, isEffect: true, start: () => runner(ctx, effect) });
 };

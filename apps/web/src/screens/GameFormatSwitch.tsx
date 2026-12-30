@@ -10,12 +10,14 @@ export function GameFormatSwitch({
   disabled = false,
   size = "full",
   alysionLockedReason,
+  custom,
 }: {
   value: DeckFormat;
   onChange: (format: DeckFormat) => void;
   disabled?: boolean;
   size?: "full" | "compact";
   alysionLockedReason?: string;
+  custom?: { active: boolean; onSelect: () => void };
 }) {
   const { t } = useTranslation();
   const compact = useMediaQuery("(width < 600px)");
@@ -24,7 +26,8 @@ export function GameFormatSwitch({
   return (
     <div
       className="game-format-switch"
-      data-game={alysion ? "alysion" : "card-game"}
+      data-custom={custom ? true : undefined}
+      data-game={custom?.active ? "custom" : alysion ? "alysion" : "card-game"}
       data-size={size}
       role="radiogroup"
       aria-label={t("deckFormat.game")}
@@ -32,7 +35,7 @@ export function GameFormatSwitch({
       <button
         type="button"
         role="radio"
-        aria-checked={!alysion}
+        aria-checked={!custom?.active && !alysion}
         disabled={disabled}
         className="game-format-switch__option"
         onClick={() => onChange(createDeckFormat("all", rules))}
@@ -43,7 +46,7 @@ export function GameFormatSwitch({
       <button
         type="button"
         role="radio"
-        aria-checked={alysion}
+        aria-checked={!custom?.active && alysion}
         disabled={disabled || alysionLockedReason !== undefined}
         title={alysionLockedReason}
         className="game-format-switch__option"
@@ -53,6 +56,19 @@ export function GameFormatSwitch({
         <span>{t(compact || size === "compact" ? "deckFormat.alysionShort" : "deckFormat.alysion")}</span>
         <span className="game-format-switch__new">{t("deckFormat.newTag")}</span>
       </button>
+      {custom ? (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={custom.active}
+          disabled={disabled}
+          className="game-format-switch__option"
+          onClick={custom.onSelect}
+        >
+          <Icons.Sparkles size={16} />
+          <span>{t("customCards.play.tab")}</span>
+        </button>
+      ) : null}
     </div>
   );
 }

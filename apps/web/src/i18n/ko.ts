@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsKo } from "@/i18n/customCards.ko";
+import { customCardsLabKo } from "@/i18n/customCardsLab.ko";
+import { customCardsEditorKo } from "@/i18n/customCardsEditor.ko";
+import { customCardsDeckKo } from "@/i18n/customCardsDeck.ko";
+import { customCardsPasteKo } from "@/i18n/customCardsPaste.ko";
+import { customCardsPlayKo } from "@/i18n/customCardsPlay.ko";
+import { customCardsStaffKo } from "@/i18n/customCardsStaff.ko";
 import { homeAboutKo } from "@/i18n/homeAbout.ko";
 import { ideaForumKo } from "@/i18n/ideaForum.ko";
 import { bugForumKo } from "@/i18n/bugForum.ko";
@@ -158,6 +166,14 @@ const interfaceMessages = {
   "replay.timeline.group": "행동 {action} 근처의 이벤트 {count}개",
   "replay.timeline.seek": "행동 {action}(으)로 이동",
 
+  ...customCardsReadbackEn,
+  ...customCardsKo,
+  ...customCardsLabKo,
+  ...customCardsEditorKo,
+  ...customCardsDeckKo,
+  ...customCardsPasteKo,
+  ...customCardsPlayKo,
+  ...customCardsStaffKo,
   ...manualEn,
   "settings.arenaInput": "키보드 및 컨트롤러",
   "settings.arenaInputDesc": "방향키나 컨트롤러로 커서를 움직이고 각 동작의 버튼을 표시합니다.",

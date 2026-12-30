@@ -166,5 +166,14 @@ it("preserves every existing synchronized GameState field ordinal before appendi
     {
       name: "controlsBothSeats",
     },
+    {
+      name: "customBuild",
+    },
+    {
+      name: "customFailureReason",
+    },
+    {
+      name: "customFailureCardId",
+    },
   ]);
 });

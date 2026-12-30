@@ -1,3 +1,6 @@
+import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
+import type { CustomPlayTarget } from "@/customCards/navigation/CustomCardsRoute";
+import type { CustomMatchOptions } from "@/customCards/play/CustomMatchSetup";
 import type { PrivateSealedGameTicket } from "@aegis/shared/sealed/private/PrivateSealedContracts";
 import { createLazyComponent } from "@/net/createLazyComponent";
 import { BotDifficulty } from "@aegis/shared/bot/BotDifficulty";
@@ -92,6 +95,11 @@ import { useLiveMatches } from "./useLiveMatches";
 import { deckHasBetaCards } from "@/screens/deckHasBetaCards";
 import { isBetaCard } from "@/screens/isBetaCard";
 
+const CustomMatchSetup = createLazyComponent({
+  load: () => import("@/customCards/play/CustomMatchSetup"),
+  pick: (module) => module.CustomMatchSetup,
+});
+
 const PrivateSealed = createLazyComponent({
   load: () => import("@/sealed/PrivateSealed"),
   pick: (module) => module.PrivateSealed,
@@ -142,7 +150,7 @@ export function randomDeckId(decks: readonly DeckListing[], random = Math.random
 }
 
 interface Mode {
-  key: string;
+  key: LobbyMode;
   title: string;
   desc: string;
   icon: IconComponent;
@@ -198,11 +206,18 @@ function scrollToActiveDeckCard() {
 
 type InitialLobbyModeParams = {
   initialMode: LobbyMode | undefined;
+  customTarget?: CustomPlayTarget;
   privateEntry: boolean;
 };
 
-function getInitialLobbyMode({ initialMode, privateEntry }: InitialLobbyModeParams): LobbyMode {
-  if (privateEntry) {
+function getInitialLobbyMode({ initialMode, privateEntry, customTarget }: InitialLobbyModeParams): LobbyMode {
+  if (customTarget?.mode === CustomPlayMode.BOT.value) return LobbyMode.PRACTICE.value;
+  if (
+    privateEntry ||
+    customTarget?.roomCode ||
+    customTarget?.mode === CustomPlayMode.PRIVATE_AUTOMATIC.value ||
+    customTarget?.mode === CustomPlayMode.PRIVATE_MANUAL.value
+  ) {
     return LobbyMode.PRIVATE.value;
   }
   return initialMode ?? LobbyMode.CASUAL.value;
@@ -210,7 +225,7 @@ function getInitialLobbyMode({ initialMode, privateEntry }: InitialLobbyModePara
 
 const modesFor = (t: Translate): Mode[] => [
   {
-    key: "casual",
+    key: LobbyMode.CASUAL.value,
     title: t("lobby.mode.casual"),
     desc: t("lobby.mode.casualDesc"),
     icon: Icons.Swords,
@@ -218,7 +233,7 @@ const modesFor = (t: Translate): Mode[] => [
     available: true,
   },
   {
-    key: "practice",
+    key: LobbyMode.PRACTICE.value,
     title: t("lobby.mode.practice"),
     desc: t("lobby.mode.practiceDesc"),
     icon: Icons.Bot,
@@ -226,7 +241,7 @@ const modesFor = (t: Translate): Mode[] => [
     available: true,
   },
   {
-    key: "private",
+    key: LobbyMode.PRIVATE.value,
     title: t("lobby.mode.private"),
     desc: t("lobby.mode.privateDesc"),
     icon: Icons.Link2,
@@ -253,6 +268,8 @@ export function Lobby({
   invitedRoomCode,
   privateRoom,
   onLeavePrivateRoom,
+  onOpenCustomRoom,
+  customPlay,
   timerOptions,
   onTimerOptionsChange,
   bestOf: initialBestOf,
@@ -336,6 +353,8 @@ export function Lobby({
   invitedRoomCode?: string;
   privateRoom?: PrivateRoom;
   onLeavePrivateRoom?: () => void;
+  onOpenCustomRoom?: (code: string) => void;
+  customPlay?: CustomMatchOptions;
 }) {
   const [privateSealed, setPrivateSealed] = useState(() => {
     if (new URLSearchParams(location.search).has("privateSealed")) {
@@ -347,6 +366,7 @@ export function Lobby({
       queueChallenge ||
       challengeFriendName ||
       initialMode ||
+      customPlay?.target ||
       openMatchSettings ||
       initialRanked
     ) {
@@ -382,9 +402,16 @@ export function Lobby({
       ? deckFormat(privateRoom.format, privateRoom.unlimited)
       : (loadDeckFormatPreference() ?? deckFormat(decks.find((deck) => deck.id === activeDeckId)?.format)),
   );
-  const [mode, setMode] = useState<string>(() =>
-    getInitialLobbyMode({ initialMode, privateEntry: Boolean(invitedRoomCode || privateRoom || challengeFriendName) }),
+  const [mode, setMode] = useState<LobbyMode>(() =>
+    getInitialLobbyMode({
+      initialMode,
+      customTarget: customPlay?.target,
+      privateEntry: Boolean(invitedRoomCode || privateRoom || challengeFriendName),
+    }),
   );
+  const [customSelected, setCustomSelected] = useState(Boolean(customPlay?.target));
+  const [customLaunchSlot, setCustomLaunchSlot] = useState<HTMLDivElement | null>(null);
+  const usingCustom = customSelected && Boolean(customPlay);
   const [betaConfirmationOpen, setBetaConfirmationOpen] = useState(false);
   const sealedSetup = mode === LobbyMode.PRIVATE.value && sealedFormat;
   const [privateSub, setPrivateSub] = useState<"create" | "join">(invitedRoomCode ? "join" : "create");
@@ -409,7 +436,9 @@ export function Lobby({
   }>();
   const [guestLookupFailed, setGuestLookupFailed] = useState(false);
   const guestCode = privateRoom?.code ?? roomCodeInput;
-  const privateGuest = mode === "private" && (privateRoom ? !privateRoom.host : privateSub === "join");
+  const onOpenCustomRoomRef = useRef(onOpenCustomRoom);
+  onOpenCustomRoomRef.current = onOpenCustomRoom;
+  const privateGuest = !usingCustom && mode === "private" && (privateRoom ? !privateRoom.host : privateSub === "join");
   useEffect(() => {
     if (!privateGuest || privateRoom) return;
     let cancelled = false;
@@ -418,16 +447,22 @@ export function Lobby({
     if (guestCode.length === 6) {
       void lookupPrivateRoom(guestCode)
         .then((rules) => {
-          if (!cancelled)
-            setGuestRules({
-              code: guestCode,
-              unlimited: rules.unlimited,
-              format: rules.format,
-              gameMode: rules.gameMode,
-              turnOrder: rules.turnOrder,
-              ...(rules.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
-              ...(rules.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
-            });
+          if (cancelled) {
+            return;
+          }
+          if (rules.customBuild && onOpenCustomRoomRef.current) {
+            onOpenCustomRoomRef.current(guestCode);
+            return;
+          }
+          setGuestRules({
+            code: guestCode,
+            unlimited: rules.unlimited,
+            format: rules.format,
+            gameMode: rules.gameMode,
+            turnOrder: rules.turnOrder,
+            ...(rules.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
+            ...(rules.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
+          });
         })
         .catch(() => {
           if (!cancelled) setGuestLookupFailed(true);
@@ -656,9 +691,9 @@ export function Lobby({
     return () => {
       randomDrawVersion.current += 1;
     };
-  }, [mode, format, randomPoolScope, randomSelected, betaAllowed]);
+  }, [mode, format, randomPoolScope, randomSelected, betaAllowed, usingCustom]);
   const cooldownActive =
-    (mode === "casual" || mode === "ranked") &&
+    mode === LobbyMode.CASUAL.value &&
     typeof matchmakingCooldownUntil === "number" &&
     matchmakingCooldownUntil > Date.now();
   const selectionLegal =
@@ -758,7 +793,13 @@ export function Lobby({
   );
   const rankedDeckBlocked = randomSelected || Boolean(borrowedDeck);
   const rankedChoiceShown =
-    mode === "casual" && rankedEnabled && rankedFormatEnabled && !betaEnabled && !betaOptedIn && !manualMatch;
+    !usingCustom &&
+    mode === LobbyMode.CASUAL.value &&
+    rankedEnabled &&
+    rankedFormatEnabled &&
+    !betaEnabled &&
+    !betaOptedIn &&
+    !manualMatch;
   const selectedRankedQueue = rankedChoiceShown && rankedQueue && !rankedDeckBlocked && !alysionFormat;
   const rankedWantsAlysionSwap = rankedChoiceShown && rankedQueue && !rankedDeckBlocked && alysionFormat;
   useEffect(() => {
@@ -870,7 +911,7 @@ export function Lobby({
       ) : null}
     </div>
   );
-  const queueCounts = useMatchQueueCounts({ enabled: mode === LobbyMode.CASUAL.value });
+  const queueCounts = useMatchQueueCounts({ enabled: !usingCustom && mode === LobbyMode.CASUAL.value });
   const queueSelection = getMatchQueueSelection({
     options: {
       gameMode: manualMatch ? GameMode.MANUAL.value : GameMode.AUTOMATIC.value,
@@ -911,6 +952,7 @@ export function Lobby({
     }
     queueChallengeHandled.current = true;
     onQueueChallengeHandled?.();
+    setCustomSelected(false);
     setMode(LobbyMode.CASUAL.value);
     challengeQueue(queueChallenge);
   });
@@ -948,6 +990,43 @@ export function Lobby({
       </Suspense>
     );
   }
+  const setupHeader = (
+    <div className="lobby-setup__header">
+      <h2 id="lobby-setup-title" className="lobby-setup__title">
+        {t("redesign.play.setupTitle")}
+      </h2>
+      {!privateGuest && !privateRoom ? (
+        <GameFormatSwitch
+          value={format}
+          onChange={(next) => {
+            if (usingCustom) {
+              setCustomSelected(false);
+              if (customPlay?.target) customPlay.navigate({ screen: "lobby", lobbyMode: mode });
+            }
+            changeFormat(next);
+          }}
+          custom={
+            customPlay && !customPlay.inviteOnly && !challengeFriendName && !invitedRoomCode
+              ? {
+                  active: usingCustom,
+                  onSelect: () => setCustomSelected(true),
+                }
+              : undefined
+          }
+          size="compact"
+          alysionLockedReason={selectedRankedQueue ? t("deckFormat.alysionNoRanked") : undefined}
+        />
+      ) : null}
+    </div>
+  );
+  const customMode =
+    mode === LobbyMode.PRACTICE.value
+      ? CustomPlayMode.BOT.value
+      : mode === LobbyMode.PRIVATE.value
+        ? customPlay?.target?.mode === CustomPlayMode.PRIVATE_MANUAL.value
+          ? CustomPlayMode.PRIVATE_MANUAL.value
+          : CustomPlayMode.PRIVATE_AUTOMATIC.value
+        : CustomPlayMode.QUEUE.value;
   return (
     <main className="aegis-page play-page lobby-page">
       <div className="aegis-page__wrap">
@@ -972,7 +1051,8 @@ export function Lobby({
           ) : null}
           {randomError ? <Alert tone="danger">{t("lobby.randomFailed")}</Alert> : null}
           {randomDrawing ? <p role="status">{t("lobby.randomDrawing")}</p> : null}
-          {!sealedSetup ? (
+          {usingCustom ? <div className="lobby-custom-launch" ref={setCustomLaunchSlot} /> : null}
+          {!sealedSetup && !usingCustom ? (
             <Panel as="section" className="lobby-active-strip" aria-label={t("lobby.battleDeck")}>
               {randomSelected ? (
                 <div className="lobby-active-strip__jump">
@@ -1156,7 +1236,7 @@ export function Lobby({
             </div>
           </header>
 
-          <div className="lobby-modes">
+          <div className="lobby-modes" role="group" aria-label={t("lobby.title")}>
             {MODES.map((m) => {
               const sel = mode === m.key;
               const Icon = m.icon;
@@ -1167,7 +1247,14 @@ export function Lobby({
                   className={`lobby-mode${sel ? " is-selected" : ""}`}
                   disabled={!m.available}
                   aria-pressed={sel}
-                  onClick={() => m.available && !sel && setMode(m.key)}
+                  onClick={() => {
+                    if (!m.available || sel) return;
+                    if (usingCustom && customPlay?.inviteOnly) {
+                      customPlay.navigate({ screen: "lobby", lobbyMode: m.key });
+                      return;
+                    }
+                    setMode(m.key);
+                  }}
                 >
                   <span className="lobby-mode__icon">
                     <Icon size={20} />
@@ -1186,7 +1273,23 @@ export function Lobby({
             })}
           </div>
 
-          {sealedSetup ? (
+          {usingCustom && customPlay ? (
+            <Suspense fallback={<section className="lobby-setup">{setupHeader}</section>}>
+              <CustomMatchSetup
+                {...customPlay}
+                launchSlot={customLaunchSlot}
+                target={{
+                  kind: "play",
+                  ...customPlay.target,
+                  mode: customMode,
+                  roomCode: mode === LobbyMode.PRIVATE.value ? customPlay.target?.roomCode : undefined,
+                }}
+              >
+                {setupHeader}
+              </CustomMatchSetup>
+            </Suspense>
+          ) : null}
+          {!usingCustom && sealedSetup ? (
             <section className="lobby-setup" aria-labelledby="sealed-setup-title">
               <h2 id="sealed-setup-title" className="lobby-setup__title">
                 {t("redesign.play.setupTitle")}
@@ -1213,22 +1316,11 @@ export function Lobby({
                 />
               </Suspense>
             </section>
-          ) : (
+          ) : null}
+          {!usingCustom && !sealedSetup ? (
             <>
               <section className="lobby-setup" aria-labelledby="lobby-setup-title" ref={matchSetup}>
-                <div className="lobby-setup__header">
-                  <h2 id="lobby-setup-title" className="lobby-setup__title">
-                    {t("redesign.play.setupTitle")}
-                  </h2>
-                  {!privateGuest && !privateRoom ? (
-                    <GameFormatSwitch
-                      value={format}
-                      onChange={changeFormat}
-                      size="compact"
-                      alysionLockedReason={selectedRankedQueue ? t("deckFormat.alysionNoRanked") : undefined}
-                    />
-                  ) : null}
-                </div>
+                {setupHeader}
                 <div className="lobby-setup__notices">
                   <p className="lobby-setup__notice">
                     {randomSelected ? (
@@ -1283,7 +1375,7 @@ export function Lobby({
                     <div className="lobby-setup__rules">
                       {matchSummary}
                       {queueActivity}
-                      {mode === "casual" || mode === "ranked" ? (
+                      {mode === LobbyMode.CASUAL.value ? (
                         <MatchmakingCooldownBanner cooldownUntil={matchmakingCooldownUntil} />
                       ) : null}
                     </div>
@@ -1602,7 +1694,7 @@ export function Lobby({
                 accountId={accountId}
               />
             </>
-          )}
+          ) : null}
         </div>
       </div>
       {viewedDeck ? (

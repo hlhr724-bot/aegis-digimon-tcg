@@ -154,6 +154,24 @@ describe("room-scoped deployment affinity", () => {
       expect.objectContaining({ unlimited: false, format: "BT13:pauper" }),
     );
   });
+  it("opens every custom match in a custom room with its pinned build", async () => {
+    const join = vi.fn<ColyseusClientPort["joinOrCreate"]>(async () => room("queue"));
+    const create = vi.fn<ColyseusClientPort["create"]>(async () => room("isolated"));
+    const client = router({
+      manifest: { version: 1, active: { slot: "green", revision: "new" }, draining: [] },
+      blue: clientPort(),
+      green: clientPort({ joinOrCreate: join, create }),
+    });
+    const options = { ...OPTIONS, customBuild: "K7M4Q2XP:3" };
+    const pinnedBuild = expect.objectContaining({ customBuild: "K7M4Q2XP:3" });
+    await client.joinOrCreate(options);
+    expect(join).toHaveBeenLastCalledWith("aegis_custom", pinnedBuild);
+    await client.createBot(options);
+    expect(create).toHaveBeenLastCalledWith("aegis_custom_bot", pinnedBuild);
+    await client.createPrivate({ ...options, gameMode: "manual" });
+    expect(create).toHaveBeenLastCalledWith("aegis_custom_private", pinnedBuild);
+  });
+
   it("calls the bot endpoint without rebinding the browser fetch receiver", async () => {
     const botRoom = room("bot-room");
     const fetcher = vi.fn(function (this: unknown) {

@@ -1,7 +1,11 @@
 import { CommunitySection } from "@/community/CommunitySection";
+import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import type { AppRoute } from "@/routes";
 
 export function getCommunitySectionRoute(section: CommunitySection): AppRoute {
+  if (section === CommunitySection.CUSTOM.value) {
+    return customCardsRoutes.browseSets();
+  }
   if (section === CommunitySection.ROADMAP.value) {
     return { screen: "roadmap" };
   }
