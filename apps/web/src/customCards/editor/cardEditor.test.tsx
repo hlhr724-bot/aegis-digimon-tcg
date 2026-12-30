@@ -132,11 +132,13 @@ async function clearEffectText({ isReopened, suggest = suggestPrintedLines }: Cl
 
 type PausedAction = { effectText: string; index: number };
 
-async function openPrintedCard(effectText: string) {
+type PrintedCard = { effectText: string; suggest?: ClearedText["suggest"] };
+
+async function openPrintedCard({ effectText, suggest = suggestPrintedLines }: PrintedCard) {
   const set = createOwnSet();
   set.cards[0]!.facts.effectText = effectText;
   set.cards[0]!.script = suggestPrintedLines({ effectText }).script;
-  const editor = openCardEditor({ set, cardNumber: 1, suggest: suggestPrintedLines });
+  const editor = openCardEditor({ set, cardNumber: 1, suggest });
   await screen.findByLabelText("Card name");
   openStep(/Effects/);
   await screen.findAllByRole("button", { name: "Edit sentence" });
@@ -144,7 +146,7 @@ async function openPrintedCard(effectText: string) {
 }
 
 async function openPausedAction({ effectText, index }: PausedAction) {
-  const editor = await openPrintedCard(effectText);
+  const editor = await openPrintedCard({ effectText });
   for (const toggle of screen.getAllByRole("button", { name: /^Understood/ })) {
     fireEvent.click(toggle);
   }
@@ -164,6 +166,11 @@ async function saveConfirmed(editor: ReturnType<typeof openCardEditor>) {
 }
 
 const getConfirmButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Confirm effects" });
+
+function isBelowEffects(text: string): boolean {
+  const position = screen.getByRole("region", { name: "Effect" }).compareDocumentPosition(screen.getByText(text));
+  return (position & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
 
 beforeEach(stubCardEditorBrowser);
 
@@ -1095,8 +1102,58 @@ describe("card effects", () => {
     15_000,
   );
 
+  it("keeps the review below the effects while a reworded sentence is read", async () => {
+    await openPrintedCard({ effectText: "[On Play] Gain 1 memory." });
+    expect(isBelowEffects("Runs automatically")).toBe(true);
+    editSentenceAt({ index: 0, text: "[On Play] Gain 2 memory." });
+    expect(getConfirmButton().disabled).toBe(true);
+    expect(isBelowEffects("Does Aegis do what your card says?")).toBe(true);
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    expect(isBelowEffects("Does Aegis do what your card says?")).toBe(true);
+  });
+
+  it("shows the new wording as being read instead of the old result", async () => {
+    await openPrintedCard({ effectText: "[On Play] Gain 1 memory." });
+    editSentenceAt({ index: 0, text: "[On Play] Gain 2 memory." });
+    submitSentence({ label: "Add sentence", text: "[When Attacking] Draw 2." });
+    const effects = screen.getByRole("region", { name: "Effect" });
+    expect(effects.textContent).toContain("Gain 2 memory.");
+    expect(within(effects).getByText("Reading your text…")).toBeTruthy();
+    expect(effects.textContent).not.toMatch(/Gain 1 memory|Understood/);
+    await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4000 });
+    expect(within(effects).queryByText("Reading your text…")).toBeNull();
+    expect(within(effects).getAllByText("Understood")).toHaveLength(2);
+  });
+
+  it.each([
+    { status: 503, error: "Aegis could not read the text" },
+    { status: 429, error: "Many requests right now. Aegis tries again in a few seconds." },
+  ])(
+    "shows that the reading of a reworded sentence failed with $status until it succeeds",
+    async ({ status, error }) => {
+      const answers = [() => new Response(JSON.stringify({ error: "failed" }), { status })];
+      const suggest: ClearedText["suggest"] = (request) =>
+        (request.effectText?.includes("2") ? answers.pop()?.() : undefined) ?? suggestPrintedLines(request);
+      await openPrintedCard({ effectText: "[On Play] Gain 1 memory.", suggest });
+      editSentenceAt({ index: 0, text: "[On Play] Gain 2 memory." });
+      expect(document.getElementById(getConfirmButton().getAttribute("aria-describedby")!)?.textContent).toBe(
+        "Reading your text…",
+      );
+      expect(await screen.findByText(error, {}, { timeout: 4000 })).toBeTruthy();
+      expect(screen.queryByText("Reading your text…")).toBeNull();
+      expect(screen.getAllByText("Aegis must read the text first")).toHaveLength(2);
+      expect(screen.getByRole("region", { name: "Effect" }).textContent).toContain("Gain 2 memory.");
+      if (status === 503) {
+        clickButton("Try again");
+      }
+      await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 8000 });
+      expect(screen.queryByText(error)).toBeNull();
+    },
+    15_000,
+  );
+
   it("removes the effect of a deleted sentence after Manual is chosen and undone before the reading arrives", async () => {
-    const editor = await openPrintedCard("[On Play] Draw 1.\n[On Play] Gain 1 memory.");
+    const editor = await openPrintedCard({ effectText: "[On Play] Draw 1.\n[On Play] Gain 1 memory." });
     selectEffectOption("Edit the text");
     fireEvent.change(screen.getByRole("textbox", { name: "Effect" }), {
       target: { value: "[On Play] Gain 1 memory." },
@@ -1110,7 +1167,7 @@ describe("card effects", () => {
 
   it("undoes a text typed in Manual before it restores the script", async () => {
     const effectText = "[On Play] Draw 1.\n[On Play] Gain 1 memory.";
-    await openPrintedCard(effectText);
+    await openPrintedCard({ effectText });
     selectEffectOption("Edit the text");
     selectEffectOption("Keep it Manual");
     const printed = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" });

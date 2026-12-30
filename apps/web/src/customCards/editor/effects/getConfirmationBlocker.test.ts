@@ -18,7 +18,9 @@ const facts = {
   effectText: copyLimitText,
 };
 
-function getBlocker(match: "exact" | "similar") {
+type BlockerParams = { match: "exact" | "similar"; status?: SuggestionStatus };
+
+function getBlocker({ match, status = SuggestionStatus.READY.value }: BlockerParams) {
   return getConfirmationBlocker({
     facts,
     script: { coverage: "full", residual: [], effects: [] },
@@ -27,7 +29,7 @@ function getBlocker(match: "exact" | "similar") {
         script: '{"effects": []}',
         clause: { text: copyLimitText, match, effectCount: 0 },
       }),
-      status: SuggestionStatus.READY.value,
+      status,
       retry: () => undefined,
     },
   });
@@ -35,10 +37,19 @@ function getBlocker(match: "exact" | "similar") {
 
 describe("what stops an author from confirming a card", () => {
   it("lets a card pass when its only sentence is a deck rule that needs no effect", () => {
-    expect(getBlocker("exact")).toBeUndefined();
+    expect(getBlocker({ match: "exact" })).toBeUndefined();
   });
 
   it("stops a card with a sentence that was not understood", () => {
-    expect(getBlocker("similar")).toMatchObject({ left: 1 });
+    expect(getBlocker({ match: "similar" })).toMatchObject({ left: 1 });
+  });
+
+  it.each([
+    { status: SuggestionStatus.LOADING.value, reasonKey: "customCards.editor.suggestion.loading" },
+    { status: SuggestionStatus.FAILED.value, reasonKey: "customCards.editor.confirm.needsReading" },
+    { status: SuggestionStatus.LIMITED.value, reasonKey: "customCards.editor.confirm.needsReading" },
+    { status: SuggestionStatus.IDLE.value, reasonKey: "customCards.editor.confirm.needsReading" },
+  ])("tells a reading in progress from a missing one (%o)", ({ status, reasonKey }) => {
+    expect(getBlocker({ match: "exact", status })).toEqual({ reasonKey, left: 0 });
   });
 });

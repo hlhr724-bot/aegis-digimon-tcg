@@ -17,6 +17,8 @@ import "@/customCards/editor/effects/effects.css";
 type Props = {
   id: string;
   row: SentenceRow;
+  unreadText?: string;
+  unreadTextKey: TranslationKey;
   hasOtherSentences: boolean;
   syncLabel?: TranslationKey;
   isStale: boolean;
@@ -66,6 +68,8 @@ function getShortStateKey(row: SentenceRow): TranslationKey {
 export function SentenceItem({
   id,
   row,
+  unreadText,
+  unreadTextKey,
   hasOtherSentences,
   syncLabel,
   isStale,
@@ -86,18 +90,21 @@ export function SentenceItem({
   const [isRefused, setIsRefused] = useState(false);
   const [showsWordings, setShowsWordings] = useState(false);
   const { clause, isUnderstood, isUnfinished } = row;
+  const isUnread = unreadText !== undefined;
+  const text = unreadText ?? clause.text;
   const isCovered = isSentenceCovered(row);
   const [isExpanded, setIsExpanded] = useState(!isCovered);
   const isCollapsible = isCovered && hasOtherSentences && !isWide;
-  const isOpen = isExpanded || !isCollapsible;
+  const isOpen = !isUnread && (isExpanded || !isCollapsible);
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
   const reviewPrint = syncLabel === "customCards.editor.sync.check";
-  const StateIcon = isCovered && !reviewPrint ? Icons.CircleCheck : Icons.CircleAlert;
-  const shortStateKey = getShortStateKey(row);
+  const ReadStateIcon = isCovered && !reviewPrint ? Icons.CircleCheck : Icons.CircleAlert;
+  const StateIcon = isUnread ? Icons.Clock : ReadStateIcon;
+  const readStateKey = (isCovered && syncLabel) || (isOpen ? getStateKey(row) : getShortStateKey(row));
   const state = (
     <span className="cc-clause-state" data-review={reviewPrint || undefined} aria-live="polite">
       <StateIcon size={16} />
-      <span>{t((isCovered && syncLabel) || (isOpen ? getStateKey(row) : shortStateKey))}</span>
+      <span>{t(isUnread ? unreadTextKey : readStateKey)}</span>
     </span>
   );
 
@@ -110,7 +117,13 @@ export function SentenceItem({
   }
 
   return (
-    <li ref={itemRef} id={id} className="cc-sentence" data-covered={isCovered || undefined} tabIndex={-1}>
+    <li
+      ref={itemRef}
+      id={id}
+      className="cc-sentence"
+      data-covered={(isCovered && !isUnread) || undefined}
+      tabIndex={-1}
+    >
       <div className="cc-sentence-printed">
         {isCollapsible ? (
           <button
@@ -122,14 +135,14 @@ export function SentenceItem({
           >
             {state}
             <span id={printedId} className="cc-sentence-words">
-              {clause.text}
+              {text}
             </span>
             <Icons.ChevronDown size={18} />
           </button>
         ) : (
           <>
             <label className="cc-sentence-text" id={printedId} htmlFor={editId}>
-              <EffectText text={clause.text} />
+              <EffectText text={text} />
             </label>
             {state}
           </>

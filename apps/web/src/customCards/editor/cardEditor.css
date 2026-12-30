@@ -187,15 +187,10 @@
 }
 
 @media (width < 480px) {
-  .cc-editor .cc-wizard-steps li {
-    flex: 1 1 25%;
-    min-width: 0;
-  }
-
   .cc-editor .cc-wizard-steps button {
     gap: 4px;
+    padding-inline: 2px;
     white-space: normal;
-    overflow-wrap: anywhere;
   }
 
   .cc-editor .cc-wizard-steps button i {

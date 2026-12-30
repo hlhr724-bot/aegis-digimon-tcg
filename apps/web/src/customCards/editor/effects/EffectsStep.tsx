@@ -22,6 +22,7 @@ import { ConfirmScriptButton, type ScriptConfirmation } from "@/customCards/edit
 import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
+import { getUnreadTextKey } from "@/customCards/editor/effects/getUnreadTextKey";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
 import { needsNoEffect } from "@/customCards/editor/effects/needsNoEffect";
 import { replaceClauseText } from "@/customCards/editor/effects/replaceClauseText";
@@ -61,9 +62,11 @@ type Props = {
 
 type SentenceScripts = { before: ScriptDraft; after: ScriptDraft };
 
+type ChangedRow = { section: CustomTextSection; index: number; wording: string };
+
 type SentenceChange = {
   id: number;
-  removedRowIndex?: number;
+  changedRow?: ChangedRow;
   section: CustomTextSection;
   textKey: CustomTextKey;
   before: string | undefined;
@@ -137,6 +140,12 @@ export function EffectsStep({
   const isInvalid = status === ScriptStatus.INVALID.value;
   const shownScript = getShownScript({ script, suggestion }) ?? EMPTY_SCRIPT;
   const isStale = suggestionStatus !== SuggestionStatus.READY.value;
+  const isReadyForReview =
+    status === ScriptStatus.AUTOMATIC.value || (confirmation !== undefined && !confirmation.blocker);
+  const [showsReviewLast, setShowsReviewLast] = useState(isReadyForReview);
+  if (suggestionStatus !== SuggestionStatus.LOADING.value && showsReviewLast !== isReadyForReview) {
+    setShowsReviewLast(isReadyForReview);
+  }
   const canUseSuggestion =
     status === ScriptStatus.UNCONFIRMED.value &&
     !isStale &&
@@ -252,7 +261,7 @@ export function EffectsStep({
       textKey,
       before: text,
       after,
-      removedRowIndex: wording === "" ? index : undefined,
+      changedRow: { section, index, wording },
       messageKey: wording === "" ? "customCards.editor.clause.removed" : "customCards.editor.clause.replaced",
       scripts: { before: script, after: changedScript },
     });
@@ -275,7 +284,11 @@ export function EffectsStep({
         ) ||
       (script.origin === ScriptOrigin.SUGGESTION.value &&
         sentenceChange.scripts.after.origin === ScriptOrigin.SUGGESTION.value));
-  const removedRow = canUndoChange && isStale ? sentenceChange : undefined;
+  const changedRow = canUndoChange && isStale ? sentenceChange.changedRow : undefined;
+  function getUnreadText({ section, index }: Pick<ChangedRow, "section" | "index">) {
+    return section === changedRow?.section && index === changedRow.index ? changedRow.wording : undefined;
+  }
+
   const changeNotice = canUndoChange ? (
     <SentenceChangeNotice
       key={sentenceChange.id}
@@ -302,6 +315,7 @@ export function EffectsStep({
           textKey,
           before: facts[textKey],
           after: text,
+          changedRow: edit ? { section: value, index: edit.previousClauses.length, wording: sentence } : changedRow,
           messageKey: sentenceTarget.edit
             ? "customCards.editor.clause.replaced"
             : "customCards.editor.clause.effectAdded",
@@ -455,8 +469,6 @@ export function EffectsStep({
       hidden: script.isKeptManual,
     },
   ];
-  const showReviewAfterEffects =
-    status === ScriptStatus.AUTOMATIC.value || (confirmation !== undefined && !confirmation.blocker);
   const banner = (
     <ScriptBanner
       status={status}
@@ -500,7 +512,7 @@ export function EffectsStep({
           items={options.filter(({ hidden }) => !hidden)}
         />
       </header>
-      {showReviewAfterEffects ? null : banner}
+      {showsReviewLast ? null : banner}
       {sentenceDialog}
       {canUseSuggestion ? (
         <Alert tone="info" title={t("customCards.editor.suggestion.different")}>
@@ -547,11 +559,13 @@ export function EffectsStep({
               </div>
               <ol className="cc-sentences" data-stale={isStale || undefined} aria-busy={isStale}>
                 {rows.map((row, index) =>
-                  section === removedRow?.section && index === removedRow.removedRowIndex ? null : (
+                  getUnreadText({ section, index }) === "" ? null : (
                     <SentenceItem
                       key={index}
                       id={`cc-sentence-${section}-${index}`}
                       row={row}
+                      unreadText={getUnreadText({ section, index })}
+                      unreadTextKey={getUnreadTextKey(suggestionStatus)}
                       hasOtherSentences={sentences.length > 1}
                       syncLabel={
                         currentNotice?.textKey === textKey && currentNotice.index === index
@@ -647,7 +661,7 @@ export function EffectsStep({
           />
         ) : null}
       </div>
-      {showReviewAfterEffects ? banner : null}
+      {showsReviewLast ? banner : null}
       {isCopying ? (
         <Suspense fallback={null}>
           <CopyOfficialDialog

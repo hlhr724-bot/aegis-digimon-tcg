@@ -3,6 +3,7 @@ import { hasCustomScriptForTexts } from "@aegis/shared/customCards/hasCustomScri
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { getSentenceRows } from "@/customCards/editor/effects/getSentenceRows";
+import { getUnreadTextKey } from "@/customCards/editor/effects/getUnreadTextKey";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
 import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
 import { needsNoEffect } from "@/customCards/editor/effects/needsNoEffect";
@@ -16,7 +17,7 @@ export type ConfirmationBlocker = { reasonKey: TranslationKey; left: number };
 export function getConfirmationBlocker({ facts, script, usedSuggestion }: Params): ConfirmationBlocker | undefined {
   const { suggestion, status } = usedSuggestion;
   if (status !== SuggestionStatus.READY.value) {
-    return { reasonKey: "customCards.editor.confirm.needsReading", left: 0 };
+    return { reasonKey: getUnreadTextKey(status), left: 0 };
   }
   const rows = getSentenceRows({ suggestion, script, isDual: isDualDraft(facts) }).flatMap((section) => section.rows);
   const left = rows.filter((row) => !isSentenceCovered(row)).length;

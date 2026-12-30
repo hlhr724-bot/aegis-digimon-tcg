@@ -64,12 +64,18 @@ function getManualMessage({ isKeptManual, suggestionStatus, understood, total }:
   };
 }
 
-function getUnconfirmedMessage({ hasBehavior, understood, total }: MessageParams): Message {
+function getUnconfirmedMessage({ hasBehavior, suggestionStatus, understood, total }: MessageParams): Message {
+  const note = "customCards.editor.confirm.saveNote";
+  if (suggestionStatus === SuggestionStatus.LIMITED.value) {
+    return { title: "customCards.editor.suggestion.limited", note };
+  }
+  if (suggestionStatus === SuggestionStatus.FAILED.value) {
+    return { title: "customCards.editor.suggestion.failed", body: "customCards.editor.suggestion.failedBody", note };
+  }
   if (!hasBehavior) {
     return { title: "customCards.editor.confirm.nothing", body: "customCards.editor.confirm.nothingBody" };
   }
   const left = total - understood;
-  const note = "customCards.editor.confirm.saveNote";
   if (left === 0) {
     return { title: "customCards.editor.confirm.title", note };
   }
