@@ -95,6 +95,30 @@ describe("BT15-003 security-trash cost offers a top/bottom choice", () => {
     expect(p0.security.length).toBe(1);
   });
 
+  it("trashes the only security card without asking which end", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [HOST_PERM], security: [{ card: "BT1-010", as: "onlySecurity" }] },
+        1: { security: ["BT1-009"] },
+      },
+      { autoAcceptOptional: true },
+    );
+    const player = s.state.players[0] as PlayerState;
+    s.state.memory = 3;
+
+    s.engine.applyIntent(0, {
+      type: "attack",
+      attackerPermanentId: s.perm("host").permanentId,
+      target: { kind: "player" },
+    });
+    await settle(() => s.state.memory === 4);
+
+    expect(s.decisions.some((decision) => decision.req.kind === "chooseOption")).toBe(false);
+    expect(player.trash[0]?.instanceId).toBe(s.inst("onlySecurity").instanceId);
+    expect(player.security.length).toBe(0);
+    expect(s.state.memory).toBe(4);
+  });
+
   // With an empty security stack the cost is unpayable, so the effect must NOT prompt at all
   // (no "you may…" optional, no top/bottom choice) and gain no memory.
   it("does not prompt when the security stack is empty", async () => {
