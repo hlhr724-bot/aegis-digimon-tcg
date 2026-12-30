@@ -66,11 +66,13 @@ export const SecurityCardSlot = memo(function SecurityCardSlot({
         </span>
       )}
       {faceUp && cardId
-        ? securityCardEffects(cardId).map((effect) => (
-            <span className="game-security-card__buff" key={effect.text} title={effect.text}>
-              {effect.badge}
-            </span>
-          ))
+        ? securityCardEffects(cardId).map((effect) =>
+            effect.badge ? (
+              <span className="game-security-card__buff" key={effect.text} title={effect.text}>
+                {effect.badge}
+              </span>
+            ) : null,
+          )
         : null}
     </i>
   );

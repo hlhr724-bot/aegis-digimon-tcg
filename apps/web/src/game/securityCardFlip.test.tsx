@@ -56,7 +56,8 @@ it("shows the SAMPLE scan of a revealed card when its clean scan is missing", ()
   card.instanceId = "sample-security";
   card.cardId = "EX14-025";
   card.faceUp = true;
-  render(<Pile shield={Side.Viewer} count={1} label="Security" securityCards={[card]} />);
+  const { container } = render(<Pile shield={Side.Viewer} count={1} label="Security" securityCards={[card]} />);
+  expect(container.querySelector(".game-security-card__buff")).toBeNull();
   const image = screen.getByRole("img", { name: "Shakamon" });
   expect(image.getAttribute("src")).toContain("/EX14-025.webp");
   fireEvent.error(image);

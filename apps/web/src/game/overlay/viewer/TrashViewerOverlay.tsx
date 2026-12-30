@@ -432,11 +432,13 @@ export function TrashViewerOverlay({
                         ) : null}
                         {labelsFor(i)}
                         {preserveOrder && cardId
-                          ? securityCardEffects(cardId).map((effect) => (
-                              <span className="security-viewer__badge" title={effect.text} key={effect.text}>
-                                {effect.badge}
-                              </span>
-                            ))
+                          ? securityCardEffects(cardId).map((effect) =>
+                              effect.badge ? (
+                                <span className="security-viewer__badge" title={effect.text} key={effect.text}>
+                                  {effect.badge}
+                                </span>
+                              ) : null,
+                            )
                           : null}
                       </button>
                       {setAsideButtonFor(i)}
