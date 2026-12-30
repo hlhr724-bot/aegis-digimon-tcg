@@ -226,6 +226,11 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.visibility.draftHint": "あなただけがこのセットを見られます。",
   "cardLab.visibility.unlistedHint": "リンクを知っている人は誰でもこのセットを開けます。",
   "cardLab.visibility.listedHint": "スタッフの審査後、「セットを探す」に表示されます。",
+  "cardLab.copy.title": "コピー",
+  "cardLab.copy.allow": "他のプレイヤーにこのセットのコピーを許可する",
+  "cardLab.copy.allowHint":
+    "カード、効果、イラスト、デッキを含む下書きが相手に作成されます。未公開の変更がある間は、コピーできません。",
+  "cardLab.copy.action": "コピーして編集",
   "cardLab.listing.title": "「セットを探す」への掲載",
   "cardLab.listing.none": "まずスタッフがセットを審査します。承認されると「セットを探す」に表示されます。",
   "cardLab.listing.needsUnlisted": "掲載を申請するには、公開範囲を「限定公開」に変更してください。",

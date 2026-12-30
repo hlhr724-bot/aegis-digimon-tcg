@@ -3,6 +3,7 @@ import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetMod
 import { ActionError } from "@/customCards/lab/shared/ActionError";
 import { canShareSet } from "@/customCards/lab/shared/canShareSet";
 import { useAction } from "@/customCards/lab/shared/useAction";
+import { CopyPermission } from "@/customCards/lab/workspace/CopyPermission";
 import { ListingRequest } from "@/customCards/lab/workspace/ListingRequest";
 import { VisibilityChoices } from "@/customCards/lab/workspace/VisibilityChoices";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
@@ -47,6 +48,7 @@ export function SetSharing({ set, onChanged, onReload }: Props) {
         <p>{t("cardLab.share.draft")}</p>
       )}
       <VisibilityChoices set={set} isPending={isPending} run={run} onChanged={onChanged} />
+      <CopyPermission set={set} isPending={isPending} run={run} onChanged={onChanged} />
       <ListingRequest set={set} isPending={isPending} run={run} onReload={onReload} />
       <ActionError error={error} />
     </div>

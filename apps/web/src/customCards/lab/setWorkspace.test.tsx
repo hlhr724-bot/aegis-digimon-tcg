@@ -284,6 +284,23 @@ describe("set workspace", () => {
     expect(await dialog.findByLabelText("Set link")).toBeTruthy();
   });
 
+  it("lets the author allow and stop copies of the set", async () => {
+    openWorkspace({}, (server) => ({
+      [`PATCH ${SET}`]: ({ body }) => {
+        server.set = { ...server.set, ...(body as Pick<Required<UpdateCustomSetRequest>, "allowsCopies">) };
+        return server.set;
+      },
+    }));
+    const dialog = await openDialog("Share");
+    const getPermission = () =>
+      dialog.getByRole<HTMLInputElement>("checkbox", { name: /^Let other players copy this set/ });
+    expect(getPermission().checked).toBe(false);
+    for (const isAllowed of [true, false]) {
+      fireEvent.click(getPermission());
+      await waitFor(() => expect(getPermission().checked).toBe(isAllowed));
+    }
+  });
+
   it("requests a listing after the author confirms the art, and withdraws it", async () => {
     openWorkspace({ listing: { status: "rejected", note: "Real logo" } }, (server) => ({
       [`PUT ${LISTING}`]: () => {
@@ -300,7 +317,7 @@ describe("set workspace", () => {
     fireEvent.click(dialog.getByRole("button", { name: "Ask again" }));
     const send = dialog.getByRole("button", { name: "Send for review" });
     expect(isDisabled(send)).toBe(true);
-    fireEvent.click(dialog.getByRole("checkbox"));
+    fireEvent.click(dialog.getByRole("checkbox", { name: /I made this art/ }));
     fireEvent.click(send);
     fireEvent.click(await dialog.findByRole("button", { name: "Withdraw request" }));
     expect(await dialog.findByRole("button", { name: "Ask to list set" })).toBeTruthy();

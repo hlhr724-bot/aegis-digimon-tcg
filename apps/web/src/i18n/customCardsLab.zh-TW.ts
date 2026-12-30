@@ -213,6 +213,11 @@ export const customCardsLabZhTW: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.visibility.draftHint": "只有你能看到此系列。",
   "cardLab.visibility.unlistedHint": "任何擁有連結的人都能開啟此系列。",
   "cardLab.visibility.listedHint": "經管理員審核後會顯示在「瀏覽系列」中。",
+  "cardLab.copy.title": "複製",
+  "cardLab.copy.allow": "允許其他玩家複製此系列",
+  "cardLab.copy.allowHint":
+    "他們會獲得自己的草稿，其中包含你的卡片、效果、插圖和卡組。有未發布的變更時，其他玩家無法複製。",
+  "cardLab.copy.action": "複製並編輯",
   "cardLab.listing.title": "上架至「瀏覽系列」",
   "cardLab.listing.none": "經管理員審核後，此系列便會出現在「瀏覽系列」中。",
   "cardLab.listing.needsUnlisted": "請先將可見度改為「未上架」，才能申請上架。",

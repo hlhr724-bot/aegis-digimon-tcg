@@ -215,6 +215,11 @@ export const customCardsLabEn = {
   "cardLab.visibility.draftHint": "Only you can see this set.",
   "cardLab.visibility.unlistedHint": "Anyone with the link can open this set.",
   "cardLab.visibility.listedHint": "Shown in Browse sets after staff review.",
+  "cardLab.copy.title": "Copies",
+  "cardLab.copy.allow": "Let other players copy this set",
+  "cardLab.copy.allowHint":
+    "They get their own draft with your cards, effects, art and decks. Copying pauses while you have unpublished changes.",
+  "cardLab.copy.action": "Copy and edit",
   "cardLab.listing.title": "Listing in Browse sets",
   "cardLab.listing.none": "Staff review the set first. It then appears in Browse sets.",
   "cardLab.listing.needsUnlisted": "Change the visibility to Unlisted to ask for a listing.",

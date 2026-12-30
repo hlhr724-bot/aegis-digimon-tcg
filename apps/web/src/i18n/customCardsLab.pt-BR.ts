@@ -224,6 +224,11 @@ export const customCardsLabPtBR: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.visibility.draftHint": "Só você pode ver este set.",
   "cardLab.visibility.unlistedHint": "Qualquer pessoa com o link pode abrir este set.",
   "cardLab.visibility.listedHint": "Aparece em Explorar sets após análise da equipe.",
+  "cardLab.copy.title": "Cópias",
+  "cardLab.copy.allow": "Permitir que outros jogadores copiem este set",
+  "cardLab.copy.allowHint":
+    "Eles recebem um rascunho próprio com suas cartas, efeitos, artes e decks. A cópia fica pausada enquanto você tiver mudanças não publicadas.",
+  "cardLab.copy.action": "Copiar e editar",
   "cardLab.listing.title": "Listagem em Explorar sets",
   "cardLab.listing.none": "A equipe analisa o set primeiro. Depois ele aparece em Explorar sets.",
   "cardLab.listing.needsUnlisted": "Mude a visibilidade para Não listado para pedir a listagem.",

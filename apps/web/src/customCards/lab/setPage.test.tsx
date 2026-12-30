@@ -5,6 +5,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SetPageScreen } from "@/customCards/lab/SetPageScreen";
 import { createBuildSummary } from "@/customCards/lab/testkit/createBuildSummary";
+import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { createSetSummary } from "@/customCards/lab/testkit/createSetSummary";
 import { refuseRequest } from "@/customCards/lab/testkit/refuseRequest";
 import { renderLabScreen } from "@/customCards/lab/testkit/renderLabScreen";
@@ -28,6 +29,7 @@ const createPage = (overrides: Partial<CustomSetPage> = {}): CustomSetPage => ({
   ...createSetSummary(),
   visibility: "listed",
   isOwner: false,
+  canCopy: false,
   libraryBuild: null,
   builds: [createBuildSummary({ notes: "Harbor Watch joins." }), createBuildSummary({ build: 2, version: 2 })],
   ...overrides,
@@ -95,6 +97,26 @@ describe("set page", () => {
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByRole("heading", { name: "Option effect: Signal Flood" })).toBeTruthy();
     expect(dialog.getByText(/Gain 2 memory/)).toBeTruthy();
+  });
+
+  it("copies a set the author opened for copies and opens the new draft", async () => {
+    const copiedId = "C4P7Y2ME";
+    const requests = stubLabFetch({
+      [PAGE]: () => createPage({ canCopy: true }),
+      [BUILD]: () => payload,
+      [`POST /account/custom-sets/${setId}/copies`]: () => createOwnSet({ setId: copiedId }),
+    });
+    const { navigate } = openSet(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Copy and edit" }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.setWorkspace({ setId: copiedId })));
+    expect(requests).toContain(`POST /account/custom-sets/${setId}/copies`);
+  });
+
+  it("offers no copy without the author's permission", async () => {
+    stubLabFetch({ [PAGE]: () => createPage(), [BUILD]: () => payload });
+    openSet(true);
+    await screen.findByRole("button", { name: "Add set" });
+    expect(screen.queryByRole("button", { name: "Copy and edit" })).toBeNull();
   });
 
   it("adds, updates and removes a set for a signed-in player", async () => {

@@ -222,6 +222,11 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.visibility.draftHint": "나만 이 세트를 볼 수 있습니다.",
   "cardLab.visibility.unlistedHint": "링크가 있는 사람은 누구나 이 세트를 열 수 있습니다.",
   "cardLab.visibility.listedHint": "운영진 검토 후 세트 둘러보기에 표시됩니다.",
+  "cardLab.copy.title": "복사",
+  "cardLab.copy.allow": "다른 플레이어가 이 세트를 복사하도록 허용",
+  "cardLab.copy.allowHint":
+    "카드, 효과, 일러스트, 덱이 담긴 초안이 상대에게 만들어집니다. 게시하지 않은 변경 사항이 있는 동안에는 복사할 수 없습니다.",
+  "cardLab.copy.action": "복사해서 편집",
   "cardLab.listing.title": "세트 둘러보기 등록",
   "cardLab.listing.none": "운영진이 먼저 세트를 검토한 뒤 세트 둘러보기에 표시됩니다.",
   "cardLab.listing.needsUnlisted": "목록 등록을 요청하려면 공개 설정을 일부 공개로 변경하세요.",

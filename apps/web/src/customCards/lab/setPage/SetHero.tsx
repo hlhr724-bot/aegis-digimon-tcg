@@ -27,7 +27,19 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & {
 export function SetHero({ page, titleRef, navigate, runSignedIn, onChanged }: Props) {
   const { t, locale } = useTranslation();
   const { isPending, error, run } = useAction();
-  const { setId, name, colors, authorName, description, latestBuild, visibility, isOwner, libraryBuild, builds } = page;
+  const {
+    setId,
+    name,
+    colors,
+    authorName,
+    description,
+    latestBuild,
+    visibility,
+    isOwner,
+    canCopy,
+    libraryBuild,
+    builds,
+  } = page;
   const latestVersion = latestBuild.version ?? latestBuild.build;
   const isAdded = libraryBuild !== null && !isOwner;
   const addedVersion = builds.find(({ build }) => build === libraryBuild)?.version ?? libraryBuild ?? latestVersion;
@@ -46,6 +58,15 @@ export function SetHero({ page, titleRef, navigate, runSignedIn, onChanged }: Pr
       await customCardsApi.removeFromLibrary({ setId });
       await onChanged(t("cardLab.set.removed", { name }));
     });
+
+  const copySet = () =>
+    runSignedIn(
+      () =>
+        void run(async () => {
+          const copy = await customCardsApi.copySet({ setId });
+          navigate(customCardsRoutes.setWorkspace({ setId: copy.setId }));
+        }),
+    );
 
   return (
     <header className="cc-set-hero">
@@ -96,6 +117,11 @@ export function SetHero({ page, titleRef, navigate, runSignedIn, onChanged }: Pr
           <Button variant="secondary" icon={Icons.Swords} onClick={() => navigate(customCardsRoutes.play({ setId }))}>
             {t("customCards.action.play")}
           </Button>
+          {canCopy ? (
+            <Button variant="secondary" icon={Icons.Copy} disabled={isPending} onClick={copySet}>
+              {t("cardLab.copy.action")}
+            </Button>
+          ) : null}
           {isShared ? <CopyLinkButton route={customCardsRoutes.setPage({ setId })} /> : null}
         </div>
         {isAdded ? (

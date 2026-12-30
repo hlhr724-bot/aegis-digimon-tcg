@@ -228,6 +228,11 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.visibility.draftHint": "Hanya Anda yang bisa melihat set ini.",
   "cardLab.visibility.unlistedHint": "Siapa pun yang memiliki tautan bisa membuka set ini.",
   "cardLab.visibility.listedHint": "Tampil di Jelajahi set setelah ditinjau staf.",
+  "cardLab.copy.title": "Salinan",
+  "cardLab.copy.allow": "Izinkan pemain lain menyalin set ini",
+  "cardLab.copy.allowHint":
+    "Mereka mendapat draf sendiri berisi kartu, efek, gambar, dan deck Anda. Penyalinan dijeda selama ada perubahan yang belum diterbitkan.",
+  "cardLab.copy.action": "Salin dan edit",
   "cardLab.listing.title": "Pendaftaran di Jelajahi set",
   "cardLab.listing.none": "Staf meninjau set ini dulu. Setelah disetujui, set tampil di Jelajahi set.",
   "cardLab.listing.needsUnlisted": "Ubah visibilitas ke Tidak terdaftar untuk mengajukan pendaftaran.",
