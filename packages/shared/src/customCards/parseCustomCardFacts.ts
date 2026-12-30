@@ -5,6 +5,7 @@ import type { CustomCardFactsProblem } from "#shared/customCards/CustomCardFacts
 import { CustomCardFactsProblemCode } from "#shared/customCards/CustomCardFactsProblemCode";
 import { customCardFieldsByKind } from "#shared/customCards/customCardFieldsByKind";
 import { customCardLimits } from "#shared/customCards/customCardLimits";
+import { customTokenForbiddenFields } from "#shared/customCards/customTokenForbiddenFields";
 import { PackRarity } from "#shared/packOpening/PackRarity";
 import { CardColor, CardKind } from "#shared/schema/enums";
 
@@ -18,6 +19,7 @@ type ColorListParams = ColorParams & { maxItems: number };
 type ListParams = FieldParams & { maxItems: number };
 type ChoiceParams<Choice extends string> = FieldParams & { choices: readonly Choice[] };
 type KindFieldParams = { record: UnknownRecord; kind: CardKind; problems: CustomCardFactsProblem[] };
+type RequiredFieldParams = KindFieldParams & { isToken: boolean };
 type FilledFieldParams = Omit<KindFieldParams, "kind"> & { fields: readonly (keyof CustomCardFacts)[] };
 type LinkSideParams = Omit<KindFieldParams, "kind">;
 type UnknownFieldParams = Omit<FieldParams, "value"> & { record: UnknownRecord; fields: readonly string[] };
@@ -26,6 +28,7 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
   "name",
   "creatorName",
   "kind",
+  "isToken",
   "colors",
   "level",
   "playCost",
@@ -76,8 +79,16 @@ export function parseCustomCardFacts(input: unknown): Result {
     problems.push({ path: ["kind"], code: CustomCardFactsProblemCode.REQUIRED.value });
   }
   const colors = readColors({ value: input.colors, path: ["colors"], problems, maxItems: customCardLimits.colorsMax });
+  const isToken = readFlag({ value: input.isToken, path: ["isToken"], problems });
+  if (isToken) {
+    reportFilledFields({
+      record: input,
+      fields: kind === CardKind.Digimon ? customTokenForbiddenFields : ["isToken"],
+      problems,
+    });
+  }
   if (kind !== undefined) {
-    reportKindFields({ record: input, kind, problems });
+    reportKindFields({ record: input, kind, isToken, problems });
   }
 
   const isDigiEgg = kind === CardKind.DigiEgg;
@@ -202,6 +213,7 @@ export function parseCustomCardFacts(input: unknown): Result {
       name,
       ...(creatorName && { creatorName }),
       kind,
+      ...(isToken && { isToken }),
       colors,
       ...(level !== undefined && { level }),
       ...(playCost !== undefined && { playCost }),
@@ -251,11 +263,11 @@ function reportFilledFields({ record, fields, problems }: FilledFieldParams): vo
   }
 }
 
-function reportKindFields({ record, kind, problems }: KindFieldParams): void {
+function reportKindFields({ record, kind, isToken, problems }: RequiredFieldParams): void {
   const applicable = customCardFieldsByKind[kind];
   const foreign = customCardFieldsByKind[CardKind.Digimon].filter((field) => !applicable.includes(field));
   reportFilledFields({ record, fields: foreign, problems });
-  for (const field of ["playCost", "dp"] as const) {
+  for (const field of isToken ? (["dp"] as const) : (["playCost", "dp"] as const)) {
     if (applicable.includes(field) && isAbsent(record[field])) {
       problems.push({ path: [field], code: CustomCardFactsProblemCode.REQUIRED.value });
     }
@@ -298,6 +310,13 @@ function isLinkRequirement(text: string): boolean {
   return (
     parseLinkCategories(text) !== undefined && text.match(printedCosts)?.length === 1 && lastPrintedCost.test(text)
   );
+}
+
+function readFlag({ value, path, problems }: FieldParams): boolean {
+  if (!isAbsent(value) && typeof value !== "boolean") {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_TYPE.value });
+  }
+  return value === true;
 }
 
 function readNumber({ value, path, problems, min, max, step = 1 }: NumberParams): number | undefined {

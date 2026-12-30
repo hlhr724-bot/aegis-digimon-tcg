@@ -7,7 +7,7 @@ import { validateCustomScript } from "@aegis/shared/customCards/script/validateC
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import type { CustomBuildRefusal } from "#api/engine/customCards/CustomBuildAcquisition";
 import { CustomBuildRefusalReason } from "#api/engine/customCards/CustomBuildRefusalReason";
-import type { ResolvedCustomKeyword } from "#api/engine/customCards/resolveCustomKeywords";
+import type { ResolvedCustomKeyword } from "#api/engine/customCards/resolveCustomReferences";
 
 export interface CheckedCustomKeywords {
   keywords: Map<string, ResolvedCustomKeyword>;

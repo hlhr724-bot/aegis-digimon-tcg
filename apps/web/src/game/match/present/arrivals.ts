@@ -9,7 +9,7 @@ import {
   type PermanentBurst,
   type ZoneShowcase,
 } from "../../showcases";
-import { TOKEN_ID_PREFIX } from "@aegis/shared";
+import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { CueTrack } from "../enums";
 import { TIMINGS } from "../../timings";
 import { zoneChangeStep } from "../steps/zoneChangeStep";
@@ -165,7 +165,7 @@ export function enqueueArrivals({
      * deletion waits for the toast that names it. The cue takes its own track — on the serial
      * centre-stage one, waiting for the clause would hold the toast itself behind it.
      */
-    const isTokenArrival = event.kind === "cardPlayed" && event.cardId.startsWith(TOKEN_ID_PREFIX);
+    const isTokenArrival = event.kind === "cardPlayed" && getCardDefinition(event.cardId)?.isToken === true;
     /* An effect's own arrival (a card it played or digivolved) is its result, so it waits for
        the clause the same way. It takes its own track: waiting on the serial centre-stage one
        would hold an earlier effect's results behind it, and that effect has to settle before

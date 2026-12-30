@@ -3,6 +3,7 @@ import { countFreeCustomCardSlots } from "@aegis/shared/customCards/countFreeCus
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { CustomDeckContents, CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
 import type { CustomKeyword, CustomKeywordContents } from "@aegis/shared/customCards/CustomKeywordContracts";
 import { CustomListingStatus } from "@aegis/shared/customCards/CustomListingStatus";
@@ -19,7 +20,6 @@ import type {
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
-import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
 import { normalizeCustomKeywordName } from "@aegis/shared/customCards/normalizeCustomKeywordName";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
@@ -31,6 +31,7 @@ import { refreshCustomScriptProblems } from "#api/customCards/refreshCustomScrip
 import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomText";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { requireOwnCustomImage } from "#api/customCards/requireOwnCustomImage";
+import { requireUniqueTokenNames } from "#api/customCards/requireUniqueTokenNames";
 import { reviewCustomCard } from "#api/customCards/reviewCustomCard";
 import { reviewCustomCardBatch } from "#api/customCards/reviewCustomCardBatch";
 import { reviewCustomKeyword } from "#api/customCards/reviewCustomKeyword";
@@ -171,8 +172,8 @@ export class CustomSetStore {
       accountId,
       work: async (database) => {
         const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
-        const { rows } = await database.query<{ card_number: number }>(
-          "SELECT card_number FROM custom_set_cards WHERE set_id=$1",
+        const { rows } = await database.query<{ card_number: number; facts: CustomCardFacts }>(
+          "SELECT card_number, facts FROM custom_set_cards WHERE set_id=$1",
           [setId],
         );
         const cardNumbers = rows.map((row) => row.card_number);
@@ -180,6 +181,7 @@ export class CustomSetStore {
         if (reviewedFacts.length > freeNumbers.length) {
           throw createCardLimitFailure({ cardNumbers, retiredCardNumbers });
         }
+        requireUniqueTokenNames([...rows.map(({ facts }) => facts), ...reviewedFacts]);
         const updatedAt = Date.now();
         for (const [index, facts] of reviewedFacts.entries()) {
           await database.query(
@@ -187,6 +189,9 @@ export class CustomSetStore {
              VALUES ($1,$2,$3,$4,'[]',$5)`,
             [setId, freeNumbers[index], JSON.stringify(facts), CustomCardArtMode.NONE.value, updatedAt],
           );
+        }
+        if (reviewedFacts.some(({ isToken }) => isToken)) {
+          await this.refreshScripts({ database, accountId, setId });
         }
         await markCustomSetUpdated({ database, setId });
         return readOwnCustomSet({ database, accountId, setId });
@@ -205,12 +210,14 @@ export class CustomSetStore {
       accountId,
       work: async (database) => {
         const { retiredCardNumbers, setCode, keywords } = await requireOwnCustomSet({ database, accountId, setId });
-        const { facts, scriptProblems } = reviewCustomCard({ ...input, rules: getCustomScriptRules({ keywords }) });
-        const { rows } = await database.query<{ card_number: number; updated_at: string }>(
-          "SELECT card_number, updated_at FROM custom_set_cards WHERE set_id=$1",
+        const { rows } = await database.query<{ card_number: number; facts: CustomCardFacts; updated_at: string }>(
+          "SELECT card_number, facts, updated_at FROM custom_set_cards WHERE set_id=$1",
           [setId],
         );
         const previous = rows.find((row) => row.card_number === cardNumber);
+        const others = rows.filter((row) => row !== previous);
+        const { facts, scriptProblems } = reviewCustomCard({ ...input, set: { keywords, cards: others } });
+        requireUniqueTokenNames([...others.map((row) => row.facts), facts]);
         const previousTime = previous ? Number(previous.updated_at) : null;
         if (
           retiredCardNumbers.includes(cardNumber) ||
@@ -254,6 +261,9 @@ export class CustomSetStore {
             card.updatedAt,
           ],
         );
+        if (getTokenName(previous?.facts) !== getTokenName(facts)) {
+          await this.refreshScripts({ database, accountId, setId });
+        }
         await markCustomSetUpdated({ database, setId });
         return card;
       },
@@ -271,8 +281,8 @@ export class CustomSetStore {
       accountId,
       work: async (database) => {
         const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
-        const deleted = await database.query(
-          "DELETE FROM custom_set_cards WHERE set_id=$1 AND card_number=$2 AND updated_at=$3",
+        const deleted = await database.query<{ facts: CustomCardFacts }>(
+          "DELETE FROM custom_set_cards WHERE set_id=$1 AND card_number=$2 AND updated_at=$3 RETURNING facts",
           [setId, cardNumber, expectedUpdatedAt],
         );
         if (deleted.rowCount !== 1) {
@@ -288,6 +298,9 @@ export class CustomSetStore {
           setId,
           JSON.stringify([...retiredCardNumbers, cardNumber]),
         ]);
+        if (deleted.rows[0]?.facts.isToken) {
+          await this.refreshScripts({ database, accountId, setId });
+        }
         await markCustomSetUpdated({ database, setId });
       },
     });
@@ -406,6 +419,10 @@ export class CustomSetStore {
     return { status: CustomListingStatus.NONE.value, note: null };
   }
 
+  private async refreshScripts({ database, accountId, setId }: SetTarget & UpdateTimeParams): Promise<void> {
+    await refreshCustomScriptProblems({ database, set: await readOwnCustomSet({ database, accountId, setId }) });
+  }
+
   private async changeKeywords({ accountId, setId, change }: KeywordChange): Promise<OwnCustomSet> {
     return runCustomCardsTransaction({
       accounts: this.accounts,
@@ -445,6 +462,10 @@ function createCardLimitFailure({ cardNumbers, retiredCardNumbers }: CardSlots):
     undefined,
     countFreeCustomCardSlots({ cardCount: cardNumbers.length, retiredCardNumbers }),
   );
+}
+
+function getTokenName(facts: CustomCardFacts | undefined): string | undefined {
+  return facts?.isToken ? facts.name : undefined;
 }
 
 function requirePublishedSet(set: OwnCustomSet): void {

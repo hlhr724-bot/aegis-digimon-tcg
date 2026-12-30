@@ -13,6 +13,8 @@ import type { ScriptObject, ScriptValue } from "#shared/customCards/script/Scrip
 type CheckParams = { value: ScriptValue; shape: ScriptValueShape; path: CustomScriptPath };
 type ObjectParams = { value: ScriptObject; familyName: string; path: CustomScriptPath };
 type Reference = { name: string; path: CustomScriptPath };
+type SetReferenceKind = "customKeyword" | "customToken";
+type SetNames = Record<SetReferenceKind, readonly string[] | undefined>;
 
 export interface ScriptNode {
   familyName: string;
@@ -54,7 +56,7 @@ function createChecker() {
   const nodes: ScriptNode[] = [];
   const reads: Reference[] = [];
   const binds: string[] = [];
-  const keywordReferences: Reference[] = [];
+  const setReferences: (Reference & { kind: SetReferenceKind })[] = [];
 
   function suggest(params: { value: string; candidates: readonly string[] }): { suggestion?: string } {
     const suggestion = problems.length < customScriptLimits.reportedProblemsMax ? findNearestValue(params) : undefined;
@@ -85,8 +87,8 @@ function createChecker() {
       if (shape.text === "binds") {
         binds.push(value);
       }
-      if (shape.text === "customKeyword") {
-        keywordReferences.push({ name: value, path });
+      if (shape.text === "customKeyword" || shape.text === "customToken") {
+        setReferences.push({ kind: shape.text, name: value, path });
       }
       return;
     }
@@ -265,25 +267,29 @@ function createChecker() {
     }
   }
 
-  function checkKeywordReferences(keywordNames: readonly string[]): void {
-    for (const { name, path } of keywordReferences.filter((reference) => !keywordNames.includes(reference.name))) {
+  function checkSetReferences(setNames: SetNames): void {
+    for (const { kind, name, path } of setReferences) {
+      const names = setNames[kind];
+      if (names === undefined || names.includes(name)) {
+        continue;
+      }
       problems.push({
         code: CustomScriptProblemCode.UNKNOWN_REFERENCE.value,
         path,
-        expected: { values: [...keywordNames] },
-        ...suggest({ value: name, candidates: keywordNames }),
+        expected: { values: [...names] },
+        ...suggest({ value: name, candidates: names }),
       });
     }
   }
 
-  return { checkObject, checkReferences, checkKeywordReferences, problems, nodes };
+  return { checkObject, checkReferences, checkSetReferences, problems, nodes };
 }
 
-type Params = { script: ScriptValue; keywordNames?: readonly string[] };
+type Params = { script: ScriptValue; keywordNames?: readonly string[]; tokenNames?: readonly string[] };
 type Result = { problems: CustomScriptProblem[]; nodes: ScriptNode[] };
 
-export function checkScriptGrammar({ script, keywordNames }: Params): Result {
-  const { checkObject, checkReferences, checkKeywordReferences, problems, nodes } = createChecker();
+export function checkScriptGrammar({ script, keywordNames, tokenNames }: Params): Result {
+  const { checkObject, checkReferences, checkSetReferences, problems, nodes } = createChecker();
   if (!isScriptObject(script)) {
     return {
       problems: [{ code: CustomScriptProblemCode.WRONG_TYPE.value, path: [], expected: { types: ["object"] } }],
@@ -292,8 +298,6 @@ export function checkScriptGrammar({ script, keywordNames }: Params): Result {
   }
   checkObject({ value: script, familyName: "CompiledCard", path: [] });
   checkReferences();
-  if (keywordNames !== undefined) {
-    checkKeywordReferences(keywordNames);
-  }
+  checkSetReferences({ customKeyword: keywordNames, customToken: tokenNames });
   return { problems, nodes };
 }

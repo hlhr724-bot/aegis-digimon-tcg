@@ -12,7 +12,7 @@ function hasAllowedCharacters({ value, kind }: Params): boolean {
   if (kind === "prose") {
     return !UNSAFE_CHARACTERS.test(value.replaceAll("\n", ""));
   }
-  if (kind === "name") {
+  if (kind === "name" || kind === "customToken") {
     return !UNSAFE_CHARACTERS.test(value);
   }
   if (kind === "customKeyword") {

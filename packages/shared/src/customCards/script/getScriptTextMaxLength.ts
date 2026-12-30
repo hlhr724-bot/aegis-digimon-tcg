@@ -10,6 +10,7 @@ const MAX_LENGTHS: Record<ScriptTextKind, number> = {
   reads: customScriptLimits.referenceMaxLength,
   label: customScriptLimits.referenceMaxLength,
   customKeyword: customCardLimits.keywordNameMaxLength,
+  customToken: customCardLimits.cardNameMaxLength,
 };
 
 export function getScriptTextMaxLength(kind: ScriptTextKind): number {

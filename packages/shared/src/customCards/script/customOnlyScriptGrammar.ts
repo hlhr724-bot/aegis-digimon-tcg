@@ -2,6 +2,7 @@ import { CustomTextSection } from "#shared/customCards/CustomTextSection";
 import type { ScriptGrammar } from "#shared/customCards/script/ScriptGrammar";
 
 const customKeywordList = { array: { min: 1, max: 4, items: { text: "customKeyword" } } } as const;
+const customTokenList = { array: { min: 1, max: 4, items: { text: "customToken" } } } as const;
 const flag = { booleans: [true, false] };
 
 export const customOnlyScriptGrammar: ScriptGrammar = {
@@ -50,6 +51,25 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
             effectTextPart: { text: "prose" },
           },
           needs: [["customKeyword", "duration", "target"]],
+        },
+        PlayCustomToken: {
+          keys: {
+            kind: { values: ["PlayCustomToken"] },
+            customTokens: customTokenList,
+            count: { number: { min: 1, max: 4 } },
+            payCost: flag,
+            placedAs: { values: ["opponentDigimon"] },
+            suspended: flag,
+            bindResultAs: { text: "binds" },
+            scaling: { family: "Scaling" },
+            condition: { family: "Condition" },
+            cost: { family: "Cost" },
+            optional: flag,
+            abortOnDecline: flag,
+            raw: { text: "prose" },
+            effectTextPart: { text: "prose" },
+          },
+          needs: [["count", "customTokens", "payCost"]],
         },
       },
     },

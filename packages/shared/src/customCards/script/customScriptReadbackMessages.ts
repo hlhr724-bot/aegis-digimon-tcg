@@ -499,6 +499,7 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.Action.PlayWithoutCost.with.from": "play {target} from {from} {payCost}",
   "customCards.readback.Action.PlayMultiple":
     "play {filter} from {from} {payCost} with a total play cost of at most {totalCost}",
+  "customCards.readback.Action.PlayCustomToken": "play {count} {customTokens} Token {payCost}",
   "customCards.readback.Action.PlayToken": "play {count} {tokens} {payCost}",
   "customCards.readback.Action.PlayFromZone": "play {target} from {from}",
   "customCards.readback.Action.PlayFromZone.with.payCost": "play {target} from {from} {payCost}",

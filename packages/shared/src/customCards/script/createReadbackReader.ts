@@ -212,7 +212,7 @@ function readPrimitive({
     allowed: getAllowedValues({ node, key, shape }),
     ...(labelKey !== undefined && { labelKey }),
   };
-  if (typeof value === "string" && (shape.text === "name" || shape.text === "cardId")) {
+  if (typeof value === "string" && (shape.text === "name" || shape.text === "cardId" || shape.text === "customToken")) {
     return [buildText({ name: "generic.name", params: { value: [segment] } })];
   }
   if (shape.text === "customKeyword") {

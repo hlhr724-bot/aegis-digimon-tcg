@@ -31,15 +31,22 @@ export function setupCustomScriptMatch<Key extends string>({
   preferOptionIndex,
 }: Params<Key>) {
   const entries = Object.entries<CustomCard>(cards);
+  const cardList = Object.values<CustomCard>(cards);
   const cardsWithScripts = entries.map(([, { effects, dnaDigivolveRequirement, baseGrantedDigivolve, ...facts }]) => {
     const requirements = {
       ...(dnaDigivolveRequirement && { dnaDigivolveRequirement }),
       ...(baseGrantedDigivolve && { baseGrantedDigivolve }),
     };
     if (effects !== undefined) {
-      expect(validateCustomScript({ effects, ...requirements }, { keywordNames: Object.keys(keywords) })).toMatchObject(
-        { isValid: true },
-      );
+      expect(
+        validateCustomScript(
+          { effects, ...requirements },
+          {
+            keywordNames: Object.keys(keywords),
+            tokenNames: cardList.flatMap(({ isToken, name = "" }) => (isToken ? [name] : [])),
+          },
+        ),
+      ).toMatchObject({ isValid: true });
     }
     return { facts, effects, requirements };
   });

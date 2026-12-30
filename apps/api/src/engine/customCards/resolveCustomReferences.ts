@@ -7,10 +7,13 @@ export interface ResolvedCustomKeyword {
 
 type Keywords = ReadonlyMap<string, ResolvedCustomKeyword>;
 type JsonObject = Record<string, unknown>;
-type Params = { script: CompiledCard; keywords: Keywords };
-type ValueParams = { value: unknown; keywords: Keywords };
+type Names = { keywords: Keywords; tokenIds: ReadonlyMap<string, string> };
+type Params = { script: CompiledCard } & Names;
+type ValueParams = { value: unknown } & Names;
+type ListParams = { value: unknown; keywords: Keywords };
+type KeywordNodeParams = { node: JsonObject; keywords: Keywords };
 type NameParams = { name: unknown; keywords: Keywords };
-type NodeParams = { node: JsonObject; keywords: Keywords };
+type NodeParams = { node: JsonObject } & Names;
 
 function getKeyword({ name, keywords }: NameParams): ResolvedCustomKeyword {
   const keyword = keywords.get(String(name));
@@ -20,11 +23,11 @@ function getKeyword({ name, keywords }: NameParams): ResolvedCustomKeyword {
   return keyword;
 }
 
-function listKeywords({ value, keywords }: ValueParams): ResolvedCustomKeyword[] {
+function listKeywords({ value, keywords }: ListParams): ResolvedCustomKeyword[] {
   return Array.isArray(value) ? value.map((name) => getKeyword({ name, keywords })) : [];
 }
 
-function resolvePrintedKeywords({ node, keywords }: NodeParams): JsonObject {
+function resolvePrintedKeywords({ node, keywords }: KeywordNodeParams): JsonObject {
   const { customKeywords, ...effect } = node;
   const printed = listKeywords({ value: customKeywords, keywords });
   const gains = printed.map(({ token }) => ({
@@ -40,7 +43,7 @@ function resolvePrintedKeywords({ node, keywords }: NodeParams): JsonObject {
   };
 }
 
-function resolveFilter({ node, keywords }: NodeParams): JsonObject {
+function resolveFilter({ node, keywords }: KeywordNodeParams): JsonObject {
   const { customKeywords, excludeCustomKeywords, ...filter } = node;
   const addTokens = (key: string, value: unknown) => {
     const tokens = listKeywords({ value, keywords }).map(({ token }) => token);
@@ -53,7 +56,11 @@ function resolveFilter({ node, keywords }: NodeParams): JsonObject {
   };
 }
 
-function resolveNode({ node, keywords }: NodeParams): JsonObject {
+function resolveNode({ node, keywords, tokenIds }: NodeParams): JsonObject {
+  if (node.kind === "PlayCustomToken") {
+    const { customTokens, ...action } = node;
+    return { ...action, kind: "PlayToken", tokens: (customTokens as string[]).map((name) => tokenIds.get(name)) };
+  }
   if (node.kind === "GainCustomKeyword") {
     const { customKeyword, ...action } = node;
     return {
@@ -72,17 +79,17 @@ function resolveNode({ node, keywords }: NodeParams): JsonObject {
   return node.trigger === undefined ? resolveFilter({ node, keywords }) : resolvePrintedKeywords({ node, keywords });
 }
 
-function resolveValue({ value, keywords }: ValueParams): unknown {
+function resolveValue({ value, ...names }: ValueParams): unknown {
   if (Array.isArray(value)) {
-    return value.map((entry) => resolveValue({ value: entry, keywords }));
+    return value.map((entry) => resolveValue({ value: entry, ...names }));
   }
   if (typeof value !== "object" || value === null) {
     return value;
   }
-  const entries = Object.entries(value).map(([key, entry]) => [key, resolveValue({ value: entry, keywords })]);
-  return resolveNode({ node: Object.fromEntries(entries) as JsonObject, keywords });
+  const entries = Object.entries(value).map(([key, entry]) => [key, resolveValue({ value: entry, ...names })]);
+  return resolveNode({ node: Object.fromEntries(entries) as JsonObject, ...names });
 }
 
-export function resolveCustomKeywords({ script, keywords }: Params): CompiledCard {
-  return resolveValue({ value: script, keywords }) as CompiledCard;
+export function resolveCustomReferences({ script, ...names }: Params): CompiledCard {
+  return resolveValue({ value: script, ...names }) as CompiledCard;
 }

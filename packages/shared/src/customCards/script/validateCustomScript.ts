@@ -12,7 +12,7 @@ import type { ScriptValue } from "#shared/customCards/script/ScriptValue";
 
 export function validateCustomScript(
   input: unknown,
-  { keywordNames, isKeywordBody = false }: CustomScriptRules = {},
+  { keywordNames, tokenNames, isKeywordBody = false }: CustomScriptRules = {},
 ): CustomScriptValidation {
   const copy = copyScriptInput(input);
   if (copy.value === undefined) {
@@ -20,7 +20,11 @@ export function validateCustomScript(
   }
   const authorScript = isScriptObject(copy.value) ? getAuthorScript(copy.value as unknown as AuthorScript) : copy.value;
   const script = authorScript as unknown as ScriptValue;
-  const { problems, nodes } = checkScriptGrammar({ script, keywordNames: isKeywordBody ? [] : keywordNames });
+  const { problems, nodes } = checkScriptGrammar({
+    script,
+    keywordNames: isKeywordBody ? [] : keywordNames,
+    tokenNames: isKeywordBody ? [] : tokenNames,
+  });
   const allProblems = [...copy.problems, ...problems];
   if (allProblems.length === 0 && isScriptObject(script)) {
     allProblems.push(...findUnavailableShapes({ script, nodes }), ...findUnsupportedCombinations(nodes));

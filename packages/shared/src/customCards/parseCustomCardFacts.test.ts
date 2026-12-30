@@ -226,6 +226,13 @@ describe("special card types", () => {
     expect(build({ ...digimon, maxCountInDeck: 50 })?.maxCountInDeck).toBe(50);
   });
 
+  it("lets a Token leave out its play cost and level, and keeps it out of decks", () => {
+    const { playCost: _playCost, ...printed } = digimonWithoutLevel;
+    const token = build({ ...printed, isToken: true });
+    expect(token).toMatchObject({ isToken: true, playCost: -1, maxCountInDeck: 0 });
+    expect(parseCustomCardFacts({ ...digimon, isToken: false })).not.toHaveProperty("facts.isToken");
+  });
+
   it("uses a printed copy rule only as a complete line of the main effect", () => {
     const rule = "You can include up to 50 cards with this card's card number in your deck.";
     expect(build({ ...digimon, effectText: rule })?.maxCountInDeck).toBe(50);
@@ -271,6 +278,9 @@ describe("rejected facts", () => {
     [{ secondForm: "Ultimate" }, ["secondForm"], "duplicate"],
     [{ secondForm: "Appmon", form: "" }, ["form"], "required"],
     [{ secondForm: "x".repeat(31) }, ["secondForm"], "too_long"],
+    [{ isToken: "yes" }, ["isToken"], "invalid_type"],
+    [{ isToken: true }, ["evoCosts"], "not_applicable"],
+    [{ isToken: true, evoCosts: [], maxCountInDeck: 50 }, ["maxCountInDeck"], "not_applicable"],
     [{ maxCountInDeck: 5 }, ["maxCountInDeck"], "out_of_range"],
     [{ maxCountInDeck: 51 }, ["maxCountInDeck"], "out_of_range"],
     [{ ...optionSide, optionName: " " }, ["optionName"], "required"],

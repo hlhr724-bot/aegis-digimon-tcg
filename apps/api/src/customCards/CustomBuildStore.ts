@@ -17,7 +17,6 @@ import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
-import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
 import { resolveCustomDeck } from "@aegis/shared/customCards/resolveCustomDeck";
 import { isScriptedCustomCard } from "@aegis/shared/customCards/isScriptedCustomCard";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
@@ -177,12 +176,11 @@ export class CustomBuildStore {
   }
 }
 
-async function reviewCards({ cards, keywords }: Pick<OwnCustomSet, "cards" | "keywords">): Promise<ReviewedCard[]> {
-  const rules = getCustomScriptRules({ keywords });
+async function reviewCards(set: Pick<OwnCustomSet, "cards" | "keywords">): Promise<ReviewedCard[]> {
   const reviewed: ReviewedCard[] = [];
-  for (const card of cards) {
+  for (const card of set.cards) {
     await setImmediate();
-    reviewed.push({ ...card, ...reviewCustomCard({ ...card, rules }) });
+    reviewed.push({ ...card, ...reviewCustomCard({ ...card, set }) });
   }
   return reviewed;
 }
