@@ -5436,3 +5436,27 @@ it.each([
   expect(effectText).not.toContain("[Digivolve]");
   expect(effectText).not.toContain("[Hand] [Main]");
 });
+
+it("leaves the keyword line out of Enmamon's [Trash] card selection", () => {
+  renderDecision({
+    decisionId: "enmamon-trash-digivolution",
+    seat: 0,
+    kind: "selectCards",
+    sourceCardId: "EX14-061",
+    promptText: "Digivolve",
+    options: {
+      timing: "AllTurns",
+      effectText:
+        "[Trash] [All Turns] When effects play or digivolve any of your opponent's Digimon, if you don't have [Enmamon], 1 of your [TB] trait Digimon may digivolve into this card without paying the cost.\n＜Rush＞ ＜Progress＞ ＜Decode (Lv.6 or lower w/[TB] trait)＞",
+      candidateInstanceIds: ["enmamon"],
+      visibleInstanceIds: ["enmamon"],
+      min: 0,
+      max: 1,
+      selectionGoal: "evolve",
+      purpose: "optionalTarget",
+    },
+  });
+  const dialog = screen.getByRole("dialog");
+  expect(dialog.textContent).toContain("without paying the cost.");
+  expect(dialog.textContent).not.toMatch(/Rush|Progress|Decode/);
+});

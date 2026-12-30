@@ -6,6 +6,7 @@ import type { CardTranslationData } from "@/i18n/cardTranslationTypes";
 import { getDictionaryValue } from "@/i18n/getDictionaryValue";
 import { normalizePrintedTextKey } from "@/i18n/normalizePrintedTextKey";
 import { getPrintedClauseGroupTexts } from "@/game/getPrintedClauseGroupTexts";
+import { stripTrailingKeywordLines } from "@/game/stripTrailingKeywordLines";
 import { isEmbeddedPrintedTiming } from "@/game/isEmbeddedPrintedTiming";
 
 type Params = { text: string; translations?: CardTranslationData; cardId?: string; field?: CardTextField };
@@ -34,6 +35,16 @@ export function findTranslatedCardClause({ text, translations, cardId, field }: 
     if (!translated) {
       continue;
     }
+    const requestedKey = normalizePrintedTextKey(text);
+    const sourceParts = getPrintedClauseGroupTexts(full);
+    if (
+      sourceParts.length === 1 &&
+      full.trim() === sourceParts[0] &&
+      normalizePrintedTextKey(stripTrailingKeywordLines(full)) === requestedKey
+    ) {
+      matches.add(stripTrailingKeywordLines(translated));
+      continue;
+    }
     const source = getClauses({ text: full, source: true });
     const target = getClauses({ text: translated });
     if (
@@ -48,8 +59,6 @@ export function findTranslatedCardClause({ text, translations, cardId, field }: 
     ) {
       continue;
     }
-    const requestedKey = normalizePrintedTextKey(text);
-    const sourceParts = getPrintedClauseGroupTexts(full);
     const normalizedTranslated = translated.replace(/[【［]/g, "[").replace(/[】］]/g, "]");
     const targetParts = getTranslatedParts(normalizedTranslated);
     const sourcePrefix = sourceParts[0] ? full.slice(0, full.indexOf(sourceParts[0])).trim() : "";
@@ -63,6 +72,7 @@ export function findTranslatedCardClause({ text, translations, cardId, field }: 
     const requestedClauses = source.filter(
       (clause) =>
         normalizePrintedTextKey(clause.text) === requestedKey ||
+        normalizePrintedTextKey(stripTrailingKeywordLines(clause.text)) === requestedKey ||
         (printedModalBullets(clause.text).length > 0 &&
           normalizePrintedTextKey(printedModalPreamble(clause.text)) === requestedKey) ||
         printedModalBullets(clause.text).some((bullet) => normalizePrintedTextKey(bullet) === requestedKey),
@@ -79,6 +89,10 @@ export function findTranslatedCardClause({ text, translations, cardId, field }: 
     if (candidates.length === 1) {
       if (normalizePrintedTextKey(requested.text) === requestedKey) {
         matches.add(candidates[0]!.text);
+        continue;
+      }
+      if (normalizePrintedTextKey(stripTrailingKeywordLines(requested.text)) === requestedKey) {
+        matches.add(stripTrailingKeywordLines(candidates[0]!.text));
         continue;
       }
       const sourceBullets = printedModalBullets(requested.text);

@@ -1,5 +1,35 @@
 [
   {
+    "version": "1.119.0-beta",
+    "releasedAt": "2026-12-30",
+    "summaryKey": "releases.1.119.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.119.0-beta.feature.enmamon"
+      },
+      {
+        "textKey": "releases.1.119.0-beta.feature.promptReports"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.119.0-beta.fix.validHandCardsFirst"
+      },
+      {
+        "textKey": "releases.1.119.0-beta.fix.promptAboveNotices"
+      },
+      {
+        "textKey": "releases.1.119.0-beta.fix.digivolvingDigimonNamed"
+      },
+      {
+        "textKey": "releases.1.119.0-beta.fix.confirmFromBoardView"
+      },
+      {
+        "textKey": "releases.1.119.0-beta.fix.keywordLines"
+      }
+    ]
+  },
+  {
     "version": "1.118.0-beta",
     "releasedAt": "2026-12-29",
     "summaryKey": "releases.1.118.0-beta.summary",

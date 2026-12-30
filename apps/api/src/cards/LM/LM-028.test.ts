@@ -132,6 +132,34 @@ describe("LM-028 Blue Scramble", () => {
     await closeTurn(s, turn);
   });
 
+  it("names the only Digimon that can digivolve while asking for the card in hand", async () => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "P-215", as: "icemon", under: ["BT27-022", "ST26-01"] }],
+        hand: [
+          { card: "LM-028", as: "option" },
+          { card: "EX11-016", as: "polarBearmon" },
+        ],
+      },
+      1: { battleArea: ["BT1-010"] },
+    });
+    s.state.memory = 5;
+    await s.ready();
+
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.pendingDecision !== undefined);
+
+    expect(s.decisions.at(-1)!.req).toMatchObject({
+      kind: "selectCards",
+      options: {
+        candidateInstanceIds: [s.inst("polarBearmon").instanceId],
+        digivolvesFrom: { cardId: "P-215", permanentId: s.perm("icemon").permanentId },
+      },
+    });
+  });
+
   it("digivolves a blue Digimon from hand at a cost reduced by 3, then enters the battle area", async () => {
     const s = setupEngine(
       { 0: { battleArea: [{ card: "BT1-029", as: "host" }], hand: [{ card: "LM-028", as: "option" }, "BT1-115"] } },

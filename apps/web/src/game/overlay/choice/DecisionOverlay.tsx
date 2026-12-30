@@ -290,6 +290,7 @@ export function DecisionOverlay({
             ? "overlay.chooseCardOrderPrompt"
             : "overlay.resolveEffect",
   );
+  const digivolvesFrom = request.options?.digivolvesFrom;
   // The eyebrow above already names the source card; repeating it as the title says nothing twice.
   const specificPrompt =
     request.options?.promptKey === "attackAlreadyResolving"
@@ -316,9 +317,11 @@ export function DecisionOverlay({
                     position: request.options.linkCard.position,
                     total: request.options.linkCard.total,
                   })
-                : !specificPrompt || (sourceCardId && specificPrompt === getCardName(sourceCardId))
-                  ? genericPrompt
-                  : specificPrompt;
+                : digivolvesFrom
+                  ? t("overlay.digivolveIntoPrompt", { card: getCardName(digivolvesFrom.cardId) })
+                  : !specificPrompt || (sourceCardId && specificPrompt === getCardName(sourceCardId))
+                    ? genericPrompt
+                    : specificPrompt;
 
   // Older decisions may carry their only effect description in the question.
   // Keep that context in the body while all activations share the same heading.

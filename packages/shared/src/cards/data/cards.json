@@ -116166,5 +116166,40 @@
     "types": ["Holy Warrior", "Royal Knight", "TS"],
     "effectText": "[DNA Digivolve] Lv.6 w/[Craniamon] in name + [Enbarrmon]: Cost 0\n＜Execute＞ ＜Reboot＞ ＜Blocker＞\n[On Play] [When Digivolving] Delete 1 of your opponent's highest level Digimon. Then, by suspending 1 of your Digimon with ＜Blocker＞, your opponent's effects don't affect this Digimon until their turn ends.\n[All Turns] [Once Per Turn] When any of your Digimon with ＜Blocker＞ suspend, by unsuspending this Digimon, until your turn ends, this Digimon can't be deleted and gets +3000 DP.\n＜Assembly -6＞ [Craniamon] × [Enbarrmon]",
     "imageId": "EX14-036"
+  },
+  {
+    "cardId": "EX14-061",
+    "set": "EX14",
+    "rarity": "SR",
+    "maxCountInDeck": 4,
+    "nameEn": "Enmamon",
+    "nameJp": "エンマモン",
+    "colors": ["Purple", "Red", "Blue"],
+    "kinds": ["Digimon"],
+    "level": 7,
+    "playCost": 15,
+    "dp": 15000,
+    "evoCosts": [
+      {
+        "color": "Purple",
+        "level": 6,
+        "memoryCost": 5
+      },
+      {
+        "color": "Red",
+        "level": 6,
+        "memoryCost": 5
+      },
+      {
+        "color": "Blue",
+        "level": 6,
+        "memoryCost": 5
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Virus"],
+    "types": ["Demon Lord", "Tentei Hachibushu", "Shambala", "TB"],
+    "effectText": "[Digivolve] Lv.6 w/[Shambala] trait: Cost 4\n[DNA Digivolve] Purple/Yellow Lv.6 + Red/Blue Lv.6 : Cost 0\n[Trash] [All Turns] When effects play or digivolve any of your opponent's Digimon, if you don't have [Enmamon], 1 of your [TB] trait Digimon may digivolve into this card without paying the cost.\n＜Rush＞ ＜Progress＞ ＜Decode (Lv.6 or lower w/[TB] trait)＞\n[On Play] [When Digivolving] [On Deletion] Return 1 of your opponent's Digimon to the bottom of the deck. If this effect didn't return, delete all of their lowest DP Digimon.\n＜Assembly -6＞ 5 [TB] trait cards w/different names",
+    "imageId": "EX14-061"
   }
 ]
