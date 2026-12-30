@@ -12,6 +12,8 @@ const statuses: Record<CustomCardsFailure["code"], number> = {
   [CustomCardsError.SET_CHANGED.value]: 409,
   [CustomCardsError.CARD_CHANGED.value]: 409,
   [CustomCardsError.CARD_NOT_FOUND.value]: 404,
+  [CustomCardsError.CARD_NUMBER_TAKEN.value]: 409,
+  [CustomCardsError.CARD_NUMBER_LOCKED.value]: 409,
   [CustomCardsError.DECK_NOT_FOUND.value]: 404,
   [CustomCardsError.BUILD_NOT_FOUND.value]: 404,
   [CustomCardsError.IMAGE_NOT_FOUND.value]: 404,

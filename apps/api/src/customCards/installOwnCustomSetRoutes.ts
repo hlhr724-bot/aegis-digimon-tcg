@@ -256,11 +256,14 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
 }
 
 function getCardNumberParameter({ params }: Pick<Request, "params">): number {
-  const cardNumber = /^\d{1,3}$/.test(String(params.cardNumber)) ? Number(params.cardNumber) : undefined;
-  if (!isCustomCardNumber(cardNumber)) {
+  return parseCardNumber(/^\d{1,3}$/.test(String(params.cardNumber)) ? Number(params.cardNumber) : undefined);
+}
+
+function parseCardNumber(value: unknown): number {
+  if (!isCustomCardNumber(value)) {
     throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
   }
-  return cardNumber;
+  return value;
 }
 
 function parseCreateSet(body: unknown): CreateCustomSetRequest {
@@ -324,11 +327,20 @@ function parseCreateCards(body: unknown): unknown[] {
 }
 
 function parseCard(body: unknown): PutCustomCardRequest {
-  const { facts, artMode, artImageHash, faceImageHash, script, expectedUpdatedAt, expectedSetCode } =
-    parseCustomRequestBody(body);
+  const {
+    facts,
+    artMode,
+    artImageHash,
+    faceImageHash,
+    script,
+    expectedUpdatedAt,
+    expectedSetCode,
+    previousCardNumber,
+  } = parseCustomRequestBody(body);
   return {
     expectedUpdatedAt: expectedUpdatedAt == null ? expectedUpdatedAt : parseCustomRevision(expectedUpdatedAt),
     expectedSetCode: expectedSetCode === undefined ? undefined : parseSetCode(expectedSetCode),
+    previousCardNumber: previousCardNumber === undefined ? undefined : parseCardNumber(previousCardNumber),
     facts: facts as CustomCardFacts,
     artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),
     artImageHash: parseImageHash(artImageHash),

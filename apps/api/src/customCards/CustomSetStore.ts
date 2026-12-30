@@ -25,6 +25,7 @@ import type { AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { insertCustomSet } from "#api/customCards/insertCustomSet";
+import { moveCustomCard } from "#api/customCards/moveCustomCard";
 import { readOwnCustomSet } from "#api/customCards/readOwnCustomSet";
 import { readOwnCustomSets } from "#api/customCards/readOwnCustomSets";
 import { refreshCustomScriptProblems } from "#api/customCards/refreshCustomScriptProblems";
@@ -203,7 +204,7 @@ export class CustomSetStore {
     accountId,
     setId,
     cardNumber,
-    input: { expectedUpdatedAt, expectedSetCode, ...input },
+    input: { expectedUpdatedAt, expectedSetCode, previousCardNumber = cardNumber, ...input },
   }: PutCardParams): Promise<CustomSetCard> {
     return runCustomCardsTransaction({
       accounts: this.accounts,
@@ -214,17 +215,24 @@ export class CustomSetStore {
           "SELECT card_number, facts, updated_at FROM custom_set_cards WHERE set_id=$1",
           [setId],
         );
-        const previous = rows.find((row) => row.card_number === cardNumber);
+        const previous = rows.find((row) => row.card_number === previousCardNumber);
         const others = rows.filter((row) => row !== previous);
         const { facts, scriptProblems } = reviewCustomCard({ ...input, set: { keywords, cards: others } });
         requireUniqueTokenNames([...others.map((row) => row.facts), facts]);
         const previousTime = previous ? Number(previous.updated_at) : null;
         if (
-          retiredCardNumbers.includes(cardNumber) ||
+          (previousCardNumber === cardNumber && retiredCardNumbers.includes(cardNumber)) ||
+          (previousCardNumber !== cardNumber && !previous) ||
           (expectedSetCode !== undefined && expectedSetCode !== setCode) ||
           (expectedUpdatedAt !== undefined && previousTime !== expectedUpdatedAt)
         ) {
           throw new CustomCardsFailure(CustomCardsError.CARD_CHANGED.value);
+        }
+        if (previousCardNumber !== cardNumber) {
+          if (retiredCardNumbers.includes(cardNumber) || others.some((row) => row.card_number === cardNumber)) {
+            throw new CustomCardsFailure(CustomCardsError.CARD_NUMBER_TAKEN.value);
+          }
+          await moveCustomCard({ database, accountId, setId, from: previousCardNumber, to: cardNumber });
         }
         if (!previous && rows.length >= customCardLimits.cardsPerSet) {
           throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);

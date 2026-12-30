@@ -57,6 +57,7 @@ export interface CustomSetCardInput {
 export interface PutCustomCardRequest extends CustomSetCardInput {
   expectedUpdatedAt?: number | null;
   expectedSetCode?: string;
+  previousCardNumber?: number;
 }
 
 export interface DeleteCustomCardRequest {
