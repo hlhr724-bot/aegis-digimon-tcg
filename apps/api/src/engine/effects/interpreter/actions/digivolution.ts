@@ -1,5 +1,6 @@
 // Digivolution, DNA digivolution, App Fusion, DigiXros, and Link.
 
+import { findCustomMatchGuard } from "#api/engine/customCards/findCustomMatchGuard";
 import type { EffectContext } from "../../EffectContext.js";
 import type { ActionScope } from "../dispatch.js";
 import { toDuration } from "../duration.js";
@@ -42,7 +43,9 @@ export async function runDigivolutionAction(ctx: EffectContext, action: Action, 
       // A scaling on DeDigivolve is a repetition count, not one larger peel. BT21-061 Q4568:
       // four Tamer colors perform De-Digivolve 1 twice, with state checked between peels.
       const repeat = scale ?? 1;
+      const customMatchGuard = findCustomMatchGuard(ctx);
       for (let i = 0; i < repeat; i++) {
+        customMatchGuard?.countStep();
         let target = action.target;
         if (
           scale !== undefined &&

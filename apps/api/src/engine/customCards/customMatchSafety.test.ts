@@ -77,6 +77,23 @@ describe("custom match limits", () => {
       [{ trigger: "OnPlay", actions: [{ kind: "PlayToken", tokens: ["Familiar Token"], count: 1e9, payCost: false }] }],
     ],
     [
+      "a huge number of activations of an effect that the card does not have",
+      CustomMatchFailureReason.STEP_BUDGET.value,
+      [
+        {
+          trigger: "OnPlay",
+          actions: [
+            {
+              kind: "ReactivateEffect",
+              fromTrigger: "OnDeletion",
+              count: 3,
+              scaling: { per: 1e-9, unit: "cards", filter: { controller: "mine", kind: ["Digimon"] } },
+            },
+          ],
+        },
+      ],
+    ],
+    [
       "two triggers that start each other",
       CustomMatchFailureReason.STEP_BUDGET.value,
       [
