@@ -942,6 +942,10 @@ export function digiXrosDeps(engine: GameEngine): DigiXrosDeps {
         isBounce: true,
       });
       materialInterruptPending.push(...takeLeaveReplacementPending(engine));
+      for (const permanentId of fieldPermanentIds) {
+        if (prevented.has(permanentId)) continue;
+        await engine.fireSubTrigger("whenLeavesPlay", { deletedPermanentId: permanentId, removalCause: "byRule" });
+      }
       return prevented;
     },
     canSuspendExpander: (permanent) => canPaySuspendCost(permanent, engine.continuous),

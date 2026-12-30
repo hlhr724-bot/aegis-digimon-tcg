@@ -18,6 +18,7 @@ const compiled: CompiledCard = {
             },
             count: 3,
             upTo: true,
+            minimum: 1,
           },
           to: "hand",
         },

@@ -58,7 +58,7 @@ describe("BT10-107 Buzzing Fist", () => {
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("option").instanceId)).toBe(true);
   });
 
-  it("may decline both the revealed Bagra Army card and the later placement", async () => {
+  it("requires the revealed Bagra Army card but allows declining the later placement", async () => {
     const s = setupEngine(
       {
         0: {
@@ -83,17 +83,19 @@ describe("BT10-107 Buzzing Fist", () => {
     ).toEqual({ ok: true });
     await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const revealChoice = s.state.pendingDecision!;
-    expect(JSON.parse(revealChoice.payloadJson)).toMatchObject({ min: 0, max: 1 });
-    expect(
+    expect(JSON.parse(revealChoice.payloadJson)).toMatchObject({ min: 1, max: 1 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: revealChoice.decisionId,
-        response: { kind: "selectCards", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
+        response: { kind: "selectCards", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.inst("secondBagra").instanceId])).toEqual({ ok: true });
     await settle(() => s.state.players[0]!.trash.some((card) => card.instanceId === s.inst("firstBagra").instanceId));
 
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("firstBagra").instanceId)).toBe(false);
+    expect(s.state.players[0]!.hand[0]?.instanceId).toBe(s.inst("secondBagra").instanceId);
     expect(s.perm("yuu").stack).toHaveLength(0);
   });
 });

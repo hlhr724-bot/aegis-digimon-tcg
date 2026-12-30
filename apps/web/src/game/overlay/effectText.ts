@@ -1,4 +1,5 @@
 import { getPrintedClauseGroups } from "@/game/getPrintedClauseGroups";
+import { stripTrailingKeywordLines } from "@/game/stripTrailingKeywordLines";
 import {
   getCardDefinition,
   printedTimingLabelPattern,
@@ -519,10 +520,12 @@ export function noticeEffectClause(options: {
 }
 
 function stripTrailingCardRequirements(text: string | undefined): string | undefined {
-  return (
-    text
-      ?.replace(/\n\s*[＜<[]Assembly\s*[-−–]\s*\d+\s*[＞>\]][\s\S]*$/i, "")
-      .replace(/(?:\s*[＜<]Arts Digivolve[＞>])+\s*$/i, "")
-      .trim() || undefined
-  );
+  const clause = text
+    ?.replace(/\n\s*[＜<[]Assembly\s*[-−–]\s*\d+\s*[＞>\]][\s\S]*$/i, "")
+    .replace(/(?:\s*[＜<]Arts Digivolve[＞>])+\s*$/i, "")
+    .trim();
+  if (!clause) {
+    return undefined;
+  }
+  return getPrintedClauseGroups(clause).groups[0]?.start === 0 ? stripTrailingKeywordLines(clause) : clause;
 }

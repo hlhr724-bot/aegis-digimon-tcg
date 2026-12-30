@@ -64,7 +64,7 @@ describe("EX1-007 Megadramon", () => {
     });
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const decision = s.decisions.at(-1)!.req;
-    expect(decision.options).toMatchObject({ min: 0, max: 2 });
+    expect(decision.options).toMatchObject({ min: 1, max: 2 });
     expect(decision.options?.candidateInstanceIds).toEqual(
       expect.arrayContaining([s.perm("small1").permanentId, s.perm("small2").permanentId]),
     );

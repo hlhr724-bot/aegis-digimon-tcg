@@ -47,7 +47,7 @@ export const compiled: CompiledCard = {
         },
         {
           kind: "PlaceUnder",
-          target: { ...xrosHeart, count: 2, upTo: true },
+          target: { ...xrosHeart, count: 2, upTo: true, minimum: 1 },
           underFilter: { controller: "mine", kind: ["Tamer"] },
           condition: hasDorulumon,
         },

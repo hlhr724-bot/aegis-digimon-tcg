@@ -267,6 +267,10 @@
   display: contents;
 }
 
+.game-hand-scroller > .game-hand-hover {
+  z-index: 59;
+}
+
 .game-hand-scroll-cue {
   position: absolute;
   /* Above every hand card: the row stacks them at 10 + index, the hovered one

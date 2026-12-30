@@ -15,7 +15,6 @@ it.each([
     ids: [fixturePermanentId("opponent-hades-tamer"), fixturePermanentId("opponent-hades-rookie")],
     survivors: ["EX7-023"],
   },
-  { choice: "nothing", ids: [], survivors: ["BT4-093", "EX4-015", "EX7-023"] },
   {
     choice: "illegal over-budget response",
     ids: [fixturePermanentId("opponent-hades-hexeblau"), fixturePermanentId("opponent-hades-tamer")],
@@ -39,7 +38,7 @@ it.each([
     const { seat, req: selection } = s.decisions.find(
       ({ req }) => req.kind === "chooseTargets" && req.options?.maxTotalPlayCost === 12,
     )!;
-    expect(selection.options).toMatchObject({ min: 0, max: 3, maxTotalPlayCost: 12, targetFate: "delete" });
+    expect(selection.options).toMatchObject({ min: 1, max: 3, maxTotalPlayCost: 12, targetFate: "delete" });
     expect(selection.options?.candidateInstanceIds).toEqual(
       expect.arrayContaining([
         fixturePermanentId("opponent-hades-tamer"),
@@ -48,6 +47,13 @@ it.each([
       ]),
     );
     expect(s.state.players[1]!.battleArea).toHaveLength(3);
+    expect(
+      s.engine.applyIntent(seat, {
+        type: "respondDecision",
+        decisionId: selection.decisionId,
+        response: { kind: "chooseTargets", instanceIds: [] },
+      }),
+    ).toEqual({ ok: false, reason: "decision-pending" });
     expect(
       s.engine.applyIntent(seat, {
         type: "respondDecision",

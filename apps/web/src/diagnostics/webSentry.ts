@@ -3,6 +3,7 @@ import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 import type { ClientErrorReport } from "@aegis/shared/clientErrors/ClientErrorReport";
 import { buildSentryException } from "@aegis/shared/diagnostics/buildSentryException";
 import type { ConnectionReport } from "@aegis/shared/protocol/ConnectionReport";
+import { UnansweredPromptState } from "@/diagnostics/UnansweredPromptState";
 import { getJoinFailureCode } from "@/diagnostics/getJoinFailureCode";
 import { isChunkLoadError } from "@/clientErrors/isChunkLoadError";
 import type { RoomLivenessSummary } from "@/net/watchRoomLiveness";
@@ -26,9 +27,17 @@ type StateDecodeFailure = MatchContext & {
   stateResets: number;
 };
 
+type UnansweredPrompt = MatchContext & {
+  kind: string;
+  state: UnansweredPromptState;
+  viewportWidth: number;
+  viewportHeight: number;
+};
+
 const ROUTINE_LATENCY_SAMPLE_RATE = 0.01;
 const NOTABLE_LATENCY_SAMPLE_RATE = 0.1;
 const RECONNECT_SAMPLE_RATE = 0.1;
+const REACHABLE_PROMPT_SAMPLE_RATE = 0.05;
 const LATENCY_BUCKETS_MS = [250, 500, 1_000, 3_000, 6_000, 12_000];
 const OFFLINE_BUCKETS_MS = [1_000, 5_000, 15_000, 30_000, 60_000, 120_000];
 const NOTABLE_OFFLINE_MS = 5_000;
@@ -247,6 +256,27 @@ export const webSentry = {
           level: "warning",
           message: "Match room reported an error",
           tags: { ...buildSentryTags({ category: "room_error", matchId, roomId }), error_code: String(code) },
+        }),
+      )
+      .catch(() => undefined);
+  },
+  promptUnanswered({ matchId, roomId, kind, state, viewportWidth, viewportHeight }: UnansweredPrompt) {
+    const reachable = state === UnansweredPromptState.VISIBLE.value || state === UnansweredPromptState.BOARD_VIEW.value;
+    if (reachable && Math.random() >= REACHABLE_PROMPT_SAMPLE_RATE) {
+      return;
+    }
+    void ready
+      .then((sdk) =>
+        sdk?.client.captureEvent({
+          level: reachable ? "info" : "warning",
+          message: "Match prompt left unanswered",
+          tags: {
+            ...buildSentryTags({ category: "prompt_unanswered", matchId, roomId }),
+            prompt_state: state,
+            prompt_kind: kind,
+            routine_sample: String(reachable),
+          },
+          extra: { viewportWidth, viewportHeight },
         }),
       )
       .catch(() => undefined);

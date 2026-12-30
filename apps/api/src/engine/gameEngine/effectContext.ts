@@ -673,7 +673,9 @@ export async function engineConsultLeavePrevention(
   // the played Digimon's [On Play] window (CR §15-4-3-2, §15-8-3-2).
   if (cause === "byBattle") {
     const triggered = engine.pendingNestedTimingEffects.filter(
-      (pending) => !pendingBefore.has(pending) && pending.timing === EffectTiming.WhenDigivolving,
+      (pending) =>
+        !pendingBefore.has(pending) &&
+        (pending.timing === EffectTiming.WhenDigivolving || pending.timing === EffectTiming.OnPlay),
     );
     const transferred = new Set(triggered);
     engine.pendingNestedTimingEffects = engine.pendingNestedTimingEffects.filter(

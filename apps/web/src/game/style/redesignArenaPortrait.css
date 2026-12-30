@@ -561,36 +561,17 @@
     color: var(--arena-fg);
   }
 
-  /* The current value, in a large circle of the side it sits on. */
   .aegis-arena .game-board .game-memory-coin--marker::before {
     width: 28px;
     height: 28px;
     border: 0;
-    background: var(--arena-player);
-    box-shadow:
-      0 0 0 2px var(--ds-ink),
-      0 0 14px color-mix(in srgb, var(--arena-player) 65%, transparent);
+    background: var(--memory-marker-sheen) var(--memory-marker-color);
+    box-shadow: var(--memory-marker-shadow);
   }
 
-  .aegis-arena .game-board .game-memory-coin--marker[data-memory-side="opp"]::before {
-    background: var(--arena-opponent);
-    box-shadow:
-      0 0 0 2px var(--ds-ink),
-      0 0 14px color-mix(in srgb, var(--arena-opponent) 65%, transparent);
-  }
-
-  .aegis-arena .game-board .game-memory-coin--marker[data-memory-side="zero"]::before {
-    background: var(--ds-on-ink);
-  }
-
-  .aegis-arena .game-board .game-memory-coin--marker .game-memory-coin__n,
-  .aegis-arena .game-board .game-memory-coin--marker[data-memory-side="opp"] .game-memory-coin__n {
-    color: var(--ds-on-accent);
+  .aegis-arena .game-board .game-memory-coin--marker .game-memory-coin__n {
+    color: var(--memory-marker-ink);
     font-size: 14px;
-  }
-
-  .aegis-arena .game-board .game-memory-coin--marker[data-memory-side="zero"] .game-memory-coin__n {
-    color: var(--ds-ink);
   }
 
   .aegis-arena .game-board .game-memory-gauge__phase {

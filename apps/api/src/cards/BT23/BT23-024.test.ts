@@ -492,22 +492,20 @@ describe("BT23-024 Poseidomon", () => {
         response: { kind: "chooseTargets", instanceIds: [s.perm("newHighest").permanentId] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => ["optional", "selectCards"].includes(s.decisions.at(-1)?.req.kind ?? ""));
-    const recoverPrompt = s.decisions.at(-1)!;
-    const recoverResponse =
-      recoverPrompt.req.kind === "optional"
-        ? { kind: "optional" as const, accept: false }
-        : { kind: "selectCards" as const, instanceIds: [] };
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    const recovery = s.decisions.at(-1)!.req;
+    const recoveredId = s.inst("newHighest").instanceId;
+    expect(recovery.options).toMatchObject({ min: 1, max: 1 });
     expect(
       s.engine.applyIntent(1, {
         type: "respondDecision",
-        decisionId: recoverPrompt.req.decisionId,
-        response: recoverResponse,
+        decisionId: recovery.decisionId,
+        response: { kind: "selectCards", instanceIds: [recoveredId] },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.players[1]!.battleArea.every((p) => p.topCard?.cardId !== "ST6-05"));
+    await settle(() => s.state.players[1]!.hand.some((card) => card.instanceId === recoveredId));
     expect(s.state.players[1]!.battleArea.some((p) => p.topCard?.cardId === "ST6-05")).toBe(false);
-    expect(s.state.players[1]!.trash.map((card) => card.cardId)).toContain("ST6-05");
+    expect(s.state.players[1]!.trash.map((card) => card.cardId)).toContain("BT7-107");
     await s.engine.recomputeContinuousEffects();
     expect(observe(s.engine).isRestricted(s.perm("oldHighest"), "suspend")).toBe(false);
     expect(

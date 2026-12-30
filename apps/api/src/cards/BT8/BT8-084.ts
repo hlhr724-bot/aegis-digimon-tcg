@@ -35,6 +35,7 @@ const compiled: CompiledCard = {
             },
             count: 4,
             upTo: true,
+            minimum: 1,
           },
           amount: -1000,
           duration: "untilOpponentTurnEnd",

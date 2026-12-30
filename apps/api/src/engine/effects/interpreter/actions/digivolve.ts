@@ -548,6 +548,9 @@ export async function runDigivolve(ctx: EffectContext, action: Extract<Action, {
     const paidOptional = action.optional === true && action.cost !== undefined;
     const outerPickingAcceptedOptional = ctx.pickingAcceptedOptional;
     if (paidOptional) ctx.pickingAcceptedOptional = true;
+    const digivolvingCardId = ctx.game.permanentById(pid)?.topCard?.cardId;
+    const outerDigivolvesFrom = ctx.digivolvesFrom;
+    if (digivolvingCardId !== undefined) ctx.digivolvesFrom = { cardId: digivolvingCardId, permanentId: pid };
     let chosen: Awaited<ReturnType<typeof pickLoose>>;
     try {
       chosen = await pickLoose(
@@ -567,6 +570,7 @@ export async function runDigivolve(ctx: EffectContext, action: Extract<Action, {
       );
     } finally {
       ctx.pickingAcceptedOptional = outerPickingAcceptedOptional;
+      ctx.digivolvesFrom = outerDigivolvesFrom;
     }
     if (chosen.length === 0) continue;
     // Older compiled IR carries the folded reduction as positive `reduceCost` (the

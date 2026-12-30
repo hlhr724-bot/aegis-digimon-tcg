@@ -9,7 +9,7 @@ const suspendAndLock: Action[] = [
   {
     kind: "Suspend",
     effectTextPart: "Suspend up to 2 of your opponent's Digimon or Tamers.",
-    target: { filter: { controller: "opponent", kind: ["Digimon", "Tamer"] }, count: 2, upTo: true },
+    target: { filter: { controller: "opponent", kind: ["Digimon", "Tamer"] }, count: 2, upTo: true, minimum: 1 },
   },
   {
     kind: "Restrict",

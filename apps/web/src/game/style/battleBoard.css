@@ -340,13 +340,14 @@
 }
 
 .game-memory-coin--marker::after {
-  /* The chip's own side colour, whichever half of the gauge it sits on. */
   inset: var(--memory-marker-ring);
   background: inherit;
 }
 
 /* The digits are painted after both ring layers rather than under them. */
 .game-memory-coin--marker .game-memory-coin__n {
+  color: var(--memory-marker-ink);
+  text-shadow: none;
   position: relative;
   z-index: 1;
 }

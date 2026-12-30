@@ -41,7 +41,7 @@ const compiled: CompiledCard = {
           actions: [
             {
               kind: "DeDigivolve",
-              target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 2, upTo: true },
+              target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 2, upTo: true, minimum: 1 },
               amount: 1,
             },
           ],

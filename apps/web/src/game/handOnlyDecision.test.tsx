@@ -256,6 +256,19 @@ it("keeps duplicate hand copies distinct while enforcing distinct-card constrain
   }
 });
 
+it("picks and confirms a hand card while viewing the board", () => {
+  const game = renderDecision(handDecision());
+  try {
+    fireEvent.click(screen.getByRole("button", { name: "View board" }));
+    expect((screen.getByRole("button", { name: "End Selection" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(game.physical("copy-second"));
+    fireEvent.click(screen.getByRole("button", { name: "End Selection" }));
+    expect(game.respond).toHaveBeenCalledExactlyOnceWith({ kind: "selectCards", instanceIds: ["copy-second"] });
+  } finally {
+    game.restore();
+  }
+});
+
 it("keeps a hand pick while inspecting the board and resets it for a new decision after reconnect", () => {
   const request = handDecision();
   const game = renderDecision(request);
@@ -297,3 +310,18 @@ it.each(PHONE_VIEWPORTS)(
     }
   },
 );
+
+it("names the Digimon that digivolves into the picked hand card", () => {
+  const game = renderDecision({
+    ...handDecision("selectCards", { min: 0, digivolvesFrom: { cardId: "P-215", permanentId: "icemon" } }),
+    promptText: "Blue Scramble",
+    sourceCardId: "LM-028",
+  });
+  try {
+    expect(screen.getByRole("region", { name: "Hand selection" }).textContent).toContain(
+      "Choose the card Icemon will digivolve into.",
+    );
+  } finally {
+    game.restore();
+  }
+});

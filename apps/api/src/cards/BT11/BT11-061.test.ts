@@ -69,12 +69,12 @@ describe("BT11-061 Vemmon", () => {
     expect(s.perm("vemmon").stack[0]?.cardId).toBe("BT11-061");
   });
 
-  it("may decline the named add while still placing a revealed Vemmon", async () => {
+  it("requires the named card and still places a revealed Vemmon", async () => {
     const s = setupEngine(
       {
         0: {
           battleArea: [{ card: "BT11-061", as: "vemmon" }],
-          deck: ["BT11-105", { card: "BT11-061", as: "revealedVemmon" }, "BT1-009"],
+          deck: [{ card: "BT11-105", as: "fusionize" }, { card: "BT11-061", as: "revealedVemmon" }, "BT1-009"],
         },
       },
       { autoOrderCards: true },
@@ -91,14 +91,15 @@ describe("BT11-061 Vemmon", () => {
     ).toEqual({ ok: true });
     await settle(() => s.decisions.some(({ req }) => req.kind === "selectCards"));
     const addSelection = s.decisions.filter(({ req }) => req.kind === "selectCards").at(-1);
-    expect(addSelection?.req.options).toMatchObject({ min: 0, max: 1 });
-    expect(
+    expect(addSelection?.req.options).toMatchObject({ min: 1, max: 1 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: addSelection!.req.decisionId,
-        response: { kind: "selectCards", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
+        response: { kind: "selectCards", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.inst("fusionize").instanceId])).toEqual({ ok: true });
     await settle(() => s.decisions.filter(({ req }) => req.kind === "selectCards").length >= 2);
     const placeSelection = s.decisions.filter(({ req }) => req.kind === "selectCards").at(-1);
     expect(placeSelection?.req.options).toMatchObject({ min: 1, max: 1 });
@@ -111,7 +112,7 @@ describe("BT11-061 Vemmon", () => {
     ).toEqual({ ok: true });
     await settle(() => s.perm("vemmon").stack.length === 1 && s.state.pendingDecision === undefined);
 
-    expect(s.state.players[0]!.hand).toHaveLength(0);
+    expect(s.state.players[0]!.hand[0]?.instanceId).toBe(s.inst("fusionize").instanceId);
     expect(s.perm("vemmon").stack[0]?.cardId).toBe("BT11-061");
   });
 

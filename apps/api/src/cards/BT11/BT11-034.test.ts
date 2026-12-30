@@ -30,7 +30,7 @@ describe("BT11-034 Cutemon", () => {
           trigger: "OnPlay",
           actions: [
             { kind: "PlaceUnder", target: { count: 1 }, condition: { kind: "not" } },
-            { kind: "PlaceUnder", target: { count: 2, upTo: true }, condition: { kind: "anyOf" } },
+            { kind: "PlaceUnder", target: { count: 2, upTo: true, minimum: 1 }, condition: { kind: "anyOf" } },
           ],
         },
       ],
@@ -110,6 +110,8 @@ describe("BT11-034 Cutemon", () => {
       ok: true,
     });
     await settle(() => s.perm("tamer").stack.length === 2);
+    const selection = s.decisions.find(({ req }) => req.kind === "selectCards");
+    expect(selection?.req.options).toMatchObject({ min: 1, max: 2 });
 
     expect(s.perm("tamer").stack.map(({ instanceId }) => instanceId)).toEqual(
       expect.arrayContaining([s.inst("first").instanceId, s.inst("second").instanceId]),

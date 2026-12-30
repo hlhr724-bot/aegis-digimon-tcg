@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Color, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry } from "three";
 import type { ArenaActivity } from "@/game/arena3d/ArenaActivity";
 import type { ArenaSideColors } from "@/game/arena3d/ArenaSideColors";
@@ -14,6 +14,7 @@ import { clampMemory, MEMORY_CELL_COUNT, MEMORY_MAX } from "@/game/memoryArc";
 
 type Props = {
   memory: number;
+  markerColor: string;
   prediction: number | undefined;
   scale: number;
   colors: ArenaSideColors;
@@ -32,7 +33,6 @@ type MarkerState = {
 const MARKER_RATE = 7;
 const RIPPLE_SECONDS = 0.9;
 const COLOR_RATE = 8;
-const ZERO_MARKER_COLOR = "#f2f5fb";
 const ANIMATION_BUSY_MS = 1600;
 const NO_PREDICTION = 99;
 
@@ -47,16 +47,6 @@ function buildCoinGeometry(): InstancedBufferGeometry {
   return geometry;
 }
 
-function getMarkerColor(memory: number, colors: ArenaSideColors): string {
-  if (memory > 0) {
-    return colors.player;
-  }
-  if (memory < 0) {
-    return colors.opponent;
-  }
-  return ZERO_MARKER_COLOR;
-}
-
 function getPredictionUniform(memory: number, prediction: number | undefined): number {
   if (prediction === undefined || clampMemory(prediction) === memory) {
     return NO_PREDICTION;
@@ -64,7 +54,17 @@ function getPredictionUniform(memory: number, prediction: number | undefined): n
   return clampMemory(prediction);
 }
 
-export function ArenaMemoryTrack({ memory, prediction, scale, colors, ripples, activity, reducedMotion }: Props) {
+export function ArenaMemoryTrack({
+  memory,
+  markerColor,
+  prediction,
+  scale,
+  colors,
+  ripples,
+  activity,
+  reducedMotion,
+}: Props) {
+  const invalidate = useThree((state) => state.invalidate);
   const target = clampMemory(memory);
   const digits = useMemo(createArenaMemoryDigitAtlas, []);
   const quad = useMemo(() => new PlaneGeometry(1, 1), []);
@@ -72,8 +72,8 @@ export function ArenaMemoryTrack({ memory, prediction, scale, colors, ripples, a
   const coinMaterial = useMemo(() => buildArenaMemoryCoinMaterial(digits), [digits]);
   const railMaterial = useMemo(buildArenaMemoryRailMaterial, []);
   const markerMaterial = useMemo(() => buildArenaMemoryMarkerMaterial(colors.isLight), [colors.isLight]);
-  const markerColor = useMemo(() => new Color(), []);
-  const markerTargetColor = useMemo(() => new Color(), []);
+  const displayedColor = useMemo(() => new Color(), []);
+  const targetColor = useMemo(() => new Color(markerColor), [markerColor]);
   const state = useRef<MarkerState>({ value: target, target, rippleStartedAt: -100, colored: false });
 
   useEffect(
@@ -96,6 +96,10 @@ export function ArenaMemoryTrack({ memory, prediction, scale, colors, ripples, a
     }
   }, [coinMaterial, railMaterial, colors.player, colors.opponent]);
 
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, target, markerColor, prediction]);
+
   useFrame((frameState, rawDelta) => {
     const now = frameState.clock.elapsedTime;
     const delta = Math.min(rawDelta, 1 / 15);
@@ -112,7 +116,7 @@ export function ArenaMemoryTrack({ memory, prediction, scale, colors, ripples, a
           z: 0,
           startedAt: now,
           strength: 0.45,
-          color: getMarkerColor(target, colors),
+          color: markerColor,
         });
         activity.current.busyUntil = Math.max(activity.current.busyUntil, performance.now() + ANIMATION_BUSY_MS);
       }
@@ -122,19 +126,19 @@ export function ArenaMemoryTrack({ memory, prediction, scale, colors, ripples, a
     if (Math.abs(marker.target - marker.value) < 0.002) {
       marker.value = marker.target;
     }
-    markerTargetColor.set(getMarkerColor(target, colors));
     if (marker.colored && !reducedMotion) {
-      markerColor.lerp(markerTargetColor, 1 - Math.exp(-COLOR_RATE * delta));
+      displayedColor.lerp(targetColor, 1 - Math.exp(-COLOR_RATE * delta));
     } else {
-      markerColor.copy(markerTargetColor);
+      displayedColor.copy(targetColor);
       marker.colored = true;
     }
     const ripple = Math.min(1, Math.max(0, (now - marker.rippleStartedAt) / RIPPLE_SECONDS));
     coinMaterial.uniforms.uMarker!.value = marker.value;
+    coinMaterial.uniforms.uMarkerColor!.value.copy(displayedColor);
     coinMaterial.uniforms.uPrediction!.value = getPredictionUniform(target, prediction);
     coinMaterial.uniforms.uTime!.value = now;
     markerMaterial.uniforms.uCenter!.value = getArenaMemoryCoinX(marker.value);
-    markerMaterial.uniforms.uColor!.value.copy(markerColor);
+    markerMaterial.uniforms.uColor!.value.copy(displayedColor);
     markerMaterial.uniforms.uTime!.value = reducedMotion ? 0 : now;
     markerMaterial.uniforms.uRipple!.value = ripple;
     markerMaterial.uniforms.uStrength!.value = colors.isLight ? 0.8 : 1;

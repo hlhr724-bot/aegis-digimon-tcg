@@ -19,7 +19,7 @@ export const compiled: CompiledCard = {
         },
         {
           kind: "Return",
-          target: { filter: { zone: "trash", controller: "opponent" }, count: 10, upTo: true },
+          target: { filter: { zone: "trash", controller: "opponent" }, count: 10 },
           to: "deckBottom",
           order: "any",
         },

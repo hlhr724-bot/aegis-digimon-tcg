@@ -8,7 +8,7 @@ const compiled: CompiledCard = {
       actions: [
         {
           kind: "GainKeyword",
-          target: { filter: { controller: "mine", kind: ["Digimon"] }, count: 2, upTo: true },
+          target: { filter: { controller: "mine", kind: ["Digimon"] }, count: 2, upTo: true, minimum: 1 },
           keyword: { keyword: "Reboot", raw: "＜Reboot＞" },
           duration: "untilOpponentTurnEnd",
         },

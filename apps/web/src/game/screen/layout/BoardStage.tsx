@@ -317,7 +317,8 @@ export function BoardStage({
 }) {
   const { t } = useTranslation();
   const opponentClockInBar = useMediaQuery(OPPONENT_CLOCK_IN_BAR_QUERY);
-  const { scale } = arenaAppearancePreference.useAppearance();
+  const { scale, memoryColors } = arenaAppearancePreference.useAppearance();
+  const turnSide = readouts.displayedTurnSeat === viewerSeat ? Side.Viewer : Side.Opponent;
   const scaleFactor = Object.values(ArenaUiScale).find((entry) => entry.value === scale)!.factor;
   const viewport = useArenaViewport({ factor: scaleFactor });
   const manualRevision = state.manual?.revision ?? 0;
@@ -509,6 +510,7 @@ export function BoardStage({
     <MemoryBand
       phaseBanner={cues.phaseBanner}
       memory={readouts.memory}
+      turnSide={turnSide}
       compact={layout.compactPiles}
       displayedPhase={
         state.gameMode === GameMode.MANUAL.value
@@ -736,6 +738,7 @@ export function BoardStage({
               viewerSeat={viewerSeat}
               displayedTurnSeat={readouts.displayedTurnSeat}
               memory={readouts.memory}
+              memoryMarkerColor={memoryColors[turnSide]}
               memoryPrediction={readouts.memoryPrediction}
               permanents={anchors.permanents}
               attackAnnouncement={cues.attackAnnouncement}

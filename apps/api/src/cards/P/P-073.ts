@@ -22,7 +22,6 @@ const compiled: CompiledCard = {
           target: {
             filter: { controller: "opponent", kind: ["Digimon"], levels: [3] },
             count: 2,
-            upTo: true,
           },
           to: "hand",
           condition: {

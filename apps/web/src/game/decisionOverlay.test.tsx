@@ -663,6 +663,120 @@ describe("resolution plan chooser", () => {
     },
   };
 
+  const mixedRequest: DecisionRequest = {
+    ...planRequest,
+    options: {
+      acceptsResolutionPlan: true,
+      triggerKeys: [buildTriggerKey("tamer", "BT13-103/ir-3-0"), buildTriggerKey("egg", "EX14-003/ir-3-0")],
+      triggerCardIds: ["BT13-103", "EX14-003"],
+      triggerTimings: ["EndOfOpponentsTurn", "EndOfOpponentsTurn"],
+      triggerIsInherited: [false, true],
+      triggerIsOptional: [true, false],
+    },
+  };
+
+  it("highlights only the optional placement when ordering Kurata and the mandatory inherited draw", () => {
+    const { container } = renderDecision(mixedRequest);
+    const text = container.querySelector(".trigger-chooser__effect-text")!;
+    expect(text.textContent).toContain("and trash 1 card in your hand.");
+    expect(text.querySelector("mark[data-kind=keyword]")?.textContent).toContain("Draw 1");
+    const step = text.querySelector(".decision-overlay__effect-step")!;
+    expect(step.textContent).toBe(
+      "Then, by placing this Tamer as the bottom digivolution card of 1 of your Digimon with [Belphemon] in its name, delete 1 of your opponent's level 6 Digimon.",
+    );
+    expect(step.querySelector("mark")?.textContent).toBe("[Belphemon]");
+    fireEvent.click(screen.getByRole("button", { name: /Kapurimon/ }));
+    fireEvent.click(screen.getByRole("button", { name: "No to all" }));
+    expect(container.querySelectorAll(".trigger-chooser__effect-text .decision-overlay__effect-step")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: /Akihiro Kurata/ }).contains(step)).toBe(true);
+  });
+
+  it.each([
+    ["zh-CN", "BT13-103", "EndOfOpponentsTurn", "此后", "丢弃我方", "贝尔菲兽"],
+    ["ja", "BT14-032", "OnPlay", "その後", "手札に加える", "スカモン"],
+    ["ko", "BT14-032", "OnPlay", "그 후", "패에 추가한다", "스카몬"],
+  ] as const)(
+    "keeps the translated optional step separate from the mandatory one in %s",
+    async (locale, cardId, timing, start, mandatory, optional) => {
+      const { container } = render(
+        <I18nContext.Provider value={{ locale, t: translator(locale), setLocale: () => undefined }}>
+          <DecisionOverlay
+            request={{
+              ...mixedRequest,
+              options: {
+                ...mixedRequest.options,
+                triggerKeys: [buildTriggerKey("choice", cardId), buildTriggerKey("egg", "EX14-003")],
+                triggerCardIds: [cardId, "EX14-003"],
+                triggerTimings: [timing, "EndOfOpponentsTurn"],
+              },
+            }}
+            candidates={[]}
+            picks={[]}
+            onTogglePick={() => undefined}
+            onRespond={() => undefined}
+          />
+        </I18nContext.Provider>,
+      );
+      const clause = container.querySelector(".trigger-chooser__effect-text")!;
+      await waitFor(() => expect(clause.textContent).toContain(mandatory));
+      const step = clause.querySelector("strong");
+      expect(step?.textContent?.startsWith(start)).toBe(true);
+      expect(step?.textContent).not.toContain(mandatory);
+      expect(step?.textContent).toContain(optional);
+    },
+  );
+
+  it.each([
+    [
+      "BT6-083",
+      "OnPlay",
+      ["You may play 1 white Tamer card with a play cost of 4 or less from your hand without paying its memory cost."],
+    ],
+    [
+      "BT13-025",
+      "WhenDigivolving",
+      [
+        "If you don't have [Thomas H. Norstein], you may play 1 [Thomas H. Norstein] from your hand without paying the cost.",
+      ],
+    ],
+    ["BT12-011", "OnDeletion", ["＜Save＞."]],
+    ["EX8-014", "OnPlay", ["You may suspend 1 Digimon."]],
+    ["BT13-012", "WhenDigivolving", ["you may play 1 red or yellow Tamer card among it without paying the cost."]],
+    ["BT20-016", "WhenDigivolving", ["Then, this Digimon may attack."]],
+    [
+      "EX13-028",
+      "OnDeletion",
+      [
+        "You may play 1 play cost 3 or lower Digimon card with [Chuumon] or [Sukamon] in its name among them without paying the cost.",
+      ],
+    ],
+    [
+      "AD1-002",
+      "OnDeletion",
+      [
+        "You may trash 1 [Hybrid] or [Ten Warriors] trait card from your hand.",
+        "Then, you may play 1 red, blue or green Tamer card with inherited effects from your hand or trash without paying the cost.",
+      ],
+    ],
+  ] as const)("emphasizes each optional instruction and preserves the rest for %s", (cardId, timing, expected) => {
+    const { container } = renderDecision({
+      ...mixedRequest,
+      options: {
+        ...mixedRequest.options,
+        triggerKeys: [buildTriggerKey("optional", cardId), buildTriggerKey("mandatory", cardId)],
+        triggerCardIds: [cardId, cardId],
+        triggerTimings: [timing, timing],
+        triggerIsInherited: [false, false],
+      },
+    });
+    const [optional, mandatory] = container.querySelectorAll(".trigger-chooser__effect-text");
+    expect(optional!.textContent).toBe(mandatory!.textContent);
+    expect(mandatory!.querySelector("strong")).toBeNull();
+    expect(Array.from(optional!.querySelectorAll("strong"), (node) => node.textContent?.replace(/\s+/g, " "))).toEqual(
+      expected,
+    );
+  });
+
   it("numbers effects in click order and renumbers when one is removed", () => {
     renderDecision(planRequest);
     const sukamon = screen.getByRole("button", { name: /Sukamon/ });
@@ -5321,4 +5435,28 @@ it.each([
   expect(effectText).toContain(expected);
   expect(effectText).not.toContain("[Digivolve]");
   expect(effectText).not.toContain("[Hand] [Main]");
+});
+
+it("leaves the keyword line out of Enmamon's [Trash] card selection", () => {
+  renderDecision({
+    decisionId: "enmamon-trash-digivolution",
+    seat: 0,
+    kind: "selectCards",
+    sourceCardId: "EX14-061",
+    promptText: "Digivolve",
+    options: {
+      timing: "AllTurns",
+      effectText:
+        "[Trash] [All Turns] When effects play or digivolve any of your opponent's Digimon, if you don't have [Enmamon], 1 of your [TB] trait Digimon may digivolve into this card without paying the cost.\n＜Rush＞ ＜Progress＞ ＜Decode (Lv.6 or lower w/[TB] trait)＞",
+      candidateInstanceIds: ["enmamon"],
+      visibleInstanceIds: ["enmamon"],
+      min: 0,
+      max: 1,
+      selectionGoal: "evolve",
+      purpose: "optionalTarget",
+    },
+  });
+  const dialog = screen.getByRole("dialog");
+  expect(dialog.textContent).toContain("without paying the cost.");
+  expect(dialog.textContent).not.toMatch(/Rush|Progress|Decode/);
 });

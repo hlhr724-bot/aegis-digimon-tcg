@@ -215,6 +215,7 @@ function MemoryBandSpecimen({
       <MemoryBand
         phaseBanner={null}
         memory={memory}
+        turnSide={state === "waiting" ? Side.Opponent : Side.Viewer}
         compact={layout.compactPiles}
         displayedPhase={state === "endBreeding" ? Phase.Breeding : Phase.Main}
         phaseSweeping={false}

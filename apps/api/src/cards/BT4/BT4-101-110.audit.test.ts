@@ -78,6 +78,7 @@ describe("BT4-101 through BT4-110 direct IR audit evidence", () => {
           },
           count: 2,
           upTo: true,
+          minimum: 1,
         },
         to: "hand",
       },

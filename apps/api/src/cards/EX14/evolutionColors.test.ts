@@ -6,11 +6,12 @@ import "#api/cards/index";
 
 const { Purple, Blue, Red } = CardColor;
 const bases = {
-  [Purple]: ["BT10-006", "BT11-075", "BT3-083", "BT10-079"],
-  [Blue]: ["BT1-003", "BT1-027", "BT1-037", "BT1-038"],
-  [Red]: ["BT1-001", "BT1-009", "BT1-014", "BT1-020"],
-  [CardColor.Green]: ["BT1-007", "BT1-064", "BT1-071", "BT11-053"],
-  [CardColor.Yellow]: ["BT1-005", "BT1-045", "BT1-051", "BT1-057"],
+  [Purple]: ["BT10-006", "BT11-075", "BT3-083", "BT10-079", "BT3-089"],
+  [Blue]: ["BT1-003", "BT1-027", "BT1-037", "BT1-038", "ST2-10"],
+  [Red]: ["BT1-001", "BT1-009", "BT1-014", "BT1-020", "ST1-10"],
+  [CardColor.Green]: ["BT1-007", "BT1-064", "BT1-071", "BT11-053", "BT1-080"],
+  [CardColor.Yellow]: ["BT1-005", "BT1-045", "BT1-051", "BT1-057", "ST3-10"],
+  [CardColor.Black]: ["BT2-005", "BT2-052", "BT2-056", "BT2-060", "BT2-064"],
 };
 const printed = [
   { card: "EX14-014", colors: [Blue, Purple], level: 2, cost: 1 },
@@ -20,6 +21,7 @@ const printed = [
   { card: "EX14-022", colors: [CardColor.Yellow, Purple], level: 3, cost: 3 },
   { card: "EX14-023", colors: [CardColor.Yellow, Purple], level: 4, cost: 4 },
   { card: "EX14-024", colors: [CardColor.Yellow, Purple], level: 5, cost: 4 },
+  { card: "EX14-025", colors: [CardColor.Yellow, CardColor.Green, CardColor.Black], level: 6, cost: 5 },
   { card: "EX14-026", colors: [CardColor.Green], level: 2, cost: 0 },
   { card: "EX14-027", colors: [CardColor.Green, Purple], level: 2, cost: 1 },
   { card: "EX14-028", colors: [CardColor.Green], level: 3, cost: 2 },
@@ -44,6 +46,7 @@ const printed = [
   { card: "EX14-057", colors: [Purple, CardColor.Green], level: 5, cost: 5 },
   { card: "EX14-058", colors: [Purple, Blue], level: 5, cost: 5 },
   { card: "EX14-059", colors: [Purple, CardColor.Green], level: 5, cost: 4 },
+  { card: "EX14-061", colors: [Purple, Red, Blue], level: 6, cost: 5 },
 ] as const;
 
 it("EX14-002 is green with no evolution circle", () => {
@@ -95,6 +98,10 @@ const alternateRoutes = [
   ["EX14-024", "EX8-037", undefined],
   ["EX4-028", "EX14-022", 3],
   ["ST22-05", "EX14-024", 1],
+  ["EX14-025", "EX12-034", 4],
+  ["EX14-025", "EX12-065", 4],
+  ["EX14-025", "EX12-056", undefined],
+  ["EX14-025", "ST1-10", undefined],
   ["EX14-026", "EX14-002", 0],
   ["EX14-027", "EX14-003", 0],
   ["EX14-028", "EX14-026", 2],
@@ -118,6 +125,10 @@ const alternateRoutes = [
   ["EX14-058", "BT15-029", 4],
   ["EX14-059", "EX14-052", 3],
   ["EX14-059", "BT1-040", 3],
+  ["EX14-061", "EX12-065", 4],
+  ["EX14-061", "EX12-047", 4],
+  ["EX14-061", "EX12-063", undefined],
+  ["EX14-061", "ST3-10", undefined],
 ] as const;
 it.each([...ordinary, ...alternateRoutes.map(([card, base, cost]) => ({ card, base, cost, alternate: true }))])(
   "$card checks $base and charges $cost memory (alternate=$alternate)",

@@ -15,6 +15,7 @@ const compiled: CompiledCard = {
             },
             count: 5,
             upTo: true,
+            minimum: 1,
           },
           keyword: {
             keyword: "SecurityAttack",

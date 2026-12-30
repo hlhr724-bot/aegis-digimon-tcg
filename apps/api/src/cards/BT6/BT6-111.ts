@@ -27,6 +27,7 @@ const compiled: CompiledCard = {
                 },
                 count: 12,
                 upTo: true,
+                minimum: 1,
               },
               restriction: "attackPlayers",
               duration: "forTheTurn",

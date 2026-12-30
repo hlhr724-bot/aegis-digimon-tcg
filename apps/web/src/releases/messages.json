@@ -1,4 +1,190 @@
 {
+  "releases.1.120.0-beta.summary": {
+    "en": "Shakamon (EX14-025) is now playable. Artiomon and three other cards show the right effect text in prompts, and long keywords fit inside effect notices.",
+    "pt-BR": "Shakamon (EX14-025) já está disponível para jogar. Artiomon e mais três cartas mostram o texto de efeito certo nos pedidos, e palavras-chave longas cabem nos avisos de efeito.",
+    "es": "Shakamon (EX14-025) ya se puede jugar. Artiomon y otras tres cartas muestran el texto de efecto correcto en las peticiones, y las palabras clave largas caben en los avisos de efectos.",
+    "it": "Shakamon (EX14-025) è ora giocabile. Artiomon e altre tre carte mostrano il testo dell'effetto corretto nelle richieste, e le parole chiave lunghe entrano negli avvisi degli effetti."
+  },
+  "releases.1.120.0-beta.feature.shakamon": {
+    "en": "Shakamon (EX14-025) is now playable, with English and Japanese artwork.",
+    "pt-BR": "Shakamon (EX14-025) já está disponível para jogar, com artes em inglês e japonês.",
+    "es": "Shakamon (EX14-025) ya se puede jugar, con ilustraciones en inglés y japonés.",
+    "it": "Shakamon (EX14-025) è ora giocabile, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.120.0-beta.fix.printedWatcherText": {
+    "en": "When several effects wait to resolve, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) and Apollomon (EX5-014) now show the right effect text. If the card says \"you may\", you can decline the effect.",
+    "pt-BR": "Quando vários efeitos esperam para ser resolvidos, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) e Apollomon (EX5-014) agora mostram o texto de efeito certo. Se a carta diz \"você pode\", dá para recusar o efeito.",
+    "es": "Cuando varios efectos esperan para resolverse, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) y Apollomon (EX5-014) ahora muestran el texto de efecto correcto. Si la carta dice \"puedes\", puedes rechazar el efecto.",
+    "it": "Quando più effetti attendono di essere risolti, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) e Apollomon (EX5-014) ora mostrano il testo dell'effetto corretto. Se la carta dice \"puoi\", puoi rifiutare l'effetto."
+  },
+  "releases.1.120.0-beta.fix.digiXrosMaterialsLeave": {
+    "en": "When you play a card with DigiXros, your Digimon placed under it now count as leaving the battle area. Effects that react to this, such as the one on Gankoomon (X Antibody) (BT27-068), now activate.",
+    "pt-BR": "Quando você joga uma carta com DigiXros, os seus Digimon colocados embaixo dela agora contam como saindo da área de batalha. Efeitos que reagem a isso, como o de Gankoomon (X Antibody) (BT27-068), agora ativam.",
+    "es": "Cuando juegas una carta con DigiXros, tus Digimon colocados debajo ahora cuentan como que salen del área de batalla. Los efectos que reaccionan a eso, como el de Gankoomon (X Antibody) (BT27-068), ahora se activan.",
+    "it": "Quando giochi una carta con DigiXros, i tuoi Digimon messi sotto di essa ora contano come usciti dall'area di battaglia. Gli effetti che reagiscono a questo, come quello di Gankoomon (X Antibody) (BT27-068), ora si attivano."
+  },
+  "releases.1.120.0-beta.fix.faceUpSecurityArt": {
+    "en": "Face-up security cards that only have SAMPLE artwork no longer show a broken image. The word \"Security\" no longer covers face-up cards.",
+    "pt-BR": "Cartas viradas para cima na segurança que só têm arte SAMPLE não mostram mais uma imagem quebrada. A palavra \"Security\" não cobre mais as cartas viradas para cima.",
+    "es": "Las cartas boca arriba en la seguridad que solo tienen ilustración SAMPLE ya no muestran una imagen rota. La palabra \"Security\" ya no tapa las cartas boca arriba.",
+    "it": "Le carte scoperte nella sicurezza che hanno solo l'illustrazione SAMPLE non mostrano più un'immagine rotta. La parola \"Security\" non copre più le carte scoperte."
+  },
+  "releases.1.120.0-beta.fix.longKeywordNotices": {
+    "en": "Long keywords, such as Decode, now wrap inside effect notices instead of being cut off.",
+    "pt-BR": "Palavras-chave longas, como Decode, agora quebram a linha dentro dos avisos de efeito em vez de serem cortadas.",
+    "es": "Las palabras clave largas, como Decode, ahora pasan a la línea siguiente dentro de los avisos de efectos en lugar de cortarse.",
+    "it": "Le parole chiave lunghe, come Decode, ora vanno a capo negli avvisi degli effetti invece di essere tagliate."
+  },
+  "releases.1.119.0-beta.summary": {
+    "en": "When you pick a card from your hand, the valid cards now come first and nothing covers the prompt. Enmamon (EX14-061) is now playable.",
+    "pt-BR": "Ao escolher uma carta da mão, as cartas válidas agora aparecem primeiro e nada cobre o pedido. Enmamon (EX14-061) já está disponível para jogar.",
+    "es": "Al elegir una carta de la mano, las cartas válidas ahora aparecen primero y nada tapa la petición. Enmamon (EX14-061) ya se puede jugar.",
+    "it": "Quando scegli una carta dalla mano, le carte valide ora compaiono per prime e nulla copre la richiesta. Enmamon (EX14-061) è ora giocabile."
+  },
+  "releases.1.119.0-beta.feature.enmamon": {
+    "en": "Enmamon (EX14-061) is now playable, with English and Japanese artwork.",
+    "pt-BR": "Enmamon (EX14-061) já está disponível para jogar, com artes em inglês e japonês.",
+    "es": "Enmamon (EX14-061) ya se puede jugar, con ilustraciones en inglés y japonés.",
+    "it": "Enmamon (EX14-061) è ora giocabile, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.119.0-beta.feature.promptReports": {
+    "en": "If a prompt stays open for 30 seconds, the game may send a short technical report that helps us fix stuck matches. It contains no card data. The privacy policy explains what it includes.",
+    "pt-BR": "Se um pedido ficar aberto por 30 segundos, o jogo pode enviar um breve relatório técnico que nos ajuda a corrigir partidas travadas. Ele não contém dados de cartas. A política de privacidade explica o que ele inclui.",
+    "es": "Si una petición sigue abierta 30 segundos, el juego puede enviar un breve informe técnico que nos ayuda a corregir partidas bloqueadas. No contiene datos de cartas. La política de privacidad explica qué incluye.",
+    "it": "Se una richiesta resta aperta per 30 secondi, il gioco può inviare un breve rapporto tecnico che ci aiuta a correggere le partite bloccate. Non contiene dati sulle carte. L'informativa sulla privacy spiega cosa include."
+  },
+  "releases.1.119.0-beta.fix.validHandCardsFirst": {
+    "en": "When you pick a card from a full hand, the valid cards now move to the left. Before, they could be out of view, for example with Blue Scramble (LM-028).",
+    "pt-BR": "Ao escolher uma carta com a mão cheia, as cartas válidas agora ficam à esquerda. Antes, elas podiam ficar fora da tela, por exemplo com Blue Scramble (LM-028).",
+    "es": "Al elegir una carta con la mano llena, las cartas válidas ahora se colocan a la izquierda. Antes podían quedar fuera de la vista, por ejemplo con Blue Scramble (LM-028).",
+    "it": "Quando scegli una carta con la mano piena, le carte valide ora si spostano a sinistra. Prima potevano restare fuori dalla vista, per esempio con Blue Scramble (LM-028)."
+  },
+  "releases.1.119.0-beta.fix.promptAboveNotices": {
+    "en": "On laptop screens, effect notices no longer cover the hand selection prompt and its buttons.",
+    "pt-BR": "Em telas de notebook, os avisos de efeito não cobrem mais o painel de escolha da mão e seus botões.",
+    "es": "En pantallas de portátil, los avisos de efectos ya no tapan el panel de selección de la mano ni sus botones.",
+    "it": "Sugli schermi dei portatili, gli avvisi degli effetti non coprono più il pannello di selezione della mano e i suoi pulsanti."
+  },
+  "releases.1.119.0-beta.fix.digivolvingDigimonNamed": {
+    "en": "When an effect digivolves a Digimon, the prompt now names that Digimon and the board marks it.",
+    "pt-BR": "Quando um efeito digievolui um Digimon, o pedido agora diz qual é o Digimon, e ele aparece marcado na mesa.",
+    "es": "Cuando un efecto digievoluciona a un Digimon, la petición ahora indica cuál es y la mesa lo marca.",
+    "it": "Quando un effetto fa digievolvere un Digimon, la richiesta ora indica quale e il campo lo evidenzia."
+  },
+  "releases.1.119.0-beta.fix.confirmFromBoardView": {
+    "en": "After you choose View board, you can now confirm a hand pick without returning to the prompt.",
+    "pt-BR": "Depois de tocar em Ver mesa, agora você pode confirmar a escolha da mão sem voltar ao painel.",
+    "es": "Después de elegir Ver mesa, ahora puedes confirmar la selección de la mano sin volver al panel.",
+    "it": "Dopo aver scelto Mostra il campo, ora puoi confermare la scelta dalla mano senza tornare al pannello."
+  },
+  "releases.1.119.0-beta.fix.keywordLines": {
+    "en": "Effect notices, prompts and the match log no longer show the keyword lines printed below an effect as part of that effect.",
+    "pt-BR": "Os avisos de efeito, os pedidos e o registro da partida não mostram mais as linhas de palavras-chave impressas abaixo de um efeito como parte dele.",
+    "es": "Los avisos de efectos, las peticiones y el registro de la partida ya no muestran las líneas de palabras clave impresas debajo de un efecto como parte de él.",
+    "it": "Gli avvisi degli effetti, le richieste e il registro della partita non mostrano più le righe di parole chiave stampate sotto un effetto come parte di esso."
+  },
+  "releases.1.118.0-beta.summary": {
+    "en": "The memory marker now shows whose turn it is, 13 official sleeves join the collection, and effects resolve in the right order in two more situations.",
+    "pt-BR": "O marcador de memória agora mostra de quem é o turno, 13 sleeves oficiais entram na coleção e os efeitos se resolvem na ordem certa em mais duas situações.",
+    "es": "El marcador de memoria ahora muestra de quién es el turno, se añaden 13 fundas oficiales y los efectos se resuelven en el orden correcto en dos situaciones más.",
+    "it": "Il segnalino memoria ora mostra di chi è il turno, arrivano 13 bustine ufficiali e gli effetti si risolvono nell'ordine corretto in altre due situazioni."
+  },
+  "releases.1.118.0-beta.feature.memoryMarker": {
+    "en": "The memory marker is blue on your turn and gold on your opponent's turn. In the board settings, pick a preset or your own color for each turn.",
+    "pt-BR": "O marcador de memória fica azul no seu turno e dourado no turno do oponente. Nas configurações do tabuleiro, escolha uma cor pronta ou a sua própria para cada turno.",
+    "es": "El marcador de memoria es azul en tu turno y dorado en el turno del rival. En los ajustes del tablero, elige un color predefinido o uno propio para cada turno.",
+    "it": "Il segnalino memoria è blu nel tuo turno e dorato nel turno dell'avversario. Nelle impostazioni del campo, scegli un colore predefinito o uno tuo per ogni turno."
+  },
+  "releases.1.118.0-beta.feature.officialSleeves": {
+    "en": "Pick from 13 more official Bandai sleeves, including the ones from ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala and Premium Deck Set PD-01.",
+    "pt-BR": "Escolha entre mais 13 sleeves oficiais da Bandai, incluindo os de ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala e Premium Deck Set PD-01.",
+    "es": "Elige entre 13 fundas oficiales más de Bandai, incluidas las de ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala y Premium Deck Set PD-01.",
+    "it": "Scegli tra altre 13 bustine ufficiali Bandai, comprese quelle di ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala e Premium Deck Set PD-01."
+  },
+  "releases.1.118.0-beta.fix.battleDeletionOrder": {
+    "en": "When Karakurumon (EX12-063) is deleted in battle and Sanmyojin Arrival (EX12-070) plays other Digimon, you now order all the effects that trigger together, including the [On Play] effects of those Digimon.",
+    "pt-BR": "Quando Karakurumon (EX12-063) é excluído em batalha e Sanmyojin Arrival (EX12-070) joga outros Digimon, agora você ordena todos os efeitos ativados juntos, inclusive os efeitos [On Play] desses Digimon.",
+    "es": "Cuando Karakurumon (EX12-063) es eliminado en batalla y Sanmyojin Arrival (EX12-070) juega otros Digimon, ahora ordenas todos los efectos que se activan a la vez, incluidos los efectos [On Play] de esos Digimon.",
+    "it": "Quando Karakurumon (EX12-063) viene eliminato in battaglia e Sanmyojin Arrival (EX12-070) gioca altri Digimon, ora ordini tutti gli effetti che si attivano insieme, compresi gli effetti [On Play] di quei Digimon."
+  },
+  "releases.1.118.0-beta.fix.securityHandTrash": {
+    "en": "If a hand is trashed during a security check, Plutomon (BT26-059) now reacts before the [On Play] effect of the Digimon that the security card played.",
+    "pt-BR": "Se cartas da mão são descartadas durante uma checagem de segurança, Plutomon (BT26-059) agora reage antes do efeito [On Play] do Digimon que a carta de segurança jogou.",
+    "es": "Si se descartan cartas de la mano durante una comprobación de seguridad, Plutomon (BT26-059) ahora reacciona antes del efecto [On Play] del Digimon que jugó la carta de seguridad.",
+    "it": "Se vengono scartate carte dalla mano durante un controllo della sicurezza, Plutomon (BT26-059) ora reagisce prima dell'effetto [On Play] del Digimon giocato dalla carta sicurezza."
+  },
+  "releases.1.118.0-beta.fix.handScroll": {
+    "en": "In a long hand, the raised card no longer covers the buttons that scroll the hand.",
+    "pt-BR": "Com muitas cartas na mão, a carta levantada não cobre mais os botões que rolam a mão.",
+    "es": "Con muchas cartas en la mano, la carta levantada ya no tapa los botones para desplazar la mano.",
+    "it": "Con molte carte in mano, la carta sollevata non copre più i pulsanti per scorrere la mano."
+  },
+  "releases.1.118.0-beta.fix.doubleTapCost": {
+    "en": "A double tap on a Digimon to digivolve no longer picks a cost for you. The cost options ignore taps for the first half second.",
+    "pt-BR": "Um toque duplo no Digimon que vai digievoluir não escolhe mais um custo por você. As opções de custo ignoram toques durante o primeiro meio segundo.",
+    "es": "Un doble toque en el Digimon que va a digievolucionar ya no elige un coste por ti. Las opciones de coste ignoran los toques durante el primer medio segundo.",
+    "it": "Un doppio tocco sul Digimon da far digievolvere non sceglie più un costo al posto tuo. Le opzioni di costo ignorano i tocchi per il primo mezzo secondo."
+  },
+  "releases.1.117.0-beta.summary": {
+    "en": "Mandatory card choices now show how many cards you need to select. You can still skip optional effects.",
+    "pt-BR": "As escolhas obrigatórias agora mostram quantas cartas você precisa selecionar. Você ainda pode pular efeitos opcionais.",
+    "es": "Las elecciones obligatorias ahora muestran cuántas cartas debes seleccionar. Puedes seguir omitiendo los efectos opcionales.",
+    "it": "Le scelte obbligatorie ora indicano quante carte devi selezionare. Puoi ancora saltare gli effetti facoltativi."
+  },
+  "releases.1.117.0-beta.fix.callingFromTheDarkness": {
+    "en": "Calling From the Darkness (BT7-107) now requires you to return 1 or 2 purple Digimon cards from your trash to your hand if any are available. You can choose the Digimon you just deleted.",
+    "pt-BR": "Com Calling From the Darkness (BT7-107), agora você precisa devolver 1 ou 2 cartas de Digimon roxos do descarte à mão se houver alguma disponível. Você pode escolher o Digimon que acabou de excluir.",
+    "es": "Con Calling From the Darkness (BT7-107), ahora debes devolver 1 o 2 cartas de Digimon morados de tu descarte a tu mano si hay alguna disponible. Puedes elegir el Digimon que acabas de eliminar.",
+    "it": "Con Calling From the Darkness (BT7-107), ora devi riprendere in mano 1 o 2 carte Digimon viola dai tuoi scarti se ce ne sono di disponibili. Puoi scegliere il Digimon che hai appena eliminato."
+  },
+  "releases.1.117.0-beta.fix.targetCounts": {
+    "en": "Other affected cards now require the correct number of targets, including when you reveal cards or choose Digimon within a total DP, level, or play cost limit.",
+    "pt-BR": "Outras cartas afetadas agora exigem a quantidade correta de alvos, inclusive ao revelar cartas ou escolher Digimon com um limite total de DP, nível ou custo para jogar.",
+    "es": "Las demás cartas afectadas ahora exigen la cantidad correcta de objetivos, también al revelar cartas o elegir Digimon con un límite total de DP, nivel o coste de juego.",
+    "it": "Le altre carte interessate ora richiedono il numero corretto di bersagli anche quando riveli carte o scegli Digimon con un limite totale di DP, livello o costo di gioco."
+  },
+  "releases.1.116.0-beta.summary": {
+    "en": "When you order pending effects, the text now highlights which steps you can decline.",
+    "pt-BR": "Ao ordenar os efeitos pendentes, você vê em destaque quais etapas pode recusar.",
+    "es": "Al ordenar los efectos pendientes, verás resaltados los pasos que puedes rechazar.",
+    "it": "Quando ordini gli effetti in sospeso, vedi evidenziati i passaggi che puoi rifiutare."
+  },
+  "releases.1.116.0-beta.fix.optionalSteps": {
+    "en": "For Akihiro Kurata (BT13-103), the highlight starts at the choice to place him under a Belphemon. Even if you choose No, you still draw 1 card and trash 1 card from your hand.",
+    "pt-BR": "Em Akihiro Kurata (BT13-103), o destaque começa na escolha de colocá-lo sob um Belphemon. Mesmo se escolher Não, você ainda compra 1 carta e descarta 1 carta da mão.",
+    "es": "Con Akihiro Kurata (BT13-103), el resaltado empieza en la opción de colocarlo debajo de un Belphemon. Aunque elijas No, sigues robando 1 carta y descartando 1 carta de tu mano.",
+    "it": "Per Akihiro Kurata (BT13-103), il testo evidenziato inizia dalla scelta di metterlo sotto un Belphemon. Anche se scegli No, peschi comunque 1 carta e scarti 1 carta dalla mano."
+  },
+  "releases.1.115.0-beta.summary": {
+    "en": "Two EX14 cards join the game. You can now choose Rasenmon’s Digi-Burst cards and browse the trash with a tap.",
+    "pt-BR": "Duas cartas de EX14 chegam ao jogo. Agora você pode escolher as cartas do Digi-Burst de Rasenmon e percorrer o descarte com um toque.",
+    "es": "Llegan dos cartas de EX14. Ahora puedes elegir las cartas del Digi-Burst de Rasenmon y recorrer el descarte con un toque.",
+    "it": "Arrivano due carte di EX14. Ora puoi scegliere le carte per il Digi-Burst di Rasenmon e scorrere gli scarti con un tocco."
+  },
+  "releases.1.115.0-beta.feature.enbarrmon": {
+    "en": "Build a deck with Enbarrmon (EX14-035) and Craniamon + Enbarrmon (EX14-036). Both have English and Japanese artwork, including an alternate illustration for EX14-036.",
+    "pt-BR": "Monte um deck com Enbarrmon (EX14-035) e Craniamon + Enbarrmon (EX14-036). As duas cartas têm artes em inglês e japonês, e EX14-036 também tem uma arte alternativa.",
+    "es": "Crea un mazo con Enbarrmon (EX14-035) y Craniamon + Enbarrmon (EX14-036). Ambas cartas tienen versiones en inglés y japonés, y EX14-036 también tiene una ilustración alternativa.",
+    "it": "Crea un mazzo con Enbarrmon (EX14-035) e Craniamon + Enbarrmon (EX14-036). Entrambe le carte sono disponibili in inglese e giapponese, con un’illustrazione alternativa per EX14-036."
+  },
+  "releases.1.115.0-beta.fix.rasenmon": {
+    "en": "Rasenmon (BT7-040) now lets you choose 1 to 4 digivolution cards for Digi-Burst. One opposing Digimon loses 3,000 DP for the turn per card you trash.",
+    "pt-BR": "Rasenmon (BT7-040) agora permite escolher de 1 a 4 cartas de digievolução para o Digi-Burst. Um Digimon adversário perde 3.000 DP por carta descartada até o fim do turno.",
+    "es": "Rasenmon (BT7-040) ahora te permite elegir de 1 a 4 cartas de digievolución para Digi-Burst. Un Digimon rival pierde 3000 DP por cada carta descartada hasta el final del turno.",
+    "it": "Con Rasenmon (BT7-040) ora puoi scegliere da 1 a 4 carte di digievoluzione per Digi-Burst. Un Digimon avversario perde 3000 DP per ogni carta scartata fino alla fine del turno."
+  },
+  "releases.1.115.0-beta.fix.touchTrash": {
+    "en": "On touch screens, use the arrows to browse either player’s trash or choose cards from a long row without swiping.",
+    "pt-BR": "Em telas sensíveis ao toque, use as setas para consultar o descarte de qualquer jogador ou escolher cartas em uma fileira longa sem precisar arrastar.",
+    "es": "En pantallas táctiles, usa las flechas para recorrer el descarte de cualquier jugador o elegir cartas en una fila larga sin tener que deslizar el dedo.",
+    "it": "Sugli schermi touch, usa le frecce per sfogliare gli scarti di entrambi i giocatori o scegliere carte da una lunga fila senza trascinare il dito."
+  },
+  "releases.1.115.0-beta.fix.targetPrompt": {
+    "en": "When you choose a target on the field, the prompt separates activation timing, keywords and reminder text from the effect. DP values stay together on one line.",
+    "pt-BR": "Ao escolher um alvo no campo, o painel separa o momento de ativação, as palavras-chave e o texto explicativo do efeito. O valor e a sigla DP ficam na mesma linha.",
+    "es": "Al elegir un objetivo en el campo, el panel separa el momento de activación, las palabras clave y el texto aclaratorio del efecto. El valor y la sigla DP quedan en la misma línea.",
+    "it": "Quando scegli un bersaglio sul campo, il pannello separa i tempi di attivazione, le parole chiave e il testo esplicativo dall’effetto. Il valore e la sigla DP restano sulla stessa riga."
+  },
   "releases.1.114.0-beta.summary": {
     "en": "This update lets you play a replay moment with a friend, puts the confirming button on the right across the game, and stops pages from showing a plain list of links while they load.",
     "pt-BR": "Esta atualização permite jogar um momento do replay com um amigo, coloca o botão de confirmação à direita em todo o jogo e impede que as páginas mostrem uma lista simples de links enquanto carregam.",

@@ -86,7 +86,7 @@ describe("BT9-107 Metal Impulse", () => {
 
     const discardChoice = s.decisions.at(-1)!.req;
     expect(discardChoice.sourceCardId).toBe("BT9-107");
-    expect(discardChoice.options).toMatchObject({ min: 0, max: 3 });
+    expect(discardChoice.options).toMatchObject({ min: 1, max: 3 });
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
@@ -149,14 +149,11 @@ describe("BT9-107 Metal Impulse", () => {
     expect(s.state.memory).toBe(2);
   });
 
-  it("skips De-Digivolve when zero cards are discarded but still performs the Then deletion", async () => {
+  it("skips De-Digivolve when the hand is empty but still performs the Then deletion", async () => {
     const s = setupEngine({
       0: {
         battleArea: ["BT9-070", "BT10-022"],
-        hand: [
-          { card: "BT9-107", as: "option" },
-          { card: "BT9-074", as: "kept" },
-        ],
+        hand: [{ card: "BT9-107", as: "option" }],
       },
       1: {
         battleArea: [
@@ -179,21 +176,12 @@ describe("BT9-107 Metal Impulse", () => {
         instanceId: s.inst("option").instanceId,
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "selectCards");
-    const discardChoice = s.decisions.at(-1)!.req;
-    expect(
-      s.engine.applyIntent(0, {
-        type: "respondDecision",
-        decisionId: discardChoice.decisionId,
-        response: { kind: "selectCards", instanceIds: [] },
-      }),
-    ).toEqual({ ok: true });
     await settle(() => s.state.players[1]!.trash.some(({ instanceId }) => instanceId === deletedId));
 
     expect(s.perm("mustNotDedigivolve").topCard.instanceId).toBe(originalTopId);
     expect(s.perm("mustNotDedigivolve").stack).toHaveLength(2);
     expect(s.decisions.filter(({ req }) => req.kind === "chooseTargets")).toHaveLength(0);
-    expect(s.state.players[0]!.hand.some(({ instanceId }) => instanceId === s.inst("kept").instanceId)).toBe(true);
+    expect(s.state.players[0]!.hand).toHaveLength(0);
   });
 
   it("trashes an exposed X Antibody with the second De-Digivolve 1, then deletes the level 3 under it (Q1916)", async () => {

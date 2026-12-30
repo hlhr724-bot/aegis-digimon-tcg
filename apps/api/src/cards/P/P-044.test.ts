@@ -114,14 +114,15 @@ describe("P-044 HerculesKabuterimon", () => {
     await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
     const decision = s.decisions.filter(({ req }) => req.kind === "chooseTargets").at(-1)!.req;
     expect(decision.options?.candidateInstanceIds).toHaveLength(2);
-
-    expect(
+    expect(decision.options).toMatchObject({ min: 1, max: 2 });
+    const respond = (instanceIds: string[]) =>
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: decision.decisionId,
-        response: { kind: "chooseTargets", instanceIds: [s.perm("low-a").permanentId] },
-      }),
-    ).toEqual({ ok: true });
+        response: { kind: "chooseTargets", instanceIds },
+      });
+    expect(respond([]).ok).toBe(false);
+    expect(respond([s.perm("low-a").permanentId])).toEqual({ ok: true });
     await settle(() => s.perm("low-a").isSuspended);
 
     expect(s.perm("low-a").isSuspended).toBe(true);

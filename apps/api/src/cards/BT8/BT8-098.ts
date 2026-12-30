@@ -30,6 +30,7 @@ export const compiled: CompiledCard = {
             },
             count: 3,
             upTo: true,
+            minimum: 1,
           },
           restriction: "attackOrBlock",
           duration: "untilOpponentTurnEnd",

@@ -22,7 +22,6 @@ const compiled: CompiledCard = {
               },
               count: 1,
               to: "hand",
-              optional: true,
             },
           ],
           rest: "trash",

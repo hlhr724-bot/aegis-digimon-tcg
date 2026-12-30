@@ -12,10 +12,10 @@ import "./BT15-066.js";
 import "./BT15-079.js";
 
 describe("BT15-062", () => {
-  it("reveals four to add up to two level 6 or higher cards", () =>
+  it("reveals four and adds two level 6 or higher cards when available", () =>
     expect(compiled.effects?.[0]).toMatchObject({
       trigger: "OnPlay",
-      actions: [{ kind: "RevealAdd", revealCount: 4, rest: "deckBottom", add: [{ count: 2, upTo: true }] }],
+      actions: [{ kind: "RevealAdd", revealCount: 4, rest: "deckBottom", add: [{ count: 2 }] }],
     }));
   it("may delete a Digimon to play a Dark Masters into breeding", () => {
     expect(compiled.effects?.[1]).toMatchObject({
