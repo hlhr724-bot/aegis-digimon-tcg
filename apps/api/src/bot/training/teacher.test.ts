@@ -53,6 +53,7 @@ describe("demonstration labels", () => {
         },
       ],
     };
+    expect(teacherActionIndex(window, { type: "endPhase", source: "mouse" })).toBe(0);
     expect(
       teacherActionIndex(window, {
         type: "attack",

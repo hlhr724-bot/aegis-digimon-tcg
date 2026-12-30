@@ -1,4 +1,76 @@
 {
+  "releases.1.123.0-beta.summary": {
+    "en": "Tournament organizers now choose how long players have to join a match, spectators see the reveals of both players, and \"Play from here\" in a replay continues with the real cards.",
+    "pt-BR": "Quem organiza torneios agora escolhe quanto tempo os jogadores têm para entrar na partida, espectadores veem as revelações dos dois jogadores e \"Jogar daqui\" em um replay continua com as cartas reais.",
+    "es": "Quien organiza torneos ahora elige cuánto tiempo tienen los jugadores para entrar en la partida, los espectadores ven lo que revelan ambos jugadores y \"Jugar desde aquí\" en un replay continúa con las cartas reales.",
+    "it": "Chi organizza tornei ora sceglie quanto tempo hanno i giocatori per entrare in partita, gli spettatori vedono le carte rivelate da entrambi i giocatori e \"Gioca da qui\" in un replay continua con le carte reali."
+  },
+  "releases.1.123.0-beta.feature.joinLimit": {
+    "en": "Tournament organizers can set the time to join a match, from 1 to 240 minutes. Tournaments without this setting keep five minutes.",
+    "pt-BR": "Quem organiza um torneio pode definir o prazo para entrar na partida, de 1 a 240 minutos. Torneios sem essa opção continuam com cinco minutos.",
+    "es": "Quien organiza un torneo puede definir el tiempo para entrar en la partida, de 1 a 240 minutos. Los torneos sin esta opción mantienen cinco minutos.",
+    "it": "Chi organizza un torneo può impostare il tempo per entrare in partita, da 1 a 240 minuti. I tornei senza questa opzione mantengono cinque minuti."
+  },
+  "releases.1.123.0-beta.feature.spectatorReveals": {
+    "en": "Spectators and replay viewers now see the cards that both players reveal. The board uses the players' names instead of \"You\" and \"Opponent\".",
+    "pt-BR": "Espectadores e quem assiste a replays agora veem as cartas que os dois jogadores revelam. A mesa mostra os nomes dos jogadores em vez de \"Você\" e \"Oponente\".",
+    "es": "Los espectadores y quienes ven replays ahora ven las cartas que revelan ambos jugadores. El tablero muestra los nombres de los jugadores en lugar de \"Tú\" y \"Oponente\".",
+    "it": "Gli spettatori e chi guarda i replay ora vedono le carte rivelate da entrambi i giocatori. Il tavolo mostra i nomi dei giocatori invece di \"Tu\" e \"Avversario\"."
+  },
+  "releases.1.123.0-beta.feature.replayArchetypes": {
+    "en": "You can filter public replays by deck archetype. Replays saved before this version do not show an archetype.",
+    "pt-BR": "Você pode filtrar os replays públicos pelo arquétipo do deck. Replays salvos antes desta versão não mostram arquétipo.",
+    "es": "Puedes filtrar los replays públicos por arquetipo de deck. Los replays guardados antes de esta versión no muestran arquetipo.",
+    "it": "Puoi filtrare i replay pubblici per archetipo del mazzo. I replay salvati prima di questa versione non mostrano l'archetipo."
+  },
+  "releases.1.123.0-beta.feature.effectNumbers": {
+    "en": "When you choose the order of effects from copies of a card, the prompt and the field now use the same numbers. Notices also say whose effect it is.",
+    "pt-BR": "Quando você escolhe a ordem dos efeitos de cópias de uma carta, a janela e o campo agora usam os mesmos números. Os avisos também dizem de quem é o efeito.",
+    "es": "Cuando eliges el orden de los efectos de copias de una carta, la ventana y el campo ahora usan los mismos números. Los avisos también indican de quién es el efecto.",
+    "it": "Quando scegli l'ordine degli effetti di copie di una carta, la finestra e il campo ora usano gli stessi numeri. Gli avvisi indicano anche di chi è l'effetto."
+  },
+  "releases.1.123.0-beta.feature.trashButton": {
+    "en": "On phones, a button above the enlarged hand opens your trash. It also works while you pick a card from your hand.",
+    "pt-BR": "No celular, um botão acima da mão ampliada abre o seu descarte. Ele também funciona enquanto você escolhe uma carta da mão.",
+    "es": "En el móvil, un botón sobre la mano ampliada abre tu papelera. También funciona mientras eliges una carta de la mano.",
+    "it": "Sul telefono, un pulsante sopra la mano ingrandita apre i tuoi scarti. Funziona anche mentre scegli una carta dalla mano."
+  },
+  "releases.1.123.0-beta.feature.dualOption": {
+    "en": "The Option effect of a dual card now also appears when the card is under another card. Open \"Printed effect\" on that card.",
+    "pt-BR": "O efeito de Option de uma carta dupla agora também aparece quando ela está embaixo de outra carta. Abra \"Efeito impresso\" nessa carta.",
+    "es": "El efecto de Option de una carta doble ahora también aparece cuando está debajo de otra carta. Abre \"Efecto impreso\" en esa carta.",
+    "it": "L'effetto Option di una carta doppia ora appare anche quando la carta è sotto un'altra. Apri \"Effetto stampato\" su quella carta."
+  },
+  "releases.1.123.0-beta.feature.lastSecurity": {
+    "en": "Effects no longer ask for the top or bottom security card when only one card is left.",
+    "pt-BR": "Os efeitos não perguntam mais se é a carta do topo ou do fundo da segurança quando só resta uma.",
+    "es": "Los efectos ya no preguntan por la carta superior o inferior de la seguridad cuando solo queda una.",
+    "it": "Gli effetti non chiedono più se scegliere la prima o l'ultima carta della sicurezza quando ne resta solo una."
+  },
+  "releases.1.123.0-beta.feature.matchClicks": {
+    "en": "To find bugs faster, a match report now includes where the players clicked. We never record what you type. The privacy policy has the details.",
+    "pt-BR": "Para achar bugs mais rápido, o relato de uma partida agora inclui onde os jogadores clicaram. Nunca registramos o que você digita. A política de privacidade tem os detalhes.",
+    "es": "Para encontrar errores más rápido, el reporte de una partida ahora incluye dónde hicieron clic los jugadores. Nunca registramos lo que escribes. La política de privacidad tiene los detalles.",
+    "it": "Per trovare i bug più in fretta, la segnalazione di una partita ora include dove hanno cliccato i giocatori. Non registriamo mai ciò che scrivi. I dettagli sono nell'informativa sulla privacy."
+  },
+  "releases.1.123.0-beta.fix.endTurnClick": {
+    "en": "A second click on \"Attack\" no longer ends your turn. \"End turn\" stays off while you choose the target of an attack or a link.",
+    "pt-BR": "Um segundo clique em \"Atacar\" não encerra mais o seu turno. \"Encerrar turno\" fica desativado enquanto você escolhe o alvo de um ataque ou de um link.",
+    "es": "Un segundo clic en \"Atacar\" ya no termina tu turno. \"Terminar turno\" queda desactivado mientras eliges el objetivo de un ataque o de un link.",
+    "it": "Un secondo clic su \"Attacca\" non termina più il tuo turno. \"Termina il turno\" resta disattivato mentre scegli il bersaglio di un attacco o di un link."
+  },
+  "releases.1.123.0-beta.fix.practiceCards": {
+    "en": "\"Play from here\" now draws and checks the same cards as the replay, and keeps the alternate arts. Cards that the replay never shows stay in random order.",
+    "pt-BR": "\"Jogar daqui\" agora compra e revela na segurança as mesmas cartas do replay, e mantém as artes alternativas. Cartas que o replay nunca mostra ficam em ordem aleatória.",
+    "es": "\"Jugar desde aquí\" ahora roba y revela en la seguridad las mismas cartas que el replay, y mantiene las ilustraciones alternativas. Las cartas que el replay nunca muestra quedan en orden aleatorio.",
+    "it": "\"Gioca da qui\" ora pesca e rivela dalla sicurezza le stesse carte del replay, e mantiene le illustrazioni alternative. Le carte che il replay non mostra mai restano in ordine casuale."
+  },
+  "releases.1.123.0-beta.fix.practiceStart": {
+    "en": "\"Play from here\" no longer refuses to start with some Digi-Eggs, such as BT13-007, or with a facedown card under a Digimon.",
+    "pt-BR": "\"Jogar daqui\" não se recusa mais a começar com alguns Digi-Eggs, como o BT13-007, ou com uma carta virada para baixo embaixo de um Digimon.",
+    "es": "\"Jugar desde aquí\" ya no se niega a empezar con algunos Digi-Eggs, como BT13-007, o con una carta boca abajo debajo de un Digimon.",
+    "it": "\"Gioca da qui\" non si rifiuta più di iniziare con alcuni Digi-Egg, come BT13-007, o con una carta coperta sotto un Digimon."
+  },
   "releases.1.122.0-beta.summary": {
     "en": "Authors of custom sets can now choose the art of one card as the icon of the set.",
     "pt-BR": "Quem cria um set customizado agora pode escolher a arte de uma carta como ícone do set.",

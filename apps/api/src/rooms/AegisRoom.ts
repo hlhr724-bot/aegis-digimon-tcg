@@ -30,6 +30,7 @@ import { RankedStore } from "#api/ranked/RankedStore";
 import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
 import { getRankedConfig } from "#api/ranked/getRankedConfig";
 import { buildReplayDecks } from "#api/replays/buildReplayDecks";
+import type { ReplayDecks } from "@aegis/shared/replays/ReplayDeck";
 import { QuickMatchPreference } from "#api/rooms/QuickMatchPreference";
 import { buildDeckCompositionKey } from "#api/accounts/buildDeckCompositionKey";
 import { SPECTATOR_ACCESS_REVOKED_CLOSE_CODE } from "@aegis/shared/protocol/spectatorAccessRevokedCloseCode";
@@ -198,6 +199,7 @@ import { TOURNAMENT_CANCELLED_CLOSE_CODE } from "@aegis/shared/protocol/tourname
 import { REMATCH_BEST_OF } from "@aegis/shared/protocol/RematchStatus";
 import { parsePresentationReport } from "./presentationReport.js";
 import { CONNECTION_REPORT_CHANNEL } from "@aegis/shared/protocol/ConnectionReport";
+import { parseClickReport } from "#api/rooms/parseClickReport";
 import { ConnectionDropOutcome, type ResolvedConnectionDropOutcome } from "#api/connections/ConnectionDropOutcome";
 import type { ConnectionDropStore } from "#api/connections/ConnectionDropStore";
 import { connectionDropStore } from "#api/connections/runtime";
@@ -224,6 +226,7 @@ const DEV_SCENARIOS_ENABLED = process.env.NODE_ENV !== "production";
  */
 const CLIENT_MESSAGE_RATE_LIMIT: TokenBucketOptions = { capacity: 120, refillMs: 25 };
 const CLIENT_DROPPED_MESSAGE_LIMIT: TokenBucketOptions = { capacity: 400, refillMs: 1_000 };
+const CLICK_REPORT_RATE_LIMIT: TokenBucketOptions = { capacity: 5, refillMs: 1_000 };
 
 /**
  * A draining deployment keeps its processes, and their CPU and memory, until its last room closes,
@@ -451,6 +454,7 @@ type ConnectionDropParams = {
 
 type ReconnectDeadline = { protectedByIncident?: boolean; expiresAt: number; timer: Delayed; expire: () => void };
 
+type BuiltReplayDownload = { message: ReplayDownloadMessage; decks: ReplayDecks };
 type SeriesArrival = { client: Client; options: AegisJoinOptions };
 type HoldSeatParams = { client: Client; graceSeconds: number; seat: Seat; eligibleDropAt?: number };
 type HeldReconnection = { tokens: string[]; deadline: ReconnectDeadline; stopWatching?: () => void };
@@ -512,14 +516,15 @@ export class AegisRoom extends Room<{
     recording: () => this.replayRecording,
     turn: () => this.state.turnCount,
   });
-  private readonly spectatorReplayDownloads = new Map<string, Promise<ReplayDownloadMessage>>();
-  private replayDownloads = new Map<Seat, Promise<ReplayDownloadMessage>>();
+  private readonly spectatorReplayDownloads = new Map<string, Promise<BuiltReplayDownload>>();
+  private replayDownloads = new Map<Seat, Promise<BuiltReplayDownload>>();
   private replayFinished = false;
   private replayLimitReported = false;
   private replayRequestTimes = new WeakMap<Client, number>();
   private reportableDropBySeat = new Map<Seat, Promise<number | undefined>>();
   private readonly allowClientMessage = tokenBucketLimiter(CLIENT_MESSAGE_RATE_LIMIT);
   private readonly allowDroppedClientMessage = tokenBucketLimiter(CLIENT_DROPPED_MESSAGE_LIMIT);
+  private readonly allowClickReport = tokenBucketLimiter(CLICK_REPORT_RATE_LIMIT);
   /** Index entries per `seat:account`, so repeated replay requests write the row once. */
   private replayIndexes = new Map<string, Promise<string | undefined>>();
   private rankedByClient = new Map<string, boolean>();
@@ -4266,9 +4271,9 @@ export class AegisRoom extends Room<{
     const owner = this.accountByClient.get(client.sessionId);
     void this.replayDownloads
       .get(seat)!
-      .then(async (message) => {
+      .then(async ({ message, decks }) => {
         if (message.kind !== "ready" || !owner) return message;
-        const indexId = await this.replayIndex(seat, owner, message);
+        const indexId = await this.replayIndex(seat, owner, message, decks);
         return indexId ? { ...message, indexId } : message;
       })
       .then((message) => {
@@ -4277,7 +4282,7 @@ export class AegisRoom extends Room<{
       .catch((error: unknown) => this.debugError("[AegisRoom] failed to export replay", error));
   }
 
-  private async buildParticipantReplayDownload(seat: Seat): Promise<ReplayDownloadMessage> {
+  private async buildParticipantReplayDownload(seat: Seat): Promise<BuiltReplayDownload> {
     const snapshots = structuredClone(this.initialDeckBySeat);
     const ownCardsOnly = this.privateSealedGameId !== undefined || this.seriesHidesOpponentCards;
     const sharedSeats = await Promise.all(
@@ -4300,13 +4305,16 @@ export class AegisRoom extends Room<{
     if (ownCardsOnly) {
       const replay = this.replayRecording?.complete(this.replayMode());
       if (!replay) {
-        return { kind: "unavailable", reason: "recording_limit" };
+        return { message: { kind: "unavailable", reason: "recording_limit" }, decks };
       }
       replay.decks = decks;
-      return replayDownload(buildPrivateSealedReplayFile({ replay, seat }), seat);
+      return { message: await replayDownload(buildPrivateSealedReplayFile({ replay, seat }), seat), decks };
     }
     const file = this.replayRecording?.participantFile(this.replayMode(), seat, Date.now(), decks);
-    return file ? replayDownload(file, seat) : { kind: "unavailable", reason: "recording_limit" };
+    return {
+      message: file ? await replayDownload(file, seat) : { kind: "unavailable", reason: "recording_limit" },
+      decks,
+    };
   }
 
   private async sendSpectatorReplay(client: Client): Promise<void> {
@@ -4323,13 +4331,14 @@ export class AegisRoom extends Room<{
     ) {
       return;
     }
-    const message = await this.spectatorReplayDownload();
-    if (!message) {
+    const download = await this.spectatorReplayDownload();
+    if (!download) {
       if (this.clients.includes(client)) {
         client.send(REPLAY_CHANNEL, { kind: "unavailable", reason: "recording_limit" });
       }
       return;
     }
+    const { message, decks } = download;
     if (
       message.kind !== "ready" ||
       !(await canSpectatePlayers({
@@ -4340,13 +4349,13 @@ export class AegisRoom extends Room<{
     ) {
       return;
     }
-    const indexId = owner ? await this.replayIndex(SPECTATOR_REPLAY_SEAT, owner, message) : undefined;
+    const indexId = owner ? await this.replayIndex(SPECTATOR_REPLAY_SEAT, owner, message, decks) : undefined;
     if (this.clients.includes(client)) {
       client.send(REPLAY_CHANNEL, { ...message, ...(indexId ? { indexId } : {}) });
     }
   }
 
-  private async spectatorReplayDownload(): Promise<ReplayDownloadMessage | undefined> {
+  private async spectatorReplayDownload(): Promise<BuiltReplayDownload | undefined> {
     if (!this.replayRecording) return undefined;
     const preferences: AccountPreferences[] = await Promise.all(
       ([0, 1] as const).map(async (seat): Promise<AccountPreferences> => {
@@ -4361,20 +4370,17 @@ export class AegisRoom extends Room<{
     const key = [...hiddenIdentities, ...sharedSeats].join(":");
     let pending = this.spectatorReplayDownloads.get(key);
     if (!pending) {
-      const file = this.replayRecording.spectatorFile({
-        mode: this.replayMode(),
-        hiddenIdentities,
-        decks: buildReplayDecks({ decks: this.initialDeckBySeat, sharedSeats }),
-      });
+      const decks = buildReplayDecks({ decks: this.initialDeckBySeat, sharedSeats });
+      const file = this.replayRecording.spectatorFile({ mode: this.replayMode(), hiddenIdentities, decks });
       if (!file) return undefined;
-      pending = replayDownload(file, SPECTATOR_REPLAY_SEAT);
+      pending = replayDownload(file, SPECTATOR_REPLAY_SEAT).then((message) => ({ message, decks }));
       this.spectatorReplayDownloads.set(key, pending);
     }
     return pending;
   }
 
   private async saveTournamentGameReplay(gameId: string): Promise<void> {
-    const message = await this.spectatorReplayDownload();
+    const message = (await this.spectatorReplayDownload())?.message;
     if (message?.kind !== "ready") return;
     await this.series().saveGameReplay(gameId, Buffer.from(message.data, "base64"));
   }
@@ -4392,14 +4398,17 @@ export class AegisRoom extends Room<{
     seat: Seat | -1,
     owner: string,
     message: Extract<ReplayDownloadMessage, { kind: "ready" }>,
+    decks: ReplayDecks,
   ): Promise<string | undefined> {
-    const key = `${seat}:${owner}`;
+    const namesDecks = this.state.rulesPolicy !== GameRulesPolicy.SEALED.value && !this.customMatch;
+    const key = [seat, owner, ...decks.map((deck) => deck !== null)].join(":");
     let pending = this.replayIndexes.get(key);
     if (!pending) {
       pending = this.replays()
         .record(owner, message, {
           format: this.state.format as DeckFormat,
           playerAccountIds: [this.deckOwnerBySeat.get(0) ?? null, this.deckOwnerBySeat.get(1) ?? null],
+          ...(namesDecks ? { decks } : {}),
         })
         .catch((error: unknown) => {
           this.replayIndexes.delete(key);
@@ -4628,6 +4637,13 @@ export class AegisRoom extends Room<{
   private handlePresentationReport(client: Client, payload: unknown): void {
     const seat = this.seatByClient.get(client.sessionId);
     if (seat === undefined) return;
+    const clickReport = parseClickReport(payload);
+    if (clickReport) {
+      if (this.allowClickReport(client.sessionId)) {
+        this.debug("replay.clicks", { replaySeq: this.nextReplaySeq(), seat, ...clickReport });
+      }
+      return;
+    }
     const report = parsePresentationReport(payload);
     if (!report) return;
     for (const [botSeat, bot] of this.bots.entries()) if (botSeat !== seat) bot?.onOpponentPresentation(report);

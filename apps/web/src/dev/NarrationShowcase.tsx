@@ -3,7 +3,10 @@ import { noop } from "@/dev/boardShowcaseFixtures";
 import type { NarrationItem } from "@/game/narration";
 import { NarrationStack } from "@/game/NarrationStack";
 import type { MatchNotice } from "@/game/notices";
+import { Side } from "@/game/side";
 import type { SidePanel } from "@/game/sidePanels";
+
+const OWNER_NAMES = { [Side.Viewer]: "Tai", [Side.Opponent]: "Matt" };
 
 type Props = {
   panels?: readonly SidePanel[];
@@ -35,6 +38,7 @@ export function NarrationShowcase({ panels = [], notices = [] }: Props) {
   return (
     <NarrationStack
       narration={new Map(items.map((item) => [item.id, item]))}
+      ownerNames={OWNER_NAMES}
       rejection={rejection}
       timeWarning={{ notice: timeWarning, dismiss: noop }}
       nowMs={(panels[0] ?? notices[0])?.createdAt}

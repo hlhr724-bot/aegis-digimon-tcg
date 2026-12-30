@@ -6,13 +6,20 @@ export type PublicReplayRequest = {
   limit: number;
   cursor?: string;
   format?: DeckFormat;
+  archetype?: string;
 };
 
-export function fetchPublicReplays({ limit, cursor, format }: PublicReplayRequest): Promise<PublicReplayPage> {
+export function fetchPublicReplays({
+  limit,
+  cursor,
+  format,
+  archetype,
+}: PublicReplayRequest): Promise<PublicReplayPage> {
   const query = new URLSearchParams({
     limit: String(limit),
     ...(cursor ? { cursor } : {}),
     ...(format ? { format } : {}),
+    ...(archetype ? { archetype } : {}),
   });
   return request<PublicReplayPage>(`/replays/public?${query}`);
 }

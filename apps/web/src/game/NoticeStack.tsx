@@ -1,3 +1,4 @@
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { getCardTextField } from "@/i18n/getCardTextField";
 import { EffectText } from "./EffectText";
 /* The framed notice of the reference client: a dark plate
@@ -108,6 +109,7 @@ function FoldedClause({ children, onExpandHold }: FoldedClauseProps) {
 }
 
 function EffectNoticeBody({
+  ownerName,
   cardId,
   timing,
   description,
@@ -118,6 +120,7 @@ function EffectNoticeBody({
   count,
   onExpandHold,
 }: {
+  ownerName?: string;
   cardId: string;
   timing?: string;
   description?: string;
@@ -151,6 +154,7 @@ function EffectNoticeBody({
   const restated = Boolean(clause) && !manualSignalText;
   return (
     <div className="match-notice__copy">
+      {ownerName ? <span className="match-notice__owner">{ownerName}</span> : null}
       <span className="match-notice__label" data-quiet={restated || undefined}>
         {label}
       </span>
@@ -180,16 +184,22 @@ function ActivatedByLine({ activatedBy }: { activatedBy: { cardId: string; timin
   );
 }
 
+type SecurityGainNoticeBodyParams = { amount: number; side: Side; recovery: boolean };
+
 /** The security-increase call-out, shared by ＜Recovery＞ and any other effect stacking a card there. */
-function SecurityGainNoticeBody({ amount, mine, recovery }: { amount: number; mine: boolean; recovery: boolean }) {
+function SecurityGainNoticeBody({ amount, side, recovery }: SecurityGainNoticeBodyParams) {
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
+  const label = watchedPlayers
+    ? t("game.oppSecurityPile", { name: watchedPlayers[side] })
+    : t(side === Side.Viewer ? "overlay.recoveryYou" : "overlay.recoveryOpp");
   return (
     <>
       <span className="match-notice__icon">
         <Icons.ShieldCheck size={22} />
       </span>
       <div className="match-notice__copy">
-        <span className="match-notice__label">{t(mine ? "overlay.recoveryYou" : "overlay.recoveryOpp")}</span>
+        <span className="match-notice__label">{label}</span>
         <strong className="match-notice__title">
           {t(recovery ? "overlay.recovery" : "overlay.securityGain", { count: amount })}
         </strong>
@@ -243,19 +253,21 @@ function StackStripNoticeBody({
   cardId,
   artId,
   sourceCardId,
-  mine,
+  side,
 }: {
   reason: StackStripReason;
   cardId: string;
   artId?: string;
   sourceCardId?: string;
-  mine: boolean;
+  side: Side;
 }) {
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
   const sentence = sourceCardId
-    ? t(`notice.stackStripSentence.${reason}.${mine ? "you" : "opp"}` as const, {
+    ? t(`notice.stackStripSentence.${reason}.${watchedPlayers ? "player" : side}` as const, {
         source: cardDisplayName(sourceCardId, t),
         card: cardDisplayName(cardId, t),
+        player: watchedPlayers?.[side] ?? "",
       })
     : undefined;
   return (
@@ -310,10 +322,12 @@ function TimeWarningNoticeBody({ seconds }: TimeWarningNoticeBodyParams) {
   );
 }
 
-type TimeoutNoticeBodyParams = { count: number; playerName: string; mine: boolean };
+type TimeoutNoticeBodyParams = { count: number; playerName: string; side: Side };
 
-function TimeoutNoticeBody({ count, playerName, mine }: TimeoutNoticeBodyParams) {
+function TimeoutNoticeBody({ count, playerName, side }: TimeoutNoticeBodyParams) {
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
+  const mine = side === Side.Viewer && !watchedPlayers;
   const isLastBeforeLoss = count === MATCH_TIMER_TIMEOUT_LIMIT - 1;
   return (
     <>
@@ -337,12 +351,14 @@ function TimeoutNoticeBody({ count, playerName, mine }: TimeoutNoticeBodyParams)
 
 export function NoticeStack({
   notice,
+  ownerName,
   remainingMs,
   held = false,
   onDismiss,
   onExpandHold,
 }: {
   notice: MatchNotice;
+  ownerName?: string;
   /** What is left of the item's reading time, which is what the border erodes over. */
   remainingMs: number;
   /** The clock is stopped (a decision is waiting), so the eroding border pauses with it. */
@@ -369,6 +385,7 @@ export function NoticeStack({
           <>
             <NoticeThumb cardId={body.cardId} artId={body.artId} />
             <EffectNoticeBody
+              ownerName={ownerName}
               cardId={body.cardId}
               timing={body.timing}
               description={body.description}
@@ -381,11 +398,7 @@ export function NoticeStack({
             />
           </>
         ) : body.variant === "recovery" || body.variant === "securityGain" ? (
-          <SecurityGainNoticeBody
-            amount={body.amount}
-            mine={notice.side === "you"}
-            recovery={body.variant === "recovery"}
-          />
+          <SecurityGainNoticeBody amount={body.amount} side={notice.side} recovery={body.variant === "recovery"} />
         ) : body.variant === "keyword" ? (
           <KeywordNoticeBody
             keyword={body.keyword}
@@ -399,14 +412,14 @@ export function NoticeStack({
             cardId={body.cardId}
             artId={body.artId}
             sourceCardId={body.sourceCardId}
-            mine={notice.side === "you"}
+            side={notice.side}
           />
         ) : body.variant === "rejection" ? (
           <RejectionNoticeBody reason={body.reason} />
         ) : body.variant === "timeWarning" ? (
           <TimeWarningNoticeBody seconds={body.seconds} />
         ) : body.variant === "timeout" ? (
-          <TimeoutNoticeBody count={body.count} playerName={body.playerName} mine={notice.side === Side.Viewer} />
+          <TimeoutNoticeBody count={body.count} playerName={body.playerName} side={notice.side} />
         ) : /* A deletion is a titled list of cards, so the board draws it with the panel
                component the trashed-cards list already uses (`narration.ts`,
                `deletionPanel`) rather than in this frame. */

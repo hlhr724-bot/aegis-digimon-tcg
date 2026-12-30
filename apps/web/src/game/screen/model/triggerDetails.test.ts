@@ -5,6 +5,7 @@ import { CardInstance } from "@aegis/shared/schema/CardInstance";
 import { Permanent } from "@aegis/shared/schema/Permanent";
 import { PlayerState, SecurityCardView } from "@aegis/shared/schema/PlayerState";
 import { translator } from "@/i18n/translator";
+import { getFieldCopyLabels } from "@/game/screen/model/getFieldCopyLabels";
 import { triggerDetailsFor } from "@/game/screen/model/triggerDetails";
 
 function card(instanceId: string, cardId = "BT1-001"): CardInstance {
@@ -67,6 +68,7 @@ function details(instanceIds: readonly string[], handInstanceIds: readonly strin
     viewer,
     opponent,
     handInstanceIds,
+    fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
     t: translator("en"),
     showFieldReferences,
   });
@@ -83,14 +85,29 @@ describe("trigger chooser source labels", () => {
 
   it("names the Digimon that carries an inherited effect", () => {
     expect(sourceLabels(["inherited-b", "inherited-c"])).toEqual([
+      "Inherited by Omnimon #1",
       "Inherited by Omnimon #2",
-      "Inherited by Omnimon #4",
     ]);
     expect(details(["inherited-b", "field-a"]).map((detail) => detail.hostCardId)).toEqual(["BT1-084", undefined]);
   });
 
-  it("tells apart two field copies of one Digimon by the reference the board prints", () => {
-    expect(sourceLabels(["field-b", "field-c"])).toEqual(["Field #2", "Field #4"]);
+  it("numbers field copies of one Digimon from one, as the board does", () => {
+    const { viewer, opponent } = players();
+    expect(sourceLabels(["field-b", "field-c"])).toEqual(["Field #1", "Field #2"]);
+    const labels = getFieldCopyLabels({ viewer, opponent });
+    expect(["perm-2", "perm-4"].map((permanentId) => labels.get(permanentId))).toEqual(["#1", "#2"]);
+  });
+
+  it("numbers field copies in the order the player arranged them", () => {
+    const { viewer, opponent } = players();
+    const labels = getFieldCopyLabels({ viewer, opponent, fieldOrder: ["perm-4", "perm-2"] });
+    expect(["perm-2", "perm-4"].map((permanentId) => labels.get(permanentId))).toEqual(["#2", "#1"]);
+  });
+
+  it("keeps numbering across both sides so a mirror match never repeats a number", () => {
+    const { viewer, opponent } = players();
+    opponent.battleArea.push(permanent("perm-5", "opponent-omnimon", [], "BT1-084"));
+    expect(getFieldCopyLabels({ viewer, opponent }).get("perm-5")).toBe("#3");
   });
 
   it("names field copies by the reference the board prints when references are shown", () => {
@@ -106,8 +123,8 @@ describe("trigger chooser source labels", () => {
 
   it("carries a field reference only for duplicated Digimon while the board hides references", () => {
     expect(details(["field-b", "field-c", "field-a"]).map((detail) => detail.fieldReference)).toEqual([
+      "#1",
       "#2",
-      "#4",
       undefined,
     ]);
   });
@@ -137,16 +154,17 @@ describe("trigger chooser source labels", () => {
       viewer,
       opponent,
       handInstanceIds: [],
+      fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
       t: translator("en"),
     });
     expect(subjects.map((detail) => detail.subjectLabel)).toEqual([
-      "Triggering card: Yokomon",
-      "Triggering card: Omnimon #4",
+      "Triggering card: Yokomon #1",
+      "Triggering card: Omnimon #2",
       undefined,
       undefined,
     ]);
     expect(subjects.map((detail) => detail.subjectCardId)).toEqual(["BT1-001", "BT1-084", undefined, undefined]);
-    expect(subjects.map((detail) => detail.subjectFieldReference)).toEqual([undefined, "#4", undefined, undefined]);
+    expect(subjects.map((detail) => detail.subjectFieldReference)).toEqual(["#1", "#2", undefined, undefined]);
   });
 
   it("leaves a source it cannot place unlabelled", () => {
@@ -161,9 +179,10 @@ describe("trigger chooser source labels", () => {
       viewer,
       opponent,
       handInstanceIds: [],
+      fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
       t: translator("en"),
     }).map((detail) => detail.sourceLabel);
-    expect(labels[0]).toBe("Field #2");
+    expect(labels[0]).toBe("Field #1");
     expect(labels[1]).toContain("Inherited");
   });
 });
@@ -184,6 +203,7 @@ describe("trigger chooser granted effects", () => {
       viewer,
       opponent,
       handInstanceIds: [],
+      fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
       t: translator("en"),
     });
 

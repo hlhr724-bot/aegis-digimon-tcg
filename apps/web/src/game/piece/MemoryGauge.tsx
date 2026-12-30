@@ -2,6 +2,7 @@ import { memo, useRef } from "react";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
 import { getMemoryMarkerInk } from "@/design/arenaAppearance/getMemoryMarkerInk";
 import { Side } from "@/game/side";
+import { useTurnLabel } from "@/game/watchedPlayers/useTurnLabel";
 import { memoryCellCenterFraction, shouldDrawMemoryArc, shouldDrawMemoryPrediction } from "@/game/memoryArc";
 import { useTranslation } from "@/i18n/useTranslation";
 import { MEMORY_SWEEP_CHIP_MS, MEMORY_SWEEP_MS, traversedChips } from "@/game/piece/memoryChips";
@@ -37,6 +38,7 @@ export const MemoryGauge = memo(function MemoryGauge({
   prediction?: number;
 }) {
   const { t } = useTranslation();
+  const getTurnLabel = useTurnLabel();
   const { memoryColors } = arenaAppearancePreference.useAppearance();
   const markerColor = turnSide ? memoryColors[turnSide] : "#e8ecf4";
   const markerInk = getMemoryMarkerInk(markerColor);
@@ -46,7 +48,7 @@ export const MemoryGauge = memo(function MemoryGauge({
     background: markerColor,
     color: markerInk,
   };
-  const turnLabel = turnSide && t(turnSide === Side.Viewer ? "game.yourTurn" : "game.opponentsTurn");
+  const turnLabel = turnSide && getTurnLabel(turnSide);
   const gaugeLabel = t("game.memoryGauge", { memory: value > 0 ? `+${value}` : `${value}` });
   const ticks: number[] = [];
   for (let v = 10; v >= -10; v -= 1) {

@@ -28,6 +28,9 @@ import { ManualControls } from "@/game/manual/ManualControls";
 import { sendManualCommand } from "@/game/manual/sendManualCommand";
 import { ArenaInput } from "@/game/input/ArenaInput";
 import { useArenaInputEnabled } from "@/game/input/useArenaInputEnabled";
+import { useLastInputSource } from "@/game/input/useLastInputSource";
+import { useClickReports } from "@/game/input/useClickReports";
+import { InputSource } from "@aegis/shared/protocol/InputSource";
 import type { LowTimeWarning } from "@/game/useLowTimeWarning";
 import { RollbackControls } from "@/game/RollbackControls";
 /* The arena itself: the opponent's bar, the narration and the ticker, the field's three
@@ -315,7 +318,7 @@ export function BoardStage({
   onResetScenario?: () => void;
   timeWarning: LowTimeWarning;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const opponentClockInBar = useMediaQuery(OPPONENT_CLOCK_IN_BAR_QUERY);
   const { scale, memoryColors } = arenaAppearancePreference.useAppearance();
   const turnSide = readouts.displayedTurnSeat === viewerSeat ? Side.Viewer : Side.Opponent;
@@ -335,6 +338,8 @@ export function BoardStage({
         )
       : undefined;
   const arenaInputEnabled = useArenaInputEnabled();
+  const lastInputSource = useLastInputSource();
+  useClickReports({ room, enabled: !spectating, lastInputSource, locale });
   const battleLanes = useBattleLanePreference();
   const sidewaysSecurity = useSidewaysSecurity();
   const compactHand = useCompactHand();
@@ -366,7 +371,7 @@ export function BoardStage({
             sendManualCommand({ room, command: { action: ManualAction.PASS.value } });
           }
         } else {
-          intents.endPhase(room);
+          intents.endPhase(room, lastInputSource.current);
         }
       }
     },
@@ -396,6 +401,9 @@ export function BoardStage({
         onClose={() => overlays.setSurrenderConfirmOpen(false)}
       />
     ) : null;
+  const openViewerTrash =
+    chrome.chooseTrashSource?.(viewerSeat) ??
+    (shownViewer.trash.length ? () => overlays.setTrashView(Side.Viewer) : undefined);
   const viewerPiles = (
     <ViewerPiles
       viewer={shownViewer}
@@ -406,10 +414,7 @@ export function BoardStage({
       viewerDeckRiffling={cues.deckRiffles.get(`${viewerSeat}:deck`) ?? false}
       viewerTrashClassName={chrome.trashEffectSource(viewerSeat) ?? ""}
       viewerTrashEffectCard={trashEffectCardFromSources(cues.effectSources, viewerSeat, shownViewer.trash)}
-      onOpenViewerTrash={
-        chrome.chooseTrashSource?.(viewerSeat) ??
-        (shownViewer.trash.length ? () => overlays.setTrashView(Side.Viewer) : undefined)
-      }
+      onOpenViewerTrash={openViewerTrash}
       onOpenViewerDeck={
         seats.revealed ? () => overlays.setRevealedZoneView({ side: Side.Viewer, zone: "deck" }) : undefined
       }
@@ -724,6 +729,9 @@ export function BoardStage({
               root={anchors.board}
               cancelable={!!(selection.handSel || selection.handPreview || selection.selPerm || selection.linkSel)}
               onCancel={selection.clearSel}
+              onGamepadInput={() => {
+                lastInputSource.current = InputSource.GAMEPAD.value;
+              }}
             />
           ) : null}
           {chrome.pickingSource ? <div className="game-source-pick-shade" aria-hidden="true" /> : null}
@@ -850,6 +858,10 @@ export function BoardStage({
             {!resultShown ? (
               <NarrationStack
                 narration={shownNarration}
+                ownerNames={{
+                  [Side.Viewer]: readouts.seatNames[viewerSeat],
+                  [Side.Opponent]: readouts.seatNames[other],
+                }}
                 rejection={cues.rejection}
                 compact={layout.collapseNotices}
                 promptSourceCardId={promptSourceCardId}
@@ -1001,6 +1013,7 @@ export function BoardStage({
             handCount={spectating ? shownViewer.handCount : seats.shownHandCount}
             deckCount={shownViewer.deckCount}
             trashCount={shownViewer.trash.length}
+            onOpenTrash={handSize.enlarged ? openViewerTrash : undefined}
             startDrag={onStartHandDrag}
             selectCard={(index) => {
               const entry = seats.shownHandEntries[index];

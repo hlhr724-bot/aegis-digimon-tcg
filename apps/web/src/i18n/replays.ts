@@ -72,13 +72,13 @@ export const replayEn = {
   "replay.flip": "Flip board",
   "replay.playFromHere": "Play from here",
   "replay.playFromHereHint":
-    "Play this board against the bot as the side you are viewing. The turn restarts from its beginning, hidden cards are reshuffled from the decklists, and lasting effects are cleared. The game doesn't count toward your stats.",
+    "Play this board against the bot as the side you are viewing. The turn restarts from its beginning, hidden cards that the replay shows later keep their order, the other hidden cards are shuffled, and lasting effects are cleared. The game doesn't count toward your stats.",
   "replay.playBothSides": "Play both sides",
   "replay.playBothSidesHint":
-    "Play this board alone and control both players. The view follows the side that must act and both hands stay visible. The turn restarts from its beginning, hidden cards are reshuffled from the decklists, and lasting effects are cleared. The game doesn't count toward your stats.",
+    "Play this board alone and control both players. The view follows the side that must act and both hands stay visible. The turn restarts from its beginning, hidden cards that the replay shows later keep their order, the other hidden cards are shuffled, and lasting effects are cleared. The game doesn't count toward your stats.",
   "replay.playWithFriend": "Play with a friend",
   "replay.playWithFriendHint":
-    "Open a private room on this board and share its link or code. You play the side you are viewing and your friend plays the other. The turn restarts from its beginning, hidden cards are reshuffled from the decklists, and lasting effects are cleared. The game doesn't count toward your stats.",
+    "Open a private room on this board and share its link or code. You play the side you are viewing and your friend plays the other. The turn restarts from its beginning, hidden cards that the replay shows later keep their order, the other hidden cards are shuffled, and lasting effects are cleared. The game doesn't count toward your stats.",
   "replay.log": "Action history",
   "replay.copyLog": "Copy action history",
   "replay.copyLogFailed": "Copy failed. Try again.",
@@ -228,13 +228,13 @@ export const replayPtBR: Record<keyof typeof replayEn, string> = {
   "replay.flip": "Inverter tabuleiro",
   "replay.playFromHere": "Jogar daqui",
   "replay.playFromHereHint":
-    "Jogue este tabuleiro contra o bot com o lado que você está vendo. O turno recomeça do início, as cartas ocultas são reembaralhadas a partir das listas e os efeitos duradouros são removidos. A partida não conta nas suas estatísticas.",
+    "Jogue este tabuleiro contra o bot com o lado que você está vendo. O turno recomeça do início, as cartas ocultas que o replay mostra depois mantêm a ordem, as outras são embaralhadas e os efeitos duradouros são removidos. A partida não conta nas suas estatísticas.",
   "replay.playBothSides": "Jogar os dois lados",
   "replay.playBothSidesHint":
-    "Jogue este tabuleiro sozinho e controle os dois jogadores. A visão acompanha o lado que precisa agir e as duas mãos ficam visíveis. O turno recomeça do início, as cartas ocultas são reembaralhadas a partir das listas e os efeitos duradouros são removidos. A partida não conta nas suas estatísticas.",
+    "Jogue este tabuleiro sozinho e controle os dois jogadores. A visão acompanha o lado que precisa agir e as duas mãos ficam visíveis. O turno recomeça do início, as cartas ocultas que o replay mostra depois mantêm a ordem, as outras são embaralhadas e os efeitos duradouros são removidos. A partida não conta nas suas estatísticas.",
   "replay.playWithFriend": "Jogar com um amigo",
   "replay.playWithFriendHint":
-    "Abra uma sala privada neste tabuleiro e compartilhe o link ou o código. Você joga o lado que está vendo e seu amigo joga o outro. O turno recomeça do início, as cartas ocultas são reembaralhadas a partir das listas e os efeitos duradouros são removidos. A partida não conta nas suas estatísticas.",
+    "Abra uma sala privada neste tabuleiro e compartilhe o link ou o código. Você joga o lado que está vendo e seu amigo joga o outro. O turno recomeça do início, as cartas ocultas que o replay mostra depois mantêm a ordem, as outras são embaralhadas e os efeitos duradouros são removidos. A partida não conta nas suas estatísticas.",
   "replay.log": "Histórico de jogadas",
   "replay.copyLog": "Copiar histórico de jogadas",
   "replay.copyLogFailed": "Não foi possível copiar. Tente novamente.",
@@ -386,13 +386,13 @@ export const replayEs: Record<keyof typeof replayEn, string> = {
   "replay.flip": "Girar tablero",
   "replay.playFromHere": "Jugar desde aquí",
   "replay.playFromHereHint":
-    "Juega este tablero contra el bot con el lado que estás viendo. El turno empieza de nuevo, las cartas ocultas se vuelven a barajar desde las listas y los efectos duraderos se eliminan. La partida no cuenta para tus estadísticas.",
+    "Juega este tablero contra el bot con el lado que estás viendo. El turno empieza de nuevo, las cartas ocultas que la repetición muestra después mantienen su orden, las demás se barajan y los efectos duraderos se eliminan. La partida no cuenta para tus estadísticas.",
   "replay.playBothSides": "Jugar ambos lados",
   "replay.playBothSidesHint":
-    "Juega este tablero en solitario y controla a los dos jugadores. La vista sigue al lado que debe actuar y las dos manos quedan visibles. El turno empieza de nuevo, las cartas ocultas se vuelven a barajar desde las listas y los efectos duraderos se eliminan. La partida no cuenta para tus estadísticas.",
+    "Juega este tablero en solitario y controla a los dos jugadores. La vista sigue al lado que debe actuar y las dos manos quedan visibles. El turno empieza de nuevo, las cartas ocultas que la repetición muestra después mantienen su orden, las demás se barajan y los efectos duraderos se eliminan. La partida no cuenta para tus estadísticas.",
   "replay.playWithFriend": "Jugar con un amigo",
   "replay.playWithFriendHint":
-    "Abre una sala privada en este tablero y comparte el enlace o el código. Tú juegas el lado que estás viendo y tu amigo juega el otro. El turno empieza de nuevo, las cartas ocultas se vuelven a barajar desde las listas y los efectos duraderos se eliminan. La partida no cuenta para tus estadísticas.",
+    "Abre una sala privada en este tablero y comparte el enlace o el código. Tú juegas el lado que estás viendo y tu amigo juega el otro. El turno empieza de nuevo, las cartas ocultas que la repetición muestra después mantienen su orden, las demás se barajan y los efectos duraderos se eliminan. La partida no cuenta para tus estadísticas.",
   "replay.log": "Historial de jugadas",
   "replay.copyLog": "Copiar historial de jugadas",
   "replay.copyLogFailed": "No se pudo copiar. Inténtalo de nuevo.",
@@ -546,13 +546,13 @@ export const replayIt: Record<keyof typeof replayEn, string> = {
   "replay.flip": "Ruota il tabellone",
   "replay.playFromHere": "Gioca da qui",
   "replay.playFromHereHint":
-    "Gioca questa plancia contro il bot con il lato che stai guardando. Il turno ricomincia dall'inizio, le carte nascoste vengono rimescolate dalle liste e gli effetti duraturi vengono rimossi. La partita non conta nelle tue statistiche.",
+    "Gioca questa plancia contro il bot con il lato che stai guardando. Il turno ricomincia dall'inizio, le carte nascoste che il replay mostra dopo mantengono il loro ordine, le altre vengono mescolate e gli effetti duraturi vengono rimossi. La partita non conta nelle tue statistiche.",
   "replay.playBothSides": "Gioca entrambi i lati",
   "replay.playBothSidesHint":
-    "Gioca questa plancia da solo e controlla entrambi i giocatori. La visuale segue il lato che deve agire ed entrambe le mani restano visibili. Il turno ricomincia dall'inizio, le carte nascoste vengono rimescolate dalle liste e gli effetti duraturi vengono rimossi. La partita non conta nelle tue statistiche.",
+    "Gioca questa plancia da solo e controlla entrambi i giocatori. La visuale segue il lato che deve agire ed entrambe le mani restano visibili. Il turno ricomincia dall'inizio, le carte nascoste che il replay mostra dopo mantengono il loro ordine, le altre vengono mescolate e gli effetti duraturi vengono rimossi. La partita non conta nelle tue statistiche.",
   "replay.playWithFriend": "Gioca con un amico",
   "replay.playWithFriendHint":
-    "Apri una stanza privata su questa plancia e condividi il link o il codice. Tu giochi il lato che stai guardando e il tuo amico gioca l'altro. Il turno ricomincia dall'inizio, le carte nascoste vengono rimescolate dalle liste e gli effetti duraturi vengono rimossi. La partita non conta nelle tue statistiche.",
+    "Apri una stanza privata su questa plancia e condividi il link o il codice. Tu giochi il lato che stai guardando e il tuo amico gioca l'altro. Il turno ricomincia dall'inizio, le carte nascoste che il replay mostra dopo mantengono il loro ordine, le altre vengono mescolate e gli effetti duraturi vengono rimossi. La partita non conta nelle tue statistiche.",
   "replay.log": "Cronologia azioni",
   "replay.copyLog": "Copia cronologia azioni",
   "replay.copyLogFailed": "Copia non riuscita. Riprova.",

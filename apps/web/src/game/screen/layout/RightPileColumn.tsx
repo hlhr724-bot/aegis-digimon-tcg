@@ -1,3 +1,4 @@
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { ArenaInputRegion } from "@/game/input/ArenaInputRegion";
 /* The right edge of the field: the opponent's raising area and security stack at the
    top, the viewer's own deck and trash at the bottom — the mirror of the left edge. A
@@ -75,6 +76,7 @@ export function RightPileColumn({
   onOpenOpponentEggDeck?: () => void;
 }) {
   const { t } = useTranslation();
+  const ownerName = useWatchedPlayers()?.[Side.Opponent];
   return (
     <aside
       className="game-pile-column game-pile-column--right"
@@ -132,7 +134,7 @@ export function RightPileColumn({
           securityCards={opponent.securityView}
           landing={securityLanding}
           attackLabel={attackable ? t(securityAttackLabelKey(opponent.securityCount)) : undefined}
-          label={t("game.opponentSecurity")}
+          label={ownerName ? t("game.oppSecurityPile", { name: ownerName }) : t("game.opponentSecurity")}
           useSelectedSleeve={false}
           refEl={(el) => {
             opponentSecurityRef.current = el;

@@ -1,5 +1,6 @@
 import type { TournamentClockSettings } from "@aegis/shared/tournaments/TournamentClockSettings";
-import { Field, Switch } from "@/design/primitives";
+import { useId } from "react";
+import { Switch } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
@@ -7,12 +8,54 @@ type Props = {
   onChange: (value: TournamentClockSettings | undefined) => void;
 };
 
+const DEFAULT_JOIN_MINUTES = 5;
+
 const DEFAULT_CLOCKS: TournamentClockSettings = {
   roundMinutes: 45,
   eliminationMinutes: 55,
   finalMinutes: null,
   overtimeMinutes: 5,
+  joinMinutes: DEFAULT_JOIN_MINUTES,
 };
+
+type ClockRowProps = {
+  label: string;
+  minutes: number | null;
+  min?: number;
+  max?: number;
+  onMinutesChange: (minutes: number) => void;
+  onTimedChange?: (timed: boolean) => void;
+};
+
+function ClockRow({ label, minutes, min = 1, max = 240, onMinutesChange, onTimedChange }: ClockRowProps) {
+  const { t } = useTranslation();
+  const inputId = useId();
+  return (
+    <div className="tournaments-clocks__row">
+      <label className="aegis-field__label" htmlFor={inputId}>
+        {label}
+      </label>
+      {onTimedChange ? (
+        <Switch
+          checked={minutes !== null}
+          onChange={onTimedChange}
+          label={<span className="aegis-sr-only">{label}</span>}
+        />
+      ) : null}
+      <input
+        id={inputId}
+        className="aegis-field__control"
+        type="number"
+        min={min}
+        max={max}
+        disabled={minutes === null}
+        placeholder={t("tournaments.clocks.untimed")}
+        value={minutes ?? ""}
+        onChange={(event) => onMinutesChange(Number(event.target.value))}
+      />
+    </div>
+  );
+}
 
 export function TournamentClockFields({ value, onChange }: Props) {
   const { t } = useTranslation();
@@ -25,47 +68,36 @@ export function TournamentClockFields({ value, onChange }: Props) {
         description={t("tournaments.clocks.description")}
       />
       {value ? (
-        <>
-          <Field
+        <div>
+          <ClockRow
             label={t("tournaments.clocks.round")}
-            type="number"
-            min={1}
-            max={240}
-            value={value.roundMinutes}
-            onChange={(event) => onChange({ ...value, roundMinutes: Number(event.target.value) })}
+            minutes={value.roundMinutes}
+            onMinutesChange={(roundMinutes) => onChange({ ...value, roundMinutes })}
           />
-          <Field
+          <ClockRow
             label={t("tournaments.clocks.elimination")}
-            type="number"
-            min={1}
-            max={240}
-            value={value.eliminationMinutes}
-            onChange={(event) => onChange({ ...value, eliminationMinutes: Number(event.target.value) })}
+            minutes={value.eliminationMinutes}
+            onMinutesChange={(eliminationMinutes) => onChange({ ...value, eliminationMinutes })}
           />
-          <Switch
-            checked={value.finalMinutes === null}
-            onChange={(untimed) => onChange({ ...value, finalMinutes: untimed ? null : value.eliminationMinutes })}
-            label={t("tournaments.clocks.untimedFinal")}
+          <ClockRow
+            label={t("tournaments.topCut.final")}
+            minutes={value.finalMinutes}
+            onMinutesChange={(finalMinutes) => onChange({ ...value, finalMinutes })}
+            onTimedChange={(timed) => onChange({ ...value, finalMinutes: timed ? value.eliminationMinutes : null })}
           />
-          {value.finalMinutes !== null ? (
-            <Field
-              label={t("tournaments.clocks.final")}
-              type="number"
-              min={1}
-              max={240}
-              value={value.finalMinutes}
-              onChange={(event) => onChange({ ...value, finalMinutes: Number(event.target.value) })}
-            />
-          ) : null}
-          <Field
-            label={t("tournaments.clocks.overtime")}
-            type="number"
+          <ClockRow
+            label={t("tournaments.matchState.overtime")}
+            minutes={value.overtimeMinutes}
             min={0}
             max={60}
-            value={value.overtimeMinutes}
-            onChange={(event) => onChange({ ...value, overtimeMinutes: Number(event.target.value) })}
+            onMinutesChange={(overtimeMinutes) => onChange({ ...value, overtimeMinutes })}
           />
-        </>
+          <ClockRow
+            label={t("tournaments.clocks.join")}
+            minutes={value.joinMinutes ?? DEFAULT_JOIN_MINUTES}
+            onMinutesChange={(joinMinutes) => onChange({ ...value, joinMinutes })}
+          />
+        </div>
       ) : null}
     </section>
   );

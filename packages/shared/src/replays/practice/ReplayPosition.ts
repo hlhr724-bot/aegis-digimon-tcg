@@ -6,21 +6,23 @@ export const REPLAY_POSITION_MAX_PERMANENTS = 30;
 
 export const REPLAY_POSITION_MAX_TURN = 1000;
 
+export type ReplayPositionCard = string | { card: string; artId?: string; faceUp?: boolean };
+
 export interface ReplayPositionPermanent {
-  card: string;
-  under: string[];
-  linked: string[];
+  card: ReplayPositionCard;
+  under: ReplayPositionCard[];
+  linked: ReplayPositionCard[];
   suspended: boolean;
 }
 
 export interface ReplayPositionSeat {
   name: string;
-  hand: string[];
-  deck: string[];
-  eggDeck: string[];
-  security: string[];
-  trash: string[];
-  delayZone: string[];
+  hand: ReplayPositionCard[];
+  deck: ReplayPositionCard[];
+  eggDeck: ReplayPositionCard[];
+  security: ReplayPositionCard[];
+  trash: ReplayPositionCard[];
+  delayZone: ReplayPositionCard[];
   battleArea: ReplayPositionPermanent[];
   breeding: ReplayPositionPermanent | null;
 }

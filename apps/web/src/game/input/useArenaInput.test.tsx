@@ -10,7 +10,7 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 
 function TestBoard({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const input = useArenaInput({ root, onCancel });
+  const input = useArenaInput({ root, onCancel, onGamepadInput: () => undefined });
   const [order, setOrder] = useState(["one", "two", "three"]);
   return (
     <div ref={root} className="game-layout">
@@ -59,7 +59,7 @@ function TestBoard({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: (
 
 function TestEntranceBoard({ onConfirm }: { onConfirm: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  useArenaInput({ root, onCancel: () => undefined });
+  useArenaInput({ root, onCancel: () => undefined, onGamepadInput: () => undefined });
   return (
     <div ref={root} className="game-board">
       <div data-arena-region="hand">
@@ -75,7 +75,7 @@ function TestNestedSurfaces({ onCancel }: { onCancel: () => void }) {
   const pickerTrigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  useArenaInput({ root, onCancel });
+  useArenaInput({ root, onCancel, onGamepadInput: () => undefined });
   return (
     <div ref={root} className="game-layout">
       <button ref={trigger} onClick={() => setOpen(true)}>
@@ -263,7 +263,7 @@ it("keeps pointer gestures separate from the button reorder mode", () => {
 type TestNativeChatBoundaryParams = { onBoardAction: () => void };
 function TestNativeChatBoundary({ onBoardAction }: TestNativeChatBoundaryParams) {
   const root = useRef<HTMLDivElement>(null);
-  useArenaInput({ root, onCancel: onBoardAction });
+  useArenaInput({ root, onCancel: onBoardAction, onGamepadInput: () => undefined });
   return (
     <>
       <div ref={root} className="game-layout">

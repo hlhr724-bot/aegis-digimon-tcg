@@ -1,6 +1,7 @@
 import type { CardSpec, PermanentSpec, ScenarioFixture } from "#api/engine/scenario/types";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { isTokenDefinition } from "@aegis/shared/cards/tokens";
+import { isDigiEgg } from "@aegis/shared/cards/types";
 
 type Params = { fixture: ScenarioFixture; seat: 0 | 1 };
 
@@ -33,7 +34,7 @@ export function getStorySeatDeck({ fixture, seat }: Params): { mainDeck: string[
     if (definition && isTokenDefinition(definition)) {
       continue;
     }
-    if (definition?.level === 2) {
+    if (definition && isDigiEgg(definition)) {
       eggDeck.push(card);
     } else {
       mainDeck.push(card);

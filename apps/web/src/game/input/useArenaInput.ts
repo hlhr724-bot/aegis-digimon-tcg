@@ -11,14 +11,17 @@ import type { getArenaGamepadLayout } from "@/game/input/getArenaGamepadLayout";
 type Params = {
   root: RefObject<HTMLElement | null>;
   onCancel: () => void;
+  onGamepadInput: () => void;
 };
 
-export function useArenaInput({ root, onCancel }: Params) {
+export function useArenaInput({ root, onCancel, onGamepadInput }: Params) {
   const [device, setDevice] = useState<ArenaInputDevice>();
   const [layout, setLayout] = useState<ReturnType<typeof getArenaGamepadLayout>>();
   const [hints, setHints] = useState({ inSurface: false, canCancel: false, canInspect: false, reordering: false });
   const cancel = useRef(onCancel);
   cancel.current = onCancel;
+  const gamepadInput = useRef(onGamepadInput);
+  gamepadInput.current = onGamepadInput;
   const controllerRef = useRef<ReturnType<typeof createArenaInputController>>(undefined);
   const getPrompts = useCallback(() => controllerRef.current?.getPrompts() ?? [], []);
   useEffect(() => {
@@ -40,6 +43,7 @@ export function useArenaInput({ root, onCancel }: Params) {
       onCommand: (command, padLayout) => {
         setDevice(ArenaInputDevice.GAMEPAD.value);
         setLayout(padLayout);
+        gamepadInput.current();
         controller.handle(command);
         updateHints();
       },

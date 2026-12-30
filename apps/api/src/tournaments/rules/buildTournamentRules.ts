@@ -11,6 +11,7 @@ type Params = {
   points?: TournamentPoints | null;
   rounds?: number | null;
   topCutSize?: number | null;
+  joinMinutes?: number;
 };
 const MINUTE_MS = 60_000;
 const MANUAL_TIEBREAKERS = [
@@ -46,11 +47,16 @@ const MANUAL_TIMEOUT: TournamentRules["timeout"] = {
   stateTiebreakers: MANUAL_STATE_TIEBREAKERS,
 };
 
-const MANUAL_ATTENDANCE: TournamentRules["attendance"] = {
-  joinGraceMs: 5 * MINUTE_MS,
-  gameLossAtMs: 5 * MINUTE_MS,
-  matchLossAtMs: 10 * MINUTE_MS,
-};
+const MANUAL_JOIN_MINUTES = 5;
+const MATCH_LOSS_AFTER_JOIN_MINUTES = 5;
+
+function buildAttendance(joinMinutes: number): TournamentRules["attendance"] {
+  return {
+    joinGraceMs: joinMinutes * MINUTE_MS,
+    gameLossAtMs: joinMinutes * MINUTE_MS,
+    matchLossAtMs: (joinMinutes + MATCH_LOSS_AFTER_JOIN_MINUTES) * MINUTE_MS,
+  };
+}
 
 export function buildTournamentRules({
   bestOf,
@@ -59,6 +65,7 @@ export function buildTournamentRules({
   points,
   rounds,
   topCutSize,
+  joinMinutes = MANUAL_JOIN_MINUTES,
 }: Params): TournamentRules {
   const scoring = points
     ? { winPoints: points.win, drawPoints: points.draw, lossPoints: points.loss, byePoints: points.win }
@@ -79,7 +86,7 @@ export function buildTournamentRules({
       finalDurationMs: bestOf === 1 ? 25 * MINUTE_MS : null,
       overtimeMs: 5 * MINUTE_MS,
     },
-    attendance: { ...MANUAL_ATTENDANCE },
+    attendance: buildAttendance(joinMinutes),
     timeout: { ...MANUAL_TIMEOUT, stateTiebreakers: [...MANUAL_STATE_TIEBREAKERS] },
     standings,
     ...(structure ? { program: { rounds: rounds ?? null, topCutSize: topCutSize ?? null } } : {}),

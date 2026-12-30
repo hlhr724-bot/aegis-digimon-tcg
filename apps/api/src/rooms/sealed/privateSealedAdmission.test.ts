@@ -237,7 +237,7 @@ it("seats locked decks in fixed seat order, refuses duplicate/forged authorizati
     )
     .toEqual([1, 0]);
   expect(game.state.gameOver).toBe(true);
-  const download = await Reflect.get(game, "buildParticipantReplayDownload").call(game, 0);
+  const { message: download } = await Reflect.get(game, "buildParticipantReplayDownload").call(game, 0);
   expect(download.kind).toBe("ready");
   const participant = JSON.parse(gunzipSync(Buffer.from(download.data, "base64")).toString());
   expect(participant.visibleHandSeats).toEqual([0]);

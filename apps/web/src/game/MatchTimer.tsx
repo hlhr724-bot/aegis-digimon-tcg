@@ -4,6 +4,8 @@ import { MATCH_TIMER_TIMEOUT_LIMIT } from "@aegis/shared/matchTimer";
 import { createPortal } from "react-dom";
 import type { GameState, Seat } from "@aegis/shared";
 import { useTranslation } from "../i18n";
+import { Side } from "@/game/side";
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { RematchStatus } from "@aegis/shared/protocol/RematchStatus";
 import "./matchTimer.css";
 
@@ -25,6 +27,7 @@ export function MatchTimer({
   docked?: boolean;
 }) {
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
   if (!state.matchTimer) return null;
   const mulligan = state.pendingDecision?.kind === "mulligan" && state.pendingDecision.seat === seat;
   const bank = mulligan
@@ -46,7 +49,8 @@ export function MatchTimer({
   const timeouts = seat === 0 ? state.timerTimeouts0 : state.timerTimeouts1;
   const timeoutInfo =
     timeouts > 0 ? t("game.timer.timeoutInfo", { count: timeouts, limit: MATCH_TIMER_TIMEOUT_LIMIT }) : "";
-  const owner = t(opponent ? "game.timer.opponent" : "game.timer.you");
+  const owner =
+    watchedPlayers?.[opponent ? Side.Opponent : Side.Viewer] ?? t(opponent ? "game.timer.opponent" : "game.timer.you");
   const label = mulligan ? `${owner} (${t("game.timer.mulligan")})` : owner;
   return (
     <div
@@ -66,7 +70,7 @@ export function MatchTimer({
     >
       {opponent || docked ? (
         <span className="match-timer__owner" aria-hidden="true">
-          {owner}
+          <span>{owner}</span>
         </span>
       ) : null}
       {mulligan ? (

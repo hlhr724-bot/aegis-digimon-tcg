@@ -114,6 +114,11 @@
   text-transform: uppercase;
   opacity: 0.8;
 }
+.match-timer__owner > span {
+  max-width: 5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* The series score and the clock share the slot, so a timed series reads as one unit. */
 .match-clock-group {
   display: inline-flex;

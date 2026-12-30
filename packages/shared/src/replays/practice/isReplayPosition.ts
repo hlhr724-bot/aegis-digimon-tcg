@@ -3,6 +3,7 @@ import {
   REPLAY_POSITION_MAX_TURN,
   REPLAY_POSITION_MAX_ZONE_CARDS,
   type ReplayPosition,
+  type ReplayPositionCard,
   type ReplayPositionPermanent,
   type ReplayPositionSeat,
 } from "#shared/replays/practice/ReplayPosition";
@@ -15,18 +16,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isCardList(value: unknown, max = REPLAY_POSITION_MAX_ZONE_CARDS): value is string[] {
+function isCardId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= MAX_CARD_ID_LENGTH;
+}
+
+function isCard(value: unknown): value is ReplayPositionCard {
   return (
-    Array.isArray(value) &&
-    value.length <= max &&
-    value.every((card) => typeof card === "string" && card.length > 0 && card.length <= MAX_CARD_ID_LENGTH)
+    isCardId(value) ||
+    (isRecord(value) &&
+      isCardId(value.card) &&
+      (value.artId === undefined || isCardId(value.artId)) &&
+      (value.faceUp === undefined || typeof value.faceUp === "boolean"))
   );
+}
+
+function isCardList(value: unknown): value is ReplayPositionCard[] {
+  return Array.isArray(value) && value.length <= REPLAY_POSITION_MAX_ZONE_CARDS && value.every(isCard);
 }
 
 function isPermanent(value: unknown): value is ReplayPositionPermanent {
   return (
     isRecord(value) &&
-    isCardList([value.card]) &&
+    isCard(value.card) &&
     isCardList(value.under) &&
     isCardList(value.linked) &&
     typeof value.suspended === "boolean"

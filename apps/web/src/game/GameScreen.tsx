@@ -108,6 +108,7 @@ import { appFusionLive } from "./screen/model/appFusionLive";
 import { memoryPreviewInputs } from "./screen/model/memoryPreviewInputs";
 import { orderHandCandidatesFirst } from "@/game/screen/model/orderHandCandidatesFirst";
 import { spotlightRequest } from "./screen/model/spotlightRequest";
+import { getFieldCopyLabels } from "@/game/screen/model/getFieldCopyLabels";
 import { triggerDetailsFor } from "./screen/model/triggerDetails";
 import { combatAnswers } from "./screen/combatAnswers";
 import { playChoiceAnswers } from "./screen/playChoiceAnswers";
@@ -203,7 +204,8 @@ import { pendingFateBadges } from "./pendingFate";
 import { useEffectConfirmationHold } from "./effectConfirmationHold";
 import { findEffectSourceMarks } from "@/game/effectMarks/findEffectSourceMarks";
 import { useFieldReferenceVisible } from "@/design/fieldReference/useFieldReferenceVisible";
-import { FieldReferenceForcedContext } from "@/design/fieldReference/FieldReferenceForcedContext";
+import { WatchedPlayersProvider } from "@/game/watchedPlayers/WatchedPlayersProvider";
+import { FieldCopyLabelsProvider } from "@/design/fieldReference/FieldCopyLabelsProvider";
 
 export type SeriesDeckPickerParams = Pick<
   SeriesDeckDialogProps,
@@ -211,6 +213,7 @@ export type SeriesDeckPickerParams = Pick<
 >;
 
 const SERIES_HOP_DELAY_MS = 1500;
+const NO_FIELD_COPY_LABELS: ReadonlyMap<string, string> = new Map();
 
 type GameScreenProps = Omit<
   Parameters<typeof GameScreenSession>[0],
@@ -1361,6 +1364,7 @@ function GameScreenSession({
     optimisticPlayedInstanceId,
   });
   const dnaChoosing = actionConfirm?.kind === "dna";
+  const choosingBoardTarget = state.gameMode !== GameMode.MANUAL.value && (selPerm !== null || linkSel !== null);
   const dnaPicks = dnaMaterialPicks(actionConfirm, overlayState.dnaMaterialSelection);
   const dnaChoice = dnaFieldChoice(
     handEntries.find((entry) => entry.instanceId === actionConfirm?.instanceId)?.dnaDigivolveRoutes ?? [],
@@ -1857,11 +1861,16 @@ function GameScreenSession({
     opponent: opp,
   });
 
+  const triggerCopyLabels =
+    viewerDecision?.kind === "orderTriggers"
+      ? getFieldCopyLabels({ viewer: you, opponent: opp, fieldOrder: fieldOrderStore.getIds(state.matchLogId) })
+      : NO_FIELD_COPY_LABELS;
   const triggerDetails = triggerDetailsFor({
     decision: viewerDecision,
     viewer: you,
     opponent: opp,
     handInstanceIds: shownHandEntries.map((entry) => entry.instanceId),
+    fieldCopyLabels: triggerCopyLabels,
     t,
     getCardName,
     showFieldReferences,
@@ -1869,6 +1878,7 @@ function GameScreenSession({
   const triggerNeedsFieldReferences = triggerDetails.some(
     (detail) => detail.fieldReference !== undefined || detail.subjectFieldReference !== undefined,
   );
+  const fieldCopyLabels = triggerNeedsFieldReferences ? triggerCopyLabels : NO_FIELD_COPY_LABELS;
   const effectSourceMarks = findEffectSourceMarks({
     events,
     presentedStateVersion: cues.presentedStateVersion,
@@ -2435,7 +2445,7 @@ function GameScreenSession({
       guards={{
         ...guards,
         mainActionBlocked: guards.mainActionBlocked || dnaChoosing,
-        endPhaseBlocked: guards.endPhaseBlocked || dnaChoosing,
+        endPhaseBlocked: guards.endPhaseBlocked || dnaChoosing || choosingBoardTarget,
       }}
       readouts={{
         memory,
@@ -2505,7 +2515,7 @@ function GameScreenSession({
                 expanded: handSize.enlarged,
                 onToggle: () => setEnlargedHandCount(handSize.compact ? shownHandEntries.length : null),
                 onDismiss: () => {
-                  if (!handPreview) setEnlargedHandCount(null);
+                  if (!handPreview && !overlayState.trashView) setEnlargedHandCount(null);
                 },
               },
       }}
@@ -2587,9 +2597,15 @@ function GameScreenSession({
   );
   return (
     <>
-      <FieldReferenceForcedContext.Provider value={triggerNeedsFieldReferences}>
-        <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
-      </FieldReferenceForcedContext.Provider>
+      <WatchedPlayersProvider
+        spectating={spectating}
+        viewerName={seatNames[you.seat as Seat]}
+        opponentName={seatNames[opp.seat as Seat]}
+      >
+        <FieldCopyLabelsProvider labels={fieldCopyLabels}>
+          <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
+        </FieldCopyLabelsProvider>
+      </WatchedPlayersProvider>
       {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
         <MatchConnectionNotice connection={liveConnection} />
       ) : null}

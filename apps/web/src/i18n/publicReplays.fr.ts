@@ -7,6 +7,7 @@ export const publicReplaysFr = {
   "publicReplays.retry": "Réessayer",
   "publicReplays.filterLabel": "Format",
   "publicReplays.allFormats": "Tous les formats",
+  "publicReplays.allArchetypes": "Tous les archétypes",
   "publicReplays.watchNamed": "Regarder le replay : {first} vs {second}",
   "publicReplays.showMore": "Afficher plus",
 };

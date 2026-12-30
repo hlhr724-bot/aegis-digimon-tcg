@@ -7,6 +7,7 @@ export const publicReplaysKo = {
   "publicReplays.retry": "다시 시도",
   "publicReplays.filterLabel": "포맷",
   "publicReplays.allFormats": "모든 포맷",
+  "publicReplays.allArchetypes": "모든 아키타입",
   "publicReplays.watchNamed": "리플레이 보기: {first} vs {second}",
   "publicReplays.showMore": "더 보기",
 };

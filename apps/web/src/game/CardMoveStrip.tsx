@@ -5,6 +5,7 @@ import { CardLink, useCardOpener } from "@/game/cardLinks";
 import { ReadingBar } from "@/game/ReadingBar";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
 import type { SidePanel } from "@/game/sidePanels";
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { useTranslation } from "@/i18n";
 import type { TranslationKey } from "@/i18n/translationTypes";
 
@@ -31,6 +32,7 @@ type CardMoveStripProps = {
 
 export function CardMoveStrip({ panel, remainingMs, onDismiss }: CardMoveStripProps) {
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
   const openCard = useCardOpener();
   const { scale } = useNoticeSize();
   const title = t(panel.titleKey);
@@ -67,7 +69,9 @@ export function CardMoveStrip({ panel, remainingMs, onDismiss }: CardMoveStripPr
       </div>
       <div className="card-move-strip__copy">
         <h3 className="card-move-strip__title">{title}</h3>
-        <span className="card-move-strip__owner">{t(panel.side === "you" ? "panel.yours" : "panel.opponents")}</span>
+        <span className="card-move-strip__owner">
+          {watchedPlayers?.[panel.side] ?? t(panel.side === "you" ? "panel.yours" : "panel.opponents")}
+        </span>
         {isSingleCard && firstCard ? (
           <CardLink cardId={firstCard.cardId} artId={firstCard.artId} className="card-move-strip__name" />
         ) : (

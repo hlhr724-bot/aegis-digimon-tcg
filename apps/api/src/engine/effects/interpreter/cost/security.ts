@@ -51,8 +51,10 @@ export async function paySecurityToHandCost(ctx: EffectContext, cost: Cost): Pro
   // defaulting to the top end.
   const isChoice = /\btop\s+or\s+bottom\b|\bbottom\s+or\s+top\b/i.test(cost.raw ?? "");
   if (isChoice) {
-    const idx = await ctx.ask.chooseOption(ctx, ["top", "bottom"], { topBottomZone: "security" });
-    await ctx.fx.securityToHand(seat, 1, { fromTop: idx === 0 });
+    const fromTop =
+      ctx.game.player(seat).security.length === 1 ||
+      (await ctx.ask.chooseOption(ctx, ["top", "bottom"], { topBottomZone: "security" })) === 0;
+    await ctx.fx.securityToHand(seat, 1, { fromTop });
     return true;
   }
   await ctx.fx.securityToHand(seat, 1, { fromTop: cost.position !== "bottom" });

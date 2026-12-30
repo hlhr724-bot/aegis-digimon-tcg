@@ -26,6 +26,8 @@ describe("isWellFormedIntent", () => {
     { type: "respondCounter", sourceInstanceId: "a", effectKey: "k" },
     { type: "respondDecision", decisionId: "dec-1", response: { kind: "optional", accept: true } },
     { type: "showNothingToDoPrompts", show: false },
+    { type: "endPhase" },
+    { type: "endPhase", source: "gamepad" },
     { type: "manualMoveCard", anything: [1, 2] },
   ])("accepts %o", (intent) => {
     expect(isWellFormedIntent(intent)).toBe(true);
@@ -54,6 +56,7 @@ describe("isWellFormedIntent", () => {
     { type: "respondDecision", decisionId: "dec-1", response: "yes" },
     { type: "respondEvade", permanentId: "p", accept: "yes" },
     { type: "dnaDigivolve", materialPermanentIds: "p", instanceId: "a" },
+    { type: "endPhase", source: "telepathy" },
   ])("rejects %o", (intent) => {
     expect(isWellFormedIntent(intent)).toBe(false);
   });

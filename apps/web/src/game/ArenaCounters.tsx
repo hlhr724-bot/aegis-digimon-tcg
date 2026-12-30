@@ -4,6 +4,7 @@ import { usePileCountsShown } from "../design/pileCounts";
 import { useTranslation } from "../i18n";
 import { Side } from "./side";
 import { useAnchoredTooltip } from "./useAnchoredTooltip";
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import "./arenaControls.css";
 
 export const ArenaCounters = memo(function ArenaCounters({
@@ -20,6 +21,7 @@ export const ArenaCounters = memo(function ArenaCounters({
   trash: number;
 }) {
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
   const shown = usePileCountsShown();
   const { tooltipId, open, show, closeSoon, cancelClose } = useAnchoredTooltip({
     preferAbove: side === Side.Viewer,
@@ -54,7 +56,7 @@ export const ArenaCounters = memo(function ArenaCounters({
       path: "M6 3h12v14H6Z M9 6h6 M9 9h4 M3 17h6l2 3h2l2-3h6v5H3Z",
     },
   ];
-  const groupLabel = t(side === "you" ? "game.you" : "game.opponent");
+  const groupLabel = watchedPlayers?.[side] ?? t(side === Side.Viewer ? "game.you" : "game.opponent");
   // Hidden counters stay readable to screen readers. The opponent's hand chip
   // remains as a fallback that CSS reveals only where the card-back fan is hidden.
   const visibleCounters = shown ? counters : counters.filter(({ id }) => side === Side.Opponent && id === "hand");

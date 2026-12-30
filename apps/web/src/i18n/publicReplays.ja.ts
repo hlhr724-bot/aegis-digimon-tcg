@@ -7,6 +7,7 @@ export const publicReplaysJa = {
   "publicReplays.retry": "再試行",
   "publicReplays.filterLabel": "フォーマット",
   "publicReplays.allFormats": "すべてのフォーマット",
+  "publicReplays.allArchetypes": "すべてのデッキタイプ",
   "publicReplays.watchNamed": "リプレイを見る: {first} vs {second}",
   "publicReplays.showMore": "さらに表示",
 };

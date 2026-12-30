@@ -11,6 +11,7 @@ import type { ZoneShowcase as ZoneShowcaseCue } from "../../showcases";
 import type { SecurityBreakCue } from "../../match/types";
 import { ParticleLightScope } from "../../ParticleLightScope";
 import { CardZoomPreview } from "@/design/CardZoomPreview";
+import type { SeatNames } from "@/game/log/SeatNames";
 import { useLingeringRevealPreview } from "@/game/useLingeringRevealPreview";
 
 const BELOW_TURN_RIBBONS = 69;
@@ -27,6 +28,7 @@ export function SecurityScenes({
   compact,
   stowBranches = false,
   boardElement,
+  playerNames,
 }: {
   securityBreak: SecurityBreakCue | null;
   securityClash: SecurityClashScene | null;
@@ -40,6 +42,7 @@ export function SecurityScenes({
   compact: boolean;
   stowBranches?: boolean;
   boardElement?: HTMLElement | null;
+  playerNames?: SeatNames;
 }) {
   const revealShowcaseOpen = revealShowcase !== null && securityClash === null;
   const { lingeringPreview, setPreview } = useLingeringRevealPreview(revealShowcaseOpen);
@@ -71,12 +74,15 @@ export function SecurityScenes({
         />
       ) : null}
 
-      {zoneShowcase && !securityClash ? <ZoneShowcase key={zoneShowcase.key} showcase={zoneShowcase} /> : null}
+      {zoneShowcase && !securityClash ? (
+        <ZoneShowcase key={zoneShowcase.key} showcase={zoneShowcase} playerName={playerNames?.[zoneShowcase.seat]} />
+      ) : null}
 
       {revealShowcase && revealShowcaseOpen ? (
         <RevealShowcase
           key={`reveal-${revealShowcase.key}`}
           showcase={revealShowcase}
+          playerName={playerNames?.[revealShowcase.seat]}
           cardDetailOpen={cardDetailOpen}
           onHoldChange={onRevealShowcaseHold}
           onPreviewChange={setPreview}

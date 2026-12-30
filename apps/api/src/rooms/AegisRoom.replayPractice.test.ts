@@ -123,6 +123,17 @@ const refusedSeat = expect.objectContaining({
   reason: "malformed-intent",
 });
 
+it("starts practice when a Digi-Egg without a level is in the breeding area", () => {
+  const position = practicePosition();
+  position.seats[0].eggDeck = [];
+  position.seats[0].breeding = { card: "BT13-007", under: ["BT13-007"], linked: [], suspended: false };
+  const room = createRoom(position);
+  join(room, "human");
+
+  expect(room.addBot()).toBe(true);
+  expect(room.state.players[0]!.breeding?.topCard.cardId).toBe("BT13-007");
+});
+
 it("starts a bot match from a replay position with the player's board", () => {
   const position = practicePosition();
   const room = createRoom(position);

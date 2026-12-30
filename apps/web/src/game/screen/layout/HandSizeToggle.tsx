@@ -7,7 +7,10 @@ const LEARNED_KEY = "aegis.hand-size.learned";
 
 export type HandSizeControl = { expanded: boolean; onToggle: () => void; onDismiss: () => void };
 
-type Props = HandSizeControl & { dockRef: RefObject<HTMLElement | null>; hasCards: boolean };
+type Props = HandSizeControl & {
+  dockRef: RefObject<HTMLElement | null>;
+  hasCards: boolean;
+};
 
 function readLearned(): boolean {
   try {

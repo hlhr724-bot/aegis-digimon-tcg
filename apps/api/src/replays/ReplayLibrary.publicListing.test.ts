@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReplayDownloadMessage } from "@aegis/shared";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { PublicReplayPage } from "@aegis/shared/replays/PublicReplay";
+import type { ReplayDeck } from "@aegis/shared/replays/ReplayDeck";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import { ReplayLibrary, type ReplayIndexContext } from "#api/replays/ReplayLibrary";
@@ -57,7 +58,11 @@ async function setup(apiKey: string | undefined = "server-key") {
   const owner = await accounts.accountForIdentity("email", `${randomUUID()}@test.invalid`, "Replay Owner");
   const opponent = await accounts.accountForIdentity("email", `${randomUUID()}@test.invalid`, "Opponent");
   const viewer = await accounts.accountForIdentity("email", `${randomUUID()}@test.invalid`, "Viewer");
-  const library = new ReplayLibrary(accounts, { apiKey });
+  const library = new ReplayLibrary(
+    accounts,
+    { apiKey },
+    { findDeckArchetype: async (mainDeck) => mainDeck[0] ?? null },
+  );
   return { accounts, owner, opponent, viewer, library };
 }
 
@@ -75,6 +80,10 @@ async function publishReplay(params: PublishParams): Promise<string> {
 
 function buildContext(playerAccountIds: ReplayIndexContext["playerAccountIds"], format: DeckFormat = "standard") {
   return { format, playerAccountIds };
+}
+
+function buildDeck(archetype: string): ReplayDeck {
+  return { deckName: "Deck", mainDeck: [archetype], eggDeck: [] };
 }
 
 async function listIds(library: ReplayLibrary, viewerId?: string): Promise<string[]> {
@@ -212,6 +221,66 @@ describe("public replay listing", () => {
     expect(filtered.replays.every((replay) => replay.format === "BT15")).toBe(true);
     expect((await library.listPublic({ limit: 500 })).replays).toHaveLength(5);
     await expect(library.listPublic({ cursor: "not-a-cursor" })).rejects.toMatchObject({ code: "invalid_cursor" });
+  });
+
+  it("names each shared deck's archetype and filters by it on either side", async () => {
+    const { accounts, owner, opponent, library } = await setup();
+    const examon = await publishReplay({
+      library,
+      ownerId: owner.id,
+      context: { ...buildContext([owner.id, opponent.id]), decks: [buildDeck("Examon"), buildDeck("Jupitermon")] },
+    });
+    const jupitermon = await publishReplay({
+      library,
+      ownerId: owner.id,
+      context: { ...buildContext([owner.id, opponent.id], "BT15"), decks: [buildDeck("Jupitermon"), null] },
+    });
+    await publishReplay({ library, ownerId: owner.id, context: buildContext([owner.id, opponent.id]) });
+    await saveReplay({
+      library,
+      ownerId: owner.id,
+      context: { ...buildContext([owner.id, opponent.id]), decks: [buildDeck("Private"), null] },
+    });
+    const call = await serve(accounts, library);
+    async function getFiltered(archetype: string) {
+      const response = await call(`/replays/public?${new URLSearchParams({ archetype })}`);
+      return ((await response.json()) as PublicReplayPage).replays;
+    }
+    expect((await getFiltered("Jupitermon")).map((replay) => replay.id).sort()).toEqual([examon, jupitermon].sort());
+    expect(await getFiltered("Examon")).toMatchObject([{ id: examon, archetypes: ["Examon", "Jupitermon"] }]);
+    expect(await getFiltered("Private")).toEqual([]);
+    expect(await (await call("/replays/public/archetypes")).json()).toEqual({ archetypes: ["Examon", "Jupitermon"] });
+    expect(await (await call("/replays/public/archetypes?format=BT15")).json()).toEqual({
+      archetypes: ["Jupitermon"],
+    });
+    expect((await call("/replays/public/archetypes?format=nonsense")).status).toBe(400);
+    expect((await call("/replays/public?archetype=Examon%00")).status).toBe(400);
+  });
+
+  it("drops an archetype once the indexed replay no longer contains that deck", async () => {
+    const { owner, opponent, library } = await setup();
+    const message = buildMessage();
+    const context = buildContext([owner.id, opponent.id]);
+    const id = await library.record(owner.id, message, { ...context, decks: [buildDeck("Examon"), buildDeck("Hero")] });
+    await library.attachDrive(owner.id, id, FILE_ID);
+    await library.setVisibility(owner.id, id, "public");
+    expect(await library.record(owner.id, message, { ...context, decks: [buildDeck("Examon"), null] })).toBe(id);
+    expect((await library.listPublic()).replays).toMatchObject([{ id, archetypes: ["Examon", null] }]);
+  });
+
+  it("still records a replay when its archetype cannot be read", async () => {
+    const { accounts, owner, opponent } = await setup();
+    const library = new ReplayLibrary(
+      accounts,
+      { apiKey: "server-key" },
+      { findDeckArchetype: async () => Promise.reject(new Error("offline")) },
+    );
+    const id = await publishReplay({
+      library,
+      ownerId: owner.id,
+      context: { ...buildContext([owner.id, opponent.id]), decks: [buildDeck("Examon"), null] },
+    });
+    expect(await listIds(library)).toEqual([id]);
   });
 
   it("lists nothing while the server cannot serve public replays", async () => {

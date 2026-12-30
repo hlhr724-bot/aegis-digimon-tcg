@@ -7,6 +7,7 @@ import {
   MAX_PUBLIC_REPLAY_PAGE_SIZE,
   PUBLIC_REPLAY_PAGE_SIZE,
   type PublicReplay,
+  type PublicReplayArchetypes,
   type PublicReplayPage,
 } from "@aegis/shared/replays/PublicReplay";
 import { randomUUID } from "node:crypto";
@@ -19,6 +20,9 @@ import {
   type SavedReplay,
   type SharedReplay,
 } from "@aegis/shared";
+import type { ReplayDecks } from "@aegis/shared/replays/ReplayDeck";
+import type { RankedArchetypeStore } from "#api/ranked/archetypes/RankedArchetypeStore";
+import { logError } from "#api/logger";
 import type { AccountStore } from "../accounts/AccountStore.js";
 
 type IndexRow = {
@@ -33,6 +37,8 @@ type IndexRow = {
   saved_at: string | null;
   visibility: SavedReplay["visibility"];
   format: string | null;
+  player0_archetype: string | null;
+  player1_archetype: string | null;
 };
 type SavedRow = IndexRow & { drive_file_id: string; saved_at: string };
 
@@ -76,6 +82,7 @@ function decodeCursor(cursor: string): { savedAt: number; id: string } | undefin
 export type ReplayIndexContext = {
   format?: DeckFormat;
   playerAccountIds: readonly [string | null, string | null];
+  decks?: ReplayDecks;
 };
 
 type PublicReplayQuery = {
@@ -83,9 +90,12 @@ type PublicReplayQuery = {
   cursor?: string;
   limit?: number;
   format?: DeckFormat;
+  archetype?: string;
 };
 
-const PUBLIC_REPLAYS = `SELECT r.* FROM account_replays r
+type PublicReplayArchetypesQuery = Pick<PublicReplayQuery, "viewerId" | "format">;
+
+const LISTED_REPLAYS = `FROM account_replays r
   LEFT JOIN accounts a0 ON a0.id = r.player0_account_id
   LEFT JOIN accounts a1 ON a1.id = r.player1_account_id
   LEFT JOIN account_blocks b
@@ -96,15 +106,23 @@ const PUBLIC_REPLAYS = `SELECT r.* FROM account_replays r
     AND (r.player1_account_id IS NULL OR r.player1_account_id = r.account_id
       OR (a1.id IS NOT NULL AND COALESCE(a1.preferences->>'hideIdentityFromSpectators', 'false') <> 'true'))
     AND b.blocker_id IS NULL
-    AND ($2::text IS NULL OR r.format = $2)
+    AND ($2::text IS NULL OR r.format = $2)`;
+
+const PUBLIC_REPLAYS = `SELECT r.* ${LISTED_REPLAYS}
     AND ($3::bigint IS NULL OR r.saved_at < $3 OR (r.saved_at = $3 AND r.id < $4))
-  ORDER BY r.saved_at DESC, r.id DESC LIMIT $5`;
+    AND ($5::text IS NULL OR r.player0_archetype = $5 OR r.player1_archetype = $5)
+  ORDER BY r.saved_at DESC, r.id DESC LIMIT $6`;
+
+const PUBLIC_REPLAY_ARCHETYPES = `SELECT DISTINCT r.player0_archetype, r.player1_archetype ${LISTED_REPLAYS}`;
 
 const viewPublic = (row: SavedRow): PublicReplay => ({
   id: row.id,
   summary: row.summary,
   viewerSeat: row.viewer_seat,
   ...(isDeckFormat(row.format) ? { format: row.format } : {}),
+  ...(row.player0_archetype || row.player1_archetype
+    ? { archetypes: [row.player0_archetype, row.player1_archetype] }
+    : {}),
   savedAt: Number(row.saved_at),
 });
 
@@ -124,6 +142,7 @@ export class ReplayLibrary {
   constructor(
     private readonly accounts: AccountStore,
     drive: DriveAccess = {},
+    private readonly archetypes?: Pick<RankedArchetypeStore, "findDeckArchetype">,
   ) {
     this.friendFiles = new FriendReplayStore(accounts);
     this.annotations = new ReplayAnnotationStore(accounts, this);
@@ -144,12 +163,14 @@ export class ReplayLibrary {
   ): Promise<string> {
     await this.accounts.ensureReady();
     const bytes = Buffer.byteLength(message.data, "base64");
+    const archetypes = await this.findArchetypes(context?.decks);
     const result = await this.accounts.pool.query<{ id: string }>(
       `INSERT INTO account_replays
          (id,account_id,match_id,viewer_seat,summary,byte_size,created_at,
-          format,player0_account_id,player1_account_id,identities_recorded)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
-       ON CONFLICT (account_id,match_id,viewer_seat) DO UPDATE SET account_id=EXCLUDED.account_id
+          format,player0_account_id,player1_account_id,identities_recorded,player0_archetype,player1_archetype)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       ON CONFLICT (account_id,match_id,viewer_seat) DO UPDATE
+         SET player0_archetype=EXCLUDED.player0_archetype,player1_archetype=EXCLUDED.player1_archetype
        RETURNING id`,
       [
         randomUUID(),
@@ -163,9 +184,27 @@ export class ReplayLibrary {
         context?.playerAccountIds[0] ?? null,
         context?.playerAccountIds[1] ?? null,
         context !== undefined,
+        ...archetypes,
       ],
     );
     return result.rows[0]!.id;
+  }
+
+  private async findArchetypes(decks: ReplayDecks | undefined): Promise<[string | null, string | null]> {
+    const store = this.archetypes;
+    if (!store || !decks) {
+      return [null, null];
+    }
+    try {
+      const [first, second] = decks;
+      return [
+        first && (await store.findDeckArchetype(first.mainDeck)),
+        second && (await store.findDeckArchetype(second.mainDeck)),
+      ];
+    } catch (error) {
+      logError("[replays] archetype lookup failed", error);
+      return [null, null];
+    }
   }
 
   /**
@@ -212,7 +251,7 @@ export class ReplayLibrary {
     };
   }
 
-  async listPublic({ viewerId, cursor, limit, format }: PublicReplayQuery = {}): Promise<PublicReplayPage> {
+  async listPublic({ viewerId, cursor, limit, format, archetype }: PublicReplayQuery = {}): Promise<PublicReplayPage> {
     const size = Math.min(Math.max(Math.trunc(limit ?? PUBLIC_REPLAY_PAGE_SIZE), 1), MAX_PUBLIC_REPLAY_PAGE_SIZE);
     const after = cursor ? decodeCursor(cursor) : undefined;
     if (cursor && !after) {
@@ -228,6 +267,7 @@ export class ReplayLibrary {
         format ?? null,
         after?.savedAt ?? null,
         after?.id ?? null,
+        archetype ?? null,
         size + 1,
       ])
     ).rows;
@@ -235,6 +275,23 @@ export class ReplayLibrary {
     return {
       replays: page.map(viewPublic),
       ...(rows.length > size ? { nextCursor: encodeCursor(page.at(-1)!) } : {}),
+    };
+  }
+
+  async listPublicArchetypes({ viewerId, format }: PublicReplayArchetypesQuery = {}): Promise<PublicReplayArchetypes> {
+    if (!this.sharing) {
+      return { archetypes: [] };
+    }
+    await this.accounts.ensureReady();
+    const { rows } = await this.accounts.pool.query<Pick<IndexRow, "player0_archetype" | "player1_archetype">>(
+      PUBLIC_REPLAY_ARCHETYPES,
+      [viewerId ?? null, format ?? null],
+    );
+    const names = rows.flatMap((row) => [row.player0_archetype, row.player1_archetype]);
+    return {
+      archetypes: [...new Set(names.filter((name): name is string => name !== null))].sort((first, second) =>
+        first.localeCompare(second),
+      ),
     };
   }
 

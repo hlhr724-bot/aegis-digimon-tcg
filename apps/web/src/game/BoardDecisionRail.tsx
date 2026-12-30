@@ -342,22 +342,22 @@ export function BoardSelectionRail({
     if (fieldSelection || attackSelection || isBoardViewOpen) return;
     const hand = document.querySelector<HTMLElement>(".game-hand-dock");
     if (!hand) return;
-    const piles = landscapePhone ? [...document.querySelectorAll(VIEWER_PILES_SELECTOR)] : [];
+    const obstacles = [...document.querySelectorAll(landscapePhone ? VIEWER_PILES_SELECTOR : ".game-hand-trash")];
     const update = () => {
       const bounds = [...hand.querySelectorAll<HTMLElement>(".game-hand-card")]
         .map((card) => card.getBoundingClientRect())
         .filter((card) => card.width > 0 && card.height > 0);
       const selectionReserve = Math.max(32, ...bounds.map((card) => card.height * 0.1));
       const handTop = Math.min(hand.getBoundingClientRect().top, ...bounds.map((card) => card.top)) - selectionReserve;
-      const pileTops = piles.map((pile) => pile.getBoundingClientRect().top);
-      setHandClearance(Math.max(0, window.innerHeight - Math.min(handTop, ...pileTops)));
+      const obstacleTops = obstacles.map((obstacle) => obstacle.getBoundingClientRect().top);
+      setHandClearance(Math.max(0, window.innerHeight - Math.min(handTop, ...obstacleTops)));
     };
     update();
-    const pileObserver = piles.length > 0 ? new ResizeObserver(update) : undefined;
-    for (const pile of piles) pileObserver?.observe(pile);
+    const obstacleObserver = obstacles.length > 0 ? new ResizeObserver(update) : undefined;
+    for (const obstacle of obstacles) obstacleObserver?.observe(obstacle);
     window.addEventListener("resize", update);
     return () => {
-      pileObserver?.disconnect();
+      obstacleObserver?.disconnect();
       window.removeEventListener("resize", update);
     };
   }, [fieldSelection, attackSelection, isBoardViewOpen, landscapePhone]);

@@ -7,6 +7,7 @@ export const publicReplaysId = {
   "publicReplays.retry": "Coba lagi",
   "publicReplays.filterLabel": "Format",
   "publicReplays.allFormats": "Semua format",
+  "publicReplays.allArchetypes": "Semua arketipe",
   "publicReplays.watchNamed": "Tonton replay: {first} vs {second}",
   "publicReplays.showMore": "Tampilkan lebih banyak",
 };

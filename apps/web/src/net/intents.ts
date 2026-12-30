@@ -1,4 +1,5 @@
 import type { AssemblyPlan, AttackTarget, DecisionResponse, DigiXrosPlan } from "@aegis/shared";
+import type { InputSource } from "@aegis/shared/protocol/InputSource";
 import { sendIntent, type AegisRoom } from "./client";
 
 /**
@@ -38,7 +39,7 @@ export const intents = {
     sendIntent(room, { type: "moveFromBreeding", permanentId }),
   activateEffect: (room: AegisRoom, sourceInstanceId: string, effectKey: string) =>
     sendIntent(room, { type: "activateEffect", sourceInstanceId, effectKey }),
-  endPhase: (room: AegisRoom) => sendIntent(room, { type: "endPhase" }),
+  endPhase: (room: AegisRoom, source?: InputSource) => sendIntent(room, { type: "endPhase", source }),
 
   attack: (room: AegisRoom, attackerPermanentId: string, target: AttackTarget, vortex?: boolean) =>
     sendIntent(room, { type: "attack", attackerPermanentId, target, vortex }),

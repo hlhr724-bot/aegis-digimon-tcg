@@ -92,9 +92,16 @@ function buildReference(value: unknown): ArchetypeReference | null {
 export class RankedArchetypeStore {
   private index: ArchetypeReferenceIndex = buildArchetypeReferenceIndex([]);
   private indexLoadedAt = 0;
+  private indexLoading: Promise<ArchetypeReferenceIndex> | undefined;
   private readonly savedArchetypes = new Set<string>();
 
   constructor(private readonly accounts: AccountStore) {}
+
+  async findDeckArchetype(mainDeck: readonly string[]): Promise<string | null> {
+    await this.accounts.ensureReady();
+    const { archetype } = resolveDeckArchetype({ mainDeck, providerIndex: await this.getReferenceIndex() });
+    return archetype === UNIDENTIFIED_ARCHETYPE ? null : archetype;
+  }
 
   async classifyPendingFacts(): Promise<number> {
     await this.accounts.ensureReady();
@@ -159,6 +166,13 @@ export class RankedArchetypeStore {
     if (Date.now() - this.indexLoadedAt < REFERENCE_LIFETIME_MS) {
       return this.index;
     }
+    this.indexLoading ??= this.loadReferenceIndex().finally(() => {
+      this.indexLoading = undefined;
+    });
+    return this.indexLoading;
+  }
+
+  private async loadReferenceIndex(): Promise<ArchetypeReferenceIndex> {
     const { rows } = await this.accounts.pool.query<{ body: unknown }>(
       "SELECT body FROM deck_provider_snapshots WHERE provider=$1 AND key LIKE 'decklist/%'",
       [DeckProvider.DIGILAB.value],
