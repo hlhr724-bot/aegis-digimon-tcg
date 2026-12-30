@@ -130,7 +130,7 @@ describe("validateCreateTournament", () => {
     expect(result.ok && result.value.rules.attendance).toEqual(attendance);
   });
 
-  it.each([0, 241, 1.5, null])("rejects a join limit of %s minutes", (joinMinutes) => {
+  it.each([0, 241, 1.5, null as never])("rejects a join limit of %s minutes", (joinMinutes) => {
     const clocks = { roundMinutes: 45, eliminationMinutes: 55, finalMinutes: null, overtimeMinutes: 5, joinMinutes };
     expect(codes(competitive({ clocks }))).toEqual(["clock_settings_invalid"]);
   });
