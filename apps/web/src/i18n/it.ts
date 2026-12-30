@@ -2349,7 +2349,6 @@ const interfaceMessages = {
   "tournaments.clocks.elimination": "Turno a eliminazione",
   "tournaments.clocks.join": "Tempo per entrare",
   "tournaments.clocks.untimed": "Senza limite",
-  "tournaments.clocks.untimedJoinHint": "L'organizzatore decide in caso di assenza.",
   "tournaments.reason.clockSettingsInvalid":
     "Usa minuti interi: turni e tempo limite per entrare da 1 a 240, tempo supplementare da 0 a 60.",
   "tournaments.create.password": "Event password (optional)",

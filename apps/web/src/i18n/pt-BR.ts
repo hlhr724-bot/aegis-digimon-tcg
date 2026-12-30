@@ -2196,7 +2196,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   "tournaments.clocks.elimination": "Rodada eliminatória",
   "tournaments.clocks.join": "Prazo para entrar",
   "tournaments.clocks.untimed": "Sem limite",
-  "tournaments.clocks.untimedJoinHint": "O organizador decide as ausências.",
   "tournaments.reason.clockSettingsInvalid":
     "Use minutos inteiros: rodadas e prazo para entrar de 1 a 240 e prorrogação de 0 a 60.",
   "tournaments.create.password": "Senha do evento (opcional)",

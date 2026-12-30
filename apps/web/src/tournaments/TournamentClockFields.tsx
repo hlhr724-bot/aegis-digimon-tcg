@@ -23,12 +23,11 @@ type ClockRowProps = {
   minutes: number | null;
   min?: number;
   max?: number;
-  hint?: string;
   onMinutesChange: (minutes: number) => void;
   onTimedChange?: (timed: boolean) => void;
 };
 
-function ClockRow({ label, minutes, min = 1, max = 240, hint, onMinutesChange, onTimedChange }: ClockRowProps) {
+function ClockRow({ label, minutes, min = 1, max = 240, onMinutesChange, onTimedChange }: ClockRowProps) {
   const { t } = useTranslation();
   const inputId = useId();
   return (
@@ -54,7 +53,6 @@ function ClockRow({ label, minutes, min = 1, max = 240, hint, onMinutesChange, o
         value={minutes ?? ""}
         onChange={(event) => onMinutesChange(Number(event.target.value))}
       />
-      {hint ? <span className="aegis-field__message">{hint}</span> : null}
     </div>
   );
 }
@@ -96,10 +94,8 @@ export function TournamentClockFields({ value, onChange }: Props) {
           />
           <ClockRow
             label={t("tournaments.clocks.join")}
-            minutes={value.joinMinutes === undefined ? DEFAULT_JOIN_MINUTES : value.joinMinutes}
-            hint={value.joinMinutes === null ? t("tournaments.clocks.untimedJoinHint") : undefined}
+            minutes={value.joinMinutes ?? DEFAULT_JOIN_MINUTES}
             onMinutesChange={(joinMinutes) => onChange({ ...value, joinMinutes })}
-            onTimedChange={(timed) => onChange({ ...value, joinMinutes: timed ? DEFAULT_JOIN_MINUTES : null })}
           />
         </div>
       ) : null}

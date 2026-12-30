@@ -2498,7 +2498,6 @@ const interfaceMessages = {
   "tournaments.clocks.elimination": "K.-o.-Runde",
   "tournaments.clocks.join": "Zeit zum Beitreten",
   "tournaments.clocks.untimed": "Kein Limit",
-  "tournaments.clocks.untimedJoinHint": "Bei Nichterscheinen entscheidet der Veranstalter.",
   "tournaments.reason.clockSettingsInvalid":
     "Verwenden Sie ganze Minuten: Runden und Zeitlimit zum Beitreten von 1 bis 240, Verlängerung von 0 bis 60.",
   "tournaments.create.password": "Event password (optional)",

@@ -2183,7 +2183,6 @@ export const en = {
   "tournaments.clocks.elimination": "Elimination round",
   "tournaments.clocks.join": "Time to join",
   "tournaments.clocks.untimed": "No limit",
-  "tournaments.clocks.untimedJoinHint": "The organizer decides no-shows.",
   "tournaments.reason.clockSettingsInvalid":
     "Use whole minutes: rounds and the time limit to join from 1 to 240, overtime from 0 to 60.",
   "tournaments.create.password": "Event password (optional)",

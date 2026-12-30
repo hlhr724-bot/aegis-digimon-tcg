@@ -2492,7 +2492,6 @@ const interfaceMessages = {
   "tournaments.clocks.elimination": "Ronde éliminatoire",
   "tournaments.clocks.join": "Délai pour rejoindre",
   "tournaments.clocks.untimed": "Sans limite",
-  "tournaments.clocks.untimedJoinHint": "L'organisateur tranche les absences.",
   "tournaments.reason.clockSettingsInvalid":
     "Utilisez des minutes entières : rondes et délai pour rejoindre de 1 à 240, prolongation de 0 à 60.",
   "tournaments.create.password": "Event password (optional)",

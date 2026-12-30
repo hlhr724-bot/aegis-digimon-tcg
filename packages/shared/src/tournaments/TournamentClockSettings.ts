@@ -3,5 +3,5 @@ export type TournamentClockSettings = {
   eliminationMinutes: number;
   finalMinutes: number | null;
   overtimeMinutes: number;
-  joinMinutes?: number | null;
+  joinMinutes?: number;
 };

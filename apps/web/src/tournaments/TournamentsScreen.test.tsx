@@ -398,8 +398,10 @@ describe("tournament creation form", () => {
     fireEvent.change(screen.getByLabelText("Swiss round"), { target: { value: "30" } });
     fireEvent.change(screen.getByLabelText("Overtime"), { target: { value: "10" } });
     expect(screen.getByLabelText<HTMLInputElement>("Time to join").value).toBe("5");
-    fireEvent.click(screen.getByRole("switch", { name: "Time to join" }));
-    expect(screen.getByLabelText<HTMLInputElement>("Time to join").disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Time to join"), { target: { value: "15" } });
+    expect(screen.getByLabelText<HTMLInputElement>("Final", { selector: "input" }).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("switch", { name: "Final" }));
+    expect(screen.getByLabelText<HTMLInputElement>("Final", { selector: "input" }).disabled).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Create tournament" }));
 
@@ -415,9 +417,9 @@ describe("tournament creation form", () => {
     expect((await postedBody()).clocks).toEqual({
       roundMinutes: 30,
       eliminationMinutes: 55,
-      finalMinutes: null,
+      finalMinutes: 55,
       overtimeMinutes: 10,
-      joinMinutes: null,
+      joinMinutes: 15,
     });
   });
 

@@ -11,7 +11,7 @@ type Params = {
   points?: TournamentPoints | null;
   rounds?: number | null;
   topCutSize?: number | null;
-  joinMinutes?: number | null;
+  joinMinutes?: number;
 };
 const MINUTE_MS = 60_000;
 const MANUAL_TIEBREAKERS = [
@@ -50,12 +50,11 @@ const MANUAL_TIMEOUT: TournamentRules["timeout"] = {
 const MANUAL_JOIN_MINUTES = 5;
 const MATCH_LOSS_AFTER_JOIN_MINUTES = 5;
 
-function buildAttendance(joinMinutes: number | null): TournamentRules["attendance"] {
-  const penaltyMinutes = joinMinutes ?? MANUAL_JOIN_MINUTES;
+function buildAttendance(joinMinutes: number): TournamentRules["attendance"] {
   return {
-    joinGraceMs: joinMinutes === null ? null : joinMinutes * MINUTE_MS,
-    gameLossAtMs: penaltyMinutes * MINUTE_MS,
-    matchLossAtMs: (penaltyMinutes + MATCH_LOSS_AFTER_JOIN_MINUTES) * MINUTE_MS,
+    joinGraceMs: joinMinutes * MINUTE_MS,
+    gameLossAtMs: joinMinutes * MINUTE_MS,
+    matchLossAtMs: (joinMinutes + MATCH_LOSS_AFTER_JOIN_MINUTES) * MINUTE_MS,
   };
 }
 

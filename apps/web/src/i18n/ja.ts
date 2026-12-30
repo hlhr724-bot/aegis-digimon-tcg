@@ -2440,7 +2440,6 @@ const interfaceMessages = {
   "tournaments.clocks.elimination": "決勝ラウンド",
   "tournaments.clocks.join": "参加期限",
   "tournaments.clocks.untimed": "無制限",
-  "tournaments.clocks.untimedJoinHint": "不参加の場合は主催者が判定します。",
   "tournaments.reason.clockSettingsInvalid": "整数の分で入力してください。ラウンドと参加期限は1~240、延長は0~60です。",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",

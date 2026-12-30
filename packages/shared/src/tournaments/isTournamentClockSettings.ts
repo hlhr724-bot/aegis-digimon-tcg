@@ -13,7 +13,7 @@ export function isTournamentClockSettings(value: unknown): value is TournamentCl
     Number.isInteger(settings.overtimeMinutes) &&
     settings.overtimeMinutes >= 0 &&
     settings.overtimeMinutes <= 60 &&
-    (settings.joinMinutes === undefined || settings.joinMinutes === null || isDuration(settings.joinMinutes))
+    (settings.joinMinutes === undefined || isDuration(settings.joinMinutes))
   );
 }
 

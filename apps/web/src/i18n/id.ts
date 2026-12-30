@@ -2455,7 +2455,6 @@ const interfaceMessages = {
   "tournaments.clocks.elimination": "Ronde eliminasi",
   "tournaments.clocks.join": "Waktu bergabung",
   "tournaments.clocks.untimed": "Tanpa batas",
-  "tournaments.clocks.untimedJoinHint": "Penyelenggara memutuskan jika ada yang absen.",
   "tournaments.reason.clockSettingsInvalid":
     "Gunakan menit bulat: ronde dan batas waktu bergabung dari 1 sampai 240, perpanjangan dari 0 sampai 60.",
   "tournaments.create.password": "Event password (optional)",

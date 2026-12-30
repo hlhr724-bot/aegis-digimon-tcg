@@ -150,11 +150,7 @@ export class DeadlineScheduler {
       );
       return false;
     }
-    const { joinGraceMs } = rules.attendance;
-    if (joinGraceMs === null) {
-      return false;
-    }
-    const first = firstRung(rules, input.dueAt - joinGraceMs);
+    const first = firstRung(rules, input.dueAt - rules.attendance.joinGraceMs);
     const queued = await this.queue.enqueue({
       kind: first.kind,
       tournamentId: input.tournamentId,
@@ -376,8 +372,7 @@ export class DeadlineScheduler {
   ): Promise<Outcome> {
     const presence = await this.series.presence(deadline.subjectId);
     if (!presence || presence.tournamentId !== tournament.id) return TERMINAL("skipped_subject_missing");
-    const { joinGraceMs } = rules.attendance;
-    if (presence.joinDeadlineAt === null || joinGraceMs === null) return TERMINAL("skipped_no_join_deadline");
+    if (presence.joinDeadlineAt === null) return TERMINAL("skipped_no_join_deadline");
     if (presence.series && CLOSED_SERIES.includes(presence.series.status)) return TERMINAL("cancelled_series_closed");
 
     const alwaysPresent = await this.seatsPresentByDefinition(tournament, presence.participantAccountIds);
@@ -389,7 +384,7 @@ export class DeadlineScheduler {
     if (!clock) {
       return TERMINAL("skipped_subject_missing");
     }
-    const base = presence.joinDeadlineAt - joinGraceMs;
+    const base = presence.joinDeadlineAt - rules.attendance.joinGraceMs;
     const command = {
       tournamentId: tournament.id,
       matchId: deadline.subjectId,

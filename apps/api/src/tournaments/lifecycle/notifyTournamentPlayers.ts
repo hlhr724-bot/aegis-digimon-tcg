@@ -42,8 +42,7 @@ const MATCH_READY_RECIPIENTS = `SELECT t.id AS tournament_id, t.name, a.id AS ac
   JOIN tournaments t ON t.id=m.tournament_id
   JOIN accounts a ON a.id=m.player0_account_id OR a.id=m.player1_account_id
   LEFT JOIN notifications n ON n.account_id=a.id AND n.subject=('tournament_match:' || m.id::text)
-  WHERE n.id IS NULL AND m.status='pending' AND (m.join_deadline_at IS NULL OR m.join_deadline_at>$1)
-    AND t.status='in_progress'
+  WHERE n.id IS NULL AND m.status='pending' AND m.join_deadline_at>$1 AND t.status='in_progress'
     AND ($2::text IS NULL OR t.id::text=$2)
   ORDER BY m.id, a.id LIMIT ${RECIPIENTS_PER_SWEEP}`;
 

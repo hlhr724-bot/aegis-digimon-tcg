@@ -2418,7 +2418,6 @@ const interfaceMessages = {
   "tournaments.clocks.elimination": "토너먼트 라운드",
   "tournaments.clocks.join": "참가 제한 시간",
   "tournaments.clocks.untimed": "제한 없음",
-  "tournaments.clocks.untimedJoinHint": "불참 시 주최자가 결과를 정합니다.",
   "tournaments.reason.clockSettingsInvalid":
     "분 단위 정수를 입력하세요. 라운드와 참가 제한 시간은 1~240, 연장은 0~60입니다.",
   "tournaments.create.password": "Event password (optional)",

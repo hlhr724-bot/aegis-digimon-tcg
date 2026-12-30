@@ -107,20 +107,4 @@ describe("telling players their tournament started and their match is ready", ()
       { kind: "tournament_started", payload: { tournamentId, tournamentName: "Lightning Cup" } },
     ]);
   });
-
-  it("announces matches without a join deadline when the event has no join limit", async () => {
-    await accounts.pool.query("UPDATE tournaments SET rules_snapshot=$1 WHERE id=$2", [
-      JSON.stringify(buildTournamentRules({ bestOf: 1, joinMinutes: null })),
-      tournamentId,
-    ]);
-    await openEliminationEvent({ tournamentId, participants, bots, elimination, now: NOW });
-    const { rows } = await accounts.pool.query<{ join_deadline_at: string | null }>(
-      "SELECT join_deadline_at FROM tournament_matches WHERE tournament_id=$1 AND status='pending'",
-      [tournamentId],
-    );
-    expect(rows.map((row) => row.join_deadline_at)).toEqual([null, null]);
-
-    expect(await notifyTournamentPlayers({ accounts, now: NOW + 5_000 })).toBe(8);
-    expect(await notifyTournamentPlayers({ accounts, now: NOW + 60_000 })).toBe(0);
-  });
 });

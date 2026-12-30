@@ -2158,7 +2158,6 @@ export const es: Record<keyof typeof en, string> = {
   "tournaments.clocks.elimination": "Ronda eliminatoria",
   "tournaments.clocks.join": "Tiempo para entrar",
   "tournaments.clocks.untimed": "Sin límite",
-  "tournaments.clocks.untimedJoinHint": "El organizador decide las ausencias.",
   "tournaments.reason.clockSettingsInvalid":
     "Usa minutos enteros: rondas y límite para entrar de 1 a 240 y prórroga de 0 a 60.",
   "tournaments.create.password": "Contraseña del evento (opcional)",
