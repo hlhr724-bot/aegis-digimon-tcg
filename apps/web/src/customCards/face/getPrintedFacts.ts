@@ -16,7 +16,8 @@ export function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
     form: fields.includes("form") ? facts.form : undefined,
     secondForm: fields.includes("secondForm") ? facts.secondForm : undefined,
     attributes: fields.includes("attributes") ? facts.attributes : [],
-    ...((isDual || isLink) && { inheritedEffectText: undefined, securityEffectText: undefined }),
+    ...((isDual || isLink) && { inheritedEffectText: undefined }),
+    ...(isDual && { securityEffectText: undefined }),
     ...(!isDual && { optionName: undefined, optionEffectText: undefined, optionColors: undefined }),
     ...(!isLink && { linkDp: undefined, linkRequirementText: undefined, linkEffectText: undefined }),
   };

@@ -118,7 +118,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.details.optionColorsHint": "玩家己方场上需要有这些颜色才能使用该选项卡。",
   "customCards.editor.details.link": "链接",
   "customCards.editor.details.isLink": "链接卡牌：玩家可将其链接到数码宝贝",
-  "customCards.editor.details.isLinkHint": "卡牌会显示链接栏，取代继承效果和安防效果。",
+  "customCards.editor.details.isLinkHint": "卡牌会显示链接栏，取代继承效果。",
   "customCards.editor.details.linkUnavailable": "双重卡牌或 ACE 不能成为链接卡牌。",
   "customCards.editor.details.linkDp": "链接 DP",
   "customCards.editor.details.linkRequirement": "链接条件",

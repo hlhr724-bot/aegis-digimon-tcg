@@ -124,7 +124,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.optionColorsHint": "オプションを使用するには、自分の場にこれらの色が必要です。",
   "customCards.editor.details.link": "リンク",
   "customCards.editor.details.isLink": "リンクカード: デジモンにリンクできるようにする",
-  "customCards.editor.details.isLinkHint": "カードには進化元効果とセキュリティ効果の代わりにリンク欄が表示されます。",
+  "customCards.editor.details.isLinkHint": "カードには進化元効果の代わりにリンク欄が表示されます。",
   "customCards.editor.details.linkUnavailable": "デュアルカードとACEはリンクカードにできません。",
   "customCards.editor.details.linkDp": "リンクDP",
   "customCards.editor.details.linkRequirement": "リンク条件",

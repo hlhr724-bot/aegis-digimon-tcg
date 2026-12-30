@@ -124,7 +124,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.optionColorsHint": "옵션을 사용하려면 자신의 필드에 이 색상들이 필요합니다.",
   "customCards.editor.details.link": "링크",
   "customCards.editor.details.isLink": "링크 카드: 디지몬에 링크할 수 있게 하기",
-  "customCards.editor.details.isLinkHint": "카드에 진화원 효과와 시큐리티 효과 대신 링크 칸이 표시됩니다.",
+  "customCards.editor.details.isLinkHint": "카드에 진화원 효과 대신 링크 칸이 표시됩니다.",
   "customCards.editor.details.linkUnavailable": "듀얼 카드와 ACE는 링크 카드가 될 수 없습니다.",
   "customCards.editor.details.linkDp": "링크 DP",
   "customCards.editor.details.linkRequirement": "링크 조건",

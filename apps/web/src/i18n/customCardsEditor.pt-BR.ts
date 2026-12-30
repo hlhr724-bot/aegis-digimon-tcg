@@ -125,8 +125,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.details.optionColorsHint": "Os jogadores precisam destas cores no seu lado para usar a Option.",
   "customCards.editor.details.link": "Link",
   "customCards.editor.details.isLink": "Carta Link: os jogadores podem vinculá-la a um Digimon",
-  "customCards.editor.details.isLinkHint":
-    "A carta mostra uma caixa de Link no lugar dos efeitos herdado e de segurança.",
+  "customCards.editor.details.isLinkHint": "A carta mostra uma caixa de Link no lugar do efeito herdado.",
   "customCards.editor.details.linkUnavailable": "Uma carta Dual ou ACE não pode ser uma carta Link.",
   "customCards.editor.details.linkDp": "DP de Link",
   "customCards.editor.details.linkRequirement": "Requisito de Link",

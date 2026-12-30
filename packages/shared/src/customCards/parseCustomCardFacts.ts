@@ -190,7 +190,7 @@ export function parseCustomCardFacts(input: unknown): Result {
   if (isLink) {
     reportFilledFields({
       record: input,
-      fields: isDual || isAce ? linkFields : ["inheritedEffectText", "securityEffectText"],
+      fields: isDual || isAce ? linkFields : ["inheritedEffectText"],
       problems,
     });
   }

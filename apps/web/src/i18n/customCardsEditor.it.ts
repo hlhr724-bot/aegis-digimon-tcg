@@ -128,8 +128,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
     "I giocatori hanno bisogno di questi colori dalla loro parte per usare l'Option.",
   "customCards.editor.details.link": "Link",
   "customCards.editor.details.isLink": "Carta Link: i giocatori possono collegarla a un Digimon",
-  "customCards.editor.details.isLinkHint":
-    "La carta mostra un riquadro Link al posto degli effetti ereditato e di sicurezza.",
+  "customCards.editor.details.isLinkHint": "La carta mostra un riquadro Link al posto dell’effetto ereditato.",
   "customCards.editor.details.linkUnavailable": "Una carta Dual o ACE non può essere una carta Link.",
   "customCards.editor.details.linkDp": "DP Link",
   "customCards.editor.details.linkRequirement": "Requisito Link",

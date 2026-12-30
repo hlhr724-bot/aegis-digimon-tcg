@@ -18,7 +18,7 @@ export function listTextSections(
     return [EFFECT, OPTION];
   }
   if (isLinkDraft(facts)) {
-    return [EFFECT, LINK];
+    return [EFFECT, SECURITY, LINK];
   }
   return facts.overflowMemory === undefined ? [EFFECT, INHERITED, SECURITY] : [EFFECT, INHERITED];
 }

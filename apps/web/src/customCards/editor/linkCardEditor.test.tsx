@@ -1,5 +1,6 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { CardKind } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -47,7 +48,7 @@ afterEach(() => {
 });
 
 describe("Link cards in the card editor", () => {
-  it("swaps the inherited and security texts for the link fields and saves them", async () => {
+  it("swaps the inherited text for the link fields, keeps the security text and saves them", async () => {
     const { savedCards } = openCardEditor({
       set: createSetWithFacts({ effectText: undefined, inheritedEffectText: "[Your Turn] Sing." }),
       cardNumber: 1,
@@ -55,7 +56,7 @@ describe("Link cards in the card editor", () => {
     await screen.findByLabelText("Card name");
     fireEvent.click(getSwitch(LINK));
     expect(screen.queryByLabelText("Inherited effect")).toBeNull();
-    expect(screen.queryByLabelText("Security effect")).toBeNull();
+    type("Security effect", "[Security] Add this card to the hand.");
     expect(screen.getByLabelText<HTMLInputElement>("Link DP").value).toBe("2000");
     type("Link DP", "4000");
     type("Link requirement", REQUIREMENT);
@@ -66,6 +67,7 @@ describe("Link cards in the card editor", () => {
       linkDp: 4000,
       linkRequirementText: REQUIREMENT,
       linkEffectText: LINK_TEXT,
+      securityEffectText: "[Security] Add this card to the hand.",
     });
     expect(savedCards[0]?.facts).not.toHaveProperty("inheritedEffectText");
   });
@@ -136,6 +138,43 @@ describe("Link cards in the card editor", () => {
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({
       effects: [{ trigger: "WhenLinking", isLinked: true }],
+    });
+  });
+
+  describe("with a [Security] sentence in the main text", () => {
+    const text =
+      "[Security] Place this card under 1 of your [Sea Beast] trait Digimon as its bottom digivolution card.";
+    const clause = { text, match: CustomClauseMatch.NONE.value, cardIds: [] };
+    const securityEffect = {
+      trigger: "Security",
+      isSecurity: true,
+      actions: [{ kind: "Draw", controller: "mine", amount: 1 }],
+    };
+    const openWithScript = async (script: string | null) => {
+      const set = createSetWithFacts({ ...LINK_FACTS, linkEffectText: undefined, effectText: text });
+      set.cards[0]!.script = script;
+      openCardEditor({ set, cardNumber: 1, suggest: () => createSuggestion({ clause }) });
+      await screen.findByLabelText("Card name");
+      openEffects();
+    };
+    const expectOneSection = async () => {
+      expect(await screen.findByText("When this card is checked in security")).toBeTruthy();
+      expect(screen.queryByRole("region", { name: "Security effect" })).toBeNull();
+    };
+
+    it("builds the security effect next to the sentence", async () => {
+      await openWithScript(null);
+      fireEvent.click(await screen.findByRole("button", { name: "Build this effect" }));
+      await expectOneSection();
+      expect(screen.getByRole("button", { name: "Add effect to this sentence" })).toBeTruthy();
+    });
+
+    it("joins an earlier security effect with a sentence that was printed only", async () => {
+      const printedOnlyClauses = [{ section: CustomTextSection.EFFECT.value, text, occurrence: 0 }];
+      await openWithScript(JSON.stringify({ effects: [securityEffect], printedOnlyClauses }));
+      fireEvent.click(await screen.findByRole("button", { name: "Undo printed only" }));
+      await expectOneSection();
+      expect(screen.getByRole("button", { name: "Add effect to this sentence" })).toBeTruthy();
     });
   });
 

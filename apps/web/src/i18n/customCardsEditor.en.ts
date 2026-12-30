@@ -121,7 +121,7 @@ export const customCardsEditorEn = {
   "customCards.editor.details.optionColorsHint": "Players need these colors on their side to use the Option.",
   "customCards.editor.details.link": "Link",
   "customCards.editor.details.isLink": "Link card: players can link it to a Digimon",
-  "customCards.editor.details.isLinkHint": "The card prints a link box in place of the inherited and security effects.",
+  "customCards.editor.details.isLinkHint": "The card prints a link box in place of the inherited effect.",
   "customCards.editor.details.linkUnavailable": "A Dual Card or an ACE cannot be a Link card.",
   "customCards.editor.details.linkDp": "Link DP",
   "customCards.editor.details.linkRequirement": "Link requirement",

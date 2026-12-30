@@ -58,6 +58,6 @@ export function getPrintedFacts(facts: CustomCardFacts): CustomCardFacts {
     ...(isDual && { optionName, optionEffectText, optionColors }),
     ...(isLink && { linkDp, linkRequirementText, linkEffectText }),
     ...(!isDual && !isLink && !isToken && { inheritedEffectText }),
-    ...(!isDual && !isLink && !isToken && overflowMemory === undefined && { securityEffectText }),
+    ...(!isDual && !isToken && overflowMemory === undefined && { securityEffectText }),
   };
 }

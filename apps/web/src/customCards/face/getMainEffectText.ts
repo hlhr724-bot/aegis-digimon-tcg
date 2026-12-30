@@ -14,9 +14,11 @@ export function getMainEffectText({
   effectText = "",
   inheritedEffectText,
   securityEffectText,
+  linkDp,
 }: CustomCardFacts): string {
   const securityText = securityEffectText?.trim();
-  if (!securityText || !inheritedEffectText?.trim()) {
+  const isFootTaken = linkDp !== undefined || Boolean(inheritedEffectText?.trim());
+  if (!securityText || !isFootTaken) {
     return effectText.trim();
   }
   const lines = effectText.split("\n").filter((line) => line.trim() !== "");

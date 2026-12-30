@@ -126,8 +126,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.optionColorsHint": "Pemain memerlukan warna ini di sisinya untuk menggunakan Option.",
   "customCards.editor.details.link": "Link",
   "customCards.editor.details.isLink": "Kartu Link: pemain dapat me-Link kartu ini ke Digimon",
-  "customCards.editor.details.isLinkHint":
-    "Kartu ini menampilkan kotak Link sebagai ganti inherited effect dan efek security.",
+  "customCards.editor.details.isLinkHint": "Kartu ini menampilkan kotak Link sebagai ganti inherited effect.",
   "customCards.editor.details.linkUnavailable": "Kartu Dual atau ACE tidak bisa menjadi kartu Link.",
   "customCards.editor.details.linkDp": "DP Link",
   "customCards.editor.details.linkRequirement": "Syarat Link",

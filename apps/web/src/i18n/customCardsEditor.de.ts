@@ -131,8 +131,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
     "Spieler brauchen diese Farben auf ihrer Seite, um die Option zu verwenden.",
   "customCards.editor.details.link": "Link",
   "customCards.editor.details.isLink": "Link-Karte: Spieler können sie mit einem Digimon verlinken",
-  "customCards.editor.details.isLinkHint":
-    "Die Karte zeigt ein Link-Feld anstelle des vererbten Effekts und des Security-Effekts.",
+  "customCards.editor.details.isLinkHint": "Die Karte zeigt ein Link-Feld anstelle des vererbten Effekts.",
   "customCards.editor.details.linkUnavailable": "Eine Dual-Karte oder ein ACE kann keine Link-Karte sein.",
   "customCards.editor.details.linkDp": "Link-DP",
   "customCards.editor.details.linkRequirement": "Link-Anforderung",

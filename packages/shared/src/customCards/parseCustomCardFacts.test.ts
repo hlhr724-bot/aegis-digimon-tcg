@@ -188,6 +188,11 @@ describe("special card types", () => {
     expect(definition).not.toHaveProperty("linkEffectText");
   });
 
+  it("accepts a security effect on a Link card", () => {
+    const securityEffectText = "[Security] Activate this card's [Main] effects.";
+    expect(build({ ...digimon, ...linkSide, securityEffectText })).toMatchObject({ securityEffectText, linkDp: 2000 });
+  });
+
   it.each([1000, 7000, 10_000])("accepts a link DP of %i and no link effect", (linkDp) => {
     const { linkEffectText: _linkEffectText, ...withoutEffect } = linkSide;
     const definition = build({ ...digimon, ...withoutEffect, linkDp });
@@ -309,7 +314,6 @@ describe("rejected facts", () => {
     [{ ...linkSide, linkRequirementText: `[Link] [${"x".repeat(90)}]: Cost 1` }, ["linkRequirementText"], "too_long"],
     [{ ...linkSide, linkEffectText: "x".repeat(1001) }, ["linkEffectText"], "too_long"],
     [{ ...linkSide, inheritedEffectText: "Draw 1." }, ["inheritedEffectText"], "not_applicable"],
-    [{ ...linkSide, securityEffectText: "Draw 1." }, ["securityEffectText"], "not_applicable"],
     [{ linkDp: 2000, ...optionSide }, ["linkDp"], "not_applicable"],
     [{ linkDp: 2000, overflowMemory: 3 }, ["linkDp"], "not_applicable"],
   ])("reports %j at %j as %s", (change, path, code) => {
