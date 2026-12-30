@@ -1,4 +1,4 @@
-export type ScriptTextKind = "prose" | "name" | "cardId" | "binds" | "reads" | "label";
+export type ScriptTextKind = "prose" | "name" | "cardId" | "binds" | "reads" | "label" | "customKeyword";
 
 export interface ScriptNumberRange {
   min: number;

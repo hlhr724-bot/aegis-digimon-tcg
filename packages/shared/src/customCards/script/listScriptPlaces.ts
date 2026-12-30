@@ -24,7 +24,7 @@ function isPointer({ value }: ScriptNode): boolean {
 }
 
 export function listScriptPlaces({ script, effectIndex }: Params): ScriptPlace[] {
-  const { nodes } = checkScriptGrammar(getAuthorScript(script) as unknown as ScriptValue);
+  const { nodes } = checkScriptGrammar({ script: getAuthorScript(script) as unknown as ScriptValue });
   const effectNodes = nodes.filter(({ path }) => path[0] === "effects" && path[1] === effectIndex);
   return effectNodes.flatMap((node): ScriptPlace[] => {
     if (node.familyName === "CardEffect") {

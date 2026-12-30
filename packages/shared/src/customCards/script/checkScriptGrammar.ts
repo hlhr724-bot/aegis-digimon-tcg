@@ -54,6 +54,7 @@ function createChecker() {
   const nodes: ScriptNode[] = [];
   const reads: Reference[] = [];
   const binds: string[] = [];
+  const keywordReferences: Reference[] = [];
 
   function suggest(params: { value: string; candidates: readonly string[] }): { suggestion?: string } {
     const suggestion = problems.length < customScriptLimits.reportedProblemsMax ? findNearestValue(params) : undefined;
@@ -83,6 +84,9 @@ function createChecker() {
       }
       if (shape.text === "binds") {
         binds.push(value);
+      }
+      if (shape.text === "customKeyword") {
+        keywordReferences.push({ name: value, path });
       }
       return;
     }
@@ -261,13 +265,25 @@ function createChecker() {
     }
   }
 
-  return { checkObject, checkReferences, problems, nodes };
+  function checkKeywordReferences(keywordNames: readonly string[]): void {
+    for (const { name, path } of keywordReferences.filter((reference) => !keywordNames.includes(reference.name))) {
+      problems.push({
+        code: CustomScriptProblemCode.UNKNOWN_REFERENCE.value,
+        path,
+        expected: { values: [...keywordNames] },
+        ...suggest({ value: name, candidates: keywordNames }),
+      });
+    }
+  }
+
+  return { checkObject, checkReferences, checkKeywordReferences, problems, nodes };
 }
 
+type Params = { script: ScriptValue; keywordNames?: readonly string[] };
 type Result = { problems: CustomScriptProblem[]; nodes: ScriptNode[] };
 
-export function checkScriptGrammar(script: ScriptValue): Result {
-  const { checkObject, checkReferences, problems, nodes } = createChecker();
+export function checkScriptGrammar({ script, keywordNames }: Params): Result {
+  const { checkObject, checkReferences, checkKeywordReferences, problems, nodes } = createChecker();
   if (!isScriptObject(script)) {
     return {
       problems: [{ code: CustomScriptProblemCode.WRONG_TYPE.value, path: [], expected: { types: ["object"] } }],
@@ -276,5 +292,8 @@ export function checkScriptGrammar(script: ScriptValue): Result {
   }
   checkObject({ value: script, familyName: "CompiledCard", path: [] });
   checkReferences();
+  if (keywordNames !== undefined) {
+    checkKeywordReferences(keywordNames);
+  }
   return { problems, nodes };
 }

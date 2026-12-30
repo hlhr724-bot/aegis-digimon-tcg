@@ -77,7 +77,7 @@ describe("custom script readback", () => {
     const uncovered = new Map<string, number>();
     let total = 0;
     for (const [, script] of officialScripts) {
-      for (const { familyName, value } of checkScriptGrammar(script as unknown as ScriptValue).nodes) {
+      for (const { familyName, value } of checkScriptGrammar({ script: script as unknown as ScriptValue }).nodes) {
         const family = officialScriptGrammar.families[familyName];
         if (familyName !== "Action" || family === undefined) {
           continue;

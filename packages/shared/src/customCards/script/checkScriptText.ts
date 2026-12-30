@@ -1,3 +1,4 @@
+import { customKeywordNamePattern } from "#shared/customCards/customKeywordNamePattern";
 import { getScriptTextMaxLength } from "#shared/customCards/script/getScriptTextMaxLength";
 import type { ScriptTextKind } from "#shared/customCards/script/ScriptGrammar";
 
@@ -13,6 +14,9 @@ function hasAllowedCharacters({ value, kind }: Params): boolean {
   }
   if (kind === "name") {
     return !UNSAFE_CHARACTERS.test(value);
+  }
+  if (kind === "customKeyword") {
+    return customKeywordNamePattern.test(value);
   }
   return kind === "cardId" ? CARD_ID_PATTERN.test(value) : REFERENCE_PATTERN.test(value);
 }

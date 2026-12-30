@@ -215,6 +215,9 @@ function readPrimitive({
   if (typeof value === "string" && (shape.text === "name" || shape.text === "cardId")) {
     return [buildText({ name: "generic.name", params: { value: [segment] } })];
   }
+  if (shape.text === "customKeyword") {
+    return [buildText({ name: "KeywordRef", params: { keyword: [segment] } })];
+  }
   return shape.text === "prose" ? [buildText({ name: "generic.quote", params: { value: [segment] } })] : [segment];
 }
 
