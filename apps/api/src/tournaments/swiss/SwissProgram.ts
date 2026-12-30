@@ -2,6 +2,7 @@ import { isSealedFieldReady } from "#api/tournaments/sealed/isSealedFieldReady";
 import { TournamentRoundStartMode } from "@aegis/shared/tournaments/TournamentRoundStartMode";
 import { grantTournamentTrophies } from "#api/achievements/grantTournamentTrophies";
 import { buildTournamentRules } from "#api/tournaments/rules/buildTournamentRules";
+import { getJoinDeadlineAt } from "#api/tournaments/rules/getJoinDeadlineAt";
 import { pairRoundRobinRound } from "#api/tournaments/pairing/pairRoundRobinRound";
 import type { SwissBye, SwissPairing } from "#api/tournaments/pairing/pairSwissRound";
 import { playsScoredRounds } from "@aegis/shared/tournaments/playsScoredRounds";
@@ -486,7 +487,7 @@ export class SwissProgram {
     );
 
     const accountOfParticipant = new Map(roster.map((participant) => [participant.id, participant.accountId]));
-    const joinDeadlineAt = now + joinGraceMs(tournament.rules);
+    const joinDeadlineAt = getJoinDeadlineAt({ rules: tournament.rules ?? buildTournamentRules({ bestOf: 3 }), now });
     let position = 0;
     for (const pairing of result.pairings) {
       await client.query(
@@ -942,10 +943,6 @@ export function standingsConfig(
     );
   }
   return { ...standings, tiebreakers: usable };
-}
-
-function joinGraceMs(rules: TournamentRules | null): number {
-  return rules?.attendance.joinGraceMs ?? buildTournamentRules({ bestOf: 3 }).attendance.joinGraceMs;
 }
 
 /**

@@ -2332,7 +2332,12 @@ const interfaceMessages = {
   "tournaments.clocks.untimedFinal": "Untimed final",
   "tournaments.clocks.final": "Final (minutes)",
   "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.join": "Tempo limite per entrare in partita (minuti)",
+  "tournaments.clocks.untimedJoin": "Nessun limite per entrare in partita",
+  "tournaments.clocks.untimedJoinHint":
+    "I giocatori possono entrare in ogni partita in qualsiasi momento. Se qualcuno non si presenta, l'organizzatore deve decidere la partita.",
+  "tournaments.reason.clockSettingsInvalid":
+    "Usa minuti interi: turni e tempo limite per entrare da 1 a 240, tempo supplementare da 0 a 60.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

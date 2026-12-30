@@ -2401,7 +2401,12 @@ const interfaceMessages = {
   "tournaments.clocks.untimedFinal": "Untimed final",
   "tournaments.clocks.final": "Final (minutes)",
   "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.join": "대전 참가 제한 시간(분)",
+  "tournaments.clocks.untimedJoin": "대전 참가 시간 제한 없음",
+  "tournaments.clocks.untimedJoinHint":
+    "플레이어는 언제든지 각 대전에 참가할 수 있습니다. 상대가 나타나지 않으면 주최자가 결과를 정해야 합니다.",
+  "tournaments.reason.clockSettingsInvalid":
+    "분 단위 정수를 입력하세요. 라운드와 참가 제한 시간은 1~240, 연장은 0~60입니다.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

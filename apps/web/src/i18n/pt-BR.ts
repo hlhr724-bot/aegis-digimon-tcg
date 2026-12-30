@@ -2180,7 +2180,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   "tournaments.clocks.untimedFinal": "Final sem limite de tempo",
   "tournaments.clocks.final": "Final (minutos)",
   "tournaments.clocks.overtime": "Prorrogação (minutos)",
-  "tournaments.reason.clockSettingsInvalid": "Use minutos inteiros: rodadas de 1 a 240 e prorrogação de 0 a 60.",
+  "tournaments.clocks.join": "Prazo para entrar na partida (minutos)",
+  "tournaments.clocks.untimedJoin": "Sem prazo para entrar na partida",
+  "tournaments.clocks.untimedJoinHint":
+    "Os jogadores podem entrar em cada partida a qualquer momento. Se alguém não aparecer, o organizador precisa decidir a partida.",
+  "tournaments.reason.clockSettingsInvalid":
+    "Use minutos inteiros: rodadas e prazo para entrar de 1 a 240 e prorrogação de 0 a 60.",
   "tournaments.create.password": "Senha do evento (opcional)",
   "tournaments.detail.password": "Senha do evento",
   "tournaments.passwordProtected": "Protegido por senha",

@@ -1,6 +1,7 @@
 import type { TournamentRules } from "@aegis/shared/tournaments/index";
 import { TournamentRoundStartMode } from "@aegis/shared/tournaments/TournamentRoundStartMode";
 import { grantTournamentTrophies } from "#api/achievements/grantTournamentTrophies";
+import { getJoinDeadlineAt } from "#api/tournaments/rules/getJoinDeadlineAt";
 import { randomUUID } from "node:crypto";
 import type { LedgerEntry, MatchOutcome, ParticipantKind, PhaseKind } from "@aegis/shared";
 import type { PoolClient } from "pg";
@@ -541,7 +542,7 @@ export class EliminationStore {
         : row?.rules_snapshot;
     return {
       mode: row?.round_start_mode ?? TournamentRoundStartMode.AUTOMATIC.value,
-      joinDeadlineAt: rules ? now + rules.attendance.joinGraceMs : null,
+      joinDeadlineAt: rules ? getJoinDeadlineAt({ rules, now }) : null,
     };
   }
 

@@ -397,6 +397,8 @@ describe("tournament creation form", () => {
     fireEvent.click(screen.getByRole("switch", { name: /Customize timers/ }));
     fireEvent.change(screen.getByLabelText("Swiss round (minutes)"), { target: { value: "30" } });
     fireEvent.change(screen.getByLabelText("Overtime (minutes)"), { target: { value: "10" } });
+    expect(screen.getByLabelText<HTMLInputElement>("Time limit to join a match (minutes)").value).toBe("5");
+    fireEvent.click(screen.getByRole("switch", { name: /No time limit to join a match/ }));
 
     fireEvent.click(screen.getByRole("button", { name: "Create tournament" }));
 
@@ -414,6 +416,7 @@ describe("tournament creation form", () => {
       eliminationMinutes: 55,
       finalMinutes: null,
       overtimeMinutes: 10,
+      joinMinutes: null,
     });
   });
 

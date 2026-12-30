@@ -2423,7 +2423,11 @@ const interfaceMessages = {
   "tournaments.clocks.untimedFinal": "Untimed final",
   "tournaments.clocks.final": "Final (minutes)",
   "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.join": "対戦への参加期限(分)",
+  "tournaments.clocks.untimedJoin": "対戦への参加期限なし",
+  "tournaments.clocks.untimedJoinHint":
+    "プレイヤーはいつでも各対戦に参加できます。相手が現れない場合は、主催者が結果を決めます。",
+  "tournaments.reason.clockSettingsInvalid": "整数の分で入力してください。ラウンドと参加期限は1~240、延長は0~60です。",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

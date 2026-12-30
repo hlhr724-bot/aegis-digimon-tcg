@@ -12,7 +12,8 @@ export function isTournamentClockSettings(value: unknown): value is TournamentCl
     typeof settings.overtimeMinutes === "number" &&
     Number.isInteger(settings.overtimeMinutes) &&
     settings.overtimeMinutes >= 0 &&
-    settings.overtimeMinutes <= 60
+    settings.overtimeMinutes <= 60 &&
+    (settings.joinMinutes === undefined || settings.joinMinutes === null || isDuration(settings.joinMinutes))
   );
 }
 

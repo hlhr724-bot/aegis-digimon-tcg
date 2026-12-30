@@ -2438,7 +2438,12 @@ const interfaceMessages = {
   "tournaments.clocks.untimedFinal": "Untimed final",
   "tournaments.clocks.final": "Final (minutes)",
   "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.join": "Batas waktu bergabung ke pertandingan (menit)",
+  "tournaments.clocks.untimedJoin": "Tanpa batas waktu bergabung",
+  "tournaments.clocks.untimedJoinHint":
+    "Pemain dapat bergabung ke setiap pertandingan kapan saja. Jika ada yang tidak hadir, penyelenggara harus memutuskan hasilnya.",
+  "tournaments.reason.clockSettingsInvalid":
+    "Gunakan menit bulat: ronde dan batas waktu bergabung dari 1 sampai 240, perpanjangan dari 0 sampai 60.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

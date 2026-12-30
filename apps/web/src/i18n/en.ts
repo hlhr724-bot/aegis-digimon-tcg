@@ -2166,7 +2166,12 @@ export const en = {
   "tournaments.clocks.untimedFinal": "Untimed final",
   "tournaments.clocks.final": "Final (minutes)",
   "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.join": "Time limit to join a match (minutes)",
+  "tournaments.clocks.untimedJoin": "No time limit to join a match",
+  "tournaments.clocks.untimedJoinHint":
+    "Players can join each match at any time. If someone never shows up, the organizer must decide the match.",
+  "tournaments.reason.clockSettingsInvalid":
+    "Use whole minutes: rounds and the time limit to join from 1 to 240, overtime from 0 to 60.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

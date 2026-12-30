@@ -7,11 +7,14 @@ type Props = {
   onChange: (value: TournamentClockSettings | undefined) => void;
 };
 
+const DEFAULT_JOIN_MINUTES = 5;
+
 const DEFAULT_CLOCKS: TournamentClockSettings = {
   roundMinutes: 45,
   eliminationMinutes: 55,
   finalMinutes: null,
   overtimeMinutes: 5,
+  joinMinutes: DEFAULT_JOIN_MINUTES,
 };
 
 export function TournamentClockFields({ value, onChange }: Props) {
@@ -65,6 +68,22 @@ export function TournamentClockFields({ value, onChange }: Props) {
             value={value.overtimeMinutes}
             onChange={(event) => onChange({ ...value, overtimeMinutes: Number(event.target.value) })}
           />
+          <Switch
+            checked={value.joinMinutes === null}
+            onChange={(untimed) => onChange({ ...value, joinMinutes: untimed ? null : DEFAULT_JOIN_MINUTES })}
+            label={t("tournaments.clocks.untimedJoin")}
+            description={t("tournaments.clocks.untimedJoinHint")}
+          />
+          {value.joinMinutes === null ? null : (
+            <Field
+              label={t("tournaments.clocks.join")}
+              type="number"
+              min={1}
+              max={240}
+              value={value.joinMinutes ?? DEFAULT_JOIN_MINUTES}
+              onChange={(event) => onChange({ ...value, joinMinutes: Number(event.target.value) })}
+            />
+          )}
         </>
       ) : null}
     </section>

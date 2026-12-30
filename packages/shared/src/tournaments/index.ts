@@ -82,7 +82,7 @@ export type TournamentRules = {
     overtimeMs: number;
   };
   attendance: {
-    joinGraceMs: number;
+    joinGraceMs: number | null;
     gameLossAtMs: number | null;
     matchLossAtMs: number;
   };

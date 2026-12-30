@@ -121,6 +121,21 @@ describe("validateCreateTournament", () => {
     );
   });
 
+  it.each([
+    { joinMinutes: undefined, attendance: { joinGraceMs: 300_000, gameLossAtMs: 300_000, matchLossAtMs: 600_000 } },
+    { joinMinutes: 30, attendance: { joinGraceMs: 1_800_000, gameLossAtMs: 1_800_000, matchLossAtMs: 2_100_000 } },
+    { joinMinutes: null, attendance: { joinGraceMs: null, gameLossAtMs: 300_000, matchLossAtMs: 600_000 } },
+  ])("freezes a join limit of $joinMinutes minutes", ({ joinMinutes, attendance }) => {
+    const clocks = { roundMinutes: 45, eliminationMinutes: 55, finalMinutes: null, overtimeMinutes: 5, joinMinutes };
+    const result = validateCreateTournament(competitive({ clocks }), CREATED_AT);
+    expect(result.ok && result.value.rules.attendance).toEqual(attendance);
+  });
+
+  it.each([0, 241, 1.5])("rejects a join limit of %s minutes", (joinMinutes) => {
+    const clocks = { roundMinutes: 45, eliminationMinutes: 55, finalMinutes: null, overtimeMinutes: 5, joinMinutes };
+    expect(codes(competitive({ clocks }))).toEqual(["clock_settings_invalid"]);
+  });
+
   it("names the offending field on every rejection", () => {
     const result = validateCreateTournament(competitive({ bestOf: 2 as never }), CREATED_AT);
     expect(result.ok).toBe(false);
