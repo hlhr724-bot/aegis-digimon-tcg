@@ -204,6 +204,7 @@ import { pendingFateBadges } from "./pendingFate";
 import { useEffectConfirmationHold } from "./effectConfirmationHold";
 import { findEffectSourceMarks } from "@/game/effectMarks/findEffectSourceMarks";
 import { useFieldReferenceVisible } from "@/design/fieldReference/useFieldReferenceVisible";
+import { WatchedPlayersProvider } from "@/game/watchedPlayers/WatchedPlayersProvider";
 import { FieldCopyLabelsProvider } from "@/design/fieldReference/FieldCopyLabelsProvider";
 
 export type SeriesDeckPickerParams = Pick<
@@ -2595,9 +2596,15 @@ function GameScreenSession({
   );
   return (
     <>
-      <FieldCopyLabelsProvider labels={fieldCopyLabels}>
-        <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
-      </FieldCopyLabelsProvider>
+      <WatchedPlayersProvider
+        spectating={spectating}
+        viewerName={seatNames[you.seat as Seat]}
+        opponentName={seatNames[opp.seat as Seat]}
+      >
+        <FieldCopyLabelsProvider labels={fieldCopyLabels}>
+          <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
+        </FieldCopyLabelsProvider>
+      </WatchedPlayersProvider>
       {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
         <MatchConnectionNotice connection={liveConnection} />
       ) : null}

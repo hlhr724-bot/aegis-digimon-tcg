@@ -1,3 +1,5 @@
+import { Side } from "@/game/side";
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { CardKind } from "@aegis/shared/schema/enums";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -96,6 +98,7 @@ export function FieldEffectsIndicator({
 }) {
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
   const effects = readFieldEffects(json);
   const anchor = useRef<HTMLSpanElement>(null);
   const details = useRef<HTMLDetailsElement>(null);
@@ -193,7 +196,9 @@ export function FieldEffectsIndicator({
       document.removeEventListener("keydown", dismissWithEscape);
     };
   }, [effects.length]);
-  const title = t(ownField ? "game.fieldEffects.yours" : "game.fieldEffects.opponent");
+  const title =
+    watchedPlayers?.[ownField ? Side.Viewer : Side.Opponent] ??
+    t(ownField ? "game.fieldEffects.yours" : "game.fieldEffects.opponent");
   function label(effect: FieldEffectView): string {
     if (effect.kind === "dp")
       return `DP ${Number(effect.value) >= 0 ? "+" : "−"}${Math.abs(Number(effect.value)).toLocaleString()}`;

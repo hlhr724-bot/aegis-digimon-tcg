@@ -1469,6 +1469,7 @@ const interfaceMessages = {
   "game.counter.trash": "トラッシュ: {count}枚",
   "game.yourTurnEnded": "あなたのターンが終了しました",
   "game.opponentsTurn": "相手のターン",
+  "game.playerTurn": "{name}のターン",
   "game.yourTurn": "あなたのターン",
   "game.titleAlert": "あなたの番です！",
   "game.acting.you": "あなたの番",
@@ -1485,10 +1486,13 @@ const interfaceMessages = {
   "game.breedingArea": "育成エリア",
   "game.yourBattleArea": "あなたのバトルエリア",
   "game.oppBattleArea": "相手のバトルエリア",
+  "game.playerBattleArea": "{name}のバトルエリア",
   "game.yourDigimonArea": "あなたのデジモン",
   "game.oppDigimonArea": "相手のデジモン",
+  "game.playerDigimonArea": "{name}のデジモン",
   "game.yourSupportArea": "あなたのテイマーとオプション",
   "game.oppSupportArea": "相手のテイマーとオプション",
+  "game.playerSupportArea": "{name}のテイマーとオプション",
   "game.fieldCopies": "{count}枚",
   "game.fieldCopiesHint":
     "同じカードは1枚にまとめて表示されます。タップすると1枚を使用します。効果で選ばれたカードは自動的に分かれて表示されます。",
@@ -2230,6 +2234,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "一番上のカードをトラッシュしました",
   "notice.stackStripSentence.trashTop.you": "{source}があなたの{card}をデジモンの上からトラッシュしました",
   "notice.stackStripSentence.trashTop.opp": "{source}が相手の{card}をデジモンの上からトラッシュしました",
+  "notice.stackStripSentence.trashTop.player": "{source}が{player}の{card}をデジモンの上からトラッシュしました",
   "notice.keywordDescription.scapegoat":
     "このデジモンが自分の効果以外で消滅するとき、自分の他のデジモン1体を消滅させることで、その消滅を防ぐ。",
   "notice.keywordDescription.decoy":

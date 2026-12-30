@@ -1197,6 +1197,7 @@ export const es: Record<keyof typeof en, string> = {
   "game.counter.trash": "Descarte: {count} cartas descartadas",
   "game.yourTurnEnded": "Tu turno terminó",
   "game.opponentsTurn": "Turno del oponente",
+  "game.playerTurn": "Turno de {name}",
   "game.yourTurn": "Tu turno",
   "game.titleAlert": "¡Te toca!",
   "game.acting.you": "Te toca",
@@ -1213,10 +1214,13 @@ export const es: Record<keyof typeof en, string> = {
   "game.breedingArea": "Área de crianza",
   "game.yourBattleArea": "Tu área de batalla",
   "game.oppBattleArea": "Área de batalla del oponente",
+  "game.playerBattleArea": "Área de batalla de {name}",
   "game.yourDigimonArea": "Tus Digimon",
   "game.oppDigimonArea": "Digimon del oponente",
+  "game.playerDigimonArea": "Digimon de {name}",
   "game.yourSupportArea": "Tus Tamers y Options",
   "game.oppSupportArea": "Tamers y Options del oponente",
+  "game.playerSupportArea": "Tamers y Options de {name}",
   "game.fieldCopies": "{count} copias",
   "game.fieldCopiesHint":
     "Las cartas iguales se muestran como una sola. Al tocarla usas una copia; una carta que elige un efecto se muestra aparte.",
@@ -1948,6 +1952,8 @@ export const es: Record<keyof typeof en, string> = {
   "notice.stackStripSentence.trashTop.you": "{source} descartó tu {card} de la parte superior de su Digimon",
   "notice.stackStripSentence.trashTop.opp":
     "{source} descartó la carta {card} del oponente de la parte superior de su Digimon",
+  "notice.stackStripSentence.trashTop.player":
+    "{source} descartó la carta {card} de {player} de la parte superior de su Digimon",
   "notice.keywordDescription.scapegoat":
     "Cuando este Digimon fuera a ser eliminado por algo que no sean tus efectos, puedes eliminar 1 de tus otros Digimon para evitar esa eliminación.",
   "notice.keywordDescription.decoy":

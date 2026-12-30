@@ -1513,6 +1513,7 @@ const interfaceMessages = {
   "game.counter.trash": "Ablage: {count} abgelegte Karten",
   "game.yourTurnEnded": "Ihr Zug ist beendet",
   "game.opponentsTurn": "Zug des Gegners",
+  "game.playerTurn": "Zug von {name}",
   "game.yourTurn": "Ihr Zug",
   "game.titleAlert": "Sie sind am Zug!",
   "game.acting.you": "Sie sind dran",
@@ -1529,10 +1530,13 @@ const interfaceMessages = {
   "game.breedingArea": "Aufzuchtbereich",
   "game.yourBattleArea": "Ihr Kampfbereich",
   "game.oppBattleArea": "Kampfbereich des Gegners",
+  "game.playerBattleArea": "Kampfbereich von {name}",
   "game.yourDigimonArea": "Ihre Digimon",
   "game.oppDigimonArea": "Digimon des Gegners",
+  "game.playerDigimonArea": "Digimon von {name}",
   "game.yourSupportArea": "Ihre Tamer und Optionen",
   "game.oppSupportArea": "Tamer und Optionen des Gegners",
+  "game.playerSupportArea": "Tamer und Optionen von {name}",
   "game.fieldCopies": "{count} Kopien",
   "game.fieldCopiesHint":
     "Identische Karten werden als eine angezeigt. Ein Tippen verwendet eine Kopie; eine Karte, die ein Effekt auswählt, wird einzeln herausgestellt.",
@@ -2286,6 +2290,8 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "Oberste Karte abgelegt",
   "notice.stackStripSentence.trashTop.you": "{source} hat Ihre Karte {card} oben von ihrem Digimon abgelegt",
   "notice.stackStripSentence.trashTop.opp": "{source} hat die gegnerische Karte {card} oben von ihrem Digimon abgelegt",
+  "notice.stackStripSentence.trashTop.player":
+    "{source} hat die Karte {card} von {player} oben von ihrem Digimon abgelegt",
   "notice.keywordDescription.scapegoat":
     "Wenn dieses Digimon anders als durch Ihre Effekte gelöscht würde, können Sie 1 Ihrer anderen Digimon löschen, um die Löschung zu verhindern.",
   "notice.keywordDescription.decoy":

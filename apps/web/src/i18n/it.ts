@@ -1373,6 +1373,7 @@ const interfaceMessages = {
   "game.counter.trash": "Trash: {count} carte scartate",
   "game.yourTurnEnded": "Il tuo turno è terminato",
   "game.opponentsTurn": "Turno avversario",
+  "game.playerTurn": "Turno di {name}",
   "game.yourTurn": "Il tuo turno",
   "game.titleAlert": "Tocca a te!",
   "game.acting.you": "Tocca a te",
@@ -1389,10 +1390,13 @@ const interfaceMessages = {
   "game.breedingArea": "Area di allevamento",
   "game.yourBattleArea": "La tua area di battaglia",
   "game.oppBattleArea": "Area di battaglia avversaria",
+  "game.playerBattleArea": "Area di battaglia di {name}",
   "game.yourDigimonArea": "I tuoi Digimon",
   "game.oppDigimonArea": "Digimon avversari",
+  "game.playerDigimonArea": "Digimon di {name}",
   "game.yourSupportArea": "I tuoi Tamer e Option",
   "game.oppSupportArea": "Tamer e Option avversari",
+  "game.playerSupportArea": "Tamer e Option di {name}",
   "game.fieldCopies": "{count} copie",
   "game.fieldCopiesHint":
     "Le carte identiche sono mostrate insieme. Toccare usa una copia; una carta scelta da un effetto viene mostrata separatamente.",
@@ -2137,6 +2141,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "Carta superiore scartata",
   "notice.stackStripSentence.trashTop.you": "{source} ha scartato il tuo {card} dalla cima del Digimon",
   "notice.stackStripSentence.trashTop.opp": "{source} ha scartato il {card} avversario dalla cima del Digimon",
+  "notice.stackStripSentence.trashTop.player": "{source} ha scartato il {card} di {player} dalla cima del Digimon",
   "notice.keywordDescription.scapegoat":
     "Quando questo Digimon sta per essere eliminato, tranne dai tuoi effetti, puoi eliminare un altro tuo Digimon per impedirne l'eliminazione.",
   "notice.keywordDescription.decoy":

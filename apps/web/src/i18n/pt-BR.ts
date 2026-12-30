@@ -1209,6 +1209,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.counter.trash": "Lixo: {count} cartas descartadas",
   "game.yourTurnEnded": "Seu turno terminou",
   "game.opponentsTurn": "Turno do oponente",
+  "game.playerTurn": "Turno de {name}",
   "game.yourTurn": "Seu turno",
   "game.titleAlert": "Sua vez!",
   "game.acting.you": "Sua vez",
@@ -1225,10 +1226,13 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.breedingArea": "Área de criação",
   "game.yourBattleArea": "Sua área de batalha",
   "game.oppBattleArea": "Área de batalha do oponente",
+  "game.playerBattleArea": "Área de batalha de {name}",
   "game.yourDigimonArea": "Seus Digimon",
   "game.oppDigimonArea": "Digimon do oponente",
+  "game.playerDigimonArea": "Digimon de {name}",
   "game.yourSupportArea": "Seus Tamers e Options",
   "game.oppSupportArea": "Tamers e Options do oponente",
+  "game.playerSupportArea": "Tamers e Options de {name}",
   "game.fieldCopies": "{count} cópias",
   "game.fieldCopiesHint":
     "Cartas iguais aparecem como uma só. Tocar nela usa uma cópia; uma carta escolhida por um efeito aparece separada.",
@@ -1979,6 +1983,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "notice.stackStrip.trashTop": "Carta do topo enviada ao lixo",
   "notice.stackStripSentence.trashTop.you": "{source} enviou seu {card} do topo do Digimon ao lixo",
   "notice.stackStripSentence.trashTop.opp": "{source} enviou o {card} do oponente do topo do Digimon ao lixo",
+  "notice.stackStripSentence.trashTop.player": "{source} enviou o {card} de {player} do topo do Digimon ao lixo",
   "notice.keywordDescription.scapegoat":
     "Quando este Digimon seria deletado, exceto por seus efeitos, ao deletar 1 dos seus outros Digimon, impeça essa deleção.",
   "notice.keywordDescription.decoy":

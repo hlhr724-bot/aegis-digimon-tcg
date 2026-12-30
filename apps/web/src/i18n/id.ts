@@ -1477,6 +1477,7 @@ const interfaceMessages = {
   "game.counter.trash": "Trash: {count} kartu di trash",
   "game.yourTurnEnded": "Giliran Anda berakhir",
   "game.opponentsTurn": "Giliran lawan",
+  "game.playerTurn": "Giliran {name}",
   "game.yourTurn": "Giliran Anda",
   "game.titleAlert": "Giliran Anda!",
   "game.acting.you": "Giliran Anda",
@@ -1493,10 +1494,13 @@ const interfaceMessages = {
   "game.breedingArea": "Breeding area",
   "game.yourBattleArea": "Battle area Anda",
   "game.oppBattleArea": "Battle area lawan",
+  "game.playerBattleArea": "Battle area {name}",
   "game.yourDigimonArea": "Digimon Anda",
   "game.oppDigimonArea": "Digimon lawan",
+  "game.playerDigimonArea": "Digimon {name}",
   "game.yourSupportArea": "Tamer dan Option Anda",
   "game.oppSupportArea": "Tamer dan Option lawan",
+  "game.playerSupportArea": "Tamer dan Option {name}",
   "game.fieldCopies": "{count} salinan",
   "game.fieldCopiesHint":
     "Kartu identik ditampilkan sebagai satu. Mengetuknya memakai satu salinan; kartu yang dipilih oleh efek dipisahkan sendiri.",
@@ -2244,6 +2248,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "Kartu teratas di-trash",
   "notice.stackStripSentence.trashTop.you": "{source} men-trash {card} Anda dari atas Digimon-nya",
   "notice.stackStripSentence.trashTop.opp": "{source} men-trash {card} lawan dari atas Digimon-nya",
+  "notice.stackStripSentence.trashTop.player": "{source} men-trash {card} milik {player} dari atas Digimon-nya",
   "notice.keywordDescription.scapegoat":
     "Saat Digimon ini akan di-delete selain oleh efek Anda, dengan men-delete 1 Digimon Anda yang lain, cegah delete tersebut.",
   "notice.keywordDescription.decoy":

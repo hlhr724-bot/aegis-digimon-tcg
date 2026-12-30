@@ -1506,6 +1506,7 @@ const interfaceMessages = {
   "game.counter.trash": "Défausse : {count} cartes défaussées",
   "game.yourTurnEnded": "Votre tour est terminé",
   "game.opponentsTurn": "Tour de l'adversaire",
+  "game.playerTurn": "Tour de {name}",
   "game.yourTurn": "Votre tour",
   "game.titleAlert": "À vous de jouer !",
   "game.acting.you": "À vous",
@@ -1522,10 +1523,13 @@ const interfaceMessages = {
   "game.breedingArea": "Zone d'élevage",
   "game.yourBattleArea": "Votre zone de combat",
   "game.oppBattleArea": "Zone de combat de l'adversaire",
+  "game.playerBattleArea": "Zone de combat de {name}",
   "game.yourDigimonArea": "Votre Digimon",
   "game.oppDigimonArea": "Digimon de l'adversaire",
+  "game.playerDigimonArea": "Digimon de {name}",
   "game.yourSupportArea": "Vos Tamers et Options",
   "game.oppSupportArea": "Tamers et Options de l'adversaire",
+  "game.playerSupportArea": "Tamers et Options de {name}",
   "game.fieldCopies": "{count} exemplaires",
   "game.fieldCopiesHint":
     "Les cartes identiques sont affichées comme une seule. Un appui utilise un exemplaire ; une carte choisie par un effet est affichée à part.",
@@ -2279,6 +2283,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "Carte du dessus défaussée",
   "notice.stackStripSentence.trashTop.you": "{source} a défaussé votre {card} du dessus de son Digimon",
   "notice.stackStripSentence.trashTop.opp": "{source} a défaussé le {card} de l'adversaire du dessus de son Digimon",
+  "notice.stackStripSentence.trashTop.player": "{source} a défaussé le {card} de {player} du dessus de son Digimon",
   "notice.keywordDescription.scapegoat":
     "Quand ce Digimon devrait être supprimé autrement que par vos effets, en supprimant 1 de vos autres Digimon, empêchez cette suppression.",
   "notice.keywordDescription.decoy":

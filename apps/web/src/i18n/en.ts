@@ -1200,6 +1200,7 @@ export const en = {
   "game.counter.trash": "Trash: {count} discarded cards",
   "game.yourTurnEnded": "Your turn ended",
   "game.opponentsTurn": "Opponent's turn",
+  "game.playerTurn": "{name}'s turn",
   "game.yourTurn": "Your turn",
   "game.titleAlert": "Your move!",
   "game.acting.you": "Your move",
@@ -1216,10 +1217,13 @@ export const en = {
   "game.breedingArea": "Breeding area",
   "game.yourBattleArea": "Your battle area",
   "game.oppBattleArea": "Opponent's battle area",
+  "game.playerBattleArea": "{name}'s battle area",
   "game.yourDigimonArea": "Your Digimon",
   "game.oppDigimonArea": "Opponent's Digimon",
+  "game.playerDigimonArea": "{name}'s Digimon",
   "game.yourSupportArea": "Your Tamers and Options",
   "game.oppSupportArea": "Opponent's Tamers and Options",
+  "game.playerSupportArea": "{name}'s Tamers and Options",
   "game.fieldCopies": "{count} copies",
   "game.fieldCopiesHint":
     "Identical cards are shown as one. Tapping it uses one copy; a card an effect picks steps out on its own.",
@@ -1967,6 +1971,7 @@ export const en = {
   "notice.stackStrip.trashTop": "Top card trashed",
   "notice.stackStripSentence.trashTop.you": "{source} trashed your {card} from the top of its Digimon",
   "notice.stackStripSentence.trashTop.opp": "{source} trashed the opponent's {card} from the top of its Digimon",
+  "notice.stackStripSentence.trashTop.player": "{source} trashed {player}'s {card} from the top of its Digimon",
   "notice.keywordDescription.scapegoat":
     "When this Digimon would be deleted other than by your effects, by deleting 1 of your other Digimon, prevent that deletion.",
   "notice.keywordDescription.decoy":

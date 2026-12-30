@@ -1,3 +1,4 @@
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { ArenaInputRegion } from "@/game/input/ArenaInputRegion";
 /* The left edge of the field: the opponent's deck and trash at the top, the viewer's
    own security stack at the bottom — the two players' piles on the side each of them
@@ -54,6 +55,7 @@ export function LeftPileColumn({
   onOpenViewerSecurity: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
+  const ownerName = useWatchedPlayers()?.[Side.Viewer];
   return (
     <aside
       className="game-pile-column game-pile-column--left"
@@ -117,7 +119,7 @@ export function LeftPileColumn({
         faceUp={hasFaceUpSecurity(viewer.securityView)}
         securityCards={viewer.securityView}
         landing={securityLanding}
-        label={t("game.yourSecurityPile")}
+        label={ownerName ? t("game.oppSecurityPile", { name: ownerName }) : t("game.yourSecurityPile")}
         refEl={(el) => {
           viewerSecurityRef.current = el;
         }}

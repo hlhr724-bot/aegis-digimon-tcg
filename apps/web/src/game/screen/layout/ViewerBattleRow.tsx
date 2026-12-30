@@ -1,3 +1,4 @@
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { useTamerGrouping } from "@/design/tamerGrouping/useTamerGrouping";
 import { useOptionGrouping } from "@/design/optionGrouping/useOptionGrouping";
 import { ArenaInputRegion } from "@/game/input/ArenaInputRegion";
@@ -63,6 +64,8 @@ export function ViewerBattleRow({
   onPermanentInspect: (perm: Permanent) => void;
 }) {
   const { t } = useTranslation();
+  const ownerName = useWatchedPlayers()?.[Side.Viewer];
+  const battleAreaLabel = ownerName ? t("game.playerBattleArea", { name: ownerName }) : t("game.yourBattleArea");
   const fieldLayout = useFieldLayout();
   const arena3d = useContext(Arena3dFieldContext);
   const groupIdenticalTamers = useTamerGrouping();
@@ -183,7 +186,7 @@ export function ViewerBattleRow({
     ...dropIntentAttrs("battle-you"),
     className: "game-battle-row game-battle-row--you",
     role: "group",
-    "aria-label": t("game.yourBattleArea"),
+    "aria-label": battleAreaLabel,
     style: rowStyle,
   };
 
@@ -207,8 +210,8 @@ export function ViewerBattleRow({
         arrangement={arrangement}
         layoutWidth={chrome.width}
         supportFirst={false}
-        digimonLabel={t("game.yourDigimonArea")}
-        supportLabel={t("game.yourSupportArea")}
+        digimonLabel={ownerName ? t("game.playerDigimonArea", { name: ownerName }) : t("game.yourDigimonArea")}
+        supportLabel={ownerName ? t("game.playerSupportArea", { name: ownerName }) : t("game.yourSupportArea")}
         emptyLabel={emptyLabel}
         renderCard={renderCard}
         isSuspended={isSuspended}
@@ -224,7 +227,7 @@ export function ViewerBattleRow({
       {...dropIntentAttrs("battle-you")}
       className="game-battle-row game-battle-row--you"
       role="group"
-      aria-label={t("game.yourBattleArea")}
+      aria-label={battleAreaLabel}
       cardWidth={chrome.width}
       emptyLabel={permanents.length === 0 ? emptyLabel : null}
       edgeClearance={suspendedCardEdgeClearance(chrome.width)}

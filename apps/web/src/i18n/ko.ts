@@ -1454,6 +1454,7 @@ const interfaceMessages = {
   "game.counter.trash": "트래시: {count}장",
   "game.yourTurnEnded": "내 턴이 끝났습니다",
   "game.opponentsTurn": "상대 턴",
+  "game.playerTurn": "{name}의 턴",
   "game.yourTurn": "내 턴",
   "game.titleAlert": "내 차례입니다!",
   "game.acting.you": "내 차례",
@@ -1470,10 +1471,13 @@ const interfaceMessages = {
   "game.breedingArea": "육성 에어리어",
   "game.yourBattleArea": "내 배틀 에어리어",
   "game.oppBattleArea": "상대 배틀 에어리어",
+  "game.playerBattleArea": "{name}의 배틀 에어리어",
   "game.yourDigimonArea": "내 디지몬",
   "game.oppDigimonArea": "상대의 디지몬",
+  "game.playerDigimonArea": "{name}의 디지몬",
   "game.yourSupportArea": "내 테이머와 옵션",
   "game.oppSupportArea": "상대의 테이머와 옵션",
+  "game.playerSupportArea": "{name}의 테이머와 옵션",
   "game.fieldCopies": "{count}장",
   "game.fieldCopiesHint":
     "같은 카드는 하나로 묶어 표시합니다. 탭하면 그중 한 장을 사용하며, 효과로 선택된 카드는 따로 표시됩니다.",
@@ -2211,6 +2215,8 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "맨 위 카드 트래시",
   "notice.stackStripSentence.trashTop.you": "{source}의 효과로 내 디지몬의 맨 위 카드 {card}이(가) 트래시되었습니다",
   "notice.stackStripSentence.trashTop.opp": "{source}의 효과로 상대 디지몬의 맨 위 카드 {card}이(가) 트래시되었습니다",
+  "notice.stackStripSentence.trashTop.player":
+    "{source}의 효과로 {player}의 디지몬의 맨 위 카드 {card}이(가) 트래시되었습니다",
   "notice.keywordDescription.scapegoat":
     "이 디지몬이 자신의 효과 이외로 소멸할 때, 자신의 다른 디지몬 1마리를 소멸시켜 그 소멸을 막습니다.",
   "notice.keywordDescription.decoy":
