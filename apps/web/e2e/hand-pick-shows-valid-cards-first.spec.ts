@@ -37,7 +37,9 @@ for (const viewport of [
     await page.getByRole("button", { name: "End Selection", exact: true }).click();
     await page.getByRole("button", { name: /alternate requirement/i }).click();
     await expect
-      .poll(async () => (await scenario.snapshot()).players[0]!.battleArea.map((permanent) => permanent.topCard?.cardId))
+      .poll(async () =>
+        (await scenario.snapshot()).players[0]!.battleArea.map((permanent) => permanent.topCard?.cardId),
+      )
       .toContain("EX11-016");
   });
 }
