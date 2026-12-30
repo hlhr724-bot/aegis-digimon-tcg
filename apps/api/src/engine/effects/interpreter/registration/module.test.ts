@@ -2,16 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { compiledEffects, digiXrosRequirementFor, type Action, type CompiledCard } from "@aegis/shared";
 import { setupEngine, settle } from "../../../testkit/harness.js";
 import { advance } from "../../../testkit/advance.js";
-import { getEffectModule, registerCard, unregisterCard } from "../../registry.js";
-import { registeredCompiledCards, registeredIrModules } from "../compiledCards.js";
+import { getEffectModule, unregisterCard } from "../../registry.js";
+import { registeredCompiledCards } from "../compiledCards.js";
 import { registerIrCard } from "./module.js";
-import "../../../../cards/BT1/BT1-090.js";
+import { compiled as originalCompiled } from "../../../../cards/BT1/BT1-090.js";
 
 const CARD_ID = "BT1-090";
-const originalModule = getEffectModule(CARD_ID);
-const originalCompiled = compiledEffects[CARD_ID];
-const originalRegisteredCompiled = registeredCompiledCards.get(CARD_ID);
-const originalRegisteredIrModule = registeredIrModules.get(CARD_ID);
 
 beforeEach(() => {
   unregisterCard(CARD_ID);
@@ -20,15 +16,7 @@ beforeEach(() => {
 
 afterEach(() => {
   unregisterCard(CARD_ID);
-  if (originalModule === undefined) throw new Error(`Expected original ${CARD_ID} module`);
-  registerCard(originalModule);
-  if (originalCompiled === undefined) delete compiledEffects[CARD_ID];
-  else compiledEffects[CARD_ID] = originalCompiled;
-  if (originalRegisteredCompiled === undefined) registeredCompiledCards.delete(CARD_ID);
-  else registeredCompiledCards.set(CARD_ID, originalRegisteredCompiled);
-  if (originalRegisteredIrModule === undefined) registeredIrModules.delete(CARD_ID);
-  else registeredIrModules.set(CARD_ID, originalRegisteredIrModule);
-  if (getEffectModule(CARD_ID) !== originalModule) throw new Error(`Failed to restore ${CARD_ID} module`);
+  registerIrCard(CARD_ID, originalCompiled);
 });
 
 describe("registerIrCard", () => {
