@@ -262605,5 +262605,184 @@
     "assemblyRequirement": [
       { "reduceCost": 6, "materials": [{ "traits": ["TB"], "count": 5, "differentNames": true }] }
     ]
+  },
+  "EX14-025": {
+    "effects": [
+      {
+        "trigger": "AllTurns",
+        "isSecurity": true,
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenLeavesPlay",
+            "leaveCause": "otherThanYourEffect",
+            "sourceFilter": {
+              "controller": "mine",
+              "kind": ["Digimon"],
+              "nameOrTrait": [
+                { "tokens": ["Gokuumon"], "match": "text" },
+                { "tokens": ["SW"], "match": "trait" }
+              ]
+            },
+            "actions": [
+              {
+                "kind": "PlayWithoutCost",
+                "cost": {
+                  "kind": "trash",
+                  "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                  "raw": "by trashing this card"
+                },
+                "target": {
+                  "filter": {
+                    "controller": "mine",
+                    "kind": ["Digimon"],
+                    "levelComparison": { "op": "lte", "value": 5 },
+                    "nameOrTrait": [
+                      { "tokens": ["Gokuumon"], "match": "text" },
+                      { "tokens": ["SW"], "match": "trait" }
+                    ]
+                  },
+                  "count": 1
+                },
+                "from": ["hand"],
+                "payCost": false,
+                "optional": true,
+                "abortOnDecline": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "Static",
+        "actions": [],
+        "keywords": [{ "keyword": "Decode", "raw": "＜Decode (Lv.6 or lower w/[Gokuumon] in text or w/[SW] trait)＞" }]
+      },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldLeavePlay",
+            "leaveCause": "otherThanBattle",
+            "sourceFilter": { "isSelfRef": true },
+            "actions": [
+              {
+                "kind": "PlayWithoutCost",
+                "target": {
+                  "filter": {
+                    "controller": "mine",
+                    "kind": ["Digimon"],
+                    "hostFilter": { "isSelfRef": true },
+                    "levelComparison": { "op": "lte", "value": 6 },
+                    "nameOrTrait": [
+                      { "tokens": ["Gokuumon"], "match": "text" },
+                      { "tokens": ["SW"], "match": "trait" }
+                    ]
+                  },
+                  "count": 1
+                },
+                "from": ["digivolutionCards"],
+                "payCost": false,
+                "playedByDecode": true,
+                "optional": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Return",
+            "effectTextPart": "You may return 1 Digimon to the bottom of the deck.",
+            "target": { "filter": { "controller": "any", "kind": ["Digimon"] }, "count": 1 },
+            "to": "deckBottom",
+            "optional": true
+          },
+          {
+            "kind": "SecurityManipulation",
+            "effectTextPart": "Then, you may place this Digimon face up as the bottom security card.",
+            "op": "addBottom",
+            "condition": { "kind": "selfIsInBattleArea" },
+            "controller": "mine",
+            "source": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "faceUp": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Return",
+            "effectTextPart": "You may return 1 Digimon to the bottom of the deck.",
+            "target": { "filter": { "controller": "any", "kind": ["Digimon"] }, "count": 1 },
+            "to": "deckBottom",
+            "optional": true
+          },
+          {
+            "kind": "SecurityManipulation",
+            "effectTextPart": "Then, you may place this Digimon face up as the bottom security card.",
+            "op": "addBottom",
+            "condition": { "kind": "selfIsInBattleArea" },
+            "controller": "mine",
+            "source": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "faceUp": true,
+            "optional": true
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "level": 6, "traits": ["Shambala"], "cost": 4, "isAlternate": true }],
+    "dnaDigivolveRequirement": [
+      {
+        "cost": 0,
+        "materials": [
+          { "color": "Yellow", "level": 6 },
+          { "color": "Black", "level": 6 }
+        ]
+      },
+      {
+        "cost": 0,
+        "materials": [
+          { "color": "Yellow", "level": 6 },
+          { "color": "Blue", "level": 6 }
+        ]
+      },
+      {
+        "cost": 0,
+        "materials": [
+          { "color": "Red", "level": 6 },
+          { "color": "Black", "level": 6 }
+        ]
+      },
+      {
+        "cost": 0,
+        "materials": [
+          { "color": "Red", "level": 6 },
+          { "color": "Blue", "level": 6 }
+        ]
+      }
+    ],
+    "assemblyRequirement": [
+      {
+        "reduceCost": 6,
+        "materials": [
+          {
+            "nameOrTrait": [
+              { "tokens": ["Gokuumon"], "match": "text" },
+              { "tokens": ["SW"], "match": "trait" }
+            ],
+            "count": 5,
+            "differentNames": true
+          }
+        ]
+      }
+    ]
   }
 }

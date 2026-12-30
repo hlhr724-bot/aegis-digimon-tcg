@@ -33,7 +33,9 @@ export const SecurityCardSlot = memo(function SecurityCardSlot({
     return () => window.clearTimeout(timer);
   }, [turningDown]);
   const publicCard = faceUp && cardId ? { cardId, artId } : turningDown;
-  const [publicCardUrl] = useCardImageUrls({ cardId: publicCard?.cardId, artId: publicCard?.artId });
+  const imageUrls = useCardImageUrls({ cardId: publicCard?.cardId, artId: publicCard?.artId });
+  const [imageIndex, setImageIndex] = useState(0);
+  useEffect(() => setImageIndex(0), [imageUrls]);
   return (
     <i
       className={
@@ -45,7 +47,11 @@ export const SecurityCardSlot = memo(function SecurityCardSlot({
     >
       {publicCard ? (
         <span className="game-security-card__faces" aria-hidden={!faceUp || undefined}>
-          <img src={publicCardUrl} alt={getCardName(publicCard.cardId)} />
+          <img
+            src={imageUrls[imageIndex]}
+            alt={getCardName(publicCard.cardId)}
+            onError={() => setImageIndex((index) => index + 1)}
+          />
           {turningDown ? (
             <span className="game-security-card__back">
               <CardBack width={64} useSelectedSleeve={useSelectedSleeve} />
@@ -60,11 +66,13 @@ export const SecurityCardSlot = memo(function SecurityCardSlot({
         </span>
       )}
       {faceUp && cardId
-        ? securityCardEffects(cardId).map((effect) => (
-            <span className="game-security-card__buff" key={effect.text} title={effect.text}>
-              {effect.badge}
-            </span>
-          ))
+        ? securityCardEffects(cardId).map((effect) =>
+            effect.badge ? (
+              <span className="game-security-card__buff" key={effect.text} title={effect.text}>
+                {effect.badge}
+              </span>
+            ) : null,
+          )
         : null}
     </i>
   );

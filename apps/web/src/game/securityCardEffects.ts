@@ -1,7 +1,7 @@
 import { getCardDefinition } from "@aegis/shared";
 
 /** Printed standing effects only. Checked-card effects belong to the security check UI. */
-export function securityCardEffects(cardId: string): { text: string; badge: string }[] {
+export function securityCardEffects(cardId: string): { text: string; badge?: string }[] {
   const text = getCardDefinition(cardId)?.effectText ?? "";
   return text
     .split(/\r?\n/)
@@ -13,7 +13,7 @@ export function securityCardEffects(cardId: string): { text: string; badge: stri
       const keyword = line.match(/gain[s]? [＜<]([^＞>]+)[＞>]/);
       return {
         text: line.replace(/^\[Security\]\s*/, ""),
-        badge: dp ? `${dp[1]} DP` : reduction ? `Evo −${reduction[1]}` : keyword ? keyword[1]! : "Security",
+        badge: dp ? `${dp[1]} DP` : reduction ? `Evo −${reduction[1]}` : keyword?.[1],
       };
     });
 }

@@ -24,6 +24,13 @@ it("shows a granted keyword without claiming that it is active outside the print
   expect(effects[0]?.text).toContain("[Opponent's Turn]");
 });
 
+it("keeps the text of a standing effect that has no short badge", () => {
+  const effects = securityCardEffects("EX14-025");
+  expect(effects).toHaveLength(1);
+  expect(effects[0]?.badge).toBeUndefined();
+  expect(effects[0]?.text).toContain("[All Turns] When any of your [Gokuumon] text or [SW] trait Digimon leave");
+});
+
 it("does not show checked-card effects or inherited bonuses as standing security buffs", () => {
   expect(securityCardEffects("BT1-010")).toEqual([]);
   expect(securityCardEffects("unknown")).toEqual([]);
