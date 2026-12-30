@@ -257,6 +257,38 @@ describe("placing effects next to their sentences", () => {
     ]);
   });
 
+  it("puts a security effect next to the [Security] sentence of the main text", () => {
+    const main: CardEffect = { ...DRAW, trigger: "Main" };
+    const security: CardEffect = { ...MEMORY, trigger: "Security", isSecurity: true };
+    const texts = ["Sing", "[Security] Gain 1 memory.", "[Main] Draw"];
+    const mainText: CustomScriptSuggestion = {
+      script: null,
+      isComplete: false,
+      clauses: texts.map((text) => createClause({ text, match: CustomClauseMatch.NONE.value, effectCount: 0 })),
+    };
+    const readSections = (input: CustomScriptSuggestion) =>
+      getSentenceRows({
+        suggestion: input,
+        script: { coverage: "full", residual: [], effects: [main, security] },
+      }).flatMap(({ section, rows, otherEffectIndexes }) => [
+        ...rows.map(({ effectIndexes }) => [section, ...effectIndexes]),
+        ...otherEffectIndexes.map((index) => ["other", index]),
+      ]);
+    expect(readSections(mainText)).toEqual([["effect", 0], ["effect", 1], ["effect"]]);
+    const withSecurityText = createClause({
+      text: "[Security] Dance",
+      section: CustomTextSection.SECURITY.value,
+      match: CustomClauseMatch.NONE.value,
+      effectCount: 0,
+    });
+    expect(readSections({ ...mainText, clauses: [...mainText.clauses, withSecurityText] })).toEqual([
+      ["effect", 0],
+      ["effect"],
+      ["effect"],
+      ["security", 1],
+    ]);
+  });
+
   it("lists effects that fit no sentence apart", () => {
     const effects = [DRAW, MEMORY, JAMMING, DRAW, DRAW, DRAW];
     expect(readRows(effects)[0]).toEqual([[0], [3], [4], [1], [5]]);

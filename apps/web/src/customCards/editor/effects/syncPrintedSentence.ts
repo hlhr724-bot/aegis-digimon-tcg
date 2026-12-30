@@ -13,6 +13,7 @@ import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey"
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import type { PrintedChange, ScriptReading } from "@/customCards/editor/draft/ScriptDraft";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
+import { isMainSecuritySentence } from "@/customCards/editor/effects/isMainSecuritySentence";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { moveSentenceMarks } from "@/customCards/editor/effects/moveSentenceMarks";
 import { printEditedEffect } from "@/customCards/editor/effects/printEditedEffect";
@@ -115,9 +116,10 @@ function printActions({ row, previous, edited, removedIndex, facts, suggestion }
     indexes.push(index);
   }
   const isDual = isDualDraft(facts);
+  const isSecurityInMainText = isMainSecuritySentence(clause);
   const lines = indexes.map((index) => {
     const effect = edited.effects[index];
-    if (!effect || getEffectSection({ effect, isDual }) !== clause.section) {
+    if (!effect || getEffectSection({ effect, isDual, isSecurityInMainText }) !== clause.section) {
       return undefined;
     }
     return printEditedEffect({

@@ -13,6 +13,7 @@ import {
 import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
+import { isMainSecuritySentence } from "@/customCards/editor/effects/isMainSecuritySentence";
 import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
 
 export type SentenceRow = {
@@ -95,10 +96,13 @@ function findRowWithRoom({ rows, effect }: PlacementParams): SentenceRow | undef
 export function getSentenceRows({ suggestion, script, isDual = false }: Params): SectionRows[] {
   const allRows = listRows({ suggestion, script });
   const effects = script?.effects ?? [];
+  const isSecurityInMainText =
+    allRows.some(({ clause }) => isMainSecuritySentence(clause)) &&
+    !allRows.some(({ clause }) => clause.section === CustomTextSection.SECURITY.value);
   return Object.values(CustomTextSection).map(({ value: section }) => {
     const rows = allRows.filter(({ clause }) => clause.section === section);
     const indexes = effects.flatMap((effect, index) =>
-      getEffectSection({ effect, isDual }) === section ? [index] : [],
+      getEffectSection({ effect, isDual, isSecurityInMainText }) === section ? [index] : [],
     );
     const unusedSuggestions = rows
       .filter((row) => !row.isPrintedOnly)
@@ -120,7 +124,15 @@ export function getSentenceRows({ suggestion, script, isDual = false }: Params):
       return row === undefined;
     });
     const otherEffectIndexes = unplaced.filter((index) => {
-      const row = findRowWithRoom({ rows, effect: effects[index] });
+      const effect = effects[index];
+      const isSecurity =
+        isSecurityInMainText && effect && getEffectSection({ effect, isDual }) === CustomTextSection.SECURITY.value;
+      const row = findRowWithRoom({
+        rows: isSecurityInMainText
+          ? rows.filter(({ clause }) => isMainSecuritySentence(clause) === Boolean(isSecurity))
+          : rows,
+        effect,
+      });
       row?.effectIndexes.push(index);
       return row === undefined;
     });
