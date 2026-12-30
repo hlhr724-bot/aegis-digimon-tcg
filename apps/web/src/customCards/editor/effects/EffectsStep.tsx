@@ -8,10 +8,11 @@ import { CustomCardZoomDialog } from "@/customCards/components/CustomCardZoomDia
 import { CardTextFields } from "@/customCards/editor/details/CardTextFields";
 import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
+import { getFactsBeforeCopy } from "@/customCards/editor/draft/getFactsBeforeCopy";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import { listTextSections } from "@/customCards/editor/draft/listTextSections";
-import type { ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
+import type { CopiedFacts, ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 import { ScriptStatus } from "@/customCards/editor/draft/ScriptStatus";
 import { trackTextEdit } from "@/customCards/editor/draft/trackTextEdit";
@@ -96,6 +97,8 @@ type SyncNotice = {
   label: TranslationKey;
 };
 
+type OfficialCopy = { script: CompiledCard; texts?: CopiedFacts };
+
 type PrintedSentenceParams = { row?: SentenceRow; textKey: CustomTextKey; after: string; wording: string };
 
 type StartFromParams = { section: CustomTextSection; sentence: string; officialScript: string };
@@ -171,9 +174,39 @@ export function EffectsStep({
     onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value }));
   }
 
+  function copyOfficial({ script: copied, texts }: OfficialCopy) {
+    setIsCopying(false);
+    const text = formatCustomScript(copied);
+    if (!texts) {
+      changeByAuthor(text);
+      return;
+    }
+    const after = {
+      ...texts,
+      optionColors: texts.optionColors && keepOptionColors({ colors: facts.colors, optionColors: texts.optionColors }),
+    };
+    const { effectText, inheritedEffectText, securityEffectText, linkDp, linkRequirementText, linkEffectText } = facts;
+    const { optionName, optionEffectText, optionColors } = facts;
+    const before = {
+      effectText,
+      inheritedEffectText,
+      securityEffectText,
+      linkDp,
+      linkRequirementText,
+      linkEffectText,
+      optionName,
+      optionEffectText,
+      optionColors,
+    };
+    onScriptChange(
+      changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value, copiedFacts: { before, after } }),
+    );
+    onFactsChange(after);
+  }
+
   function undoEdit() {
     setSyncNotice(undefined);
-    const changes = script.history.at(-1)?.printedChanges;
+    const { printedChanges: changes, copiedFacts } = script.history.at(-1) ?? {};
     if (script.beforeTextEdit) {
       const before = script.beforeTextEdit;
       onFactsChange(
@@ -187,6 +220,9 @@ export function EffectsStep({
         return;
       }
       onFactsChange(Object.fromEntries(changes.map(({ textKey, before }) => [textKey, before])));
+    }
+    if (copiedFacts) {
+      onFactsChange(getFactsBeforeCopy({ facts, ...copiedFacts }));
     }
     setSentenceChange(undefined);
     onScriptChange(undoScriptChange(script));
@@ -667,17 +703,7 @@ export function EffectsStep({
           <CopyOfficialDialog
             hasScript={script.text !== ""}
             onClose={() => setIsCopying(false)}
-            onCopy={({ script: copied, texts }) => {
-              setIsCopying(false);
-              changeByAuthor(formatCustomScript(copied));
-              if (texts) {
-                const { optionColors, ...copiedTexts } = texts;
-                onFactsChange({
-                  ...copiedTexts,
-                  optionColors: optionColors && keepOptionColors({ colors: facts.colors, optionColors }),
-                });
-              }
-            }}
+            onCopy={copyOfficial}
           />
         </Suspense>
       ) : null}

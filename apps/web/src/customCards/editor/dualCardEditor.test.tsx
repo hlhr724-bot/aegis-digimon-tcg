@@ -169,4 +169,31 @@ describe("Option side of a card", () => {
       optionColors: [CardColor.Blue],
     });
   });
+
+  it("restores the author's texts when a copy that replaced them is undone", async () => {
+    const { savedCards } = openCardEditor({
+      set: createSetWithFacts({ effectText: "[On Play] Draw 1.", inheritedEffectText: "[Your Turn] Sing." }),
+      cardNumber: 1,
+    });
+    await screen.findByLabelText("Card name");
+    openEffects();
+    const copyCard = async () => {
+      clickButton("Options");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Copy from an official card" }));
+      const dialog = within(await screen.findByRole("dialog", {}, { timeout: 4_000 }));
+      fireEvent.change(dialog.getByLabelText("Search by name, number, or text"), { target: { value: "BT25-043" } });
+      fireEvent.click(dialog.getByRole("button", { name: /Habakirimon/ }));
+      fireEvent.click(dialog.getByRole("checkbox"));
+      fireEvent.click(dialog.getByRole("button", { name: /^(Copy this script|Replace my script)$/ }));
+    };
+    await copyCard();
+    clickButton("Undo");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(savedCards[0]?.facts).toMatchObject({
+      effectText: "[On Play] Draw 1.",
+      inheritedEffectText: "[Your Turn] Sing.",
+    });
+    expect(savedCards[0]?.facts.optionName).toBeUndefined();
+  });
 });

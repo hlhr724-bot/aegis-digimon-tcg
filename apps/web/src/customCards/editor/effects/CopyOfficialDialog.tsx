@@ -1,14 +1,13 @@
 import { useMemo, useState } from "react";
 import { allCards } from "@aegis/shared/cards/registry";
 import type { CardDefinition } from "@aegis/shared/cards/types";
-import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
-import type { SuggestCustomScriptRequest } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CustomCardFace } from "@/customCards/components/CustomCardFace";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
+import type { CopiedFacts } from "@/customCards/editor/draft/ScriptDraft";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
 import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
@@ -20,16 +19,13 @@ import { EffectText } from "@/game/EffectText";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
-type PrintedTexts = SuggestCustomScriptRequest &
-  Pick<CustomCardFacts, "optionName" | "optionColors" | "linkDp" | "linkRequirementText">;
-
 type Props = {
   hasScript: boolean;
-  onCopy: (copy: { script: CompiledCard; texts?: PrintedTexts }) => void;
+  onCopy: (copy: { script: CompiledCard; texts?: CopiedFacts }) => void;
   onClose: () => void;
 };
 
-function getPrintedTexts(card: CardDefinition): PrintedTexts {
+function getPrintedTexts(card: CardDefinition): CopiedFacts {
   const { effectText, inheritedEffectText, securityEffectText, optionEffect, dualEffect } = card;
   return {
     effectText,

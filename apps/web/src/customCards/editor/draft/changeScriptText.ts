@@ -1,5 +1,5 @@
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
-import type { PrintedChange, ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
+import type { CopiedFactsChange, PrintedChange, ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import type { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
 
 type Params = {
@@ -8,11 +8,19 @@ type Params = {
   origin: ScriptOrigin;
   isTyping?: boolean;
   printedChanges?: readonly PrintedChange[];
+  copiedFacts?: CopiedFactsChange;
 };
 
 const MAX_REVISIONS = 30;
 
-export function changeScriptText({ script, text, origin, printedChanges, isTyping = false }: Params): ScriptDraft {
+export function changeScriptText({
+  script,
+  text,
+  origin,
+  printedChanges,
+  copiedFacts,
+  isTyping = false,
+}: Params): ScriptDraft {
   const isEmpty = text.trim() === "";
   const validation = isEmpty ? undefined : validateCustomScriptText(text);
   const lastValidScript = validation?.isValid ? validation.script : script.lastValidScript;
@@ -23,6 +31,7 @@ export function changeScriptText({ script, text, origin, printedChanges, isTypin
     pausedEdits: script.pausedEdits,
     beforeTextEdit: printedChanges ? undefined : script.beforeTextEdit,
     printedChanges,
+    copiedFacts,
   };
   return {
     ...script,

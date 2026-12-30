@@ -14,6 +14,11 @@ export type PrintedChange = {
   after: string;
 };
 
+export type CopiedFacts = SuggestCustomScriptRequest &
+  Pick<CustomCardFacts, "optionName" | "optionColors" | "linkDp" | "linkRequirementText">;
+
+export type CopiedFactsChange = { before: CopiedFacts; after: CopiedFacts };
+
 export type PrintedText = SuggestCustomScriptRequest & Pick<CustomCardFacts, "kind" | "optionName">;
 
 export type ScriptReading = { textKey: string; suggestion: CustomScriptSuggestion };
@@ -25,6 +30,7 @@ type ScriptRevision = {
   origin: ScriptOrigin;
   reading?: ScriptReading;
   printedChanges?: readonly PrintedChange[];
+  copiedFacts?: CopiedFactsChange;
 };
 
 export type ScriptDraft = {
