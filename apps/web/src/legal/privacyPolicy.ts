@@ -1,7 +1,7 @@
 import type { Locale } from "../i18n/locales";
 
 export const PRIVACY_CONTACT = "support@aegis-digi.online";
-export const PRIVACY_UPDATED = "2026-12-29";
+export const PRIVACY_UPDATED = "2026-12-30";
 
 export interface PrivacySection {
   id: string;
@@ -31,6 +31,7 @@ const en: PrivacyPolicy = {
         "Game data: your saved decks, match results, statistics, recent matches, and the list of replays you saved.",
         "Reports you send: bug and feedback reports, including the match details you attach. They can be copied to our public issue tracker on GitHub without your email address.",
         "Technical data: server logs and match logs, including IP addresses, used to keep the game running, stop abuse, and fix bugs.",
+        "Clicks during a match: which button or card you pressed, where on the screen, when, your window size, and whether you used a mouse, touch, a keyboard or a gamepad. We never record what you type. We keep clicks in the match logs and, if a player reports the match, with that report. Only Aegis administrators and ranked judges can read them, to fix bugs and review reports.",
         "Error reports: when the game breaks in your browser, it sends us the error message, the code location (stack), your browser user agent, the game version, and the match ID if you were in a match. We store these reports on Aegis servers and use them only to fix bugs.",
         "To investigate errors, disconnections and stuck matches, we may send Sentry in the United States the game version, code locations, match and room IDs, technical reconnection details, and, when a match prompt stays unanswered, its type, whether it was on screen, and your window size. Sentry receives the IP address during transmission. We do not send chat, cards or session recordings to Sentry.",
         "On your device: a sign-in cookie and your interface preferences. We use no advertising or analytics trackers.",
@@ -110,6 +111,7 @@ const ptBR: PrivacyPolicy = {
         "Dados de jogo: seus decks salvos, resultados de partidas, estatísticas, partidas recentes e a lista de replays que você salvou.",
         "Relatos que você envia: relatos de bugs e feedback, incluindo os detalhes da partida anexados. Eles podem ser copiados para nosso rastreador público de problemas no GitHub, sem seu e-mail.",
         "Dados técnicos: logs do servidor e das partidas, incluindo endereços IP, usados para manter o jogo funcionando, impedir abusos e corrigir bugs.",
+        "Cliques durante a partida: qual botão ou carta você pressionou, em que ponto da tela, quando, o tamanho da janela e se você usou mouse, toque, teclado ou controle. Nunca registramos o que você digita. Guardamos os cliques nos logs da partida e, se um jogador reportar a partida, junto com esse relato. Só administradores do Aegis e juízes das partidas ranqueadas podem lê-los, para corrigir bugs e analisar relatos.",
         "Relatórios de erro: quando o jogo falha no seu navegador, ele nos envia a mensagem de erro, o local no código (stack), o user agent do navegador, a versão do jogo e o ID da partida, se você estava em uma. Guardamos esses relatórios nos servidores do Aegis e os usamos só para corrigir bugs.",
         "Para investigar falhas, desconexões e partidas travadas, podemos enviar ao Sentry nos Estados Unidos a versão do jogo, locais no código, identificadores de partida e sala, dados técnicos de reconexão e, quando um pedido da partida fica sem resposta, o tipo do pedido, se ele estava na tela e o tamanho da janela. O Sentry recebe o endereço IP durante a transmissão. Não enviamos chat, cartas ou gravações de sessão ao Sentry.",
         "No seu dispositivo: um cookie de login e suas preferências de interface. Não usamos rastreadores de anúncios ou de análise.",
@@ -189,6 +191,7 @@ const es: PrivacyPolicy = {
         "Datos de juego: tus mazos guardados, resultados de partidas, estadísticas, partidas recientes y la lista de replays que guardaste.",
         "Reportes que envías: reportes de errores y comentarios, incluidos los detalles de la partida adjuntos. Pueden copiarse a nuestro gestor público de incidencias en GitHub, sin tu correo.",
         "Datos técnicos: registros del servidor y de partidas, incluidas direcciones IP, usados para mantener el juego, evitar abusos y corregir errores.",
+        "Clics durante la partida: qué botón o carta pulsaste, en qué punto de la pantalla, cuándo, el tamaño de la ventana y si usaste ratón, pantalla táctil, teclado o mando. Nunca registramos lo que escribes. Guardamos los clics en los registros de la partida y, si un jugador reporta la partida, junto con ese reporte. Solo los administradores de Aegis y los jueces de partidas clasificatorias pueden leerlos, para corregir errores y revisar reportes.",
         "Informes de errores: cuando el juego falla en tu navegador, nos envía el mensaje de error, la ubicación en el código (stack), el user agent de tu navegador, la versión del juego y el ID de la partida si estabas en una. Guardamos estos informes en los servidores de Aegis y los usamos solo para corregir errores.",
         "Para investigar errores, desconexiones y partidas bloqueadas podemos enviar a Sentry en Estados Unidos la versión del juego, ubicaciones en el código, identificadores de partida y sala, datos técnicos de reconexión y, cuando una solicitud de la partida queda sin respuesta, su tipo, si estaba en pantalla y el tamaño de la ventana. Sentry recibe la dirección IP durante la transmisión. No enviamos chats, cartas ni grabaciones de sesiones a Sentry.",
         "En tu dispositivo: una cookie de sesión y tus preferencias de interfaz. No usamos rastreadores de publicidad ni de analítica.",
@@ -268,6 +271,7 @@ const it: PrivacyPolicy = {
         "Dati di gioco: i mazzi salvati, i risultati delle partite, le statistiche, le partite recenti e l’elenco dei replay che hai salvato.",
         "Segnalazioni che invii: segnalazioni di bug e feedback, inclusi i dettagli della partita allegati. Possono essere copiate nel nostro issue tracker pubblico su GitHub, senza il tuo indirizzo email.",
         "Dati tecnici: log del server e delle partite, inclusi gli indirizzi IP, usati per far funzionare il gioco, prevenire abusi e correggere bug.",
+        "Clic durante la partita: quale pulsante o carta hai premuto, in quale punto dello schermo, quando, le dimensioni della finestra e se hai usato mouse, tocco, tastiera o controller. Non registriamo mai ciò che scrivi. Conserviamo i clic nei log della partita e, se un giocatore segnala la partita, insieme a quella segnalazione. Solo gli amministratori di Aegis e i giudici delle partite classificate possono leggerli, per correggere bug ed esaminare le segnalazioni.",
         "Segnalazioni di errore: quando il gioco si blocca nel tuo browser, ci invia il messaggio di errore, la posizione nel codice (stack), lo user agent del browser, la versione del gioco e l’ID della partita, se eri in partita. Conserviamo queste segnalazioni sui server di Aegis e le usiamo solo per correggere bug.",
         "Per diagnosticare errori, disconnessioni e partite bloccate possiamo inviare a Sentry negli Stati Uniti la versione del gioco, la posizione nel codice, gli identificativi della partita e della stanza, dati tecnici sulla riconnessione e, quando una richiesta della partita resta senza risposta, il tipo di richiesta, se era sullo schermo e le dimensioni della finestra. Sentry riceve l’indirizzo IP durante la trasmissione. Non inviamo chat, carte o registrazioni della sessione a Sentry.",
         "Sul tuo dispositivo: un cookie di accesso e le preferenze dell’interfaccia. Non usiamo tracker pubblicitari o di analisi.",

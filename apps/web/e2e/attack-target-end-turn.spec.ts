@@ -23,9 +23,15 @@ test.beforeEach(async ({ page }) => stubCardArtwork(page));
 
 test("a second click after choosing Attack does not end the turn", async ({ scenario, page }) => {
   const sent: string[] = [];
+  let clickReports = "";
   page.on("websocket", (socket) => {
     socket.on("framesent", ({ payload }) => {
-      const type = /endPhase|attack/.exec(payload.toString("latin1"))?.[0];
+      const text = payload.toString("latin1");
+      if (text.includes("viewport")) {
+        clickReports += text;
+        return;
+      }
+      const type = /endPhase|attack/.exec(text)?.[0];
       if (type) sent.push(type);
     });
   });
@@ -41,6 +47,9 @@ test("a second click after choosing Attack does not end the turn", async ({ scen
   await page.getByRole("button", { name: /^Opponent security/ }).click();
   await expect.poll(() => sent[0]).toBe("attack");
   expect(sent).not.toContain("endPhase");
+  await expect
+    .poll(() => clickReports)
+    .toMatch(/overlay\.attack[^]*game-end-turn-orb game\.endTurn disabled[^]*opp-security/);
 });
 
 test("cancelling the attack lets the player end the turn again", async ({ scenario, page }) => {

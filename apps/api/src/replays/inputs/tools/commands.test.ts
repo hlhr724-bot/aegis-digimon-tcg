@@ -221,12 +221,16 @@ describe("scaffold", () => {
   it("renders a test that replays up to the bug and a fixture trimmed to it", () => {
     const until = 9;
     const testPath = join(dir, "src", "engine", "scenarios", "bugReplay.test.ts");
-    const scaffold = renderScaffold(record, {
-      until,
-      testPath,
-      replayDir: join(dir, "src", "replays", "inputs"),
-      issue: "321",
-    });
+    const click = { seat: 0 as const, atMs: 5, target: "button.attack", viewport: [1920, 945] as [number, number] };
+    const scaffold = renderScaffold(
+      { ...record, clicks: [click] },
+      {
+        until,
+        testPath,
+        replayDir: join(dir, "src", "replays", "inputs"),
+        issue: "321",
+      },
+    );
 
     expect(scaffold.fixturePath).toBe(join(dir, "src", "engine", "scenarios", "bugReplay.replay.json"));
     expect(scaffold.test).toContain('from "../../replays/inputs/index.js"');

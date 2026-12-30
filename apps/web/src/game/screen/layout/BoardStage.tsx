@@ -29,6 +29,7 @@ import { sendManualCommand } from "@/game/manual/sendManualCommand";
 import { ArenaInput } from "@/game/input/ArenaInput";
 import { useArenaInputEnabled } from "@/game/input/useArenaInputEnabled";
 import { useLastInputSource } from "@/game/input/useLastInputSource";
+import { useClickReports } from "@/game/input/useClickReports";
 import { InputSource } from "@aegis/shared/protocol/InputSource";
 import type { LowTimeWarning } from "@/game/useLowTimeWarning";
 import { RollbackControls } from "@/game/RollbackControls";
@@ -317,7 +318,7 @@ export function BoardStage({
   onResetScenario?: () => void;
   timeWarning: LowTimeWarning;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const opponentClockInBar = useMediaQuery(OPPONENT_CLOCK_IN_BAR_QUERY);
   const { scale, memoryColors } = arenaAppearancePreference.useAppearance();
   const turnSide = readouts.displayedTurnSeat === viewerSeat ? Side.Viewer : Side.Opponent;
@@ -338,6 +339,7 @@ export function BoardStage({
       : undefined;
   const arenaInputEnabled = useArenaInputEnabled();
   const lastInputSource = useLastInputSource();
+  useClickReports({ room, enabled: !spectating, lastInputSource, locale });
   const battleLanes = useBattleLanePreference();
   const sidewaysSecurity = useSidewaysSecurity();
   const compactHand = useCompactHand();

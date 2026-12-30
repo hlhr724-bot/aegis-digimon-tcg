@@ -153,6 +153,52 @@ describe("extractReplay", () => {
     expect(secrets.filter((secret) => serialized.includes(secret as string))).toEqual([]);
   });
 
+  it("keeps where each player clicked, in match time and apart from the engine inputs", () => {
+    const headerLine = JSON.parse(first.lines.find((line) => line.includes("replay.header"))!);
+    const clickLine = (seat: number, delayMs: number, clicks: unknown[]) =>
+      JSON.stringify({
+        ...headerLine,
+        timestamp: new Date(Date.parse(headerLine.timestamp) + delayMs).toISOString(),
+        data: ["replay.clicks", { replaySeq: 9_000 + delayMs, seat, viewport: [1920, 945], clicks }],
+      });
+    const record = extractReplay(
+      [
+        ...first.lines,
+        clickLine(1, 2_000, [{ ageMs: 100, target: "div.game-permanent perm-you perm-3" }]),
+        clickLine(0, 2_500, [
+          { ageMs: 900, target: "button.attack", source: "mouse", x: 1455, y: 420, note: "private" },
+          { ageMs: 50, target: "Name <someone@example.com>" },
+        ]),
+      ],
+      first.matchId,
+    );
+
+    expect(record.clicks).toEqual([
+      { seat: 0, atMs: 1_600, target: "button.attack", source: "mouse", x: 1455, y: 420, viewport: [1920, 945] },
+      { seat: 1, atMs: 1_900, target: "div.game-permanent perm-you perm-3", viewport: [1920, 945] },
+    ]);
+    expect(record.inputs).toEqual(extractReplay(first.lines, first.matchId).inputs);
+  });
+
+  it("keeps the latest clicks of each player, so one cannot push out the other's", () => {
+    const headerLine = JSON.parse(first.lines.find((line) => line.includes("replay.header"))!);
+    const clickLine = (seat: number, delayMs: number) =>
+      JSON.stringify({
+        ...headerLine,
+        timestamp: new Date(Date.parse(headerLine.timestamp) + delayMs).toISOString(),
+        data: [
+          "replay.clicks",
+          { replaySeq: 9_000 + delayMs, seat, viewport: [1920, 945], clicks: [{ ageMs: 0, target: "button.attack" }] },
+        ],
+      });
+    const flood = Array.from({ length: 1_200 }, (_, index) => clickLine(1, 1_000 + index));
+    const clicks = extractReplay([...first.lines, clickLine(0, 500), ...flood], first.matchId).clicks!;
+
+    expect(clicks.filter((click) => click.seat === 0)).toHaveLength(1);
+    expect(clicks.filter((click) => click.seat === 1)).toHaveLength(1_000);
+    expect(clicks.at(-1)!.atMs).toBe(2_199);
+  });
+
   it("keeps only the fields each intent type defines, so a client cannot stuff extra data in", () => {
     const stuffed = first.lines.map((line) => {
       const parsed = JSON.parse(line) as { data: [string, { intent?: Record<string, unknown> }] };
