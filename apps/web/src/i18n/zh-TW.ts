@@ -2115,6 +2115,8 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "對手透過{source}公開了",
   "showcase.opponentTook": "對手加入手牌",
   "showcase.opponentTookWith": "對手透過{source}加入手牌",
+  "showcase.playerPlayed": "{player}登場了{card}",
+  "showcase.playerDigivolved": "{player}進化為{card}",
   "showcase.playerRevealed": "{player}公開了",
   "showcase.playerRevealedWith": "{player}透過{source}公開了",
   "showcase.playerTook": "{player}加入手牌",

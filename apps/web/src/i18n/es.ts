@@ -1901,6 +1901,8 @@ export const es: Record<keyof typeof en, string> = {
   "showcase.opponentRevealedWith": "El oponente reveló con {source}",
   "showcase.opponentTook": "El oponente tomó",
   "showcase.opponentTookWith": "El oponente añadió a la mano con {source}",
+  "showcase.playerPlayed": "{player} jugó {card}",
+  "showcase.playerDigivolved": "{player} digievolucionó en {card}",
   "showcase.playerRevealed": "{player} reveló",
   "showcase.playerRevealedWith": "{player} reveló con {source}",
   "showcase.playerTook": "{player} tomó",

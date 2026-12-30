@@ -2184,6 +2184,8 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "相手が{source}で公開",
   "showcase.opponentTook": "相手が手札に加えた",
   "showcase.opponentTookWith": "相手が{source}で手札に加えた",
+  "showcase.playerPlayed": "{player}は{card}を登場させました",
+  "showcase.playerDigivolved": "{player}は{card}に進化しました",
   "showcase.playerRevealed": "{player}が公開",
   "showcase.playerRevealedWith": "{player}が{source}で公開",
   "showcase.playerTook": "{player}が手札に加えた",

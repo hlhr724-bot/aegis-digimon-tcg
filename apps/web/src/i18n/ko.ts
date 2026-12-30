@@ -2165,6 +2165,8 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "상대가 {source}의 효과로 공개",
   "showcase.opponentTook": "상대가 패에 추가",
   "showcase.opponentTookWith": "상대가 {source}의 효과로 패에 추가",
+  "showcase.playerPlayed": "{player}: {card}을(를) 등장시켰습니다",
+  "showcase.playerDigivolved": "{player}: {card}(으)로 진화했습니다",
   "showcase.playerRevealed": "{player} 공개",
   "showcase.playerRevealedWith": "{player}: {source}의 효과로 공개",
   "showcase.playerTook": "{player} 패에 추가",

@@ -2198,6 +2198,8 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "Lawan membuka dengan {source}",
   "showcase.opponentTook": "Lawan mengambil",
   "showcase.opponentTookWith": "Lawan menambahkan ke tangan dengan {source}",
+  "showcase.playerPlayed": "{player} memainkan {card}",
+  "showcase.playerDigivolved": "{player} digivolve menjadi {card}",
   "showcase.playerRevealed": "{player} membuka",
   "showcase.playerRevealedWith": "{player} membuka dengan {source}",
   "showcase.playerTook": "{player} mengambil",

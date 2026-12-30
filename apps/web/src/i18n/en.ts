@@ -1920,6 +1920,8 @@ export const en = {
   "showcase.opponentRevealedWith": "Opponent revealed with {source}",
   "showcase.opponentTook": "Opponent took",
   "showcase.opponentTookWith": "Opponent added to hand with {source}",
+  "showcase.playerPlayed": "{player} played {card}",
+  "showcase.playerDigivolved": "{player} digivolved into {card}",
   "showcase.playerRevealed": "{player} revealed",
   "showcase.playerRevealedWith": "{player} revealed with {source}",
   "showcase.playerTook": "{player} took",

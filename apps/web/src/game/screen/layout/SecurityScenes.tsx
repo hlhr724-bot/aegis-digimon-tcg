@@ -74,7 +74,9 @@ export function SecurityScenes({
         />
       ) : null}
 
-      {zoneShowcase && !securityClash ? <ZoneShowcase key={zoneShowcase.key} showcase={zoneShowcase} /> : null}
+      {zoneShowcase && !securityClash ? (
+        <ZoneShowcase key={zoneShowcase.key} showcase={zoneShowcase} playerName={playerNames?.[zoneShowcase.seat]} />
+      ) : null}
 
       {revealShowcase && revealShowcaseOpen ? (
         <RevealShowcase

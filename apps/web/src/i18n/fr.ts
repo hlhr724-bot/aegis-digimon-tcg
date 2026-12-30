@@ -2233,6 +2233,8 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "L'adversaire a révélé avec {source}",
   "showcase.opponentTook": "L'adversaire a pris",
   "showcase.opponentTookWith": "L'adversaire a ajouté à sa main avec {source}",
+  "showcase.playerPlayed": "{player} a joué {card}",
+  "showcase.playerDigivolved": "{player} a digivolué en {card}",
   "showcase.playerRevealed": "{player} a révélé",
   "showcase.playerRevealedWith": "{player} a révélé avec {source}",
   "showcase.playerTook": "{player} a pris",

@@ -4,7 +4,7 @@ import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 
 import { useState, type CSSProperties } from "react";
 import { CardFull } from "../design/cards";
-import { useTranslation } from "../i18n";
+import { useTranslation, type Translate } from "../i18n";
 import { CardBurst } from "./CardBurst";
 import { GrandEntrance } from "@/game/grandEntrance/GrandEntrance";
 import type { ZoneShowcase as ZoneShowcaseModel } from "./showcases";
@@ -13,22 +13,31 @@ import { SHOWCASE_OUT_AT_MS } from "./timings";
 
 const SHOWCASE_CARD_WIDTH = 190;
 
-export function ZoneShowcase({ showcase }: { showcase: ZoneShowcaseModel }) {
+type GetArrivalCaptionParams = {
+  t: Translate;
+  showcase: ZoneShowcaseModel;
+  card: string;
+  playerName: string | undefined;
+};
+
+function getArrivalCaption({ t, showcase, card, playerName }: GetArrivalCaptionParams): string {
+  const digivolving = showcase.kind === "digivolve";
+  if (playerName !== undefined) {
+    return t(digivolving ? "showcase.playerDigivolved" : "showcase.playerPlayed", { player: playerName, card });
+  }
+  if (showcase.mine) {
+    return t(digivolving ? "showcase.youDigivolved" : "showcase.youPlayed", { card });
+  }
+  return t(digivolving ? "showcase.opponentDigivolved" : "showcase.opponentPlayed", { card });
+}
+
+export function ZoneShowcase({ showcase, playerName }: { showcase: ZoneShowcaseModel; playerName?: string }) {
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
   const showcaseName = getCardName(showcase.cardId);
   const digivolving = showcase.kind === "digivolve";
   const [extraHoldMs] = useState(() => showcaseExtraHoldMs(showcase));
-  const caption = t(
-    showcase.mine
-      ? digivolving
-        ? "showcase.youDigivolved"
-        : "showcase.youPlayed"
-      : digivolving
-        ? "showcase.opponentDigivolved"
-        : "showcase.opponentPlayed",
-    { card: showcaseName },
-  );
+  const caption = getArrivalCaption({ t, showcase, card: showcaseName, playerName });
   if (showcase.stage) return <GrandEntrance showcase={showcase} name={showcaseName} caption={caption} />;
   return (
     <div
