@@ -1,13 +1,31 @@
+import { resolveCardArt } from "@aegis/shared/cards/arts";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { isReplayPosition } from "@aegis/shared/replays/practice/isReplayPosition";
-import type { ReplayPositionPermanent, ReplayPositionSeat } from "@aegis/shared/replays/practice/ReplayPosition";
-import type { PermanentSpec, SeatSpec } from "#api/engine/scenario/types";
+import type {
+  ReplayPositionCard,
+  ReplayPositionPermanent,
+  ReplayPositionSeat,
+} from "@aegis/shared/replays/practice/ReplayPosition";
+import type { CardSpec, PermanentSpec, SeatSpec } from "#api/engine/scenario/types";
 import type { SoloBattle } from "#api/story/SoloBattle";
 
 const PRACTICE_ID = "replay-practice";
 const MAX_MEMORY_AT_TURN_START = 10;
 
-function seatCards(seat: ReplayPositionSeat): string[] {
+function getCardId(card: ReplayPositionCard): string {
+  return typeof card === "string" ? card : card.card;
+}
+
+function toCard(card: ReplayPositionCard): CardSpec {
+  if (typeof card === "string") return card;
+  return {
+    card: card.card,
+    ...(card.artId ? { artId: resolveCardArt(card.card, card.artId).artId } : {}),
+    ...(card.faceUp === undefined ? {} : { faceUp: card.faceUp }),
+  };
+}
+
+function seatCards(seat: ReplayPositionSeat): ReplayPositionCard[] {
   return [
     ...seat.hand,
     ...seat.deck,
@@ -24,17 +42,23 @@ function seatCards(seat: ReplayPositionSeat): string[] {
 }
 
 function toPermanent(permanent: ReplayPositionPermanent): PermanentSpec {
-  return { card: permanent.card, suspended: permanent.suspended, under: permanent.under, linked: permanent.linked };
+  return {
+    card: getCardId(permanent.card),
+    top: toCard(permanent.card),
+    suspended: permanent.suspended,
+    under: permanent.under.map(toCard),
+    linked: permanent.linked.map(toCard),
+  };
 }
 
 function toSeat(seat: ReplayPositionSeat): SeatSpec {
   return {
-    hand: seat.hand,
-    deck: seat.deck,
-    eggDeck: seat.eggDeck,
-    security: seat.security,
-    trash: seat.trash,
-    delayZone: seat.delayZone,
+    hand: seat.hand.map(toCard),
+    deck: seat.deck.map(toCard),
+    eggDeck: seat.eggDeck.map(toCard),
+    security: seat.security.map(toCard),
+    trash: seat.trash.map(toCard),
+    delayZone: seat.delayZone.map(toCard),
     battleArea: seat.battleArea.map(toPermanent),
     ...(seat.breeding ? { breeding: toPermanent(seat.breeding) } : {}),
   };
@@ -43,7 +67,8 @@ function toSeat(seat: ReplayPositionSeat): SeatSpec {
 export function buildReplayPracticeBattle(position: unknown): SoloBattle | undefined {
   if (!isReplayPosition(position)) return undefined;
   const [player, opponent] = position.seats;
-  if (![player, opponent].flatMap(seatCards).every((card) => getCardDefinition(card) !== undefined)) return undefined;
+  if (![player, opponent].flatMap(seatCards).every((card) => getCardDefinition(getCardId(card)) !== undefined))
+    return undefined;
   return {
     id: PRACTICE_ID,
     deckName: player.name,
