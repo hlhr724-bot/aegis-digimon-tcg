@@ -1,4 +1,52 @@
 {
+  "releases.1.119.0-beta.summary": {
+    "en": "When you pick a card from your hand, the valid cards now come first and nothing covers the prompt. Enmamon (EX14-061) is now playable.",
+    "pt-BR": "Ao escolher uma carta da mão, as cartas válidas agora aparecem primeiro e nada cobre o pedido. Enmamon (EX14-061) já está disponível para jogar.",
+    "es": "Al elegir una carta de la mano, las cartas válidas ahora aparecen primero y nada tapa la petición. Enmamon (EX14-061) ya se puede jugar.",
+    "it": "Quando scegli una carta dalla mano, le carte valide ora compaiono per prime e nulla copre la richiesta. Enmamon (EX14-061) è ora giocabile."
+  },
+  "releases.1.119.0-beta.feature.enmamon": {
+    "en": "Enmamon (EX14-061) is now playable, with English and Japanese artwork.",
+    "pt-BR": "Enmamon (EX14-061) já está disponível para jogar, com artes em inglês e japonês.",
+    "es": "Enmamon (EX14-061) ya se puede jugar, con ilustraciones en inglés y japonés.",
+    "it": "Enmamon (EX14-061) è ora giocabile, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.119.0-beta.feature.promptReports": {
+    "en": "If a prompt stays open for 30 seconds, the game may send a short technical report that helps us fix stuck matches. It contains no card data. The privacy policy explains what it includes.",
+    "pt-BR": "Se um pedido ficar aberto por 30 segundos, o jogo pode enviar um breve relatório técnico que nos ajuda a corrigir partidas travadas. Ele não contém dados de cartas. A política de privacidade explica o que ele inclui.",
+    "es": "Si una petición sigue abierta 30 segundos, el juego puede enviar un breve informe técnico que nos ayuda a corregir partidas bloqueadas. No contiene datos de cartas. La política de privacidad explica qué incluye.",
+    "it": "Se una richiesta resta aperta per 30 secondi, il gioco può inviare un breve rapporto tecnico che ci aiuta a correggere le partite bloccate. Non contiene dati sulle carte. L'informativa sulla privacy spiega cosa include."
+  },
+  "releases.1.119.0-beta.fix.validHandCardsFirst": {
+    "en": "When you pick a card from a full hand, the valid cards now move to the left. Before, they could be out of view, for example with Blue Scramble (LM-028).",
+    "pt-BR": "Ao escolher uma carta com a mão cheia, as cartas válidas agora ficam à esquerda. Antes, elas podiam ficar fora da tela, por exemplo com Blue Scramble (LM-028).",
+    "es": "Al elegir una carta con la mano llena, las cartas válidas ahora se colocan a la izquierda. Antes podían quedar fuera de la vista, por ejemplo con Blue Scramble (LM-028).",
+    "it": "Quando scegli una carta con la mano piena, le carte valide ora si spostano a sinistra. Prima potevano restare fuori dalla vista, per esempio con Blue Scramble (LM-028)."
+  },
+  "releases.1.119.0-beta.fix.promptAboveNotices": {
+    "en": "On laptop screens, effect notices no longer cover the hand selection prompt and its buttons.",
+    "pt-BR": "Em telas de notebook, os avisos de efeito não cobrem mais o painel de escolha da mão e seus botões.",
+    "es": "En pantallas de portátil, los avisos de efectos ya no tapan el panel de selección de la mano ni sus botones.",
+    "it": "Sugli schermi dei portatili, gli avvisi degli effetti non coprono più il pannello di selezione della mano e i suoi pulsanti."
+  },
+  "releases.1.119.0-beta.fix.digivolvingDigimonNamed": {
+    "en": "When an effect digivolves a Digimon, the prompt now names that Digimon and the board marks it.",
+    "pt-BR": "Quando um efeito digievolui um Digimon, o pedido agora diz qual é o Digimon, e ele aparece marcado na mesa.",
+    "es": "Cuando un efecto digievoluciona a un Digimon, la petición ahora indica cuál es y la mesa lo marca.",
+    "it": "Quando un effetto fa digievolvere un Digimon, la richiesta ora indica quale e il campo lo evidenzia."
+  },
+  "releases.1.119.0-beta.fix.confirmFromBoardView": {
+    "en": "After you choose View board, you can now confirm a hand pick without returning to the prompt.",
+    "pt-BR": "Depois de tocar em Ver mesa, agora você pode confirmar a escolha da mão sem voltar ao painel.",
+    "es": "Después de elegir Ver mesa, ahora puedes confirmar la selección de la mano sin volver al panel.",
+    "it": "Dopo aver scelto Mostra il campo, ora puoi confermare la scelta dalla mano senza tornare al pannello."
+  },
+  "releases.1.119.0-beta.fix.keywordLines": {
+    "en": "Effect notices, prompts and the match log no longer show the keyword lines printed below an effect as part of that effect.",
+    "pt-BR": "Os avisos de efeito, os pedidos e o registro da partida não mostram mais as linhas de palavras-chave impressas abaixo de um efeito como parte dele.",
+    "es": "Los avisos de efectos, las peticiones y el registro de la partida ya no muestran las líneas de palabras clave impresas debajo de un efecto como parte de él.",
+    "it": "Gli avvisi degli effetti, le richieste e il registro della partita non mostrano più le righe di parole chiave stampate sotto un effetto come parte di esso."
+  },
   "releases.1.118.0-beta.summary": {
     "en": "The memory marker now shows whose turn it is, 13 official sleeves join the collection, and effects resolve in the right order in two more situations.",
     "pt-BR": "O marcador de memória agora mostra de quem é o turno, 13 sleeves oficiais entram na coleção e os efeitos se resolvem na ordem certa em mais duas situações.",
