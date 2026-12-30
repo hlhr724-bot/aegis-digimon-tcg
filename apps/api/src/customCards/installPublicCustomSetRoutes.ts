@@ -54,6 +54,7 @@ export function installPublicCustomSetRoutes({ router, accounts, getQueueWaiting
       res.set({
         "Cache-Control": `${scope}, no-cache, must-revalidate`,
         "Content-Type": image.contentType,
+        ETag: `"${hash}"`,
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Content-Disposition": 'inline; filename="custom-card"',
         "X-Content-Type-Options": "nosniff",

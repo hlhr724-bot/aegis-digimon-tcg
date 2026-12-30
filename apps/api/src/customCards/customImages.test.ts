@@ -1,3 +1,4 @@
+import { get } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AvatarModeration } from "#api/accounts/avatarClassifier";
 import { createCardBody } from "#api/customCards/createCardBody.fixture";
@@ -80,6 +81,43 @@ describe("custom card images", () => {
     expect((await upload(createFaceImage({ seed: 1 }))).status).toBe(200);
   });
 
+  it("removes unused old images when an upload passes the account total", async () => {
+    const unused = (await upload(createFaceImage({ seed: 100 }))).body.hash!;
+    const shared = (await upload(createFaceImage({ seed: 101 }))).body.hash!;
+    const cover = (await upload(createFaceImage({ seed: 102 }))).body.hash!;
+    const { setId: target } = await server.createSet({ user: other });
+    await upload(createFaceImage({ seed: 101 }), { user: other, target });
+    await server.read({
+      method: "PATCH",
+      path: `/account/custom-sets/${setId}`,
+      user: author,
+      body: { coverImageHash: cover },
+    });
+    const { faceImageHash: published } = await server.addCard({ user: author, setId });
+    await server.publish({ user: author, setId });
+    const card = await server.addCard({ user: author, setId, cardNumber: 2 });
+    const path = `/account/custom-sets/${setId}/cards/1`;
+    const body = createCardBody({ faceImageHash: card.faceImageHash });
+    expect((await server.call({ method: "PUT", path, user: author, body })).status).toBe(200);
+    const { setId: deletedId } = await server.createSet({ user: author });
+    const { faceImageHash: deleted } = await server.addCard({ user: author, setId: deletedId, cardNumber: 3 });
+    await server.call({ method: "DELETE", path: `/account/custom-sets/${deletedId}`, user: author });
+    await server.accounts.pool.query("UPDATE custom_image_uploads SET created_at=0");
+    const recent = (await upload(createFaceImage({ seed: 103 }))).body.hash!;
+    await server.accounts.pool.query("UPDATE custom_images SET byte_size=$1", [25 * 1024 * 1024]);
+    const added = (await upload(createFaceImage({ seed: 104 }))).body.hash!;
+    const { rows: uploads } = await server.accounts.pool.query<{ hash: string }>(
+      "SELECT hash FROM custom_image_uploads WHERE account_id=$1",
+      [author.id],
+    );
+    const kept = [cover, published, card.faceImageHash, recent, added];
+    expect(uploads.map(({ hash }) => hash).sort()).toEqual(kept.sort());
+    const { rows: images } = await server.accounts.pool.query<{ hash: string }>("SELECT hash FROM custom_images");
+    expect(images.map(({ hash }) => hash).sort()).toEqual([...kept, shared].sort());
+    expect(images.map(({ hash }) => hash)).not.toContain(unused);
+    expect(images.map(({ hash }) => hash)).not.toContain(deleted);
+  });
+
   it("accepts on a card only the author's own images, with a face of the printed size", async () => {
     const { setId: target } = await server.createSet({ user: other });
     const foreign = (await upload(createFaceImage({ seed: 1 }), { user: other, target })).body.hash!;
@@ -118,6 +156,21 @@ describe("custom card images", () => {
     expect(own.status).toBe(200);
     expect(own.headers.get("cache-control")).toBe("private, no-cache, must-revalidate");
     expect(Buffer.from(await own.arrayBuffer())).toEqual(createFaceImage());
+  });
+
+  it("does not send an unchanged image again, but still checks who may see it", async () => {
+    const { hash } = (await upload(createFaceImage())).body;
+    const readAgain = ({ cookie }: CustomCardsUser) =>
+      new Promise<{ status?: number; size: number }>((resolve, reject) => {
+        const headers = { Cookie: cookie, "If-None-Match": `"${hash}"` };
+        get(`${server.url}/community/custom-sets/images/${hash}`, { headers }, (response) => {
+          let size = 0;
+          response.on("data", (chunk: Buffer) => (size += chunk.length));
+          response.on("end", () => resolve({ status: response.statusCode, size }));
+        }).on("error", reject);
+      });
+    expect(await readAgain(author)).toEqual({ status: 304, size: 0 });
+    expect((await readAgain(other)).status).toBe(404);
   });
 
   it("serves the cover of a published set to everyone", async () => {

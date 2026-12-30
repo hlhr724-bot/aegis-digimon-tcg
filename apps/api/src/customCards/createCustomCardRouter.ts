@@ -83,7 +83,7 @@ function sendResponse({ res, body }: { res: Response; body: unknown }): void {
   if (body === null) {
     res.sendStatus(204);
   } else if (body instanceof Uint8Array) {
-    res.end(body);
+    res.send(body);
   } else {
     res.json(body);
   }
