@@ -8,7 +8,7 @@
 body:has([data-prompt-surface]:not([hidden] *)) .narration-slot {
   z-index: calc(var(--ds-z-dialog) - 1);
 }
-body:has([data-prompt-surface]:not([hidden] *)) .narration-slot[data-slot="narration-text"] {
+body:has([data-prompt-surface="center"]:not([hidden] *)) .narration-slot[data-slot="narration-text"] {
   z-index: calc(var(--ds-z-dialog) + 1);
 }
 body:has(.game-modal__panel[data-prompt-surface="center"]:not([hidden] *), .evo-cost-prompt, .mulligan-sheet)
