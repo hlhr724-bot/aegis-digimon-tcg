@@ -1,5 +1,6 @@
 import type { DeckStatsWindow } from "#shared/decks/DeckStatsWindow";
 import type { ReplayDecks } from "#shared/replays/ReplayDeck";
+import type { ReplayHiddenCards } from "#shared/replays/ReplayHiddenCards";
 import type { ReplayDecision } from "#shared/replays/ReplayDecision";
 import type { DeckPerformanceRecord } from "#shared/decks/DeckPerformanceRecord";
 import type { DeckHistoryDetails } from "#shared/decks/DeckHistoryDetails";
@@ -157,6 +158,7 @@ export interface ReplaySummary {
 /** Completed participant recording; visibleHandSeats declares the hands included in the file. */
 export interface MatchReplay extends ReplaySummary {
   decks?: ReplayDecks;
+  hiddenCards?: [ReplayHiddenCards, ReplayHiddenCards];
   format: "aegis-replay";
   version: typeof REPLAY_FORMAT_VERSION | typeof FULL_FRAME_REPLAY_VERSION;
   frames: ReplayFrame[];

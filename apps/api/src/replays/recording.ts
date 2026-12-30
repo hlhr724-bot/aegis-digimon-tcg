@@ -1,6 +1,7 @@
 import type { ReplayDecks } from "@aegis/shared/replays/ReplayDeck";
 import { getDeckFeaturedCardId } from "#api/accounts/getDeckFeaturedCardId";
 import { buildSpectatorReplayFile } from "#api/replays/buildSpectatorReplayFile";
+import { HiddenCardRecorder } from "#api/replays/HiddenCardRecorder";
 import { $values, ArraySchema } from "@colyseus/schema";
 import { randomUUID } from "node:crypto";
 import { constants, zstdCompressSync, zstdDecompressSync } from "node:zlib";
@@ -189,7 +190,6 @@ function stateJsonWithoutHiddenZones(state: GameState, { readHand, readPublic }:
   }) as unknown as GameState;
 }
 
-/** Deck order and facedown identities never belong in a replay, even after a game. */
 export function recordingState(state: GameState, readers = createRecordingReaders()): GameState {
   const copy = stateJsonWithoutHiddenZones(state, readers);
   copy.roomCode = "";
@@ -220,6 +220,7 @@ type SpectatorFileParams = {
   mode: ReplaySummary["mode"];
   hiddenIdentities: readonly boolean[];
   decks?: ReplayDecks;
+  revealsHiddenCards?: boolean;
   finishedAt?: number;
 };
 
@@ -228,6 +229,7 @@ export class ReplayRecording {
   private compressedFrames: Uint8Array[] = [];
   private previousState?: GameState;
   private readers = createRecordingReaders();
+  private readonly hiddenCards = [new HiddenCardRecorder(), new HiddenCardRecorder()] as const;
   private lastAtMs = 0;
   private answeredDecisions: ReplayDecision[] = [];
   private openPrompts = new Map<ReplayActionPrompt["kind"], ReplayActionPrompt>();
@@ -260,7 +262,7 @@ export class ReplayRecording {
     const visibleEvents = recordingEvents(events);
     for (const event of visibleEvents) if (isActionPrompt(event)) this.openPrompts.set(event.kind, event);
     const frame = Buffer.from(JSON.stringify(this.encodedFrame(atMs, recorded, visibleEvents, decisions)));
-    this.bytes += frame.length;
+    this.bytes += frame.length + this.captureHiddenCards(state);
     if (this.bytes > MAX_RECORDING_BYTES || this.compressedFrames.length >= MAX_REPLAY_FRAMES) {
       this.compressedFrames = [];
       this.previousState = undefined;
@@ -278,6 +280,19 @@ export class ReplayRecording {
       players: [recorded.players[0]!.displayName, recorded.players[1]!.displayName],
       winnerSeat: recorded.winnerSeat,
     };
+  }
+
+  private captureHiddenCards(state: GameState): number {
+    const frame = this.compressedFrames.length;
+    return Array.from(state.players).reduce(
+      (bytes, player) => bytes + this.hiddenCards[player.seat]!.capture({ player, frame }),
+      0,
+    );
+  }
+
+  private getHiddenCards(): NonNullable<MatchReplay["hiddenCards"]> {
+    const [first, second] = this.hiddenCards;
+    return [first.toHiddenCards(), second.toHiddenCards()];
   }
 
   private encodedFrame(
@@ -310,6 +325,7 @@ export class ReplayRecording {
     seat: Seat,
     finishedAt = Date.now(),
     decks?: ReplayDecks,
+    revealsHiddenCards = false,
   ): ParticipantReplayFile | undefined {
     const summary = this.summary(mode, finishedAt);
     if (!summary) return undefined;
@@ -319,6 +335,7 @@ export class ReplayRecording {
     const envelope = JSON.stringify({
       ...summary,
       ...(decks ? { decks } : {}),
+      ...(revealsHiddenCards && decks?.every(Boolean) ? { hiddenCards: this.getHiddenCards() } : {}),
       version: REPLAY_FORMAT_VERSION,
       viewerSeat: seat,
       visibleHandSeats: [0, 1],
@@ -331,12 +348,16 @@ export class ReplayRecording {
     mode,
     hiddenIdentities,
     decks,
+    revealsHiddenCards = false,
     finishedAt = Date.now(),
   }: SpectatorFileParams): ParticipantReplayFile | undefined {
     const replay = this.complete(mode, finishedAt);
     if (replay && decks) {
       replay.decks = decks;
       replay.deckIcons = replayDeckIcons(decks);
+      if (revealsHiddenCards) {
+        replay.hiddenCards = this.getHiddenCards();
+      }
     }
     return replay
       ? buildSpectatorReplayFile({ replay, hiddenIdentities, sharedDeckSeats: decks?.map(Boolean) })

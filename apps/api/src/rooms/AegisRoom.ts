@@ -1670,12 +1670,7 @@ export class AegisRoom extends Room<{
         if (event.kind === "gameOver") this.matchEndEvents.push(event);
         // A tournament set or a casual series plays on with the same decks, so its hidden cards
         // stay hidden until the last game.
-        if (
-          event.kind === "gameOver" &&
-          !this.isTournamentRoom &&
-          !this.privateSealedGameId &&
-          (this.casualSeries?.over ?? true)
-        ) {
+        if (event.kind === "gameOver" && this.revealsHiddenCards) {
           const reveal: ServerEvent = { kind: "finalReveal", players: finalRevealOf(this.state) };
           this.matchEndEvents.push(reveal);
           this.broadcast(EVENT_CHANNEL, this.stamp(reveal));
@@ -4198,6 +4193,10 @@ export class AegisRoom extends Room<{
     this.atReplaySite("batchClose", () => this.broadcastPatch());
   }
 
+  private get revealsHiddenCards(): boolean {
+    return !this.isTournamentRoom && !this.privateSealedGameId && (this.casualSeries?.over ?? true);
+  }
+
   private get seriesHidesOpponentCards(): boolean {
     return this.casualSeries !== undefined && this.state.series.bestOf > 1 && !this.casualSeries.over;
   }
@@ -4285,6 +4284,7 @@ export class AegisRoom extends Room<{
   private async buildParticipantReplayDownload(seat: Seat): Promise<BuiltReplayDownload> {
     const snapshots = structuredClone(this.initialDeckBySeat);
     const ownCardsOnly = this.privateSealedGameId !== undefined || this.seriesHidesOpponentCards;
+    const { revealsHiddenCards } = this;
     const sharedSeats = await Promise.all(
       ([0, 1] as const).map(async (ownerSeat) => {
         const owner = this.deckOwnerBySeat.get(ownerSeat);
@@ -4310,7 +4310,7 @@ export class AegisRoom extends Room<{
       replay.decks = decks;
       return { message: await replayDownload(buildPrivateSealedReplayFile({ replay, seat }), seat), decks };
     }
-    const file = this.replayRecording?.participantFile(this.replayMode(), seat, Date.now(), decks);
+    const file = this.replayRecording?.participantFile(this.replayMode(), seat, Date.now(), decks, revealsHiddenCards);
     return {
       message: file ? await replayDownload(file, seat) : { kind: "unavailable", reason: "recording_limit" },
       decks,
@@ -4357,6 +4357,7 @@ export class AegisRoom extends Room<{
 
   private async spectatorReplayDownload(): Promise<BuiltReplayDownload | undefined> {
     if (!this.replayRecording) return undefined;
+    const { revealsHiddenCards } = this;
     const preferences: AccountPreferences[] = await Promise.all(
       ([0, 1] as const).map(async (seat): Promise<AccountPreferences> => {
         const id = this.deckOwnerBySeat.get(seat);
@@ -4367,11 +4368,16 @@ export class AegisRoom extends Room<{
     const sharedSeats = preferences.map(
       (entry, seat) => !this.seriesHidesOpponentCards && entry.shareDeckAfterMatch !== false && !hiddenIdentities[seat],
     );
-    const key = [...hiddenIdentities, ...sharedSeats].join(":");
+    const key = [...hiddenIdentities, ...sharedSeats, revealsHiddenCards].join(":");
     let pending = this.spectatorReplayDownloads.get(key);
     if (!pending) {
       const decks = buildReplayDecks({ decks: this.initialDeckBySeat, sharedSeats });
-      const file = this.replayRecording.spectatorFile({ mode: this.replayMode(), hiddenIdentities, decks });
+      const file = this.replayRecording.spectatorFile({
+        mode: this.replayMode(),
+        hiddenIdentities,
+        decks,
+        revealsHiddenCards,
+      });
       if (!file) return undefined;
       pending = replayDownload(file, SPECTATOR_REPLAY_SEAT).then((message) => ({ message, decks }));
       this.spectatorReplayDownloads.set(key, pending);

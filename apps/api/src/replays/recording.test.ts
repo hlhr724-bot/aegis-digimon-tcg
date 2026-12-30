@@ -454,3 +454,79 @@ describe("replay decisions", () => {
     ]);
   });
 });
+
+describe("hidden cards of a finished match", () => {
+  const deck = { deckName: "Shared", mainDeck: ["deck-0"], eggDeck: [] };
+
+  function recordDraw(): ReplayRecording {
+    const recording = new ReplayRecording(0);
+    const game = state();
+    const player = game.players[0]!;
+    player.deck.push(card("second", 0), card("third", 0));
+    recording.capture(game, [event("matchStarted", 1)], 0);
+    game.stateVersion = 2;
+    recording.capture(game, [], 1);
+    player.hand.push(player.deck.shift()!);
+    player.security.push(card("recovered", 0, false));
+    game.stateVersion = 3;
+    recording.capture(game, [], 2);
+    game.stateVersion = 4;
+    game.gameOver = true;
+    recording.capture(game, [event("gameOver", 4)], 3);
+    return recording;
+  }
+
+  it("records each new order of the hidden zones once", () => {
+    const [mine] = readFile(recordDraw().participantFile("casual", 0, 4, [deck, deck], true)!.json).hiddenCards!;
+    const names = (indexes?: number[]) => indexes?.map((index) => mine.cards[index]!.cardId);
+    expect(
+      mine.changes.map(({ frame, deck: order, eggDeck, security }) =>
+        [frame, order, eggDeck, security].map((zone) => (Array.isArray(zone) ? names(zone) : zone)),
+      ),
+    ).toEqual([
+      [0, ["deck-0", "second", "third"], ["egg-0"], ["security-0"]],
+      [2, ["second", "third"], undefined, ["security-0", "recovered"]],
+    ]);
+  });
+
+  it.each([
+    { reason: "the room does not reveal them", decks: [deck, deck], reveals: undefined },
+    { reason: "one player does not share the deck", decks: [deck, null], reveals: true },
+  ] as const)("leaves them out when $reason", ({ decks, reveals }) => {
+    const recording = recordDraw();
+    const files = [
+      recording.participantFile("casual", 0, 4, [...decks], reveals)!,
+      recording.spectatorFile({
+        mode: "casual",
+        hiddenIdentities: [false, false],
+        decks: [...decks],
+        revealsHiddenCards: reveals,
+      })!,
+    ];
+    for (const { json } of files) {
+      expect(json).not.toMatch(/hiddenCards|"second"|"third"|"recovered"/);
+    }
+  });
+
+  it("leaves them out for spectators when a player is anonymous, and never puts them in the summary", () => {
+    const file = (hiddenIdentities: boolean[]) =>
+      recordDraw().spectatorFile({ mode: "casual", hiddenIdentities, decks: [deck, deck], revealsHiddenCards: true })!;
+    expect(file([false, true]).json).not.toContain("hiddenCards");
+    expect(readFile(file([false, false]).json).hiddenCards).toHaveLength(2);
+    expect(file([false, false]).summary).not.toHaveProperty("hiddenCards");
+  });
+
+  it("exports nothing before the match ends", () => {
+    const recording = new ReplayRecording(0);
+    recording.capture(state(), [event("matchStarted", 1)], 0);
+    expect(recording.participantFile("casual", 0, 4, [deck, deck], true)).toBeUndefined();
+    expect(
+      recording.spectatorFile({
+        mode: "casual",
+        hiddenIdentities: [false, false],
+        decks: [deck, deck],
+        revealsHiddenCards: true,
+      }),
+    ).toBeUndefined();
+  });
+});

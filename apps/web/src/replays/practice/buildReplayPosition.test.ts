@@ -232,4 +232,40 @@ describe("buildReplayPosition", () => {
       buildReplayPosition({ replay: { ...replay, decks: [replay.decks![0], null] }, index: 0, seat: 0 }),
     ).toBeUndefined();
   });
+
+  it("uses the recorded order of the deck, eggs and security, including cards the replay never shows", () => {
+    const cards = ["BT1-015", "BT1-016", "BT1-017", "BT1-018", "BT1-010", "BT1-002"].map((cardId) => ({
+      instanceId: `me-${cardId}`,
+      cardId,
+      artId: cardId === "BT1-010" ? "BT1-010_P1" : cardId,
+    }));
+    const recorded = {
+      cards,
+      changes: [
+        { frame: 0, deck: [0, 1, 2], eggDeck: [5], security: [3, 4] },
+        { frame: 1, deck: [2, 1] },
+        { frame: 2, deck: [1, 2] },
+      ],
+    };
+    const faceDown = { ...hiddenCard, instanceId: "me-BT1-015" };
+    const me = {
+      securityCount: 2,
+      securityView: [{ ...physicalCard("BT1-018") }, hiddenCard],
+      battleArea: [{ topCard: physicalCard("BT1-014"), stack: [faceDown], linked: [], isSuspended: false }],
+    };
+    const replay = {
+      ...replayWithFrames([{ me }, { me }, { me }]),
+      hiddenCards: [recorded, { cards: [], changes: [] }],
+    } as unknown as MatchReplay;
+
+    const seat = buildMySeat(replay, 1);
+    expect(seat.deck.slice(0, 2)).toEqual(["BT1-017", "BT1-016"]);
+    expect(buildMySeat(replay, 2).deck.slice(0, 2)).toEqual(["BT1-016", "BT1-017"]);
+    expect(seat.eggDeck[0]).toBe("BT1-002");
+    expect(seat.security).toEqual([
+      { card: "BT1-018", faceUp: true },
+      { card: "BT1-010", artId: "BT1-010_P1" },
+    ]);
+    expect(seat.battleArea[0]!.under).toEqual([{ card: "BT1-015", faceUp: false }]);
+  });
 });

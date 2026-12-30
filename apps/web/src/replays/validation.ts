@@ -235,6 +235,34 @@ function isValidReplayDeckMetadata(value: RecordValue): boolean {
   });
 }
 
+function isHiddenCards(value: unknown): boolean {
+  if (!record(value) || !Array.isArray(value.cards) || !Array.isArray(value.changes)) {
+    return false;
+  }
+  const { cards, changes } = value;
+  const isOrder = (order: unknown) =>
+    order === undefined || array(order, (position) => Number.isInteger(position) && (position as number) in cards);
+  return (
+    array(cards, (entry) => record(entry) && string(entry.instanceId) && string(entry.cardId) && string(entry.artId)) &&
+    changes.length <= MAX_REPLAY_FRAMES &&
+    changes.every(
+      (change) =>
+        record(change) &&
+        number(change.frame) &&
+        isOrder(change.deck) &&
+        isOrder(change.eggDeck) &&
+        isOrder(change.security),
+    )
+  );
+}
+
+function hasValidHiddenCards({ hiddenCards }: RecordValue): boolean {
+  return (
+    hiddenCards === undefined ||
+    (Array.isArray(hiddenCards) && hiddenCards.length === 2 && hiddenCards.every(isHiddenCards))
+  );
+}
+
 export function validateReplay(value: unknown): value is MatchReplay {
   validatedObjects = new WeakSet();
   try {
@@ -249,6 +277,7 @@ function isValidReplay(value: unknown): value is MatchReplay {
     !record(value) ||
     !safeTree(value, new WeakSet()) ||
     !isValidReplayDeckMetadata(value) ||
+    !hasValidHiddenCards(value) ||
     value.format !== "aegis-replay" ||
     (value.version !== REPLAY_FORMAT_VERSION && value.version !== FULL_FRAME_REPLAY_VERSION) ||
     !string(value.id) ||
@@ -307,7 +336,6 @@ function isValidReplay(value: unknown): value is MatchReplay {
       )
     )
       return false;
-    // Replay never carries resumable prompts or hidden pile order, including imported files.
     if (
       state.pendingDecision != null ||
       state.combatWindow != null ||
