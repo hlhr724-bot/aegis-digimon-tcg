@@ -471,13 +471,13 @@ const interfaceMessages = {
   "replay.flip": "Spielfeld drehen",
   "replay.playFromHere": "Ab hier spielen",
   "replay.playFromHereHint":
-    "Spielen Sie dieses Brett gegen den Bot als die angezeigte Seite. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
+    "Spielen Sie dieses Brett gegen den Bot als die angezeigte Seite. Der Zug beginnt von vorn, verdeckte Karten, die die Aufzeichnung später zeigt, behalten ihre Reihenfolge, die übrigen werden gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
   "replay.playBothSides": "Beide Seiten spielen",
   "replay.playBothSidesHint":
-    "Spielen Sie dieses Brett allein und steuern Sie beide Spieler. Die Ansicht folgt der Seite, die handeln muss, und beide Hände bleiben sichtbar. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
+    "Spielen Sie dieses Brett allein und steuern Sie beide Spieler. Die Ansicht folgt der Seite, die handeln muss, und beide Hände bleiben sichtbar. Der Zug beginnt von vorn, verdeckte Karten, die die Aufzeichnung später zeigt, behalten ihre Reihenfolge, die übrigen werden gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
   "replay.playWithFriend": "Mit einem Freund spielen",
   "replay.playWithFriendHint":
-    "Öffnen Sie einen privaten Raum mit diesem Brett und teilen Sie den Link oder den Code. Sie spielen die Seite, die Sie gerade ansehen, und Ihr Freund spielt die andere. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
+    "Öffnen Sie einen privaten Raum mit diesem Brett und teilen Sie den Link oder den Code. Sie spielen die Seite, die Sie gerade ansehen, und Ihr Freund spielt die andere. Der Zug beginnt von vorn, verdeckte Karten, die die Aufzeichnung später zeigt, behalten ihre Reihenfolge, die übrigen werden gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
   "replay.log": "Aktionsverlauf",
   "replay.copyLog": "Aktionsverlauf kopieren",
   "replay.copyLogFailed": "Kopieren fehlgeschlagen. Bitte erneut versuchen.",

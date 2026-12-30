@@ -464,13 +464,13 @@ const interfaceMessages = {
   "replay.flip": "Balik board",
   "replay.playFromHere": "Main dari sini",
   "replay.playFromHereHint":
-    "Mainkan papan ini melawan bot sebagai sisi yang sedang Anda lihat. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+    "Mainkan papan ini melawan bot sebagai sisi yang sedang Anda lihat. Giliran dimulai ulang dari awal, kartu tersembunyi yang nanti diperlihatkan replay tetap pada urutannya, kartu tersembunyi lainnya dikocok, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.playBothSides": "Mainkan kedua sisi",
   "replay.playBothSidesHint":
-    "Mainkan papan ini sendirian dan kendalikan kedua pemain. Tampilan mengikuti sisi yang harus beraksi dan kedua tangan tetap terlihat. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+    "Mainkan papan ini sendirian dan kendalikan kedua pemain. Tampilan mengikuti sisi yang harus beraksi dan kedua tangan tetap terlihat. Giliran dimulai ulang dari awal, kartu tersembunyi yang nanti diperlihatkan replay tetap pada urutannya, kartu tersembunyi lainnya dikocok, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.playWithFriend": "Main dengan teman",
   "replay.playWithFriendHint":
-    "Buka ruang privat di papan ini dan bagikan tautan atau kodenya. Anda memainkan sisi yang sedang Anda lihat dan teman Anda memainkan sisi lainnya. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+    "Buka ruang privat di papan ini dan bagikan tautan atau kodenya. Anda memainkan sisi yang sedang Anda lihat dan teman Anda memainkan sisi lainnya. Giliran dimulai ulang dari awal, kartu tersembunyi yang nanti diperlihatkan replay tetap pada urutannya, kartu tersembunyi lainnya dikocok, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.log": "Riwayat aksi",
   "replay.copyLog": "Salin riwayat aksi",
   "replay.copyLogFailed": "Penyalinan gagal. Coba lagi.",

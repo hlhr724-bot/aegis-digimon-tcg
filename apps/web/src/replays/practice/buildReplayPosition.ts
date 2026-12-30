@@ -1,42 +1,37 @@
-import type { MatchReplay, Seat } from "@aegis/shared";
+import { Phase, type MatchReplay, type Seat } from "@aegis/shared";
+import type { ReplayDeck } from "@aegis/shared/replays/ReplayDeck";
 import type {
   ReplayPosition,
+  ReplayPositionCard,
   ReplayPositionPermanent,
   ReplayPositionSeat,
 } from "@aegis/shared/replays/practice/ReplayPosition";
+import { getReplayCardTimeline } from "@/replays/practice/getReplayCardTimeline";
+import { getUpcomingReplayCards } from "@/replays/practice/getUpcomingReplayCards";
+import type { ReplayFrameCard, ReplayFramePermanent, ReplayFramePlayer } from "@/replays/practice/ReplayFramePlayer";
 
 type Params = { replay: MatchReplay; index: number; seat: Seat; random?: () => number };
+type SeatParams = { replay: MatchReplay; index: number; owner: Seat; deck: ReplayDeck; random: () => number };
 
-type FrameCard = { cardId?: string };
-type FramePermanent = {
-  topCard?: FrameCard;
-  stack?: Iterable<FrameCard>;
-  linked?: Iterable<FrameCard>;
-  isSuspended?: boolean;
-};
-type FramePlayer = {
-  hand?: Iterable<FrameCard>;
-  handCount?: number;
-  securityCount?: number;
-  trash?: Iterable<FrameCard>;
-  delayZone?: Iterable<FrameCard>;
-  battleArea?: Iterable<FramePermanent>;
-  breeding?: FramePermanent;
-};
+type Printing = { card: string; artId: string; faceUp?: boolean };
+type SeatPermanent = { top: Printing; under: Printing[]; linked: Printing[]; suspended: boolean };
 
-function cardIds(cards: Iterable<FrameCard> | undefined): string[] {
-  return Array.from(cards ?? [], (card) => card.cardId ?? "");
+function toPrinting({ cardId = "", artId = "" }: ReplayFrameCard): Printing {
+  return { card: cardId, artId };
 }
 
-function toPermanent(permanent: FramePermanent): ReplayPositionPermanent | undefined {
-  const card = permanent.topCard?.cardId;
-  if (!card) return undefined;
-  return {
-    card,
-    under: cardIds(permanent.stack),
-    linked: cardIds(permanent.linked),
-    suspended: permanent.isSuspended === true,
-  };
+function toPrintings(cards: Iterable<ReplayFrameCard> | undefined): Printing[] {
+  return Array.from(cards ?? [], toPrinting);
+}
+
+function getDeckPrintings(cards: readonly string[], arts: readonly string[] | undefined): Printing[] {
+  return cards.map((card, position) => ({ card, artId: arts?.[position] ?? "" }));
+}
+
+function toCard({ card, artId, faceUp }: Printing): ReplayPositionCard {
+  const isAlternateArt = artId !== "" && artId !== card;
+  if (!isAlternateArt && faceUp === undefined) return card;
+  return { card, ...(isAlternateArt ? { artId } : {}), ...(faceUp === undefined ? {} : { faceUp }) };
 }
 
 function shuffle<T>(cards: T[], random: () => number): T[] {
@@ -47,62 +42,115 @@ function shuffle<T>(cards: T[], random: () => number): T[] {
   return cards;
 }
 
-function takeOne(pool: string[], card: string): void {
-  const found = pool.indexOf(card);
+function takeOne(pool: Printing[], { card, artId }: Printing): boolean {
+  const exact = pool.findIndex((candidate) => candidate.card === card && candidate.artId === artId);
+  const found = exact === -1 ? pool.findIndex((candidate) => candidate.card === card) : exact;
   if (found !== -1) pool.splice(found, 1);
+  return found !== -1;
 }
 
-function buildSeat(
-  player: FramePlayer,
-  deck: { mainDeck: string[]; eggDeck: string[] },
-  name: string,
-  random: () => number,
-): ReplayPositionSeat | undefined {
-  const battleArea = Array.from(player.battleArea ?? [], toPermanent);
-  const breeding = player.breeding ? toPermanent(player.breeding) : null;
-  if (battleArea.some((permanent) => !permanent) || breeding === undefined) return undefined;
-  const hand = cardIds(player.hand);
-  const handVisible = hand.length === (player.handCount ?? hand.length) && hand.every(Boolean);
-  const trash = cardIds(player.trash);
-  const delayZone = cardIds(player.delayZone);
-  const permanents = [...(battleArea as ReplayPositionPermanent[]), ...(breeding ? [breeding] : [])];
+function reserveKnown(pool: Printing[], cards: readonly Printing[]): (Printing | undefined)[] {
+  return cards.map((card) => (takeOne(pool, card) ? card : undefined));
+}
+
+function fillZone(pool: Printing[], known: readonly (Printing | undefined)[], size: number): Printing[] {
+  return Array.from({ length: size }, (_, position) => known[position] ?? pool.shift()).filter(
+    (card) => card !== undefined,
+  );
+}
+
+function fillDeck(pool: Printing[], known: readonly (Printing | undefined)[]): ReplayPositionCard[] {
+  return fillZone(pool, known, Math.max(known.length, known.filter(Boolean).length + pool.length)).map(toCard);
+}
+
+function buildSeat({ replay, index, owner, deck, random }: SeatParams): ReplayPositionSeat | undefined {
+  const player = replay.frames[index]!.state.players[owner] as ReplayFramePlayer;
+  const { identities } = getReplayCardTimeline(replay);
+  const upcoming = getUpcomingReplayCards({ replay, index, seat: owner });
+
+  const readUnder = (card: ReplayFrameCard): Printing => {
+    if (card.cardId) return toPrinting(card);
+    const known = identities.get(card.instanceId ?? "");
+    return { card: known?.card ?? "", artId: known?.artId ?? "", faceUp: false };
+  };
+  const readPermanent = ({ topCard, stack, linked, isSuspended }: ReplayFramePermanent): SeatPermanent => ({
+    top: toPrinting(topCard ?? {}),
+    under: Array.from(stack ?? [], readUnder),
+    linked: toPrintings(linked),
+    suspended: isSuspended === true,
+  });
+
+  const battleArea = Array.from(player.battleArea ?? [], readPermanent);
+  const breeding = player.breeding ? readPermanent(player.breeding) : null;
+  const permanents = [...battleArea, ...(breeding ? [breeding] : [])];
+  const hand = toPrintings(player.hand);
+  const handVisible = hand.length === (player.handCount ?? hand.length) && hand.every(({ card }) => card);
+  const trash = toPrintings(player.trash);
+  const delayZone = toPrintings(player.delayZone);
+  const securityView = Array.from(player.securityView ?? []);
+  const faceUpSecurity = securityView.filter(({ faceUp }) => faceUp);
   const visible = [
     ...(handVisible ? hand : []),
     ...trash,
     ...delayZone,
-    ...permanents.flatMap((permanent) => [permanent.card, ...permanent.under, ...permanent.linked]),
+    ...toPrintings(faceUpSecurity),
+    ...permanents.flatMap(({ top, under, linked }) => [
+      top,
+      ...under.filter(({ card, faceUp }) => card || faceUp !== false),
+      ...linked,
+    ]),
   ];
-  if (visible.some((card) => !card)) return undefined;
-  const mainPool = [...deck.mainDeck];
-  const eggPool = [...deck.eggDeck];
+  if (visible.some(({ card }) => !card)) return undefined;
+
+  const mainPool = getDeckPrintings(deck.mainDeck, deck.mainDeckArts);
+  const eggPool = getDeckPrintings(deck.eggDeck, deck.eggDeckArts);
   for (const card of visible) {
-    if (eggPool.includes(card)) takeOne(eggPool, card);
-    else takeOne(mainPool, card);
+    if (!takeOne(eggPool, card)) takeOne(mainPool, card);
   }
+  const handSize = handVisible ? 0 : (player.handCount ?? 0);
+  const securitySize = (player.securityCount ?? 0) - faceUpSecurity.length;
+  const knownHand = reserveKnown(mainPool, upcoming.hand.slice(0, handSize));
+  const knownSecurity = reserveKnown(mainPool, upcoming.security.slice(0, securitySize));
+  const knownDeck = reserveKnown(mainPool, upcoming.deck);
+  const knownEggDeck = reserveKnown(eggPool, upcoming.eggDeck);
   shuffle(mainPool, random);
-  const hiddenHand = handVisible ? [] : mainPool.splice(0, player.handCount ?? 0);
-  const security = mainPool.splice(0, player.securityCount ?? 0);
+  shuffle(eggPool, random);
+
+  const hiddenHand = fillZone(mainPool, knownHand, handSize);
+  const security = fillZone(mainPool, knownSecurity, securitySize);
+  securityView.forEach((card, position) => {
+    if (card.faceUp) security.splice(position, 0, { ...toPrinting(card), faceUp: true });
+  });
+  const toPermanent = ({ top, under, linked, suspended }: SeatPermanent): ReplayPositionPermanent => ({
+    card: toCard(top),
+    under: under
+      .flatMap((card) => (card.card ? [card] : mainPool.splice(0, 1).map((drawn) => ({ ...drawn, faceUp: false }))))
+      .map(toCard),
+    linked: linked.map(toCard),
+    suspended,
+  });
   return {
-    name,
-    hand: handVisible ? hand : hiddenHand,
-    deck: mainPool,
-    eggDeck: shuffle(eggPool, random),
-    security,
-    trash,
-    delayZone,
-    battleArea: battleArea as ReplayPositionPermanent[],
-    breeding,
+    name: replay.players[owner],
+    hand: (handVisible ? hand : hiddenHand).map(toCard),
+    security: security.map(toCard),
+    trash: trash.map(toCard),
+    delayZone: delayZone.map(toCard),
+    battleArea: battleArea.map(toPermanent),
+    breeding: breeding ? toPermanent(breeding) : null,
+    deck: fillDeck(mainPool, knownDeck),
+    eggDeck: fillDeck(eggPool, knownEggDeck),
   };
 }
 
 export function buildReplayPosition({ replay, index, seat, random = Math.random }: Params): ReplayPosition | undefined {
-  const state = replay.frames[index]?.state;
-  const players = state ? (Array.from(state.players) as FramePlayer[]) : [];
-  if (!state || state.gameOver || players.length !== 2) return undefined;
+  const setupEnd = replay.frames.findIndex(({ state }, position) => position >= index && state.phase !== Phase.None);
+  const start = Math.max(index, setupEnd);
+  const state = replay.frames[start]?.state;
+  if (!state || state.gameOver || Array.from(state.players).length !== 2) return undefined;
   const seats: Seat[] = [seat, (1 - seat) as Seat];
   const built = seats.map((owner) => {
     const deck = replay.decks?.[owner];
-    return deck ? buildSeat(players[owner]!, deck, replay.players[owner], random) : undefined;
+    return deck ? buildSeat({ replay, index: start, owner, deck, random }) : undefined;
   });
   if (!built[0] || !built[1]) return undefined;
   return {
