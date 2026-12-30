@@ -17,6 +17,7 @@ it("saves a Token without the facts that only a deck card has", async () => {
   fireEvent.click(await screen.findByRole("switch", { name: /^Token/ }));
   expect(screen.queryByLabelText("Play cost")).toBeNull();
   expect(screen.queryByLabelText("Inherited effect")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit Inherited effect" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Save card" }));
   await screen.findByText("Saved");
   const { facts } = savedCards[0]!;
