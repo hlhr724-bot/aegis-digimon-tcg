@@ -31,6 +31,7 @@ export function SetHero({ page, titleRef, navigate, runSignedIn, onChanged }: Pr
     setId,
     name,
     colors,
+    iconImageHash,
     authorName,
     description,
     latestBuild,
@@ -78,7 +79,7 @@ export function SetHero({ page, titleRef, navigate, runSignedIn, onChanged }: Pr
           <SetVersionTag build={latestBuild} locked />
         </div>
         <div className="cc-set-hero__title">
-          <SetGlyph name={name} colors={colors} size="large" />
+          <SetGlyph name={name} colors={colors} iconImageHash={iconImageHash} size="large" />
           <div>
             <h1 ref={titleRef} tabIndex={-1}>
               {name}

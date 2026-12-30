@@ -88,6 +88,9 @@ export class CustomSetStore {
         if (input.coverImageHash) {
           await requireOwnCustomImage({ database, accountId, hash: input.coverImageHash });
         }
+        if (input.iconImageHash && !set.cards.some(({ faceImageHash }) => faceImageHash === input.iconImageHash)) {
+          throw new CustomCardsFailure(CustomCardsError.IMAGE_NOT_FOUND.value);
+        }
         const isVisibilityChanged = input.visibility !== undefined && input.visibility !== set.visibility;
         if (isVisibilityChanged && input.visibility !== CustomSetVisibility.DRAFT.value) {
           requirePublishedSet(set);
@@ -96,7 +99,7 @@ export class CustomSetStore {
         const hasNewContent = codeChanged || (input.name !== undefined && input.name !== set.name);
         await database.query(
           `UPDATE custom_sets SET set_code=$2, name=$3, description=$4, cover_image_hash=$5, updated_at=$6,
-             allows_copies=$7 WHERE id=$1`,
+             allows_copies=$7, icon_image_hash=$8 WHERE id=$1`,
           [
             setId,
             input.setCode ?? set.setCode,
@@ -105,6 +108,7 @@ export class CustomSetStore {
             input.coverImageHash === undefined ? set.coverImageHash : input.coverImageHash,
             hasNewContent ? Math.max(Date.now(), set.updatedAt + 1) : set.updatedAt,
             input.allowsCopies ?? set.allowsCopies,
+            input.iconImageHash === undefined ? set.iconImageHash : input.iconImageHash,
           ],
         );
         if (codeChanged) {

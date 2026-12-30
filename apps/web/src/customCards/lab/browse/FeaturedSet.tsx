@@ -30,7 +30,7 @@ function getHighestLevelCards(cards: readonly CustomBuildCard[]): CustomBuildCar
 export function FeaturedSet({ set, navigate }: Props) {
   const { t } = useTranslation();
   const titleId = useId();
-  const { setId, name, colors, authorName, description, latestBuild } = set;
+  const { setId, name, colors, iconImageHash, authorName, description, latestBuild } = set;
   const showsCards = useMediaQuery(SHOWS_CARDS_QUERY);
   const { status, payload } = useCustomBuild(showsCards ? latestBuild : undefined);
   const cardCount = latestBuild.cardCount;
@@ -40,7 +40,7 @@ export function FeaturedSet({ set, navigate }: Props) {
       <SetCover set={set} />
       <div className="cc-featured-set__copy">
         <div className="cc-featured-set__title">
-          <SetGlyph name={name} colors={colors} size="large" />
+          <SetGlyph name={name} colors={colors} iconImageHash={iconImageHash} size="large" />
           <div>
             <h2 id={titleId}>
               <LabLink route={route} navigate={navigate}>

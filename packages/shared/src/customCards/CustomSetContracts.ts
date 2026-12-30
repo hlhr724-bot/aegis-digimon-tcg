@@ -20,6 +20,7 @@ interface CustomSetProfile {
   description: string;
   authorName: string;
   coverImageHash: string | null;
+  iconImageHash: string | null;
   colors: CardColor[];
   lastPlayedAt: number | null;
 }
@@ -112,6 +113,7 @@ export interface UpdateCustomSetRequest {
   name?: string;
   description?: string;
   coverImageHash?: string | null;
+  iconImageHash?: string | null;
   allowsCopies?: boolean;
   visibility?: Exclude<CustomSetVisibility, typeof CustomSetVisibility.LISTED.value>;
 }

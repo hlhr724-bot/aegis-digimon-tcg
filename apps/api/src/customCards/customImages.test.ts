@@ -186,4 +186,32 @@ describe("custom card images", () => {
     });
     expect((await server.call({ method: "GET", path })).status).toBe(200);
   });
+
+  it("uses only a card face of the set as its icon and keeps it public after the card changes", async () => {
+    const { faceImageHash: icon } = await server.addCard({ user: author, setId });
+    await server.publish({ user: author, setId });
+    const { hash: loose } = (await upload(createFaceImage({ seed: 9 }))).body;
+    const patch = { method: "PATCH", path: `/account/custom-sets/${setId}`, user: author };
+    expect(await server.getFailure({ ...patch, body: { iconImageHash: loose } })).toEqual({
+      status: 404,
+      error: "image_not_found",
+    });
+    expect(await server.read({ ...patch, body: { iconImageHash: icon } })).toMatchObject({ iconImageHash: icon });
+    expect(await server.read({ ...patch, body: { description: "New text" } })).toMatchObject({ iconImageHash: icon });
+    const page = `/community/custom-sets/${setId}`;
+    expect(await server.read({ method: "GET", path: page })).toMatchObject({ iconImageHash: icon });
+    expect(await server.read({ method: "GET", path: `${page}/builds/1` })).toMatchObject({ iconImageHash: icon });
+
+    const { hash: next } = (await upload(createFaceImage({ seed: 10 }))).body;
+    const body = createCardBody({ faceImageHash: next });
+    await server.read({ method: "PUT", path: `/account/custom-sets/${setId}/cards/1`, user: author, body });
+    await server.accounts.pool.query("DELETE FROM custom_published_images");
+    await server.accounts.pool.query("UPDATE custom_image_uploads SET created_at=0");
+    await server.accounts.pool.query("UPDATE custom_images SET byte_size=$1", [50 * 1024 * 1024]);
+    expect((await upload(createFaceImage({ seed: 11 }))).status).toBe(200);
+    expect((await server.call({ method: "GET", path: `/community/custom-sets/images/${icon}` })).status).toBe(200);
+    expect((await server.call({ method: "GET", path: `/community/custom-sets/images/${loose}` })).status).toBe(404);
+
+    expect(await server.read({ ...patch, body: { iconImageHash: null } })).toMatchObject({ iconImageHash: null });
+  });
 });

@@ -73,6 +73,13 @@ it("copies a published set into an independent draft that its new owner can edit
     path: `/account/custom-sets/${sourceId}`,
     user: author,
   });
+  const iconImageHash = source.cards[0]!.faceImageHash;
+  await server.read({
+    method: "PATCH",
+    path: `/account/custom-sets/${sourceId}`,
+    user: author,
+    body: { iconImageHash },
+  });
   const copy = await server.read<OwnCustomSet>(getCopyRequest(sourceId, player));
   expect(copy).toMatchObject({
     name: source.name,
@@ -82,6 +89,7 @@ it("copies a published set into an independent draft that its new owner can edit
     latestBuild: null,
     builds: [],
     allowsCopies: false,
+    iconImageHash,
     publishBlockers: [],
   });
   expect(copy.setId).not.toBe(sourceId);

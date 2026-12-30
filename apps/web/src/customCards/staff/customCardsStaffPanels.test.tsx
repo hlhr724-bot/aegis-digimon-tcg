@@ -20,6 +20,7 @@ function buildSet(overrides: Partial<CustomSetSummary> = {}): CustomSetSummary {
     description: "Pirates of the deep",
     authorName: "Marlowe",
     coverImageHash: null,
+    iconImageHash: null,
     colors: [],
     lastPlayedAt: null,
     latestBuild: {

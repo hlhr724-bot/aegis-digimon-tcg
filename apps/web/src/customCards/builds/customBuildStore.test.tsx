@@ -26,6 +26,7 @@ function createDraft(names: readonly string[]): CustomSetDraft {
     setCode: "TBR",
     name: "Tidebreak Rebellion",
     colors: [CardColor.Blue],
+    iconImageHash: null,
     cards: names.map((name, index) => ({
       cardNumber: index + 1,
       facts: { name, kind: CardKind.Digimon, colors: [CardColor.Blue], evoCosts: [], attributes: [], types: [] },
