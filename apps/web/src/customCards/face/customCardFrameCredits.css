@@ -1,0 +1,17 @@
+.cc-frame-credits {
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.cc-frame-credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.cc-frame-credits a:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}

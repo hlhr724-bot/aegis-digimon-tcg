@@ -1,6 +1,12 @@
 import { QuickMatchPolicy } from "#api/rooms/QuickMatchPolicy";
 import { ErrorCode, matchMaker, ServerError } from "colyseus";
-import { ROOM_TYPE, ROOM_TYPE_BETA, ROOM_TYPE_MANUAL, ROOM_TYPE_UNLIMITED } from "@aegis/shared/protocol/messages";
+import {
+  ROOM_TYPE,
+  ROOM_TYPE_BETA,
+  ROOM_TYPE_CUSTOM,
+  ROOM_TYPE_MANUAL,
+  ROOM_TYPE_UNLIMITED,
+} from "@aegis/shared/protocol/messages";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { findBlockedAccountIds } from "#api/blocks/findBlockedAccountIds";
 import { QuickMatchPreference } from "#api/rooms/QuickMatchPreference";
@@ -24,7 +30,10 @@ export function installQuickMatchPreference({
   const original = matchMaker.controller.invokeMethod;
   matchMaker.controller.invokeMethod = async function (method, roomName, options = {}, authOptions) {
     const avoidsRecentOpponents = quickModes.has(roomName);
-    if (method !== "joinOrCreate" || (!avoidsRecentOpponents && roomName !== ROOM_TYPE_MANUAL)) {
+    if (
+      method !== "joinOrCreate" ||
+      (!avoidsRecentOpponents && roomName !== ROOM_TYPE_MANUAL && roomName !== ROOM_TYPE_CUSTOM)
+    ) {
       return original.call(this, method, roomName, options, authOptions);
     }
     const accountId = await accounts.getRoomTicketAccountId(options.authTicket);

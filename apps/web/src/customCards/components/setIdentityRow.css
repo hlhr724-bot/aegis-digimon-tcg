@@ -1,0 +1,38 @@
+.cc-set-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.cc-set-identity__copy {
+  display: grid;
+  min-width: 0;
+}
+
+.cc-set-identity__title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.cc-set-identity__title b {
+  overflow: hidden;
+  font: 700 var(--ds-text-lg) / 1.25 var(--ds-font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-set-identity__copy small {
+  overflow: hidden;
+  color: var(--ds-text-3);
+  font-size: var(--ds-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-set-identity__trailing {
+  flex: none;
+  margin-left: auto;
+}

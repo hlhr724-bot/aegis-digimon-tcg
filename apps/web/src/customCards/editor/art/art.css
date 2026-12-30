@@ -1,0 +1,217 @@
+.cc-art {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-5);
+}
+
+.cc-art-selector {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-2);
+}
+
+.cc-art-selector > p,
+.cc-art-drop p {
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-art-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+}
+
+.cc-art-modes button {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2);
+  color: var(--ds-text-2);
+  font: 600 var(--ds-text-sm)/1.35 var(--ds-font-body);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-sheet);
+  cursor: pointer;
+}
+
+.cc-art-modes i {
+  display: flex;
+}
+
+.cc-art-modes button:hover {
+  border-color: var(--ds-accent);
+}
+
+.cc-art-modes button[aria-pressed="true"] {
+  color: var(--ds-accent-strong);
+  border-color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--ds-accent);
+}
+
+.cc-art-modes button:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.cc-art-drop[data-empty] {
+  padding-block: var(--ds-space-8);
+  background: var(--ds-sheet);
+}
+
+.cc-art-drop[data-empty] > div {
+  justify-items: center;
+  text-align: center;
+}
+
+.cc-art-drop[data-empty] > div > svg {
+  color: var(--ds-accent-strong);
+}
+
+.cc-art-drop[data-empty] p {
+  max-width: 48ch;
+}
+
+.cc-art-drop {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-5);
+  padding: var(--ds-space-5);
+  border: 1px dashed var(--ds-line-strong);
+  border-radius: var(--ds-radius-md);
+}
+
+.cc-art-drop[data-over] {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+}
+
+.cc-art-drop > img {
+  width: 120px;
+  max-height: 168px;
+  flex: none;
+  object-fit: contain;
+  border-radius: var(--ds-radius-sm);
+}
+
+.cc-art-drop > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  justify-items: start;
+  gap: var(--ds-space-3);
+}
+
+.cc-art-drop .cc-limit-meter {
+  width: min(100%, 280px);
+}
+
+.cc-art-drop h3,
+.cc-art-drop p {
+  margin: 0;
+}
+
+.cc-art-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-art-status[data-status="accepted"] {
+  color: var(--ds-success);
+}
+
+.cc-art-rules {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-art-position {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.cc-art-position header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cc-art-position h2 {
+  margin: 0;
+  font-size: var(--ds-text-lg);
+}
+
+.cc-art-position label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-art-position input {
+  width: 100%;
+  min-height: var(--ds-touch-target);
+  accent-color: var(--ds-accent);
+}
+
+@media (width < 600px) {
+  .cc-art {
+    gap: var(--ds-space-3);
+  }
+
+  .cc-art-modes button {
+    flex-direction: column;
+    padding-inline: var(--ds-space-1);
+    gap: var(--ds-space-1);
+    font-size: 13px;
+  }
+
+  .cc-art-drop[data-empty] {
+    padding-block: var(--ds-space-4);
+  }
+
+  .cc-art-drop {
+    align-items: flex-start;
+    padding: var(--ds-space-4);
+  }
+
+  .cc-art-drop > img {
+    width: 84px;
+  }
+}
+
+.cc-inherited-crop {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.cc-inherited-stage {
+  justify-self: center;
+  width: min(100%, 32dvh, 240px);
+  aspect-ratio: 1;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-fill);
+  box-shadow: var(--ds-shadow-card);
+  cursor: grab;
+  touch-action: none;
+}
+
+.cc-inherited-stage:active {
+  cursor: grabbing;
+}
+
+.cc-inherited-crop p {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}

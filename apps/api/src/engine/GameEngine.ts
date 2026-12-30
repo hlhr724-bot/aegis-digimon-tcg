@@ -1,3 +1,6 @@
+import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
+import { CustomMatchGuard } from "#api/engine/customCards/CustomMatchGuard";
+import { customMatchGuards } from "#api/engine/customCards/customMatchGuards";
 import type { ContinuousIdentitySpan } from "#api/engine/gameEngine/continuousIdentities/ContinuousIdentitySpan";
 import { createInterpreterRuntimeReferences } from "#api/engine/effects/interpreter/snapshot/createInterpreterRuntimeReferences";
 import { createEngineRuntimeObjects } from "#api/engine/snapshot/context/createEngineRuntimeObjects";
@@ -140,6 +143,7 @@ type ReplaceSnapshotSetParams<T> = { target: Set<T>; values: T[] };
 
 export class GameEngine {
   readonly manual?: ManualController;
+  readonly customMatch?: CustomMatchGuard;
   readonly memory: MemoryGauge;
   readonly turnMachine: TurnStateMachine;
   readonly access: GameStateAccess;
@@ -422,6 +426,17 @@ export class GameEngine {
     readonly state: GameState,
     readonly hooks: GameEngineHooks,
   ) {
+    if (hooks.customMatch !== undefined) {
+      this.customMatch = new CustomMatchGuard({
+        options: hooks.customMatch,
+        isMatchOver: () => state.gameOver,
+        endMatch: () => {
+          this.win.declareDraw("effect");
+          this.cancelPendingInput();
+        },
+      });
+      customMatchGuards.set(state, this.customMatch);
+    }
     if (state.gameMode === GameMode.MANUAL.value) {
       this.manual = new ManualController({
         state,
@@ -430,9 +445,11 @@ export class GameEngine {
         emit: hooks.emit,
         declareDeckOutLoss: (seat) => this.win.declareLoss(seat, "deckOut"),
         restart: (firstSeat) => {
-          void restartManualMatch({ engine: this, firstSeat }).catch((error: unknown) =>
-            logError("manual.restart", error),
-          );
+          void restartManualMatch({ engine: this, firstSeat }).catch((error: unknown) => {
+            if (!containCustomMatchError({ state, error })) {
+              logError("manual.restart", error);
+            }
+          });
         },
       });
     }
@@ -844,6 +861,10 @@ export class GameEngine {
       input: { kind: SnapshotContinuationInputKind.EXPIRE_MATCH_TIMER.value, seat },
     });
     this.win.declareLoss(seat, "timeout");
+    this.cancelPendingInput();
+  }
+
+  private cancelPendingInput(): void {
     this.mulligan.cancel();
     this.decisions.cancel();
     this.pendingBlitzAttack?.settle(undefined);
@@ -874,10 +895,26 @@ export class GameEngine {
   }
 
   applyIntent(seat: Seat, intent: Intent): IntentResult {
+    if (this.customMatch?.isYielding === true && intent.type !== "surrender") {
+      return { ok: false, reason: "decision-pending" };
+    }
     this.snapshotContinuation.recordInput({
       engine: this,
       input: { kind: SnapshotContinuationInputKind.INTENT.value, seat, intent },
     });
+    if (this.customMatch === undefined) {
+      return this.routeIntent(seat, intent);
+    }
+    this.customMatch.resetSteps();
+    try {
+      return this.routeIntent(seat, intent);
+    } catch (error) {
+      this.customMatch.fail(error);
+      return { ok: false, reason: "internal-error" };
+    }
+  }
+
+  private routeIntent(seat: Seat, intent: Intent): IntentResult {
     if (this.manual) {
       if (intent.type === "manual") {
         return this.manual.apply(seat, intent);
@@ -1044,11 +1081,21 @@ export class GameEngine {
   }
 
   flushHandAffordances(): void {
-    this.projection.flushHandAffordances();
+    this.runProjection(() => this.projection.flushHandAffordances());
   }
 
   refreshHandAffordances(): void {
-    this.projection.refreshHandAffordances();
+    this.runProjection(() => this.projection.refreshHandAffordances());
+  }
+
+  private runProjection(project: () => void): void {
+    try {
+      project();
+    } catch (error) {
+      if (!containCustomMatchError({ state: this.state, error })) {
+        throw error;
+      }
+    }
   }
 
   handleReconnect(seat: Seat): void {

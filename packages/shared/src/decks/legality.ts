@@ -1,3 +1,4 @@
+import type { CustomBuildReference } from "#shared/customCards/CustomBuildReference";
 import {
   deckFormat,
   formatCopyLimit,
@@ -26,7 +27,10 @@ export interface DeckLegality {
 }
 
 /** Legality under the live banlist, the rule the lobby, the deck list and public decks all share. */
-export function deckLegality(deck: DeckCards, options?: { unlimited?: boolean; format?: DeckFormat }): DeckLegality {
+export function deckLegality(
+  deck: DeckCards,
+  options?: { unlimited?: boolean; format?: DeckFormat; customBuild?: CustomBuildReference },
+): DeckLegality {
   const format = deckFormat(options?.format, options?.unlimited);
   const cap = (id: string) => formatCopyLimit(id, format);
   const cardIds = [...deck.mainDeck, ...deck.eggDeck];
@@ -41,7 +45,7 @@ export function deckLegality(deck: DeckCards, options?: { unlimited?: boolean; f
   }
   const pairViolations = formatPairViolations(cardIds, format);
   const formatViolations = [...counts.keys()].flatMap((id) => {
-    const reason = formatCardViolation(id, format);
+    const reason = formatCardViolation(id, format, options?.customBuild);
     return reason ? [reason] : [];
   });
   const zonesValid =

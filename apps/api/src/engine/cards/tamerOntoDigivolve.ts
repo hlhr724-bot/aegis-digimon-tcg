@@ -10,6 +10,7 @@
  * requirement (Tamer base + allowed Tamer color + shared color + the printed fixed cost or
  * level-N evolution cost).
  */
+import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
 import { getCardDefinition, type DigivolutionRequirement } from "@aegis/shared";
 
 type TamerBaseColor = NonNullable<DigivolutionRequirement["baseColors"]>[number];
@@ -20,7 +21,7 @@ interface TamerOntoDigivolveSpec {
   costOverride?: number;
 }
 
-const tamerOntoSpecs = new Map<string, TamerOntoDigivolveSpec>();
+const tamerOntoSpecs = trackPerCardRegistry(new Map<string, TamerOntoDigivolveSpec>());
 
 /** Record that `cardId` may digivolve from hand onto a Tamer treated as a level-`asLevel` base. */
 export function registerTamerOntoDigivolve(
@@ -52,7 +53,7 @@ export function tamerOntoDigivolveCostOverride(cardId: string): number | undefin
 }
 
 const AS_IF_TAMER_IS_DIGIMON = /as if (?:the|that) (?:Tamer|card) is an? (?:level|Lv\.?) ?(\d+)/i;
-const asIfLevels = new Map<string, number | undefined>();
+const asIfLevels = trackPerCardRegistry(new Map<string, number | undefined>());
 
 /**
  * The level N of a printed "digivolve onto a Tamer as if the Tamer is a level N Digimon" route,

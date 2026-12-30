@@ -43,9 +43,11 @@
 .board-prompt[data-prompt-surface][data-variant] {
   --decision-card-width: 3rem;
 }
-.game-modal__panel.effect-prompt-family[data-prompt-surface] .mobile-prompt-art > :is(div, img),
+.game-modal__panel.effect-prompt-family[data-prompt-surface] .mobile-prompt-art > :is(div, img, span),
+.game-modal__panel.effect-prompt-family[data-prompt-surface] .mobile-prompt-art > span > :is(div, img),
 .board-prompt[data-prompt-surface][data-variant] .board-prompt__art .board-prompt__art-crop > div {
-  position: static !important;
+  position: relative !important;
+  left: auto;
   width: 100% !important;
   height: 100% !important;
   transform: none;

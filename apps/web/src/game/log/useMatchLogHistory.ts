@@ -1,6 +1,7 @@
 import type { LogTurnContext } from "@/game/log/LogTurnContext";
 import type { LogEntry, LogTurnGroup } from "@/game/log/LogEntry";
 import { useMemo, useRef } from "react";
+import { useCustomBuildVersion } from "@/customCards/builds/useCustomBuildVersion";
 import type { Seat } from "@aegis/shared/schema/enums";
 import type { SequencedServerEvent, ServerEvent } from "@aegis/shared/protocol/events";
 import type { ServerBatch } from "@/net/serverBatches";
@@ -35,6 +36,7 @@ export function useMatchLogHistory({
   initialTurn,
   t,
 }: Params) {
+  const customBuildVersion = useCustomBuildVersion();
   const state = useRef({
     history: [] as HistoryEvent[],
     initialTurn,
@@ -44,6 +46,7 @@ export function useMatchLogHistory({
     viewerSeat,
     names: [seatNames[0], seatNames[1]],
     t,
+    customBuildVersion,
     fabricatedCount: 0,
     lastIncomingSeq: -1,
   });
@@ -59,7 +62,8 @@ export function useMatchLogHistory({
       retained.viewerSeat !== viewerSeat ||
       retained.names[0] !== seatNames[0] ||
       retained.names[1] !== seatNames[1] ||
-      retained.t !== t;
+      retained.t !== t ||
+      retained.customBuildVersion !== customBuildVersion;
     if (reset) {
       retained.history = [];
       retained.fabricatedCount = 0;
@@ -99,6 +103,7 @@ export function useMatchLogHistory({
     retained.viewerSeat = viewerSeat;
     retained.names = [seatNames[0], seatNames[1]];
     retained.t = t;
+    retained.customBuildVersion = customBuildVersion;
     retained.lastIncomingSeq = lastIncomingSeq;
     if (incoming.length === 0 && !reset && !relabel && retained.result) {
       return retained.result;
@@ -108,5 +113,5 @@ export function useMatchLogHistory({
     const entries = snapshot.entries;
     retained.result = { entries, turns: groupLogEntries({ entries }), recent: flattenRecentLogEntries({ entries }) };
     return retained.result;
-  }, [events, batches, resetKey, viewerSeat, seatNames, instanceIndex, initialTurn, t]);
+  }, [events, batches, resetKey, viewerSeat, seatNames, instanceIndex, initialTurn, t, customBuildVersion]);
 }

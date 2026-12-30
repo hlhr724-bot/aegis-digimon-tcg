@@ -1,0 +1,270 @@
+.cc-play-invite p,
+.cc-waiting p,
+.cc-play-room h2,
+.cc-play-settings p {
+  margin: 0;
+}
+
+.cc-play-room,
+.cc-play-join,
+.cc-play-notice summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.cc-play-deck input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.cc-play-decks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cc-play-decks legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.cc-play-decks__list {
+  position: relative;
+  display: grid;
+  max-height: 370px;
+  gap: var(--ds-space-2);
+  margin: -3px;
+  padding: 3px;
+  overflow-y: auto;
+}
+
+.cc-play-invite .cc-play-decks__list {
+  margin-top: var(--ds-space-2);
+}
+
+.cc-play-deck {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  cursor: pointer;
+}
+
+.cc-play-deck__cover {
+  display: grid;
+  width: 42px;
+  flex: none;
+  place-items: center;
+}
+
+.cc-play-deck__cover .cc-card-face {
+  border-width: 1px;
+  border-radius: var(--ds-radius-sm);
+}
+
+.cc-play-deck__copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: var(--ds-space-1);
+  font-size: var(--ds-text-base);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cc-play-deck small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+}
+
+.cc-play-deck__tag {
+  padding: 2px 6px;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-xs);
+  font-weight: 600;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-fill);
+  box-shadow: inset 0 0 0 1px var(--ds-line);
+}
+
+.cc-play-deck__check {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  color: var(--ds-on-accent);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 50%;
+}
+
+.cc-play-deck:has(input:checked) .cc-play-deck__check {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
+}
+
+.cc-play-deck:not(:has(input:disabled)):hover {
+  border-color: var(--ds-accent);
+}
+
+.cc-play-deck:has(:focus-visible) {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 1px;
+}
+
+.cc-play-deck:has(input:disabled) {
+  color: var(--ds-text-3);
+  background: var(--ds-fill);
+  cursor: not-allowed;
+}
+
+.cc-play-deck:has(input:checked) {
+  border-color: var(--ds-accent);
+  background: color-mix(in srgb, var(--ds-accent-soft) 55%, var(--ds-sheet));
+  box-shadow: inset 0 0 0 1px var(--ds-accent);
+}
+
+.cc-play-settings p {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+  line-height: 1.45;
+}
+
+.cc-play-deck .cc-play-deck__problem,
+.cc-play-problem {
+  color: var(--ds-warning);
+}
+
+.cc-play-settings {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.cc-play-settings .cc-segmented button {
+  padding-inline: var(--ds-space-2);
+  white-space: normal;
+}
+
+.cc-play-notice summary {
+  width: fit-content;
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.cc-play-notice summary::-webkit-details-marker {
+  display: none;
+}
+
+.cc-play-notice[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+.cc-play-notice p {
+  margin-top: var(--ds-space-2);
+}
+
+.cc-play-room {
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  justify-content: start;
+}
+
+.cc-play-room h2 {
+  font: 600 var(--ds-text-sm) / 1.25 var(--ds-font-body);
+}
+
+.cc-play-join {
+  max-width: 100%;
+}
+
+.cc-play-join input {
+  width: clamp(100px, 11vw, 140px);
+  min-width: 0;
+  font-family: var(--ds-font-mono);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.cc-play-join input::placeholder {
+  font: 400 var(--ds-text-sm) / 1.25 var(--ds-font-body);
+  letter-spacing: normal;
+}
+
+@container page (max-width: 600px) {
+  .cc-play-deck {
+    gap: var(--ds-space-2);
+    padding: 6px 8px;
+  }
+
+  .cc-play-deck__cover {
+    width: 32px;
+  }
+
+  .cc-play-deck__copy {
+    font-size: var(--ds-text-sm);
+  }
+
+  .cc-play-deck small {
+    font-size: var(--ds-text-xs);
+  }
+
+  .cc-play-room,
+  .cc-play-join {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cc-play-join input {
+    flex: 1;
+    font-size: var(--ds-text-base);
+  }
+}
+
+.cc-play-invite {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.cc-play-invite > header {
+  padding: var(--ds-space-5);
+  color: var(--ds-on-ink);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-ink);
+}
+
+.cc-play-invite h1 {
+  margin: 0;
+  font: 700 var(--ds-text-xl) / 1.2 var(--ds-font-display);
+}
+
+.cc-play-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+}
+
+.cc-waiting {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-3);
+  text-align: left;
+}

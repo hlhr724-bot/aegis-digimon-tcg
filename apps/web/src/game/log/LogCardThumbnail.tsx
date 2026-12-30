@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCardDefinition } from "@aegis/shared";
+import { CustomCardMark } from "@/customCards/mark/CustomCardMark";
 import { useCardImageUrls } from "@/design/tokenArt/useCardImageUrls";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
@@ -28,12 +29,14 @@ export function LogCardThumbnail({ cardId, onOpenCard }: Props) {
     return (
       <span className="play-log__card" title={name}>
         {image}
+        <CustomCardMark cardId={cardId} />
       </span>
     );
   }
   return (
     <button type="button" className="play-log__card" title={name} aria-label={name} onClick={() => onOpenCard(cardId)}>
       {image}
+      <CustomCardMark cardId={cardId} />
     </button>
   );
 }

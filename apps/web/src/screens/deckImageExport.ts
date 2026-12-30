@@ -2,7 +2,8 @@
    strip of card art with copy counts. Card art is fetched cross-origin, so the
    canvas stays exportable; a card whose art never loads gets a text placeholder. */
 
-import { cardImageUrls, getCardDefinition } from "@aegis/shared";
+import { getCardDefinition } from "@aegis/shared/cards/registry";
+import { getCardImageUrls } from "@/customCards/images/getCardImageUrls";
 import type { DeckListing } from "../game/decks";
 import type { Translate } from "../i18n";
 import { deckSections, type DeckSection } from "./deckSections";
@@ -176,7 +177,7 @@ export async function renderDeckImage({
   const images = new Map<string, HTMLImageElement | null>();
   await Promise.all(
     uniqueCardIds.map(async (cardId) =>
-      images.set(cardId, await loadFirstAvailable(cardImageUrls(cardId, artIds.get(cardId)))),
+      images.set(cardId, await loadFirstAvailable(getCardImageUrls({ cardId, artId: artIds.get(cardId) }))),
     ),
   );
 

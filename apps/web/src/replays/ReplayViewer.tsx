@@ -4,6 +4,7 @@ import { useTranslation } from "../i18n";
 import { Button } from "../design/primitives";
 import { readReplay, ReplayFileError, type ReplayFileErrorCode } from "./files";
 import { ReplayPlayer } from "./ReplayPlayer";
+import { ReplayCustomBuilds } from "@/customCards/match/ReplayCustomBuilds";
 import type { DeckListing } from "@/game/decks";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
 import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
@@ -38,6 +39,7 @@ export function ReplayViewer({
   onPlayFromHere,
 }: ReplayViewerProps) {
   const { t } = useTranslation();
+  const customBuild = replay.frames.at(-1)?.state.customBuild;
   return (
     <ReplayRenderBoundary
       key={replay.id}
@@ -48,14 +50,20 @@ export function ReplayViewer({
         </div>
       }
     >
-      <ReplayPlayer
-        replay={replay}
-        onClose={onClose}
-        initialIndex={initialIndex}
-        shareId={shareId}
-        onCopyDeck={onCopyDeck}
-        onPlayFromHere={onPlayFromHere}
-      />
+      {customBuild ? (
+        <ReplayCustomBuilds customBuild={customBuild} onClose={onClose}>
+          <ReplayPlayer replay={replay} onClose={onClose} initialIndex={initialIndex} shareId={shareId} />
+        </ReplayCustomBuilds>
+      ) : (
+        <ReplayPlayer
+          replay={replay}
+          onClose={onClose}
+          initialIndex={initialIndex}
+          shareId={shareId}
+          onCopyDeck={onCopyDeck}
+          onPlayFromHere={onPlayFromHere}
+        />
+      )}
     </ReplayRenderBoundary>
   );
 }

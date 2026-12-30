@@ -1,0 +1,21 @@
+.cc-staff-focus-target {
+  scroll-margin-block: calc(var(--ds-nav-height-narrow) + var(--ds-space-6));
+}
+
+.cc-staff-empty {
+  margin: 0;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  color: var(--ds-text-2);
+  border-top: 1px solid var(--ds-line);
+}
+
+.cc-staff-set-link {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ds-text);
+}
+
+.cc-staff-description {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

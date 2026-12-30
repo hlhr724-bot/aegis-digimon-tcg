@@ -1,0 +1,13 @@
+.cc-fan-notice {
+  display: flex;
+  gap: var(--ds-space-2);
+  margin: 0;
+  color: var(--ds-text-3);
+  font-size: var(--ds-text-sm);
+  line-height: 1.5;
+}
+
+.cc-fan-notice svg {
+  height: 1.5em;
+  flex: none;
+}

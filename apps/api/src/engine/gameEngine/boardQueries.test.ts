@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLinkCategory } from "./boardQueries.js";
+import { parseLinkCategory } from "@aegis/shared/cards/parseLinkCategory";
 
 /**
  * The §17-1-3-2-6/§17-1-3-2-7 rule check re-reads a linked card's printed `[Link]` header on

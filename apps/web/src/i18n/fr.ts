@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsFr } from "@/i18n/customCards.fr";
+import { customCardsLabFr } from "@/i18n/customCardsLab.fr";
+import { customCardsEditorFr } from "@/i18n/customCardsEditor.fr";
+import { customCardsDeckFr } from "@/i18n/customCardsDeck.fr";
+import { customCardsPasteFr } from "@/i18n/customCardsPaste.fr";
+import { customCardsPlayFr } from "@/i18n/customCardsPlay.fr";
+import { customCardsStaffFr } from "@/i18n/customCardsStaff.fr";
 import { homeAboutFr } from "@/i18n/homeAbout.fr";
 import { ideaForumFr } from "@/i18n/ideaForum.fr";
 import { bugForumFr } from "@/i18n/bugForum.fr";
@@ -163,6 +171,14 @@ const interfaceMessages = {
   "replay.timeline.group": "{count} événements près de l’action {action}",
   "replay.timeline.seek": "Aller à l’action {action}",
 
+  ...customCardsReadbackEn,
+  ...customCardsFr,
+  ...customCardsLabFr,
+  ...customCardsEditorFr,
+  ...customCardsDeckFr,
+  ...customCardsPasteFr,
+  ...customCardsPlayFr,
+  ...customCardsStaffFr,
   ...manualEn,
   "settings.arenaInput": "Clavier et manette",
   "settings.arenaInputDesc":

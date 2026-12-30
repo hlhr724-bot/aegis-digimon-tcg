@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import "@/design/pageHeader.css";
 
 export type PageTab<Value extends string> = {
@@ -24,6 +24,20 @@ export function PageHeader<Value extends string>({
   onTabChange,
   tabsLabel,
 }: PageHeaderParams<Value>) {
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabCount = tabs?.length;
+
+  useEffect(() => {
+    const tabList = tabListRef.current;
+    const selectedTab = tabList?.querySelector('[aria-selected="true"]');
+    if (!tabList || !selectedTab) {
+      return;
+    }
+    const listBounds = tabList.getBoundingClientRect();
+    const tabBounds = selectedTab.getBoundingClientRect();
+    tabList.scrollLeft += tabBounds.left - listBounds.left - (listBounds.width - tabBounds.width) / 2;
+  }, [activeTab, tabCount]);
+
   return (
     <header className="aegis-page-header" data-tabs={tabs && tabs.length > 0 ? true : undefined}>
       <div className="aegis-page-header__title-row">
@@ -31,7 +45,7 @@ export function PageHeader<Value extends string>({
         {actions ? <div className="aegis-page-header__actions">{actions}</div> : null}
       </div>
       {tabs && tabs.length > 0 ? (
-        <div className="aegis-page-header__tabs" role="tablist" aria-label={tabsLabel ?? title}>
+        <div ref={tabListRef} className="aegis-page-header__tabs" role="tablist" aria-label={tabsLabel ?? title}>
           {tabs.map((tab) => (
             <button
               key={tab.value}

@@ -67,6 +67,9 @@ export type Screen =
   | "bugForum"
   | "ideaForum"
   | "notifications"
+  | "customLab"
+  | "customDeck"
+  | "customPlay"
   | "game";
 
 export function Stage({ children }: { children: ReactNode }) {
@@ -378,8 +381,17 @@ export function Dialog({
       first?.focus();
     }
   };
+  const keepFocusInside = (event: MouseEvent<HTMLElement>) => {
+    if (event.target === event.currentTarget) {
+      event.preventDefault();
+    }
+  };
   const layer = (
-    <div className="aegis-dialog-layer" onClick={closeOnBackdrop ? onClose : undefined}>
+    <div
+      className="aegis-dialog-layer"
+      onMouseDown={closeOnBackdrop ? undefined : keepFocusInside}
+      onClick={closeOnBackdrop ? onClose : undefined}
+    >
       <section
         ref={dialogRef}
         className={`aegis-dialog${className ? ` ${className}` : ""}`}
@@ -590,6 +602,9 @@ const SCREEN_SECTIONS: Partial<Record<Screen, Screen>> = {
   bugForum: "community",
   ideaForum: "community",
   booster: "collection",
+  customLab: "community",
+  customDeck: "deck",
+  customPlay: "lobby",
 };
 
 function getNavSection(screen: Screen): Screen {

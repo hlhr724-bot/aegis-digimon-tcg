@@ -1,3 +1,4 @@
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { encodeTriggerResolutionPlan } from "@aegis/shared/protocol/encodeTriggerResolutionPlan";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslatedCardText } from "@/i18n/useTranslatedCardText";
@@ -343,7 +344,7 @@ export function DecisionTriggerChooser({
                     {triggerCopyLabels[i] ? (
                       <span className="trigger-chooser__copy">{triggerCopyLabels[i]}</span>
                     ) : null}
-                    <span className="trigger-chooser__id">{cardId}</span>
+                    <span className="trigger-chooser__id">{getCardDisplayId(cardId)}</span>
                     {detail?.hostCardId ? (
                       <span className="trigger-chooser__host">
                         <span className="trigger-chooser__host-art">

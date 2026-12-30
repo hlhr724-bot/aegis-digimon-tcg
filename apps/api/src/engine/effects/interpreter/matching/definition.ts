@@ -229,6 +229,7 @@ export function definitionMatches(filter: Filter, def: DefinitionFacts): boolean
     if (op === "gte" && !(printedDp >= value)) return false;
     if (op === "eq" && printedDp !== value) return false;
   }
+  if (filter.dpAtMost !== undefined && (def.dp ?? 0) > filter.dpAtMost) return false;
   // textContains: "in its text" filter matching name ∪ traits ∪ effect text ∪ inherited text.
   // KB Q4366: "in its text" is the full text blob (name, traits, effects, inherited effects,
   // digivolve requirements, etc.). String: single-match; array: OR-match any entry. (CAP-E10)

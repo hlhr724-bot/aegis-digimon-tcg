@@ -196,6 +196,7 @@ export function MatchOverlays({
         chat?: PostGameChat;
         onContinueVsBot?: () => void;
         practice?: boolean;
+        notice?: ReactNode;
       })
     | undefined;
   overlays: ReturnType<typeof useOverlayState>;
