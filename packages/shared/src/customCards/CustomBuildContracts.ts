@@ -1,6 +1,7 @@
 import type { CustomBuildKind } from "#shared/customCards/CustomBuildKind";
 import type { CustomBuildReference } from "#shared/customCards/CustomBuildReference";
 import type { CustomCardDefinition } from "#shared/customCards/CustomCardDefinition";
+import type { CustomBuildKeyword } from "#shared/customCards/CustomKeywordContracts";
 import type { CustomPublishBlockerCode } from "#shared/customCards/CustomPublishBlockerCode";
 import type { CompiledCard } from "#shared/effects/ir/card";
 
@@ -34,6 +35,7 @@ export interface CustomBuildPayload extends CustomBuildReference {
   authorName: string;
   cards: CustomBuildCard[];
   showcaseDecks: CustomBuildShowcaseDeck[];
+  keywords?: CustomBuildKeyword[];
   byteSize: number;
 }
 

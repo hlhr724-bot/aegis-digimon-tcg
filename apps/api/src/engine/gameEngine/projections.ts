@@ -1,4 +1,5 @@
 import type { AttackRedirection } from "@aegis/shared/schema/AttackRedirection";
+import { isCustomKeywordToken } from "@aegis/shared/customCards/isCustomKeywordToken";
 import { getNegamonPlayCandidates } from "#api/engine/gameEngine/getNegamonPlayCandidates";
 import { digivolveValidatorByState } from "#api/engine/gameEngine/digivolveValidatorByState";
 import {
@@ -244,7 +245,8 @@ export class BoardProjection {
           (grant) =>
             grant.instanceId === perm.topCard?.instanceId &&
             grant.isActive?.() !== false &&
-            !KEYWORD_BEHAVIOR_GRANT_TOKENS.has(grant.token),
+            !KEYWORD_BEHAVIOR_GRANT_TOKENS.has(grant.token) &&
+            !isCustomKeywordToken(grant.token),
         )
         .map((grant) => getGrantedEffectText(grant.token)),
     ]);

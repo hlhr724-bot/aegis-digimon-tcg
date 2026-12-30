@@ -1,5 +1,6 @@
 // Matching a filter against a CARD DEFINITION, with no board state involved.
 
+import { isCustomKeywordToken } from "@aegis/shared/customCards/isCustomKeywordToken";
 import { runtimeCompiledCard } from "../compiledCards.js";
 import { isPrintedKeywordToken, textPrintsKeyword, traitKey } from "@aegis/shared";
 import { COLOR_MAP, KIND_MAP } from "../maps.js";
@@ -216,7 +217,11 @@ export function definitionMatches(filter: Filter, def: DefinitionFacts): boolean
   // Keyword-exclusion ("without ＜Blocker＞"). Static definition path for loose cards;
   // live permanents also account for granted keywords below.
   if (filter.excludeKeywords && filter.excludeKeywords.length > 0) {
-    if (filter.excludeKeywords.some((kw) => textHasKeyword({ effectText: def.effectText }, kw))) return false;
+    const hasKeyword = (keyword: string): boolean =>
+      isCustomKeywordToken(keyword)
+        ? definitionHasKeyword(def, keyword)
+        : textHasKeyword({ effectText: def.effectText }, keyword);
+    if (filter.excludeKeywords.some(hasKeyword)) return false;
   }
   // dp filter for LOOSE CARDS (hand/trash): compare against the card's printed DP.
   // For battle-area permanents the live DP is checked in permanentMatchesFilter instead.

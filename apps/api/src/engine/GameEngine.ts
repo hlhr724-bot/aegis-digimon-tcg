@@ -521,6 +521,7 @@ export class GameEngine {
       },
       (permanentId) => (collisionGrantsBlocker(this, permanentId) ? ["Blocker"] : []),
       () => this.combat?.currentAttackerId,
+      (permanentId) => this.access.permanentById(permanentId)?.topCard,
     );
     this.memory = new MemoryGauge(this.state, this.hooks.emit, (seat, opts) => {
       const kinds = opts.isTamerEffect ? [CardKind.Tamer] : [CardKind.Digimon];

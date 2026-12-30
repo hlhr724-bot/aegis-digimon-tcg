@@ -5,9 +5,12 @@ import type { RuntimeCallbackRegistry } from "#api/engine/snapshot/RuntimeCallba
 import type { RuntimeGraphSnapshot } from "#api/engine/snapshot/RuntimeGraphSnapshot";
 import { encodeRuntimeGraph } from "#api/engine/snapshot/encodeRuntimeGraph";
 import { decodeRuntimeGraph } from "#api/engine/snapshot/decodeRuntimeGraph";
+import type { ListedEffectGrant } from "#api/engine/effects/continuous/ListedEffectGrant";
+import { isCustomKeywordToken } from "@aegis/shared/customCards/isCustomKeywordToken";
 import {
   CardKind,
   EffectDuration,
+  type CardInstance,
   type CardColor,
   type CardDefinition,
   type GameState,
@@ -1148,6 +1151,7 @@ export class ContinuousEffectLedger {
     /** Keywords a rule confers without a ledger grant, such as ＜Collision＞'s ＜Blocker＞ during its attack. */
     private readonly ruleGrantedKeywordsOf?: (permanentId: string) => readonly string[],
     private readonly currentAttackerId?: () => string | undefined,
+    private readonly topCardOf?: (permanentId: string) => CardInstance | undefined,
   ) {}
 
   /** Grant a keyword to every current and future Digimon permanent controlled by `seat`. */
@@ -1741,8 +1745,23 @@ export class ContinuousEffectLedger {
   }
 
   /** Active named custom effect grants (the collector compiles each token to a real Effect). */
-  listCustomEffectGrants(): readonly CustomEffectGrant[] {
-    return this.customEffectGrants;
+  listCustomEffectGrants(): readonly ListedEffectGrant[] {
+    const keywordEffects = this.listCustomKeywordEffects();
+    return keywordEffects.length === 0 ? this.customEffectGrants : [...this.customEffectGrants, ...keywordEffects];
+  }
+
+  private listCustomKeywordEffects(): ListedEffectGrant[] {
+    const effects = new Map<string, ListedEffectGrant>();
+    for (const grant of this.keywordGrants) {
+      const { permanentId, keyword: token, duration } = grant;
+      const key = `${permanentId}/${token}`;
+      if (!isCustomKeywordToken(token) || effects.has(key) || !this.keywordGrantIsActive(grant)) continue;
+      const topCard = this.topCardOf?.(permanentId);
+      if (topCard === undefined) continue;
+      const { instanceId, ownerSeat } = topCard;
+      effects.set(key, { instanceId, ownerSeat, token, duration });
+    }
+    return [...effects.values()];
   }
 
   identityMark(): number {

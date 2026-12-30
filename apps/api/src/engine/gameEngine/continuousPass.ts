@@ -1,3 +1,5 @@
+import { isCustomKeywordToken } from "@aegis/shared/customCards/isCustomKeywordToken";
+import type { ListedEffectGrant } from "#api/engine/effects/continuous/ListedEffectGrant";
 import { createNoPromptDecisionApi } from "#api/engine/decisions/createNoPromptDecisionApi";
 import { EffectTiming } from "@aegis/shared";
 import { effectProvenanceKinds } from "../effects/effectProvenance.js";
@@ -237,6 +239,56 @@ export async function runContinuousPass(
   }
 }
 
+type GrantedEffectsParams = {
+  engine: GameEngine;
+  noPromptAsk: DecisionApi;
+  grants: readonly ListedEffectGrant[];
+};
+
+async function runGrantedContinuousEffects({ engine, noPromptAsk, grants }: GrantedEffectsParams): Promise<void> {
+  if (grants.length === 0) {
+    return;
+  }
+  const sourceByInstanceId = new Map(
+    listCandidateInstances(engine).map((instance) => [instance.instanceId, cardSourceOf(engine, instance)]),
+  );
+  // Named custom effect grants ("1 of your opponent's Digimon gains '[All Turns] When engine
+  // Digimon becomes suspended, lose 2 memory.'"). Discrete timings already reach these through
+  // gatherTriggeredEffects -> collectGrantedCustomEffects, but a granted [All Turns]/Static
+  // clause lives in the CONTINUOUS window: its SubTrigger/Replacement watcher has to be
+  // installed by engine pass or it is never armed at all. Without engine the grant is recorded in
+  // the ledger, reads as active on the board, and silently never fires.
+  const grantedContinuous = collectGrantedCustomEffects(
+    EffectTiming.None,
+    grants,
+    (instanceId) => sourceByInstanceId.get(instanceId),
+    (token, source) => grantedTokenEffectsForTiming(token, EffectTiming.None, source),
+    (source, effect) => ({
+      ...buildEffectContext(engine, source, {}, noPromptAsk),
+      activeTiming: EffectTiming[EffectTiming.None],
+      activeEffectText: effect.description,
+      continuousPass: true,
+    }),
+    engine.tracker,
+  );
+  for (const { source, effect } of grantedContinuous) {
+    const ctx: EffectContext = {
+      ...buildEffectContext(engine, source, {}, noPromptAsk),
+      activeTiming: EffectTiming[EffectTiming.None],
+      activeEffectText: effect.description,
+      activeEffectKey: effect.effectKey,
+      continuousPass: true,
+    };
+    if (!canActivate(effect, ctx, engine.tracker)) continue;
+    const restoreSource = enterContinuousEffectSource(ctx, effect);
+    try {
+      await effect.resolve(ctx);
+    } finally {
+      restoreSource();
+    }
+  }
+}
+
 async function derivePass(
   engine: GameEngine,
   noPromptAsk: DecisionApi,
@@ -285,7 +337,18 @@ async function derivePass(
   continuousEffects.sort(
     (left, right) => (left.effect.continuousPriority ?? 0) - (right.effect.continuousPriority ?? 0),
   );
+  const resolvedKeywords = new Set<string>();
+  const runCustomKeywords = async (): Promise<void> => {
+    const grants = engine.continuous.listCustomEffectGrants().filter(({ token }) => isCustomKeywordToken(token));
+    grants.forEach(({ instanceId, token }) => resolvedKeywords.add(`${instanceId}/${token}`));
+    await runGrantedContinuousEffects({ engine, noPromptAsk, grants });
+  };
+  let areKeywordReadersNext = false;
   for (const { source, effect } of continuousEffects) {
+    if (!areKeywordReadersNext && (effect.continuousPriority ?? 0) > 0) {
+      areKeywordReadersNext = true;
+      await runCustomKeywords();
+    }
     const prepared = runWithPreparedCardLocation({
       state: engine.state,
       execute: () => {
@@ -319,9 +382,8 @@ async function derivePass(
   // without engine companion pass only their discrete effects existed, while leave
   // replacements silently failed to install.
   const conferrals = engine.continuous.listStackEffectConferrals();
-  const customGrants = engine.continuous.listCustomEffectGrants();
   const sourceByInstanceId = new Map<string, CardSource>();
-  if (conferrals.length > 0 || customGrants.length > 0) {
+  if (conferrals.length > 0) {
     for (const instance of listCandidateInstances(engine)) {
       sourceByInstanceId.set(instance.instanceId, cardSourceOf(engine, instance));
     }
@@ -356,41 +418,13 @@ async function derivePass(
       restoreSource();
     }
   }
-  // Named custom effect grants ("1 of your opponent's Digimon gains '[All Turns] When engine
-  // Digimon becomes suspended, lose 2 memory.'"). Discrete timings already reach these through
-  // gatherTriggeredEffects -> collectGrantedCustomEffects, but a granted [All Turns]/Static
-  // clause lives in the CONTINUOUS window: its SubTrigger/Replacement watcher has to be
-  // installed by engine pass or it is never armed at all. Without engine the grant is recorded in
-  // the ledger, reads as active on the board, and silently never fires.
-  const grantedContinuous = collectGrantedCustomEffects(
-    EffectTiming.None,
-    customGrants,
-    (instanceId) => sourceByInstanceId.get(instanceId),
-    (token, source) => grantedTokenEffectsForTiming(token, EffectTiming.None, source),
-    (source, effect) => ({
-      ...buildEffectContext(engine, source, {}, noPromptAsk),
-      activeTiming: EffectTiming[EffectTiming.None],
-      activeEffectText: effect.description,
-      continuousPass: true,
-    }),
-    engine.tracker,
-  );
-  for (const { source, effect } of grantedContinuous) {
-    const ctx: EffectContext = {
-      ...buildEffectContext(engine, source, {}, noPromptAsk),
-      activeTiming: EffectTiming[EffectTiming.None],
-      activeEffectText: effect.description,
-      activeEffectKey: effect.effectKey,
-      continuousPass: true,
-    };
-    if (!canActivate(effect, ctx, engine.tracker)) continue;
-    const restoreSource = enterContinuousEffectSource(ctx, effect);
-    try {
-      await effect.resolve(ctx);
-    } finally {
-      restoreSource();
-    }
-  }
+  await runGrantedContinuousEffects({
+    engine,
+    noPromptAsk,
+    grants: engine.continuous
+      .listCustomEffectGrants()
+      .filter(({ instanceId, token }) => !resolvedKeywords.has(`${instanceId}/${token}`)),
+  });
 
   // BT23-024 suspend-restriction-with-superlative-exception: for every ARMED source, re-derive
   // the affected opponent set (all opponent Digimon MINUS the highest-play-cost one) and record
