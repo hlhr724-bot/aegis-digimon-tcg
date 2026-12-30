@@ -317,6 +317,17 @@ export function ArenaPermanentInspector({
                 </p>
               </div>
             ) : null}
+            {top?.optionEffect ? (
+              <div className="arena-permanent-inspector__effect" data-role="printed-option">
+                <span className="arena-permanent-inspector__effect-label">
+                  {t("library.optionEffect")}
+                  {top.dualEffect ? ` · ${top.dualEffect}` : ""}
+                </span>
+                <p>
+                  <EffectText inspector asciiBrackets text={top.optionEffect} cardId={detail.cardId} />
+                </p>
+              </div>
+            ) : null}
             {detail.forcedAttackGrants.map((grant, index) => (
               <div
                 key={`forced-attack-${index}`}
@@ -337,17 +348,6 @@ export function ArenaPermanentInspector({
                 </p>
               </div>
             ))}
-            {top?.optionEffect ? (
-              <div className="arena-permanent-inspector__effect" data-role="printed-option">
-                <span className="arena-permanent-inspector__effect-label">
-                  {t("library.optionEffect")}
-                  {top.dualEffect ? ` · ${top.dualEffect}` : ""}
-                </span>
-                <p>
-                  <EffectText inspector asciiBrackets text={top.optionEffect} cardId={detail.cardId} />
-                </p>
-              </div>
-            ) : null}
             {[
               {
                 role: "printed-inherited",

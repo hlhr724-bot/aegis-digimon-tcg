@@ -76,19 +76,34 @@ export function ArenaInspectorSourceEffect({ card, onZoom, showThumbnail }: Para
             )}
           </p>
         ) : null}
-        {card.cardId && !card.faceDown && definition?.effectText ? (
+        {card.cardId && !card.faceDown && (definition?.effectText || definition?.optionEffect) ? (
           <details className="arena-permanent-inspector__source-printed">
             <summary>{t("overlay.printedEffect")}</summary>
-            <p>
-              <EffectText
-                inspector
-                asciiBrackets
-                text={definition.effectText}
-                cardId={card.cardId}
-                field={CardTextField.EFFECT.value}
-                surface="inspector-source"
-              />
-            </p>
+            {definition.effectText ? (
+              <p>
+                <EffectText
+                  inspector
+                  asciiBrackets
+                  text={definition.effectText}
+                  cardId={card.cardId}
+                  field={CardTextField.EFFECT.value}
+                  surface="inspector-source"
+                />
+              </p>
+            ) : null}
+            {definition.optionEffect ? (
+              <p data-role="source-option">
+                <span className="arena-permanent-inspector__effect-label">{t("library.optionEffect")}</span>
+                <EffectText
+                  inspector
+                  asciiBrackets
+                  text={definition.optionEffect}
+                  cardId={card.cardId}
+                  field={CardTextField.OPTION.value}
+                  surface="inspector-source"
+                />
+              </p>
+            ) : null}
           </details>
         ) : null}
       </div>
