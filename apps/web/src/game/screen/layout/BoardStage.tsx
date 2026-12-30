@@ -1005,7 +1005,7 @@ export function BoardStage({
             handCount={spectating ? shownViewer.handCount : seats.shownHandCount}
             deckCount={shownViewer.deckCount}
             trashCount={shownViewer.trash.length}
-            onOpenTrash={openViewerTrash}
+            onOpenTrash={handSize.enlarged ? openViewerTrash : undefined}
             startDrag={onStartHandDrag}
             selectCard={(index) => {
               const entry = seats.shownHandEntries[index];

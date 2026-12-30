@@ -152,6 +152,25 @@ it("opens the trash that the enlarged hand covers and keeps the hand enlarged be
   expect(isHandEnlarged()).toBe(true);
 });
 
+it("offers the covered trash while a hand pick enlarges the hand", () => {
+  const { state, refresh } = mountHand();
+  const discarded = new CardInstance();
+  discarded.instanceId = "discarded";
+  discarded.cardId = "BT1-010";
+  state.players[0]!.trash.push(discarded);
+  refresh({
+    decisionId: "hand-pick",
+    seat: 0,
+    kind: "selectCards",
+    promptText: "Select a card from your hand.",
+    options: { candidateInstanceIds: ["a", "b"], min: 1, max: 1 },
+  });
+  expect(isHandEnlarged()).toBe(true);
+  expect(screen.queryByRole("button", { name: "Shrink hand" })).toBeNull();
+  fireEvent.click(document.querySelector(".game-hand-trash")!);
+  expect(screen.getByRole("dialog", { name: "Your trash" })).toBeTruthy();
+});
+
 it("steps the hand aside while its card needs a base and brings it back on a tap", () => {
   const { state, refresh } = mountHand();
   const base = new CardInstance();

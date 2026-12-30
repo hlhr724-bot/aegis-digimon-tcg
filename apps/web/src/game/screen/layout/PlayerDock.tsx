@@ -15,6 +15,7 @@ import { HandSortDirection } from "@/game/HandSortDirection";
 import { HandSortMode } from "../../handSortMode";
 import { ActionBar } from "./ActionBar";
 import { HandSizeToggle, type HandSizeControl } from "./HandSizeToggle";
+import { HandTrashButton } from "@/game/screen/layout/HandTrashButton";
 import { HandSortControl } from "./HandSortControl";
 import { PlayerLine } from "./PlayerLine";
 import { RevealedHandCard } from "./RevealedHandCard";
@@ -209,15 +210,8 @@ export function PlayerDock({
             />
           ) : null}
           {fieldOrderHint}
-          {handSize ? (
-            <HandSizeToggle
-              {...handSize}
-              dockRef={handDockRef}
-              hasCards={cards.length > 0}
-              trashCount={trashCount}
-              onOpenTrash={onOpenTrash}
-            />
-          ) : null}
+          {handSize ? <HandSizeToggle {...handSize} dockRef={handDockRef} hasCards={cards.length > 0} /> : null}
+          {onOpenTrash ? <HandTrashButton count={trashCount} onOpen={onOpenTrash} /> : null}
         </div>
       </div>
       {pileDock ? (
