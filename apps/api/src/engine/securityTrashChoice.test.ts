@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { PlayerState } from "@aegis/shared";
+import { compiled as originalAgumon } from "../cards/BT1/BT1-010.js";
+import { registerIrCard } from "./effects/interpreter.js";
 import { setupEngine, settle, type EngineSetup } from "./testkit/harness.js";
 import "../cards/index.js";
 
@@ -136,3 +138,36 @@ describe("BT15-003 security-trash cost offers a top/bottom choice", () => {
     expect(s.state.memory).toBe(3);
   });
 });
+
+it.each([
+  { security: ["BT1-009"], asks: false },
+  { security: ["BT1-009", "BT1-020"], asks: true },
+])(
+  "asks which end an effect trashes only while $security.length cards remain (asks=$asks)",
+  async ({ security, asks }) => {
+    registerIrCard("BT1-010", {
+      effects: [
+        {
+          trigger: "OnPlay",
+          actions: [
+            { kind: "SecurityManipulation", op: "trashTop", controller: "mine", amount: 1, chooseTopOrBottom: true },
+          ],
+        },
+      ],
+      coverage: "full",
+      residual: [],
+    });
+    try {
+      const s = setupEngine({ 0: { hand: [{ card: "BT1-010", as: "played" }], security } }, { autoChooseOption: true });
+      const player = s.state.players[0]!;
+      s.state.memory = 8;
+      await s.ready();
+      s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("played").instanceId });
+      await settle(() => player.trash.length === 1);
+      expect(player.security).toHaveLength(security.length - 1);
+      expect(s.decisions.some(({ req }) => req.kind === "chooseOption")).toBe(asks);
+    } finally {
+      registerIrCard("BT1-010", originalAgumon);
+    }
+  },
+);
