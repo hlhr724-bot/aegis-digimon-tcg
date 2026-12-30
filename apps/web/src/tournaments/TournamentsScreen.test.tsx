@@ -395,10 +395,11 @@ describe("tournament creation form", () => {
     fireEvent.change(screen.getByLabelText("Set"), { target: { value: "BT10" } });
     fireEvent.change(screen.getByLabelText("Description (optional)"), { target: { value: "Weekly community event" } });
     fireEvent.click(screen.getByRole("switch", { name: /Customize timers/ }));
-    fireEvent.change(screen.getByLabelText("Swiss round (minutes)"), { target: { value: "30" } });
-    fireEvent.change(screen.getByLabelText("Overtime (minutes)"), { target: { value: "10" } });
-    expect(screen.getByLabelText<HTMLInputElement>("Time limit to join a match (minutes)").value).toBe("5");
-    fireEvent.click(screen.getByRole("switch", { name: /No time limit to join a match/ }));
+    fireEvent.change(screen.getByLabelText("Swiss round"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText("Overtime"), { target: { value: "10" } });
+    expect(screen.getByLabelText<HTMLInputElement>("Time to join").value).toBe("5");
+    fireEvent.click(screen.getByRole("switch", { name: "Time to join" }));
+    expect(screen.getByLabelText<HTMLInputElement>("Time to join").disabled).toBe(true);
 
     fireEvent.click(screen.getByRole("button", { name: "Create tournament" }));
 

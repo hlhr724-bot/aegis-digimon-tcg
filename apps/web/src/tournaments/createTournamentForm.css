@@ -406,14 +406,54 @@
 
 .create-tournament .tournaments-clocks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ds-space-4) var(--ds-space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
   padding-top: var(--ds-space-4);
   border-top: 1px solid var(--ds-line);
 }
 
-.create-tournament .tournaments-clocks > :first-child {
-  grid-column: 1 / -1;
+.create-tournament .tournaments-clocks__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ds-space-4);
+  padding-block: var(--ds-space-2);
+  border-top: 1px solid var(--ds-line);
+}
+
+.create-tournament .tournaments-clocks__row:last-child {
+  padding-bottom: 0;
+}
+
+.create-tournament .tournaments-clocks__row .aegis-field__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.create-tournament .tournaments-clocks__row .aegis-field__message {
+  flex-basis: 100%;
+}
+
+.create-tournament .tournaments-clocks__row .aegis-switch {
+  width: auto;
+  flex: none;
+  gap: 0;
+}
+
+.create-tournament .tournaments-clocks__row .aegis-field__control {
+  width: 132px;
+  flex: none;
+}
+
+.create-tournament .tournaments-clocks__row .aegis-field__control:disabled {
+  opacity: 1;
+  background: transparent;
+  box-shadow: none;
+  appearance: textfield;
+}
+
+.create-tournament .tournaments-clocks__row .aegis-field__control:disabled::-webkit-inner-spin-button {
+  display: none;
 }
 
 .create-tournament__rail {
@@ -606,9 +646,16 @@
 
   .create-tournament__grid,
   .create-tournament__options,
-  .create-tournament .tournaments-clocks,
   .create-tournament .deck-format-selector__fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .create-tournament .tournaments-clocks__row {
+    column-gap: var(--ds-space-3);
+  }
+
+  .create-tournament .tournaments-clocks__row .aegis-field__control {
+    width: 108px;
   }
 
   .create-tournament__head h1 {

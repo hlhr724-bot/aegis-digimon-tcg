@@ -2191,17 +2191,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   "tournaments.create.title": "Novo torneio",
   "tournaments.reason.descriptionTooLong": "A descrição deve ter no máximo 1.000 caracteres.",
   "tournaments.clocks.custom": "Personalizar tempos",
-  "tournaments.clocks.description":
-    "Tempos personalizados tornam as regras deste evento personalizadas. Valores em minutos.",
-  "tournaments.clocks.round": "Rodada suíça (minutos)",
-  "tournaments.clocks.elimination": "Rodada eliminatória (minutos)",
-  "tournaments.clocks.untimedFinal": "Final sem limite de tempo",
-  "tournaments.clocks.final": "Final (minutos)",
-  "tournaments.clocks.overtime": "Prorrogação (minutos)",
-  "tournaments.clocks.join": "Prazo para entrar na partida (minutos)",
-  "tournaments.clocks.untimedJoin": "Sem prazo para entrar na partida",
-  "tournaments.clocks.untimedJoinHint":
-    "Os jogadores podem entrar em cada partida a qualquer momento. Se alguém não aparecer, o organizador precisa decidir a partida.",
+  "tournaments.clocks.description": "Em minutos. O evento usa regras personalizadas.",
+  "tournaments.clocks.round": "Rodada suíça",
+  "tournaments.clocks.elimination": "Rodada eliminatória",
+  "tournaments.clocks.join": "Prazo para entrar",
+  "tournaments.clocks.untimed": "Sem limite",
+  "tournaments.clocks.untimedJoinHint": "O organizador decide as ausências.",
   "tournaments.reason.clockSettingsInvalid":
     "Use minutos inteiros: rodadas e prazo para entrar de 1 a 240 e prorrogação de 0 a 60.",
   "tournaments.create.password": "Senha do evento (opcional)",
