@@ -10,6 +10,7 @@ import "@/customCards/components/setIdentityRow.css";
 type Props = {
   name: string;
   colors: readonly CardColor[];
+  iconImageHash?: string | null;
   authorName?: string;
   build?: Pick<CustomBuildSummary, "build" | "version"> | null;
   locked?: boolean;
@@ -17,11 +18,20 @@ type Props = {
   trailing?: ReactNode;
 };
 
-export function SetIdentityRow({ name, colors, authorName, build, locked, glyphSize = "medium", trailing }: Props) {
+export function SetIdentityRow({
+  name,
+  colors,
+  iconImageHash,
+  authorName,
+  build,
+  locked,
+  glyphSize = "medium",
+  trailing,
+}: Props) {
   const { t } = useTranslation();
   return (
     <div className="cc-set-identity">
-      <SetGlyph name={name} colors={colors} size={glyphSize} />
+      <SetGlyph name={name} colors={colors} iconImageHash={iconImageHash} size={glyphSize} />
       <div className="cc-set-identity__copy">
         <span className="cc-set-identity__title">
           <b>{name}</b>

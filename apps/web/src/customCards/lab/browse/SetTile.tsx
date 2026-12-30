@@ -13,14 +13,14 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & { set: CustomSetSummary 
 
 export function SetTile({ set, navigate }: Props) {
   const { t } = useTranslation();
-  const { setId, name, colors, authorName, setCode, description, latestBuild } = set;
+  const { setId, name, colors, iconImageHash, authorName, setCode, description, latestBuild } = set;
   const { cardCount, manualCount } = latestBuild;
   return (
     <article className="cc-set-tile">
       <SetCover set={set} />
       <div className="cc-set-tile__body">
         <div className="cc-set-tile__title">
-          <SetGlyph name={name} colors={colors} />
+          <SetGlyph name={name} colors={colors} iconImageHash={iconImageHash} />
           <div>
             <h3>
               <LabLink route={customCardsRoutes.setPage({ setId })} navigate={navigate}>

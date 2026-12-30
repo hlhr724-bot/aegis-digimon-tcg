@@ -188,6 +188,11 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.coverNone": "セットの模様を使う",
   "cardLab.workspace.coverEmpty": "カード画像がまだありません。先にカードを1枚完成させてください。",
   "cardLab.workspace.coverUse": "{name}をカバーにする",
+  "cardLab.workspace.icon": "セットのアイコン",
+  "cardLab.workspace.iconHint": "自分のカードのイラストを使えます。",
+  "cardLab.workspace.iconChange": "アイコンを選ぶ",
+  "cardLab.workspace.iconNone": "ドット絵のマークを使う",
+  "cardLab.workspace.iconUse": "{name}をアイコンにする",
   "cardLab.workspace.deleteSet": "セットを削除",
   "cardLab.workspace.deleteSetHint": "削除すると、{count}個あるセット枠が1つ空きます。",
   "cardLab.workspace.deleteSetBody":

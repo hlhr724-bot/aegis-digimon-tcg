@@ -16,6 +16,8 @@ export async function deleteUnusedCustomImages({ database, accountId }: Params):
      WHERE s.account_id=$1 AND c.face_image_hash IS NOT NULL
      UNION SELECT s.cover_image_hash AS hash FROM custom_sets s
      WHERE s.account_id=$1 AND s.cover_image_hash IS NOT NULL
+     UNION SELECT s.icon_image_hash AS hash FROM custom_sets s
+     WHERE s.account_id=$1 AND s.icon_image_hash IS NOT NULL
      UNION SELECT p.hash AS hash FROM custom_published_images p JOIN custom_sets s ON s.id=p.set_id
      WHERE s.account_id=$1`,
     [accountId],

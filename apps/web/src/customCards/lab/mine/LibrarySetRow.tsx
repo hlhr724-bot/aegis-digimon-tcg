@@ -19,7 +19,7 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & {
 export function LibrarySetRow({ entry: { set, addedBuild }, onChanged, navigate }: Props) {
   const { t } = useTranslation();
   const { isPending, error, run } = useAction();
-  const { setId, name, colors, authorName, latestBuild } = set;
+  const { setId, name, colors, iconImageHash, authorName, latestBuild } = set;
   const isCurrent = addedBuild.build === latestBuild.build;
   const latestVersion = latestBuild.version ?? latestBuild.build;
 
@@ -36,7 +36,7 @@ export function LibrarySetRow({ entry: { set, addedBuild }, onChanged, navigate 
 
   return (
     <li className="cc-lab-row">
-      <SetIdentityRow name={name} colors={colors} authorName={authorName} />
+      <SetIdentityRow name={name} colors={colors} iconImageHash={iconImageHash} authorName={authorName} />
       <p className="cc-lab-row__detail">
         <SetVersionTag build={addedBuild} locked />
         <span>{isCurrent ? t("cardLab.mine.upToDate") : t("cardLab.mine.available", { version: latestVersion })}</span>

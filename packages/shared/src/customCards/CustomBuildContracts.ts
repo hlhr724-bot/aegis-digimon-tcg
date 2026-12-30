@@ -37,6 +37,10 @@ export interface CustomBuildPayload extends CustomBuildReference {
   byteSize: number;
 }
 
+export interface CustomBuildResponse extends CustomBuildPayload {
+  iconImageHash: string | null;
+}
+
 export interface CustomRoomSet extends CustomBuildReference {
   version: number | null;
   name: string;

@@ -301,6 +301,23 @@ describe("set workspace", () => {
     }
   });
 
+  it("uses the art of a chosen card as the set icon and can go back to the symbol", async () => {
+    openWorkspace({}, (server) => ({
+      [`PATCH ${SET}`]: ({ body }) => {
+        server.set = { ...server.set, ...(body as Pick<Required<UpdateCustomSetRequest>, "iconImageHash">) };
+        return server.set;
+      },
+    }));
+    const getHeaderIcon = () => document.querySelector(".cc-workspace-header .cc-set-glyph img");
+    fireEvent.click(await screen.findByRole("button", { name: "About" }));
+    expect(getHeaderIcon()).toBeNull();
+    fireEvent.click((await openDialog("Choose icon")).getByRole("button", { name: "Use Blipmon as icon" }));
+    await waitFor(() => expect(getHeaderIcon()?.getAttribute("src")).toMatch(/\/images\/a{64}$/));
+    fireEvent.click((await openDialog("Choose icon")).getByRole("button", { name: "Use the pixel symbol" }));
+    await waitFor(() => expect(getHeaderIcon()).toBeNull());
+    expect(document.querySelector(".cc-workspace-header .cc-set-glyph svg")).toBeTruthy();
+  });
+
   it("requests a listing after the author confirms the art, and withdraws it", async () => {
     openWorkspace({ listing: { status: "rejected", note: "Real logo" } }, (server) => ({
       [`PUT ${LISTING}`]: () => {

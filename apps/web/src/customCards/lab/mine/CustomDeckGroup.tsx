@@ -19,7 +19,12 @@ export function CustomDeckGroup({ set, decks, onDelete, navigate }: Props) {
   const { t, locale } = useTranslation();
   return (
     <section className="cc-lab-deck-group">
-      <SetIdentityRow name={set?.name ?? t("cardLab.mine.unknownSet")} colors={set?.colors ?? []} glyphSize="small" />
+      <SetIdentityRow
+        name={set?.name ?? t("cardLab.mine.unknownSet")}
+        colors={set?.colors ?? []}
+        iconImageHash={set?.iconImageHash}
+        glyphSize="small"
+      />
       <ul className="cc-lab-rows">
         {decks.map((deck) => (
           <li key={deck.deckId} className="cc-lab-row">

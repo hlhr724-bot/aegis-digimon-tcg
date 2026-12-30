@@ -178,6 +178,11 @@ export const customCardsLabEn = {
   "cardLab.workspace.coverNone": "Use the set pattern",
   "cardLab.workspace.coverEmpty": "No card images yet. Finish a card first.",
   "cardLab.workspace.coverUse": "Use {name} as cover",
+  "cardLab.workspace.icon": "Set icon",
+  "cardLab.workspace.iconHint": "Use the art of one of your cards.",
+  "cardLab.workspace.iconChange": "Choose icon",
+  "cardLab.workspace.iconNone": "Use the pixel symbol",
+  "cardLab.workspace.iconUse": "Use {name} as icon",
   "cardLab.workspace.deleteSet": "Delete set",
   "cardLab.workspace.deleteSetHint": "Deleting frees one of your {count} set slots.",
   "cardLab.workspace.deleteSetBody":

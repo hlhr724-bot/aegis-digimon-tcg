@@ -250,7 +250,7 @@ function parseCreateSet(body: unknown): CreateCustomSetRequest {
 }
 
 function parseUpdateSet(body: unknown): UpdateCustomSetRequest {
-  const { expectedDetails, setCode, name, description, coverImageHash, visibility, allowsCopies } =
+  const { expectedDetails, setCode, name, description, coverImageHash, iconImageHash, visibility, allowsCopies } =
     parseCustomRequestBody(body);
   const { DRAFT, UNLISTED } = CustomSetVisibility;
   if (allowsCopies !== undefined && typeof allowsCopies !== "boolean") {
@@ -262,6 +262,7 @@ function parseUpdateSet(body: unknown): UpdateCustomSetRequest {
     ...(name !== undefined && { name: parseSetName(name) }),
     ...(description !== undefined && { description: parseSetDescription(description) }),
     ...(coverImageHash !== undefined && { coverImageHash: parseImageHash(coverImageHash) }),
+    ...(iconImageHash !== undefined && { iconImageHash: parseImageHash(iconImageHash) }),
     ...(visibility !== undefined && {
       visibility: parseCustomChoice({ value: visibility, entries: { DRAFT, UNLISTED } }),
     }),

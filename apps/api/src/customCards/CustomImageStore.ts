@@ -80,11 +80,12 @@ export class CustomImageStore {
     if (published.length > 0) {
       return true;
     }
-    const { rows: covers } = await this.accounts.pool.query(
-      `SELECT 1 FROM custom_sets s WHERE s.cover_image_hash=$3 AND ${customSetSharedCondition.sql} LIMIT 1`,
+    const { rows: setImages } = await this.accounts.pool.query(
+      `SELECT 1 FROM custom_sets s
+       WHERE (s.cover_image_hash=$3 OR s.icon_image_hash=$3) AND ${customSetSharedCondition.sql} LIMIT 1`,
       [...customSetSharedCondition.values, hash],
     );
-    return covers.length > 0;
+    return setImages.length > 0;
   }
 
   private async isPrivatelyReadable({ hash, viewer }: ReadParams): Promise<boolean> {

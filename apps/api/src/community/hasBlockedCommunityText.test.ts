@@ -44,6 +44,7 @@ describe("community content moderation", () => {
     "Immortality",
     "Hard Rock Soul",
     "Numemon hits hard.",
+    "Juega con las cartas del set.",
     "Mortemon",
     "Use Death Claw to delete a Digimon.",
     "Boa sorte, bom jogo!",

@@ -1,7 +1,7 @@
 import type {
   CreateCustomBuildRequest,
   CreateCustomBuildResponse,
-  CustomBuildPayload,
+  CustomBuildResponse,
 } from "#shared/customCards/CustomBuildContracts";
 import type { customCardRoutes } from "#shared/customCards/customCardRoutes";
 import type {
@@ -74,7 +74,7 @@ export type CustomCardRouteContracts = RouteContracts<{
   getQueueWaiting: { request: null; response: CustomQueueWaitingResponse };
   getImage: { request: null; response: Uint8Array };
   getSetPage: { request: null; response: CustomSetPage };
-  getBuild: { request: null; response: CustomBuildPayload };
+  getBuild: { request: null; response: CustomBuildResponse };
   reportSet: { request: CreateCustomReportRequest; response: null };
   listListingRequests: { request: null; response: CustomListingRequestsResponse };
   decideListing: { request: DecideCustomListingRequest; response: null };

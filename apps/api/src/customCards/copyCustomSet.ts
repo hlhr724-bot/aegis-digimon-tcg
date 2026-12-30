@@ -19,6 +19,7 @@ type SourceSet = {
   name: string;
   description: string;
   cover_image_hash: string | null;
+  icon_image_hash: string | null;
   showcase_decks: CustomShowcaseDeck[];
   allows_copies: boolean;
   published_build: number;
@@ -45,17 +46,22 @@ export async function copyCustomSet({ accounts, accountId, setId: sourceId }: Pa
          FROM custom_set_cards WHERE set_id=$3`,
         [setId, now, sourceId],
       );
-      await database.query("UPDATE custom_sets SET cover_image_hash=$2, showcase_decks=$3 WHERE id=$1", [
-        setId,
-        source.cover_image_hash,
-        JSON.stringify(source.showcase_decks.map((deck) => ({ ...deck, deckId: randomUUID() }))),
-      ]);
+      await database.query(
+        "UPDATE custom_sets SET cover_image_hash=$2, icon_image_hash=$3, showcase_decks=$4 WHERE id=$1",
+        [
+          setId,
+          source.cover_image_hash,
+          source.icon_image_hash,
+          JSON.stringify(source.showcase_decks.map((deck) => ({ ...deck, deckId: randomUUID() }))),
+        ],
+      );
       await database.query(
         `INSERT INTO custom_image_uploads (account_id, hash, created_at)
          SELECT $1::uuid, hash, $2::bigint FROM custom_images
          WHERE hash IN (SELECT art_image_hash FROM custom_set_cards WHERE set_id=$3)
            OR hash IN (SELECT face_image_hash FROM custom_set_cards WHERE set_id=$3)
            OR hash IN (SELECT cover_image_hash FROM custom_sets WHERE id=$3)
+           OR hash IN (SELECT icon_image_hash FROM custom_sets WHERE id=$3)
          ON CONFLICT (account_id, hash) DO NOTHING`,
         [accountId, now, setId],
       );
@@ -67,8 +73,8 @@ export async function copyCustomSet({ accounts, accountId, setId: sourceId }: Pa
 
 async function lockSource({ database, setId }: SourceParams): Promise<SourceSet> {
   const { rows } = await database.query<SourceSet>(
-    `SELECT s.set_code, s.name, s.description, s.cover_image_hash, s.showcase_decks, s.allows_copies,
-       s.published_build, s.updated_at
+    `SELECT s.set_code, s.name, s.description, s.cover_image_hash, s.icon_image_hash, s.showcase_decks,
+       s.allows_copies, s.published_build, s.updated_at
      FROM custom_sets s WHERE s.id=$3 AND ${customSetSharedCondition.sql} FOR UPDATE`,
     [...customSetSharedCondition.values, setId],
   );

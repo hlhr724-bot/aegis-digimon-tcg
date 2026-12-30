@@ -49,6 +49,7 @@ export function RoomDeckChoice({ payload, code, preferredDeckId, mode, signedIn,
           locked
           name={payload.name}
           colors={customBuildStore.getSetIdentity(payload)?.colors ?? []}
+          iconImageHash={customBuildStore.getSetIdentity(payload)?.iconImageHash}
           authorName={payload.authorName}
           build={payload}
         />

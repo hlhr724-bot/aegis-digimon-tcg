@@ -190,6 +190,11 @@ export const customCardsLabFr: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.coverNone": "Utiliser le motif du set",
   "cardLab.workspace.coverEmpty": "Aucune image de carte pour l’instant. Terminez d’abord une carte.",
   "cardLab.workspace.coverUse": "Utiliser {name} comme couverture",
+  "cardLab.workspace.icon": "Icône du set",
+  "cardLab.workspace.iconHint": "Utilisez l’illustration d’une de vos cartes.",
+  "cardLab.workspace.iconChange": "Choisir l’icône",
+  "cardLab.workspace.iconNone": "Utiliser le symbole en pixels",
+  "cardLab.workspace.iconUse": "Utiliser {name} comme icône",
   "cardLab.workspace.deleteSet": "Supprimer le set",
   "cardLab.workspace.deleteSetHint": "La suppression libère l’un de vos {count} emplacements de set.",
   "cardLab.workspace.deleteSetBody":
