@@ -11,6 +11,7 @@ export function createSetSummary(overrides: Partial<CustomSetSummary> = {}): Cus
     description: "",
     authorName: "Marlowe",
     coverImageHash: null,
+    iconImageHash: null,
     colors: [CardColor.Blue],
     lastPlayedAt: null,
     latestBuild: createBuildSummary({ setId }),

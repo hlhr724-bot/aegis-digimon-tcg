@@ -19,7 +19,7 @@ type Props = {
 
 export function WorkspaceHeader({ set, isLocked, isTesting, onTest, onShare, onPublish }: Props) {
   const { t } = useTranslation();
-  const { name, colors, cards, latestBuild } = set;
+  const { name, colors, iconImageHash, cards, latestBuild } = set;
   const version = latestBuild?.version ?? null;
   const nextVersion = getNextVersion(set);
   let draftLine = t("cardLab.workspace.firstDraft");
@@ -30,7 +30,7 @@ export function WorkspaceHeader({ set, isLocked, isTesting, onTest, onShare, onP
   }
   return (
     <header className="cc-workspace-header">
-      <SetGlyph name={name} colors={colors} size="large" />
+      <SetGlyph name={name} colors={colors} iconImageHash={iconImageHash} size="large" />
       <div className="cc-workspace-header__copy">
         <h1>{name}</h1>
         <p>

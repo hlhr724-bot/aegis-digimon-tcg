@@ -25,6 +25,7 @@ export function CustomWaitingStatus({ customBuild, customQueue, isRoom }: Props)
         <SetIdentityRow
           name={payload.name}
           colors={customBuildStore.getSetIdentity(reference)?.colors ?? []}
+          iconImageHash={customBuildStore.getSetIdentity(reference)?.iconImageHash}
           authorName={payload.authorName}
           build={{ build: reference.build, version }}
           locked={isRoom}

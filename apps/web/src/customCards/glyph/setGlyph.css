@@ -1,11 +1,13 @@
 .cc-set-glyph {
   --cc-glyph-size: 40px;
 
+  position: relative;
   display: inline-grid;
   width: var(--cc-glyph-size);
   height: var(--cc-glyph-size);
   flex: none;
   place-items: center;
+  overflow: hidden;
   border-radius: calc(var(--cc-glyph-size) * 0.14);
   background: var(--ds-ink);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-on-ink) 14%, transparent);
@@ -14,6 +16,14 @@
 .cc-set-glyph svg {
   width: 60%;
   height: 60%;
+}
+
+.cc-set-glyph img {
+  position: absolute;
+  top: -27.5%;
+  left: -40%;
+  width: 180%;
+  max-width: none;
 }
 
 .cc-set-glyph__top {

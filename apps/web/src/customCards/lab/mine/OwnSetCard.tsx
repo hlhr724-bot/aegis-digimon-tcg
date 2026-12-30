@@ -22,7 +22,7 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & { set: OwnCustomSetSumma
 
 export function OwnSetCard({ set, navigate }: Props) {
   const { t, locale } = useTranslation();
-  const { setId, setCode, name, colors, cardCount, listing, moderation, updatedAt } = set;
+  const { setId, setCode, name, colors, iconImageHash, cardCount, listing, moderation, updatedAt } = set;
   const version = set.latestBuild?.version ?? null;
   const isBlocked = moderation.state === CustomSetModerationState.BLOCKED.value;
   const workspace = customCardsRoutes.setWorkspace({ setId });
@@ -32,7 +32,7 @@ export function OwnSetCard({ set, navigate }: Props) {
       <SetCover set={set} />
       <div className="cc-own-set__copy">
         <div className="cc-own-set__marks">
-          <SetGlyph name={name} colors={colors} size="small" />
+          <SetGlyph name={name} colors={colors} iconImageHash={iconImageHash} size="small" />
           <strong>{setCode}</strong>
           <OwnSetBadge set={set} />
           {version === null ? (

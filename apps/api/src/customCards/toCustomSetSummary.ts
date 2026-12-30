@@ -10,6 +10,7 @@ export type CustomSetSummaryRow = CustomBuildSummaryRow & {
   name: string;
   description: string;
   cover_image_hash: string | null;
+  icon_image_hash: string | null;
   last_played_at: string | null;
   visibility: CustomSetVisibility;
   listing_requested_at: string | null;
@@ -28,6 +29,7 @@ export function toCustomSetSummary(row: CustomSetSummaryRow): CustomSetSummary {
     description: row.description,
     authorName: row.author_name,
     coverImageHash: row.cover_image_hash,
+    iconImageHash: row.icon_image_hash,
     colors: row.colors,
     lastPlayedAt: row.last_played_at === null ? null : Number(row.last_played_at),
     latestBuild: toCustomBuildSummary(row),

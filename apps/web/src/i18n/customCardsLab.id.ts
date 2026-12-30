@@ -190,6 +190,11 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.coverNone": "Gunakan pola set",
   "cardLab.workspace.coverEmpty": "Belum ada gambar kartu. Selesaikan satu kartu terlebih dahulu.",
   "cardLab.workspace.coverUse": "Jadikan {name} sebagai sampul",
+  "cardLab.workspace.icon": "Ikon set",
+  "cardLab.workspace.iconHint": "Gunakan ilustrasi dari salah satu kartu Anda.",
+  "cardLab.workspace.iconChange": "Pilih ikon",
+  "cardLab.workspace.iconNone": "Gunakan simbol piksel",
+  "cardLab.workspace.iconUse": "Jadikan {name} sebagai ikon",
   "cardLab.workspace.deleteSet": "Hapus set",
   "cardLab.workspace.deleteSetHint": "Menghapus akan membebaskan satu dari {count} slot set Anda.",
   "cardLab.workspace.deleteSetBody":

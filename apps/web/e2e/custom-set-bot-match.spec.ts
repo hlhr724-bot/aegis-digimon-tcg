@@ -35,6 +35,9 @@ test("the play confirmation keeps the custom mark inside the card thumbnail", as
   expect(mark.y).toBeGreaterThanOrEqual(thumbnail.y);
   expect(mark.x + mark.width).toBeLessThanOrEqual(thumbnail.x + thumbnail.width);
   expect(mark.y + mark.height).toBeLessThanOrEqual(thumbnail.y + thumbnail.height);
+  const strip = (await confirmation.locator(".cc-card-mark__spine").boundingBox())!;
+  expect(strip.width).toBeLessThan(thumbnail.width * 0.1);
+  expect(strip.y + strip.height).toBeLessThan(thumbnail.y + thumbnail.height / 2);
 });
 
 test("a player plays a custom card against the bot and watches the replay", async ({ api, signUp }) => {

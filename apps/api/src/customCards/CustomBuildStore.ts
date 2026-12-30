@@ -4,6 +4,7 @@ import type {
   CreateCustomBuildRequest,
   CreateCustomBuildResponse,
   CustomBuildPayload,
+  CustomBuildResponse,
   CustomBuildSummary,
   CustomRoomSet,
 } from "@aegis/shared/customCards/CustomBuildContracts";
@@ -49,6 +50,7 @@ type BuildRow = {
   manual_count: number;
   byte_size: number;
   payload: string;
+  icon_image_hash: string | null;
 };
 
 export class CustomBuildStore {
@@ -106,13 +108,13 @@ export class CustomBuildStore {
     });
   }
 
-  async read({ reference, viewer }: ReadParams): Promise<CustomBuildPayload> {
+  async read({ reference, viewer }: ReadParams): Promise<CustomBuildResponse> {
     const row = await this.findBuild(reference);
     const isOwner = row !== undefined && viewer?.id === row.account_id;
     if (row === undefined || !canReadBuild({ row, isOwner, isAdmin: viewer?.isAdmin === true })) {
       throw new CustomCardsFailure(CustomCardsError.BUILD_NOT_FOUND.value);
     }
-    return JSON.parse(row.payload) as CustomBuildPayload;
+    return { ...(JSON.parse(row.payload) as CustomBuildPayload), iconImageHash: row.icon_image_hash };
   }
 
   async loadPayload(reference: CustomBuildReference): Promise<CustomBuildPayload | undefined> {
@@ -160,7 +162,7 @@ export class CustomBuildStore {
   private async findBuild({ setId, build }: CustomBuildReference): Promise<BuildRow | undefined> {
     await this.accounts.ensureReady();
     const { rows } = await this.accounts.pool.query<BuildRow>(
-      `SELECT s.account_id, s.moderation_state, s.deleted_at,s.visibility, b.kind, b.version, b.card_count, b.manual_count,
+      `SELECT s.account_id, s.moderation_state, s.deleted_at, s.visibility, s.icon_image_hash, b.kind, b.version, b.card_count, b.manual_count,
          b.byte_size, b.payload
        FROM custom_set_builds b JOIN custom_sets s ON s.id=b.set_id WHERE b.set_id=$1 AND b.build=$2`,
       [setId, build],
