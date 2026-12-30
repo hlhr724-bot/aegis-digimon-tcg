@@ -58,26 +58,29 @@ const CHECKS: Record<string, (action: ScriptObject) => string | undefined> = {
   },
 };
 
-function isNestedRepeat({ node, nodes }: { node: ScriptNode; nodes: readonly ScriptNode[] }): boolean {
-  return (
-    node.value.kind === "RepeatPerCount" &&
-    nodes.some(
-      ({ value, path }) =>
-        value.kind === "RepeatPerCount" &&
-        path.length < node.path.length &&
-        path.every((segment, index) => segment === node.path[index]),
-    )
+type NestingParams = { node: ScriptNode; nodes: readonly ScriptNode[] };
+
+function isInsideAnother({ node, nodes }: NestingParams): boolean {
+  return nodes.some(
+    ({ path }) => path.length < node.path.length && path.every((segment, index) => segment === node.path[index]),
   );
+}
+
+function isCount({ value }: ScriptNode): boolean {
+  return value.per !== undefined;
 }
 
 export function findUnsupportedCombinations(nodes: readonly ScriptNode[]): CustomScriptProblem[] {
   const actions = nodes.filter(({ familyName }) => familyName === "Action");
-  const paths = actions.flatMap((node): CustomScriptPath[] => {
-    if (isNestedRepeat({ node, nodes: actions })) {
-      return [node.path];
-    }
-    const key = CHECKS[String(node.value.kind)]?.(node.value);
-    return key === undefined ? [] : [[...node.path, key]];
+  const repeats = actions.filter(({ value }) => value.kind === "RepeatPerCount");
+  const counts = nodes.filter(isCount);
+  const nested = [repeats, counts].flatMap((group) => group.filter((node) => isInsideAnother({ node, nodes: group })));
+  const mismatched = actions.flatMap(({ value, path }): CustomScriptPath[] => {
+    const key = CHECKS[String(value.kind)]?.(value);
+    return key === undefined ? [] : [[...path, key]];
   });
-  return paths.map((path) => ({ code: CustomScriptProblemCode.UNSUPPORTED_COMBINATION.value, path }));
+  return [...nested.map(({ path }) => path), ...mismatched].map((path) => ({
+    code: CustomScriptProblemCode.UNSUPPORTED_COMBINATION.value,
+    path,
+  }));
 }

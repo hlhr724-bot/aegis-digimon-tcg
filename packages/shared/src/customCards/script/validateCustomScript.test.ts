@@ -251,6 +251,23 @@ describe("custom script validation", () => {
       { code: "unsupported_combination", path: [...actionPath, "labels"] },
     ]);
   });
+
+  it("refuses a count inside the filter of another count", () => {
+    const count = { per: 1, unit: "cards", filter: { controller: "any", zone: "digivolutionCards" } };
+    const withHost = (hostFilter: object) => ({
+      ...draw,
+      scaling: { ...count, filter: { ...count.filter, hostFilter: { controller: "any", ...hostFilter } } },
+    });
+    const limitPath = [...actionPath, "scaling", "filter", "hostFilter"];
+    expect(validateCustomScript(buildScript({ action: withHost({ playCostLte: 3 }) })).isValid).toBe(true);
+    expect(getProblems(validateCustomScript(buildScript({ action: withHost({ playCostLteScaling: count }) })))).toEqual(
+      [{ code: "unsupported_combination", path: [...limitPath, "playCostLteScaling"] }],
+    );
+    const levelComparison = { op: "lte", value: 3, scaling: count };
+    expect(getProblems(validateCustomScript(buildScript({ action: withHost({ levelComparison }) })))).toEqual([
+      { code: "unsupported_combination", path: [...limitPath, "levelComparison", "scaling"] },
+    ]);
+  });
 });
 
 describe("custom script text validation", () => {
