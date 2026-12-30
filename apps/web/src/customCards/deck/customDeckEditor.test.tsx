@@ -6,6 +6,7 @@ import { formatCustomDeckEntry } from "@aegis/shared/customCards/formatCustomDec
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { CustomDeckScreen } from "@/customCards/deck/CustomDeckScreen";
 import type { CustomDeckTarget } from "@/customCards/navigation/CustomCardsRoute";
+import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 import { createCustomBuildPayload } from "@/customCards/testkit/createCustomBuildPayload";
 import { stubCustomCardsFetch } from "@/customCards/testkit/stubCustomCardsFetch";
@@ -65,7 +66,12 @@ function openScreen(target: CustomDeckTarget = { kind: "deck", deckId: "deck-1" 
   const navigate = vi.fn<(route: AppRoute) => void>();
   render(
     <I18nProvider>
-      <CustomDeckScreen target={target} signedIn onSignIn={() => undefined} navigate={navigate} />
+      <CustomDeckScreen
+        target={target}
+        signedIn
+        onSignIn={() => undefined}
+        navigate={(route) => leaveGuard.run(() => navigate(route))}
+      />
     </I18nProvider>,
   );
   return navigate;
@@ -277,6 +283,59 @@ describe("saving a custom deck", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete deck" }));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab()));
     expect(getSentRequest(fetchStub, "DELETE")?.url).toMatch(/\/custom-decks\/deck-1$/);
+  });
+});
+
+describe("leaving a custom deck", () => {
+  const goBack = () => fireEvent.click(screen.getByRole("link", { name: "Card Lab" }));
+
+  it("asks before it drops unsaved cards, and leaves at once without changes", async () => {
+    stubSavedDeck({});
+    const navigate = openScreen();
+    const panel = await findPanel();
+    addFromPool("Add Tide Card 6, 0 in deck");
+    goBack();
+    expect(navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(panel.textContent).toContain("1/50");
+    fireEvent.click(screen.getByRole("button", { name: "Remove one Tide Card 6" }));
+    goBack();
+    expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab());
+  });
+
+  it("saves the deck before it leaves", async () => {
+    const fetchStub = stubSavedDeck({});
+    const navigate = openScreen();
+    await findPanel();
+    addFromPool("Add Tide Card 6, 0 in deck");
+    goBack();
+    fireEvent.click(screen.getByRole("button", { name: "Save and leave" }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab()));
+    expect(getSentRequest(fetchStub, "PUT")?.body).toMatchObject({ mainDeck: ["#006"] });
+  });
+
+  it("stays with the cards when saving before leaving fails", async () => {
+    stubSavedDeck({});
+    const navigate = openScreen();
+    const panel = await findPanel();
+    addFromPool("Add Tide Card 6, 0 in deck");
+    goBack();
+    stubCustomCardsFetch({});
+    fireEvent.click(screen.getByRole("button", { name: "Save and leave" }));
+    expect((await within(panel).findByRole("alert")).textContent).toContain("That did not work.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(panel.textContent).toContain("1/50");
+  });
+
+  it("deletes a deck with unsaved cards without asking about them", async () => {
+    stubSavedDeck({});
+    const navigate = openScreen();
+    const panel = await findPanel();
+    addFromPool("Add Tide Card 6, 0 in deck");
+    fireEvent.click(within(panel).getByRole("button", { name: "Delete deck" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete deck" }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab()));
   });
 });
 

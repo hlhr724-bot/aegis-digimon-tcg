@@ -493,7 +493,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.delete.body":
     "세트에서 이 카드가 제거됩니다. 되돌릴 수 없습니다. 이미 게시된 버전에는 카드가 유지됩니다.",
   "customCards.editor.leave.title": "저장하지 않고 나갈까요?",
-  "customCards.editor.leave.body": "이 카드에 저장하지 않은 변경 사항이 있습니다.",
+  "customCards.editor.leave.body": "저장하지 않은 변경 사항이 있습니다.",
   "customCards.editor.leave.stay": "계속 편집",
   "customCards.editor.leave.leave": "저장하지 않고 나가기",
   "customCards.editor.leave.save": "저장하고 나가기",

@@ -510,7 +510,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.delete.body":
     "Damit entfernen Sie die Karte aus Ihrem Set. Dies kann nicht rückgängig gemacht werden. Bereits veröffentlichte Versionen behalten die Karte.",
   "customCards.editor.leave.title": "Ohne Speichern verlassen?",
-  "customCards.editor.leave.body": "Diese Karte hat ungespeicherte Änderungen.",
+  "customCards.editor.leave.body": "Es gibt ungespeicherte Änderungen.",
   "customCards.editor.leave.stay": "Weiter bearbeiten",
   "customCards.editor.leave.leave": "Ohne Speichern verlassen",
   "customCards.editor.leave.save": "Speichern und verlassen",

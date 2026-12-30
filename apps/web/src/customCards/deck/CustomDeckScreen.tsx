@@ -11,6 +11,7 @@ import { CustomDeckEditor } from "@/customCards/deck/CustomDeckEditor";
 import type { CustomDeckSet } from "@/customCards/deck/CustomDeckSet";
 import type { CustomDeckSource } from "@/customCards/deck/CustomDeckSource";
 import { loadCustomDeckSource } from "@/customCards/deck/loadCustomDeckSource";
+import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
 import { BackLink } from "@/customCards/lab/shared/BackLink";
 import { LabSkeleton } from "@/customCards/lab/shared/LabSkeleton";
 import { LoadFailure } from "@/customCards/lab/shared/LoadFailure";
@@ -82,10 +83,12 @@ function LoadedDeck({ target, navigate }: LoadedDeckProps) {
   async function deleteDeck() {
     if (draftSet) {
       await customCardsApi.deleteShowcaseDeck({ setId, deckId });
+      leaveGuard.set(undefined);
       navigate(customCardsRoutes.setWorkspace({ setId }));
       return;
     }
     await customCardsApi.deleteDeck({ deckId });
+    leaveGuard.set(undefined);
     navigate(customCardsRoutes.cardLab());
   }
 
@@ -93,6 +96,7 @@ function LoadedDeck({ target, navigate }: LoadedDeckProps) {
     <CustomDeckEditor
       set={set}
       savedContents={savedContents}
+      navigate={navigate}
       onSave={save}
       onFirstSave={() =>
         navigate(

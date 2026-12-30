@@ -500,7 +500,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.delete.body":
     "Questo rimuove la carta dal tuo set. Non puoi annullare questa azione. Le versioni già pubblicate mantengono la carta.",
   "customCards.editor.leave.title": "Uscire senza salvare?",
-  "customCards.editor.leave.body": "Questa carta ha modifiche che non hai salvato.",
+  "customCards.editor.leave.body": "Hai modifiche che non hai salvato.",
   "customCards.editor.leave.stay": "Continua a modificare",
   "customCards.editor.leave.leave": "Esci senza salvare",
   "customCards.editor.leave.save": "Salva ed esci",

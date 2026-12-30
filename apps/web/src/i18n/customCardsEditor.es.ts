@@ -500,7 +500,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.delete.body":
     "Esto quita la carta de tu set. No se puede deshacer. Las versiones que ya publicaste conservan la carta.",
   "customCards.editor.leave.title": "¿Salir sin guardar?",
-  "customCards.editor.leave.body": "Esta carta tiene cambios sin guardar.",
+  "customCards.editor.leave.body": "Tienes cambios sin guardar.",
   "customCards.editor.leave.stay": "Seguir editando",
   "customCards.editor.leave.leave": "Salir sin guardar",
   "customCards.editor.leave.save": "Guardar y salir",

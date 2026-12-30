@@ -488,7 +488,7 @@ export const customCardsEditorEn = {
   "customCards.editor.delete.body":
     "This removes the card from your set. You cannot undo it. Versions you already published keep the card.",
   "customCards.editor.leave.title": "Leave without saving?",
-  "customCards.editor.leave.body": "This card has changes that you did not save.",
+  "customCards.editor.leave.body": "You have changes that you did not save.",
   "customCards.editor.leave.stay": "Keep editing",
   "customCards.editor.leave.leave": "Leave without saving",
   "customCards.editor.leave.save": "Save and leave",

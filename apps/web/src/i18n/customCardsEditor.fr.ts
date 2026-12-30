@@ -506,7 +506,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.delete.body":
     "Cela retire la carte de votre set. Cette action est irréversible. Les versions déjà publiées gardent la carte.",
   "customCards.editor.leave.title": "Quitter sans enregistrer ?",
-  "customCards.editor.leave.body": "Cette carte comporte des modifications non enregistrées.",
+  "customCards.editor.leave.body": "Vous avez des modifications non enregistrées.",
   "customCards.editor.leave.stay": "Continuer l’édition",
   "customCards.editor.leave.leave": "Quitter sans enregistrer",
   "customCards.editor.leave.save": "Enregistrer et quitter",

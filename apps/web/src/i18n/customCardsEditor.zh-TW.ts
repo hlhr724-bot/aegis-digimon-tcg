@@ -474,7 +474,7 @@ export const customCardsEditorZhTW: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.delete.title": "要刪除 {card} 嗎？",
   "customCards.editor.delete.body": "這會將卡牌從系列中移除，且無法復原。已發布的版本仍會保留這張卡牌。",
   "customCards.editor.leave.title": "未儲存就離開？",
-  "customCards.editor.leave.body": "這張卡牌有尚未儲存的變更。",
+  "customCards.editor.leave.body": "有尚未儲存的變更。",
   "customCards.editor.leave.stay": "繼續編輯",
   "customCards.editor.leave.leave": "未儲存離開",
   "customCards.editor.leave.save": "儲存並離開",

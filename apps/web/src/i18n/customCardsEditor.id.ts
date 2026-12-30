@@ -498,7 +498,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.delete.body":
     "Ini menghapus kartu dari set Anda. Tindakan ini tidak dapat dibatalkan. Versi yang sudah diterbitkan tetap menyimpan kartu ini.",
   "customCards.editor.leave.title": "Keluar tanpa menyimpan?",
-  "customCards.editor.leave.body": "Kartu ini memiliki perubahan yang belum Anda simpan.",
+  "customCards.editor.leave.body": "Ada perubahan yang belum Anda simpan.",
   "customCards.editor.leave.stay": "Lanjut mengedit",
   "customCards.editor.leave.leave": "Keluar tanpa menyimpan",
   "customCards.editor.leave.save": "Simpan dan keluar",

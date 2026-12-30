@@ -130,8 +130,11 @@ describe("making the images of saved cards", () => {
       const changed = vi.fn<(set: OwnCustomSet) => void>();
       renderLabScreen({
         signedIn: true,
-        renderScreen: () => (
+        renderScreen: ({ navigate }) => (
           <WorkspaceAbout
+            navigate={navigate}
+            isLeaveGuarded
+            onShow={() => undefined}
             set={set}
             customBuild={{ setId, build: 0 }}
             onChanged={changed}

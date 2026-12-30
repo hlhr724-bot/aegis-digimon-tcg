@@ -13,12 +13,16 @@ import { getDeckEntry } from "@/customCards/deck/getDeckEntry";
 import { useCustomDeckContents } from "@/customCards/deck/useCustomDeckContents";
 import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
 import { useAction } from "@/customCards/lab/shared/useAction";
+import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { LeaveDialog } from "@/customCards/editor/leave/LeaveDialog";
+import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
+import { useLeaveGuard } from "@/customCards/editor/leave/useLeaveGuard";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import type { TranslationKey } from "@/i18n/translationTypes";
 import type { DeckRoom } from "@/customCards/navigation/CustomCardsRoute";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = {
+type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   set: CustomDeckSet;
   savedContents?: CustomDeckContents;
   onSave: (contents: CustomDeckContents) => Promise<unknown>;
@@ -39,7 +43,7 @@ function getContentsKey({ name, mainDeck, eggDeck }: CustomDeckContents): string
   return JSON.stringify([name, [...mainDeck].sort(), [...eggDeck].sort()]);
 }
 
-export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDelete, onPlay, room }: Props) {
+export function CustomDeckEditor({ set, savedContents, navigate, onSave, onFirstSave, onDelete, onPlay, room }: Props) {
   const { t } = useTranslation();
   const isNarrow = useMediaQuery("(width < 960px)");
   const editor = useCustomDeckContents({
@@ -50,6 +54,8 @@ export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDe
   const { contents, deck, counts } = editor;
   const contentsKey = getContentsKey(contents);
   const [savedKey, setSavedKey] = useState(() => savedContents && getContentsKey(savedContents));
+  const [initialKey] = useState(contentsKey);
+  const { isAsking, leave, stay } = useLeaveGuard({ isDirty: contentsKey !== (savedKey ?? initialKey), navigate });
   const currentKey = useRef<string>(undefined);
   const { isPending, error, run } = useAction();
   const [isDeckOpen, setIsDeckOpen] = useState(false);
@@ -93,8 +99,9 @@ export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDe
         await onSave(contents);
         setSavedKey(contentsKey);
       }
-      if (currentKey.current === contentsKey) {
-        onDone?.();
+      if (onDone && currentKey.current === contentsKey) {
+        leaveGuard.set(undefined);
+        onDone();
       }
     });
   }
@@ -161,6 +168,9 @@ export function CustomDeckEditor({ set, savedContents, onSave, onFirstSave, onDe
           onConfirm={onDelete}
           onClose={() => setIsDeleting(false)}
         />
+      ) : null}
+      {isAsking ? (
+        <LeaveDialog isSaving={isPending} onStay={stay} onLeave={leave} onSave={() => void save(leave).then(stay)} />
       ) : null}
     </div>
   );

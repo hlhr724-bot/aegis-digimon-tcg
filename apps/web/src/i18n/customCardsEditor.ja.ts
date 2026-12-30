@@ -493,7 +493,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.delete.body":
     "このカードをセットから削除します。元に戻せません。すでに公開済みのバージョンにはカードが残ります。",
   "customCards.editor.leave.title": "保存せずに離れますか？",
-  "customCards.editor.leave.body": "このカードには保存していない変更があります。",
+  "customCards.editor.leave.body": "保存していない変更があります。",
   "customCards.editor.leave.stay": "編集を続ける",
   "customCards.editor.leave.leave": "保存せずに離れる",
   "customCards.editor.leave.save": "保存して離れる",

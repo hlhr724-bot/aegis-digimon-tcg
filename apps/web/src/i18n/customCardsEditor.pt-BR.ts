@@ -496,7 +496,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.delete.body":
     "Isso remove a carta do seu set. Não é possível desfazer. Versões que você já publicou mantêm a carta.",
   "customCards.editor.leave.title": "Sair sem salvar?",
-  "customCards.editor.leave.body": "Esta carta tem alterações que você não salvou.",
+  "customCards.editor.leave.body": "Há alterações que você não salvou.",
   "customCards.editor.leave.stay": "Continuar editando",
   "customCards.editor.leave.leave": "Sair sem salvar",
   "customCards.editor.leave.save": "Salvar e sair",

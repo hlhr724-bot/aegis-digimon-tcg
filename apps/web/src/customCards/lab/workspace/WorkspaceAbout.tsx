@@ -1,10 +1,13 @@
 import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
 import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
+import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { LeaveDialog } from "@/customCards/editor/leave/LeaveDialog";
+import { useLeaveGuard } from "@/customCards/editor/leave/useLeaveGuard";
 import { getRefusedSetDetails } from "@/customCards/lab/setDetails/getRefusedSetDetails";
 import { getSetDetailsErrors } from "@/customCards/lab/setDetails/getSetDetailsErrors";
 import type { SetDetails } from "@/customCards/lab/setDetails/SetDetails";
@@ -19,16 +22,28 @@ import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/lab/workspace/workspace.css";
 
-type Props = {
+type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   set: OwnCustomSet;
   customBuild: CustomBuildReference;
+  isLeaveGuarded: boolean;
   onChanged: (set: OwnCustomSet) => void;
   onSaved: () => void;
   onReload: () => Promise<void>;
   onDelete: () => void;
+  onShow: () => void;
 };
 
-export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload, onDelete }: Props) {
+export function WorkspaceAbout({
+  set,
+  customBuild,
+  navigate,
+  isLeaveGuarded,
+  onChanged,
+  onSaved,
+  onReload,
+  onDelete,
+  onShow,
+}: Props) {
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
   const [baseline, setBaseline] = useState<SetDetails>({
@@ -43,15 +58,19 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
   const isCodeLocked = latestBuild !== null;
   const invalidDetails = getSetDetailsErrors(details);
   const refusedDetails = getRefusedSetDetails(error);
+  const isDirty =
+    details.setCode !== baseline.setCode ||
+    details.name.trim() !== baseline.name.trim() ||
+    details.description.trim() !== baseline.description.trim();
+  const { isAsking, leave, stay } = useLeaveGuard({ isDirty: isDirty && isLeaveGuarded, navigate });
 
-  function saveDetails(event: FormEvent) {
-    event.preventDefault();
+  async function saveDetails(onDone?: () => void): Promise<void> {
     const invalidField = (["name", "setCode"] as const).findIndex((field) => invalidDetails[field]);
     if (invalidField >= 0) {
       formRef.current?.querySelectorAll("input")[invalidField]?.focus();
       return;
     }
-    void run(async () => {
+    await run(async () => {
       const { setCode, name, description } = details;
       const { invalidatedFaces, ...saved } = await customCardsApi.updateSet({
         setId,
@@ -77,6 +96,7 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
       setBaseline({ name: saved.name, setCode: saved.setCode, description: saved.description });
       onChanged(saved);
       onSaved();
+      onDone?.();
     });
   }
 
@@ -85,7 +105,14 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
       <section>
         <h2>{t("cardLab.workspace.basics")}</h2>
         <p>{t("cardLab.workspace.basicsHint")}</p>
-        <form ref={formRef} noValidate onSubmit={saveDetails}>
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void saveDetails();
+          }}
+        >
           <SetDetailsFields
             details={details}
             errors={{ ...refusedDetails, ...invalidDetails }}
@@ -124,6 +151,17 @@ export function WorkspaceAbout({ set, customBuild, onChanged, onSaved, onReload,
           customBuild={customBuild}
           onChanged={onChanged}
           onClose={() => setIsChoosingCover(false)}
+        />
+      ) : null}
+      {isAsking ? (
+        <LeaveDialog
+          isSaving={isPending}
+          onStay={stay}
+          onLeave={leave}
+          onSave={() => {
+            onShow();
+            void saveDetails(leave).then(stay);
+          }}
         />
       ) : null}
     </div>

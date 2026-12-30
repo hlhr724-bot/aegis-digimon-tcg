@@ -10,6 +10,7 @@ import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { useDraftCustomBuild } from "@/customCards/builds/useDraftCustomBuild";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
+import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
 import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
 import { LabTabs } from "@/customCards/lab/shared/LabTabs";
 import { CardImagesDialog } from "@/customCards/lab/workspace/CardImagesDialog";
@@ -138,6 +139,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
         onClose={cancelDeletion}
         onConfirm={async () => {
           await customCardsApi.deleteSet({ setId });
+          leaveGuard.set(undefined);
           navigate(customCardsRoutes.cardLab());
         }}
       />
@@ -202,10 +204,13 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
           <WorkspaceAbout
             set={set}
             customBuild={customBuild}
+            navigate={navigate}
+            isLeaveGuarded={dialog !== WorkspaceDialog.CARD_IMAGES.value}
             onChanged={onChanged}
             onSaved={() => setMessage(t("customCards.status.saved"))}
             onReload={onReload}
             onDelete={() => setDeletion({ kind: "set" })}
+            onShow={() => setTab(WorkspaceTab.ABOUT.value)}
           />
         </div>
       </div>

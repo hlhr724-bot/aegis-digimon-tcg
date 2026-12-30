@@ -3,13 +3,14 @@ import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { OwnCustomSet, UpdateCustomSetRequest } from "@aegis/shared/customCards/CustomSetContracts";
 import { CardKind } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
 import { createBuildSummary } from "@/customCards/lab/testkit/createBuildSummary";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { refuseRequest } from "@/customCards/lab/testkit/refuseRequest";
 import { renderLabScreen } from "@/customCards/lab/testkit/renderLabScreen";
 import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
+import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 
 const setId = "K7M4Q2XP";
@@ -24,7 +25,9 @@ function openWorkspace(initial: Partial<OwnCustomSet>, createHandlers: (server: 
   const requests = stubLabFetch({ [`GET ${SET}`]: () => server.set, ...createHandlers(server) });
   const { navigate } = renderLabScreen({
     signedIn: true,
-    renderScreen: (props) => <SetWorkspaceScreen setId={setId} {...props} />,
+    renderScreen: (props) => (
+      <SetWorkspaceScreen setId={setId} {...props} navigate={(route) => leaveGuard.run(() => props.navigate(route))} />
+    ),
   });
   return { navigate, requests };
 }
@@ -311,9 +314,35 @@ describe("set workspace", () => {
     expect(screen.queryByRole("button", { name: "Test with the bot" })).toBeNull();
   });
 
+  it("asks before it drops unsaved set details and can save them first", async () => {
+    const stage = document.createElement("div");
+    stage.id = "aegis-stage";
+    document.body.append(stage);
+    onTestFinished(() => stage.remove());
+    const updates: unknown[] = [];
+    const { navigate } = openWorkspace({}, (server) => ({
+      [`PATCH ${SET}`]: ({ body }) => {
+        updates.push(body);
+        server.set = { ...server.set, name: "Harbor" };
+        return server.set;
+      },
+    }));
+    fireEvent.click(await screen.findByRole("button", { name: "About" }));
+    fireEvent.change(screen.getByLabelText("Set name"), { target: { value: "Harbor" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Cards/ }));
+    fireEvent.click(screen.getByRole("link", { name: "Card Lab" }));
+    expect(navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    fireEvent.click(screen.getByRole("link", { name: "Card Lab" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and leave" }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab()));
+    expect(updates).toEqual([expect.objectContaining({ name: "Harbor" })]);
+  });
+
   it("deletes the set and returns to my sets", async () => {
     const { navigate } = openWorkspace({}, () => ({ [`DELETE ${SET}`]: () => undefined }));
     fireEvent.click(await screen.findByRole("button", { name: "About" }));
+    fireEvent.change(screen.getByLabelText("Set name"), { target: { value: "Harbor" } });
     const dialog = await openDialog("Delete set");
     fireEvent.click(dialog.getByRole("button", { name: "Delete set" }));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith(customCardsRoutes.cardLab()));
