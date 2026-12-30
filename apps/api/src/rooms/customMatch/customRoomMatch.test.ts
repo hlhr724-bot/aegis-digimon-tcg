@@ -326,6 +326,37 @@ describe("custom room matches", () => {
     expect(JSON.parse(gunzipSync(file).toString())).toMatchObject({ mode: "custom" });
   });
 
+  it.each([0, 1])("replays and continues a match after seat %i changed players before the start", async (seat) => {
+    const lines: string[] = [];
+    const removeSink = addLogSink((line) => lines.push(line));
+    const replacement = await rooms.cards.createUser("Replacement");
+    const seatPlayer = async (user: CustomCardsUser) => {
+      const { customBuild, deck } = await rooms.createSet({ user });
+      const options = { customBuild, deck, seed: seedWithCustomOpeningHands };
+      return { customBuild, player: await rooms.join({ roomType: ROOM_TYPE_CUSTOM, user, options }) };
+    };
+    const seated = [await seatPlayer(author), await seatPlayer(other)];
+    const { room } = seated[0]!.player;
+    getClient(seated[seat]!.player).leave(CloseCode.CONSENTED);
+    await vi.waitFor(() => expect(room.clients).toHaveLength(1));
+    seated[seat] = await seatPlayer(replacement);
+    const players = [seated[0]!.player, seated[1]!.player] as const;
+    expect(players.map(({ roomId }) => roomId)).toEqual([room.roomId, room.roomId]);
+    startTable(players);
+    await reachMainPhase(room, players);
+    getClient(players[1]).leave(CloseCode.CONSENTED);
+    await vi.waitFor(() => expect(room.state.continueVsBotSeat).toBe(0));
+    removeSink();
+    const record = extractReplay(lines, room.state.matchLogId);
+    expect(record.rules.customBuild).toBe(seated.map(({ customBuild }) => customBuild).join());
+    const replay = await runReplay(record, { stopOnDivergence: true });
+    replay.releaseCustomBuilds();
+    expect(replay.divergences).toEqual([]);
+    expect(replay.applied).toBe(record.inputs.length);
+    await Reflect.get(room, "continueVsBot").call(room, getClient(players[0]));
+    expect(room.state).toMatchObject({ practiceContinuation: true, gameOver: false });
+  });
+
   it("replays a custom match from a file after its room closed", async () => {
     const lines: string[] = [];
     const removeSink = addLogSink((line) => lines.push(line));

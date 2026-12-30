@@ -11,6 +11,7 @@ import { showCustomMatchFailure } from "#api/rooms/customMatch/showCustomMatchFa
 import { GameEngine } from "../../engine/GameEngine.js";
 import type { ReplayDivergence, ReplayInput, ReplayRecord, ReplaySite } from "./types.js";
 import { acquireReplayCustomBuilds } from "#api/replays/inputs/acquireReplayCustomBuilds";
+import { findFinalSeating } from "#api/replays/inputs/findFinalSeating";
 import { translateLegacySubTriggerKeys } from "#api/replays/inputs/translateLegacySubTriggerKeys";
 import "../../cards/index.js";
 
@@ -309,17 +310,19 @@ async function runInputs(
   /** Apply one input through the engine method the room used; returns an intent's outcome. */
   function apply(input: ReplayInput): { ok: true } | { ok: false; reason: string } | undefined {
     switch (input.kind) {
-      case "seat":
+      case "seat": {
+        const { deck, deckRules } = findFinalSeating({ inputs, seat: input.seat }) ?? input;
         // The replay carries no identities; placeholders stand in for the session and the name.
         withBatch(() =>
           engine.seatPlayer(input.seat, `replay-seat-${input.seat}`, {
             displayName: `Seat ${input.seat}`,
-            deck: structuredClone(input.deck),
-            ...input.deckRules,
+            deck: structuredClone(deck),
+            ...deckRules,
             betaBattleMode: true,
           }),
         );
         return undefined;
+      }
       case "intent": {
         const intent = translateLegacySubTriggerKeys(
           structuredClone(input.intent),
