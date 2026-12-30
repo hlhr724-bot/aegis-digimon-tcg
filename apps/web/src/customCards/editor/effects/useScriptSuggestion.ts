@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type {
   CustomScriptSuggestion,
   SuggestCustomScriptRequest,
@@ -15,7 +14,7 @@ type SuggestionResult = { suggestion: CustomScriptSuggestion; previous?: CustomS
 
 type Params = {
   setId: string;
-  facts: CustomCardFacts;
+  facts: SuggestCustomScriptRequest;
   isEnabled: boolean;
   reading?: ScriptReading;
   beforeTextEdit?: SuggestCustomScriptRequest;
@@ -36,7 +35,7 @@ const LIMITED_PAUSE_MS = 5_000;
 const TOO_MANY_REQUESTS = 429;
 
 function getSuggestionRequest(facts: SuggestCustomScriptRequest): SuggestCustomScriptRequest {
-  const request: SuggestCustomScriptRequest = {};
+  const request: SuggestCustomScriptRequest = facts.isKeywordBody ? { isKeywordBody: true } : {};
   for (const { textKey } of Object.values(CustomTextSection)) {
     const text = facts[textKey]?.trim();
     if (text) {

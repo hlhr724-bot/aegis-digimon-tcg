@@ -202,21 +202,23 @@ export const customCardsLabDe: Record<keyof typeof customCardsLabEn, string> = {
     "Damit werden Ihr Entwurf und die Set-Seite entfernt. Offene Räume und gespeicherte Replays behalten die veröffentlichten Versionen.",
   "cardLab.workspace.keepSet": "Set behalten",
   "cardLab.keywords.tab": "Schlüsselwörter",
-  "cardLab.keywords.lead":
-    "Erstellen Sie ein Schlüsselwort wie {example} und nutzen Sie es auf den Karten dieses Sets.",
+  "cardLab.keywords.lead": "Ihre eigenen Schlüsselwörter für dieses Set.",
   "cardLab.keywords.full":
     "Dieses Set hat {count} Schlüsselwörter, mehr sind nicht möglich. Löschen Sie eines, um Platz zu schaffen.",
   "cardLab.keywords.add": "Schlüsselwort hinzufügen",
-  "cardLab.keywords.edit": "Schlüsselwort bearbeiten",
   "cardLab.keywords.name": "Name",
   "cardLab.keywords.nameHint": "Karten zeigen es als {keyword}.",
   "cardLab.keywords.nameInvalid":
     "Nutzen Sie Buchstaben und Zahlen. Der Name eines offiziellen oder eines anderen Schlüsselworts dieses Sets ist nicht erlaubt.",
   "cardLab.keywords.reminder": "Erklärung",
-  "cardLab.keywords.reminderHint": "Spieler lesen diesen Text auf der Karte und während der Partie.",
+  "cardLab.keywords.reminderHint": "Aegis macht aus diesem Text Effekte.",
+  "cardLab.keywords.understood": "Effekte fertig. Prüfen Sie sie unten.",
+  "cardLab.keywords.notUnderstood": "Aegis versteht diesen Text noch nicht",
+  "cardLab.keywords.notUnderstoodBody":
+    "Schreiben Sie ihn auf Englisch wie auf einer Karte: „{example}“ Oder fügen Sie die Effekte selbst hinzu.",
+  "cardLab.keywords.different": "Aegis liest diesen Text anders",
+  "cardLab.keywords.useReading": "Text verwenden",
   "cardLab.keywords.effects": "Effekte",
-  "cardLab.keywords.effectsHint":
-    "Aegis führt diese Effekte auf jeder Karte mit dem Schlüsselwort aus. Ohne Effekt befolgen die Spieler die Erklärung selbst.",
   "cardLab.keywords.delete": "Schlüsselwort löschen",
   "cardLab.keywords.keep": "Schlüsselwort behalten",
   "cardLab.keywords.deleteBody": "Karten mit diesem Schlüsselwort funktionieren nicht mehr, bis Sie sie ändern.",

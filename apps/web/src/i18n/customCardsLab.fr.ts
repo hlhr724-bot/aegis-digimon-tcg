@@ -201,20 +201,23 @@ export const customCardsLabFr: Record<keyof typeof customCardsLabEn, string> = {
     "Cela supprime votre brouillon et la page du set. Les salons ouverts et les replays enregistrés gardent les versions publiées.",
   "cardLab.workspace.keepSet": "Garder le set",
   "cardLab.keywords.tab": "Mots-clés",
-  "cardLab.keywords.lead": "Créez un mot-clé comme {example} et utilisez-le sur les cartes de ce set.",
+  "cardLab.keywords.lead": "Vos propres mots-clés pour ce set.",
   "cardLab.keywords.full":
     "Ce set contient {count} mots-clés, le maximum autorisé. Supprimez-en un pour faire de la place.",
   "cardLab.keywords.add": "Ajouter un mot-clé",
-  "cardLab.keywords.edit": "Modifier le mot-clé",
   "cardLab.keywords.name": "Nom",
   "cardLab.keywords.nameHint": "Les cartes l’affichent ainsi : {keyword}.",
   "cardLab.keywords.nameInvalid":
     "Utilisez des lettres et des chiffres. Le nom d’un mot-clé officiel ou d’un autre mot-clé de ce set n’est pas autorisé.",
   "cardLab.keywords.reminder": "Explication",
-  "cardLab.keywords.reminderHint": "Les joueurs lisent ce texte sur la carte et pendant la partie.",
+  "cardLab.keywords.reminderHint": "Aegis transforme ce texte en effets.",
+  "cardLab.keywords.understood": "Effets prêts. Vérifiez-les ci-dessous.",
+  "cardLab.keywords.notUnderstood": "Aegis ne comprend pas encore ce texte",
+  "cardLab.keywords.notUnderstoodBody":
+    "Écrivez-le en anglais, comme sur une carte : « {example} » Ou ajoutez les effets.",
+  "cardLab.keywords.different": "Aegis lit ce texte autrement",
+  "cardLab.keywords.useReading": "Utiliser le texte",
   "cardLab.keywords.effects": "Effets",
-  "cardLab.keywords.effectsHint":
-    "Aegis exécute ces effets sur chaque carte qui possède le mot-clé. Sans effet, les joueurs suivent eux-mêmes l’explication.",
   "cardLab.keywords.delete": "Supprimer le mot-clé",
   "cardLab.keywords.keep": "Garder le mot-clé",
   "cardLab.keywords.deleteBody":

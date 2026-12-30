@@ -199,19 +199,22 @@ export const customCardsLabIt: Record<keyof typeof customCardsLabEn, string> = {
     "Questo rimuove la tua bozza e la pagina del set. Le stanze aperte e i replay salvati mantengono le versioni pubblicate.",
   "cardLab.workspace.keepSet": "Tieni set",
   "cardLab.keywords.tab": "Parole chiave",
-  "cardLab.keywords.lead": "Crea una parola chiave come {example} e usala sulle carte di questo set.",
+  "cardLab.keywords.lead": "Le tue parole chiave per questo set.",
   "cardLab.keywords.full": "Questo set ha {count} parole chiave, il massimo consentito. Eliminane una per fare spazio.",
   "cardLab.keywords.add": "Aggiungi parola chiave",
-  "cardLab.keywords.edit": "Modifica parola chiave",
   "cardLab.keywords.name": "Nome",
   "cardLab.keywords.nameHint": "Le carte la mostrano come {keyword}.",
   "cardLab.keywords.nameInvalid":
     "Usa lettere e numeri. Non è consentito il nome di una parola chiave ufficiale o di un’altra di questo set.",
   "cardLab.keywords.reminder": "Spiegazione",
-  "cardLab.keywords.reminderHint": "I giocatori leggono questo testo sulla carta e durante la partita.",
+  "cardLab.keywords.reminderHint": "Aegis trasforma questo testo in effetti.",
+  "cardLab.keywords.understood": "Effetti pronti. Controllali qui sotto.",
+  "cardLab.keywords.notUnderstood": "Aegis non capisce ancora questo testo",
+  "cardLab.keywords.notUnderstoodBody":
+    "Scrivilo in inglese, come su una carta: “{example}” Oppure aggiungi gli effetti.",
+  "cardLab.keywords.different": "Aegis legge questo testo in modo diverso",
+  "cardLab.keywords.useReading": "Usa il testo",
   "cardLab.keywords.effects": "Effetti",
-  "cardLab.keywords.effectsHint":
-    "Aegis esegue questi effetti su ogni carta che ha la parola chiave. Senza un effetto, sono i giocatori a seguire la spiegazione.",
   "cardLab.keywords.delete": "Elimina parola chiave",
   "cardLab.keywords.keep": "Mantieni parola chiave",
   "cardLab.keywords.deleteBody":
