@@ -1,5 +1,6 @@
 import type { FaceFont } from "@/customCards/face/CustomCardFaceCommand";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
+import { customCardFramedLineMetrics } from "@/customCards/face/customCardFramedLineMetrics";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
 import { getTextRunFont } from "@/customCards/face/getTextRunFont";
 import { getTextRunPadding } from "@/customCards/face/getTextRunPadding";
@@ -54,6 +55,9 @@ function groupUnbreakable(pieces: readonly Piece[]): Piece[][] {
 }
 
 function measurePiece({ piece, font, measure }: PieceParams): number {
+  if (piece.tone === CustomCardTextTone.COLOR.value) {
+    return font.size * customCardFramedLineMetrics.colorDotShare;
+  }
   const width = measure({ text: piece.text, font: getTextRunFont({ tone: piece.tone, font }) });
   return width + 2 * getTextRunPadding({ tone: piece.tone, size: font.size });
 }

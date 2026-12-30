@@ -48,7 +48,7 @@ export function paintCustomCardFace({ context, commands, scale, art, crop, frame
           context.fill(path);
         }
         if (command.stroke) {
-          context.strokeStyle = command.stroke;
+          context.strokeStyle = createFillStyle(context, command.stroke);
           context.lineWidth = command.strokeWidth ?? 1;
           context.stroke(path);
         }

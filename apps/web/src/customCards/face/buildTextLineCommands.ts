@@ -1,6 +1,8 @@
 import type { CustomCardFaceCommand, FaceFont } from "@/customCards/face/CustomCardFaceCommand";
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
+import { buildColorDot } from "@/customCards/face/buildColorDot";
 import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
+import type { CustomCardFrameColor } from "@/customCards/face/CustomCardFrameColor";
 import { customCardTagMetrics } from "@/customCards/face/customCardTagMetrics";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
 import { getTextRunFont } from "@/customCards/face/getTextRunFont";
@@ -11,7 +13,7 @@ export type CustomCardTextTheme = {
   text: string;
   reminder: string;
   stroke?: string;
-  tags: Partial<Record<CustomCardTextTone, { fill: string; text: string }>>;
+  tags: Partial<Record<CustomCardTextTone, { fill: string | readonly [top: string, bottom: string]; text: string }>>;
 };
 
 type Params = { line: CustomCardTextLine; x: number; baseline: number; font: FaceFont; theme: CustomCardTextTheme };
@@ -22,6 +24,16 @@ const TEXT_STROKE_SHARE = 0.2;
 
 export function buildTextLineCommands({ line, x, baseline, font, theme }: Params): CustomCardFaceCommand[] {
   return line.runs.flatMap((run): CustomCardFaceCommand[] => {
+    if (run.tone === CustomCardTextTone.COLOR.value) {
+      return [
+        buildColorDot({
+          color: run.text as CustomCardFrameColor,
+          centerX: x + run.x + run.width / 2,
+          centerY: baseline - (font.size * CAP_HEIGHT_SHARE) / 2,
+          size: font.size,
+        }),
+      ];
+    }
     const runFont = getTextRunFont({ tone: run.tone, font });
     const tag = theme.tags[run.tone];
     if (!tag) {
@@ -55,7 +67,16 @@ export function buildTextLineCommands({ line, x, baseline, font, theme }: Params
           bottomRight: cut,
           bottomLeft: cut,
         }),
-        fill: tag.fill,
+        fill:
+          typeof tag.fill === "string"
+            ? tag.fill
+            : {
+                line: [0, centerY - height / 2, 0, centerY + height / 2],
+                stops: [
+                  [0, tag.fill[0]],
+                  [1, tag.fill[1]],
+                ],
+              },
       },
       {
         kind: CustomCardFaceCommandKind.TEXT.value,

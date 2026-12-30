@@ -9,7 +9,7 @@ export type FaceFill =
   | { line: readonly [x1: number, y1: number, x2: number, y2: number]; stops: readonly ColorStop[] }
   | { center: readonly [x: number, y: number]; radius: number; stops: readonly ColorStop[] };
 
-export type FaceFont = { family: string; size: number; weight: number };
+export type FaceFont = { family: string; size: number; weight: number; isItalic?: boolean };
 
 export type FaceRectCommand = FaceBox & {
   kind: typeof CustomCardFaceCommandKind.RECT.value;
@@ -20,7 +20,7 @@ export type FacePathCommand = {
   kind: typeof CustomCardFaceCommandKind.PATH.value;
   path: string;
   fill?: FaceFill;
-  stroke?: string;
+  stroke?: FaceFill;
   strokeWidth?: number;
 };
 

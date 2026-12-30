@@ -7,6 +7,7 @@ import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { describe, expect, it } from "vitest";
 import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceCommandKind";
+import { CustomCardFramedLine } from "@/customCards/face/CustomCardFramedLine";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { customCardFrameFills } from "@/customCards/face/customCardFrameFills";
 import { layoutCustomCardFace } from "@/customCards/face/layoutCustomCardFace";
@@ -268,6 +269,51 @@ describe("template card face", () => {
       expect(Math.max(...texts.map((command) => command.y))).toBeLessThan(inheritedBottom);
     },
   );
+
+  it("frames each digivolution line apart from the next line", () => {
+    const { commands, texts } = layout({
+      effectText:
+        "[Digivolve] Lv.4 w/[Shambala] trait: Cost 3\n[DNA Digivolve] Yellow/Red Lv.4 + Black Lv.4: Cost 0\n[On Play] ＜Draw 1＞.",
+    });
+    const getRows = (path: string) => [...path.matchAll(/[ML][\d.-]+ ([\d.-]+)/g)].map(([, y]) => Number(y));
+    const frames = commands.flatMap((command) =>
+      command.kind === CustomCardFaceCommandKind.PATH.value && command.stroke ? [command] : [],
+    );
+    const capsules = frames.filter(({ fill }) => fill === CustomCardFramedLine.DIGIVOLVE.fill);
+    expect(capsules).toHaveLength(2);
+    const [digivolve, dna] = capsules.map(({ path }) => getRows(path));
+    const fontSize = texts.find(({ text }) => text.startsWith("Lv.4 w/"))!.font.size;
+    expect(Math.min(...dna!) - Math.max(...digivolve!)).toBeGreaterThan(fontSize * 0.35);
+    expect(capsules[1]!.stroke).toMatchObject({
+      stops: [
+        [0, customCardFrameFills.yellow],
+        [0.5, customCardFrameFills.red],
+        [1, customCardFrameFills.black],
+      ],
+    });
+    expect(texts.map(({ text }) => text).join(" ")).not.toMatch(/yellow|black/i);
+  });
+
+  it("shrinks a long digivolution line before it wraps", () => {
+    const line = "Lv.4 w/[Numemon]/[Monzaemon] in its name: Cost 3";
+    const { texts } = layout({ effectText: `[Digivolve] ${line}\n${longText(500)}` });
+    expect(texts.map(({ text }) => text)).toContain(line);
+  });
+
+  it("places the rule strip on the right of the effect box", () => {
+    const { commands } = layout({ effectText: "[On Play] ＜Draw 1＞.\n[Rule] Name: Also treated as [Sukamon]." });
+    const strip = commands.find(
+      (command) =>
+        command.kind === CustomCardFaceCommandKind.PATH.value &&
+        command.fill === CustomCardFramedLine.RULE.fill &&
+        command.stroke === CustomCardFramedLine.RULE.stroke,
+    );
+    const path = strip?.kind === CustomCardFaceCommandKind.PATH.value ? strip.path : "";
+    const columns = [...path.matchAll(/[ML]([\d.-]+) /g)].map(([, x]) => Number(x));
+    expect(Math.min(...columns)).toBeGreaterThan(customCardLimits.faceWidth * 0.3);
+    expect(Math.max(...columns)).toBeGreaterThan(customCardLimits.faceWidth * 0.9);
+    expect(Math.max(...columns)).toBeLessThan(customCardLimits.faceWidth * 0.95);
+  });
 
   it("uses the taller window only for a high-level Digimon without foot text", () => {
     const noFoot = { inheritedEffectText: undefined };

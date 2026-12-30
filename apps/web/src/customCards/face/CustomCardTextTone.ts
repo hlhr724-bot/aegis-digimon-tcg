@@ -3,6 +3,7 @@ export const CustomCardTextTone = {
   REMINDER: { name: "REMINDER", value: "reminder", isTag: false },
   TIMING: { name: "TIMING", value: "timing", isTag: true },
   USE_LIMIT: { name: "USE_LIMIT", value: "useLimit", isTag: true },
+  COLOR: { name: "COLOR", value: "color", isTag: false },
   KEYWORD: { name: "KEYWORD", value: "keyword", isTag: true },
 } as const;
 

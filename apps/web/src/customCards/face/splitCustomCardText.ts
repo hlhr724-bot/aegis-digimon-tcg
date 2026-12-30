@@ -23,15 +23,19 @@ const TIMINGS = [
   "Digivolve",
   "DNA Digivolve",
   "Burst Digivolve",
+  "App Fusion",
   "Start of (?:Your|Opponent['’]s|All) (?:Turns?|Main Phase)",
   "End of (?:Your|Opponent['’]s|All) Turns?",
   "End of Attack",
 ].join("|");
 
 const EMPHASIS = new RegExp(
-  `(\\[(?:${TIMINGS})\\])|(\\[(?:Once|Twice) Per Turn\\])|([＜<][A-Z][^＜＞<>]*[＞>])|(\\([^()]*\\))`,
+  `(\\[(?:${TIMINGS})\\]|[\\[＜<](?:Assembly|DigiXros) -\\d+[\\]＞>])|(\\[(?:Once|Twice) Per Turn\\])|([＜<][A-Z][^＜＞<>]*[＞>])|(\\([^()]*\\))`,
   "g",
 );
+
+const DNA_LABEL = "[DNA Digivolve]";
+const MATERIAL_COLOR = /\b(red|blue|yellow|green|black|purple|white)\b(?=\/|\s+Lv\.)/i;
 
 function buildEmphasizedRun(match: RegExpExecArray): CustomCardTextRun {
   const [, timing, useLimit, keyword] = match;
@@ -49,6 +53,16 @@ function buildEmphasizedRun(match: RegExpExecArray): CustomCardTextRun {
   return { text: whole, tone: CustomCardTextTone.REMINDER.value };
 }
 
+function splitMaterialColors(run: CustomCardTextRun): CustomCardTextRun[] {
+  if (run.tone !== CustomCardTextTone.PLAIN.value) {
+    return [run];
+  }
+  return run.text.split(MATERIAL_COLOR).map((text, index) => ({
+    text: index % 2 === 0 ? text : text.toLowerCase(),
+    tone: index % 2 === 0 ? run.tone : CustomCardTextTone.COLOR.value,
+  }));
+}
+
 function splitParagraph(paragraph: string): CustomCardTextRun[] {
   const runs: CustomCardTextRun[] = [];
   let end = 0;
@@ -58,7 +72,8 @@ function splitParagraph(paragraph: string): CustomCardTextRun[] {
     end = match.index + match[0].length;
   }
   runs.push({ text: paragraph.slice(end), tone: CustomCardTextTone.PLAIN.value });
-  return runs.filter((run) => run.text !== "");
+  const printedRuns = paragraph.startsWith(DNA_LABEL) ? runs.flatMap(splitMaterialColors) : runs;
+  return printedRuns.filter((run) => run.text !== "");
 }
 
 export function splitCustomCardText(text: string): CustomCardTextRun[][] {

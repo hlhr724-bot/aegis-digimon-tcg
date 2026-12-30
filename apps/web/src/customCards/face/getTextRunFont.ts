@@ -14,5 +14,10 @@ export function getTextRunFont({ tone, font }: Params): FaceFont {
   if (!TAG_TONES.has(tone)) {
     return font;
   }
-  return { ...font, size: font.size * customCardTagMetrics.fontShare, weight: customCardTagMetrics.weight };
+  return {
+    ...font,
+    size: font.size * customCardTagMetrics.fontShare,
+    weight: customCardTagMetrics.weight,
+    isItalic: false,
+  };
 }
