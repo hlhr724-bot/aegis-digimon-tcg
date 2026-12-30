@@ -53,6 +53,7 @@ import {
 import { drainForShutdown, startDeadlineWorker, type DeadlineWorker } from "./tournaments/scheduler/index.js";
 import { accountStore } from "./accounts/runtime.js";
 import { replayLibrary } from "./replays/runtime.js";
+import { rankedArchetypeStore } from "#api/ranked/archetypes/runtime";
 import { createDeploymentRuntime, installDeploymentRoutes, type DeploymentSlot } from "./deployment/runtime.js";
 import { DeploymentServer } from "./deployment/DeploymentServer.js";
 import { canCreateRoom, isActiveDeploymentSlot, setRoomCreationAdmission } from "./deployment/admission.js";
@@ -138,7 +139,7 @@ const stopProviderSync = startProviderSync({
     (process.env.AEGIS_PROVIDER_SYNC_ENABLED === "true" ||
       (process.env.NODE_ENV === "production" && process.env.AEGIS_PROVIDER_SYNC_ENABLED !== "false")),
 });
-const stopRankedMaintenance = startRankedMaintenance({ accounts: accountStore });
+const stopRankedMaintenance = startRankedMaintenance({ accounts: accountStore, archetypes: rankedArchetypeStore });
 if (discordAvatarBackfill) void backfillDiscordAvatars(accountStore, discordAvatarBackfill).catch(() => undefined);
 function scheduleReplayCleanup() {
   let cleaning = false;

@@ -7,6 +7,7 @@ import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 import { PublicReplayCard } from "@/replays/PublicReplayCard";
 import type { PublicReplayRequest } from "@/replays/fetchPublicReplays";
+import { usePublicReplayArchetypes } from "@/replays/usePublicReplayArchetypes";
 import { usePublicReplays } from "@/replays/usePublicReplays";
 import { deckFormatLabel } from "@/screens/deckFormatLabel";
 
@@ -15,14 +16,23 @@ const RULE_FORMATS: DeckFormat[] = ["standard", "pauper", "unlimited"];
 type PublicReplaysScreenParams = {
   onOpen: (replayId: string) => void;
   load?: (request: PublicReplayRequest) => Promise<PublicReplayPage>;
+  loadArchetypes?: (format: DeckFormat | undefined) => Promise<string[]>;
 };
 
-export function PublicReplaysScreen({ onOpen, load }: PublicReplaysScreenParams) {
+export function PublicReplaysScreen({ onOpen, load, loadArchetypes }: PublicReplaysScreenParams) {
   const { t } = useTranslation();
   const filterId = useId();
+  const archetypeFilterId = useId();
   const [format, setFormat] = useState<DeckFormat>();
-  const { replays, loading, failed, canShowMore, showMore, retry } = usePublicReplays({ format, load });
+  const [archetype, setArchetype] = useState<string>();
+  const archetypes = usePublicReplayArchetypes({ format, load: loadArchetypes });
+  const { replays, loading, failed, canShowMore, showMore, retry } = usePublicReplays({ format, archetype, load });
   const formats = [...RULE_FORMATS, ...historicalDeckFormats().reverse()];
+
+  function selectFormat(value: string) {
+    setFormat(isDeckFormat(value) ? value : undefined);
+    setArchetype(undefined);
+  }
 
   function getContent() {
     if (replays.length > 0) {
@@ -69,21 +79,36 @@ export function PublicReplaysScreen({ onOpen, load }: PublicReplaysScreenParams)
           <h1>{t("publicReplays.title")}</h1>
           <p>{t("publicReplays.description")}</p>
         </div>
-        <label className="public-replays-screen__filter" htmlFor={filterId}>
-          {t("publicReplays.filterLabel")}
-          <select
-            id={filterId}
-            value={format ?? ""}
-            onChange={(event) => setFormat(isDeckFormat(event.target.value) ? event.target.value : undefined)}
-          >
-            <option value="">{t("publicReplays.allFormats")}</option>
-            {formats.map((value) => (
-              <option key={value} value={value}>
-                {deckFormatLabel(value, t)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="public-replays-screen__filters">
+          <label className="public-replays-screen__filter" htmlFor={filterId}>
+            {t("publicReplays.filterLabel")}
+            <select id={filterId} value={format ?? ""} onChange={(event) => selectFormat(event.target.value)}>
+              <option value="">{t("publicReplays.allFormats")}</option>
+              {formats.map((value) => (
+                <option key={value} value={value}>
+                  {deckFormatLabel(value, t)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {archetypes.length > 0 ? (
+            <label className="public-replays-screen__filter" htmlFor={archetypeFilterId}>
+              {t("ranked.season.archetype")}
+              <select
+                id={archetypeFilterId}
+                value={archetype ?? ""}
+                onChange={(event) => setArchetype(event.target.value || undefined)}
+              >
+                <option value="">{t("publicReplays.allArchetypes")}</option>
+                {archetypes.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </div>
       </header>
       {getContent()}
       {replays.length > 0 && failed ? (

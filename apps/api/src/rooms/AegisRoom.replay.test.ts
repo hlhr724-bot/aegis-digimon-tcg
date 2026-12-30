@@ -123,7 +123,8 @@ describe("room replay delivery", () => {
     const [owner, exported, context] = record.mock.calls[0]!;
     expect(owner).toBe("trusted-owner");
     expect(exported).toMatchObject({ kind: "ready", viewerSeat: 0 });
-    expect(context).toEqual({ format: room.state.format, playerAccountIds: [null, null] });
+    expect(context).toMatchObject({ format: room.state.format, playerAccountIds: [null, null] });
+    expect(context?.decks?.map((deck) => deck?.mainDeck)).toEqual([RED_DECK.mainDeck, BLUE_DECK.mainDeck]);
     const exportedFile = JSON.parse(gunzipSync(Buffer.from(exported.data, "base64")).toString()) as MatchReplay;
     expect({ ...exportedFile, frames: decodeReplayFrames(exportedFile.frames) }).toEqual(replayOf(signedIn));
     Reflect.get(room, "sendReplayDownload").call(room, signedIn);
@@ -171,10 +172,14 @@ describe("room replay delivery", () => {
     const record = indexWith(room, async () => "index-id");
     send(opponent, "surrender");
     await vi.waitFor(() => expect(readyMessage(signedIn)?.indexId).toBe("index-id"));
-    expect(record).toHaveBeenCalledExactlyOnceWith("trusted-owner", expect.objectContaining({ viewerSeat: 0 }), {
-      format: room.state.format,
-      playerAccountIds: ["trusted-owner", "opponent-account"],
-    });
+    expect(record).toHaveBeenCalledExactlyOnceWith(
+      "trusted-owner",
+      expect.objectContaining({ viewerSeat: 0 }),
+      expect.objectContaining({
+        format: room.state.format,
+        playerAccountIds: ["trusted-owner", "opponent-account"],
+      }),
+    );
   });
   it("still delivers the file without an index id when the index write fails, and retries later", async () => {
     const { room, players, send } = await start();
@@ -357,7 +362,7 @@ describe("spectator replay saving", () => {
     expect(record).toHaveBeenCalledExactlyOnceWith(
       "spectator-owner",
       expect.objectContaining({ viewerSeat: SPECTATOR_REPLAY_SEAT }),
-      { format: room.state.format, playerAccountIds: [null, null] },
+      expect.objectContaining({ format: room.state.format, playerAccountIds: [null, null] }),
     );
     const original = readyMessage(spectator)!;
     vi.mocked(spectator.send).mockClear();

@@ -72,6 +72,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "084-ranked-report-game",
         "085-account-replays-match-index",
         "086-account-sanctions",
+        "091-replay-archetypes",
       ]);
       expect(
         (

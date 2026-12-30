@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { PublicReplay, PublicReplayPage } from "@aegis/shared/replays/PublicReplay";
 import { I18nProvider } from "@/i18n";
 import type { PublicReplayRequest } from "@/replays/fetchPublicReplays";
@@ -28,11 +29,14 @@ function buildReplay(index: number, overrides: Partial<PublicReplay> = {}): Publ
   };
 }
 
-function renderScreen(load: (request: PublicReplayRequest) => Promise<PublicReplayPage>) {
+function renderScreen(
+  load: (request: PublicReplayRequest) => Promise<PublicReplayPage>,
+  loadArchetypes: (format: DeckFormat | undefined) => Promise<string[]> = async () => [],
+) {
   const onOpen = vi.fn<(replayId: string) => void>();
   render(
     <I18nProvider>
-      <PublicReplaysScreen onOpen={onOpen} load={load} />
+      <PublicReplaysScreen onOpen={onOpen} load={load} loadArchetypes={loadArchetypes} />
     </I18nProvider>,
   );
   return { onOpen };
@@ -82,6 +86,22 @@ it("reloads from the first page when the format filter changes", async () => {
   expect(await screen.findByRole("button", { name: "Watch replay: Player9 vs Rival9" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Watch replay: Player1 vs Rival1" })).toBeNull();
   expect(load).toHaveBeenLastCalledWith({ limit: 20, cursor: undefined, format: "BT15" });
+});
+
+it("filters by a deck archetype and drops that filter when the format changes", async () => {
+  const load = vi.fn<(request: PublicReplayRequest) => Promise<PublicReplayPage>>(async () => ({
+    replays: [buildReplay(1, { archetypes: ["Examon", null] })],
+  }));
+  renderScreen(load, async (format) => (format ? ["Jupitermon"] : ["Examon", "Jupitermon"]));
+  const filter = await screen.findByLabelText("Deck archetype");
+  expect(within(filter).getAllByRole("option")).toHaveLength(3);
+  fireEvent.change(filter, { target: { value: "Examon" } });
+  expect(load).toHaveBeenLastCalledWith({ limit: 20, archetype: "Examon" });
+  const card = (await screen.findByRole("button", { name: "Watch replay: Player1 vs Rival1" })).closest("li")!;
+  expect(within(card).getByText("Examon")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Format"), { target: { value: "BT15" } });
+  expect(load).toHaveBeenLastCalledWith({ limit: 20, format: "BT15" });
+  await waitFor(() => expect(within(filter).getAllByRole("option")).toHaveLength(2));
 });
 
 it("explains an empty list", async () => {

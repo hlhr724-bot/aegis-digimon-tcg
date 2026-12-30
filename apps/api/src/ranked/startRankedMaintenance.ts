@@ -1,15 +1,14 @@
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { RankedStore } from "#api/ranked/RankedStore";
 import { RankedSeasonStore } from "#api/ranked/RankedSeasonStore";
-import { RankedArchetypeStore } from "#api/ranked/archetypes/RankedArchetypeStore";
+import type { RankedArchetypeStore } from "#api/ranked/archetypes/RankedArchetypeStore";
 import { syncRankedDiscordRoles } from "#api/ranked/syncRankedDiscordRoles";
 import { getRankedConfig } from "#api/ranked/getRankedConfig";
 import { logError } from "#api/logger";
 
-type Params = { accounts: AccountStore };
+type Params = { accounts: AccountStore; archetypes: RankedArchetypeStore };
 
-export function startRankedMaintenance({ accounts }: Params): () => void {
-  const archetypes = new RankedArchetypeStore(accounts);
+export function startRankedMaintenance({ accounts, archetypes }: Params): () => void {
   let busy = false;
   let stopped = false;
   async function runSweep() {

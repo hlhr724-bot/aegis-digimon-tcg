@@ -82,7 +82,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 2px 10px;
   margin: 0;
   padding: 14px 14px 10px;
   font-size: 14px;
@@ -95,7 +95,20 @@
   white-space: nowrap;
 }
 
-.public-replay__duel b:last-child {
+.public-replay__duel b:last-of-type {
+  text-align: right;
+}
+
+.public-replay__archetype {
+  overflow: hidden;
+  color: var(--ds-text-3);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-replay__archetype:last-child {
+  grid-column: 3;
   text-align: right;
 }
 
@@ -163,6 +176,14 @@
   color: var(--ds-text-3);
 }
 
+.public-replays-screen__filters {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+}
+
 .public-replays-screen__filter {
   display: grid;
   gap: 4px;
@@ -171,6 +192,7 @@
 }
 
 .public-replays-screen__filter select {
+  max-width: min(100%, 260px);
   min-height: 40px;
   padding: 0 var(--ds-space-3);
   color: var(--ds-text);

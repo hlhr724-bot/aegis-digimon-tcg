@@ -7,6 +7,7 @@ export const publicReplaysPtBR = {
   "publicReplays.retry": "Tentar de novo",
   "publicReplays.filterLabel": "Formato",
   "publicReplays.allFormats": "Todos os formatos",
+  "publicReplays.allArchetypes": "Todos os arquétipos",
   "publicReplays.watchNamed": "Assistir replay: {first} vs {second}",
   "publicReplays.showMore": "Mostrar mais",
 };

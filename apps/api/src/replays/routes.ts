@@ -160,6 +160,17 @@ export function installReplayRoutes({
       }
     };
   app.get(
+    "/replays/public/archetypes",
+    publicRoute(async (req, res) => {
+      const format = getQueryText(req.query.format);
+      if (format !== undefined && !isDeckFormat(format)) {
+        res.status(400).json({ error: "invalid_format" });
+        return;
+      }
+      res.json(await library.listPublicArchetypes({ viewerId: (await session(req))?.account.id, format }));
+    }, false),
+  );
+  app.get(
     "/replays/public",
     publicRoute(async (req, res) => {
       const format = getQueryText(req.query.format);
@@ -174,6 +185,7 @@ export function installReplayRoutes({
           cursor: getQueryText(req.query.cursor),
           limit: Number.isFinite(requested) ? requested : undefined,
           format,
+          archetype: getQueryText(req.query.archetype),
         }),
       );
     }, false),
