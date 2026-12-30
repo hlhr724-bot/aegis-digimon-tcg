@@ -140,7 +140,7 @@ export function WorkspaceCards({
 
   function getCardState(card: CustomSetCard): string {
     const problemKey = problemKeys.get(card.cardNumber);
-    const states = [t(`library.kind.${card.facts.kind}`)];
+    const states = [t(card.facts.isToken ? "customCards.editor.details.token" : `library.kind.${card.facts.kind}`)];
     if (!hasCustomCardEffectText(card.facts)) {
       states.push(t("cardLab.workspace.noEffect"));
     }

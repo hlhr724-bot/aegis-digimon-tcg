@@ -22,7 +22,7 @@ export function changeScriptText({
   isTyping = false,
 }: Params): ScriptDraft {
   const isEmpty = text.trim() === "";
-  const validation = isEmpty ? undefined : validateCustomScriptText(text);
+  const validation = isEmpty ? undefined : validateCustomScriptText(text, script.rules);
   const lastValidScript = validation?.isValid ? validation.script : script.lastValidScript;
   const previous = {
     text: script.text,

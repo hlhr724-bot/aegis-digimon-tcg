@@ -24,6 +24,10 @@ const ERROR_KEYS: Record<CustomCardsError, TranslationKey> = {
   [CustomCardsError.OWN_SET.value]: "customCards.error.ownSet",
   [CustomCardsError.COPY_NOT_ALLOWED.value]: "customCards.error.copyNotAllowed",
   [CustomCardsError.REPORTS_CHANGED.value]: "customCards.error.reportsChanged",
+  [CustomCardsError.CARD_NUMBER_TAKEN.value]: "customCards.error.cardNumberTaken",
+  [CustomCardsError.CARD_NUMBER_LOCKED.value]: "customCards.error.cardNumberLocked",
+  [CustomCardsError.INVALID_KEYWORD.value]: "customCards.error.invalidKeyword",
+  [CustomCardsError.KEYWORD_NOT_FOUND.value]: "customCards.error.keywordNotFound",
 };
 
 const ERROR_KEY_BY_CODE = new Map<string | undefined, TranslationKey>(Object.entries(ERROR_KEYS));

@@ -1,12 +1,16 @@
 import type { ServerEvent } from "@aegis/shared/protocol/events";
 import type { GameEngineHooks } from "#api/engine/gameEngine/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, onTestFinished } from "vitest";
 import { Decoder, Encoder } from "@colyseus/schema";
 import { GameState } from "@aegis/shared/schema/GameState";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { clearZone } from "#api/engine/state/access";
 import { ManualCombatStage } from "@aegis/shared/manual/ManualCombatStage";
+import { formatCustomBuildReference } from "@aegis/shared/customCards/formatCustomBuildReference";
+import { registerCustomCardDefinitions } from "@aegis/shared/customCards/registerCustomCardDefinitions";
+import { releaseCustomCardDefinitions } from "@aegis/shared/customCards/releaseCustomCardDefinitions";
+import { buildCustomPayload } from "#api/engine/testkit/buildCustomPayload";
 import { tokenDefinitions } from "@aegis/shared/cards/tokens";
 import { Zone, Phase, CardColor, CardKind, type Seat } from "@aegis/shared/schema/enums";
 import type { ManualCommand } from "@aegis/shared/manual/ManualCommand";
@@ -418,6 +422,20 @@ describe("manual structured table tools", () => {
     expect(permanent.securityAttackModifier).toBe(0);
     expect(permanent.keywords).toHaveLength(0);
     expect(state.manual.history.at(-1)).toContain("accept undo");
+  });
+
+  it("creates the Tokens of the custom sets in the match only", () => {
+    const payload = buildCustomPayload({ cards: [{ facts: { name: "Minnow", isToken: true } }, {}] });
+    const definitions = payload.cards.map(({ definition }) => definition);
+    registerCustomCardDefinitions(definitions);
+    onTestFinished(() => releaseCustomCardDefinitions(definitions.map(({ cardId }) => cardId)));
+    const [token, card] = definitions;
+    const { state, send } = createTable();
+    expect(send(0, { action: "createToken", cardId: token!.cardId }).ok).toBe(false);
+    state.customBuild = formatCustomBuildReference(payload);
+    expect(send(0, { action: "createToken", cardId: card!.cardId }).ok).toBe(false);
+    expect(send(0, { action: "createToken", cardId: token!.cardId }).ok).toBe(true);
+    expect(state.players[0]!.battleArea.at(-1)?.topCard.cardId).toBe(token!.cardId);
   });
 
   it("creates only registered tokens with deterministic identities and refuses destruction of attached real cards", () => {

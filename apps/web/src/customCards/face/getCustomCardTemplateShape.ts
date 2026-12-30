@@ -23,7 +23,7 @@ export function getCustomCardTemplateShape(facts: CustomCardFacts): CustomCardTe
         return CustomCardTemplateShape.DIGIMON_LINK.value;
       }
       const hasFootText = Boolean(facts.inheritedEffectText?.trim() || facts.securityEffectText?.trim());
-      const isTall = (facts.level ?? 0) >= TALL_LEVEL_MIN && !hasFootText;
+      const isTall = facts.isToken === true || ((facts.level ?? 0) >= TALL_LEVEL_MIN && !hasFootText);
       return isTall ? CustomCardTemplateShape.DIGIMON_TALL.value : CustomCardTemplateShape.DIGIMON.value;
     }
   }

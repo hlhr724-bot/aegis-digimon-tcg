@@ -5,6 +5,7 @@ import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import type { CustomKeywordContents } from "@aegis/shared/customCards/CustomKeywordContracts";
 import type { SuggestCustomScriptRequest } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type {
   CreateCustomSetRequest,
@@ -13,6 +14,7 @@ import type {
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
 import { isCustomCardNumber } from "@aegis/shared/customCards/isCustomCardNumber";
 import { isCustomImageHash } from "@aegis/shared/customCards/isCustomImageHash";
 import { isCustomSetCode } from "@aegis/shared/customCards/isCustomSetCode";
@@ -27,6 +29,7 @@ import { CustomImageStore } from "#api/customCards/CustomImageStore";
 import { CustomLibraryStore } from "#api/customCards/CustomLibraryStore";
 import { CustomSetStore } from "#api/customCards/CustomSetStore";
 import { getCustomDeckIdParameter } from "#api/customCards/getCustomDeckIdParameter";
+import { getCustomKeywordIdParameter } from "#api/customCards/getCustomKeywordIdParameter";
 import { getCustomSetIdParameter } from "#api/customCards/getCustomSetIdParameter";
 import { parseCustomChoice } from "#api/customCards/parseCustomChoice";
 import { parseCustomDeckContents } from "#api/customCards/parseCustomDeckContents";
@@ -34,6 +37,7 @@ import { parseCustomRequestBody } from "#api/customCards/parseCustomRequestBody"
 import { parseCustomRevision } from "#api/customCards/parseCustomRevision";
 import { parseCustomText } from "#api/customCards/parseCustomText";
 import { readCustomImageBody } from "#api/customCards/readCustomImageBody";
+import { readCustomSetCards } from "#api/customCards/readCustomSetCards";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
 import { suggestScript } from "#api/customCards/suggestion/suggestScript";
@@ -148,9 +152,17 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
     limiter: limitSuggestion,
     handler: async ({ req, viewer }) => {
       const setId = getCustomSetIdParameter(req);
-      await requireOwnCustomSet({ database: accounts.pool, accountId: viewer.id, setId });
+      const { keywords } = await requireOwnCustomSet({ database: accounts.pool, accountId: viewer.id, setId });
       const request = parseSuggestScript(req.body);
-      return suggestScript({ index: await getSuggestionIndex(), request });
+      if (request.isKeywordBody) {
+        return suggestScript({ index: await getSuggestionIndex(), request, rules: { isKeywordBody: true } });
+      }
+      const cards = await readCustomSetCards({ database: accounts.pool, setId });
+      return suggestScript({
+        index: await getSuggestionIndex(),
+        request,
+        rules: getCustomScriptRules({ keywords, cards }),
+      });
     },
   });
   installAccountRoute({
@@ -184,6 +196,27 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
       });
       return null;
     },
+  });
+  installAccountRoute({
+    name: "putKeyword",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.putKeyword({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        keywordId: getCustomKeywordIdParameter(req),
+        input: parseKeyword(req.body),
+      }),
+  });
+  installAccountRoute({
+    name: "deleteKeyword",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.deleteKeyword({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        keywordId: getCustomKeywordIdParameter(req),
+      }),
   });
   installAccountRoute({
     name: "createBuild",
@@ -233,11 +266,14 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
 }
 
 function getCardNumberParameter({ params }: Pick<Request, "params">): number {
-  const cardNumber = /^\d{1,3}$/.test(String(params.cardNumber)) ? Number(params.cardNumber) : undefined;
-  if (!isCustomCardNumber(cardNumber)) {
+  return parseCardNumber(/^\d{1,3}$/.test(String(params.cardNumber)) ? Number(params.cardNumber) : undefined);
+}
+
+function parseCardNumber(value: unknown): number {
+  if (!isCustomCardNumber(value)) {
     throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
   }
-  return cardNumber;
+  return value;
 }
 
 function parseCreateSet(body: unknown): CreateCustomSetRequest {
@@ -301,15 +337,37 @@ function parseCreateCards(body: unknown): unknown[] {
 }
 
 function parseCard(body: unknown): PutCustomCardRequest {
-  const { facts, artMode, artImageHash, faceImageHash, script, expectedUpdatedAt, expectedSetCode } =
-    parseCustomRequestBody(body);
+  const {
+    facts,
+    artMode,
+    artImageHash,
+    faceImageHash,
+    script,
+    expectedUpdatedAt,
+    expectedSetCode,
+    previousCardNumber,
+  } = parseCustomRequestBody(body);
   return {
     expectedUpdatedAt: expectedUpdatedAt == null ? expectedUpdatedAt : parseCustomRevision(expectedUpdatedAt),
     expectedSetCode: expectedSetCode === undefined ? undefined : parseSetCode(expectedSetCode),
+    previousCardNumber: previousCardNumber === undefined ? undefined : parseCardNumber(previousCardNumber),
     facts: facts as CustomCardFacts,
     artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),
     artImageHash: parseImageHash(artImageHash),
     faceImageHash: parseImageHash(faceImageHash),
+    script: parseScript(script),
+  };
+}
+
+function parseKeyword(body: unknown): CustomKeywordContents {
+  const { name, reminder, script } = parseCustomRequestBody(body);
+  return {
+    name: parseCustomText({ value: name, maxLength: customCardLimits.keywordNameMaxLength, isRequired: true }),
+    reminder: parseCustomText({
+      value: reminder,
+      maxLength: customCardLimits.keywordReminderMaxLength,
+      isRequired: true,
+    }),
     script: parseScript(script),
   };
 }
@@ -329,7 +387,7 @@ function parseScript(value: unknown): string | null {
 
 function parseSuggestScript(body: unknown): SuggestCustomScriptRequest {
   const fields = parseCustomRequestBody(body);
-  const request: SuggestCustomScriptRequest = {};
+  const request: SuggestCustomScriptRequest = fields.isKeywordBody === true ? { isKeywordBody: true } : {};
   for (const { textKey } of Object.values(CustomTextSection)) {
     const value = fields[textKey];
     if (value !== undefined) {

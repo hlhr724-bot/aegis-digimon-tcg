@@ -91,20 +91,20 @@ describe("building an effect from parts", () => {
       {
         place: /^The whole effect/,
         choice: /^If you have a card/,
-        removal: /^Remove: You have a Tamer/,
+        removal: /^Remove: If you have a Tamer/,
         text: /you have a Tamer/i,
       },
       {
         place: /^An action/,
         choice: /^Cost: trash cards/,
-        removal: /^Remove: Trash 1 card/,
-        text: /trash 1 card in your hand/i,
+        removal: /^Remove: By trashing 1 card/,
+        text: /by trashing 1 card in your hand/i,
       },
       {
         place: /^Which cards.*opponent's Digimon/,
         choice: /^Level at most/,
         removal: /^Remove: .*level/,
-        text: /with a level of at most 4/,
+        text: /of level 4 or lower/,
       },
     ];
     for (const { place, choice, text } of parts) {
@@ -126,7 +126,7 @@ describe("building an effect from parts", () => {
     openPlace(/^The whole effect/);
     clickButton(/^If you have a card/);
     const effect = within(getEffect());
-    fireEvent.click(effect.getByRole("button", { name: /^Remove: You have a Tamer/ }));
+    fireEvent.click(effect.getByRole("button", { name: /^Remove: If you have a Tamer/ }));
     expect(getEffect().textContent).not.toMatch(/you have a Tamer/i);
     expect(getEffect().textContent).toMatch(/Delete 1 of your opponent's Digimon/);
     expect(screen.queryByRole("dialog")).toBeNull();

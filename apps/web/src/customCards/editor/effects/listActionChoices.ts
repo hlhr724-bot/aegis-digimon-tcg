@@ -1,6 +1,6 @@
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { listCustomScriptActions } from "@aegis/shared/customCards/script/listCustomScriptActions";
 import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
-import { renderReadbackSegments } from "@aegis/shared/customCards/script/renderReadbackSegments";
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import { capitalizeFirst } from "@/customCards/editor/effects/capitalizeFirst";
@@ -8,9 +8,12 @@ import { getReadbackText } from "@/customCards/editor/effects/getReadbackText";
 import type { ReadbackMessages } from "@/customCards/editor/effects/ReadbackMessages";
 import type { Translate, TranslationKey } from "@/i18n/translationTypes";
 
-type Params = { messages: ReadbackMessages; t: Translate };
+type Params = { messages: ReadbackMessages; t: Translate; rules?: CustomScriptRules };
+type SetAction =
+  | { kind: "PlayCustomToken"; customTokens: string[]; count: number; payCost: boolean }
+  | { kind: "GainCustomKeyword"; target: Target; customKeyword: string; duration: "forTheTurn" };
 type ActionChoice = { value: string; label: string; note: string; action: Action };
-type CommonAction = { kind: Action["kind"]; labelKey: TranslationKey; action?: Action };
+type CommonAction = { kind: string; labelKey: TranslationKey; action?: Action };
 
 const OPPONENT_DIGIMON: Target = { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 };
 const OWN_DIGIMON: Target = { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 };
@@ -96,23 +99,45 @@ const COMMON_ACTIONS: readonly CommonAction[] = [
   { kind: "Replacement", labelKey: "customCards.editor.actionName.replacement" },
 ];
 
-export function listActionChoices({ messages, t }: Params): ActionChoice[] {
+function toScriptAction(action: SetAction): Action {
+  return action as unknown as Action;
+}
+
+function listSetActions({ keywordNames = [], tokenNames = [] }: CustomScriptRules): CommonAction[] {
+  return [
+    ...tokenNames.slice(0, 1).map((name): CommonAction => ({
+      kind: "PlayCustomToken",
+      labelKey: "customCards.editor.actionName.playToken",
+      action: toScriptAction({ kind: "PlayCustomToken", customTokens: [name], count: 1, payCost: false }),
+    })),
+    ...keywordNames.slice(0, 1).map((name): CommonAction => ({
+      kind: "GainCustomKeyword",
+      labelKey: "customCards.editor.actionName.gainSetKeyword",
+      action: toScriptAction({
+        kind: "GainCustomKeyword",
+        target: OWN_DIGIMON,
+        customKeyword: name,
+        duration: "forTheTurn",
+      }),
+    })),
+  ];
+}
+
+export function listActionChoices({ messages, t, rules = {} }: Params): ActionChoice[] {
+  const commonActions = [...COMMON_ACTIONS, ...listSetActions(rules)];
   const examples = new Map<string, Action>(listCustomScriptActions().map(({ kind, action }) => [kind, action]));
-  const kinds = new Set([...COMMON_ACTIONS.map(({ kind }) => kind), ...examples.keys()]);
+  const kinds = new Set([...commonActions.map(({ kind }) => kind), ...examples.keys()]);
   return [...kinds].flatMap((kind) => {
-    const known = COMMON_ACTIONS.find((entry) => entry.kind === kind);
+    const known = commonActions.find((entry) => entry.kind === kind);
     const action = known?.action ?? examples.get(kind);
     if (action === undefined) {
       return [];
     }
     const { effects } = readCustomScript({ effects: [{ trigger: "Main", actions: [action] }] });
-    const name = renderReadbackSegments({ segments: [{ type: "name", name: kind }] })
-      .map(({ text }) => text)
-      .join("");
     return [
       {
         value: kind,
-        label: known ? t(known.labelKey) : capitalizeFirst(name),
+        label: known ? t(known.labelKey) : capitalizeFirst(messages[`customCards.readback.actionName.${kind}`] ?? kind),
         note: getReadbackText({ segments: effects[0]?.actions[0]?.segments ?? [], messages }),
         action,
       },

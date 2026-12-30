@@ -23,7 +23,7 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     optionColors,
     linkRequirementText,
     linkEffectText,
-    maxCountInDeck = hasPrintedCopyLimit(facts.effectText)
+    maxCountInDeck: chosenCopyLimit = hasPrintedCopyLimit(facts.effectText)
       ? customCardLimits.copiesPerDeckRaised
       : customCardLimits.copiesPerDeck,
     ...printedFacts
@@ -46,7 +46,7 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     }),
     ...(linkRequirementText !== undefined && { linkRequirement: linkRequirementText }),
     ...(linkEffectText !== undefined && { linkEffect: linkEffectText }),
-    maxCountInDeck,
+    maxCountInDeck: facts.isToken ? 0 : chosenCopyLimit,
     custom: creatorName ? { ...identity, creatorName } : identity,
   };
 }

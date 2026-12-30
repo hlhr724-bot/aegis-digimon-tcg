@@ -10,8 +10,10 @@ import type {
   SuggestedClause,
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import { addKeywordTimingLabels } from "#api/customCards/suggestion/addKeywordTimingLabels";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
@@ -19,6 +21,7 @@ import { findAssembledScript } from "#api/customCards/suggestion/findAssembledSc
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
 import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
 import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
+import { findSetReference } from "#api/customCards/suggestion/findSetReference";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
 import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
@@ -26,15 +29,20 @@ import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
-type Params = { index: SuggestionIndex; request: SuggestCustomScriptRequest };
-type ClauseParams = Pick<Params, "index"> & Pick<SuggestedClause, "section" | "text"> & Pick<CardTextClause, "labels">;
+type Params = { index: SuggestionIndex; request: SuggestCustomScriptRequest; rules?: CustomScriptRules };
+type ClauseParams = Pick<Params, "index" | "rules"> &
+  Pick<SuggestedClause, "section" | "text"> &
+  Pick<CardTextClause, "labels">;
 type ScriptedClause = { clause: SuggestedClause; piece?: ScriptPiece };
 
-export async function suggestScript({ index, request }: Params): Promise<CustomScriptSuggestion> {
+export async function suggestScript({ index, request, rules }: Params): Promise<CustomScriptSuggestion> {
   const hasOptionSide = Boolean(request.optionEffectText?.trim());
-  const printed = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) =>
-    splitCardText(request[textKey] ?? "").map(({ text, labels }) => ({ section, text, labels })),
-  );
+  const printed = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) => {
+    const sectionText = request[textKey] ?? "";
+    return splitCardText(rules?.isKeywordBody ? addKeywordTimingLabels(sectionText) : sectionText).map(
+      ({ text, labels }) => ({ section, text, labels }),
+    );
+  });
   const scripted: ScriptedClause[] = [];
   for (const [position, { section, text, labels }] of printed.entries()) {
     if (position >= suggestionLimits.clausesMax) {
@@ -42,9 +50,10 @@ export async function suggestScript({ index, request }: Params): Promise<CustomS
       continue;
     }
     await setImmediate();
-    const suggested = suggestClause({ index, section, text, labels });
+    const suggested = suggestClause({ index, rules, section, text, labels });
     scripted.push(
-      hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })
+      (hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })) ||
+        (rules?.isKeywordBody && suggested.piece && !isKeywordPiece(suggested.piece))
         ? { clause: withoutScript(suggested.clause) }
         : suggested,
     );
@@ -61,17 +70,23 @@ export async function suggestScript({ index, request }: Params): Promise<CustomS
   };
 }
 
+function isKeywordPiece(piece: ScriptPiece): boolean {
+  return validateCustomScript(combineScriptPieces([piece]), { isKeywordBody: true }).isValid;
+}
+
 function isMisplacedMain({ section, piece }: { section: CustomTextSection; piece?: ScriptPiece }): boolean {
   return (
     section !== CustomTextSection.OPTION.value && piece?.effects.some(({ trigger }) => trigger === "Main") === true
   );
 }
 
-function suggestClause({ index, section, text, labels }: ClauseParams): ScriptedClause {
+function suggestClause({ index, rules, section, text, labels }: ClauseParams): ScriptedClause {
+  const findClause = (sentence: string) =>
+    findClauseScript({ index, section, text: sentence }) ?? findValidCombination({ index, section, text: sentence });
   const found =
+    (rules && findSetReference({ text, section, rules, findClause })) ??
     findValidPrintedRule({ index, section, text, labels }) ??
-    findClauseScript({ index, section, text }) ??
-    findValidCombination({ index, section, text });
+    findClause(text);
   if (found !== undefined) {
     const { match, piece } = found;
     const requirements = scriptRequirementKeys.flatMap((key) => {
@@ -119,12 +134,12 @@ function getMissingCostRange(text: string): ScriptNumberRange | undefined {
   return family ? families[family]?.variants[""]?.keys.cost?.number : undefined;
 }
 
-function findValidPrintedRule(params: ClauseParams): ClauseScript | undefined {
+function findValidPrintedRule(params: Omit<ClauseParams, "rules">): ClauseScript | undefined {
   const printed = findPrintedRule(params);
   return printed && canCombine([printed.piece]) ? printed : undefined;
 }
 
-function findValidCombination(params: Omit<ClauseParams, "labels">): ClauseScript | undefined {
+function findValidCombination(params: Omit<ClauseParams, "labels" | "rules">): ClauseScript | undefined {
   const combined = findCombinedScript(params);
   if (combined && canCombine([combined.piece])) {
     return combined;

@@ -17,13 +17,15 @@ const setId = "K7M4Q2XP";
 const EGG_NUMBER = 14;
 const MANUAL_NUMBER = 13;
 const RAISED_LIMIT_NUMBER = 12;
+const TOKEN_NUMBER = 16;
 const payload = createCustomBuildPayload({
   build: 61,
-  cards: Array.from({ length: 15 }, (_, index) => ({
+  cards: Array.from({ length: TOKEN_NUMBER }, (_, index) => ({
     cardNumber: index + 1,
     isScripted: index + 1 !== MANUAL_NUMBER,
     facts: {
-      ...(index + 1 >= EGG_NUMBER && { kind: CardKind.DigiEgg, level: 2 }),
+      ...(index + 1 === TOKEN_NUMBER && { isToken: true }),
+      ...(index + 1 >= EGG_NUMBER && index + 1 < TOKEN_NUMBER && { kind: CardKind.DigiEgg, level: 2 }),
       ...(index + 1 === RAISED_LIMIT_NUMBER && { maxCountInDeck: 50 }),
     },
   })),
@@ -100,6 +102,14 @@ describe("editing the cards of a custom deck", () => {
     expect(panel.textContent).toContain("1/5");
     fireEvent.click(screen.getByRole("button", { name: "Remove one Tide Card 1" }));
     expect(panel.textContent).toContain("3/50");
+  });
+
+  it("does not offer the Tokens of the set", async () => {
+    stubSavedDeck({});
+    openScreen();
+    await findPanel();
+    expect(screen.getByRole("button", { name: "Add Tide Card 15, 0 in deck" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add Tide Card 16, 0 in deck" })).toBeNull();
   });
 
   it("takes more than four copies of a card with a raised limit", async () => {

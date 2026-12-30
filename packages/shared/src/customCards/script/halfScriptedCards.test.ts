@@ -68,7 +68,7 @@ describe("half-scripted custom cards", () => {
       throw new Error(JSON.stringify(validation.problems));
     }
     expect(renderCustomScriptReadback({ readback: readCustomScript(validation.script) })).toBe(
-      ["When this card is played\n- Draw 1 card.", "Printed only, never runs: “Smile.”"].join("\n\n"),
+      ["[On Play]\n- Draw 1 card.", "Printed only, never runs: “Smile.”"].join("\n\n"),
     );
     const { script } = validation;
     expect(getHalfScriptedSentences({ texts: { effectText: `${sentence}\nSmile.` }, script })).toEqual({

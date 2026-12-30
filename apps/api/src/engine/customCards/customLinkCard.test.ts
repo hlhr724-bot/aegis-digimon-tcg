@@ -52,9 +52,20 @@ const payload = buildCustomPayload({
       },
     },
     { facts: { name: "Harbor Host", types: ["Harbor"] } },
+    {
+      facts: {
+        name: "Guarded Plug",
+        linkDp: 2000,
+        linkRequirementText: "[Link] [Relay] trait: Cost 1",
+        securityEffectText: "[Security] ＜Draw 1＞",
+      },
+      effects: [{ trigger: "Security", isSecurity: true, actions: [{ kind: "Draw", controller: "mine", amount: 1 }] }],
+    },
   ],
 });
-const [linkId, hostId, optionId, plainId, wideId, harborId] = payload.cards.map(({ definition }) => definition.cardId);
+const [linkId, hostId, optionId, plainId, wideId, harborId, guardedId] = payload.cards.map(
+  ({ definition }) => definition.cardId,
+);
 let release: () => void;
 
 beforeEach(() => {
@@ -114,6 +125,22 @@ describe("custom Link Digimon", () => {
     expect(observe(setup.engine).hasKeyword(setup.perm("field"), "Blocker")).toBe(false);
     expect(setup.perm("field").currentDP).toBe(3000);
   });
+});
+
+it("runs the security effect of a custom Link card when an attack checks it", async () => {
+  const setup = setupEngine({
+    0: { battleArea: [{ card: hostId!, as: "attacker" }] },
+    1: { security: [guardedId!], deck: ["BT1-009", "BT1-009"] },
+  });
+  await setup.ready();
+  const { permanentId: attackerPermanentId } = setup.perm("attacker");
+  const defender = setup.state.players[1]!;
+  expect(setup.engine.applyIntent(0, { type: "attack", attackerPermanentId, target: { kind: "player" } })).toEqual({
+    ok: true,
+  });
+  await settle(() => defender.hand.length === 1);
+  expect(defender.hand.map(({ cardId }) => cardId)).toEqual(["BT1-009"]);
+  expect(defender.security).toHaveLength(0);
 });
 
 describe("custom Link Option", () => {

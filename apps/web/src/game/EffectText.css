@@ -10,6 +10,12 @@
   background: rgb(58 105 174 / 72%);
 }
 
+.card-effect-text mark[data-face-up-security],
+.arena-permanent-inspector .card-effect-text mark[data-face-up-security] {
+  color: #fff;
+  background: #c02a86;
+}
+
 /* Keywords read as neutral chips beside the blue timing markers. */
 .card-effect-text mark[data-kind="keyword"] {
   color: inherit;

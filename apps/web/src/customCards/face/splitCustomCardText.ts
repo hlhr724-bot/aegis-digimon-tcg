@@ -1,3 +1,4 @@
+import { faceUpSecurityLabel } from "@aegis/shared/customCards/faceUpSecurityLabel";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
 
 export type CustomCardTextRun = { text: string; tone: CustomCardTextTone };
@@ -30,7 +31,7 @@ const TIMINGS = [
 ].join("|");
 
 const EMPHASIS = new RegExp(
-  `(\\[(?:${TIMINGS})\\]|[\\[＜<](?:Assembly|DigiXros) -\\d+[\\]＞>])|(\\[(?:Once|Twice) Per Turn\\])|([＜<][A-Z][^＜＞<>]*[＞>])|(\\([^()]*\\))`,
+  `(${faceUpSecurityLabel})|(\\[(?:${TIMINGS})\\]|[\\[＜<](?:Assembly|DigiXros) -\\d+[\\]＞>])|(\\[(?:Once|Twice) Per Turn\\])|([＜<][A-Z][^＜＞<>]*[＞>])|(\\([^()]*\\))`,
   "g",
 );
 
@@ -38,9 +39,12 @@ const DNA_LABEL = "[DNA Digivolve]";
 const MATERIAL_COLOR = /\b(red|blue|yellow|green|black|purple|white)\b(?=\/|\s+Lv\.)/i;
 
 function buildEmphasizedRun(match: RegExpExecArray): CustomCardTextRun {
-  const [, timing, useLimit, keyword] = match;
+  const [, faceUpSecurity, timing, useLimit, keyword] = match;
   const whole = match[0];
   const label = whole.slice(1, -1);
+  if (faceUpSecurity) {
+    return { text: label, tone: CustomCardTextTone.FACE_UP_SECURITY.value };
+  }
   if (timing) {
     return { text: label, tone: CustomCardTextTone.TIMING.value };
   }

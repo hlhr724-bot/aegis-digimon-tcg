@@ -3,7 +3,7 @@ import { ManualAction } from "@aegis/shared/manual/ManualAction";
 import type { ManualCommand } from "@aegis/shared/manual/ManualCommand";
 import type { GameState } from "@aegis/shared/schema/GameState";
 import { Zone, type Seat } from "@aegis/shared/schema/enums";
-import { tokenDefinitions } from "@aegis/shared/cards/tokens";
+import { listManualTokens } from "@aegis/shared/manual/listManualTokens";
 import { CardMini } from "@/design/cards";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/game/manual/manualFeatures.css";
@@ -12,7 +12,8 @@ type Props = { state: GameState; seat: Seat; send: (command: ManualCommand) => v
 
 export function ManualTableTools({ state, seat, send }: Props) {
   const { t } = useTranslation();
-  const [tokenId, setTokenId] = useState(tokenDefinitions[0]?.cardId ?? "");
+  const tokens = listManualTokens(state.customBuild);
+  const [tokenId, setTokenId] = useState(tokens[0]?.cardId ?? "");
   const [zone, setZone] = useState<Zone.Deck | Zone.Security>(Zone.Deck);
   const [count, setCount] = useState(1);
   const available = zone === Zone.Deck ? state.players[seat]!.deckCount : state.players[seat]!.securityCount;
@@ -29,7 +30,7 @@ export function ManualTableTools({ state, seat, send }: Props) {
             value={tokenId}
             onChange={(event) => setTokenId(event.target.value)}
           >
-            {tokenDefinitions.map((token) => (
+            {tokens.map((token) => (
               <option key={token.cardId} value={token.cardId}>
                 {token.nameEn}
               </option>

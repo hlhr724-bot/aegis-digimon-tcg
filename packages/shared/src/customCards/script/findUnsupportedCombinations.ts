@@ -10,6 +10,8 @@ const TURN_END_DURATIONS: ReadonlySet<ScriptValue> = new Set([
   "untilYourTurnEnd",
 ]);
 
+const CONTINUOUS_TRIGGERS: ReadonlySet<ScriptValue> = new Set(["Static", "AllTurns", "YourTurn", "OpponentsTurn"]);
+
 function hasAny({ value, keys }: { value: ScriptObject; keys: string[] }): boolean {
   return keys.some((key) => value[key] !== undefined);
 }
@@ -58,6 +60,16 @@ const CHECKS: Record<string, (action: ScriptObject) => string | undefined> = {
   },
 };
 
+function findMisplacedKeywords({ familyName, value, path }: ScriptNode): CustomScriptPath[] {
+  if (familyName !== "CardEffect" || value.customKeywords === undefined) {
+    return [];
+  }
+  const isPlacedInPlay =
+    CONTINUOUS_TRIGGERS.has(value.trigger ?? null) &&
+    !["isBreeding", "isFromHand", "isFromTrash", "isSecurity"].some((key) => value[key] === true);
+  return isPlacedInPlay ? [] : [[...path, "customKeywords"]];
+}
+
 type NestingParams = { node: ScriptNode; nodes: readonly ScriptNode[] };
 
 function isInsideAnother({ node, nodes }: NestingParams): boolean {
@@ -79,7 +91,7 @@ export function findUnsupportedCombinations(nodes: readonly ScriptNode[]): Custo
     const key = CHECKS[String(value.kind)]?.(value);
     return key === undefined ? [] : [[...path, key]];
   });
-  return [...nested.map(({ path }) => path), ...mismatched].map((path) => ({
+  return [...nested.map(({ path }) => path), ...mismatched, ...nodes.flatMap(findMisplacedKeywords)].map((path) => ({
     code: CustomScriptProblemCode.UNSUPPORTED_COMBINATION.value,
     path,
   }));

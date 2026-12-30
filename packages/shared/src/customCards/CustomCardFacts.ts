@@ -6,6 +6,7 @@ export interface CustomCardFacts {
   name: string;
   creatorName?: string;
   kind: CardKind;
+  isToken?: true;
   colors: CardColor[];
   level?: number;
   playCost?: number;

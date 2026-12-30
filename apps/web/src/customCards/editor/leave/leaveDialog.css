@@ -1,0 +1,5 @@
+.cc-leave-actions {
+  display: grid;
+  flex: 1;
+  gap: var(--ds-space-2);
+}

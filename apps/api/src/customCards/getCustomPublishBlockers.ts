@@ -12,7 +12,7 @@ import { resolveCustomDeck } from "@aegis/shared/customCards/resolveCustomDeck";
 import { buildCustomCardDefinitions } from "@aegis/shared/customCards/buildCustomCardDefinitions";
 import { getNextCustomBuild } from "#api/customCards/getNextCustomBuild";
 
-type DraftSet = Omit<OwnCustomSet, "publishBlockers">;
+type DraftSet = Omit<OwnCustomSet, "publishBlockers" | "keywords">;
 
 export function getCustomPublishBlockers(set: DraftSet): CustomPublishBlocker[] {
   const blockers: CustomPublishBlocker[] = [];

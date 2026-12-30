@@ -1,3 +1,4 @@
+import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistry";
 import { Icons } from "@/design/icons";
 import { EffectText } from "@/game/EffectText";
 import { InspectorTone } from "@/game/InspectorTone";
@@ -55,12 +56,13 @@ export function InspectorActiveBadges({ detail }: Params) {
         };
         const Icon = presentation.icon;
         const label = formatResolvedKeyword(keyword, detail.securityAttackModifier, detail.keywordLabels?.[keyword]);
+        const isSetKeyword = customKeywordRegistry.get(keyword) !== undefined;
         return (
           <span key={keyword} className="arena-inspector-badge" data-tone={presentation.tone} data-keyword={keyword}>
             <i aria-hidden="true">
               <Icon size={14} />
             </i>
-            <EffectText inspector asciiBrackets text={`＜${label}＞`} />
+            <EffectText inspector asciiBrackets text={`＜${isSetKeyword ? keyword : label}＞`} />
           </span>
         );
       })}

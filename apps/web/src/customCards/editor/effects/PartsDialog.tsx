@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { listScriptPlaces } from "@aegis/shared/customCards/script/listScriptPlaces";
 import type { ScriptPlace } from "@aegis/shared/customCards/script/listScriptPlaces";
 import { ScriptPlaceKind } from "@aegis/shared/customCards/script/ScriptPlaceKind";
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { ChoiceList } from "@/customCards/editor/effects/ChoiceList";
@@ -18,6 +19,7 @@ import "@/customCards/editor/effects/effects.css";
 
 type Props = {
   script: CompiledCard;
+  rules?: CustomScriptRules;
   effectIndex: number;
   messages: ReadbackMessages;
   onChange: (script: CompiledCard) => void;
@@ -34,15 +36,15 @@ function getPlaceKey({ node }: ScriptPlace): string {
   return node.path.join(".");
 }
 
-export function PartsDialog({ script, effectIndex, messages, onChange, onClose }: Props) {
+export function PartsDialog({ script, rules, effectIndex, messages, onChange, onClose }: Props) {
   const { t } = useTranslation();
   const placeRef = useRef<HTMLDivElement>(null);
   const [placeKey, setPlaceKey] = useState<string>();
   const places = useMemo(() => listScriptPlaces({ script, effectIndex }), [script, effectIndex]);
   const place = places.length === 1 ? places[0] : places.find((entry) => getPlaceKey(entry) === placeKey);
   const choices = useMemo(
-    () => (place ? listPartChoices({ script, effectIndex, place, messages, t }) : []),
-    [script, effectIndex, place, messages, t],
+    () => (place ? listPartChoices({ script, rules, effectIndex, place, messages, t }) : []),
+    [script, rules, effectIndex, place, messages, t],
   );
   const removals = useMemo(
     () => (place ? listPartRemovals({ script, place, messages, t }) : []),

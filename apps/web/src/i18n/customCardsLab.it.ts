@@ -198,6 +198,27 @@ export const customCardsLabIt: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Questo rimuove la tua bozza e la pagina del set. Le stanze aperte e i replay salvati mantengono le versioni pubblicate.",
   "cardLab.workspace.keepSet": "Tieni set",
+  "cardLab.keywords.tab": "Parole chiave",
+  "cardLab.keywords.lead": "Le tue parole chiave per questo set.",
+  "cardLab.keywords.full": "Questo set ha {count} parole chiave, il massimo consentito. Eliminane una per fare spazio.",
+  "cardLab.keywords.add": "Aggiungi parola chiave",
+  "cardLab.keywords.name": "Nome",
+  "cardLab.keywords.nameHint": "Le carte la mostrano come {keyword}.",
+  "cardLab.keywords.nameInvalid":
+    "Usa lettere e numeri. Non è consentito il nome di una parola chiave ufficiale o di un’altra di questo set.",
+  "cardLab.keywords.reminder": "Spiegazione",
+  "cardLab.keywords.reminderHint": "Aegis trasforma questo testo in effetti.",
+  "cardLab.keywords.understood": "Effetti pronti. Controllali qui sotto.",
+  "cardLab.keywords.notUnderstood": "Aegis non capisce ancora questo testo",
+  "cardLab.keywords.notUnderstoodBody":
+    "Scrivilo in inglese, come su una carta: “{example}” Oppure aggiungi gli effetti.",
+  "cardLab.keywords.different": "Aegis legge questo testo in modo diverso",
+  "cardLab.keywords.useReading": "Usa il testo",
+  "cardLab.keywords.effects": "Effetti",
+  "cardLab.keywords.delete": "Elimina parola chiave",
+  "cardLab.keywords.keep": "Mantieni parola chiave",
+  "cardLab.keywords.deleteBody":
+    "Le carte che usano questa parola chiave smettono di funzionare finché non le modifichi.",
   "cardLab.blocker.noCards": "Aggiungi almeno una carta",
   "cardLab.blocker.faceMissing": "Manca l'immagine della carta. Apri la carta e salvala.",
   "cardLab.blocker.artMissing": "Manca l'illustrazione. Aggiungi un'immagine o scegli senza immagine.",

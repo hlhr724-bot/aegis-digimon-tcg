@@ -105,6 +105,11 @@ export const customCardsKo: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "먼저 이 세트를 게시하세요.",
   "customCards.error.ownSet": "본인이 만든 세트입니다.",
   "customCards.error.copyNotAllowed": "지금은 이 세트를 복사할 수 없습니다.",
+  "customCards.error.cardNumberTaken":
+    "다른 카드가 이 번호를 사용 중이거나 삭제된 카드가 사용했습니다. 다른 번호를 선택하세요.",
+  "customCards.error.cardNumberLocked": "공개된 카드의 번호는 바뀌지 않습니다.",
+  "customCards.error.invalidKeyword": "이 키워드는 올바르지 않습니다. 이름과 효과를 확인하세요.",
+  "customCards.error.keywordNotFound": "이 키워드는 세트에 없습니다.",
   "customCards.mode.printedOnlyCount": "표기만: {count}",
   "customCards.halfScripted.printedOnly": "표기만: 대전에서 절대 실행되지 않습니다",
 };

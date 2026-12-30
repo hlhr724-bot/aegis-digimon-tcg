@@ -7,6 +7,7 @@ import type { CustomCardsAudience } from "#shared/customCards/CustomCardsAudienc
 import type { CustomCardScriptProblem } from "#shared/customCards/CustomCardScriptProblem";
 import type { CustomCardsError } from "#shared/customCards/CustomCardsError";
 import type { CustomShowcaseDeck } from "#shared/customCards/CustomDeckContracts";
+import type { CustomKeyword } from "#shared/customCards/CustomKeywordContracts";
 import type { CustomListingStatus } from "#shared/customCards/CustomListingStatus";
 import type { CustomSetModerationState } from "#shared/customCards/CustomSetModerationState";
 import type { CustomSetSort } from "#shared/customCards/CustomSetSort";
@@ -56,6 +57,7 @@ export interface CustomSetCardInput {
 export interface PutCustomCardRequest extends CustomSetCardInput {
   expectedUpdatedAt?: number | null;
   expectedSetCode?: string;
+  previousCardNumber?: number;
 }
 
 export interface DeleteCustomCardRequest {
@@ -75,6 +77,7 @@ export interface CustomSetCard extends CustomSetCardInput {
 export interface OwnCustomSet extends OwnCustomSetSummary {
   cards: CustomSetCard[];
   showcaseDecks: CustomShowcaseDeck[];
+  keywords: CustomKeyword[];
   builds: CustomBuildSummary[];
   publishBlockers: CustomPublishBlocker[];
 }

@@ -1,5 +1,6 @@
 // Human-readable summaries of an action or effect, for decisions and logs.
 
+import { getCardDefinition } from "@aegis/shared/cards/registry";
 import {
   PRINTED_TIMING_LABELS,
   splitPrintedClauses,
@@ -171,7 +172,8 @@ function describePlayCost(payCost: boolean, reduceCostBy: number | undefined): s
 function describePlayToken(action: Extract<Action, { kind: "PlayToken" }>): string {
   const count = action.count ?? action.amount ?? 1;
   const first = action.token ?? action.tokens[0];
-  const name = typeof first === "string" ? first : first?.name;
+  const tokenName = typeof first === "string" ? first : first?.name;
+  const name = tokenName && (getCardDefinition(tokenName)?.nameEn ?? tokenName);
   return name === undefined ? `Play ${count} token(s)` : `Play ${count} [${name}] token(s)`;
 }
 

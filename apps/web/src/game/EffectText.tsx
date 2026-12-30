@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { isFaceUpSecuritySentence } from "@aegis/shared/customCards/isFaceUpSecuritySentence";
 import { getOptionalTriggerPassages } from "@/game/overlay/choice/getOptionalTriggerPassages";
 import { getInspectorMarker } from "@/game/getInspectorMarker";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
@@ -9,18 +10,23 @@ import { getTranslatedKeywordReminder } from "@/i18n/getTranslatedKeywordReminde
 import "./EffectText.css";
 import { inlineInspectorKeywordLines } from "./arenaInspectorModel";
 import { KEYWORD_GLOSSARY, OFFICIAL_COMPREHENSIVE_RULES_URL } from "./keywordGlossary";
+import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistry";
 import { findCardMechanic } from "@/game/findCardMechanic";
 import { keywordRuleHintLink, normalizeKeywordBrackets } from "./keywordReminders";
 import { BadgeHint } from "./piece/BadgeHint";
 
 /** A printed keyword, explained on tap when the Comprehensive Rules define it. */
-type KeywordParams = { keyword: string; inspector: boolean };
+type KeywordParams = { keyword: string; inspector: boolean; cardId?: string };
 
-function KeywordMark({ keyword, inspector }: KeywordParams) {
+function KeywordMark({ keyword, inspector, cardId }: KeywordParams) {
   const translations = useCardTranslations();
   const resolved = resolveTranslatedKeyword({ keyword, translations });
-  const label = resolved.label;
-  const entry = Object.hasOwn(KEYWORD_GLOSSARY, resolved.base) ? KEYWORD_GLOSSARY[resolved.base] : undefined;
+  const name = keyword.replace(/^[＜<]|[＞>]$/g, "");
+  const tokenKeyword = customKeywordRegistry.get(name);
+  const label = tokenKeyword ? keyword.replace(name, () => tokenKeyword.name) : resolved.label;
+  const customKeyword = tokenKeyword ?? (cardId ? customKeywordRegistry.findPrinted({ cardId, name }) : undefined);
+  const officialEntry = Object.hasOwn(KEYWORD_GLOSSARY, resolved.base) ? KEYWORD_GLOSSARY[resolved.base] : undefined;
+  const entry = customKeyword?.reminder ? customKeyword : officialEntry;
   if (!entry) return <mark data-kind="keyword">{label}</mark>;
   return (
     <BadgeHint
@@ -48,12 +54,13 @@ function KeywordMark({ keyword, inspector }: KeywordParams) {
   );
 }
 
-type MarkerParams = { marker: string; inspector: boolean };
+type MarkerParams = { marker: string; inspector: boolean; isFaceUpSecurity: boolean };
 
-function TimingMark({ marker, inspector }: MarkerParams) {
+function TimingMark({ marker, inspector, isFaceUpSecurity }: MarkerParams) {
   const mark = (
     <mark
       data-kind="timing"
+      data-face-up-security={isFaceUpSecurity || undefined}
       data-marker={inspector ? (getInspectorMarker({ text: marker }) ?? "reference") : undefined}
     >
       {marker}
@@ -116,13 +123,14 @@ export function EffectText({
   const lines = inlineInspectorKeywordLines(result.text);
 
   function renderMarkers(value: string) {
-    return value.split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g).map((part, index) => {
+    return value.split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g).map((part, index, parts) => {
       if (/^\[/.test(part) || (inspector && /^（每回合\d+次）$/.test(part))) {
-        return <TimingMark key={index} marker={part} inspector={inspector} />;
+        const isFaceUpSecurity = isFaceUpSecuritySentence(parts.slice(index, index + 3).join(""));
+        return <TimingMark key={index} marker={part} inspector={inspector} isFaceUpSecurity={isFaceUpSecurity} />;
       }
       const label = asciiBrackets ? normalizeKeywordBrackets(part) : part;
       if (/^[＜<].+[＞>]$/.test(part)) {
-        return <KeywordMark key={index} inspector={inspector} keyword={label} />;
+        return <KeywordMark key={index} inspector={inspector} keyword={label} cardId={cardId} />;
       }
       return <span key={index}>{label}</span>;
     });

@@ -10,6 +10,7 @@ import type { CustomBuildEntry } from "@/customCards/builds/CustomBuildEntry";
 import { CustomBuildStatus } from "@/customCards/builds/CustomBuildStatus";
 import type { CustomSetDraft } from "@/customCards/builds/CustomSetDraft";
 import type { CustomSetIdentity } from "@/customCards/builds/CustomSetIdentity";
+import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistry";
 import { draftBuildNumber } from "@/customCards/builds/draftBuildNumber";
 import { getMostUsedColors } from "@/customCards/builds/getMostUsedColors";
 
@@ -26,6 +27,7 @@ async function requestBuild(reference: CustomBuildReference): Promise<void> {
     const definitions = payload.cards.map(({ definition }) => definition);
     registerCustomCardDefinitions(definitions);
     registerCustomCompiledCards(payload.cards);
+    customKeywordRegistry.register({ customBuild: reference, keywords: payload.keywords ?? [] });
     identities.set(key, {
       name: payload.name,
       colors: getMostUsedColors({ cards: definitions }),

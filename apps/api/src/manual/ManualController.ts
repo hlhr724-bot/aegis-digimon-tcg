@@ -4,7 +4,6 @@ import { ManualBreedingChoice } from "@aegis/shared/manual/ManualBreedingChoice"
 import { resetManualPermanentModifiers } from "#api/manual/resetManualPermanentModifiers";
 import { ManualCombatStage } from "@aegis/shared/manual/ManualCombatStage";
 import { ArraySchema } from "@colyseus/schema";
-import { tokenDefinitions } from "@aegis/shared/cards/tokens";
 import { getManualPermanentCards } from "@aegis/shared/manual/getManualPermanentCards";
 import { ManualAction } from "@aegis/shared/manual/ManualAction";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
@@ -16,6 +15,7 @@ import { Phase, Zone, type Seat } from "@aegis/shared/schema/enums";
 import type { IntentResult } from "@aegis/shared/protocol/intents";
 import type { ServerEvent } from "@aegis/shared/protocol/events";
 import type { ManualCommand, ManualDestination, ManualLocation } from "@aegis/shared/manual/ManualCommand";
+import { listManualTokens } from "@aegis/shared/manual/listManualTokens";
 import { parseManualIntent } from "@aegis/shared/manual/parseManualIntent";
 import {
   extractCardAt,
@@ -126,6 +126,10 @@ export class ManualController {
       }
       return { ok: false, reason: "illegal-target" };
     }
+  }
+
+  private listTokens() {
+    return listManualTokens(this.params.state.customBuild);
   }
 
   private require(condition: unknown): asserts condition {
@@ -528,9 +532,7 @@ export class ManualController {
         };
       }
       case ManualAction.CREATE_TOKEN.value: {
-        const definition = tokenDefinitions.find(
-          (candidate) => candidate.cardId === command.cardId && candidate.isToken,
-        );
+        const definition = this.listTokens().find((candidate) => candidate.cardId === command.cardId);
         this.require(definition);
         return () => {
           const card = new CardInstance();
@@ -543,9 +545,7 @@ export class ManualController {
       }
       case ManualAction.REMOVE_TOKEN.value: {
         const permanent = this.getPermanent(player, command.permanentId);
-        this.require(
-          tokenDefinitions.some((definition) => definition.cardId === permanent.topCard.cardId && definition.isToken),
-        );
+        this.require(this.listTokens().some((definition) => definition.cardId === permanent.topCard.cardId));
         this.require(permanent.stack.length === 0 && permanent.linked.length === 0);
         return () => {
           this.removePermanent(player, permanent);
