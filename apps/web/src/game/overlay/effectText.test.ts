@@ -125,3 +125,22 @@ it.each([
   expect(playerFacingEffectClause(input)).toBe(clause);
   expect(noticeEffectClause(input)).toBe(clause);
 });
+
+const enmamonTrashClause =
+  "[Trash] [All Turns] When effects play or digivolve any of your opponent's Digimon, if you don't have [Enmamon], 1 of your [TB] trait Digimon may digivolve into this card without paying the cost.";
+
+it.each([
+  undefined,
+  enmamonTrashClause,
+  `${enmamonTrashClause}\n＜Rush＞ ＜Progress＞ ＜Decode (Lv.6 or lower w/[TB] trait)＞`,
+])("omits the keyword line printed under Enmamon's [Trash] clause: %s", (description) => {
+  const input = { cardId: "EX14-061", timing: "AllTurns", description };
+  expect(playerFacingEffectClause(input)).toBe(enmamonTrashClause);
+  expect(noticeEffectClause(input)).toBe(enmamonTrashClause);
+});
+
+it("keeps Decode's own text when Decode is the effect resolving", () => {
+  const description =
+    "＜Decode (Lv.6 or lower w/[TB] trait)＞ When this Digimon would leave the battle area other than by battle, you may play 1 Digimon card.";
+  expect(playerFacingEffectClause({ cardId: "EX14-061", timing: "AllTurns", description })).toMatch(/^＜Decode/);
+});
