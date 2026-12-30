@@ -1,4 +1,10 @@
 {
+  "releases.1.123.1-beta.summary": {
+    "en": "This version brings the v1.123.0-BETA changes to the site. The v1.123.0-BETA build stopped before it went live.",
+    "pt-BR": "Esta versão leva ao site as mudanças da v1.123.0-BETA. A publicação da v1.123.0-BETA parou antes de entrar no ar.",
+    "es": "Esta versión lleva al sitio los cambios de la v1.123.0-BETA. La publicación de la v1.123.0-BETA se detuvo antes de estar disponible.",
+    "it": "Questa versione porta sul sito le modifiche della v1.123.0-BETA. La pubblicazione della v1.123.0-BETA si è fermata prima di andare online."
+  },
   "releases.1.123.0-beta.summary": {
     "en": "Tournament organizers now choose how long players have to join a match, spectators see the reveals of both players, and \"Play from here\" in a replay continues with the real cards.",
     "pt-BR": "Quem organiza torneios agora escolhe quanto tempo os jogadores têm para entrar na partida, espectadores veem as revelações dos dois jogadores e \"Jogar daqui\" em um replay continua com as cartas reais.",

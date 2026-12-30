@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.123.1-beta",
+    "releasedAt": "2026-12-30",
+    "summaryKey": "releases.1.123.1-beta.summary",
+    "features": [],
+    "fixes": []
+  },
+  {
     "version": "1.123.0-beta",
     "releasedAt": "2026-12-30",
     "summaryKey": "releases.1.123.0-beta.summary",
