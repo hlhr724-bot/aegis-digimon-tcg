@@ -199,6 +199,7 @@ import { TOURNAMENT_CANCELLED_CLOSE_CODE } from "@aegis/shared/protocol/tourname
 import { REMATCH_BEST_OF } from "@aegis/shared/protocol/RematchStatus";
 import { parsePresentationReport } from "./presentationReport.js";
 import { CONNECTION_REPORT_CHANNEL } from "@aegis/shared/protocol/ConnectionReport";
+import { parseClickReport } from "#api/rooms/parseClickReport";
 import { ConnectionDropOutcome, type ResolvedConnectionDropOutcome } from "#api/connections/ConnectionDropOutcome";
 import type { ConnectionDropStore } from "#api/connections/ConnectionDropStore";
 import { connectionDropStore } from "#api/connections/runtime";
@@ -225,6 +226,7 @@ const DEV_SCENARIOS_ENABLED = process.env.NODE_ENV !== "production";
  */
 const CLIENT_MESSAGE_RATE_LIMIT: TokenBucketOptions = { capacity: 120, refillMs: 25 };
 const CLIENT_DROPPED_MESSAGE_LIMIT: TokenBucketOptions = { capacity: 400, refillMs: 1_000 };
+const CLICK_REPORT_RATE_LIMIT: TokenBucketOptions = { capacity: 5, refillMs: 1_000 };
 
 /**
  * A draining deployment keeps its processes, and their CPU and memory, until its last room closes,
@@ -522,6 +524,7 @@ export class AegisRoom extends Room<{
   private reportableDropBySeat = new Map<Seat, Promise<number | undefined>>();
   private readonly allowClientMessage = tokenBucketLimiter(CLIENT_MESSAGE_RATE_LIMIT);
   private readonly allowDroppedClientMessage = tokenBucketLimiter(CLIENT_DROPPED_MESSAGE_LIMIT);
+  private readonly allowClickReport = tokenBucketLimiter(CLICK_REPORT_RATE_LIMIT);
   /** Index entries per `seat:account`, so repeated replay requests write the row once. */
   private replayIndexes = new Map<string, Promise<string | undefined>>();
   private rankedByClient = new Map<string, boolean>();
@@ -4634,6 +4637,13 @@ export class AegisRoom extends Room<{
   private handlePresentationReport(client: Client, payload: unknown): void {
     const seat = this.seatByClient.get(client.sessionId);
     if (seat === undefined) return;
+    const clickReport = parseClickReport(payload);
+    if (clickReport) {
+      if (this.allowClickReport(client.sessionId)) {
+        this.debug("replay.clicks", { replaySeq: this.nextReplaySeq(), seat, ...clickReport });
+      }
+      return;
+    }
     const report = parsePresentationReport(payload);
     if (!report) return;
     for (const [botSeat, bot] of this.bots.entries()) if (botSeat !== seat) bot?.onOpponentPresentation(report);

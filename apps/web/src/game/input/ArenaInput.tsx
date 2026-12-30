@@ -10,6 +10,7 @@ type Props = {
   root: RefObject<HTMLElement | null>;
   cancelable: boolean;
   onCancel: () => void;
+  onGamepadInput: () => void;
 };
 
 type GlyphShape = "face" | "pad";
@@ -43,11 +44,12 @@ function Hint({ glyph, shape, button, secondary, children }: HintProps) {
   );
 }
 
-export function ArenaInput({ root, cancelable, onCancel }: Props) {
+export function ArenaInput({ root, cancelable, onCancel, onGamepadInput }: Props) {
   const { t } = useTranslation();
   const { device, layout, getPrompts, inSurface, canCancel, canInspect, reordering } = useArenaInput({
     root,
     onCancel,
+    onGamepadInput,
   });
   if (!device) {
     return null;

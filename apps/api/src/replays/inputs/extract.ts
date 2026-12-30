@@ -10,10 +10,12 @@ import { createInterface } from "node:readline";
 import type { DeckFormat, Intent, Seat } from "@aegis/shared";
 import type { ScenarioFixture } from "../../engine/scenario/types.js";
 import { REPLAY_LINE_NAMES } from "#api/replays/inputs/replayLineNames";
+import { parseClickReport } from "#api/rooms/parseClickReport";
 import { isOpeningHands } from "#api/replays/inputs/isOpeningHands";
 import { isSecurityStackSizes } from "#api/replays/inputs/isSecurityStackSizes";
 import {
   REPLAY_FORMAT,
+  type ReplayClick,
   type ReplayDeck,
   type ReplayDeckRules,
   type ReplayClock,
@@ -54,7 +56,7 @@ const INTENT_FIELDS: { [T in Intent["type"]]: readonly Exclude<keyof Extract<Int
   activateEffect: ["sourceInstanceId", "effectKey"],
   linkCard: ["instanceId", "targetPermanentId"],
   dnaDigivolve: ["materialPermanentIds", "instanceId", "useBlastDigivolve"],
-  endPhase: [],
+  endPhase: ["source"],
   attack: ["attackerPermanentId", "target", "vortex"],
   declareBlock: ["blockerPermanentId"],
   declineBlock: [],
@@ -91,6 +93,8 @@ interface Entry {
   position: number;
   loggedAt?: number;
 }
+
+const MAX_CLICKS_PER_SEAT = 1_000;
 
 const SITES = new Set<string>([
   "beforeTurn",
@@ -212,6 +216,7 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
   }
 
   const inputs: ReplayInput[] = [];
+  const clicks: ReplayClick[] = [];
   const seats: (ReplaySeat | undefined)[] = [undefined, undefined];
   let started = false;
   let versionOffset = 0;
@@ -234,6 +239,10 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
       ...(typeof payload.engineEvents === "number" ? { engineEvents: payload.engineEvents } : {}),
       ...timingOf(loggedAt, headerEntry?.loggedAt, payload.clock),
     };
+    if (name === "replay.clicks") {
+      clicks.push(...clicksOf(payload, placed.atMs));
+      continue;
+    }
     if (name === "replay.seat") {
       const seat = seatOf(payload.seat);
       const deck = deckOf(payload.deck);
@@ -308,7 +317,27 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
     },
     seats: [seats[0]!, seats[1]!],
     inputs,
+    ...(clicks.length > 0 ? { clicks: latestClicks(clicks) } : {}),
   };
+}
+
+function latestClicks(clicks: ReplayClick[]): ReplayClick[] {
+  const ordered = clicks.sort((a, b) => a.atMs - b.atMs);
+  return ([0, 1] as const)
+    .flatMap((seat) => ordered.filter((click) => click.seat === seat).slice(-MAX_CLICKS_PER_SEAT))
+    .sort((a, b) => a.atMs - b.atMs);
+}
+
+function clicksOf(payload: Record<string, unknown>, loggedAtMs: number | undefined): ReplayClick[] {
+  const seat = seatOf(payload.seat);
+  const report = parseClickReport(payload);
+  if (seat === undefined || !report || loggedAtMs === undefined) return [];
+  return report.clicks.map(({ ageMs, ...click }) => ({
+    seat,
+    atMs: Math.max(0, loggedAtMs - ageMs),
+    ...click,
+    viewport: report.viewport,
+  }));
 }
 
 function roomInputOf(
