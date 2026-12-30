@@ -113,7 +113,7 @@ const situations: { trigger: EffectTrigger; act: (match: Match) => Promise<void>
       const intent = {
         type: "attack",
         attackerPermanentId: match.perm("holder").permanentId,
-        target: { kind: "digimon", permanentId: match.perm("weak").permanentId },
+        target: { kind: "permanent", permanentId: match.perm("weak").permanentId },
       } as const;
       expect(match.engine.applyIntent(0, intent)).toEqual({ ok: true });
       await advance(match.engine).finishAttack();
