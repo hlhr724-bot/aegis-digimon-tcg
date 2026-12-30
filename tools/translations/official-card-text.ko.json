@@ -8703,6 +8703,11 @@
       "cardId": "EX14-036",
       "field": "effectText",
       "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-061",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
     }
   ],
   "conflicts": [

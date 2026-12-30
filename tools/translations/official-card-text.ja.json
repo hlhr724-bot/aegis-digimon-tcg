@@ -3,8 +3,8 @@
   "language": "ja",
   "catalogCards": 4707,
   "sourceCards": 4477,
-  "translatedCards": 4435,
-  "translatedFields": 7018,
+  "translatedCards": 4436,
+  "translatedFields": 7019,
   "missing": [
     {
       "cardId": "BT12-002",
@@ -17122,6 +17122,9 @@
     },
     "EX14-036": {
       "effectText": "data/card-images/EX14-036-J.webp"
+    },
+    "EX14-061": {
+      "effectText": "data/card-images/EX14-061-J.webp"
     }
   }
 }

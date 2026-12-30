@@ -15882,5 +15882,8 @@
   },
   "EX14-036": {
     "[DNADigivolve]Lv.6w/[Craniamon]inname+[Enbarrmon]:Cost0<Execute><Reboot><Blocker>[OnPlay][WhenDigivolving]Delete1ofyouropponent'shighestlevelDigimon.Then,bysuspending1ofyourDigimonwith<Blocker>,youropponent'seffectsdon'taffectthisDigimonuntiltheirturnends.[AllTurns][OncePerTurn]WhenanyofyourDigimonwith<Blocker>suspend,byunsuspendingthisDigimon,untilyourturnends,thisDigimoncan'tbedeletedandgets+3000DP.<Assembly-6>[Craniamon]×[Enbarrmon]": "【ジョグレス】名称に「クレニアムモン」を含むLv.6+「アンヴァルモン」：コスト0\n≪エグゼキュート≫ ≪再起動≫ ≪ブロッカー≫\n【登場時】【進化時】最もLv.の高い相手のデジモン1体を消滅させる。その後、≪ブロッカー≫を持つ自分のデジモン1体をレストさせることで、相手のターン終了まで、このデジモンは相手の効果を受けない。\n【お互いのターン】［ターン1回］≪ブロッカー≫を持つ自分のデジモンがレストしたとき、このデジモンをアクティブにすることで、自分のターン終了まで、このデジモンは消滅せず、DP+3000。\nアセンブリ-6：「クレニアムモン」×「アンヴァルモン」"
+  },
+  "EX14-061": {
+    "[Digivolve]Lv.6w/[Shambala]trait:Cost4[DNADigivolve]Purple/YellowLv.6+Red/BlueLv.6:Cost0[Trash][AllTurns]Wheneffectsplayordigivolveanyofyouropponent'sDigimon,ifyoudon'thave[Enmamon],1ofyour[TB]traitDigimonmaydigivolveintothiscardwithoutpayingthecost.<Rush><Progress><Decode(Lv.6orlowerw/[TB]trait)>[OnPlay][WhenDigivolving][OnDeletion]Return1ofyouropponent'sDigimontothebottomofthedeck.Ifthiseffectdidn'treturn,deletealloftheirlowestDPDigimon.<Assembly-6>5[TB]traitcardsw/differentnames": "【進化】特徴「シャンバラ」を持つLv.6：コスト4\n【ジョグレス】紫/黄Lv.6+赤/青Lv.6：コスト0\n［トラッシュ］【お互いのターン】相手のデジモンが効果で登場/進化したとき、自分の「エンマモン」がいないなら、特徴「TB」を持つ自分のデジモン1体をこのカードにコストを支払わず進化できる。\n≪速攻≫ ≪プログレス≫ ≪デコード《特徴「TB」を持つLv.6以下》≫\n【登場時】【進化時】【消滅時】相手のデジモン1体をデッキの下に戻す。この効果で戻らなかったなら、最もDPの低い相手のデジモン全てを消滅させる。\nアセンブリ-6：名称の異なる特徴「TB」を持つカード5枚"
   }
 }
