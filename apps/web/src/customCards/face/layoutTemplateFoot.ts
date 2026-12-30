@@ -1,7 +1,6 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { buildSectionTextCommands } from "@/customCards/face/buildSectionTextCommands";
 import { buildTemplateColorLayers } from "@/customCards/face/buildTemplateColorLayers";
-import { buildTemplateLayer } from "@/customCards/face/buildTemplateLayer";
 import { getCardFootLayout } from "@/customCards/face/getCardFootLayout";
 import type { FaceTextMeasurer } from "@/customCards/face/createFaceTextMeasurer";
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
@@ -22,27 +21,12 @@ type Params = {
   measure: FaceTextMeasurer;
 };
 type Result = { commands: CustomCardFaceCommand[]; cutBlocks: CustomCardTextBlock[] };
-type BoxParams = Omit<Params, "facts"> & {
-  layout: ReturnType<typeof getCardFootLayout>;
-  block: CustomCardTextBlock;
-  text: string;
-  index: number;
-  count: number;
-};
-type LayerParams = Pick<Params, "shape"> & {
-  block: CustomCardTextBlock;
-  color: CustomCardFrameColor;
-  isColumn: boolean;
-};
+type LayerParams = Pick<Params, "shape"> & { block: CustomCardTextBlock; color: CustomCardFrameColor };
 
-const COLUMN_GAP = 20;
-const EMBLEM_SHARE = 0.2;
-const CORNER_SHARE = 0.03;
 const FIRST_LAYER_ROW = 1 / 179;
 const TEXT_LEFT = 505;
 const TEXT_MARGIN = 65;
 const TEXT_TOP = 38;
-const COLUMN_TEXT_MARGIN = 19;
 const VISIBLE_BOTTOM = {
   digimon: { inherited: 4095, security: 4005 },
   "digimon-tall": { inherited: 0, security: 0 },
@@ -55,95 +39,59 @@ const VISIBLE_BOTTOM = {
   "option-link": { inherited: 0, security: 0 },
 } as const satisfies Record<CustomCardTemplateShape, { inherited: number; security: number }>;
 
-function getBoxLayer({ block, shape, color, isColumn }: LayerParams): string {
+function getBoxLayer({ block, shape, color }: LayerParams): string {
   if (block === CustomCardTextBlock.SECURITY_EFFECT.value) {
     return `security-${shape === CustomCardTemplateShape.DIGIMON.value ? "digimon-" : ""}${color}`;
   }
-  const isClosedBox = isColumn || shape === CustomCardTemplateShape.DIGI_EGG.value;
-  return `inherited-${isClosedBox ? "egg-" : ""}${color}`;
+  return `inherited-${shape === CustomCardTemplateShape.DIGI_EGG.value ? "egg-" : ""}${color}`;
 }
 
-function layoutBox({ block, text, index, count, shape, colors, layout, measure }: BoxParams): Result {
+export function layoutTemplateFoot({ facts, shape, colors, measure }: Params): Result {
+  const { section } = getCardFootLayout(facts);
+  if (!section) {
+    return { commands: [], cutBlocks: [] };
+  }
+  const block = section.textKey;
+  const text = facts[block]?.trim() ?? "";
   const { bandLeft, bandWidth, shapes } = customCardTemplateMetrics;
   const { footTop, footHeight } = shapes[shape];
   const isInherited = block === CustomCardTextBlock.INHERITED_EFFECT.value;
-  const isColumn = count > 1;
-  const width = (bandWidth - (count - 1) * COLUMN_GAP) / count;
-  const x = bandLeft + index * (width + COLUMN_GAP);
-  const columnColor = colors[index] ?? colors[0] ?? "white";
-  const boxColors = isColumn ? [columnColor] : colors;
-  const { columnHeight, inheritedHeight } = layout;
-  const height = isInherited ? inheritedHeight : footHeight;
-  const emblemScale = isInherited ? layout.emblemScale : 1;
-  const box = { x, y: footTop + height * FIRST_LAYER_ROW, width, height: height * (1 - FIRST_LAYER_ROW) };
-  const sourceRows = { y: FIRST_LAYER_ROW, height: 1 - FIRST_LAYER_ROW };
-  const layer = getBoxLayer({ block, shape, color: columnColor, isColumn });
-  const emblemWidth = bandWidth * EMBLEM_SHARE * emblemScale;
-  const cornerWidth = bandWidth * CORNER_SHARE;
-  const layers = isColumn
-    ? [
-        buildTemplateLayer({
-          layer,
-          box: { ...box, width: emblemWidth },
-          source: { x: 0, width: EMBLEM_SHARE, ...sourceRows },
-        }),
-        buildTemplateLayer({
-          layer,
-          box: { ...box, x: x + emblemWidth, width: width - emblemWidth - cornerWidth },
-          source: { x: EMBLEM_SHARE, width: 1 - EMBLEM_SHARE - CORNER_SHARE, ...sourceRows },
-        }),
-        buildTemplateLayer({
-          layer,
-          box: { ...box, x: x + width - cornerWidth, width: cornerWidth },
-          source: { x: 1 - CORNER_SHARE, width: CORNER_SHARE, ...sourceRows },
-        }),
-      ]
-    : buildTemplateColorLayers({
-        colors,
-        getLayer: (color) => getBoxLayer({ block, shape, color, isColumn }),
-        box,
-        rows: { top: FIRST_LAYER_ROW, bottom: 1 },
-      });
+  const layers = buildTemplateColorLayers({
+    colors,
+    getLayer: (color) => getBoxLayer({ block, shape, color }),
+    box: {
+      x: bandLeft,
+      y: footTop + footHeight * FIRST_LAYER_ROW,
+      width: bandWidth,
+      height: footHeight * (1 - FIRST_LAYER_ROW),
+    },
+    rows: { top: FIRST_LAYER_ROW, bottom: 1 },
+  });
   const textTop = footTop + TEXT_TOP;
-  const textLeft = TEXT_LEFT * emblemScale;
-  const textBottom = isColumn
-    ? footTop + columnHeight - COLUMN_TEXT_MARGIN
-    : VISIBLE_BOTTOM[shape][isInherited ? "inherited" : "security"];
+  const textBottom = VISIBLE_BOTTOM[shape][isInherited ? "inherited" : "security"];
   const textHeight = getTemplateY(textBottom - textTop);
   const fit = fitCustomCardSections({
     sections: text === "" ? [] : [{ block, text, fixedHeight: 0 }],
-    width: getTemplateX(width - textLeft - TEXT_MARGIN),
+    width: getTemplateX(bandWidth - TEXT_LEFT - TEXT_MARGIN),
     comfortableHeight: textHeight,
     maxHeight: textHeight,
     measure,
     type: customCardTemplateTextType,
   });
-  const theme = getTemplateTextTheme({ ground: boxColors });
+  const theme = getTemplateTextTheme({ ground: colors });
   return {
     commands: [
       ...layers,
-      ...fit.sections.flatMap((section) =>
-        buildSectionTextCommands({ section, fit, top: getTemplateY(textTop), x: getTemplateX(x + textLeft), theme }),
+      ...fit.sections.flatMap((fitted) =>
+        buildSectionTextCommands({
+          section: fitted,
+          fit,
+          top: getTemplateY(textTop),
+          x: getTemplateX(bandLeft + TEXT_LEFT),
+          theme,
+        }),
       ),
     ],
-    cutBlocks: fit.sections.filter((section) => section.isCut).map((section) => section.block),
-  };
-}
-
-export function layoutTemplateFoot({ facts, ...params }: Params): Result {
-  const layout = getCardFootLayout(facts);
-  const boxes = layout.sections.map(({ textKey }, index) =>
-    layoutBox({
-      ...params,
-      layout,
-      block: textKey,
-      text: facts[textKey]?.trim() ?? "",
-      index,
-      count: layout.sections.length,
-    }),
-  );
-  return {
-    commands: boxes.flatMap(({ commands }) => commands),
-    cutBlocks: boxes.flatMap(({ cutBlocks }) => cutBlocks),
+    cutBlocks: fit.sections.filter((fitted) => fitted.isCut).map((fitted) => fitted.block),
   };
 }

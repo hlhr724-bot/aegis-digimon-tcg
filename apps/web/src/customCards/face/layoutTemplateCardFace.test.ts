@@ -251,24 +251,38 @@ describe("template card face", () => {
   });
 
   it.each([CardKind.Digimon, CardKind.Tamer, CardKind.Option, CardKind.DigiEgg])(
-    "keeps the inherited and security boxes of a %s level and inside the card",
+    "prints the security text of a %s with an inherited effect after its digivolution lines",
     (kind) => {
-      const securityEffectText = "[Security] Draw 1 card.";
-      const short = layout({ kind, securityEffectText });
-      expect(short.overflows).toEqual([]);
-      const { layers, texts, overflows } = layout({ kind, securityEffectText, inheritedEffectText: longText(1000) });
-      expect(overflows).toEqual([CustomCardTextBlock.INHERITED_EFFECT.value]);
-      const getBottom = (prefix: string, visibleShare: number) => {
-        const box = layers.find((command) => command.layer.startsWith(prefix));
-        return (box?.y ?? 0) + (box?.height ?? 0) * visibleShare;
-      };
-      const inheritedBottom = getBottom("inherited-egg-", 142 / 179);
-      const securityBottom = getBottom("security-", kind === CardKind.Digimon ? 118 / 183 : 142 / 183);
-      expect(Math.abs(inheritedBottom - securityBottom)).toBeLessThan(1);
-      expect(inheritedBottom).toBeLessThan(customCardLimits.faceHeight - 16);
-      expect(Math.max(...texts.map((command) => command.y))).toBeLessThan(inheritedBottom);
+      const { texts, layerNames, overflows } = layout({
+        kind,
+        effectText: "[Digivolve] [Phascomon]: Cost 2\n[On Play] ＜Draw 1＞.\n[Rule] Trait: Has [Dark Animal] Type.",
+        securityEffectText: "[Security] Gain 1 memory.",
+      });
+      const labels = ["Digivolve", "Security", "On Play", "Rule", "Your Turn"];
+      const printed = labels.map((label) => texts.filter(({ text, isSideways }) => text === label && !isSideways));
+      expect(printed.map((found) => found.length)).toEqual(labels.map(() => 1));
+      const rows = printed.map(([found]) => found!.y);
+      expect(rows).toEqual([...rows].sort((above, below) => above - below));
+      expect(layerNames.filter((name) => name.startsWith("security-"))).toEqual([]);
+      expect(layerNames.filter((name) => name.startsWith("inherited-"))).toHaveLength(1);
+      expect(overflows).toEqual([]);
     },
   );
+
+  it("labels a security text that moves to the main box without its timing", () => {
+    const { texts } = layout({ securityEffectText: "Gain 1 memory." });
+    expect(texts.map(({ text }) => text)).toEqual(expect.arrayContaining(["Security", "Gain 1 memory."]));
+  });
+
+  it("keeps the security box of a card without an inherited effect", () => {
+    const { texts, layerNames } = layout({
+      inheritedEffectText: undefined,
+      securityEffectText: "[Security] Gain 1 memory.",
+    });
+    const getY = (label: string) => texts.find(({ text }) => text === label)?.y ?? 0;
+    expect(layerNames).toContain("security-digimon-blue");
+    expect(getY("Security")).toBeGreaterThan(getY("Fathomon"));
+  });
 
   it("frames each digivolution line apart from the next line", () => {
     const { commands, texts } = layout({

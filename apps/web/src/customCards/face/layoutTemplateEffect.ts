@@ -11,6 +11,7 @@ import type { CustomCardTemplateShape } from "@/customCards/face/CustomCardTempl
 import { customCardTemplateTextType } from "@/customCards/face/customCardTemplateTextType";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { fitCustomCardSections, type FittedSection } from "@/customCards/face/fitCustomCardSections";
+import { getMainEffectText } from "@/customCards/face/getMainEffectText";
 import { getTemplateTextTheme } from "@/customCards/face/getTemplateTextTheme";
 import { getTemplateX } from "@/customCards/face/getTemplateX";
 import { getTemplateY } from "@/customCards/face/getTemplateY";
@@ -84,7 +85,7 @@ export function layoutTemplateEffect({ facts, shape, colors, minTop, measure }: 
   const { textLeft, textRight, shapes } = customCardTemplateMetrics;
   const { effectBottom, effectTextBottom } = shapes[shape];
   const isOption = facts.kind === CardKind.Option;
-  const effectText = facts.effectText?.trim() ?? "";
+  const effectText = getMainEffectText(facts);
   const hasCost = facts.playCost !== undefined;
   if (effectText === "") {
     return {

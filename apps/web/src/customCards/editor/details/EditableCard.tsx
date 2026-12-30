@@ -67,7 +67,7 @@ export function EditableCard({
   const { facts, artMode } = card;
   const full = artMode === CustomCardArtMode.FULL.value;
   const { shapes, height, width } = customCardTemplateMetrics;
-  const { sections, inheritedBox } = getCardFootLayout(facts);
+  const { section: footSection, inheritedBox } = getCardFootLayout(facts);
   const layout = shapes[getCustomCardTemplateShape(facts)];
   const mainBottom = layout.effectBottom / height;
   const mainTop = Math.min(mainBottom - 0.11, effectTop ?? mainBottom);
@@ -93,7 +93,6 @@ export function EditableCard({
     const isEmpty = !facts[textKey]?.trim();
     return (
       <button
-        key={value}
         type="button"
         className="cc-face-action cc-face-effect"
         data-empty={isEmpty || undefined}
@@ -181,7 +180,7 @@ export function EditableCard({
               </span>
             </button>
             <div className="cc-face-main">{renderEffect(CustomTextSection.EFFECT)}</div>
-            {layout.footHeight > 0 ? <div className="cc-face-foot">{sections.map(renderEffect)}</div> : null}
+            {footSection ? <div className="cc-face-foot">{renderEffect(footSection)}</div> : null}
             {onOpenInheritedArt && inheritedBox ? (
               <button
                 className="cc-face-action cc-face-inherited-art"
