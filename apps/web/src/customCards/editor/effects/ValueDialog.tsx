@@ -47,12 +47,16 @@ export function ValueDialog({ script, rules, segment, anchor, messages, onChoose
   const choices = useMemo(
     () =>
       (path.at(-1) === "trigger"
-        ? listTriggerChoices({ messages, rules }).map((trigger) => trigger.value)
-        : [...(setNames ?? allowed.values ?? []), ...(allowed.booleans ?? [])]
+        ? listTriggerChoices({ messages, rules }).map((trigger) => ({ choice: trigger.value, note: trigger.note }))
+        : [...(setNames ?? allowed.values ?? []), ...(allowed.booleans ?? [])].map((choice) => ({
+            choice,
+            note: undefined,
+          }))
       )
-        .filter((choice) => choice === value || setCustomScriptValue({ script, path, value: choice }).isValid)
-        .map((choice) => ({
+        .filter(({ choice }) => choice === value || setCustomScriptValue({ script, path, value: choice }).isValid)
+        .map(({ choice, note }) => ({
           choice,
+          note,
           value: String(choice),
           label: getValueLabel({ segment, value: choice, messages }),
         })),

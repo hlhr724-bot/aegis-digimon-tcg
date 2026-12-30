@@ -795,6 +795,9 @@ describe("card effects", () => {
     expect(screen.getByRole("dialog", { name: "What happens?" })).toBeTruthy();
     clickButton(/^Draw cards/);
     expect(screen.getByText("You built this effect")).toBeTruthy();
+    clickButton(/\[On Play\]$/);
+    expect(screen.getByRole("button", { name: /^\[When Attacking\]\s*When this card attacks/ })).toBeTruthy();
+    clickButton(/^\[On Play\]/);
     clickButton("Add a limit");
     const row = screen.getByRole("region", { name: "Effect" });
     expect(row.textContent).toContain("[On Play][Once Per Turn] Everyone sings.");
