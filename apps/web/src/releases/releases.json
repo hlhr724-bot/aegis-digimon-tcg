@@ -1,5 +1,29 @@
 [
   {
+    "version": "1.120.0-beta",
+    "releasedAt": "2026-12-30",
+    "summaryKey": "releases.1.120.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.120.0-beta.feature.shakamon"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.120.0-beta.fix.printedWatcherText"
+      },
+      {
+        "textKey": "releases.1.120.0-beta.fix.digiXrosMaterialsLeave"
+      },
+      {
+        "textKey": "releases.1.120.0-beta.fix.faceUpSecurityArt"
+      },
+      {
+        "textKey": "releases.1.120.0-beta.fix.longKeywordNotices"
+      }
+    ]
+  },
+  {
     "version": "1.119.0-beta",
     "releasedAt": "2026-12-30",
     "summaryKey": "releases.1.119.0-beta.summary",
