@@ -1361,6 +1361,7 @@ function GameScreenSession({
     optimisticPlayedInstanceId,
   });
   const dnaChoosing = actionConfirm?.kind === "dna";
+  const choosingBoardTarget = state.gameMode !== GameMode.MANUAL.value && (selPerm !== null || linkSel !== null);
   const dnaPicks = dnaMaterialPicks(actionConfirm, overlayState.dnaMaterialSelection);
   const dnaChoice = dnaFieldChoice(
     handEntries.find((entry) => entry.instanceId === actionConfirm?.instanceId)?.dnaDigivolveRoutes ?? [],
@@ -2435,7 +2436,7 @@ function GameScreenSession({
       guards={{
         ...guards,
         mainActionBlocked: guards.mainActionBlocked || dnaChoosing,
-        endPhaseBlocked: guards.endPhaseBlocked || dnaChoosing,
+        endPhaseBlocked: guards.endPhaseBlocked || dnaChoosing || choosingBoardTarget,
       }}
       readouts={{
         memory,
