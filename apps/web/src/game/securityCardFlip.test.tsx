@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { CardInstance } from "@aegis/shared";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Pile } from "./piece";
 import { SECURITY_FLIP_DURATION } from "./SecurityCardSlot";
@@ -49,4 +49,16 @@ it("does not treat removing a revealed card as turning the next card face-down",
   rerender(<Pile shield={Side.Viewer} count={1} label="Security" securityCards={[hidden]} />);
   expect(container.querySelector(".game-security-card--turning-down")).toBeNull();
   expect(container.innerHTML).not.toContain("BT19-045");
+});
+
+it("shows the SAMPLE scan of a revealed card when its clean scan is missing", () => {
+  const card = new CardInstance();
+  card.instanceId = "sample-security";
+  card.cardId = "EX14-025";
+  card.faceUp = true;
+  render(<Pile shield={Side.Viewer} count={1} label="Security" securityCards={[card]} />);
+  const image = screen.getByRole("img", { name: "Shakamon" });
+  expect(image.getAttribute("src")).toContain("/EX14-025.webp");
+  fireEvent.error(image);
+  expect(image.getAttribute("src")).toContain("/EX14-025-Sample.webp");
 });
