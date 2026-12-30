@@ -93,6 +93,7 @@ export interface EffectContext {
   activeTargetFate?: TargetFate;
   /** Public board targets whose pending removal caused a nested prevention decision. Display-only. */
   affectedPermanentIds?: readonly string[];
+  digivolvesFrom?: { cardId: string; permanentId: string };
   leaveCause?: LeaveCause;
   /** The selected permanent will become the attacker; it is not a target of the source card. */
   activeSelectionContext?: "attackSource";

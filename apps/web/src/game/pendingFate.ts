@@ -74,6 +74,9 @@ export function pendingFateBadges({
     };
     return new Map(decision.options.affectedPermanentIds.map((id) => [id, badge]));
   }
+  if (decision.options?.digivolvesFrom) {
+    return new Map([[decision.options.digivolvesFrom.permanentId, pendingFateBadge("digivolve")]]);
+  }
   if (decision.kind !== "chooseTargets") return new Map();
   const fate = decision.options?.targetFate;
   if (fate === undefined) return new Map();

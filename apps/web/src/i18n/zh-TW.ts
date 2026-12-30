@@ -1775,6 +1775,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "要發動＜分割＞嗎？",
   "overlay.activateBlitzPrompt": "要發動＜閃擊＞嗎？",
   "overlay.digivolveHostPrompt": "選擇將會進化的卡片。",
+  "overlay.digivolveIntoPrompt": "選擇{card}要進化成的卡片。",
   "overlay.linkRecipientPrompt": "選擇要連結{card}的數碼寶貝（{position}/{total}）。",
   "overlay.armorPurgePrompt": "使用＜裝甲解除＞？",
   "overlay.attackAlreadyResolving": "本次攻擊結算完畢前，無法開始另一次攻擊。",

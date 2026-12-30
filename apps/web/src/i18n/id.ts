@@ -1855,6 +1855,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "Apakah Anda ingin mengaktifkan Partition?",
   "overlay.activateBlitzPrompt": "Apakah Anda ingin mengaktifkan Blitz?",
   "overlay.digivolveHostPrompt": "Pilih kartu yang akan digivolve.",
+  "overlay.digivolveIntoPrompt": "Pilih kartu tujuan digivolve {card}.",
   "overlay.linkRecipientPrompt": "Pilih Digimon yang akan menerima link {card} ({position} dari {total}).",
   "overlay.armorPurgePrompt": "Gunakan ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Serangan lain tidak dapat dimulai saat serangan ini sedang diproses.",

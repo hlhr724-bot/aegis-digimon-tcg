@@ -310,3 +310,18 @@ it.each(PHONE_VIEWPORTS)(
     }
   },
 );
+
+it("names the Digimon that digivolves into the picked hand card", () => {
+  const game = renderDecision({
+    ...handDecision("selectCards", { min: 0, digivolvesFrom: { cardId: "P-215", permanentId: "icemon" } }),
+    promptText: "Blue Scramble",
+    sourceCardId: "LM-028",
+  });
+  try {
+    expect(screen.getByRole("region", { name: "Hand selection" }).textContent).toContain(
+      "Choose the card Icemon will digivolve into.",
+    );
+  } finally {
+    game.restore();
+  }
+});

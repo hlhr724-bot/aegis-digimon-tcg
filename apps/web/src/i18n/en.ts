@@ -1577,6 +1577,7 @@ export const en = {
   "overlay.activatePartitionPrompt": "Do you want to activate Partition?",
   "overlay.activateBlitzPrompt": "Do you want to activate Blitz?",
   "overlay.digivolveHostPrompt": "Choose the card that will digivolve.",
+  "overlay.digivolveIntoPrompt": "Choose the card {card} will digivolve into.",
   "overlay.linkRecipientPrompt": "Choose the Digimon to link {card} to ({position} of {total}).",
   "overlay.armorPurgePrompt": "Use ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Another attack cannot start while this attack is resolving.",
