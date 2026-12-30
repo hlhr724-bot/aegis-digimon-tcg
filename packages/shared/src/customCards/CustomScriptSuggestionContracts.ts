@@ -4,10 +4,12 @@ import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomClauseMatch } from "#shared/customCards/CustomClauseMatch";
 import type { CustomTextSection } from "#shared/customCards/CustomTextSection";
 
-export type SuggestCustomScriptRequest = Pick<
+export type CustomScriptTexts = Pick<
   CustomCardFacts,
   "effectText" | "inheritedEffectText" | "securityEffectText" | "optionEffectText" | "linkEffectText"
 >;
+
+export type SuggestCustomScriptRequest = CustomScriptTexts & { isKeywordBody?: boolean };
 
 export interface SimilarOfficialClause {
   text: string;

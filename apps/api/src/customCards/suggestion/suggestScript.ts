@@ -13,6 +13,7 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import { addKeywordTimingLabels } from "#api/customCards/suggestion/addKeywordTimingLabels";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
@@ -36,9 +37,12 @@ type ScriptedClause = { clause: SuggestedClause; piece?: ScriptPiece };
 
 export async function suggestScript({ index, request, rules }: Params): Promise<CustomScriptSuggestion> {
   const hasOptionSide = Boolean(request.optionEffectText?.trim());
-  const printed = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) =>
-    splitCardText(request[textKey] ?? "").map(({ text, labels }) => ({ section, text, labels })),
-  );
+  const printed = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) => {
+    const sectionText = request[textKey] ?? "";
+    return splitCardText(rules?.isKeywordBody ? addKeywordTimingLabels(sectionText) : sectionText).map(
+      ({ text, labels }) => ({ section, text, labels }),
+    );
+  });
   const scripted: ScriptedClause[] = [];
   for (const [position, { section, text, labels }] of printed.entries()) {
     if (position >= suggestionLimits.clausesMax) {
@@ -48,7 +52,8 @@ export async function suggestScript({ index, request, rules }: Params): Promise<
     await setImmediate();
     const suggested = suggestClause({ index, rules, section, text, labels });
     scripted.push(
-      hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })
+      (hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })) ||
+        (rules?.isKeywordBody && suggested.piece && !isKeywordPiece(suggested.piece))
         ? { clause: withoutScript(suggested.clause) }
         : suggested,
     );
@@ -63,6 +68,10 @@ export async function suggestScript({ index, request, rules }: Params): Promise<
     clauses,
     isComplete: scripted.length > 0 && keptPieces.size === scripted.length,
   };
+}
+
+function isKeywordPiece(piece: ScriptPiece): boolean {
+  return validateCustomScript(combineScriptPieces([piece]), { isKeywordBody: true }).isValid;
 }
 
 function isMisplacedMain({ section, piece }: { section: CustomTextSection; piece?: ScriptPiece }): boolean {

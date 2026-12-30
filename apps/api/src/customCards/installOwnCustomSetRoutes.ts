@@ -154,6 +154,9 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
       const setId = getCustomSetIdParameter(req);
       const { keywords } = await requireOwnCustomSet({ database: accounts.pool, accountId: viewer.id, setId });
       const request = parseSuggestScript(req.body);
+      if (request.isKeywordBody) {
+        return suggestScript({ index: await getSuggestionIndex(), request, rules: { isKeywordBody: true } });
+      }
       const cards = await readCustomSetCards({ database: accounts.pool, setId });
       return suggestScript({
         index: await getSuggestionIndex(),
@@ -384,7 +387,7 @@ function parseScript(value: unknown): string | null {
 
 function parseSuggestScript(body: unknown): SuggestCustomScriptRequest {
   const fields = parseCustomRequestBody(body);
-  const request: SuggestCustomScriptRequest = {};
+  const request: SuggestCustomScriptRequest = fields.isKeywordBody === true ? { isKeywordBody: true } : {};
   for (const { textKey } of Object.values(CustomTextSection)) {
     const value = fields[textKey];
     if (value !== undefined) {
