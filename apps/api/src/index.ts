@@ -72,6 +72,7 @@ import {
   discordAvatarSourceFromEnvironment,
 } from "./accounts/discordAvatars.js";
 import { startBotInference, stopBotInference } from "./bot/inferenceRuntime.js";
+import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
 
 getEngineCodeFingerprint();
 
@@ -389,6 +390,9 @@ void startBotInference(process.env)
   .then(() => {
     if (!shuttingDown)
       log(`[aegis/api] Colyseus listening on :${port} (rooms "${ROOM_TYPE}" + "${ROOM_TYPE_PRIVATE}")`);
+    void getSuggestionIndex().catch((error: unknown) => {
+      logError("[custom cards] failed to prepare script suggestions", error);
+    });
   })
   .catch((err: unknown) => {
     logError("[aegis/api] failed to start:", err);
