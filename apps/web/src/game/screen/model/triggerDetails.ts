@@ -6,13 +6,13 @@ import { playerFacingEffectClause, type TriggerDetail } from "../../overlay";
 import type { Translate } from "../../../i18n";
 import { findTriggerSource, type TriggerSource } from "@/game/screen/model/findTriggerSource";
 import { formatFieldReference } from "@/design/fieldReference/formatFieldReference";
-import { getFieldCopyLabels } from "@/game/screen/model/getFieldCopyLabels";
 
 export function triggerDetailsFor({
   decision,
   viewer,
   opponent,
   handInstanceIds,
+  fieldCopyLabels,
   t,
   getCardName = (cardId) => getCardDefinition(cardId)?.nameEn ?? cardId,
   showFieldReferences = false,
@@ -21,14 +21,14 @@ export function triggerDetailsFor({
   viewer: PlayerState;
   opponent: PlayerState;
   handInstanceIds: readonly string[];
+  fieldCopyLabels: ReadonlyMap<string, string>;
   t: Translate;
   getCardName?: (cardId: string) => string;
   showFieldReferences?: boolean;
 }): TriggerDetail[] {
   if (decision?.kind !== "orderTriggers") return [];
-  const copyLabels = getFieldCopyLabels([viewer, opponent]);
   const getReference = (permanentId: string): string | undefined =>
-    showFieldReferences ? formatFieldReference(permanentId) : copyLabels.get(permanentId);
+    showFieldReferences ? formatFieldReference(permanentId) : fieldCopyLabels.get(permanentId);
   return (decision.options?.triggerKeys ?? []).map((key, index) => {
     const source = findTriggerSource({
       instanceId: parseTriggerKey(key).instanceId,

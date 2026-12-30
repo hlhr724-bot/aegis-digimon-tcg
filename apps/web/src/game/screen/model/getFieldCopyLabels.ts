@@ -1,13 +1,24 @@
 import type { PlayerState } from "@aegis/shared/schema/PlayerState";
+import { orderFieldDigimon } from "@/game/fieldOrder/orderFieldDigimon";
 
-export function getFieldCopyLabels(players: readonly PlayerState[]): Map<string, string> {
+type Params = {
+  viewer: PlayerState;
+  opponent: PlayerState;
+  fieldOrder?: readonly string[];
+};
+
+export function getFieldCopyLabels({ viewer, opponent, fieldOrder = [] }: Params): Map<string, string> {
+  const permanents = [
+    ...orderFieldDigimon({ permanents: viewer.battleArea, chosenIds: fieldOrder }),
+    viewer.breeding,
+    ...opponent.battleArea,
+    opponent.breeding,
+  ];
   const idsByCard = new Map<string, string[]>();
-  for (const player of players) {
-    for (const permanent of [...player.battleArea, player.breeding]) {
-      const cardId = permanent?.topCard?.cardId;
-      if (permanent && cardId) {
-        idsByCard.set(cardId, [...(idsByCard.get(cardId) ?? []), permanent.permanentId]);
-      }
+  for (const permanent of permanents) {
+    const cardId = permanent?.topCard?.cardId;
+    if (permanent && cardId) {
+      idsByCard.set(cardId, [...(idsByCard.get(cardId) ?? []), permanent.permanentId]);
     }
   }
   return new Map(

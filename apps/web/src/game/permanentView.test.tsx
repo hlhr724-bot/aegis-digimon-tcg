@@ -723,6 +723,23 @@ it("prints the copy number a pending effect choice uses instead of the permanent
   expect(screen.getByRole("button", { name: /Field reference #2/ })).toBeTruthy();
 });
 
+it("prints every copy number of a collapsed pile", () => {
+  const perm = opponentWithDpDown();
+  perm.permanentId = "perm-18";
+  const labels = new Map([
+    ["perm-18", "#1"],
+    ["perm-25", "#3"],
+  ]);
+  render(
+    <I18nProvider>
+      <FieldCopyLabelsContext.Provider value={labels}>
+        <PermanentView perm={perm} copies={2} fieldReferenceIds={["perm-18", "perm-25"]} />
+      </FieldCopyLabelsContext.Provider>
+    </I18nProvider>,
+  );
+  expect(screen.getByText("#1, #3")).toBeTruthy();
+});
+
 it("prefixes the card name with the first field reference and keeps every reference accessible", () => {
   setFieldReferenceVisible(true);
   const perm = opponentWithDpDown();

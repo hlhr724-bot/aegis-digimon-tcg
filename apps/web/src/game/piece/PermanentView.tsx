@@ -168,14 +168,13 @@ function PermanentViewBody({
   const translations = useCardTranslations();
   useCustomBuildVersion();
   const beginInspection = usePermanentInspection(onInspect);
-  const { references: fieldReferences, visible: fieldReferenceVisible } = useBoardFieldReferences(
-    fieldReferenceIds ?? [perm.permanentId],
-  );
+  const {
+    full: fieldReference,
+    short: shortFieldReference,
+    visible: fieldReferenceVisible,
+  } = useBoardFieldReferences(fieldReferenceIds ?? [perm.permanentId]);
   const movedEntrance = useRef<string | undefined>(undefined);
   const fieldIdentity = entranceKey ?? perm.permanentId;
-  const fieldReference = fieldReferences.join(", ");
-  const shortFieldReference =
-    fieldReferences.length > 1 ? `${fieldReferences[0]} +${fieldReferences.length - 1}` : fieldReferences[0];
   const landingBurst = burst?.moveFromBreeding ? undefined : burst;
   if (burst?.moveFromBreeding) movedEntrance.current = fieldIdentity;
   else if (landingBurst) movedEntrance.current = undefined;

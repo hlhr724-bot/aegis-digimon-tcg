@@ -204,7 +204,7 @@ import { pendingFateBadges } from "./pendingFate";
 import { useEffectConfirmationHold } from "./effectConfirmationHold";
 import { findEffectSourceMarks } from "@/game/effectMarks/findEffectSourceMarks";
 import { useFieldReferenceVisible } from "@/design/fieldReference/useFieldReferenceVisible";
-import { FieldCopyLabelsContext } from "@/design/fieldReference/FieldCopyLabelsContext";
+import { FieldCopyLabelsProvider } from "@/design/fieldReference/FieldCopyLabelsProvider";
 
 export type SeriesDeckPickerParams = Pick<
   SeriesDeckDialogProps,
@@ -1859,11 +1859,16 @@ function GameScreenSession({
     opponent: opp,
   });
 
+  const triggerCopyLabels =
+    viewerDecision?.kind === "orderTriggers"
+      ? getFieldCopyLabels({ viewer: you, opponent: opp, fieldOrder: fieldOrderStore.getIds(state.matchLogId) })
+      : NO_FIELD_COPY_LABELS;
   const triggerDetails = triggerDetailsFor({
     decision: viewerDecision,
     viewer: you,
     opponent: opp,
     handInstanceIds: shownHandEntries.map((entry) => entry.instanceId),
+    fieldCopyLabels: triggerCopyLabels,
     t,
     getCardName,
     showFieldReferences,
@@ -1871,7 +1876,7 @@ function GameScreenSession({
   const triggerNeedsFieldReferences = triggerDetails.some(
     (detail) => detail.fieldReference !== undefined || detail.subjectFieldReference !== undefined,
   );
-  const fieldCopyLabels = triggerNeedsFieldReferences ? getFieldCopyLabels([you, opp]) : NO_FIELD_COPY_LABELS;
+  const fieldCopyLabels = triggerNeedsFieldReferences ? triggerCopyLabels : NO_FIELD_COPY_LABELS;
   const effectSourceMarks = findEffectSourceMarks({
     events,
     presentedStateVersion: cues.presentedStateVersion,
@@ -2590,9 +2595,9 @@ function GameScreenSession({
   );
   return (
     <>
-      <FieldCopyLabelsContext.Provider value={fieldCopyLabels}>
+      <FieldCopyLabelsProvider labels={fieldCopyLabels}>
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
-      </FieldCopyLabelsContext.Provider>
+      </FieldCopyLabelsProvider>
       {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
         <MatchConnectionNotice connection={liveConnection} />
       ) : null}

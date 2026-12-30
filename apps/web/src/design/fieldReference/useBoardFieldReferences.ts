@@ -3,16 +3,21 @@ import { FieldCopyLabelsContext } from "@/design/fieldReference/FieldCopyLabelsC
 import { formatFieldReference } from "@/design/fieldReference/formatFieldReference";
 import { useFieldReferenceVisible } from "@/design/fieldReference/useFieldReferenceVisible";
 
-type BoardFieldReferences = { references: string[]; visible: boolean };
+type BoardFieldReferences = { full: string; short: string | undefined; visible: boolean };
 
 export function useBoardFieldReferences(permanentIds: readonly string[]): BoardFieldReferences {
   const showsPermanentIds = useFieldReferenceVisible();
   const copyLabels = useContext(FieldCopyLabelsContext);
   if (showsPermanentIds) {
-    return { references: permanentIds.map(formatFieldReference), visible: true };
+    const references = permanentIds.map(formatFieldReference);
+    return {
+      full: references.join(", "),
+      short: references.length > 1 ? `${references[0]} +${references.length - 1}` : references[0],
+      visible: true,
+    };
   }
-  return {
-    references: permanentIds.map((permanentId) => copyLabels.get(permanentId) ?? formatFieldReference(permanentId)),
-    visible: permanentIds.some((permanentId) => copyLabels.has(permanentId)),
-  };
+  const full = permanentIds
+    .map((permanentId) => copyLabels.get(permanentId) ?? formatFieldReference(permanentId))
+    .join(", ");
+  return { full, short: full, visible: permanentIds.some((permanentId) => copyLabels.has(permanentId)) };
 }

@@ -68,6 +68,7 @@ function details(instanceIds: readonly string[], handInstanceIds: readonly strin
     viewer,
     opponent,
     handInstanceIds,
+    fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
     t: translator("en"),
     showFieldReferences,
   });
@@ -93,14 +94,20 @@ describe("trigger chooser source labels", () => {
   it("numbers field copies of one Digimon from one, as the board does", () => {
     const { viewer, opponent } = players();
     expect(sourceLabels(["field-b", "field-c"])).toEqual(["Field #1", "Field #2"]);
-    const labels = getFieldCopyLabels([viewer, opponent]);
+    const labels = getFieldCopyLabels({ viewer, opponent });
     expect(["perm-2", "perm-4"].map((permanentId) => labels.get(permanentId))).toEqual(["#1", "#2"]);
+  });
+
+  it("numbers field copies in the order the player arranged them", () => {
+    const { viewer, opponent } = players();
+    const labels = getFieldCopyLabels({ viewer, opponent, fieldOrder: ["perm-4", "perm-2"] });
+    expect(["perm-2", "perm-4"].map((permanentId) => labels.get(permanentId))).toEqual(["#2", "#1"]);
   });
 
   it("keeps numbering across both sides so a mirror match never repeats a number", () => {
     const { viewer, opponent } = players();
     opponent.battleArea.push(permanent("perm-5", "opponent-omnimon", [], "BT1-084"));
-    expect(getFieldCopyLabels([viewer, opponent]).get("perm-5")).toBe("#3");
+    expect(getFieldCopyLabels({ viewer, opponent }).get("perm-5")).toBe("#3");
   });
 
   it("names field copies by the reference the board prints when references are shown", () => {
@@ -147,6 +154,7 @@ describe("trigger chooser source labels", () => {
       viewer,
       opponent,
       handInstanceIds: [],
+      fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
       t: translator("en"),
     });
     expect(subjects.map((detail) => detail.subjectLabel)).toEqual([
@@ -171,6 +179,7 @@ describe("trigger chooser source labels", () => {
       viewer,
       opponent,
       handInstanceIds: [],
+      fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
       t: translator("en"),
     }).map((detail) => detail.sourceLabel);
     expect(labels[0]).toBe("Field #1");
@@ -194,6 +203,7 @@ describe("trigger chooser granted effects", () => {
       viewer,
       opponent,
       handInstanceIds: [],
+      fieldCopyLabels: getFieldCopyLabels({ viewer, opponent }),
       t: translator("en"),
     });
 
