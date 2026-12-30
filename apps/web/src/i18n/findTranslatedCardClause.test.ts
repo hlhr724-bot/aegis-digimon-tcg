@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CardDefinition } from "@aegis/shared";
+import { getCardDefinition } from "@aegis/shared/cards/registry";
+import { loadPrintedCardTranslations } from "@/i18n/loadPrintedCardTranslations";
 import { findTranslatedCardClause } from "@/i18n/findTranslatedCardClause";
 import { normalizePrintedTextKey } from "@/i18n/normalizePrintedTextKey";
 
@@ -48,5 +50,17 @@ describe("findTranslatedCardClause", () => {
         field: "inheritedEffectText",
       } as Parameters<typeof findTranslatedCardClause>[0]),
     ).toBe("[双方的回合结束时]进化源译文。");
+  });
+
+  it.each([
+    { cardId: "P-189", locale: "ja", ending: /コストを支払わずに登場できる。$/ },
+    { cardId: "EX14-061", locale: "zh-CN", ending: /进化成此卡牌。$/ },
+  ] as const)("leaves $cardId's keyword line out of its $locale clause", async ({ cardId, locale, ending }) => {
+    const translations = await loadPrintedCardTranslations(locale);
+    const text = getCardDefinition(cardId)!
+      .effectText!.split("\n")
+      .find((line) => /^\[(?:Security|Trash)\]/.test(line))!;
+
+    expect(findTranslatedCardClause({ text, translations, cardId, field: "effectText" })).toMatch(ending);
   });
 });
