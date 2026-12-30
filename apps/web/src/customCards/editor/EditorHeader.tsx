@@ -13,6 +13,7 @@ type Props = {
   title: string;
   displayId: string;
   saveState: SaveState;
+  isSaveDisabled: boolean;
   previousNumber: number | undefined;
   nextNumber: number | undefined;
   navigate: (route: AppRoute) => void;
@@ -34,6 +35,7 @@ export function EditorHeader({
   title,
   displayId,
   saveState,
+  isSaveDisabled,
   previousNumber,
   nextNumber,
   navigate,
@@ -91,7 +93,7 @@ export function EditorHeader({
             <Icons.Trash size={18} />
           </IconButton>
         ) : null}
-        <Button disabled={saveState === SaveState.SAVING.value} onClick={onSave}>
+        <Button disabled={isSaveDisabled} onClick={onSave}>
           {t("customCards.editor.header.save")}
         </Button>
       </div>

@@ -3,7 +3,7 @@ import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { CustomCardsApiError } from "@/customCards/api/CustomCardsApiError";
 import { EmptyState } from "@/customCards/components/EmptyState";
 import { canAddCustomCard } from "@aegis/shared/customCards/canAddCustomCard";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { CustomCardFactsProblemCode } from "@aegis/shared/customCards/CustomCardFactsProblemCode";
@@ -54,6 +54,7 @@ import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { useScriptSuggestion } from "@/customCards/editor/effects/useScriptSuggestion";
 import { getCardEditorErrorKey } from "@/customCards/editor/getCardEditorErrorKey";
 import { LeaveDialog } from "@/customCards/editor/leave/LeaveDialog";
+import { ArtStatus } from "@/customCards/editor/art/ArtStatus";
 import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
 import { useLeaveGuard } from "@/customCards/editor/leave/useLeaveGuard";
 import { CardPreview } from "@/customCards/editor/preview/CardPreview";
@@ -123,6 +124,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         : null),
   });
   const { art, crop } = cardArt;
+  const isBusy = isSaving || art.status === ArtStatus.PREPARING.value;
   const printedFacts = useMemo(() => getPrintedFacts(facts), [facts]);
   const parsedFacts = useMemo(() => parseCustomCardFacts(printedFacts), [printedFacts]);
   const allProblems = parsedFacts.ok ? [] : parsedFacts.problems;
@@ -157,6 +159,14 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
     assignedNumber !== undefined && set.cards.some((card) => card.cardNumber === assignedNumber && !card.faceImageHash);
   const shouldSave = isDirty || assignedNumber === undefined || needsImage;
   const { isAsking, leave, stay } = useLeaveGuard({ isDirty, navigate });
+  const currentKey = useRef<string>(undefined);
+
+  useLayoutEffect(() => {
+    currentKey.current = draftKey;
+    return () => {
+      currentKey.current = undefined;
+    };
+  }, [draftKey]);
 
   const usedSuggestion = useScriptSuggestion({
     setId,
@@ -224,7 +234,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   }
 
   async function save(): Promise<boolean> {
-    if (isSaving) {
+    if (isBusy) {
       return false;
     }
     if (!parsedFacts.ok) {
@@ -284,17 +294,16 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
           pathForRoute(customCardsRoutes.editCard({ setId, cardNumber: targetNumber })),
         );
       }
-      setSavedKey(
-        getDraftKey({
-          facts: printedFacts,
-          artMode,
-          artHash: acceptedArt?.hash ?? art.hash ?? (art.blob && "pending"),
-          artCrop: crop,
-          script,
-        }),
-      );
+      const nextKey = getDraftKey({
+        facts: printedFacts,
+        artMode,
+        artHash: acceptedArt?.hash ?? art.hash ?? (art.blob && "pending"),
+        artCrop: crop,
+        script,
+      });
+      setSavedKey(nextKey);
       onSetChanged(replaceSetCard({ set: latestSet, card }));
-      return true;
+      return currentKey.current === nextKey;
     } catch (error) {
       setSaveError(error);
       return false;
@@ -385,7 +394,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       <Button
         variant="primary"
         icon={shouldSave ? Icons.Check : Icons.ArrowLeft}
-        disabled={isSaving}
+        disabled={isBusy}
         onClick={() => void saveThen(() => navigate(customCardsRoutes.setWorkspace({ setId })))}
       >
         {t(shouldSave ? "customCards.editor.check.saveAndReturn" : "customCards.editor.check.backToSet")}
@@ -400,6 +409,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
         title={facts.name || t("customCards.name.unnamedCard")}
         displayId={displayId}
         saveState={getSaveState()}
+        isSaveDisabled={isBusy}
         previousNumber={cardNumbers.filter((current) => current < shownNumber).at(-1)}
         nextNumber={nextNumber}
         navigate={guardNavigate}
@@ -480,7 +490,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               <Button
                 variant="secondary"
                 icon={Icons.Bot}
-                disabled={isSaving || !isAutomatic}
+                disabled={isBusy || !isAutomatic}
                 onClick={() => void saveThen(testWithBot)}
               >
                 {t("customCards.editor.check.testBot")}
@@ -488,7 +498,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               <Button
                 variant="ghost"
                 icon={nextNumber ? Icons.ArrowRight : Icons.Plus}
-                disabled={isSaving || (!nextNumber && !hasRoomForAnother)}
+                disabled={isBusy || (!nextNumber && !hasRoomForAnother)}
                 onClick={() =>
                   void saveThen(() =>
                     nextNumber ? navigate(customCardsRoutes.editCard({ setId, cardNumber: nextNumber })) : onNewCard(),
@@ -572,7 +582,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
       ) : null}
       {isAsking ? (
         <LeaveDialog
-          isSaving={isSaving}
+          isSaving={isBusy}
           onStay={stay}
           onLeave={leave}
           onSave={() =>

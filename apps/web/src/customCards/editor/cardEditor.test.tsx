@@ -1418,6 +1418,49 @@ describe("unsaved work", () => {
     expect(navigate).toHaveBeenCalledWith(customCardsRoutes.setWorkspace({ setId: "K7M4Q2XP" }));
   });
 
+  it("stays with the changes made while the card is being saved", async () => {
+    let finishSave = () => undefined as void;
+    const { navigate, savedCards } = openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      waitForSave: () => new Promise<void>((resolve) => (finishSave = resolve)),
+    });
+    await screen.findByLabelText("Card name");
+    type("Card name", "Fathomon");
+    openStep(/Check/);
+    clickButton("Save and return");
+    await screen.findByText("Saving…");
+    openStep(/Details/);
+    type("Card name", "Abyssmon");
+    await waitFor(() => {
+      finishSave();
+      expect(savedCards).toHaveLength(1);
+    });
+    await screen.findByText("Unsaved changes");
+    expect(navigate).not.toHaveBeenCalled();
+    expect(screen.getByLabelText<HTMLInputElement>("Card name").value).toBe("Abyssmon");
+    openStep(/Check/);
+    clickButton("Save and return");
+    await waitFor(() => {
+      finishSave();
+      expect(navigate).toHaveBeenCalledWith(customCardsRoutes.setWorkspace({ setId: "K7M4Q2XP" }));
+    });
+    expect(savedCards.map(({ facts }) => facts.name)).toEqual(["Fathomon", "Abyssmon"]);
+  });
+
+  it("does not save while a new image is being prepared", async () => {
+    openCardEditor({ set: createOwnSet() });
+    await screen.findByLabelText("Card name");
+    const isSaveDisabled = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save card" }).disabled;
+    openStep(/Art/);
+    expect(isSaveDisabled()).toBe(false);
+    fireEvent.change(screen.getByLabelText("Image file"), {
+      target: { files: [new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: "image/png" })] },
+    });
+    expect(isSaveDisabled()).toBe(true);
+    await waitFor(() => expect(isSaveDisabled()).toBe(false));
+  });
+
   it("leaves at once when nothing changed", async () => {
     const { navigate } = openCardEditor({ set: createOwnSet(), cardNumber: 1 });
     await screen.findByLabelText("Card name");

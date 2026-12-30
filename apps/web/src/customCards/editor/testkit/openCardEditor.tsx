@@ -9,12 +9,13 @@ type Params = {
   cardNumber?: number;
   suggest?: (request: Record<string, string>) => CustomScriptSuggestion | Response;
   answerSave?: () => Response | undefined;
+  waitForSave?: () => Promise<void>;
   answerImage?: () => unknown;
 };
 
 const NEW_CARD_NUMBER = 3;
 
-export function openCardEditor({ set, cardNumber, suggest, answerSave, answerImage }: Params) {
+export function openCardEditor({ set, cardNumber, suggest, answerSave, waitForSave, answerImage }: Params) {
   const { setId } = set;
   const setPath = `/account/custom-sets/${setId}`;
   const savedNumber = cardNumber ?? NEW_CARD_NUMBER;
@@ -25,7 +26,8 @@ export function openCardEditor({ set, cardNumber, suggest, answerSave, answerIma
     [`POST ${setPath}/images`]: () => answerImage?.() ?? { hash: "b".repeat(64) },
     [`POST ${setPath}/script-suggestions`]: ({ body }) =>
       suggest?.(body as Record<string, string>) ?? { script: null, clauses: [], isComplete: false },
-    [`PUT ${setPath}/cards/${savedNumber}`]: ({ body }) => {
+    [`PUT ${setPath}/cards/${savedNumber}`]: async ({ body }) => {
+      await waitForSave?.();
       const refusal = answerSave?.();
       if (refusal) {
         return refusal;

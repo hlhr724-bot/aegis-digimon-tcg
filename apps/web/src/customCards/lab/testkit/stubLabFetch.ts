@@ -17,7 +17,7 @@ export function stubLabFetch(responses: LabResponses) {
         return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
       }
       const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
-      const response = handler({ query: searchParams, body });
+      const response = await handler({ query: searchParams, body });
       return response instanceof Response ? response : new Response(JSON.stringify(response ?? null));
     }),
   );
