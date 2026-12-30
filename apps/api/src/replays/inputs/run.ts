@@ -6,8 +6,12 @@ import { restoreGameEngine } from "#api/engine/snapshot/restoreGameEngine";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { GameState, type Intent, type IntentResult, type Seat, type SequencedServerEvent } from "@aegis/shared";
 import type { DecisionRequest } from "@aegis/shared/protocol/events";
+import { parseCustomBuildReferences } from "@aegis/shared/customCards/parseCustomBuildReferences";
+import { showCustomMatchFailure } from "#api/rooms/customMatch/showCustomMatchFailure";
 import { GameEngine } from "../../engine/GameEngine.js";
 import type { ReplayDivergence, ReplayInput, ReplayRecord, ReplaySite } from "./types.js";
+import { acquireReplayCustomBuilds } from "#api/replays/inputs/acquireReplayCustomBuilds";
+import { findFinalSeating } from "#api/replays/inputs/findFinalSeating";
 import { translateLegacySubTriggerKeys } from "#api/replays/inputs/translateLegacySubTriggerKeys";
 import "../../cards/index.js";
 
@@ -49,6 +53,7 @@ export interface ReplayRun {
    * `onBatch`), and wait for the engine to go idle again.
    */
   applyIntent(seat: Seat, intent: Intent): Promise<IntentResult>;
+  releaseCustomBuilds(): void;
 }
 
 /** Macrotask turns allowed for the engine to go quiet before an input is applied anyway. */
@@ -75,11 +80,26 @@ const MAX_IDLE_TURNS = 1_000;
  * so every engine event lands in a broadcast batch and there is nothing here to exclude.
  */
 export async function runReplay(record: ReplayRecord, options: RunReplayOptions = {}): Promise<ReplayRun> {
+  const releaseCustomBuilds = acquireReplayCustomBuilds(record);
+  try {
+    return { ...(await runInputs(record, options)), releaseCustomBuilds };
+  } catch (error) {
+    releaseCustomBuilds();
+    throw error;
+  }
+}
+
+async function runInputs(
+  record: ReplayRecord,
+  options: RunReplayOptions,
+): Promise<Omit<ReplayRun, "releaseCustomBuilds">> {
   let state = new GameState();
   state.rulesPolicy = record.rules.rulesPolicy ?? GameRulesPolicy.CONSTRUCTED.value;
   state.gameMode = record.rules.gameMode ?? GameMode.AUTOMATIC.value;
   state.format = record.rules.deckFormat;
   state.unlimited = record.rules.unlimited;
+  state.customBuild = record.rules.customBuild ?? "";
+  const customBuilds = parseCustomBuildReferences(state.customBuild);
   // The room keeps it in its own recording, so an exported frame carries it as a player's file does.
   state.matchLogId = record.matchId;
   const inputs = record.inputs;
@@ -147,6 +167,17 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
     smoothLevel3Opening: record.rules.smoothLevel3Opening === true,
     smoothOpeningHands: record.rules.smoothOpeningHands === true,
     ...(record.rules.securityStackSizes ? { securityStackSizes: record.rules.securityStackSizes } : {}),
+    ...(customBuilds.length > 0 && {
+      customMatch: {
+        builds: customBuilds,
+        onFailure: (failure) => {
+          if (liveHooks) {
+            return liveHooks.customMatch?.onFailure?.(failure);
+          }
+          showCustomMatchFailure({ state, failure });
+        },
+      },
+    }),
     ...(record.rules.openingHands ? { openingHands: record.rules.openingHands } : {}),
     seed: record.seed,
     randomKey: record.randomKey,
@@ -200,6 +231,9 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
     engine = restored.engine;
     state = engine.state;
   }
+
+  const waitForEngine = () =>
+    waitForIdle({ progress: () => progress, isYielding: () => engine.customMatch?.isYielding === true });
 
   /** Apply the next inputs while they were recorded at this site and at exactly this point. */
   function applyDueAt(site: ReplaySite): void {
@@ -276,17 +310,19 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
   /** Apply one input through the engine method the room used; returns an intent's outcome. */
   function apply(input: ReplayInput): { ok: true } | { ok: false; reason: string } | undefined {
     switch (input.kind) {
-      case "seat":
+      case "seat": {
+        const { deck, deckRules } = findFinalSeating({ inputs, seat: input.seat }) ?? input;
         // The replay carries no identities; placeholders stand in for the session and the name.
         withBatch(() =>
           engine.seatPlayer(input.seat, `replay-seat-${input.seat}`, {
             displayName: `Seat ${input.seat}`,
-            deck: structuredClone(input.deck),
-            ...input.deckRules,
+            deck: structuredClone(deck),
+            ...deckRules,
             betaBattleMode: true,
           }),
         );
         return undefined;
+      }
       case "intent": {
         const intent = translateLegacySubTriggerKeys(
           structuredClone(input.intent),
@@ -337,7 +373,7 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
   }
 
   while (!stopped && cursor < limit) {
-    await waitForIdle(() => progress);
+    await waitForEngine();
     if (stopped || cursor >= limit) break;
     const input = inputs[cursor]!;
     if ("site" in input && input.site !== undefined)
@@ -353,7 +389,7 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
     options.beforeInput?.(input, cursor, engine);
     applyNext();
   }
-  await waitForIdle(() => progress);
+  await waitForEngine();
   return {
     getSnapshot() {
       if (
@@ -390,7 +426,7 @@ export async function runReplay(record: ReplayRecord, options: RunReplayOptions 
     applyIntent: async (seat, intent) => {
       advancedBeyondRecord = true;
       const result = withBatch(() => engine.applyIntent(seat, intent));
-      await waitForIdle(() => progress);
+      await waitForEngine();
       return result;
     },
   };
@@ -411,12 +447,14 @@ interface OpenBatch {
  * The progress counter (events, decision requests, settled actions) confirms it: the engine is
  * idle once a further full turn passes without any of them.
  */
-async function waitForIdle(progress: () => number): Promise<boolean> {
+type IdleParams = { progress: () => number; isYielding: () => boolean };
+
+async function waitForIdle({ progress, isYielding }: IdleParams): Promise<boolean> {
   let last = progress();
   for (let turn = 0; turn < MAX_IDLE_TURNS; turn++) {
     await new Promise<void>((resolve) => setImmediate(resolve));
     const now = progress();
-    if (now === last && turn > 0) return true;
+    if (now === last && turn > 0 && !isYielding()) return true;
     last = now;
   }
   return false;

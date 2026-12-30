@@ -1,3 +1,7 @@
+import { isCustomCardId } from "@aegis/shared/customCards/isCustomCardId";
+import { CustomCardMark } from "@/customCards/mark/CustomCardMark";
+import { CustomCardArtFrame } from "@/customCards/mark/CustomCardArtFrame";
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
 import { CardZoomPreview } from "@/design/CardZoomPreview";
@@ -154,7 +158,7 @@ export function CardFull({
   useEffect(() => setUrlIndex(0), [artId, cardId, urls]);
   const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
   const zoomEnabled = useHoverZoomEnabled();
-  if (!def) return <CardBack width={width} label={cardId} selected={selected} />;
+  if (!def) return <CardBack width={width} label={isCustomCardId(cardId) ? undefined : cardId} selected={selected} />;
   const c = paletteFor(def.colors);
   const key = colorKey(def.colors[0]);
   const h = Math.round(width * 1.4);
@@ -202,7 +206,9 @@ export function CardFull({
         >
           <Sigil cardId={cardId} color={key} size={Math.round(h * 0.32)} />
           <span>{getTranslatedCardName({ name: def.nameEn, translations })}</span>
-          <span style={{ fontFamily: "var(--ds-font-mono)", color: "var(--ds-text-3)" }}>{cardId}</span>
+          <span style={{ fontFamily: "var(--ds-font-mono)", color: "var(--ds-text-3)" }}>
+            {getCardDisplayId(cardId)}
+          </span>
         </div>
       ) : (
         <img
@@ -215,6 +221,8 @@ export function CardFull({
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }}
         />
       )}
+
+      <CustomCardMark cardId={cardId} />
 
       {count != null ? (
         <div
@@ -263,15 +271,26 @@ export function CoverThumb({
   const [urlIndex, setUrlIndex] = useState(0);
   useEffect(() => setUrlIndex(0), [artId, coverCardId, urls]);
   if (!coverCardId) return <Sigil emblem="crest" color={sigilColor} size={sigilSize} />;
-  if (urlIndex >= urls.length) return <Sigil emblem="crest" color={sigilColor} size={sigilSize} />;
+  if (urlIndex >= urls.length) {
+    return (
+      <CustomCardArtFrame
+        cardId={coverCardId}
+        style={{ display: "grid", width: "100%", height: "100%", placeItems: "center" }}
+      >
+        <Sigil emblem="crest" color={sigilColor} size={sigilSize} />
+      </CustomCardArtFrame>
+    );
+  }
   return (
-    <img
-      draggable={false}
-      src={urls[urlIndex]}
-      decoding="async"
-      onError={() => setUrlIndex((i) => i + 1)}
-      style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition }}
-    />
+    <CustomCardArtFrame cardId={coverCardId} style={{ width: "100%", height: "100%" }}>
+      <img
+        draggable={false}
+        src={urls[urlIndex]}
+        decoding="async"
+        onError={() => setUrlIndex((i) => i + 1)}
+        style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition }}
+      />
+    </CustomCardArtFrame>
   );
 }
 
@@ -604,6 +623,8 @@ export function CardMini({
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
         />
       )}
+
+      <CustomCardMark cardId={def.cardId} />
 
       {info ? (
         <TokenInfo

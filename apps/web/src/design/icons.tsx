@@ -112,6 +112,14 @@ const ReturnShield = (p: IconProps) => (
     <path d="M18 4v5" />
   </Svg>
 );
+const Hand = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M18 11V6a2 2 0 0 0-4 0" />
+    <path d="M14 10V4a2 2 0 0 0-4 0v2" />
+    <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+    <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+  </Svg>
+);
 const LogIn = (p: IconProps) => (
   <Svg {...p}>
     <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
@@ -742,6 +750,7 @@ export const Icons = {
   DeleteShield,
   ReturnShield,
   LogIn,
+  Hand,
   LogOut,
   Rocket,
   ChevronRight,

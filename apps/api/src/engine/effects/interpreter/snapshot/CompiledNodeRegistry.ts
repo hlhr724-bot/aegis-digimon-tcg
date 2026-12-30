@@ -14,7 +14,7 @@ export class CompiledNodeRegistry {
   #validated = new WeakMap<RootEntry, string>();
 
   resetCard(cardId: string): void {
-    this.#roots.set(cardId, new Map());
+    this.#roots.delete(cardId);
     this.#materializers.delete(cardId);
   }
 

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n";
 import { FeedbackScreen } from "./FeedbackScreen";
+import { customCardsConfigurationStore } from "@/customCards/configuration/customCardsConfigurationStore";
 import type { FeedbackDetail, FeedbackPage, FeedbackRecord } from "./adminClient";
 
 const item: FeedbackRecord = {
@@ -129,6 +130,20 @@ describe("administrator feedback inbox", () => {
     show({ isAdmin: false });
     expect(screen.getByText("Only administrators can view feedback.")).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows the custom card review panels when the feature is available", async () => {
+    customCardsConfigurationStore.reset();
+    mockApi((url) => {
+      if (url.endsWith("/custom-sets/configuration")) {
+        return [200, { audience: "staff", canUse: true, limits: {} }];
+      }
+      return [200, { ...page([]), requests: [], sets: [] }];
+    });
+    show();
+    expect(await screen.findByText("Custom set listing requests (0)")).toBeTruthy();
+    expect(await screen.findByText("Reported custom sets (0)")).toBeTruthy();
+    customCardsConfigurationStore.reset();
   });
 
   it("lists reports as text with status counts and opens one on click", async () => {

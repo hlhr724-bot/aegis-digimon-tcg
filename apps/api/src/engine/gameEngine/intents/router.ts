@@ -1,3 +1,5 @@
+import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
+import { containCustomMatchRejection } from "#api/engine/customCards/containCustomMatchRejection";
 import { handleSealedRookie } from "#api/engine/gameEngine/intents/handleSealedRookie";
 import { Phase, type Intent, type IntentResult, type Seat } from "@aegis/shared";
 import { handleEndPhase, handleReady, handleRespondDecision, handleSurrender } from "../../intentRouter.js";
@@ -239,14 +241,18 @@ export function continueMainVerb<T>(
   const idle = engine.mainVerbContinuationsInFlight === 0;
   engine.mainVerbContinuationsInFlight += 1;
   const begun = idle ? start() : engine.mainVerbChain.then(start);
-  const settled = begun.then(onResolved).catch(onRejected);
+  const settled = begun.then(onResolved).catch((error: unknown) => {
+    if (!containCustomMatchError({ state: engine.state, error })) {
+      onRejected(error);
+    }
+  });
   // The queue tail must never carry a rejection forward, or one failed verb would
   // reject every verb queued behind it.
   engine.mainVerbChain = settled.then(
     () => {},
     () => {},
   );
-  void settled.finally(() => {
+  const finished = settled.finally(() => {
     engine.mainVerbContinuationsInFlight -= 1;
     if (engine.mainVerbContinuationsInFlight === 0 && !engine.mainEntryPending) {
       const passed = engine.deferredEndPhaseSeat;
@@ -261,4 +267,5 @@ export function continueMainVerb<T>(
     if (engine.mainVerbContinuationsInFlight === 0) engine.projection.syncHandAffordances();
     checkTurnEndAfterVerb(engine);
   });
+  containCustomMatchRejection({ state: engine.state, settled: finished });
 }

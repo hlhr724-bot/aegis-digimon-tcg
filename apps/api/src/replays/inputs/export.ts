@@ -72,16 +72,20 @@ export async function exportPlayerReplay(
     onBatch,
     onDecision: (request) => requests.set(request.decisionId, request),
   });
-  options.inspect?.(run);
   let endedBy: ExportedPlayerReplay["endedBy"] = "recording";
-  if (!run.state.gameOver) {
-    if (!started) throw new Error("The replay never started a match, so there is nothing for the viewer to show.");
-    const result = await run.applyIntent(0, { type: "surrender" });
-    if (!result.ok || !run.state.gameOver)
-      throw new Error(
-        `Could not end the match for the viewer: surrender ${result.ok ? "did not end it" : `was refused (${result.reason})`}.`,
-      );
-    endedBy = "surrender";
+  try {
+    options.inspect?.(run);
+    if (!run.state.gameOver) {
+      if (!started) throw new Error("The replay never started a match, so there is nothing for the viewer to show.");
+      const result = await run.applyIntent(0, { type: "surrender" });
+      if (!result.ok || !run.state.gameOver)
+        throw new Error(
+          `Could not end the match for the viewer: surrender ${result.ok ? "did not end it" : `was refused (${result.reason})`}.`,
+        );
+      endedBy = "surrender";
+    }
+  } finally {
+    run.releaseCustomBuilds();
   }
 
   const replay = recording.participantFile(replayMode(record.rules), 0, frameAt);
@@ -101,6 +105,9 @@ export async function exportPlayerReplay(
 
 /** The room's `replayMode()` for the rules a record carries; room kinds it does not carry play as casual. */
 function replayMode(rules: ReplayRules): ReplaySummary["mode"] {
+  if (rules.customBuild) {
+    return "custom";
+  }
   if (rules.gameMode === GameMode.MANUAL.value) {
     return GameMode.MANUAL.value;
   }

@@ -1,7 +1,13 @@
 import { PRIVATE_SEALED_ROOM_TYPE } from "@aegis/shared/sealed/private/privateSealedRoomType";
 import { SocialRoom } from "#api/social/SocialRoom";
 import { ROOM_TYPE_SOCIAL } from "@aegis/shared/protocol/roomTypeSocial";
-import { ROOM_TYPE_MANUAL, ROOM_TYPE_MANUAL_PRIVATE } from "@aegis/shared/protocol/messages";
+import {
+  ROOM_TYPE_CUSTOM,
+  ROOM_TYPE_CUSTOM_BOT,
+  ROOM_TYPE_CUSTOM_PRIVATE,
+  ROOM_TYPE_MANUAL,
+  ROOM_TYPE_MANUAL_PRIVATE,
+} from "@aegis/shared/protocol/messages";
 import type { Server } from "colyseus";
 import {
   ROOM_TYPE,
@@ -13,6 +19,7 @@ import {
   ROOM_TYPE_RANKED,
   ROOM_TYPE_TOURNAMENT,
 } from "@aegis/shared/protocol/messages";
+import { filterByCustomQueue } from "#api/rooms/customMatch/filterByCustomQueue";
 import { AegisRoom } from "./AegisRoom.js";
 
 const publicMode = {
@@ -25,6 +32,7 @@ const publicMode = {
   rankedRoom: false,
   tournamentRoom: false,
   manualRoom: false,
+  customRoom: false,
 };
 
 /** Register the same immutable mode boundaries in production and websocket tests. */
@@ -92,4 +100,8 @@ export function defineAegisRooms(gameServer: Pick<Server, "define">): void {
     allowFormatSelection: true,
     betaBattleRoom: true,
   });
+  const customMode = { ...publicMode, customRoom: true, betaBattleRoom: true };
+  filterByCustomQueue(gameServer.define(ROOM_TYPE_CUSTOM, AegisRoom, customMode));
+  gameServer.define(ROOM_TYPE_CUSTOM_BOT, AegisRoom, { ...customMode, botRoom: true });
+  gameServer.define(ROOM_TYPE_CUSTOM_PRIVATE, AegisRoom, { ...customMode, private: true });
 }

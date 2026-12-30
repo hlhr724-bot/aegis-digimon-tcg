@@ -1,0 +1,111 @@
+.aegis-dialog.cc-sheet {
+  --aegis-dialog-pad: 0px;
+
+  display: flex;
+  width: min(100%, 560px);
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.aegis-dialog.cc-sheet--small {
+  width: min(100%, 420px);
+}
+
+.aegis-dialog.cc-sheet--large {
+  width: min(100%, 960px);
+}
+
+.cc-sheet .cc-sheet__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-4) var(--ds-space-6);
+}
+
+.cc-sheet__header > div {
+  min-width: 0;
+}
+
+.cc-sheet__header h2 {
+  overflow-wrap: anywhere;
+}
+
+.cc-sheet button:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.cc-sheet button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cc-sheet__body {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: var(--ds-space-5);
+  padding: var(--ds-space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cc-sheet__body p {
+  margin: 0;
+}
+
+.cc-sheet__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-4) var(--ds-space-6);
+  border-top: 1px solid var(--ds-line);
+}
+
+@media (width < 600px) {
+  .aegis-dialog-layer:has(> .cc-sheet) {
+    padding: 0;
+    place-items: end stretch;
+  }
+
+  .aegis-dialog.cc-sheet {
+    width: 100%;
+    max-height: calc(100dvh - var(--ds-space-8));
+    border-width: 1px 0 0;
+    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+  }
+
+  .cc-sheet .cc-sheet__header {
+    padding-left: var(--ds-space-4);
+  }
+
+  .cc-sheet__body {
+    padding: var(--ds-space-5) var(--ds-space-4);
+  }
+
+  .cc-sheet__footer {
+    padding: var(--ds-space-3) var(--ds-space-4) calc(var(--ds-space-3) + env(safe-area-inset-bottom));
+  }
+
+  .cc-sheet__footer > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aegis-dialog.cc-sheet {
+    animation: cc-sheet-enter var(--ds-motion-base) var(--ds-ease-standard);
+  }
+}
+
+@keyframes cc-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

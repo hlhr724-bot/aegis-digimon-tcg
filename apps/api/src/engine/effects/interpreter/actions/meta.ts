@@ -1,5 +1,6 @@
 // Acting on other effects, plus the unparsed escape hatch.
 
+import { findCustomMatchGuard } from "#api/engine/customCards/findCustomMatchGuard";
 import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import type { EffectContext } from "../../EffectContext.js";
 import { effectProvenanceKinds } from "../../effectProvenance.js";
@@ -130,7 +131,9 @@ export async function runMetaAction(ctx: EffectContext, action: Action): Promise
       const factor = action.scaling ? scaleFactor(ctx, action.scaling) : 1;
       const reps = action.count * factor;
       const toRun = compiled.effects.filter((e) => e.trigger === action.fromTrigger).slice(0, action.count);
+      const customMatchGuard = findCustomMatchGuard(ctx);
       for (let i = 0; i < reps; i++) {
+        customMatchGuard?.countStep();
         for (const eff of toRun) {
           if (ownEffectActivationDisabled(ctx, eff)) continue;
           // Reactivation is a nested CardEffect coroutine. Keep its effect-resolution

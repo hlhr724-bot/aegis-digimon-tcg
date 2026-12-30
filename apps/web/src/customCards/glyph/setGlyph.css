@@ -1,0 +1,55 @@
+.cc-set-glyph {
+  --cc-glyph-size: 40px;
+
+  display: inline-grid;
+  width: var(--cc-glyph-size);
+  height: var(--cc-glyph-size);
+  flex: none;
+  place-items: center;
+  border-radius: calc(var(--cc-glyph-size) * 0.14);
+  background: var(--ds-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-on-ink) 14%, transparent);
+}
+
+.cc-set-glyph svg {
+  width: 60%;
+  height: 60%;
+}
+
+.cc-set-glyph__top {
+  fill: var(--cc-glyph-top);
+}
+
+.cc-set-glyph__bottom {
+  fill: var(--cc-glyph-bottom);
+}
+
+.cc-set-glyph[data-size="tiny"] {
+  --cc-glyph-size: 18px;
+}
+
+.cc-set-glyph[data-size="small"] {
+  --cc-glyph-size: 28px;
+}
+
+.cc-set-glyph[data-size="large"] {
+  --cc-glyph-size: 64px;
+}
+
+.cc-set-glyph[data-size="huge"] {
+  --cc-glyph-size: 96px;
+}
+
+.cc-set-glyph[data-size="fluid"] {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  aspect-ratio: 1;
+  background: none;
+  box-shadow: none;
+}
+
+.cc-set-glyph[data-size="fluid"] svg {
+  width: 78%;
+  height: 78%;
+}

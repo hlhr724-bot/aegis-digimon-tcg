@@ -1,3 +1,5 @@
+import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
+import { isCustomCardId } from "@aegis/shared/customCards/isCustomCardId";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { validateSealedDeckShape } from "@aegis/shared/sealed/validateSealedDeckShape";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
@@ -54,10 +56,15 @@ export function validateDecklist(
     unlimited?: boolean;
     format?: DeckFormat;
     banlistCards?: readonly TournamentBanlistCard[];
+    customBuild?: CustomBuildReference;
+    allowsUnscriptedCards?: boolean;
   },
 ): DecklistValidation {
   if (options?.rulesPolicy === GameRulesPolicy.SEALED.value) {
-    return validateSealedDeckShape(deck);
+    const customCardId = [...deck.mainDeck, ...deck.eggDeck].find(isCustomCardId);
+    return customCardId === undefined
+      ? validateSealedDeckShape(deck)
+      : { ok: false, reason: `${customCardId} is a custom card and is not allowed here` };
   }
   const betaBattleMode = options?.betaBattleMode ?? false;
   const format = deckFormat(options?.format, options?.unlimited);
@@ -77,8 +84,12 @@ export function validateDecklist(
     return restriction.status === "banned" ? 0 : Math.min(printed, restriction.allowedCopies);
   };
   for (const cardId of [...deck.mainDeck, ...deck.eggDeck]) {
-    const reason = formatCardViolation(cardId, format);
+    const reason = formatCardViolation(cardId, format, options?.customBuild);
     if (reason) return { ok: false, reason };
+    const isUnscripted = getCardDefinition(cardId)?.custom?.isScripted === false;
+    if (isUnscripted && options?.allowsUnscriptedCards !== true) {
+      return { ok: false, reason: `${cardId} has no script and can only be played at a manual table` };
+    }
   }
   const today = new Date().toISOString().slice(0, 10);
   for (const cardId of deck.mainDeck) {

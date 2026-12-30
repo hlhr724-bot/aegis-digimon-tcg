@@ -195,6 +195,9 @@ import { useMatchCues } from "./useMatchCues";
 import { useAnimationSpeedReport } from "./useAnimationSpeedReport";
 import type { PresentationPacing, PresentationProbe } from "./presentationProbe";
 import { TIMINGS } from "./timings";
+import { CustomMatchFailureNotice } from "@/customCards/match/CustomMatchFailureNotice";
+import { MatchCustomBuild } from "@/customCards/match/MatchCustomBuild";
+import { CustomWaitingStatus } from "@/customCards/play/CustomWaitingStatus";
 import { loadReconnectSession } from "../net/reconnectSession";
 import { pendingFateBadges } from "./pendingFate";
 import { useEffectConfirmationHold } from "./effectConfirmationHold";
@@ -286,6 +289,7 @@ export function GameScreen(props: GameScreenProps) {
   }, [startMode, liveConnection.roomCode, onPrivateRoomReady]);
   return (
     <>
+      <MatchCustomBuild customBuild={state?.customBuild} />
       <GameScreenSession
         key={`${room?.roomId ?? "preview"}:${state?.rollbackRevision ?? 0}`}
         {...props}
@@ -825,6 +829,7 @@ function GameScreenSession({
   const chatWindow = useMatchChatWindow({
     chat: liveChat,
     resultShown: !!state?.gameOver && !cues.resultPending,
+    opensWithResult: !state?.customFailureReason,
   });
   const you = state?.players[viewerSeat];
   const opp = state?.players[otherSeat(viewerSeat)];
@@ -1270,6 +1275,7 @@ function GameScreenSession({
             reconnectAttempt={"reconnectAttempt" in notice ? notice.reconnectAttempt : undefined}
             actionLabel={notice.actionLabel}
             roomCode={notice.roomCode}
+            customRoom={joinOptions.customBuild !== undefined}
             guestRequest={guestRequest}
             onAnswerGuest={
               guestRequest
@@ -1277,7 +1283,7 @@ function GameScreenSession({
                 : undefined
             }
             status={
-              "searchingQueue" in notice && notice.searchingQueue ? (
+              "searchingQueue" in notice && notice.searchingQueue && !joinOptions.customBuild ? (
                 <MatchQueueActivity
                   className="waiting-dialog__queue-activity"
                   viewerQueued
@@ -1292,6 +1298,14 @@ function GameScreenSession({
                 />
               ) : "resumable" in notice && notice.resumable && onResumeMatch ? (
                 <ResumeActiveMatchAction onResume={onResumeMatch} />
+              ) : joinOptions.customBuild && notice.spinner ? (
+                <CustomWaitingStatus
+                  customBuild={joinOptions.customBuild}
+                  customQueue={
+                    "searchingQueue" in notice && notice.searchingQueue ? joinOptions.customQueue : undefined
+                  }
+                  isRoom={isPrivateMatch}
+                />
               ) : undefined
             }
             onAction={notice.exitTo ? () => onExit(notice.exitTo!) : undefined}
@@ -1637,6 +1651,8 @@ function GameScreenSession({
 
   const rematch = spectating ? undefined : getRematchView({ series: state.series, viewerSeat });
   const series = spectating || rematch?.stage === "accepted" ? undefined : seriesView(state.series, viewerSeat);
+  const resumedCustomMatch = !spectating && Boolean(state.customBuild) && !joinOptions.customBuild;
+  const copyUsedDeck = state.customBuild ? undefined : onCopyUsedDeck;
   const editableUsedDeckId =
     usedDeck?.deckId && ownDeckIds?.has(usedDeck.deckId) && (!series || series.stage === "over")
       ? usedDeck.deckId
@@ -2141,7 +2157,7 @@ function GameScreenSession({
                         dialog: (onClose: () => void) => (
                           <UsedDeckDialog
                             snapshot={{ ...deck, deckId: null }}
-                            onCopy={onCopyUsedDeck}
+                            onCopy={copyUsedDeck}
                             onClose={onClose}
                           />
                         ),
@@ -2154,7 +2170,7 @@ function GameScreenSession({
                   ? (onClose: () => void) => (
                       <UsedDeckDialog
                         snapshot={liveConnection.opponentDeck!}
-                        onCopy={onCopyUsedDeck}
+                        onCopy={copyUsedDeck}
                         onClose={onClose}
                         opponent
                       />
@@ -2164,7 +2180,7 @@ function GameScreenSession({
                 ? (onClose: () => void) => (
                     <UsedDeckDialog
                       snapshot={usedDeck}
-                      onCopy={editableUsedDeckId ? undefined : onCopyUsedDeck}
+                      onCopy={editableUsedDeckId ? undefined : copyUsedDeck}
                       onEdit={
                         editableUsedDeckId && onEditUsedDeck ? () => onEditUsedDeck(editableUsedDeckId) : undefined
                       }
@@ -2195,6 +2211,14 @@ function GameScreenSession({
                   ? () => room?.send(CONTINUE_VS_BOT_CHANNEL)
                   : undefined,
               practice: state.practiceContinuation,
+              notice: state.customFailureReason ? (
+                <CustomMatchFailureNotice
+                  customBuild={state.customBuild}
+                  reason={state.customFailureReason}
+                  cardId={state.customFailureCardId}
+                  signedIn={signedIn}
+                />
+              ) : undefined,
               reason: gameOverReason,
               revealed,
               series: series && {
@@ -2210,28 +2234,29 @@ function GameScreenSession({
                 onAnswer: (accept) => room?.send(SERIES_CHANNEL, { action: "answerRematch", accept }),
                 onChooseTurnOrder: (goFirst) => room?.send(SERIES_CHANNEL, { action: "chooseTurnOrder", goFirst }),
                 onKeepDeck: () => room?.send(SERIES_CHANNEL, { action: "chooseSeriesDeck" }),
-                deckPicker: renderSeriesDeckPicker
-                  ? (onClose) =>
-                      renderSeriesDeckPicker({
-                        format: state.format as DeckFormat,
-                        unlimited: state.unlimited,
-                        betaAllowed: startMode === "beta" || isPrivateMatch,
-                        onChoose: (deck) =>
-                          room?.send(SERIES_CHANNEL, {
-                            action: "chooseSeriesDeck",
-                            deck: {
-                              deckId: deck.id,
-                              deckName: deck.name,
-                              mainDeck: deck.mainDeck,
-                              eggDeck: deck.eggDeck,
-                              mainDeckArts: deck.mainDeckArts,
-                              eggDeckArts: deck.eggDeckArts,
-                              community: deck.community,
-                            },
-                          }),
-                        onClose,
-                      })
-                  : undefined,
+                deckPicker:
+                  renderSeriesDeckPicker && !state.customBuild
+                    ? (onClose) =>
+                        renderSeriesDeckPicker({
+                          format: state.format as DeckFormat,
+                          unlimited: state.unlimited,
+                          betaAllowed: startMode === "beta" || isPrivateMatch,
+                          onChoose: (deck) =>
+                            room?.send(SERIES_CHANNEL, {
+                              action: "chooseSeriesDeck",
+                              deck: {
+                                deckId: deck.id,
+                                deckName: deck.name,
+                                mainDeck: deck.mainDeck,
+                                eggDeck: deck.eggDeck,
+                                mainDeckArts: deck.mainDeckArts,
+                                eggDeckArts: deck.eggDeckArts,
+                                community: deck.community,
+                              },
+                            }),
+                          onClose,
+                        })
+                    : undefined,
               },
               spectatorResult: namesWinner
                 ? state.winnerSeat < 0
@@ -2272,9 +2297,15 @@ function GameScreenSession({
       returnsToRoom={isPrivateMatch}
       arenaDeckColors={arenaLook.deckColors}
       mulliganHeld={matchIntroVisible}
-      onRematch={namesWinner || !onRematch ? () => onExit("lobby") : () => requestRematch()}
+      onRematch={
+        resumedCustomMatch
+          ? () => onExit("customPlay")
+          : namesWinner || !onRematch
+            ? () => onExit("lobby")
+            : () => requestRematch()
+      }
       onRematchSameBotDeck={
-        !spectating && onRematch && offersSameBotDeckRematch && seatedBotDeckId
+        !spectating && !state.customBuild && onRematch && offersSameBotDeckRematch && seatedBotDeckId
           ? () => requestRematch(seatedBotDeckId)
           : undefined
       }

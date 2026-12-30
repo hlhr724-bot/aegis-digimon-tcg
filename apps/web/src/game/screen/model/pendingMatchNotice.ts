@@ -10,6 +10,7 @@ import type { StartMode } from "../../../screens/Lobby";
 import type { Translate } from "../../../i18n";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import { getConnectionErrorMessage } from "@/net/getConnectionErrorMessage";
+import { getCustomMatchRefusal } from "@/customCards/play/getCustomMatchRefusal";
 import type { GuestApprovalView } from "@/game/screen/model/getGuestApprovalView";
 import type { TranslationKey } from "@/i18n/translationTypes";
 
@@ -52,7 +53,7 @@ export function pendingMatchNotice({
   hasOpponent?: boolean;
   startMode: StartMode;
   hostRoomCode: string | undefined;
-  joinOptions: { displayName: string; tournamentGameId?: string };
+  joinOptions: { displayName: string; tournamentGameId?: string; customBuild?: string };
   guestApproval?: GuestApprovalView;
   t: Translate;
 }): PendingMatchNotice {
@@ -75,6 +76,17 @@ export function pendingMatchNotice({
     };
   }
   if (status === "error" || status === "closed" || botError) {
+    const refusal = botError
+      ? undefined
+      : getCustomMatchRefusal({ error, isCustomMatch: joinOptions.customBuild !== undefined, t });
+    if (refusal) {
+      return {
+        ...refusal,
+        spinner: false,
+        actionLabel: t(joinOptions.customBuild ? "customCards.play.backToHub" : "game.returnToLobby"),
+        exitTo: "lobby",
+      };
+    }
     return {
       title: botError ? t("game.botConnectionFailed") : t(getConnectionFailureTitle(error)),
       detail:

@@ -1,0 +1,90 @@
+.cc-wizard-steps {
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ds-line);
+  scrollbar-width: none;
+}
+
+.cc-wizard-steps ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-wizard-steps li {
+  flex: 1 0 auto;
+}
+
+.cc-wizard-steps button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: var(--ds-touch-target);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 6px;
+  color: var(--ds-text-3);
+  font: 550 var(--ds-text-sm) / 1.2 var(--ds-font-body);
+  white-space: nowrap;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cc-wizard-steps button:hover,
+.cc-wizard-steps button[aria-current] {
+  color: var(--ds-text);
+}
+
+.cc-wizard-steps button[aria-current]::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: var(--ds-accent);
+}
+
+.cc-wizard-steps button:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: -2px;
+}
+
+.cc-wizard-steps i {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  color: var(--ds-text-3);
+  font: 600 12px / 1 var(--ds-font-mono);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-fill);
+  box-shadow: inset 0 0 0 1px var(--ds-line);
+}
+
+.cc-wizard-steps button[aria-current] i {
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--ds-accent);
+}
+
+.cc-wizard-steps button[data-problem] i {
+  color: var(--ds-on-status);
+  background: var(--ds-danger);
+  box-shadow: none;
+}
+
+.dark .cc-wizard-steps button[data-problem] i {
+  color: var(--ds-ink);
+}
+
+@media (width < 380px) {
+  .cc-wizard-steps button {
+    gap: 5px;
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+}

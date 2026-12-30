@@ -11,6 +11,16 @@
   padding-top: var(--ds-space-5);
 }
 
+.lobby-custom-launch {
+  display: contents;
+}
+
+@media (width >= 600px) {
+  .lobby-custom-format {
+    display: none;
+  }
+}
+
 .lobby-content > * {
   min-width: 0;
 }

@@ -31,6 +31,7 @@ import { ForumBoard } from "@aegis/shared/feedback/ForumBoard";
 import { PlaytestAdminPanel } from "@/bugs/PlaytestAdminPanel";
 import { ReportedDecksPanel } from "@/bugs/ReportedDecksPanel";
 import { ReportedTournamentsPanel } from "@/bugs/ReportedTournamentsPanel";
+import { CustomCardsStaffPanels } from "@/customCards/staff/CustomCardsStaffPanels";
 import { pathForRoute } from "@/routes";
 import { forumApi } from "@/bugs/forumClient";
 import { ReplayFileButton } from "@/bugs/ReplayFileButton";
@@ -79,6 +80,7 @@ export function FeedbackScreen({
             <AccountRolesPanel />
             <ReportedDecksPanel onOpenDeck={onOpenDeck} />
             <ReportedTournamentsPanel />
+            <CustomCardsStaffPanels />
             <PlaytestAdminPanel />
             <FeedbackTriage selectedId={selectedId} onSelect={onSelect} />
           </>

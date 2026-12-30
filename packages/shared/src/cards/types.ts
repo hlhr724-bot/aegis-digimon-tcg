@@ -1,3 +1,4 @@
+import type { CustomCardIdentity } from "#shared/customCards/CustomCardIdentity";
 import { CardColor, CardKind } from "../schema/enums.js";
 
 export interface CardArt {
@@ -67,6 +68,7 @@ export interface CardDefinition {
   isDualCard?: boolean; // multiple kinds (kinds.length > 1)
   /** Synthetic token card (not in deck; spawned by effects). */
   isToken?: boolean;
+  custom?: CustomCardIdentity;
 }
 
 /** Convenience predicates derived from `kinds`. */

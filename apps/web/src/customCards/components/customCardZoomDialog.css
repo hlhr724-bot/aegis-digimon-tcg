@@ -1,0 +1,56 @@
+.cc-zoom {
+  display: grid;
+  gap: var(--ds-space-5);
+}
+
+.cc-zoom__card {
+  width: min(100%, 260px);
+  margin-inline: auto;
+}
+
+.cc-zoom__details {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--ds-space-4);
+}
+
+.cc-zoom__marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.cc-zoom__marks code {
+  color: var(--ds-text-3);
+  font: 500 var(--ds-text-sm) / 1.5 var(--ds-font-mono);
+}
+
+.cc-zoom__meaning {
+  color: var(--ds-text-2);
+}
+
+.cc-zoom h3 {
+  margin: 0 0 6px;
+  font-size: var(--ds-text-sm);
+  font-weight: 650;
+}
+
+.cc-zoom__text {
+  max-width: 62ch;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+@media (width >= 600px) {
+  .cc-zoom {
+    grid-template-columns: minmax(220px, 5fr) 7fr;
+    gap: var(--ds-space-6);
+  }
+
+  .cc-zoom__card {
+    width: 100%;
+  }
+}

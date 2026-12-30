@@ -37,6 +37,8 @@ const USAGE: Record<ReplayCommandName, string> = {
   extract: `pnpm replay extract <matchId> [--log-dir <dir>] [--out <file>]
 
   Build a replay from the API's JSONL logs (api-*.jsonl), for a match without a report.
+  The logs do not hold the cards of a custom match: set DATABASE_URL (or the PG* variables) so that
+  the command can add them to the replay.
   Default --log-dir: AEGIS_LOG_DIR, else apps/api/logs. Default --out: <repo>/replays/<matchId>.json`,
   run: `pnpm replay run <file> [--until <inputIndex>] [--json] [--strict] [--export <file.aegis-replay>]
 
@@ -72,8 +74,9 @@ Commands:
   scaffold <file>     Write a vitest regression test from the replay
 
 Run "pnpm replay <command> --help" for its options. Relative paths resolve against the
-directory pnpm was run from. Replays hold both decklists and every action (no names or chat):
-keep them in replays/ (git-ignored) and commit only trimmed test fixtures.`;
+directory pnpm was run from. Replays hold both decklists, the cards of custom sets and every
+action (no player names or chat): keep them in replays/ (git-ignored) and commit only trimmed
+test fixtures.`;
 
 export function usageFor(topic?: ReplayCommandName): string {
   return topic ? `Usage: ${USAGE[topic]}` : HELP;

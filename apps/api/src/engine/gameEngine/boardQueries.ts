@@ -4,8 +4,6 @@ import type { ContinuousEffectLedger } from "../effects/continuous.js";
 import { effectiveNames, effectiveTraits } from "../effects/continuous/effective.js";
 import { linkCategoryAllowsHost, type LinkHost } from "../effects/mindLink.js";
 
-export { parseLinkCategory } from "../effects/mindLink.js";
-
 /** All battle-area permanents across both players (top-card present). */
 export function battleAreaPermanents(state: GameState): Permanent[] {
   const out: Permanent[] = [];

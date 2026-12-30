@@ -1,3 +1,4 @@
+import { customCardDefinitions } from "#shared/customCards/customCardDefinitions";
 import type { CardDefinition } from "./types.js";
 import { cardData, cardList } from "./data/index.js";
 import { tokenDefinitions, resolveTokenCardId, isTokenDefinition } from "./tokens.js";
@@ -20,7 +21,12 @@ export function allCards(): readonly CardDefinition[] {
 }
 
 function lookupCard(cardId: string): CardDefinition | undefined {
-  return cardData[cardId] ?? tokenDefinitions.find((t) => t.cardId === cardId) ?? extraDefinitions.get(cardId);
+  return (
+    cardData[cardId] ??
+    tokenDefinitions.find((t) => t.cardId === cardId) ??
+    extraDefinitions.get(cardId) ??
+    customCardDefinitions.get(cardId)
+  );
 }
 
 /**

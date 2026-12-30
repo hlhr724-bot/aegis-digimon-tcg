@@ -1,3 +1,4 @@
+import type { CustomMatchOptions } from "#api/engine/customCards/CustomMatchOptions";
 import type { OpeningHands } from "#api/engine/random/OpeningHands";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type {
@@ -34,6 +35,7 @@ export interface GameEngineHooks {
   onActionSettled?: (seat: Seat, intentType: Intent["type"]) => void;
   deferHandAffordances?: boolean;
   keepTurnOpenWithoutActions?: boolean;
+  customMatch?: CustomMatchOptions;
   breedingHonorsMoveProhibition?: boolean;
 }
 
@@ -57,6 +59,7 @@ export interface SeatJoinOptions {
   betaBattleMode?: boolean;
   unlimited?: boolean;
   format?: import("@aegis/shared").DeckFormat;
+  customBuild?: string;
 }
 
 export type AppFusionValidation =

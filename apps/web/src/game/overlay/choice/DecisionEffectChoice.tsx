@@ -1,3 +1,4 @@
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslatedCardText } from "@/i18n/useTranslatedCardText";
 import type { DecisionResponse } from "@aegis/shared";
@@ -70,7 +71,7 @@ export function DecisionEffectChoice({
                 <span className="effect-choice__body">
                   <span className="effect-choice__title">
                     <span className="effect-choice__name">{name}</span>
-                    <span className="effect-choice__id">{effect.cardId}</span>
+                    <span className="effect-choice__id">{getCardDisplayId(effect.cardId)}</span>
                     {timingLabel && <span className="effect-choice__timing">{timingLabel}</span>}
                   </span>
                   <span className="effect-choice__clause">

@@ -1,3 +1,4 @@
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { getCardDefinition } from "@aegis/shared";
 import { Button } from "../../../design/primitives";
 import { Icons } from "../../../design/icons";
@@ -132,7 +133,7 @@ export function StackViewerDialog({
                           {stackCardCaption(c, t)}
                         </div>
                         <div style={{ fontFamily: "var(--ds-font-mono)", fontSize: 10.5, color: "var(--ds-text-3)" }}>
-                          {def?.dp ? `${def.dp.toLocaleString()} DP` : c.cardId}
+                          {def?.dp ? `${def.dp.toLocaleString()} DP` : getCardDisplayId(c.cardId)}
                         </div>
                       </div>
                     </button>

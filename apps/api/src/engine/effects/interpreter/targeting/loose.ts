@@ -4,7 +4,7 @@ import type { EffectContext, SeatScopedDecisionApi } from "../../EffectContext.j
 import { peekCheckedCard } from "../../../security/checkedCard.js";
 import { definitionMatches, hasExactName, matchNameOrTrait } from "../matching/definition.js";
 import { controllersFieldDigimonColors, seatsForController } from "../matching/permanent.js";
-import { scaleFactor } from "../scaling.js";
+import { resolveScaledBounds } from "#api/engine/effects/interpreter/matching/resolveScaledBounds";
 import { effectiveTargetCount } from "./permanents.js";
 import { stackHostMatches } from "./stackHostMatches.js";
 import { filterToDistinctColors } from "@aegis/shared";
@@ -224,7 +224,12 @@ export function candidateLooseInstances(
   zones: ZoneRef[],
   projectDefinition: (definition: CardDefinition) => CardDefinition = (definition) => definition,
 ): LooseCandidate[] {
-  const candidates = candidateLooseInstancesIncludingReserved(ctx, target, zones, projectDefinition);
+  const boundedTarget: Target = {
+    ...target,
+    filter: resolveScaledBounds({ ctx, filter: target.filter }),
+    orFilters: target.orFilters?.map((filter) => resolveScaledBounds({ ctx, filter })),
+  };
+  const candidates = candidateLooseInstancesIncludingReserved(ctx, boundedTarget, zones, projectDefinition);
   const reserved = ctx.reservedCostInstanceIds;
   return reserved === undefined ? candidates : candidates.filter(({ instanceId }) => !reserved.has(instanceId));
 }
@@ -413,17 +418,6 @@ function candidateLooseInstancesIncludingReserved(
             const hostIsSelf =
               (zone === "digivolutionCards" || zone === "linked") && cand.hostPermanentId === selfPermanentId;
             if (!hostIsSelf) return false;
-          }
-          if (filter.dpAtMostScaling !== undefined) {
-            const cap =
-              (filter.dpAtMost ?? 0) + scaleFactor(ctx, filter.dpAtMostScaling) * (filter.dpAtMostScaling.bonus ?? 1);
-            if ((def.dp ?? 0) > cap) return false;
-            const { dpAtMost: _baseCap, dpAtMostScaling: _scaledCap, ...staticFilter } = filter;
-            return (
-              definitionMatches(staticFilter, projectDefinition(def)) &&
-              contextMatches(filter, cand.ownerSeat) &&
-              hostMatches(filter)
-            );
           }
           return (
             definitionMatches(filter, projectDefinition(def)) &&

@@ -1,3 +1,4 @@
+import { useCustomBuildVersion } from "@/customCards/builds/useCustomBuildVersion";
 import { Suspense, useCallback, useEffect, useMemo, useState, type RefObject } from "react";
 import type { CardInstance, FieldEffectView, Permanent } from "@aegis/shared";
 import { ClientErrorBoundary } from "@/clientErrors/ClientErrorBoundary";
@@ -163,6 +164,7 @@ function Arena3dLayerScene(props: Props) {
   });
   const viewerPermanents = [...props.viewerBattleArea, props.viewerBreeding];
   const opponentPermanents = [...props.opponentBattleArea, props.opponentBreeding];
+  const customBuildVersion = useCustomBuildVersion();
   const cardSignature = `${describeCards(viewerPermanents)}/${describeCards(opponentPermanents)}`;
   const cards = useMemo(
     () =>
@@ -170,7 +172,7 @@ function Arena3dLayerScene(props: Props) {
         ...buildArenaFieldCards({ permanents: viewerPermanents, backUrl }),
         ...buildArenaFieldCards({ permanents: opponentPermanents, backUrl: DEFAULT_SLEEVE }),
       ]),
-    [cardSignature, backUrl],
+    [cardSignature, backUrl, customBuildVersion],
   );
   const zoneSignature = `${describeZones(props.viewerZones)}/${describeZones(props.opponentZones)}`;
   const zones = useMemo(
@@ -183,7 +185,7 @@ function Arena3dLayerScene(props: Props) {
         opponentBackUrl: DEFAULT_SLEEVE,
         opponentEggBackUrl: OPPONENT_EGG_SLEEVE,
       }),
-    [zoneSignature, backUrl, eggBackUrl],
+    [zoneSignature, backUrl, eggBackUrl, customBuildVersion],
   );
 
   const viewerEffects = summarizeArenaFieldEffects(props.viewerFieldEffects);

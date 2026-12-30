@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
+import { CustomCardMark } from "@/customCards/mark/CustomCardMark";
 import { useCardImageUrls } from "@/design/tokenArt/useCardImageUrls";
 import { Sigil } from "@/design/Sigil";
 import { colorKey } from "@/design/theme";
@@ -81,6 +82,7 @@ export function CardZoomPreview({
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
         />
       )}
+      <CustomCardMark cardId={cardId} />
     </div>,
     container,
   );

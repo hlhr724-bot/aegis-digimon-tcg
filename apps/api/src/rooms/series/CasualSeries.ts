@@ -32,7 +32,7 @@ export interface SeriesRoomPort {
   setInterval(run: () => void, ms: number): Delayed;
   /** What seat `seat` played this game with, minus the token the series mints for it. */
   seatSnapshot(seat: Seat): Omit<SeriesSeat, "token"> | undefined;
-  resolveDeckChoice(choice: unknown): SeriesSeatDeck | undefined;
+  resolveDeckChoice(choice: unknown, seat: Seat): SeriesSeatDeck | undefined;
   sendToSeat(seat: Seat, message: SeriesSeatMessage): void;
   createNextRoom(options: SeriesContinuationOptions): Promise<string>;
   logError(...data: unknown[]): void;
@@ -56,6 +56,7 @@ export interface SeriesSettings {
   timerStartSeconds: number;
   unlimited?: boolean;
   format?: import("@aegis/shared").DeckFormat;
+  customBuild?: string;
   roomCode?: string;
   spectatorCode?: string;
   rankedPairId?: string;
@@ -264,7 +265,7 @@ export class CasualSeries {
       return;
     }
     if (choice !== undefined) {
-      const deck = this.port.resolveDeckChoice(choice);
+      const deck = this.port.resolveDeckChoice(choice, seat);
       if (!deck) {
         return;
       }
@@ -366,6 +367,7 @@ export class CasualSeries {
       timerStartSeconds: this.settings.timerStartSeconds,
       unlimited: this.settings.unlimited === true,
       format: this.settings.format,
+      ...(this.settings.customBuild ? { customBuild: this.settings.customBuild } : {}),
       ...(this.settings.roomCode ? { roomCode: this.settings.roomCode } : {}),
       ...(this.settings.spectatorCode ? { spectatorCode: this.settings.spectatorCode } : {}),
       ...(this.settings.rankedPairId ? { rankedPairId: this.settings.rankedPairId } : {}),

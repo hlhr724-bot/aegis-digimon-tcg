@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n";
@@ -43,6 +43,22 @@ describe("design primitives", () => {
 
     expect(screen.getByText("Legal").getAttribute("data-tone")).toBe("success");
     expect(screen.getByRole("alert").getAttribute("data-tone")).toBe("danger");
+  });
+
+  it("keeps the focus when a press on the backdrop does not close the dialog", () => {
+    render(
+      <Dialog labelledBy="kept-dialog-title" onClose={() => undefined} closeOnBackdrop={false}>
+        <h2 id="kept-dialog-title">Write a report</h2>
+        <input aria-label="Report" />
+      </Dialog>,
+    );
+    const backdrop = document.querySelector(".aegis-dialog-layer")!;
+    const field = screen.getByRole("textbox", { name: "Report" });
+    const backdropPress = createEvent.mouseDown(backdrop);
+    const fieldPress = createEvent.mouseDown(field);
+    fireEvent(backdrop, backdropPress);
+    fireEvent(field, fieldPress);
+    expect([backdropPress.defaultPrevented, fieldPress.defaultPrevented]).toEqual([true, false]);
   });
 
   it("moves focus into dialogs and closes them with Escape", () => {

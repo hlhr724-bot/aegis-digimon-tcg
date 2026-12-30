@@ -103,7 +103,10 @@ it("shows a community deck in the viewer card language instead of the author's a
   };
   vi.stubGlobal(
     "fetch",
-    vi.fn<typeof fetch>(async () => new Response(JSON.stringify(deck), { status: 200 })),
+    vi.fn<typeof fetch>(async (input) => {
+      const isComments = String(input).endsWith("/comments");
+      return new Response(JSON.stringify(isComments ? [] : deck), { status: 200 });
+    }),
   );
   render(
     <I18nProvider>

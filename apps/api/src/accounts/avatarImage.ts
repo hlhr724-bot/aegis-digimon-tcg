@@ -130,9 +130,9 @@ function stripJpeg(input: Buffer): AvatarImage {
  * by the `Content-Type` the client claimed, and SVG is unsupported by construction because it can
  * carry script.
  */
-export function inspectAvatarImage(input: Buffer): AvatarImage {
+export function inspectAvatarImage(input: Buffer, maxBytes = MAX_AVATAR_BYTES): AvatarImage {
   if (input.length === 0) throw new AvatarImageError("invalid");
-  if (input.length > MAX_AVATAR_BYTES) throw new AvatarImageError("too_large");
+  if (input.length > maxBytes) throw new AvatarImageError("too_large");
   if (isPng(input)) return stripPng(input);
   if (isJpeg(input)) return stripJpeg(input);
   throw new AvatarImageError("unsupported");

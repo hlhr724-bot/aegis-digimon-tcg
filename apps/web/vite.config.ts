@@ -195,8 +195,23 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "custom-cards-ui",
+          include: [
+            "src/customCards/**/*.test.tsx",
+            "src/customCards/face/exportCustomCardFace.test.ts",
+            "src/customCards/face/normalizeCustomArtImage.test.ts",
+          ],
+          environment: "jsdom",
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "default",
           exclude: [
+            "src/customCards/**/*.test.tsx",
+            "src/customCards/face/exportCustomCardFace.test.ts",
+            "src/customCards/face/normalizeCustomArtImage.test.ts",
             "src/App.deckDeletion.test.tsx",
             "src/game/screen/hooks/useBoardMeasurements.test.tsx",
             "src/replays/ReplayPlayer.test.tsx",

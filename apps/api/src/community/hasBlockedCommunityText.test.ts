@@ -32,6 +32,7 @@ describe("community content moderation", () => {
     "m.u.e.r.t.e",
     "muuuerte",
     "sh1t",
+    "hard core",
   ])("blocks %s", (text) => {
     expect(hasBlockedCommunityText(text)).toBe(true);
   });
@@ -41,6 +42,8 @@ describe("community content moderation", () => {
     "Jesmon Blitz",
     "Vulcanusmon",
     "Immortality",
+    "Hard Rock Soul",
+    "Numemon hits hard.",
     "Mortemon",
     "Use Death Claw to delete a Digimon.",
     "Boa sorte, bom jogo!",
