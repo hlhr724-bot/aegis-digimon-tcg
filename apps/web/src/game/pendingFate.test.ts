@@ -68,4 +68,19 @@ describe("pendingFateBadges", () => {
       glyph: "⌖",
     });
   });
+
+  it("marks the Digimon that digivolves while its next card is chosen", () => {
+    const digivolveDecision: DecisionRequest = {
+      decisionId: "digivolve",
+      seat: 0,
+      kind: "selectCards",
+      promptText: "Blue Scramble",
+      options: {
+        candidateInstanceIds: ["hand-card"],
+        digivolvesFrom: { cardId: "P-215", permanentId: "icemon" },
+      },
+    };
+    const badges = pendingFateBadges({ decision: digivolveDecision, picks: [], viewerSeat: 0 });
+    expect(badges.get("icemon")).toMatchObject({ fate: "digivolve", labelKey: "game.fate.digivolve" });
+  });
 });

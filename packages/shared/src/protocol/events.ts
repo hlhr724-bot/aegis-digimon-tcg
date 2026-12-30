@@ -848,6 +848,7 @@ export interface DecisionRequest {
     /** Client-translated prompt text; `digivolveHost` asks which card an effect digivolves, `armorPurge` asks whether to trash the top card to prevent a deletion. */
     promptKey?: "activateBlitz" | "armorPurge" | "attackAlreadyResolving" | "digivolveHost" | "linkRecipient";
     linkCard?: { cardId: string; position: number; total: number };
+    digivolvesFrom?: { cardId: string; permanentId: string };
     /**
      * Why the engine is asking. `"cost"` means the selection IS the payment of a cost the
      * resolving clause charges, so declining it (an empty selection on a `min: 0` request)

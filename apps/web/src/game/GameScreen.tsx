@@ -106,6 +106,7 @@ import { presentedSeats } from "./screen/model/presentedSeats";
 import { visibleBoard } from "./screen/model/visibleBoard";
 import { appFusionLive } from "./screen/model/appFusionLive";
 import { memoryPreviewInputs } from "./screen/model/memoryPreviewInputs";
+import { orderHandCandidatesFirst } from "@/game/screen/model/orderHandCandidatesFirst";
 import { spotlightRequest } from "./screen/model/spotlightRequest";
 import { triggerDetailsFor } from "./screen/model/triggerDetails";
 import { combatAnswers } from "./screen/combatAnswers";
@@ -149,6 +150,7 @@ import { useTurnAttentionSound } from "./useTurnAttentionSound";
 import { useDecisionPing } from "@/game/useDecisionPing";
 import { resolveDecisionPromptKeys } from "@/game/resolveDecisionPromptKeys";
 import { isDecisionPingEnabled } from "@/design/decisionPing";
+import { useUnansweredPromptReport } from "@/game/useUnansweredPromptReport";
 import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { useTitleAlert } from "@/game/useTitleAlert";
 import { useLowTimeWarning } from "@/game/useLowTimeWarning";
@@ -880,6 +882,21 @@ function GameScreenSession({
   const lowTimeWarning = useLowTimeWarning({ state, viewerSeat, spectating });
   const viewerTimerRunning =
     !spectating && state?.matchTimer === true && !state.gameOver && state.timerActiveSeat === viewerSeat;
+  const viewerPendingDecision = state?.pendingDecision;
+  useUnansweredPromptReport({
+    prompt:
+      !spectating &&
+      status === "connected" &&
+      !state?.gameOver &&
+      viewerPendingDecision?.seat === viewerSeat &&
+      viewerPendingDecision.kind !== "mulligan"
+        ? viewerPendingDecision
+        : undefined,
+    received: decision !== undefined && decision.decisionId === viewerPendingDecision?.decisionId,
+    heldByAnimation: cues.decisionAnimationsPending,
+    roomId: room?.roomId,
+    matchId: state?.matchLogId,
+  });
   const viewerPromptKey = cues.decisionAnimationsPending
     ? undefined
     : decisionPendingForViewer
@@ -1741,6 +1758,12 @@ function GameScreenSession({
             onInspect: setHandPreview,
           }
         : undefined;
+  const handPickCandidateIds = combatWindows.counterWindow
+    ? eligibleCounterHandIds
+    : (decisionView.viewerDecision?.options?.candidateInstanceIds ?? []);
+  const dockHandEntries = handSelection
+    ? orderHandCandidatesFirst({ entries: shownHandEntries, candidateInstanceIds: handPickCandidateIds })
+    : shownHandEntries;
   if (enlargedHandCount !== null && enlargedHandCount !== shownHandEntries.length)
     setEnlargedHandCount(shownHandEntries.length < enlargedHandCount ? null : shownHandEntries.length);
   const foldsHandForBoard = isViewingBoard && handSelection !== undefined;
@@ -2239,7 +2262,7 @@ function GameScreenSession({
       mainActionBlocked={mainActionBlocked || dnaChoosing}
       linkTargetsOfPermanent={linkTargetsOfPermanent}
       handEntries={handEntries}
-      shownHandEntries={shownHandEntries}
+      shownHandEntries={dockHandEntries}
       effectSourceMarks={effectSourceMarks}
       viewerTurnOrder={viewerTurnOrder}
       boardRef={boardRef}
@@ -2373,7 +2396,7 @@ function GameScreenSession({
         shownOpponent: shownOpp,
         breedingViewer: breedingYou,
         breedingOpponent: breedingOpp,
-        shownHandEntries,
+        shownHandEntries: dockHandEntries,
         shownHandCount,
         shownOpponentHandCount,
         revealed,

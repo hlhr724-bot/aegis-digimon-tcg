@@ -189,6 +189,24 @@ it("samples slow connections and long reconnections", async () => {
   expect(String(send.mock.calls[0]?.[1]?.body)).toContain("room-sampled");
 });
 
+it("always reports an unreachable prompt and samples a reachable one", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  send.mockClear();
+  vi.stubGlobal("fetch", send);
+  vi.stubEnv("VITE_SENTRY_DSN", "https://example@127.0.0.1/1");
+  const { webSentry } = await import("@/diagnostics/webSentry");
+  const prompt = { kind: "selectCards", viewportWidth: 1366, viewportHeight: 641 };
+  webSentry.promptUnanswered({ ...prompt, state: "visible", roomId: "room-visible" });
+  webSentry.promptUnanswered({ ...prompt, state: "held_by_animation", roomId: "room-held" });
+  await vi.waitFor(() => expect(send).toHaveBeenCalled(), { timeout: 5000 });
+  expect(send).toHaveBeenCalledTimes(1);
+  const body = String(send.mock.calls[0]?.[1]?.body);
+  expect(body).toContain("room-held");
+  expect(body).toContain('"prompt_state":"held_by_animation"');
+  expect(body).toContain('"prompt_kind":"selectCards"');
+  expect(body).toContain('"viewportWidth":1366');
+});
+
 it("makes no request without a DSN", async () => {
   vi.stubEnv("VITE_SENTRY_DSN", "");
   send.mockClear();

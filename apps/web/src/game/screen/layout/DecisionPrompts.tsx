@@ -236,7 +236,7 @@ export function DecisionPrompts({
           )}
           key={decision.decisionId}
           sourceCardId={sourceCardId}
-          subjectCardId={decision.options?.linkCard?.cardId}
+          subjectCardId={decision.options?.linkCard?.cardId ?? decision.options?.digivolvesFrom?.cardId}
           prompt={
             (decision.options?.promptKey === "digivolveHost" ? t("overlay.digivolveHostPrompt") : undefined) ??
             (decision.options?.linkCard
@@ -245,6 +245,9 @@ export function DecisionPrompts({
                   position: decision.options.linkCard.position,
                   total: decision.options.linkCard.total,
                 })
+              : undefined) ??
+            (decision.options?.digivolvesFrom
+              ? t("overlay.digivolveIntoPrompt", { card: getCardName(decision.options.digivolvesFrom.cardId) })
               : undefined) ??
             playerFacingPromptText(decision.promptText, decision.kind) ??
             (min === max

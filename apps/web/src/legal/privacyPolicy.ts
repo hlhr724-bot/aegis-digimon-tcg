@@ -1,7 +1,7 @@
 import type { Locale } from "../i18n/locales";
 
 export const PRIVACY_CONTACT = "support@aegis-digi.online";
-export const PRIVACY_UPDATED = "2026-12-28";
+export const PRIVACY_UPDATED = "2026-12-29";
 
 export interface PrivacySection {
   id: string;
@@ -32,7 +32,7 @@ const en: PrivacyPolicy = {
         "Reports you send: bug and feedback reports, including the match details you attach. They can be copied to our public issue tracker on GitHub without your email address.",
         "Technical data: server logs and match logs, including IP addresses, used to keep the game running, stop abuse, and fix bugs.",
         "Error reports: when the game breaks in your browser, it sends us the error message, the code location (stack), your browser user agent, the game version, and the match ID if you were in a match. We store these reports on Aegis servers and use them only to fix bugs.",
-        "To investigate errors and disconnections, we may send Sentry in the United States the game version, code locations, match and room IDs, and technical reconnection details. Sentry receives the IP address during transmission. We do not send chat, cards or session recordings to Sentry.",
+        "To investigate errors, disconnections and stuck matches, we may send Sentry in the United States the game version, code locations, match and room IDs, technical reconnection details, and, when a match prompt stays unanswered, its type, whether it was on screen, and your window size. Sentry receives the IP address during transmission. We do not send chat, cards or session recordings to Sentry.",
         "On your device: a sign-in cookie and your interface preferences. We use no advertising or analytics trackers.",
       ],
     },
@@ -111,7 +111,7 @@ const ptBR: PrivacyPolicy = {
         "Relatos que você envia: relatos de bugs e feedback, incluindo os detalhes da partida anexados. Eles podem ser copiados para nosso rastreador público de problemas no GitHub, sem seu e-mail.",
         "Dados técnicos: logs do servidor e das partidas, incluindo endereços IP, usados para manter o jogo funcionando, impedir abusos e corrigir bugs.",
         "Relatórios de erro: quando o jogo falha no seu navegador, ele nos envia a mensagem de erro, o local no código (stack), o user agent do navegador, a versão do jogo e o ID da partida, se você estava em uma. Guardamos esses relatórios nos servidores do Aegis e os usamos só para corrigir bugs.",
-        "Para investigar falhas e desconexões, podemos enviar ao Sentry nos Estados Unidos a versão do jogo, locais no código, identificadores de partida e sala e dados técnicos de reconexão. O Sentry recebe o endereço IP durante a transmissão. Não enviamos chat, cartas ou gravações de sessão ao Sentry.",
+        "Para investigar falhas, desconexões e partidas travadas, podemos enviar ao Sentry nos Estados Unidos a versão do jogo, locais no código, identificadores de partida e sala, dados técnicos de reconexão e, quando um pedido da partida fica sem resposta, o tipo do pedido, se ele estava na tela e o tamanho da janela. O Sentry recebe o endereço IP durante a transmissão. Não enviamos chat, cartas ou gravações de sessão ao Sentry.",
         "No seu dispositivo: um cookie de login e suas preferências de interface. Não usamos rastreadores de anúncios ou de análise.",
       ],
     },
@@ -190,7 +190,7 @@ const es: PrivacyPolicy = {
         "Reportes que envías: reportes de errores y comentarios, incluidos los detalles de la partida adjuntos. Pueden copiarse a nuestro gestor público de incidencias en GitHub, sin tu correo.",
         "Datos técnicos: registros del servidor y de partidas, incluidas direcciones IP, usados para mantener el juego, evitar abusos y corregir errores.",
         "Informes de errores: cuando el juego falla en tu navegador, nos envía el mensaje de error, la ubicación en el código (stack), el user agent de tu navegador, la versión del juego y el ID de la partida si estabas en una. Guardamos estos informes en los servidores de Aegis y los usamos solo para corregir errores.",
-        "Para investigar errores y desconexiones podemos enviar a Sentry en Estados Unidos la versión del juego, ubicaciones en el código, identificadores de partida y sala, y datos técnicos de reconexión. Sentry recibe la dirección IP durante la transmisión. No enviamos chats, cartas ni grabaciones de sesiones a Sentry.",
+        "Para investigar errores, desconexiones y partidas bloqueadas podemos enviar a Sentry en Estados Unidos la versión del juego, ubicaciones en el código, identificadores de partida y sala, datos técnicos de reconexión y, cuando una solicitud de la partida queda sin respuesta, su tipo, si estaba en pantalla y el tamaño de la ventana. Sentry recibe la dirección IP durante la transmisión. No enviamos chats, cartas ni grabaciones de sesiones a Sentry.",
         "En tu dispositivo: una cookie de sesión y tus preferencias de interfaz. No usamos rastreadores de publicidad ni de analítica.",
       ],
     },
@@ -269,7 +269,7 @@ const it: PrivacyPolicy = {
         "Segnalazioni che invii: segnalazioni di bug e feedback, inclusi i dettagli della partita allegati. Possono essere copiate nel nostro issue tracker pubblico su GitHub, senza il tuo indirizzo email.",
         "Dati tecnici: log del server e delle partite, inclusi gli indirizzi IP, usati per far funzionare il gioco, prevenire abusi e correggere bug.",
         "Segnalazioni di errore: quando il gioco si blocca nel tuo browser, ci invia il messaggio di errore, la posizione nel codice (stack), lo user agent del browser, la versione del gioco e l’ID della partita, se eri in partita. Conserviamo queste segnalazioni sui server di Aegis e le usiamo solo per correggere bug.",
-        "Per diagnosticare errori e disconnessioni possiamo inviare a Sentry negli Stati Uniti la versione del gioco, la posizione nel codice, gli identificativi della partita e della stanza e dati tecnici sulla riconnessione. Sentry riceve l’indirizzo IP durante la trasmissione. Non inviamo chat, carte o registrazioni della sessione a Sentry.",
+        "Per diagnosticare errori, disconnessioni e partite bloccate possiamo inviare a Sentry negli Stati Uniti la versione del gioco, la posizione nel codice, gli identificativi della partita e della stanza, dati tecnici sulla riconnessione e, quando una richiesta della partita resta senza risposta, il tipo di richiesta, se era sullo schermo e le dimensioni della finestra. Sentry riceve l’indirizzo IP durante la trasmissione. Non inviamo chat, carte o registrazioni della sessione a Sentry.",
         "Sul tuo dispositivo: un cookie di accesso e le preferenze dell’interfaccia. Non usiamo tracker pubblicitari o di analisi.",
       ],
     },
