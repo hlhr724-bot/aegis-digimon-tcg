@@ -32,17 +32,18 @@ export function reviewCustomCard({ facts: input, script }: Params): Review {
     facts.secondForm,
     ...facts.attributes,
     ...facts.types,
-    ...(script === null ? [] : collectCustomScriptTexts(script)),
   ]);
   if (script === null) {
     return { facts, compiled: null, scriptProblems: [] };
   }
   const validation = validateCustomScriptText(script);
-  return validation.isValid
-    ? {
-        facts,
-        compiled: excludePrintedRequirements({ script: validation.script, effectText: facts.effectText }),
-        scriptProblems: [],
-      }
-    : { facts, compiled: null, scriptProblems: validation.problems };
+  if (!validation.isValid) {
+    return { facts, compiled: null, scriptProblems: validation.problems };
+  }
+  requireAllowedCustomText(collectCustomScriptTexts(script));
+  return {
+    facts,
+    compiled: excludePrintedRequirements({ script: validation.script, effectText: facts.effectText }),
+    scriptProblems: [],
+  };
 }

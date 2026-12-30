@@ -316,7 +316,9 @@ describe("custom set cards", () => {
   });
 
   it("refuses blocked text in facts and in script strings", async () => {
-    const script = JSON.stringify({ effects: [{ trigger: "OnPlay", actions: [{ kind: "Draw", raw: "fuck" }] }] });
+    const script = JSON.stringify({
+      effects: [{ trigger: "OnPlay", actions: [{ kind: "Draw", controller: "mine", amount: 1, raw: "fuck" }] }],
+    });
     const dualFacts = {
       ...customCardFacts,
       kind: "Digimon",
