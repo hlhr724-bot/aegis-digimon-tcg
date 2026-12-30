@@ -74,6 +74,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "086-account-sanctions",
         "087-custom-cards",
         "088-retired-custom-card-numbers",
+        "089-custom-image-references-index",
       ]);
       expect(
         (

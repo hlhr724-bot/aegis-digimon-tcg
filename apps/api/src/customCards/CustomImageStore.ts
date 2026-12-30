@@ -11,13 +11,14 @@ import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { CustomCardsRouteError } from "#api/customCards/CustomCardsRouteError";
 import { customSetSharedCondition } from "#api/customCards/customSetSharedCondition";
 import { customStorageLimits } from "#api/customCards/customStorageLimits";
+import { deleteUnusedCustomImages } from "#api/customCards/deleteUnusedCustomImages";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
 
 type SetTarget = { accountId: string; setId: string };
 type SaveParams = { accountId: string; bytes: Buffer };
 type ReadParams = { hash: string; viewer: Pick<Account, "id" | "isAdmin"> | undefined };
-type QuotaParams = { accountId: string; hash: string; byteSize: number; database?: Queryable };
+type QuotaParams = { accountId: string; hash: string; byteSize: number; database: Queryable };
 type StoredImage = { bytes: Buffer; contentType: string; isPublic: boolean };
 
 export class CustomImageStore {
@@ -31,15 +32,18 @@ export class CustomImageStore {
   async save({ accountId, bytes }: SaveParams): Promise<string> {
     const image = inspectCustomImage(bytes);
     const hash = createHash("sha256").update(image.bytes).digest("hex");
-    await this.accounts.ensureReady();
-    await this.requireQuota({ accountId, hash, byteSize: image.bytes.length });
+    await runCustomCardsTransaction({
+      accounts: this.accounts,
+      accountId,
+      work: (database) => requireQuota({ accountId, hash, byteSize: image.bytes.length, database }),
+    });
     await requireAllowedImage(image);
     await runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
         const now = Date.now();
-        await this.requireQuota({ accountId, hash, byteSize: image.bytes.length, database });
+        await requireQuota({ accountId, hash, byteSize: image.bytes.length, database });
         await database.query(
           `INSERT INTO custom_images (hash, content_type, bytes, byte_size, width, height, created_at)
            VALUES ($1,$2,decode($3,'base64'),$4,$5,$6,$7) ON CONFLICT (hash) DO NOTHING`,
@@ -47,7 +51,7 @@ export class CustomImageStore {
         );
         await database.query(
           `INSERT INTO custom_image_uploads (account_id, hash, created_at)
-           VALUES ($1,$2,$3) ON CONFLICT (account_id, hash) DO NOTHING`,
+           VALUES ($1,$2,$3) ON CONFLICT (account_id, hash) DO UPDATE SET created_at=excluded.created_at`,
           [accountId, hash, now],
         );
       },
@@ -95,17 +99,25 @@ export class CustomImageStore {
     );
     return rows.length > 0;
   }
+}
 
-  private async requireQuota({ accountId, hash, byteSize, database = this.accounts.pool }: QuotaParams): Promise<void> {
-    const { rows } = await database.query<{ total: string | null }>(
-      `SELECT sum(i.byte_size) AS total FROM custom_image_uploads u JOIN custom_images i ON i.hash=u.hash
-       WHERE u.account_id=$1 AND u.hash<>$2`,
-      [accountId, hash],
-    );
-    if (Number(rows[0]?.total ?? 0) + byteSize > customStorageLimits.imageBytesPerAccount) {
-      throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
-    }
+async function requireQuota(params: QuotaParams): Promise<void> {
+  if (await hasQuota(params)) {
+    return;
   }
+  await deleteUnusedCustomImages(params);
+  if (!(await hasQuota(params))) {
+    throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
+  }
+}
+
+async function hasQuota({ accountId, hash, byteSize, database }: QuotaParams): Promise<boolean> {
+  const { rows } = await database.query<{ total: string | null }>(
+    `SELECT sum(i.byte_size) AS total FROM custom_image_uploads u JOIN custom_images i ON i.hash=u.hash
+     WHERE u.account_id=$1 AND u.hash<>$2`,
+    [accountId, hash],
+  );
+  return Number(rows[0]?.total ?? 0) + byteSize <= customStorageLimits.imageBytesPerAccount;
 }
 
 function inspectCustomImage(bytes: Buffer): AvatarImage {
