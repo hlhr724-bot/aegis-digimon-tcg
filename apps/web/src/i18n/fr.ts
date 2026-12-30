@@ -304,7 +304,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "Ce signalement n'existe plus.",
   "settings.shareDeckAfterMatch": "Partager mon deck après la partie",
   "settings.shareDeckAfterMatchDesc":
-    "Autoriser votre adversaire à voir et copier votre liste de départ après la partie. Activé par défaut.",
+    "Autoriser votre adversaire à voir et copier votre liste de départ après la partie. Les replays de la partie incluent aussi l’ordre de votre deck et vos cartes de sécurité. Activé par défaut.",
   "settings.shareDeckAfterMatchFailed":
     "Impossible de charger ou enregistrer cette option. Réessayez ou rouvrez les paramètres.",
   "overlay.useNegamon": "Utiliser Negamon",

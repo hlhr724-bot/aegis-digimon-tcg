@@ -293,7 +293,8 @@ const interfaceMessages = {
   "roadmap.admin.failure.already_published": "此回報已在路線圖上。",
   "roadmap.admin.failure.source_not_found": "此回報已不存在。",
   "settings.shareDeckAfterMatch": "對局結束後分享我的卡組",
-  "settings.shareDeckAfterMatchDesc": "允許對手在對局結束後查看並複製我的初始卡組列表。預設開啟。",
+  "settings.shareDeckAfterMatchDesc":
+    "允許對手在對局結束後查看並複製我的初始卡組列表。對局重播還會包含我的卡組順序和安防卡。預設開啟。",
   "settings.shareDeckAfterMatchFailed": "無法載入或儲存此設定。請重試或重新開啟設定。",
   "overlay.useNegamon": "使用尼格獸",
   "overlay.negamonPlayDetail":

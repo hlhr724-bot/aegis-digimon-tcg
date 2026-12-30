@@ -192,7 +192,7 @@ export const en = {
 
   "settings.shareDeckAfterMatch": "Share my deck after the match",
   "settings.shareDeckAfterMatchDesc":
-    "Allow your opponent to view and copy your starting deck list after the match. Enabled by default.",
+    "Allow your opponent to view and copy your starting deck list after the match. Replays of the match also include your deck order and security cards. Enabled by default.",
   "settings.shareDeckAfterMatchFailed": "Could not load or save deck sharing. Try again or reopen settings.",
   "overlay.useNegamon": "Use Negamon",
   "overlay.negamonPlayDetail":

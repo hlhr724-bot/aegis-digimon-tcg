@@ -196,7 +196,7 @@ export const ptBR: Record<keyof typeof en, string> = {
 
   "settings.shareDeckAfterMatch": "Compartilhar meu deck após a partida",
   "settings.shareDeckAfterMatchDesc":
-    "Permitir que o adversário veja e copie a lista inicial do meu deck após a partida. Ativado por padrão.",
+    "Permitir que o adversário veja e copie a lista inicial do meu deck após a partida. Os replays da partida também incluem a ordem do meu deck e as minhas cartas de segurança. Ativado por padrão.",
   "settings.shareDeckAfterMatchFailed":
     "Não foi possível carregar ou salvar o compartilhamento. Tente novamente ou reabra as configurações.",
   "overlay.useNegamon": "Usar Negamon",

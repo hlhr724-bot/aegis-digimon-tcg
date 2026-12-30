@@ -191,7 +191,7 @@ export const es: Record<keyof typeof en, string> = {
 
   "settings.shareDeckAfterMatch": "Compartir mi deck al finalizar la partida",
   "settings.shareDeckAfterMatchDesc":
-    "Permite que tu rival vea y copie la lista inicial de tu deck al finalizar la partida. Activado por defecto.",
+    "Permite que tu rival vea y copie la lista inicial de tu deck al finalizar la partida. Los replays de la partida también incluyen el orden de tu deck y tus cartas de seguridad. Activado por defecto.",
   "settings.shareDeckAfterMatchFailed":
     "No se pudo cargar o guardar esta opción. Inténtalo de nuevo o abre los ajustes otra vez.",
   "overlay.useNegamon": "Usar Negamon",
