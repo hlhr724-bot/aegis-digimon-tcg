@@ -588,6 +588,11 @@
   color: rgb(226 236 255 / 85%);
 }
 
+.narration-peek__owner {
+  margin-inline-end: 0.35rem;
+  font-weight: 700;
+}
+
 /* How much is queued behind this one, so a folded band never hides that more is running.
    It pops when the count changes, because a digit rewritten in place is not a change
    anyone watching the board notices. */

@@ -108,6 +108,7 @@ function FoldedClause({ children, onExpandHold }: FoldedClauseProps) {
 }
 
 function EffectNoticeBody({
+  ownerName,
   cardId,
   timing,
   description,
@@ -118,6 +119,7 @@ function EffectNoticeBody({
   count,
   onExpandHold,
 }: {
+  ownerName?: string;
   cardId: string;
   timing?: string;
   description?: string;
@@ -151,6 +153,7 @@ function EffectNoticeBody({
   const restated = Boolean(clause) && !manualSignalText;
   return (
     <div className="match-notice__copy">
+      {ownerName ? <span className="match-notice__owner">{ownerName}</span> : null}
       <span className="match-notice__label" data-quiet={restated || undefined}>
         {label}
       </span>
@@ -337,12 +340,14 @@ function TimeoutNoticeBody({ count, playerName, mine }: TimeoutNoticeBodyParams)
 
 export function NoticeStack({
   notice,
+  ownerName,
   remainingMs,
   held = false,
   onDismiss,
   onExpandHold,
 }: {
   notice: MatchNotice;
+  ownerName?: string;
   /** What is left of the item's reading time, which is what the border erodes over. */
   remainingMs: number;
   /** The clock is stopped (a decision is waiting), so the eroding border pauses with it. */
@@ -369,6 +374,7 @@ export function NoticeStack({
           <>
             <NoticeThumb cardId={body.cardId} artId={body.artId} />
             <EffectNoticeBody
+              ownerName={ownerName}
               cardId={body.cardId}
               timing={body.timing}
               description={body.description}

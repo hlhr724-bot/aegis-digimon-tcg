@@ -33,6 +33,9 @@ import { useNoticeGrouping } from "@/game/noticeGrouping/useNoticeGrouping";
 import { useNoticeSize } from "@/game/noticeSize/useNoticeSize";
 import { getNoticeSizeStyle } from "@/game/noticeSize/getNoticeSizeStyle";
 import { activePacing } from "@/game/pacing";
+import type { Side } from "@/game/side";
+
+type OwnerNames = Readonly<Record<Side, string>>;
 
 /** The art on the folded band: enough to recognise the card, not enough to read it. */
 const PEEK_ART_WIDTH = 34;
@@ -63,12 +66,14 @@ function followTarget(column: HTMLElement): number {
  */
 function NarrationItemView({
   item,
+  ownerName,
   half,
   nowMs,
   onAdvance,
   onExpandHold,
 }: {
   item: NarrationItem;
+  ownerName: string | undefined;
   half: "text" | "cards";
   nowMs: number;
   onAdvance: () => void;
@@ -88,7 +93,13 @@ function NarrationItemView({
       ) : null}
       {deletion ? <SidePanelStack panel={deletion} remainingMs={remainingMs} onDismiss={onAdvance} /> : null}
       {notice && !deletion ? (
-        <NoticeStack notice={notice} remainingMs={remainingMs} onDismiss={onAdvance} onExpandHold={onExpandHold} />
+        <NoticeStack
+          notice={notice}
+          ownerName={ownerName}
+          remainingMs={remainingMs}
+          onDismiss={onAdvance}
+          onExpandHold={onExpandHold}
+        />
       ) : null}
     </>
   );
@@ -407,12 +418,14 @@ function toastCount(items: readonly NarrationItem[]): number {
 
 function PeekLine({
   items,
+  ownerNames,
   label,
   nowMs,
   onOpen,
   onDismiss,
 }: {
   items: readonly NarrationItem[];
+  ownerNames: OwnerNames | undefined;
   label: string;
   nowMs: number;
   onOpen: () => void;
@@ -430,6 +443,7 @@ function PeekLine({
   const summary = newest ? peekSummary(newest, t) : undefined;
   const getCardName = useTranslatedCardName();
   if (!summary) return null;
+  const ownerName = newest?.notice?.body.variant === "effect" ? ownerNames?.[newest.side] : undefined;
   const summaryName = summary.cardId
     ? summary.name.replace(cardDisplayName(summary.cardId, t), () => getCardName(summary.cardId!))
     : summary.name;
@@ -464,6 +478,7 @@ function PeekLine({
         {/* One line of the clause: enough to know whether this is worth opening. */}
         {summary.clause ? (
           <span className="narration-peek__clause">
+            {ownerName ? <span className="narration-peek__owner">{ownerName}</span> : null}
             <EffectText
               text={summary.clause}
               cardId={summary.cardId}
@@ -510,6 +525,7 @@ function ImmediateNoticeView({
 
 export function NarrationStack({
   narration,
+  ownerNames,
   rejection,
   nowMs,
   compact = false,
@@ -523,6 +539,7 @@ export function NarrationStack({
 }: {
   /** Recent items keyed by occurrence ID. */
   narration: ReadonlyMap<string, NarrationItem>;
+  ownerNames?: OwnerNames;
   /** The viewer's own refused action, shown at once and outside the queue. */
   rejection: MatchNotice | null;
   /** Injected so the eroding borders start at the right point after a re-render. */
@@ -595,7 +612,13 @@ export function NarrationStack({
       data-prompt-effect={isPromptEffect(shown) || undefined}
       data-narration-hold={shown === heldCard || undefined}
     >
-      <NarrationItemView item={shown} half={half} nowMs={now} onAdvance={() => onAdvance(shown.id)} />
+      <NarrationItemView
+        item={shown}
+        ownerName={ownerNames?.[shown.side]}
+        half={half}
+        nowMs={now}
+        onAdvance={() => onAdvance(shown.id)}
+      />
     </div>
   );
   /**
@@ -616,12 +639,19 @@ export function NarrationStack({
     >
       <NarrationItemView
         item={shown}
+        ownerName={ownerNames?.[shown.side]}
         half="text"
         nowMs={now}
         onAdvance={() => onAdvance(shown.id)}
         onExpandHold={onHold}
       />
-      <NarrationItemView item={shown} half="cards" nowMs={now} onAdvance={() => onAdvance(shown.id)} />
+      <NarrationItemView
+        item={shown}
+        ownerName={ownerNames?.[shown.side]}
+        half="cards"
+        nowMs={now}
+        onAdvance={() => onAdvance(shown.id)}
+      />
     </div>
   );
   return (
@@ -640,6 +670,7 @@ export function NarrationStack({
           <PeekLine
             key={textItems.at(-1)?.id}
             items={textItems}
+            ownerNames={ownerNames}
             label={t("notice.expand")}
             nowMs={now}
             onOpen={() => setExpanded(true)}

@@ -108,6 +108,7 @@ import { appFusionLive } from "./screen/model/appFusionLive";
 import { memoryPreviewInputs } from "./screen/model/memoryPreviewInputs";
 import { orderHandCandidatesFirst } from "@/game/screen/model/orderHandCandidatesFirst";
 import { spotlightRequest } from "./screen/model/spotlightRequest";
+import { getFieldCopyLabels } from "@/game/screen/model/getFieldCopyLabels";
 import { triggerDetailsFor } from "./screen/model/triggerDetails";
 import { combatAnswers } from "./screen/combatAnswers";
 import { playChoiceAnswers } from "./screen/playChoiceAnswers";
@@ -200,7 +201,7 @@ import { pendingFateBadges } from "./pendingFate";
 import { useEffectConfirmationHold } from "./effectConfirmationHold";
 import { findEffectSourceMarks } from "@/game/effectMarks/findEffectSourceMarks";
 import { useFieldReferenceVisible } from "@/design/fieldReference/useFieldReferenceVisible";
-import { FieldReferenceForcedContext } from "@/design/fieldReference/FieldReferenceForcedContext";
+import { FieldCopyLabelsContext } from "@/design/fieldReference/FieldCopyLabelsContext";
 
 export type SeriesDeckPickerParams = Pick<
   SeriesDeckDialogProps,
@@ -208,6 +209,7 @@ export type SeriesDeckPickerParams = Pick<
 >;
 
 const SERIES_HOP_DELAY_MS = 1500;
+const NO_FIELD_COPY_LABELS: ReadonlyMap<string, string> = new Map();
 
 type GameScreenProps = Omit<
   Parameters<typeof GameScreenSession>[0],
@@ -1853,6 +1855,7 @@ function GameScreenSession({
   const triggerNeedsFieldReferences = triggerDetails.some(
     (detail) => detail.fieldReference !== undefined || detail.subjectFieldReference !== undefined,
   );
+  const fieldCopyLabels = triggerNeedsFieldReferences ? getFieldCopyLabels([you, opp]) : NO_FIELD_COPY_LABELS;
   const effectSourceMarks = findEffectSourceMarks({
     events,
     presentedStateVersion: cues.presentedStateVersion,
@@ -2556,9 +2559,9 @@ function GameScreenSession({
   );
   return (
     <>
-      <FieldReferenceForcedContext.Provider value={triggerNeedsFieldReferences}>
+      <FieldCopyLabelsContext.Provider value={fieldCopyLabels}>
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
-      </FieldReferenceForcedContext.Provider>
+      </FieldCopyLabelsContext.Provider>
       {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
         <MatchConnectionNotice connection={liveConnection} />
       ) : null}

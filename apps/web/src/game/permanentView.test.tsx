@@ -5,6 +5,7 @@ import { CardInstance, EffectDuration, Permanent } from "@aegis/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n";
 import { PermanentView } from "./piece";
+import { FieldCopyLabelsContext } from "@/design/fieldReference/FieldCopyLabelsContext";
 import { setFieldReferenceVisible } from "@/design/fieldReference/setFieldReferenceVisible";
 
 afterEach(() => cleanup());
@@ -706,6 +707,20 @@ it("hides field references from the card name by default and keeps them accessib
   );
   expect(screen.queryByText("#18")).toBeNull();
   expect(screen.getByRole("button", { name: /Field reference #18/ })).toBeTruthy();
+});
+
+it("prints the copy number a pending effect choice uses instead of the permanent ID", () => {
+  const perm = opponentWithDpDown();
+  perm.permanentId = "perm-18";
+  render(
+    <I18nProvider>
+      <FieldCopyLabelsContext.Provider value={new Map([["perm-18", "#2"]])}>
+        <PermanentView perm={perm} onClick={vi.fn<() => void>()} />
+      </FieldCopyLabelsContext.Provider>
+    </I18nProvider>,
+  );
+  expect(screen.getByText("#2")).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Field reference #2/ })).toBeTruthy();
 });
 
 it("prefixes the card name with the first field reference and keeps every reference accessible", () => {

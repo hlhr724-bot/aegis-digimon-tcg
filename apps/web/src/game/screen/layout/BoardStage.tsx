@@ -850,6 +850,10 @@ export function BoardStage({
             {!resultShown ? (
               <NarrationStack
                 narration={shownNarration}
+                ownerNames={{
+                  [Side.Viewer]: readouts.seatNames[viewerSeat],
+                  [Side.Opponent]: readouts.seatNames[other],
+                }}
                 rejection={cues.rejection}
                 compact={layout.collapseNotices}
                 promptSourceCardId={promptSourceCardId}

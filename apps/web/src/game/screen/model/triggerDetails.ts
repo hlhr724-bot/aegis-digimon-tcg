@@ -6,6 +6,7 @@ import { playerFacingEffectClause, type TriggerDetail } from "../../overlay";
 import type { Translate } from "../../../i18n";
 import { findTriggerSource, type TriggerSource } from "@/game/screen/model/findTriggerSource";
 import { formatFieldReference } from "@/design/fieldReference/formatFieldReference";
+import { getFieldCopyLabels } from "@/game/screen/model/getFieldCopyLabels";
 
 export function triggerDetailsFor({
   decision,
@@ -25,6 +26,9 @@ export function triggerDetailsFor({
   showFieldReferences?: boolean;
 }): TriggerDetail[] {
   if (decision?.kind !== "orderTriggers") return [];
+  const copyLabels = getFieldCopyLabels([viewer, opponent]);
+  const getReference = (permanentId: string): string | undefined =>
+    showFieldReferences ? formatFieldReference(permanentId) : copyLabels.get(permanentId);
   return (decision.options?.triggerKeys ?? []).map((key, index) => {
     const source = findTriggerSource({
       instanceId: parseTriggerKey(key).instanceId,
@@ -43,14 +47,13 @@ export function triggerDetailsFor({
       }) ?? getCardDefinition(cardId)?.effectText;
     const fieldReference =
       source?.zone === Zone.BattleArea && (showFieldReferences || source.copies > 1)
-        ? formatFieldReference(source.permanentId)
+        ? getReference(source.permanentId)
         : undefined;
     const subject = findTriggerSubject({
       permanentId: decision.options?.triggerSubjectPermanentIds?.[index],
       players: [viewer, opponent],
     });
-    const subjectFieldReference =
-      subject && (showFieldReferences || subject.copies > 1) ? formatFieldReference(subject.permanentId) : undefined;
+    const subjectFieldReference = subject && getReference(subject.permanentId);
     return {
       ...(subject
         ? {
@@ -78,7 +81,7 @@ type FindTriggerSubjectParams = {
 function findTriggerSubject({
   permanentId,
   players,
-}: FindTriggerSubjectParams): { permanentId: string; cardId: string; copies: number } | undefined {
+}: FindTriggerSubjectParams): { permanentId: string; cardId: string } | undefined {
   if (!permanentId) {
     return undefined;
   }
@@ -87,11 +90,7 @@ function findTriggerSubject({
     const subject = permanents.find((permanent) => permanent?.permanentId === permanentId);
     const cardId = subject?.topCard?.cardId;
     if (cardId) {
-      return {
-        permanentId,
-        cardId,
-        copies: player.battleArea.filter((permanent) => permanent?.topCard?.cardId === cardId).length,
-      };
+      return { permanentId, cardId };
     }
   }
   return undefined;
