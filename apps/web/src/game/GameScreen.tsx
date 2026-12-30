@@ -150,6 +150,7 @@ import { useTurnAttentionSound } from "./useTurnAttentionSound";
 import { useDecisionPing } from "@/game/useDecisionPing";
 import { resolveDecisionPromptKeys } from "@/game/resolveDecisionPromptKeys";
 import { isDecisionPingEnabled } from "@/design/decisionPing";
+import { useUnansweredPromptReport } from "@/game/useUnansweredPromptReport";
 import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { useTitleAlert } from "@/game/useTitleAlert";
 import { useLowTimeWarning } from "@/game/useLowTimeWarning";
@@ -881,6 +882,21 @@ function GameScreenSession({
   const lowTimeWarning = useLowTimeWarning({ state, viewerSeat, spectating });
   const viewerTimerRunning =
     !spectating && state?.matchTimer === true && !state.gameOver && state.timerActiveSeat === viewerSeat;
+  const viewerPendingDecision = state?.pendingDecision;
+  useUnansweredPromptReport({
+    prompt:
+      !spectating &&
+      status === "connected" &&
+      !state?.gameOver &&
+      viewerPendingDecision?.seat === viewerSeat &&
+      viewerPendingDecision.kind !== "mulligan"
+        ? viewerPendingDecision
+        : undefined,
+    received: decision !== undefined && decision.decisionId === viewerPendingDecision?.decisionId,
+    heldByAnimation: cues.decisionAnimationsPending,
+    roomId: room?.roomId,
+    matchId: state?.matchLogId,
+  });
   const viewerPromptKey = cues.decisionAnimationsPending
     ? undefined
     : decisionPendingForViewer
