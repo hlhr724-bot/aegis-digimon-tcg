@@ -380,16 +380,12 @@ export function BoardSelectionRail({
       <DecisionBoardReturn
         returnControlRef={returnControlRef}
         onReturn={() => setIsViewingBoard(false)}
-        selection={
-          fieldSelection || attackSelection
-            ? {
-                status: detail,
-                confirmLabel: resolvedConfirmLabel,
-                canConfirm: pickCount > 0 && canConfirm,
-                onConfirm,
-              }
-            : undefined
-        }
+        selection={{
+          status: detail,
+          confirmLabel: resolvedConfirmLabel,
+          canConfirm: pickCount > 0 && canConfirm,
+          onConfirm,
+        }}
       />
     );
   }
