@@ -118,9 +118,9 @@ describe("the custom cards staff panels", () => {
       button: "Approve",
       decision: "approve",
       note: "  Nice set  ",
-      request: { decision: "approve", note: "Nice set" },
+      request: { decision: "approve", expectedBuild: 5, note: "Nice set" },
     },
-    { button: "Decline", decision: "reject", note: " ", request: { decision: "reject" } },
+    { button: "Decline", decision: "reject", note: " ", request: { decision: "reject", expectedBuild: 5 } },
   ])("send the $decision decision and remove the request", async ({ button, note, request }) => {
     stubLists({ reported: [] });
     const decideListing = vi.spyOn(customCardsApi, "decideListing").mockResolvedValue(null);
@@ -145,6 +145,28 @@ describe("the custom cards staff panels", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("That did not work.");
     expect(screen.getByText("Tidebreak")).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Approve" }).disabled).toBe(false);
+  });
+
+  it("show the new version and ask for a new decision when the set changed", async () => {
+    const newSet = buildSet({ latestBuild: { ...buildSet().latestBuild, build: 6, cardCount: 13 } });
+    stubLists({ sets: [newSet], reported: [] });
+    vi.mocked(customCardsApi.listListingRequests).mockResolvedValueOnce({
+      requests: [{ set: buildSet(), requestedAt: REQUESTED_AT }],
+    });
+    const decideListing = vi
+      .spyOn(customCardsApi, "decideListing")
+      .mockRejectedValueOnce(new AccountApiError(409, "reports_changed"))
+      .mockResolvedValue(null);
+    renderPanels();
+    fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
+    expect(await screen.findByText(/13 cards/)).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("This case changed");
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(await screen.findByText("Custom set listing requests (0)")).toBeTruthy();
+    expect(decideListing).toHaveBeenLastCalledWith({
+      setId: "K7M4Q2XP",
+      request: { decision: "approve", expectedBuild: 6 },
+    });
   });
 
   it("show every report and dismiss them together", async () => {

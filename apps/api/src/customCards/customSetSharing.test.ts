@@ -160,7 +160,7 @@ describe("custom set listing", () => {
           method: "POST",
           path: decision,
           user: staff,
-          body: { decision: "reject", note: "Add a cover." },
+          body: { decision: "reject", expectedBuild: 1, note: "Add a cover." },
         })
       ).status,
     ).toBe(204);
@@ -170,7 +170,7 @@ describe("custom set listing", () => {
     });
     expect(await search()).toEqual([]);
     await server.read({ method: "PUT", path: listing, user: author });
-    const approve = { method: "POST", path: decision, body: { decision: "approve" } };
+    const approve = { method: "POST", path: decision, body: { decision: "approve", expectedBuild: 1 } };
     expect((await server.call({ ...approve, user: author })).status).toBe(403);
     expect((await server.call({ ...approve, user: staff })).status).toBe(204);
     expect(await server.read(requests)).toEqual({ requests: [] });
@@ -180,6 +180,25 @@ describe("custom set listing", () => {
       note: null,
     });
     expect(await search()).toEqual([]);
+  });
+
+  it("refuses a decision about a version that is no longer the published one", async () => {
+    const setId = await server.createPublishedSet({ user: author });
+    await server.read({ method: "PUT", path: `/account/custom-sets/${setId}/listing`, user: author });
+    await server.addCard({ user: author, setId, cardNumber: 2 });
+    const { build } = await server.publish({ user: author, setId });
+    const decide = (expectedBuild?: number) => ({
+      method: "POST",
+      path: `/account/admin/custom-sets/${setId}/listing`,
+      user: staff,
+      body: { decision: "approve", expectedBuild },
+    });
+    expect(await server.getFailure(decide(1))).toEqual({ status: 409, error: "reports_changed" });
+    expect(await server.getFailure(decide())).toEqual({ status: 400, error: "invalid_request" });
+    expect(await search()).toEqual([]);
+    expect((await server.call(decide(build))).status).toBe(204);
+    expect(await search()).toEqual(["Tidebreakers"]);
+    expect(await server.getFailure(decide(build))).toEqual({ status: 404, error: "set_not_found" });
   });
 
   it("searches listed sets and sorts them by newest and most recently played", async () => {

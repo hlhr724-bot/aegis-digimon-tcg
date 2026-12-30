@@ -1,10 +1,13 @@
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { CustomListingDecision } from "@aegis/shared/customCards/CustomListingDecision";
 import type { CustomReportsRevision } from "@aegis/shared/customCards/CustomModerationContracts";
 import { CustomReportResolution } from "@aegis/shared/customCards/CustomReportResolution";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
+import { isCustomBuildNumber } from "@aegis/shared/customCards/isCustomBuildNumber";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import type { CustomCardRouter } from "#api/customCards/createCustomCardRouter";
+import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { CustomModerationStore } from "#api/customCards/CustomModerationStore";
 import { getCustomSetIdParameter } from "#api/customCards/getCustomSetIdParameter";
 import { parseCustomChoice } from "#api/customCards/parseCustomChoice";
@@ -25,10 +28,17 @@ export function installStaffCustomSetRoutes({ router, accounts }: Params): void 
   installStaffRoute({
     name: "decideListing",
     handler: async ({ req }) => {
-      const { decision, note } = parseCustomRequestBody(req.body);
+      const { decision, expectedBuild, note } = parseCustomRequestBody(req.body);
+      if (!isCustomBuildNumber(expectedBuild)) {
+        throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+      }
       await moderation.decideListing({
         setId: getCustomSetIdParameter(req),
-        input: { decision: parseCustomChoice({ value: decision, entries: CustomListingDecision }), ...parseNote(note) },
+        input: {
+          decision: parseCustomChoice({ value: decision, entries: CustomListingDecision }),
+          expectedBuild,
+          ...parseNote(note),
+        },
       });
       return null;
     },

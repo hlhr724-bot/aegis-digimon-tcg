@@ -125,7 +125,7 @@ export async function startCustomCardsServer() {
       method: "POST",
       path: `/account/admin/custom-sets/${setId}/listing`,
       user: staff,
-      body: { decision: "approve" },
+      body: { decision: "approve", expectedBuild: 1 },
     });
     return setId;
   }
@@ -139,6 +139,7 @@ export async function startCustomCardsServer() {
   }
 
   return {
+    url,
     accounts,
     createUser,
     call,

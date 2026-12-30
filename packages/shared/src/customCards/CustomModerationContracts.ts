@@ -51,6 +51,7 @@ export interface CustomListingRequestsResponse {
 }
 
 export interface DecideCustomListingRequest {
+  expectedBuild: number;
   decision: CustomListingDecision;
   note?: string;
 }

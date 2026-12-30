@@ -154,25 +154,33 @@ export class CustomModerationStore {
   async decideListing({ setId, input }: ListingParams): Promise<void> {
     await this.accounts.ensureReady();
     const isApproved = input.decision === CustomListingDecision.APPROVE.value;
+    const openCondition = `id=$1 AND deleted_at IS NULL AND moderation_state=$2 AND visibility<>$3
+      AND (listing_status=$4 OR (listing_status=$5 AND $6::boolean))`;
+    const openValues = [
+      setId,
+      CustomSetModerationState.OK.value,
+      CustomSetVisibility.DRAFT.value,
+      CustomListingStatus.PENDING.value,
+      CustomListingStatus.APPROVED.value,
+      !isApproved,
+    ];
     const decided = await this.accounts.pool.query(
-      `UPDATE custom_sets SET listing_status=$2, listing_note=$3, visibility=$4, listed_at=$5
-       WHERE id=$1 AND deleted_at IS NULL AND moderation_state=$6 AND visibility<>$7
-         AND (listing_status=$8 OR (listing_status=$9 AND $10::boolean))`,
+      `UPDATE custom_sets SET listing_status=$7, listing_note=$8, visibility=$9, listed_at=$10
+       WHERE ${openCondition} AND published_build=$11`,
       [
-        setId,
+        ...openValues,
         isApproved ? CustomListingStatus.APPROVED.value : CustomListingStatus.REJECTED.value,
         input.note ?? null,
         isApproved ? CustomSetVisibility.LISTED.value : CustomSetVisibility.UNLISTED.value,
         isApproved ? Date.now() : null,
-        CustomSetModerationState.OK.value,
-        CustomSetVisibility.DRAFT.value,
-        CustomListingStatus.PENDING.value,
-        CustomListingStatus.APPROVED.value,
-        !isApproved,
+        input.expectedBuild,
       ],
     );
     if (decided.rowCount !== 1) {
-      throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
+      const open = await this.accounts.pool.query(`SELECT 1 FROM custom_sets WHERE ${openCondition}`, openValues);
+      throw new CustomCardsFailure(
+        open.rowCount ? CustomCardsError.REPORTS_CHANGED.value : CustomCardsError.SET_NOT_FOUND.value,
+      );
     }
   }
 }

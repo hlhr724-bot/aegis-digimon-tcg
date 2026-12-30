@@ -89,7 +89,7 @@ export const customCardsKo: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.invalidFacts": "올바르지 않은 카드 정보가 있습니다. 표시된 항목을 확인하세요.",
   "customCards.error.setNotFound": "이 세트를 사용할 수 없습니다. 작성자에게 새 링크를 요청하세요.",
   "customCards.error.setChanged": "다른 탭에서 세트가 변경되었습니다. 다시 저장하기 전에 세트를 새로고침하세요.",
-  "customCards.error.reportsChanged": "신고 상황이 바뀌어 결정이 저장되지 않았습니다. 업데이트된 목록을 확인하세요.",
+  "customCards.error.reportsChanged": "이 건의 상황이 바뀌어 결정이 저장되지 않았습니다. 업데이트된 목록을 확인하세요.",
   "customCards.error.cardChanged": "카드가 변경되었습니다. 세트를 다시 불러온 후 저장하세요.",
   "customCards.error.cardNotFound": "이 카드는 세트에 없습니다.",
   "customCards.error.deckNotFound": "이 덱을 사용할 수 없습니다.",
