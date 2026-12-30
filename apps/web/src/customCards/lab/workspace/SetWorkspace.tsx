@@ -3,6 +3,7 @@ import { canAddCustomCard } from "@aegis/shared/customCards/canAddCustomCard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
+import type { CustomKeyword } from "@aegis/shared/customCards/CustomKeywordContracts";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
@@ -24,6 +25,7 @@ import { WorkspaceCards } from "@/customCards/lab/workspace/WorkspaceCards";
 import { WorkspaceDecks } from "@/customCards/lab/workspace/WorkspaceDecks";
 import { WorkspaceDialog } from "@/customCards/lab/workspace/WorkspaceDialog";
 import { WorkspaceHeader } from "@/customCards/lab/workspace/WorkspaceHeader";
+import { WorkspaceKeywords } from "@/customCards/lab/workspace/WorkspaceKeywords";
 import { WorkspaceTab } from "@/customCards/lab/workspace/WorkspaceTab";
 import { WorkspaceVersions } from "@/customCards/lab/workspace/WorkspaceVersions";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
@@ -40,7 +42,11 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & {
 };
 
 type AddedCards = { set: OwnCustomSet; count: number; remainingText: string };
-type Deletion = { kind: "card"; card: CustomSetCard } | { kind: "deck"; deck: CustomShowcaseDeck } | { kind: "set" };
+type Deletion =
+  | { kind: "card"; card: CustomSetCard }
+  | { kind: "deck"; deck: CustomShowcaseDeck }
+  | { kind: "keyword"; keyword: CustomKeyword }
+  | { kind: "set" };
 
 export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const { t } = useTranslation();
@@ -55,7 +61,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const [message, setMessage] = useState<string>();
   const dismissMessage = useCallback(() => setMessage(undefined), []);
   const { isTesting, testWithBot, feedback } = useBotPreview({ set, navigate });
-  const { setId, setCode, name, cards, showcaseDecks, builds, moderation } = set;
+  const { setId, setCode, name, cards, showcaseDecks, keywords, builds, moderation } = set;
   const isBlocked = moderation.state === CustomSetModerationState.BLOCKED.value;
   const publishedCount = builds.filter(({ kind }) => kind === CustomBuildKind.PUBLISHED.value).length;
   const openPublish = () => setDialog(WorkspaceDialog.PUBLISH.value);
@@ -130,6 +136,22 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
         />
       );
     }
+    if (pending.kind === "keyword") {
+      const { keywordId, name: keywordName } = pending.keyword;
+      return (
+        <ConfirmDialog
+          title={t("cardLab.workspace.deleteCardTitle", { name: keywordName })}
+          body={t("cardLab.keywords.deleteBody")}
+          confirmLabel={t("cardLab.keywords.delete")}
+          cancelLabel={t("cardLab.keywords.keep")}
+          onClose={cancelDeletion}
+          onConfirm={async () => {
+            await customCardsApi.deleteKeyword({ setId, keywordId });
+            await finishDeletion(keywordName);
+          }}
+        />
+      );
+    }
     return (
       <ConfirmDialog
         title={t("cardLab.workspace.deleteCardTitle", { name })}
@@ -174,6 +196,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
         tabs={[
           { value: WorkspaceTab.CARDS.value, label: t("cardLab.set.tabCards"), count: cards.length },
           { value: WorkspaceTab.DECKS.value, label: t("cardLab.set.tabDecks"), count: showcaseDecks.length },
+          { value: WorkspaceTab.KEYWORDS.value, label: t("cardLab.keywords.tab"), count: keywords.length },
           { value: WorkspaceTab.VERSIONS.value, label: t("cardLab.set.tabVersions"), count: publishedCount },
           { value: WorkspaceTab.ABOUT.value, label: t("cardLab.workspace.about") },
         ]}
@@ -200,6 +223,16 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
           />
         ) : null}
         {tab === WorkspaceTab.VERSIONS.value ? <WorkspaceVersions set={set} /> : null}
+        <div hidden={tab !== WorkspaceTab.KEYWORDS.value}>
+          <WorkspaceKeywords
+            set={set}
+            navigate={navigate}
+            onChanged={onChanged}
+            onSaved={() => setMessage(t("customCards.status.saved"))}
+            onDelete={(keyword) => setDeletion({ kind: "keyword", keyword })}
+            onShow={() => setTab(WorkspaceTab.KEYWORDS.value)}
+          />
+        </div>
         <div hidden={tab !== WorkspaceTab.ABOUT.value}>
           <WorkspaceAbout
             set={set}

@@ -200,6 +200,23 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Ini menghapus draf dan halaman set Anda. Ruang yang sedang buka dan replay tersimpan tetap menyimpan versi yang sudah diterbitkan.",
   "cardLab.workspace.keepSet": "Pertahankan set",
+  "cardLab.keywords.tab": "Keyword",
+  "cardLab.keywords.lead": "Buat keyword seperti {example} dan pakai di kartu set ini.",
+  "cardLab.keywords.full": "Set ini memiliki {count} keyword, jumlah maksimumnya. Hapus satu untuk memberi ruang.",
+  "cardLab.keywords.add": "Tambah keyword",
+  "cardLab.keywords.edit": "Edit keyword",
+  "cardLab.keywords.name": "Nama",
+  "cardLab.keywords.nameHint": "Kartu menampilkannya sebagai {keyword}.",
+  "cardLab.keywords.nameInvalid":
+    "Gunakan huruf dan angka. Nama keyword resmi atau keyword lain di set ini tidak diizinkan.",
+  "cardLab.keywords.reminder": "Penjelasan",
+  "cardLab.keywords.reminderHint": "Pemain membaca teks ini di kartu dan selama pertandingan.",
+  "cardLab.keywords.effects": "Efek",
+  "cardLab.keywords.effectsHint":
+    "Aegis menjalankan efek ini di setiap kartu yang memiliki keyword ini. Tanpa efek, pemain mengikuti penjelasannya sendiri.",
+  "cardLab.keywords.delete": "Hapus keyword",
+  "cardLab.keywords.keep": "Simpan keyword",
+  "cardLab.keywords.deleteBody": "Kartu yang memakai keyword ini berhenti berfungsi sampai Anda mengubahnya.",
   "cardLab.blocker.noCards": "Tambahkan minimal satu kartu",
   "cardLab.blocker.faceMissing": "Gambar kartu belum ada. Buka kartu lalu simpan.",
   "cardLab.blocker.artMissing": "Ilustrasi belum ada. Tambahkan gambar atau pilih tanpa gambar.",

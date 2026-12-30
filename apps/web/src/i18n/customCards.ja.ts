@@ -108,6 +108,11 @@ export const customCardsJa: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "先にこのセットを公開してください。",
   "customCards.error.ownSet": "これはあなた自身のセットです。",
   "customCards.error.copyNotAllowed": "このセットは現在コピーできません。",
+  "customCards.error.cardNumberTaken":
+    "この番号は別のカードが使用中か、削除したカードで使用済みです。別の番号を選んでください。",
+  "customCards.error.cardNumberLocked": "公開済みカードの番号は変わりません。",
+  "customCards.error.invalidKeyword": "このキーワードは無効です。名前と効果を確認してください。",
+  "customCards.error.keywordNotFound": "このキーワードはセットにありません。",
   "customCards.mode.printedOnlyCount": "記載のみ：{count}",
   "customCards.halfScripted.printedOnly": "記載のみ：対戦中に処理されることはありません",
 };

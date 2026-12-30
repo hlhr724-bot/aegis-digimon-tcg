@@ -98,12 +98,14 @@ describe("parts an author can add to an effect", () => {
         effectIndex: 0,
       })
         .filter(({ kind }) => kind === "cards")
-        .flatMap(listCardsChanges)
+        .flatMap((place) => listCardsChanges({ place }))
         .flatMap(({ changes }) => Object.entries(changes))
         .flatMap(([key, value]) => [value].flat().map((entry) => `${key}:${getSortedJson(entry)}`)),
     ].filter((part) => !found.has(part));
     const missingZones = zonePlaces.flatMap(({ zone, places }) =>
-      places.map((place) => `${place}:${zone}`).filter((entry) => !zones.has(entry)),
+      places
+        .map((place) => `${place.replace("GainCustomKeyword.", "GainKeyword.")}:${zone}`)
+        .filter((entry) => !zones.has(entry)),
     );
     expect({ missing, missingZones }).toEqual({ missing: [], missingZones: [] });
   });

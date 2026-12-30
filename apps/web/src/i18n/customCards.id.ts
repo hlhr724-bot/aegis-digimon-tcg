@@ -105,6 +105,11 @@ export const customCardsId: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "Terbitkan set ini terlebih dahulu.",
   "customCards.error.ownSet": "Ini set milik Anda sendiri.",
   "customCards.error.copyNotAllowed": "Set ini tidak dapat disalin saat ini.",
+  "customCards.error.cardNumberTaken":
+    "Kartu lain memakai nomor ini, atau kartu yang dihapus pernah memakainya. Pilih nomor lain.",
+  "customCards.error.cardNumberLocked": "Kartu yang sudah diterbitkan tetap memakai nomornya.",
+  "customCards.error.invalidKeyword": "Keyword ini tidak valid. Periksa nama dan efeknya.",
+  "customCards.error.keywordNotFound": "Keyword ini tidak ada di set.",
   "customCards.mode.printedOnlyCount": "Hanya tercetak: {count}",
   "customCards.halfScripted.printedOnly": "Hanya tercetak: ini tidak pernah berjalan dalam pertandingan",
 };

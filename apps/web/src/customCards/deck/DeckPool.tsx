@@ -35,9 +35,9 @@ type Props = {
 };
 
 function getSetCards({ customBuild, cardNumbers }: CustomDeckSet): CardDefinition[] {
-  return [...cardNumbers].flatMap(
-    (cardNumber) => getCardDefinition(formatCustomCardId({ ...customBuild, cardNumber })) ?? [],
-  );
+  return [...cardNumbers]
+    .flatMap((cardNumber) => getCardDefinition(formatCustomCardId({ ...customBuild, cardNumber })) ?? [])
+    .filter(({ isToken }) => !isToken);
 }
 
 function getOfficialCards(): CardDefinition[] {

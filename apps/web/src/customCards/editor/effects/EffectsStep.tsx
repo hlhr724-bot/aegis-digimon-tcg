@@ -626,6 +626,7 @@ export function EffectsStep({
                       ) : (
                         <SentenceEffects
                           script={shownScript}
+                          rules={script.rules}
                           section={section}
                           effectIndexes={row.effectIndexes}
                           sentence={row.clause.text}
@@ -660,6 +661,7 @@ export function EffectsStep({
                     <div className="cc-sentence-effect">
                       <SentenceEffects
                         script={shownScript}
+                        rules={script.rules}
                         section={section}
                         effectIndexes={otherEffectIndexes}
                         messages={messages}

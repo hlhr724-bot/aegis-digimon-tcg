@@ -4,6 +4,7 @@ import type {
   SuggestCustomScriptRequest,
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import type { CustomScriptTextValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import type { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
@@ -34,6 +35,7 @@ type ScriptRevision = {
 };
 
 export type ScriptDraft = {
+  rules?: CustomScriptRules;
   text: string;
   origin: ScriptOrigin;
   validation?: CustomScriptTextValidation;

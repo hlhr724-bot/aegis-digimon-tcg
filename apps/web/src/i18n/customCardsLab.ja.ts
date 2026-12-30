@@ -198,6 +198,23 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "下書きとセットページが削除されます。進行中のルームと保存済みリプレイには公開済みのバージョンが残ります。",
   "cardLab.workspace.keepSet": "セットを残す",
+  "cardLab.keywords.tab": "キーワード",
+  "cardLab.keywords.lead": "{example}のようなキーワードを作り、このセットのカードで使えます。",
+  "cardLab.keywords.full": "このセットのキーワードは上限の{count}個です。追加するには1つ削除してください。",
+  "cardLab.keywords.add": "キーワードを追加",
+  "cardLab.keywords.edit": "キーワードを編集",
+  "cardLab.keywords.name": "名前",
+  "cardLab.keywords.nameHint": "カードには{keyword}と表示されます。",
+  "cardLab.keywords.nameInvalid":
+    "文字と数字を使ってください。公式キーワードや、このセットの別のキーワードと同じ名前は使えません。",
+  "cardLab.keywords.reminder": "説明",
+  "cardLab.keywords.reminderHint": "プレイヤーはカード上と対戦中にこの文章を読めます。",
+  "cardLab.keywords.effects": "効果",
+  "cardLab.keywords.effectsHint":
+    "Aegisは、このキーワードを持つ各カードでこれらの効果を実行します。効果がない場合は、プレイヤー自身が説明に従います。",
+  "cardLab.keywords.delete": "キーワードを削除",
+  "cardLab.keywords.keep": "キーワードを残す",
+  "cardLab.keywords.deleteBody": "このキーワードを使うカードは、変更するまで機能しなくなります。",
   "cardLab.blocker.noCards": "カードを1枚以上追加してください",
   "cardLab.blocker.faceMissing": "カード画像がありません。カードを開いて保存してください。",
   "cardLab.blocker.artMissing": "イラストがありません。画像を追加するか、画像なしを選んでください。",

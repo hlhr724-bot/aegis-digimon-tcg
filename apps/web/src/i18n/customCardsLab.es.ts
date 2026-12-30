@@ -197,6 +197,24 @@ export const customCardsLabEs: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Esto quita tu borrador y la página del set. Las salas abiertas y los replays guardados conservan las versiones publicadas.",
   "cardLab.workspace.keepSet": "Conservar set",
+  "cardLab.keywords.tab": "Palabras clave",
+  "cardLab.keywords.lead": "Crea una palabra clave como {example} y úsala en las cartas de este set.",
+  "cardLab.keywords.full":
+    "Este set tiene {count} palabras clave, el máximo permitido. Elimina una para hacer espacio.",
+  "cardLab.keywords.add": "Añadir palabra clave",
+  "cardLab.keywords.edit": "Editar palabra clave",
+  "cardLab.keywords.name": "Nombre",
+  "cardLab.keywords.nameHint": "Las cartas la muestran como {keyword}.",
+  "cardLab.keywords.nameInvalid":
+    "Usa letras y números. No se permite el nombre de una palabra clave oficial ni de otra de este set.",
+  "cardLab.keywords.reminder": "Explicación",
+  "cardLab.keywords.reminderHint": "Los jugadores leen este texto en la carta y durante la partida.",
+  "cardLab.keywords.effects": "Efectos",
+  "cardLab.keywords.effectsHint":
+    "Aegis ejecuta estos efectos en cada carta que tiene la palabra clave. Sin un efecto, los propios jugadores siguen la explicación.",
+  "cardLab.keywords.delete": "Eliminar palabra clave",
+  "cardLab.keywords.keep": "Conservar palabra clave",
+  "cardLab.keywords.deleteBody": "Las cartas que usan esta palabra clave dejan de funcionar hasta que las cambies.",
   "cardLab.blocker.noCards": "Añade al menos una carta",
   "cardLab.blocker.faceMissing": "Falta la imagen de la carta. Abre la carta y guárdala.",
   "cardLab.blocker.artMissing": "Falta el arte. Añade una imagen o elige sin imagen.",

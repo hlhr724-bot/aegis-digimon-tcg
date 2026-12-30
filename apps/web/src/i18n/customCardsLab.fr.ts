@@ -200,6 +200,25 @@ export const customCardsLabFr: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Cela supprime votre brouillon et la page du set. Les salons ouverts et les replays enregistrés gardent les versions publiées.",
   "cardLab.workspace.keepSet": "Garder le set",
+  "cardLab.keywords.tab": "Mots-clés",
+  "cardLab.keywords.lead": "Créez un mot-clé comme {example} et utilisez-le sur les cartes de ce set.",
+  "cardLab.keywords.full":
+    "Ce set contient {count} mots-clés, le maximum autorisé. Supprimez-en un pour faire de la place.",
+  "cardLab.keywords.add": "Ajouter un mot-clé",
+  "cardLab.keywords.edit": "Modifier le mot-clé",
+  "cardLab.keywords.name": "Nom",
+  "cardLab.keywords.nameHint": "Les cartes l’affichent ainsi : {keyword}.",
+  "cardLab.keywords.nameInvalid":
+    "Utilisez des lettres et des chiffres. Le nom d’un mot-clé officiel ou d’un autre mot-clé de ce set n’est pas autorisé.",
+  "cardLab.keywords.reminder": "Explication",
+  "cardLab.keywords.reminderHint": "Les joueurs lisent ce texte sur la carte et pendant la partie.",
+  "cardLab.keywords.effects": "Effets",
+  "cardLab.keywords.effectsHint":
+    "Aegis exécute ces effets sur chaque carte qui possède le mot-clé. Sans effet, les joueurs suivent eux-mêmes l’explication.",
+  "cardLab.keywords.delete": "Supprimer le mot-clé",
+  "cardLab.keywords.keep": "Garder le mot-clé",
+  "cardLab.keywords.deleteBody":
+    "Les cartes qui utilisent ce mot-clé ne fonctionnent plus tant que vous ne les modifiez pas.",
   "cardLab.blocker.noCards": "Ajoutez au moins une carte",
   "cardLab.blocker.faceMissing": "L’image de la carte manque. Ouvrez la carte et enregistrez-la.",
   "cardLab.blocker.artMissing": "L’illustration manque. Ajoutez une image ou choisissez sans image.",

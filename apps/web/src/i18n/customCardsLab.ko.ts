@@ -195,6 +195,23 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "초안과 세트 페이지가 제거됩니다. 열려 있는 방과 저장된 리플레이에는 게시된 버전이 유지됩니다.",
   "cardLab.workspace.keepSet": "세트 유지",
+  "cardLab.keywords.tab": "키워드",
+  "cardLab.keywords.lead": "{example} 같은 키워드를 만들어 이 세트의 카드에 사용하세요.",
+  "cardLab.keywords.full": "이 세트의 키워드는 최대 개수인 {count}개입니다. 추가하려면 하나를 삭제하세요.",
+  "cardLab.keywords.add": "키워드 추가",
+  "cardLab.keywords.edit": "키워드 편집",
+  "cardLab.keywords.name": "이름",
+  "cardLab.keywords.nameHint": "카드에 {keyword}로 표시됩니다.",
+  "cardLab.keywords.nameInvalid":
+    "문자와 숫자를 사용하세요. 공식 키워드나 이 세트의 다른 키워드와 같은 이름은 사용할 수 없습니다.",
+  "cardLab.keywords.reminder": "설명",
+  "cardLab.keywords.reminderHint": "플레이어가 카드와 대전 중에 이 글을 읽습니다.",
+  "cardLab.keywords.effects": "효과",
+  "cardLab.keywords.effectsHint":
+    "Aegis는 이 키워드를 가진 모든 카드에서 이 효과를 실행합니다. 효과가 없으면 플레이어가 직접 설명을 따릅니다.",
+  "cardLab.keywords.delete": "키워드 삭제",
+  "cardLab.keywords.keep": "키워드 유지",
+  "cardLab.keywords.deleteBody": "이 키워드를 사용하는 카드는 수정할 때까지 작동하지 않습니다.",
   "cardLab.blocker.noCards": "카드를 1장 이상 추가하세요",
   "cardLab.blocker.faceMissing": "카드 이미지가 없습니다. 카드를 열어 저장하세요.",
   "cardLab.blocker.artMissing": "일러스트가 없습니다. 이미지를 추가하거나 이미지 없음을 선택하세요.",

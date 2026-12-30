@@ -188,6 +188,23 @@ export const customCardsLabEn = {
   "cardLab.workspace.deleteSetBody":
     "This removes your draft and the set page. Open rooms and saved replays keep the published versions.",
   "cardLab.workspace.keepSet": "Keep set",
+  "cardLab.keywords.tab": "Keywords",
+  "cardLab.keywords.lead": "Create a keyword like {example} and use it on the cards of this set.",
+  "cardLab.keywords.full": "This set has {count} keywords, the most it can have. Delete one to make room.",
+  "cardLab.keywords.add": "Add a keyword",
+  "cardLab.keywords.edit": "Edit keyword",
+  "cardLab.keywords.name": "Name",
+  "cardLab.keywords.nameHint": "Cards show it as {keyword}.",
+  "cardLab.keywords.nameInvalid":
+    "Use letters and numbers. The name of an official keyword or of another keyword in this set is not allowed.",
+  "cardLab.keywords.reminder": "Explanation",
+  "cardLab.keywords.reminderHint": "Players read this text on the card and during the match.",
+  "cardLab.keywords.effects": "Effects",
+  "cardLab.keywords.effectsHint":
+    "Aegis runs these effects on each card that has the keyword. Without an effect, players follow the explanation themselves.",
+  "cardLab.keywords.delete": "Delete keyword",
+  "cardLab.keywords.keep": "Keep keyword",
+  "cardLab.keywords.deleteBody": "Cards that use this keyword stop working until you change them.",
   "cardLab.blocker.noCards": "Add at least one card",
   "cardLab.blocker.faceMissing": "Card image is missing. Open the card and save it.",
   "cardLab.blocker.artMissing": "Art is missing. Add an image or choose no image.",
