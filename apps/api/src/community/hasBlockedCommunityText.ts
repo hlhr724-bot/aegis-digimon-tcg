@@ -25,7 +25,7 @@ const profanity = new Profanity({
 });
 
 profanity.addWords(Object.values(naughtyWords).flat().map(normalizeText));
-profanity.removeWords(["보지"]);
+profanity.removeWords(["보지", "hard"]);
 profanity.addWords([
   "morte",
   "mortes",
