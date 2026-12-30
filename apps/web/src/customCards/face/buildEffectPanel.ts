@@ -5,6 +5,7 @@ import type { CustomCardTextTheme } from "@/customCards/face/buildTextLineComman
 import type { CustomCardFaceCommand } from "@/customCards/face/CustomCardFaceCommand";
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
+import { customCardFaceUpSecurityTag } from "@/customCards/face/customCardFaceUpSecurityTag";
 import { customCardKeywordTag } from "@/customCards/face/customCardKeywordTag";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
 import type { FittedSection, FittedSections } from "@/customCards/face/fitCustomCardSections";
@@ -18,6 +19,7 @@ const THEME: CustomCardTextTheme = {
   reminder: customCardFacePalette.textMuted,
   tags: {
     [CustomCardTextTone.TIMING.value]: { fill: "#1c4690", text: "#ffffff" },
+    [CustomCardTextTone.FACE_UP_SECURITY.value]: customCardFaceUpSecurityTag,
     [CustomCardTextTone.USE_LIMIT.value]: { fill: "#8f2740", text: "#ffffff" },
     [CustomCardTextTone.KEYWORD.value]: customCardKeywordTag,
   },

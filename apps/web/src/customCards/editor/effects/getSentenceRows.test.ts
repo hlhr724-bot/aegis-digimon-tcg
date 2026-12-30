@@ -289,6 +289,32 @@ describe("placing effects next to their sentences", () => {
     ]);
   });
 
+  it("puts a face-up security effect in the main text and the check in the security text", () => {
+    const check: CardEffect = { ...MEMORY, trigger: "Security", isSecurity: true };
+    const faceUp: CardEffect = { ...DRAW, trigger: "AllTurns", isSecurity: true };
+    const main: CardEffect = { ...DRAW, trigger: "Main" };
+    const unread = { match: CustomClauseMatch.NONE.value, effectCount: 0 };
+    const field: CustomScriptSuggestion = {
+      script: null,
+      isComplete: false,
+      clauses: [
+        createClause({ text: "[Main] Draw", ...unread }),
+        createClause({ text: "[Security] [All Turns] Dance", ...unread }),
+        createClause({ text: "[Security] Sing", section: CustomTextSection.SECURITY.value, ...unread }),
+      ],
+    };
+    const script: CompiledCard = { coverage: "full", residual: [], effects: [check, faceUp, main] };
+    expect(
+      getSentenceRows({ suggestion: field, script }).flatMap(({ section, rows }) =>
+        rows.map(({ effectIndexes }) => [section, ...effectIndexes]),
+      ),
+    ).toEqual([
+      ["effect", 2],
+      ["effect", 1],
+      ["security", 0],
+    ]);
+  });
+
   it("lists effects that fit no sentence apart", () => {
     const effects = [DRAW, MEMORY, JAMMING, DRAW, DRAW, DRAW];
     expect(readRows(effects)[0]).toEqual([[0], [3], [4], [1], [5]]);

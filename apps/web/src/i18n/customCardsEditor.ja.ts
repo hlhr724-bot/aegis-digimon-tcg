@@ -275,6 +275,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effect.addAnother": "別の効果を追加",
   "customCards.editor.effect.build": "この効果を組み立てる",
   "customCards.editor.effect.useSuggested": "Aegisの提案する効果を使う",
+  "customCards.editor.effect.faceUpSecurity": "このカードがセキュリティで表向きの間、有効です。",
   "customCards.editor.effect.noActions": "この効果にはまだ処理がありません。処理を追加してください。",
   "customCards.editor.effect.remove": "効果 {number} を削除",
   "customCards.editor.effect.addLimit": "回数制限を追加",

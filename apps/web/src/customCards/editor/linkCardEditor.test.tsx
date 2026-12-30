@@ -178,6 +178,40 @@ describe("Link cards in the card editor", () => {
     });
   });
 
+  it("builds a face-up security effect in the main text of an Option", async () => {
+    const text = "[Security] [All Turns] All of your Digimon sing.";
+    const facts = {
+      name: "Reef Field",
+      kind: CardKind.Option,
+      playCost: 2,
+      effectText: text,
+      securityEffectText: "[Security] ＜Draw 1＞",
+    };
+    const clauses = [
+      { section: CustomTextSection.EFFECT.value, text, match: CustomClauseMatch.NONE.value },
+      {
+        section: CustomTextSection.SECURITY.value,
+        text: facts.securityEffectText,
+        match: CustomClauseMatch.NONE.value,
+      },
+    ].map((clause) => ({ ...clause, effectCount: 0, cardIds: [], similar: [] }));
+    openCardEditor({
+      set: createSetWithFacts(facts),
+      cardNumber: 1,
+      suggest: () => ({ script: null, isComplete: false, clauses }),
+    });
+    await screen.findByLabelText("Card name");
+    openEffects();
+    const main = within(await screen.findByRole("region", { name: "Effect" }));
+    fireEvent.click(await main.findByRole("button", { name: "Build this effect" }));
+    expect(await main.findByText("During all turns")).toBeTruthy();
+    expect(main.getByText("Works while this card is face up in security.")).toBeTruthy();
+    expect(main.getByText("[Security]").dataset["faceUpSecurity"]).toBe("true");
+    const security = within(screen.getByRole("region", { name: "Security effect" }));
+    expect(security.getByText("[Security]").dataset["faceUpSecurity"]).toBeUndefined();
+    expect(security.getByRole("button", { name: "Build this effect" })).toBeTruthy();
+  });
+
   it("copies the link facts of an official Link card", async () => {
     const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1 });
     await screen.findByLabelText("Card name");

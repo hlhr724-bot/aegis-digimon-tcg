@@ -270,6 +270,7 @@ export const customCardsEditorEn = {
   "customCards.editor.effect.addAnother": "Add another effect",
   "customCards.editor.effect.build": "Build this effect",
   "customCards.editor.effect.useSuggested": "Use the effect Aegis knows",
+  "customCards.editor.effect.faceUpSecurity": "Works while this card is face up in security.",
   "customCards.editor.effect.noActions": "This effect does nothing yet. Add an action.",
   "customCards.editor.effect.remove": "Remove effect {number}",
   "customCards.editor.effect.addLimit": "Add a limit",

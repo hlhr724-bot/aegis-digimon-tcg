@@ -274,6 +274,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effect.addAnother": "다른 효과 추가",
   "customCards.editor.effect.build": "이 효과 구성하기",
   "customCards.editor.effect.useSuggested": "Aegis가 아는 효과 사용",
+  "customCards.editor.effect.faceUpSecurity": "이 카드가 시큐리티에 앞면으로 있는 동안 적용됩니다.",
   "customCards.editor.effect.noActions": "이 효과에는 아직 동작이 없습니다. 동작을 추가하세요.",
   "customCards.editor.effect.remove": "효과 {number} 제거",
   "customCards.editor.effect.addLimit": "제한 추가",

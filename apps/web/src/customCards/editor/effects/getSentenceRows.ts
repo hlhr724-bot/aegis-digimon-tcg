@@ -4,6 +4,8 @@ import type {
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { isFaceUpSecurityEffect } from "@aegis/shared/customCards/isFaceUpSecurityEffect";
+import { isFaceUpSecuritySentence } from "@aegis/shared/customCards/isFaceUpSecuritySentence";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
 import {
   bindSentenceRequirements,
@@ -93,16 +95,27 @@ function findRowWithRoom({ rows, effect }: PlacementParams): SentenceRow | undef
   );
 }
 
+function isSameSecurityKind({ clause, effect }: { clause: SuggestedClause; effect: CardEffect }): boolean {
+  const isFaceUp = isFaceUpSecuritySentence(clause.text);
+  const isCheck = !isFaceUp && isMainSecuritySentence(clause);
+  return isFaceUp === isFaceUpSecurityEffect(effect) && isCheck === (effect.trigger === "Security");
+}
+
 export function getSentenceRows({ suggestion, script, isDual = false }: Params): SectionRows[] {
   const allRows = listRows({ suggestion, script });
   const effects = script?.effects ?? [];
   const isSecurityInMainText =
-    allRows.some(({ clause }) => isMainSecuritySentence(clause)) &&
+    allRows.some(({ clause }) => isMainSecuritySentence(clause) && !isFaceUpSecuritySentence(clause.text)) &&
     !allRows.some(({ clause }) => clause.section === CustomTextSection.SECURITY.value);
+  const faceUpSections = new Set(
+    allRows.filter(({ clause }) => isFaceUpSecuritySentence(clause.text)).map(({ clause }) => clause.section),
+  );
+  const isFaceUpInSecurityText =
+    faceUpSections.has(CustomTextSection.SECURITY.value) && !faceUpSections.has(CustomTextSection.EFFECT.value);
   return Object.values(CustomTextSection).map(({ value: section }) => {
     const rows = allRows.filter(({ clause }) => clause.section === section);
     const indexes = effects.flatMap((effect, index) =>
-      getEffectSection({ effect, isDual, isSecurityInMainText }) === section ? [index] : [],
+      getEffectSection({ effect, isDual, isSecurityInMainText, isFaceUpInSecurityText }) === section ? [index] : [],
     );
     const unusedSuggestions = rows
       .filter((row) => !row.isPrintedOnly)
@@ -125,12 +138,11 @@ export function getSentenceRows({ suggestion, script, isDual = false }: Params):
     });
     const otherEffectIndexes = unplaced.filter((index) => {
       const effect = effects[index];
-      const isSecurity =
-        isSecurityInMainText && effect && getEffectSection({ effect, isDual }) === CustomTextSection.SECURITY.value;
       const row = findRowWithRoom({
-        rows: isSecurityInMainText
-          ? rows.filter(({ clause }) => isMainSecuritySentence(clause) === Boolean(isSecurity))
-          : rows,
+        rows:
+          effect && section === CustomTextSection.EFFECT.value
+            ? rows.filter(({ clause }) => isSameSecurityKind({ clause, effect }))
+            : rows,
         effect,
       });
       row?.effectIndexes.push(index);

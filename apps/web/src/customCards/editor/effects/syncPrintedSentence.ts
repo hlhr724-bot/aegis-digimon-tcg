@@ -1,10 +1,12 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type {
   CustomScriptSuggestion,
   SuggestedClause,
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
+import { isFaceUpSecuritySentence } from "@aegis/shared/customCards/isFaceUpSecuritySentence";
 import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
@@ -117,9 +119,14 @@ function printActions({ row, previous, edited, removedIndex, facts, suggestion }
   }
   const isDual = isDualDraft(facts);
   const isSecurityInMainText = isMainSecuritySentence(clause);
+  const isFaceUpInSecurityText =
+    clause.section === CustomTextSection.SECURITY.value && isFaceUpSecuritySentence(clause.text);
   const lines = indexes.map((index) => {
     const effect = edited.effects[index];
-    if (!effect || getEffectSection({ effect, isDual, isSecurityInMainText }) !== clause.section) {
+    if (
+      !effect ||
+      getEffectSection({ effect, isDual, isSecurityInMainText, isFaceUpInSecurityText }) !== clause.section
+    ) {
       return undefined;
     }
     return printEditedEffect({

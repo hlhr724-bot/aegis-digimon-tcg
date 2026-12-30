@@ -38,6 +38,18 @@ describe("suggesting a script from card text", () => {
     ]);
   });
 
+  it("reads a face-up security effect of the main text next to a security check", async () => {
+    const { script, isComplete } = await suggest({
+      effectText: "[Security] [All Turns] All of your [Royal Base] trait Digimon get +1000 DP.",
+      securityEffectText: "[Security] ＜Draw 1＞.",
+    });
+    expect(isComplete).toBe(true);
+    expect(script?.effects).toMatchObject([
+      { trigger: "AllTurns", isSecurity: true, actions: [{ kind: "ModifyDP", amount: 1000 }] },
+      { trigger: "Security", isSecurity: true, actions: [{ kind: "Draw", amount: 1 }] },
+    ]);
+  });
+
   it("changes the name and numbers of a digivolution cost that official cards vary", async () => {
     const { script, matches } = await suggest({ effectText: "[Digivolve] Lv.4 w/[Tidal Court] trait: Cost 6" });
     expect(matches).toEqual(["adapted"]);

@@ -257,6 +257,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.effect.addAnother": "再添加一个效果",
   "customCards.editor.effect.build": "构建此效果",
   "customCards.editor.effect.useSuggested": "使用 Aegis 识别的效果",
+  "customCards.editor.effect.faceUpSecurity": "此卡牌在安防区正面朝上时生效。",
   "customCards.editor.effect.noActions": "此效果尚未执行任何操作，请添加一个操作。",
   "customCards.editor.effect.remove": "移除效果 {number}",
   "customCards.editor.effect.addLimit": "添加次数限制",

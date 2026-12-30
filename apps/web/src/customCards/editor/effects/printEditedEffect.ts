@@ -1,4 +1,5 @@
 import type { ReadbackSegment } from "@aegis/shared/customCards/script/CustomScriptReadback";
+import { isFaceUpSecurityEffect } from "@aegis/shared/customCards/isFaceUpSecurityEffect";
 import { customScriptReadbackMessages } from "@aegis/shared/customCards/script/customScriptReadbackMessages";
 import { readCustomScript } from "@aegis/shared/customCards/script/readCustomScript";
 import { renderReadbackSegments } from "@aegis/shared/customCards/script/renderReadbackSegments";
@@ -27,7 +28,8 @@ function printSegments(segments: readonly ReadbackSegment[]): string {
 function printTiming(effect: CardEffect): string {
   const label = PRINTED_TIMING_LABELS[effect.trigger];
   const limit = effect.frequency ? FREQUENCIES[effect.frequency] : "";
-  return (label ? `[${label}]` : "") + limit;
+  const place = isFaceUpSecurityEffect(effect) && label ? "[Security] " : "";
+  return place + (label ? `[${label}]` : "") + limit;
 }
 
 function printBody(effect: CardEffect): string {

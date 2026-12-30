@@ -284,6 +284,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effect.addAnother": "Weiteren Effekt hinzufügen",
   "customCards.editor.effect.build": "Diesen Effekt bauen",
   "customCards.editor.effect.useSuggested": "Bekannten Aegis-Effekt verwenden",
+  "customCards.editor.effect.faceUpSecurity": "Wirkt, solange diese Karte offen in der Security liegt.",
   "customCards.editor.effect.noActions": "Dieser Effekt tut noch nichts. Fügen Sie eine Aktion hinzu.",
   "customCards.editor.effect.remove": "Effekt {number} entfernen",
   "customCards.editor.effect.addLimit": "Limit hinzufügen",

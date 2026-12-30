@@ -278,6 +278,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.effect.addAnother": "Tambah efek lain",
   "customCards.editor.effect.build": "Susun efek ini",
   "customCards.editor.effect.useSuggested": "Gunakan efek yang dikenal Aegis",
+  "customCards.editor.effect.faceUpSecurity": "Berlaku selama kartu ini terbuka di security.",
   "customCards.editor.effect.noActions": "Efek ini belum melakukan apa pun. Tambahkan aksi.",
   "customCards.editor.effect.remove": "Hapus efek {number}",
   "customCards.editor.effect.addLimit": "Tambah batas",

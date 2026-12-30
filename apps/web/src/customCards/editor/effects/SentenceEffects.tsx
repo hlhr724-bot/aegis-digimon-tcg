@@ -1,6 +1,7 @@
 import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import type { MissingRequirement, RequirementRange } from "@/customCards/editor/effects/bindSentenceRequirements";
+import { isFaceUpSecurityEffect } from "@aegis/shared/customCards/isFaceUpSecurityEffect";
 import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { useMemo, useRef, useState } from "react";
@@ -246,7 +247,14 @@ export function SentenceEffects({
   return (
     <div ref={rootRef} className="cc-section-effects" tabIndex={-1}>
       {effects.map(({ effect, index }) => (
-        <EffectBlock key={index} effect={effect} number={index + 1} messages={messages} editing={getEditing(index)} />
+        <EffectBlock
+          key={index}
+          effect={effect}
+          number={index + 1}
+          isFaceUpSecurity={script.effects[index] && isFaceUpSecurityEffect(script.effects[index])}
+          messages={messages}
+          editing={getEditing(index)}
+        />
       ))}
       {cardDetails.map(({ path, segments }) => (
         <p key={path.join(".")} className="cc-card-detail">

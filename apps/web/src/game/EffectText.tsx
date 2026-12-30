@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { isFaceUpSecuritySentence } from "@aegis/shared/customCards/isFaceUpSecuritySentence";
 import { getOptionalTriggerPassages } from "@/game/overlay/choice/getOptionalTriggerPassages";
 import { getInspectorMarker } from "@/game/getInspectorMarker";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
@@ -53,12 +54,13 @@ function KeywordMark({ keyword, inspector, cardId }: KeywordParams) {
   );
 }
 
-type MarkerParams = { marker: string; inspector: boolean };
+type MarkerParams = { marker: string; inspector: boolean; isFaceUpSecurity: boolean };
 
-function TimingMark({ marker, inspector }: MarkerParams) {
+function TimingMark({ marker, inspector, isFaceUpSecurity }: MarkerParams) {
   const mark = (
     <mark
       data-kind="timing"
+      data-face-up-security={isFaceUpSecurity || undefined}
       data-marker={inspector ? (getInspectorMarker({ text: marker }) ?? "reference") : undefined}
     >
       {marker}
@@ -121,9 +123,10 @@ export function EffectText({
   const lines = inlineInspectorKeywordLines(result.text);
 
   function renderMarkers(value: string) {
-    return value.split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g).map((part, index) => {
+    return value.split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g).map((part, index, parts) => {
       if (/^\[/.test(part) || (inspector && /^（每回合\d+次）$/.test(part))) {
-        return <TimingMark key={index} marker={part} inspector={inspector} />;
+        const isFaceUpSecurity = isFaceUpSecuritySentence(parts.slice(index, index + 3).join(""));
+        return <TimingMark key={index} marker={part} inspector={inspector} isFaceUpSecurity={isFaceUpSecurity} />;
       }
       const label = asciiBrackets ? normalizeKeywordBrackets(part) : part;
       if (/^[＜<].+[＞>]$/.test(part)) {

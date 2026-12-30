@@ -1,4 +1,5 @@
-import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { isFaceUpSecuritySentence } from "@aegis/shared/customCards/isFaceUpSecuritySentence";
 import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
@@ -31,9 +32,12 @@ export function addOfficialEffect({
 }: Params): CompiledCard | undefined {
   const official = validateCustomScriptText(officialScript);
   const isSecurityInMainText = isMainSecuritySentence({ section, text: sentence });
+  const isFaceUpInSecurityText = section === CustomTextSection.SECURITY.value && isFaceUpSecuritySentence(sentence);
   if (
     !official.isValid ||
-    official.script.effects.some((effect) => getEffectSection({ effect, isDual, isSecurityInMainText }) !== section)
+    official.script.effects.some(
+      (effect) => getEffectSection({ effect, isDual, isSecurityInMainText, isFaceUpInSecurityText }) !== section,
+    )
   ) {
     return undefined;
   }

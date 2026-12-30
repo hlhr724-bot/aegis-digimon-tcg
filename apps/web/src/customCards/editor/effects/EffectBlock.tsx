@@ -33,11 +33,12 @@ export type EffectEditing = {
 type Props = {
   effect: CustomScriptEffectReadback;
   number: number;
+  isFaceUpSecurity?: boolean;
   messages: ReadbackMessages;
   editing?: EffectEditing;
 };
 
-export function EffectBlock({ effect, number, messages, editing }: Props) {
+export function EffectBlock({ effect, number, isFaceUpSecurity = false, messages, editing }: Props) {
   const { t } = useTranslation();
   const { trigger, frequency, actions } = effect;
   const effectDetails = getEffectDetails(effect);
@@ -61,6 +62,7 @@ export function EffectBlock({ effect, number, messages, editing }: Props) {
           </Button>
         ) : null}
       </header>
+      {isFaceUpSecurity ? <p>{t("customCards.editor.effect.faceUpSecurity")}</p> : null}
       {PART_KEYS.map((key) => {
         const segments = effect[key];
         if (!segments) {
