@@ -8,19 +8,37 @@ import type { RevealPreview } from "@/game/useLingeringRevealPreview";
    the one place the viewer sees those cards before they move on. */
 
 import { CardFull } from "../design/cards";
-import { useTranslation } from "../i18n";
+import { useTranslation, type Translate } from "../i18n";
 import { useCardOpener } from "./cardLinks";
 import type { RevealShowcase as RevealShowcaseModel, RevealShowcaseCard } from "./match/present/revealShowcases";
 
 const REVEAL_CARD_WIDTH = 150;
 
+type GetRevealCaptionParams = {
+  t: Translate;
+  took: boolean;
+  source: string | undefined;
+  playerName: string | undefined;
+};
+
+function getRevealCaption({ t, took, source, playerName }: GetRevealCaptionParams): string {
+  if (playerName !== undefined) {
+    const key = took ? "showcase.playerTook" : "showcase.playerRevealed";
+    return source === undefined ? t(key, { player: playerName }) : t(`${key}With`, { player: playerName, source });
+  }
+  const key = took ? "showcase.opponentTook" : "showcase.opponentRevealed";
+  return source === undefined ? t(key) : t(`${key}With`, { source });
+}
+
 export function RevealShowcase({
   showcase,
+  playerName,
   cardDetailOpen = false,
   onHoldChange,
   onPreviewChange,
 }: {
   showcase: RevealShowcaseModel;
+  playerName?: string;
   cardDetailOpen?: boolean;
   onHoldChange?: (held: boolean) => void;
   onPreviewChange?: (preview: RevealPreview | null) => void;
@@ -56,14 +74,12 @@ export function RevealShowcase({
 
   const source = showcase.sourceCardId === undefined ? undefined : getCardName(showcase.sourceCardId);
   const hasPlacedCard = showcase.cards.some((card) => card.underTamer || card.placedUnder);
-  const caption =
-    showcase.outcome && !hasPlacedCard
-      ? source === undefined
-        ? t("showcase.opponentTook")
-        : t("showcase.opponentTookWith", { source })
-      : source === undefined
-        ? t("showcase.opponentRevealed")
-        : t("showcase.opponentRevealedWith", { source });
+  const caption = getRevealCaption({
+    t,
+    took: Boolean(showcase.outcome) && !hasPlacedCard,
+    source,
+    playerName,
+  });
   function getOutcomeLabel(card: RevealShowcaseCard) {
     if (!showcase.outcome) {
       return undefined;

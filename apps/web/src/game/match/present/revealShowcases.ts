@@ -26,7 +26,10 @@ export interface RevealShowcase {
   outcome?: true;
 }
 
-function takenCards(event: ServerEvent, viewerSeat: Seat): { seat: Seat; cards: RevealShowcaseCard[] } | undefined {
+function takenCards(
+  event: ServerEvent,
+  ownSeat: Seat | undefined,
+): { seat: Seat; cards: RevealShowcaseCard[] } | undefined {
   const isTrashPlacedUnder = event.kind === "cardsMoved" && event.from === "trash" && event.placedUnder !== undefined;
   const isRevealedUnderTamer = event.kind === "cardsMoved" && Boolean(event.placedUnder?.revealedUnderTamer);
   if (
@@ -34,7 +37,7 @@ function takenCards(event: ServerEvent, viewerSeat: Seat): { seat: Seat; cards: 
     (event.to !== "hand" && !isRevealedUnderTamer && !isTrashPlacedUnder) ||
     event.handAddition === "staging" ||
     event.seat === undefined ||
-    event.seat === viewerSeat ||
+    event.seat === ownSeat ||
     event.cardIds === undefined ||
     event.cardIds.length === 0 ||
     event.returnedPermanents !== undefined ||
@@ -109,7 +112,7 @@ function markTaken(
  */
 export function revealShowcasesFromEvents(
   fresh: readonly ServerEvent[],
-  viewerSeat: Seat,
+  ownSeat: Seat | undefined,
   nextKey: () => number,
   recentReveals: Map<Seat, RevealShowcase> = new Map(),
 ): RevealShowcase[] {
@@ -127,7 +130,7 @@ export function revealShowcasesFromEvents(
       recentReveals.delete(earlierOutcome.seat);
       continue;
     }
-    const taken = takenCards(event, viewerSeat);
+    const taken = takenCards(event, ownSeat);
     if (taken !== undefined) {
       const last = showcases.at(-1);
       const extended = last?.outcome && last.seat === taken.seat ? markTaken(last.cards, taken.cards) : undefined;
@@ -154,7 +157,7 @@ export function revealShowcasesFromEvents(
       showcases.push(outcome);
       continue;
     }
-    if (event.kind !== "cardRevealed" || event.seat === viewerSeat) continue;
+    if (event.kind !== "cardRevealed" || event.seat === ownSeat) continue;
     const card = { cardId: event.cardId, ...(event.artId ? { artId: event.artId } : {}) };
     const last = showcases.at(-1);
     const reveal: RevealShowcase =
