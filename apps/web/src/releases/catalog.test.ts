@@ -6,9 +6,9 @@ import { translateReleaseMessage } from "@/releases/translateReleaseMessage";
 
 describe("release catalog", () => {
   it("exposes the latest beta as the current release", () => {
-    expect(currentRelease().version).toBe("1.121.0-beta");
-    expect(displayVersion(currentRelease().version)).toBe("v1.121.0-BETA");
-    expect(allReleases()).toHaveLength(250);
+    expect(currentRelease().version).toBe("1.122.0-beta");
+    expect(displayVersion(currentRelease().version)).toBe("v1.122.0-BETA");
+    expect(allReleases()).toHaveLength(251);
   });
 
   it.each(LOCALES)("resolves every release message in %s", (locale) => {

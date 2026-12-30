@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.122.0-beta",
+    "releasedAt": "2026-12-30",
+    "summaryKey": "releases.1.122.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.122.0-beta.feature.setIcon"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.122.0-beta.fix.customMark"
+      },
+      {
+        "textKey": "releases.1.122.0-beta.fix.conDelWords"
+      }
+    ]
+  },
+  {
     "version": "1.121.0-beta",
     "releasedAt": "2026-12-30",
     "summaryKey": "releases.1.121.0-beta.summary",

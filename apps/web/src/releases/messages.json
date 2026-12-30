@@ -1,4 +1,28 @@
 {
+  "releases.1.122.0-beta.summary": {
+    "en": "Authors of custom sets can now choose the art of one card as the icon of the set.",
+    "pt-BR": "Quem cria um set customizado agora pode escolher a arte de uma carta como ícone do set.",
+    "es": "Quien crea un set personalizado ahora puede elegir la ilustración de una carta como icono del set.",
+    "it": "Chi crea un set personalizzato ora può scegliere l'illustrazione di una carta come icona del set."
+  },
+  "releases.1.122.0-beta.feature.setIcon": {
+    "en": "In Card Lab, open your set, go to About and use \"Choose icon\". The icon appears on the set page, in Browse sets and when players build a deck. Without a choice, the set keeps its pixel symbol.",
+    "pt-BR": "No Card Lab, abra seu set, vá em Sobre e use \"Escolher ícone\". O ícone aparece na página do set, em Explorar sets e na montagem de decks. Sem escolha, o set mantém o símbolo em pixels.",
+    "es": "En Card Lab, abre tu set, ve a Acerca de y usa \"Elegir icono\". El icono aparece en la página del set, en Explorar sets y al crear un deck. Si no eliges, el set conserva su símbolo de píxeles.",
+    "it": "In Card Lab, apri il tuo set, vai su Info e usa \"Scegli icona\". L'icona appare nella pagina del set, in Esplora i set e quando si crea un mazzo. Senza una scelta, il set mantiene il suo simbolo in pixel."
+  },
+  "releases.1.122.0-beta.fix.customMark": {
+    "en": "The CUSTOM mark no longer covers the text of small custom cards, for example when you build a deck.",
+    "pt-BR": "A marca CUSTOM não cobre mais o texto das cartas customizadas pequenas, por exemplo na montagem de decks.",
+    "es": "La marca CUSTOM ya no tapa el texto de las cartas personalizadas pequeñas, por ejemplo al crear un deck.",
+    "it": "Il segno CUSTOM non copre più il testo delle carte personalizzate piccole, per esempio quando crei un mazzo."
+  },
+  "releases.1.122.0-beta.fix.conDelWords": {
+    "en": "The word filter no longer refuses the Spanish words \"con\" and \"del\" in deck names, set descriptions, comments and the forum.",
+    "pt-BR": "O filtro de palavras não recusa mais as palavras espanholas \"con\" e \"del\" em nomes de deck, descrições de set, comentários e no fórum.",
+    "es": "El filtro de palabras ya no rechaza las palabras \"con\" y \"del\" en nombres de decks, descripciones de sets, comentarios y el foro.",
+    "it": "Il filtro delle parole non rifiuta più le parole spagnole \"con\" e \"del\" nei nomi dei mazzi, nelle descrizioni dei set, nei commenti e nel forum."
+  },
   "releases.1.121.0-beta.summary": {
     "en": "You can now make your own cards in Card Lab, publish them as a set and play them in the Custom queue, against the bot or in a private room.",
     "pt-BR": "Agora você pode criar suas próprias cartas no Card Lab, publicar como um set e jogar com elas na Fila Custom, contra o bot ou em uma sala privada.",
