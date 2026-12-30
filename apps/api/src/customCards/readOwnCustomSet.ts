@@ -1,5 +1,6 @@
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
+import type { CustomKeyword } from "@aegis/shared/customCards/CustomKeywordContracts";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import type { Queryable } from "#api/db/migrator";
 import { customBuildSummaryColumns } from "#api/customCards/customBuildSummaryColumns";
@@ -16,8 +17,8 @@ export async function readOwnCustomSet({ database, accountId, setId }: Params): 
   if (summary === undefined) {
     throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
   }
-  const { rows: decks } = await database.query<{ showcase_decks: CustomShowcaseDeck[] }>(
-    "SELECT showcase_decks FROM custom_sets WHERE id=$1",
+  const { rows: contents } = await database.query<{ showcase_decks: CustomShowcaseDeck[]; keywords: CustomKeyword[] }>(
+    "SELECT showcase_decks, keywords FROM custom_sets WHERE id=$1",
     [setId],
   );
   const { rows: builds } = await database.query<CustomBuildSummaryRow>(
@@ -27,7 +28,8 @@ export async function readOwnCustomSet({ database, accountId, setId }: Params): 
   const set = {
     ...summary,
     cards: await readCustomSetCards({ database, setId }),
-    showcaseDecks: decks[0]?.showcase_decks ?? [],
+    showcaseDecks: contents[0]?.showcase_decks ?? [],
+    keywords: contents[0]?.keywords ?? [],
     builds: builds.map(toCustomBuildSummary),
   };
   return { ...set, publishBlockers: getCustomPublishBlockers(set) };

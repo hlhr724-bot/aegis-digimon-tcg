@@ -2,6 +2,7 @@ import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts"
 import type { CustomCardScriptProblem } from "@aegis/shared/customCards/CustomCardScriptProblem";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardFacts";
+import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { excludePrintedRequirements } from "#api/customCards/excludePrintedRequirements";
@@ -9,10 +10,10 @@ import { collectCustomScriptTexts } from "#api/customCards/collectCustomScriptTe
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomText";
 
-type Params = { facts: unknown; script: string | null };
+type Params = { facts: unknown; script: string | null; rules?: CustomScriptRules };
 type Review = { facts: CustomCardFacts; compiled: CompiledCard | null; scriptProblems: CustomCardScriptProblem[] };
 
-export function reviewCustomCard({ facts: input, script }: Params): Review {
+export function reviewCustomCard({ facts: input, script, rules }: Params): Review {
   const parsed = parseCustomCardFacts(input);
   if (!parsed.ok) {
     throw new CustomCardsFailure(CustomCardsError.INVALID_FACTS.value, parsed.problems);
@@ -36,7 +37,7 @@ export function reviewCustomCard({ facts: input, script }: Params): Review {
   if (script === null) {
     return { facts, compiled: null, scriptProblems: [] };
   }
-  const validation = validateCustomScriptText(script);
+  const validation = validateCustomScriptText(script, rules);
   if (!validation.isValid) {
     return { facts, compiled: null, scriptProblems: validation.problems };
   }

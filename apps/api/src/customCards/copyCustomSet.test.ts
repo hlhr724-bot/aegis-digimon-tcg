@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CustomSetPage, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { customCardFacts } from "#api/customCards/createCardBody.fixture";
@@ -58,6 +59,12 @@ async function createSourceSet(): Promise<string> {
     user: author,
     body: { name: "Tide rush", mainDeck, eggDeck: ["BT1-001"] },
   });
+  await server.read({
+    method: "PUT",
+    path: `/account/custom-sets/${setId}/keywords/${randomUUID()}`,
+    user: author,
+    body: { name: "Tidal", reminder: "A mark of the sea.", script: null },
+  });
   await server.publish({ user: author, setId });
   return setId;
 }
@@ -97,6 +104,7 @@ it("copies a published set into an independent draft that its new owner can edit
     source.cards.map((card) => ({ ...card, updatedAt: 0 })),
   );
   expect(copy.showcaseDecks).toMatchObject([{ name: "Tide rush", mainDeck }]);
+  expect(copy.keywords).toMatchObject([{ name: "Tidal", script: null }]);
   expect(copy.showcaseDecks[0]!.deckId).not.toBe("source-deck");
 
   const { artImageHash, faceImageHash, artMode } = copy.cards[0]!;

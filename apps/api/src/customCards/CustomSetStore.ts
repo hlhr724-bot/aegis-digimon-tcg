@@ -4,6 +4,7 @@ import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomDeckContents, CustomShowcaseDeck } from "@aegis/shared/customCards/CustomDeckContracts";
+import type { CustomKeyword, CustomKeywordContents } from "@aegis/shared/customCards/CustomKeywordContracts";
 import { CustomListingStatus } from "@aegis/shared/customCards/CustomListingStatus";
 import type {
   CreateCustomSetRequest,
@@ -18,17 +19,21 @@ import type {
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
+import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
+import { normalizeCustomKeywordName } from "@aegis/shared/customCards/normalizeCustomKeywordName";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { insertCustomSet } from "#api/customCards/insertCustomSet";
 import { readOwnCustomSet } from "#api/customCards/readOwnCustomSet";
 import { readOwnCustomSets } from "#api/customCards/readOwnCustomSets";
+import { refreshCustomScriptProblems } from "#api/customCards/refreshCustomScriptProblems";
 import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomText";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { requireOwnCustomImage } from "#api/customCards/requireOwnCustomImage";
 import { reviewCustomCard } from "#api/customCards/reviewCustomCard";
 import { reviewCustomCardBatch } from "#api/customCards/reviewCustomCardBatch";
+import { reviewCustomKeyword } from "#api/customCards/reviewCustomKeyword";
 import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
 
 type SetTarget = { accountId: string; setId: string };
@@ -41,6 +46,9 @@ type UpdateSetParams = SetTarget & { input: UpdateCustomSetRequest };
 type CreateCardsParams = SetTarget & { cards: readonly unknown[] };
 type PutShowcaseParams = ShowcaseTarget & { input: CustomDeckContents };
 type UpdateTimeParams = { database: Queryable; setId: string };
+type KeywordTarget = SetTarget & { keywordId: string };
+type PutKeywordParams = KeywordTarget & { input: CustomKeywordContents };
+type KeywordChange = SetTarget & { change: (keywords: CustomKeyword[]) => CustomKeyword[] };
 type ShowcaseChange = SetTarget & { change: (decks: CustomShowcaseDeck[]) => CustomShowcaseDeck[] };
 
 export class CustomSetStore {
@@ -192,12 +200,12 @@ export class CustomSetStore {
     cardNumber,
     input: { expectedUpdatedAt, expectedSetCode, ...input },
   }: PutCardParams): Promise<CustomSetCard> {
-    const { facts, scriptProblems } = reviewCustomCard(input);
     return runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
-        const { retiredCardNumbers, setCode } = await requireOwnCustomSet({ database, accountId, setId });
+        const { retiredCardNumbers, setCode, keywords } = await requireOwnCustomSet({ database, accountId, setId });
+        const { facts, scriptProblems } = reviewCustomCard({ ...input, rules: getCustomScriptRules({ keywords }) });
         const { rows } = await database.query<{ card_number: number; updated_at: string }>(
           "SELECT card_number, updated_at FROM custom_set_cards WHERE set_id=$1",
           [setId],
@@ -317,6 +325,42 @@ export class CustomSetStore {
     });
   }
 
+  async putKeyword({ accountId, setId, keywordId, input }: PutKeywordParams): Promise<OwnCustomSet> {
+    const keyword = { keywordId, ...input };
+    reviewCustomKeyword(keyword);
+    return this.changeKeywords({
+      accountId,
+      setId,
+      change: (keywords) => {
+        const others = keywords.filter((saved) => saved.keywordId !== keywordId);
+        const name = normalizeCustomKeywordName(keyword.name);
+        if (others.some((saved) => normalizeCustomKeywordName(saved.name) === name)) {
+          throw new CustomCardsFailure(CustomCardsError.INVALID_KEYWORD.value);
+        }
+        if (others.length < keywords.length) {
+          return keywords.map((saved) => (saved.keywordId === keywordId ? keyword : saved));
+        }
+        if (keywords.length >= customCardLimits.keywordsPerSet) {
+          throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
+        }
+        return [...keywords, keyword];
+      },
+    });
+  }
+
+  async deleteKeyword({ accountId, setId, keywordId }: KeywordTarget): Promise<OwnCustomSet> {
+    return this.changeKeywords({
+      accountId,
+      setId,
+      change: (keywords) => {
+        if (!keywords.some((saved) => saved.keywordId === keywordId)) {
+          throw new CustomCardsFailure(CustomCardsError.KEYWORD_NOT_FOUND.value);
+        }
+        return keywords.filter((saved) => saved.keywordId !== keywordId);
+      },
+    });
+  }
+
   async requestListing({ accountId, setId }: SetTarget): Promise<CustomListing> {
     return runCustomCardsTransaction({
       accounts: this.accounts,
@@ -360,6 +404,21 @@ export class CustomSetStore {
       throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
     }
     return { status: CustomListingStatus.NONE.value, note: null };
+  }
+
+  private async changeKeywords({ accountId, setId, change }: KeywordChange): Promise<OwnCustomSet> {
+    return runCustomCardsTransaction({
+      accounts: this.accounts,
+      accountId,
+      work: async (database) => {
+        const set = await readOwnCustomSet({ database, accountId, setId });
+        const keywords = change(set.keywords);
+        await database.query("UPDATE custom_sets SET keywords=$2 WHERE id=$1", [setId, JSON.stringify(keywords)]);
+        await refreshCustomScriptProblems({ database, set: { ...set, keywords } });
+        await markCustomSetUpdated({ database, setId });
+        return readOwnCustomSet({ database, accountId, setId });
+      },
+    });
   }
 
   private async changeShowcaseDecks({ accountId, setId, change }: ShowcaseChange): Promise<void> {

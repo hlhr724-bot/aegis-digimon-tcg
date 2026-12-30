@@ -11,6 +11,7 @@ import type {
   CustomShowcaseDeck,
   PutCustomDeckRequest,
 } from "#shared/customCards/CustomDeckContracts";
+import type { CustomKeywordContents } from "#shared/customCards/CustomKeywordContracts";
 import type {
   CreateCustomReportRequest,
   CustomListingRequestsResponse,
@@ -63,6 +64,8 @@ export type CustomCardRouteContracts = RouteContracts<{
   uploadImage: { request: Uint8Array; response: CustomImageUploadResponse };
   putShowcaseDeck: { request: CustomDeckContents; response: CustomShowcaseDeck };
   deleteShowcaseDeck: { request: null; response: null };
+  putKeyword: { request: CustomKeywordContents; response: OwnCustomSet };
+  deleteKeyword: { request: null; response: OwnCustomSet };
   createBuild: { request: CreateCustomBuildRequest; response: CreateCustomBuildResponse };
   requestListing: { request: null; response: CustomListing };
   withdrawListing: { request: null; response: CustomListing };

@@ -2,6 +2,8 @@ export const CustomCardsError = {
   NOT_AVAILABLE: { name: "NOT_AVAILABLE", value: "not_available" },
   INVALID_REQUEST: { name: "INVALID_REQUEST", value: "invalid_request" },
   INVALID_FACTS: { name: "INVALID_FACTS", value: "invalid_facts" },
+  INVALID_KEYWORD: { name: "INVALID_KEYWORD", value: "invalid_keyword" },
+  KEYWORD_NOT_FOUND: { name: "KEYWORD_NOT_FOUND", value: "keyword_not_found" },
   SET_NOT_FOUND: { name: "SET_NOT_FOUND", value: "set_not_found" },
   CARD_CHANGED: { name: "CARD_CHANGED", value: "card_changed" },
   CARD_NOT_FOUND: { name: "CARD_NOT_FOUND", value: "card_not_found" },

@@ -12,10 +12,12 @@ import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import type { CustomBuildKeyword } from "@aegis/shared/customCards/CustomKeywordContracts";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
+import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
 import { resolveCustomDeck } from "@aegis/shared/customCards/resolveCustomDeck";
 import { isScriptedCustomCard } from "@aegis/shared/customCards/isScriptedCustomCard";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
@@ -30,11 +32,15 @@ import { getNextCustomBuild } from "#api/customCards/getNextCustomBuild";
 import { readOwnCustomSet } from "#api/customCards/readOwnCustomSet";
 import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomText";
 import { reviewCustomCard } from "#api/customCards/reviewCustomCard";
+import { reviewCustomKeyword } from "#api/customCards/reviewCustomKeyword";
 import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
 
 type CreateParams = { accountId: string; setId: string; request: CreateCustomBuildRequest };
 type ReviewedCard = CustomSetCard & { compiled: CompiledCard | null };
-type ReviewedSet = Omit<OwnCustomSet, "cards"> & { cards: ReviewedCard[] };
+type ReviewedSet = Omit<OwnCustomSet, "cards" | "keywords"> & {
+  cards: ReviewedCard[];
+  keywords: CustomBuildKeyword[];
+};
 type PayloadParams = { set: ReviewedSet; kind: CustomBuildKind; database: Queryable };
 type SaveParams = PayloadParams & { payload: CustomBuildPayload; notes: string; contentHash: string };
 type ReadParams = { reference: CustomBuildReference; viewer: Pick<Account, "id" | "isAdmin"> | undefined };
@@ -72,7 +78,7 @@ export class CustomBuildStore {
           request.notes,
           ...draft.showcaseDecks.map(({ name }) => name),
         ]);
-        const set = { ...draft, cards: await reviewCards(draft.cards) };
+        const set = { ...draft, keywords: draft.keywords.map(reviewCustomKeyword), cards: await reviewCards(draft) };
         const blockers = getCustomPublishBlockers(set);
         if (blockers.length > 0) {
           return { ok: false, blockers };
@@ -171,16 +177,17 @@ export class CustomBuildStore {
   }
 }
 
-async function reviewCards(cards: readonly CustomSetCard[]): Promise<ReviewedCard[]> {
+async function reviewCards({ cards, keywords }: Pick<OwnCustomSet, "cards" | "keywords">): Promise<ReviewedCard[]> {
+  const rules = getCustomScriptRules({ keywords });
   const reviewed: ReviewedCard[] = [];
   for (const card of cards) {
     await setImmediate();
-    reviewed.push({ ...card, ...reviewCustomCard(card) });
+    reviewed.push({ ...card, ...reviewCustomCard({ ...card, rules }) });
   }
   return reviewed;
 }
 
-function hashContent({ setCode, name, cards, showcaseDecks }: ReviewedSet): string {
+function hashContent({ setCode, name, cards, showcaseDecks, keywords }: ReviewedSet): string {
   const content = {
     setCode,
     name,
@@ -191,6 +198,7 @@ function hashContent({ setCode, name, cards, showcaseDecks }: ReviewedSet): stri
       compiled,
     })),
     showcaseDecks,
+    ...(keywords.length > 0 && { keywords }),
   };
   return createHash("sha256").update(JSON.stringify(content)).digest("hex");
 }
@@ -214,6 +222,7 @@ async function buildPayload({ set, kind, database }: PayloadParams): Promise<Cus
       const { mainDeck, eggDeck } = resolveCustomDeck({ deck, customBuild, cardNumbers });
       return { deckId: deck.deckId, name: deck.name, mainDeck, eggDeck };
     }),
+    ...(set.keywords.length > 0 && { keywords: set.keywords }),
     byteSize: 0,
   };
   const { rows } = await database.query<{ total: string | null }>(

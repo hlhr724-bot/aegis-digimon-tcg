@@ -15,6 +15,8 @@ export const customCardRoutes = {
   uploadImage: { method: "POST", path: "/account/custom-sets/:setId/images" },
   putShowcaseDeck: { method: "PUT", path: "/account/custom-sets/:setId/showcase-decks/:deckId" },
   deleteShowcaseDeck: { method: "DELETE", path: "/account/custom-sets/:setId/showcase-decks/:deckId" },
+  putKeyword: { method: "PUT", path: "/account/custom-sets/:setId/keywords/:keywordId" },
+  deleteKeyword: { method: "DELETE", path: "/account/custom-sets/:setId/keywords/:keywordId" },
   createBuild: { method: "POST", path: "/account/custom-sets/:setId/builds" },
   requestListing: { method: "PUT", path: "/account/custom-sets/:setId/listing" },
   withdrawListing: { method: "DELETE", path: "/account/custom-sets/:setId/listing" },

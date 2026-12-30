@@ -6,6 +6,8 @@ const statuses: Record<CustomCardsFailure["code"], number> = {
   [CustomCardsError.NOT_AVAILABLE.value]: 404,
   [CustomCardsError.INVALID_REQUEST.value]: 400,
   [CustomCardsError.INVALID_FACTS.value]: 422,
+  [CustomCardsError.INVALID_KEYWORD.value]: 422,
+  [CustomCardsError.KEYWORD_NOT_FOUND.value]: 404,
   [CustomCardsError.SET_NOT_FOUND.value]: 404,
   [CustomCardsError.SET_CHANGED.value]: 409,
   [CustomCardsError.CARD_CHANGED.value]: 409,

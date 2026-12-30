@@ -5,6 +5,7 @@ import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
+import type { CustomKeywordContents } from "@aegis/shared/customCards/CustomKeywordContracts";
 import type { SuggestCustomScriptRequest } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type {
   CreateCustomSetRequest,
@@ -27,6 +28,7 @@ import { CustomImageStore } from "#api/customCards/CustomImageStore";
 import { CustomLibraryStore } from "#api/customCards/CustomLibraryStore";
 import { CustomSetStore } from "#api/customCards/CustomSetStore";
 import { getCustomDeckIdParameter } from "#api/customCards/getCustomDeckIdParameter";
+import { getCustomKeywordIdParameter } from "#api/customCards/getCustomKeywordIdParameter";
 import { getCustomSetIdParameter } from "#api/customCards/getCustomSetIdParameter";
 import { parseCustomChoice } from "#api/customCards/parseCustomChoice";
 import { parseCustomDeckContents } from "#api/customCards/parseCustomDeckContents";
@@ -186,6 +188,27 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
     },
   });
   installAccountRoute({
+    name: "putKeyword",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.putKeyword({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        keywordId: getCustomKeywordIdParameter(req),
+        input: parseKeyword(req.body),
+      }),
+  });
+  installAccountRoute({
+    name: "deleteKeyword",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.deleteKeyword({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        keywordId: getCustomKeywordIdParameter(req),
+      }),
+  });
+  installAccountRoute({
     name: "createBuild",
     limiter: limitBuild,
     handler: ({ req, viewer }) =>
@@ -310,6 +333,19 @@ function parseCard(body: unknown): PutCustomCardRequest {
     artMode: parseCustomChoice({ value: artMode, entries: CustomCardArtMode }),
     artImageHash: parseImageHash(artImageHash),
     faceImageHash: parseImageHash(faceImageHash),
+    script: parseScript(script),
+  };
+}
+
+function parseKeyword(body: unknown): CustomKeywordContents {
+  const { name, reminder, script } = parseCustomRequestBody(body);
+  return {
+    name: parseCustomText({ value: name, maxLength: customCardLimits.keywordNameMaxLength, isRequired: true }),
+    reminder: parseCustomText({
+      value: reminder,
+      maxLength: customCardLimits.keywordReminderMaxLength,
+      isRequired: true,
+    }),
     script: parseScript(script),
   };
 }
