@@ -9,7 +9,7 @@ import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type DeckSet = Pick<CustomSetSummary, "setId" | "name" | "colors" | "authorName" | "setCode">;
+type DeckSet = Pick<CustomSetSummary, "setId" | "name" | "colors" | "iconImageHash" | "authorName" | "setCode">;
 type Props = Pick<CustomCardsScreenProps, "navigate"> & { sets: readonly DeckSet[] };
 
 export function BuildDeckButton({ sets, navigate }: Props) {
@@ -41,12 +41,13 @@ export function BuildDeckButton({ sets, navigate }: Props) {
       {isChoosing ? (
         <SheetDialog title={label} onClose={() => setIsChoosing(false)}>
           <ul className="cc-lab-rows cc-lab-choices">
-            {sets.map(({ setId, name, colors, authorName, setCode }) => (
+            {sets.map(({ setId, name, colors, iconImageHash, authorName, setCode }) => (
               <li key={setId}>
                 <LabLink route={customCardsRoutes.newDeck({ setId })} navigate={navigate}>
                   <SetIdentityRow
                     name={name}
                     colors={colors}
+                    iconImageHash={iconImageHash}
                     authorName={authorName}
                     trailing={<code>{setCode}</code>}
                   />

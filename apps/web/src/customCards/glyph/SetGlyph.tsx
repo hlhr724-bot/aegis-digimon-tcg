@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { CardColor } from "@aegis/shared/schema/enums";
+import { getCustomImageUrl } from "@/customCards/api/getCustomImageUrl";
 import { COLORS, colorKey, type ColorName } from "@/design/theme";
 import { buildSetGlyphCells } from "@/customCards/glyph/buildSetGlyphCells";
 import type { SetGlyphSize } from "@/customCards/glyph/SetGlyphSize";
@@ -8,6 +9,7 @@ import "@/customCards/glyph/setGlyph.css";
 type Props = {
   name: string;
   colors: readonly CardColor[];
+  iconImageHash?: string | null;
   size?: SetGlyphSize;
   label?: string;
 };
@@ -44,7 +46,8 @@ function buildHalfPath(cells: readonly boolean[], firstRow: number): string {
   return path;
 }
 
-export function SetGlyph({ name, colors, size = "medium", label }: Props) {
+export function SetGlyph({ name, colors, iconImageHash, size = "medium", label }: Props) {
+  const [failedHash, setFailedHash] = useState<string>();
   const cells = buildSetGlyphCells(name);
   const style = {
     "--cc-glyph-top": getBrightColor(colors[0]),
@@ -59,10 +62,19 @@ export function SetGlyph({ name, colors, size = "medium", label }: Props) {
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <svg viewBox={`0 0 ${GRID_SIZE} ${GRID_SIZE}`} shapeRendering="crispEdges" aria-hidden="true">
-        <path className="cc-set-glyph__top" d={buildHalfPath(cells, 0)} />
-        <path className="cc-set-glyph__bottom" d={buildHalfPath(cells, HALF_GRID_SIZE)} />
-      </svg>
+      {iconImageHash && iconImageHash !== failedHash ? (
+        <img
+          src={getCustomImageUrl(iconImageHash)}
+          alt=""
+          loading="lazy"
+          onError={() => setFailedHash(iconImageHash)}
+        />
+      ) : (
+        <svg viewBox={`0 0 ${GRID_SIZE} ${GRID_SIZE}`} shapeRendering="crispEdges" aria-hidden="true">
+          <path className="cc-set-glyph__top" d={buildHalfPath(cells, 0)} />
+          <path className="cc-set-glyph__bottom" d={buildHalfPath(cells, HALF_GRID_SIZE)} />
+        </svg>
+      )}
     </span>
   );
 }

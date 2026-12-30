@@ -16,7 +16,7 @@ function MarkSpine({ creatorName }: { creatorName?: string }) {
       <span
         className="cc-card-mark__spine"
         aria-hidden="true"
-        style={{ height: `${height}cqi`, fontSize: `${fontSize}cqi` }}
+        style={{ height: `${height}cqw`, fontSize: `${fontSize}cqw` }}
       >
         {text}
       </span>

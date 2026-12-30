@@ -6,7 +6,7 @@ const STATEMENTS = [
 ];
 
 export const replayArchetypes: Migration = {
-  id: "091-replay-archetypes",
+  id: "092-replay-archetypes",
   lock: "LOCK TABLE account_replays IN ACCESS EXCLUSIVE MODE NOWAIT",
   up: async (db) => {
     for (const statement of STATEMENTS) {

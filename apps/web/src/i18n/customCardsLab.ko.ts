@@ -185,6 +185,11 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.coverNone": "세트 패턴 사용",
   "cardLab.workspace.coverEmpty": "아직 카드 이미지가 없습니다. 먼저 카드를 완성하세요.",
   "cardLab.workspace.coverUse": "{name}을(를) 커버로 사용",
+  "cardLab.workspace.icon": "세트 아이콘",
+  "cardLab.workspace.iconHint": "내 카드 중 하나의 일러스트를 아이콘으로 사용합니다.",
+  "cardLab.workspace.iconChange": "아이콘 선택",
+  "cardLab.workspace.iconNone": "픽셀 문양 사용",
+  "cardLab.workspace.iconUse": "{name}을(를) 아이콘으로 사용",
   "cardLab.workspace.deleteSet": "세트 삭제",
   "cardLab.workspace.deleteSetHint": "삭제하면 세트 슬롯 {count}개 중 1개가 비워집니다.",
   "cardLab.workspace.deleteSetBody":

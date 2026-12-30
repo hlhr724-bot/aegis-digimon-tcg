@@ -31,6 +31,7 @@ export function RoomInviteDetails({ payload, onAccept, onOpenSet, onLeave }: Pro
           locked
           name={name}
           colors={customBuildStore.getSetIdentity(payload)?.colors ?? []}
+          iconImageHash={customBuildStore.getSetIdentity(payload)?.iconImageHash}
           authorName={authorName}
           build={payload}
         />

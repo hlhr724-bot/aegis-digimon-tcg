@@ -8,7 +8,7 @@ export function CustomMarkLabel({ set }: Props) {
   const { t } = useTranslation();
   return (
     <span className="cc-deck-mark">
-      <SetGlyph name={set.name} colors={set.colors} size="tiny" />
+      <SetGlyph name={set.name} colors={set.colors} iconImageHash={set.iconImageHash} size="tiny" />
       {t("customCards.mark.custom")}
     </span>
   );

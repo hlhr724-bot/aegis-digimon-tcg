@@ -11,17 +11,17 @@
 
 .cc-card-mark__spine {
   position: absolute;
-  top: 21cqi;
+  top: 21cqw;
   right: 0;
   display: grid;
   place-items: center;
-  width: 6.8cqi;
+  width: 6.8cqw;
   writing-mode: vertical-rl;
   text-orientation: sideways;
   white-space: pre;
-  border-radius: 1.6cqi 0 0 1.6cqi;
+  border-radius: 1.6cqw 0 0 1.6cqw;
   color: var(--ds-on-ink);
   background: var(--ds-ink);
-  font: 700 3.7cqi/1 var(--ds-font-display);
-  box-shadow: 0 0 0 0.4cqi color-mix(in srgb, var(--ds-on-ink) 45%, transparent);
+  font: 700 3.7cqw/1 var(--ds-font-display);
+  box-shadow: 0 0 0 0.4cqw color-mix(in srgb, var(--ds-on-ink) 45%, transparent);
 }

@@ -98,7 +98,7 @@ export function DeckPool({ set, counts, hidden, sectionRef, ...cardActions }: Pr
           </Chip>
           <Chip
             selected={source === PoolSource.SET.value}
-            leading={<SetGlyph name={set.name} colors={set.colors} size="tiny" />}
+            leading={<SetGlyph name={set.name} colors={set.colors} iconImageHash={set.iconImageHash} size="tiny" />}
             onClick={() => setSource(PoolSource.SET.value)}
           >
             {set.name} <SetVersionTag build={set.build} />
@@ -108,7 +108,7 @@ export function DeckPool({ set, counts, hidden, sectionRef, ...cardActions }: Pr
           {setCards.length > 0 ? (
             <DeckPoolGroup
               title={set.name}
-              leading={<SetGlyph name={set.name} colors={set.colors} size="small" />}
+              leading={<SetGlyph name={set.name} colors={set.colors} iconImageHash={set.iconImageHash} size="small" />}
               tag={<SetVersionTag build={set.build} />}
               cards={setCards}
               counts={counts}

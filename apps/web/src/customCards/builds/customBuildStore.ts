@@ -26,7 +26,11 @@ async function requestBuild(reference: CustomBuildReference): Promise<void> {
     const definitions = payload.cards.map(({ definition }) => definition);
     registerCustomCardDefinitions(definitions);
     registerCustomCompiledCards(payload.cards);
-    identities.set(key, { name: payload.name, colors: getMostUsedColors({ cards: definitions }) });
+    identities.set(key, {
+      name: payload.name,
+      colors: getMostUsedColors({ cards: definitions }),
+      iconImageHash: payload.iconImageHash,
+    });
     entries.set(key, { status: CustomBuildStatus.READY.value, payload });
   } catch {
     entries.set(key, { status: CustomBuildStatus.FAILED.value });
@@ -64,6 +68,7 @@ export const customBuildStore = {
     identities.set(formatCustomBuildReference({ setId: draft.setId, build: draftBuildNumber }), {
       name: draft.name,
       colors: draft.colors.length > 0 ? draft.colors.slice(0, 2) : getMostUsedColors({ cards: definitions }),
+      iconImageHash: draft.iconImageHash,
     });
     customBuildVersion.publishChange();
   },

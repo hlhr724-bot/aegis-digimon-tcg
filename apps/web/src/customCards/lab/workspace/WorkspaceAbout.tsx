@@ -8,6 +8,7 @@ import { customCardsApi } from "@/customCards/api/customCardsApi";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
 import { LeaveDialog } from "@/customCards/editor/leave/LeaveDialog";
 import { useLeaveGuard } from "@/customCards/editor/leave/useLeaveGuard";
+import { SetGlyph } from "@/customCards/glyph/SetGlyph";
 import { getRefusedSetDetails } from "@/customCards/lab/setDetails/getRefusedSetDetails";
 import { getSetDetailsErrors } from "@/customCards/lab/setDetails/getSetDetailsErrors";
 import type { SetDetails } from "@/customCards/lab/setDetails/SetDetails";
@@ -15,7 +16,7 @@ import { SetDetailsFields } from "@/customCards/lab/setDetails/SetDetailsFields"
 import { ActionError } from "@/customCards/lab/shared/ActionError";
 import { SetCover } from "@/customCards/lab/shared/SetCover";
 import { useAction } from "@/customCards/lab/shared/useAction";
-import { CoverDialog } from "@/customCards/lab/workspace/CoverDialog";
+import { SetImageDialog, type SetImageField } from "@/customCards/lab/workspace/SetImageDialog";
 import { SetSharing } from "@/customCards/lab/workspace/SetSharing";
 import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
@@ -52,7 +53,7 @@ export function WorkspaceAbout({
     description: set.description,
   });
   const [details, setDetails] = useState(baseline);
-  const [isChoosingCover, setIsChoosingCover] = useState(false);
+  const [chosenField, setChosenField] = useState<SetImageField>();
   const { isPending, error, run } = useAction();
   const { setId, latestBuild } = set;
   const isCodeLocked = latestBuild !== null;
@@ -130,8 +131,18 @@ export function WorkspaceAbout({
         <SetCover set={set} />
         <div className="cc-about__row">
           <p>{t("cardLab.workspace.coverHint")}</p>
-          <Button variant="secondary" size="sm" onClick={() => setIsChoosingCover(true)}>
+          <Button variant="secondary" size="sm" onClick={() => setChosenField("coverImageHash")}>
             {t("cardLab.workspace.coverChange")}
+          </Button>
+        </div>
+      </section>
+      <section>
+        <h2>{t("cardLab.workspace.icon")}</h2>
+        <SetGlyph name={set.name} colors={set.colors} iconImageHash={set.iconImageHash} size="large" />
+        <div className="cc-about__row">
+          <p>{t("cardLab.workspace.iconHint")}</p>
+          <Button variant="secondary" size="sm" onClick={() => setChosenField("iconImageHash")}>
+            {t("cardLab.workspace.iconChange")}
           </Button>
         </div>
       </section>
@@ -145,12 +156,13 @@ export function WorkspaceAbout({
           {t("cardLab.workspace.deleteSet")}
         </Button>
       </footer>
-      {isChoosingCover ? (
-        <CoverDialog
+      {chosenField ? (
+        <SetImageDialog
+          field={chosenField}
           set={set}
           customBuild={customBuild}
           onChanged={onChanged}
-          onClose={() => setIsChoosingCover(false)}
+          onClose={() => setChosenField(undefined)}
         />
       ) : null}
       {isAsking ? (
