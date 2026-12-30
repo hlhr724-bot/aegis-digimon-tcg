@@ -177,6 +177,13 @@ it.each([true, false])("reveals the full printed effect of a source without inhe
   expect(printed.textContent).toContain("If your opponent has 1 or fewer Digimon in play");
 });
 
+it.each([true, false])("shows the Option side of a dual card source at wide=%s", (wide) => {
+  renderInspector({ wide, cards: [{ cardId: "BT25-043", role: "stack" }] });
+  const option = document.querySelector('[data-card-id="BT25-043"] [data-role="source-option"]');
+  expect(option?.textContent).toContain("Option effect");
+  expect(option?.textContent).toContain("all of your opponent's Digimon get -5000 DP");
+});
+
 it.each([true, false])("keeps the printed effect of a face-down source hidden at wide=%s", (wide) => {
   renderInspector({ wide, cards: [{ cardId: "BT11-088", role: "stack", faceDown: true }] });
   expect(document.querySelector(".arena-permanent-inspector__source-printed")).toBeNull();

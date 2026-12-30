@@ -1,5 +1,6 @@
 import { turnControlLabelKey, type TurnControlState } from "../turnControl";
 import { useTranslation } from "../../i18n";
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 
 /**
  * The one round control on the memory band. It rotates through the turn — ending
@@ -18,7 +19,8 @@ export function TurnControl({
   covered?: boolean;
 }) {
   const { t } = useTranslation();
-  const label = t(turnControlLabelKey(state));
+  const isWatching = useWatchedPlayers() !== undefined;
+  const label = t(isWatching ? "spectator.watching" : turnControlLabelKey(state));
   const waiting = state === "waiting" || state === "resolving";
   const covered = coveredOverride ?? false;
   return (

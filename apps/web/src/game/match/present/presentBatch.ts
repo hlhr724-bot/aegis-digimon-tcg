@@ -780,7 +780,7 @@ export function presentServerBatch({
       showcasePlays && revealShowcaseHasStage(revealOnStageRef.current)
         ? revealShowcasesFromEvents(
             fresh,
-            viewerSeat,
+            spectating ? undefined : viewerSeat,
             () => (revealShowcaseKeyRef.current += 1),
             recentRevealsRef.current,
           )

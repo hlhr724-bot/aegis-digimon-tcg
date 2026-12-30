@@ -209,7 +209,7 @@ export async function runSecurityManipulation(
             : [];
       }
       const fromTop =
-        action.chooseTopOrBottom === true
+        action.chooseTopOrBottom === true && ctx.game.player(seat).security.length > 1
           ? (await ctx.ask.chooseOption(ctx, ["Security Top", "Security Bottom"])) === 0
           : true;
       const trashed = await ctx.fx.trashFromSecurity(seat, amount, {

@@ -47,6 +47,7 @@ describe("EX6-021 ArkhaiAngemon", () => {
       ok: true,
     });
     await settle(() => s.perm("arkhai") !== undefined && s.state.pendingDecision === undefined);
+    expect(s.decisions.some(({ req }) => req.kind === "chooseOption")).toBe(false);
     expect(s.state.players[0]!.hand.some((card) => card.instanceId === s.inst("paid").instanceId)).toBe(true);
     expect(s.perm("opponent").currentDP).toBe(before - 4000);
     expect(s.state.players[0]!.security.some((card) => card.instanceId === s.inst("angel").instanceId)).toBe(true);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ServerEvent } from "@aegis/shared";
+import type { Seat, ServerEvent } from "@aegis/shared";
 import { createAnimationQueue, type AnimationStep, type AnimationStepContext } from "../../animationQueue";
 import { Side } from "../../side";
 import { REVEAL_SHOWCASE_TOTAL_MS } from "../../timings";
@@ -74,6 +74,12 @@ describe("revealShowcasesFromEvents", () => {
         ],
       },
     ]);
+  });
+
+  it("shows a spectator the reveals of both seats", () => {
+    const seatReveal = (seat: Seat): ServerEvent => ({ kind: "cardRevealed", seat, cardId: "BT1-009" });
+    const showcases = revealShowcasesFromEvents([seatReveal(VIEWER), seatReveal(OPPONENT)], undefined, keys());
+    expect(showcases.map((showcase) => showcase.seat)).toEqual([VIEWER, OPPONENT]);
   });
 
   it("starts a new showcase when a different effect reveals", () => {

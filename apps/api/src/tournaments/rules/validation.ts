@@ -118,6 +118,7 @@ export function validateCreateTournament(
     points: input.points ?? null,
     rounds: input.rounds ?? null,
     topCutSize: input.topCut ? (input.topCutSize ?? null) : null,
+    joinMinutes: input.clocks?.joinMinutes,
   });
   if (input.clocks) {
     rules.match.swissDurationMs = input.clocks.roundMinutes * 60_000;

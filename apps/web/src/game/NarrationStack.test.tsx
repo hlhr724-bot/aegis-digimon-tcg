@@ -77,6 +77,42 @@ it("translates the folded resolving clause using the notice card", async () => {
   expect(container.querySelector(".narration-peek__clause")?.textContent).not.toContain("内存值");
 });
 
+it.each([
+  { compact: false, owners: ["Tai", "Matt"] },
+  { compact: true, owners: ["Matt"] },
+])("names the player who owns each effect when compact is $compact", ({ compact, owners }) => {
+  const effect = (id: string, side: Side): NarrationItem => ({
+    ...item(id),
+    side,
+    notice: {
+      id,
+      side,
+      fromSecurity: false,
+      createdAt: 0,
+      body: { variant: "effect", cardId: "BT1-010", timing: "OnPlay", description: "Gain 1 memory." },
+    },
+  });
+  const narration = new Map([
+    ["mine", effect("mine", Side.Viewer)],
+    ["theirs", effect("theirs", Side.Opponent)],
+  ]);
+  const { container } = render(
+    <I18nProvider>
+      <NarrationStack
+        narration={narration}
+        ownerNames={{ [Side.Viewer]: "Tai", [Side.Opponent]: "Matt" }}
+        compact={compact}
+        nowMs={0}
+        rejection={null}
+        onAdvance={() => undefined}
+        onDismissRejection={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  const shown = container.querySelectorAll(".match-notice__owner, .narration-peek__owner");
+  expect([...shown].map((owner) => owner.textContent)).toEqual(owners);
+});
+
 // The dock holds the upper right, which is the card column's corner — so that is the
 // column that steps out of its way.
 it("reserves space for the security dock and releases it when the dock closes", () => {

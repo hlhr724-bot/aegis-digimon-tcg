@@ -6,6 +6,8 @@ import { MemoryBadge } from "@/game/log/MemoryBadge";
 import { useTranslation } from "../../../i18n";
 import type { Seat } from "@aegis/shared";
 import type { LogLine } from "@/game/log/LogEntry";
+import { Side } from "@/game/side";
+import { useTurnLabel } from "@/game/watchedPlayers/useTurnLabel";
 
 export function LogTicker({
   log,
@@ -21,11 +23,12 @@ export function LogTicker({
   memory: number;
 }) {
   const { t } = useTranslation();
+  const getTurnLabel = useTurnLabel();
   return (
     <aside className="game-log-ticker" aria-label={t("game.matchLog")}>
       <div className="game-log-ticker__status">
         <span data-my-turn={displayedTurnSeat === viewerSeat || undefined}>
-          {displayedTurnSeat === viewerSeat ? t("game.yourTurn") : t("game.opponentsTurn")}
+          {getTurnLabel(displayedTurnSeat === viewerSeat ? Side.Viewer : Side.Opponent)}
         </span>
         <span>
           {t("game.turnAndMemory", { turn: displayedTurnCount, memory: `${memory > 0 ? "+" : ""}${memory}` })}

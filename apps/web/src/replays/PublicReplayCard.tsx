@@ -40,6 +40,12 @@ export function PublicReplayCard({ replay, onOpen }: PublicReplayCardParams) {
         <b title={first}>{first}</b>
         <span className="public-replay__versus">{t("spectator.liveVersus")}</span>
         <b title={second}>{second}</b>
+        {replay.archetypes ? (
+          <>
+            <span className="public-replay__archetype">{replay.archetypes[0]}</span>
+            <span className="public-replay__archetype">{replay.archetypes[1]}</span>
+          </>
+        ) : null}
       </p>
       <div className="public-replay__foot">
         <time className="public-replay__date" dateTime={playedAt.toISOString()}>

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import { RankedArchetypeStore } from "#api/ranked/archetypes/RankedArchetypeStore";
@@ -138,6 +138,17 @@ describe("ranked archetype classification", () => {
       { archetype: "Examon", cover_card_id: "EXA-0", primary_color: "Green", secondary_color: "Blue" },
       { archetype: "MetalGarurumon", cover_card_id: "AD1-014", primary_color: "Blue", secondary_color: "Purple" },
     ]);
+  });
+
+  it("names one deck on request and reads the reference lists once for simultaneous requests", async () => {
+    const { accounts } = await prepare();
+    await addReference(accounts, "Examon", "EXA");
+    const store = new RankedArchetypeStore(accounts);
+    const query = vi.spyOn(accounts.pool, "query");
+    expect(
+      await Promise.all(["EXA", "EXA", "ROGUE"].map((prefix) => store.findDeckArchetype(buildDeck({ prefix })))),
+    ).toEqual(["Examon", "Examon", null]);
+    expect(query).toHaveBeenCalledOnce();
   });
 
   it("names tournament game decks from the snapshots frozen for each seat", async () => {

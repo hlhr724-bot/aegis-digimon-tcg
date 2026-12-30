@@ -391,6 +391,7 @@ export function MatchOverlays({
           cardDetailOpen={Boolean(overlays.zoomCard)}
           compact={collapseNotices}
           boardElement={boardRef.current}
+          playerNames={logViewerSeat === undefined ? seatNames : undefined}
           stowBranches={
             decisionView.answerOnBoard &&
             allPermanents.some(

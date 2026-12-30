@@ -385,6 +385,8 @@ Migration [084-ranked-report-game](apps/api/src/db/migrations/084-ranked-report-
 
 Migration [085-account-replays-match-index](apps/api/src/db/migrations/085-account-replays-match-index.ts) adds the index `account_replays_match` on `account_replays(match_id, account_id)`. Replay comments, notes and markers find the replay of a match by `match_id` alone. The index has two columns because the in-memory test database returns no rows for `match_id = ANY(...)` when a one-column index on `match_id` exists.
 
+Migration [092-replay-archetypes](apps/api/src/db/migrations/092-replay-archetypes.ts) adds `player0_archetype` and `player1_archetype` (text, nullable) to `account_replays`. The API names each deck when it indexes the replay, and only from a deck that the replay file contains. The value is null for a deck that its player does not share, for a sealed deck, for a custom card match, for a deck with no known archetype, and for replays indexed before the migration. When the API indexes the same replay again, it replaces both values, so they always match the last file that it built. There is no backfill. `GET /replays/public` filters on these columns and `GET /replays/public/archetypes` lists their values.
+
 ### Sealed tournaments
 
 `tournaments.sealed_configuration` stores the product configuration (JSONB); `sealed_build_deadline_at` is the preparation deadline (bigint). `tournament_sealed_pools` is keyed by `participant_id` (FK to `tournament_participants`) and stores packs, allocation time, revision and ready window. `tournament_sealed_decks` is keyed by `(participant_id, revision)` with a foreign key to the pool; it stores the window, submitted list, deck snapshot and submission time.

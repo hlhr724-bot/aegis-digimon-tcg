@@ -332,6 +332,15 @@
   white-space: nowrap;
 }
 
+.match-notice__owner {
+  overflow: hidden;
+  font-size: max(var(--ds-text-xs), calc(0.72rem * var(--notice-text-scale, 1)));
+  font-weight: 600;
+  color: rgb(255 255 255 / 70%);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .match-notice__label {
   font-size: 0.6rem;
   font-weight: 700;

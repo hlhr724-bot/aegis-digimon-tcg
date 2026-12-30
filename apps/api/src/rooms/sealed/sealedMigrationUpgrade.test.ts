@@ -77,6 +77,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "089-custom-image-references-index",
         "090-custom-set-copies",
         "091-custom-set-icon",
+        "092-replay-archetypes",
       ]);
       expect(
         (

@@ -16,6 +16,7 @@ import type { RevealedZones, RevealedZoneView } from "../model/gameOutcome";
 import { trashSetAsideStore } from "@/game/trashSetAside/trashSetAsideStore";
 import { useTrashSetAside } from "@/game/trashSetAside/useTrashSetAside";
 import type { EffectSourceMark } from "@/game/effectMarks/EffectSourceMark";
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 
 export function PileViewers({
   matchId,
@@ -56,6 +57,10 @@ export function PileViewers({
   onCloseRevealedZone: () => void;
 }) {
   const { t } = useTranslation();
+  const watchedPlayers = useWatchedPlayers();
+  const getOwnerName = (side: Side) => watchedPlayers?.[side] ?? (side === Side.Viewer ? undefined : opponentName);
+  const trashOwnerName = getOwnerName(trashView ?? Side.Viewer);
+  const securityOwnerName = getOwnerName(securityView ?? Side.Viewer);
   const setAsideIds = useTrashSetAside(matchId);
   const trashOwner = trashView === Side.Viewer ? viewer : opponent;
   const securityOwner = securityView === Side.Viewer ? viewer : opponent;
@@ -77,7 +82,7 @@ export function PileViewers({
     <>
       {trashView ? (
         <TrashViewerOverlay
-          title={trashView === Side.Viewer ? t("game.yourTrash") : t("game.oppTrash", { name: opponentName })}
+          title={trashOwnerName ? t("game.oppTrash", { name: trashOwnerName }) : t("game.yourTrash")}
           cardIds={trashOwner.trash.map((c) => c.cardId)}
           instanceIds={trashOwner.trash.map((c) => c.instanceId)}
           artIds={trashOwner.trash.map((c) => c.artId)}
@@ -95,9 +100,7 @@ export function PileViewers({
       {securityView ? (
         <TrashViewerOverlay
           title={
-            securityView === Side.Viewer
-              ? t("game.yourSecurityPile")
-              : t("game.oppSecurityPile", { name: opponentName })
+            securityOwnerName ? t("game.oppSecurityPile", { name: securityOwnerName }) : t("game.yourSecurityPile")
           }
           cardIds={Array.from(
             { length: securityOwner.securityCount },
@@ -117,7 +120,7 @@ export function PileViewers({
         <RevealedZoneViewer
           zone={revealedZoneView}
           cards={revealed[revealedZoneView.side === Side.Viewer ? "viewer" : "opponent"][revealedZoneView.zone]}
-          opponentName={opponentName}
+          ownerName={getOwnerName(revealedZoneView.side)}
           sheet={sheet}
           onClose={onCloseRevealedZone}
         />
@@ -129,26 +132,21 @@ export function PileViewers({
 function RevealedZoneViewer({
   zone,
   cards,
-  opponentName,
+  ownerName,
   sheet,
   onClose,
 }: {
   zone: RevealedZoneView;
   cards: readonly FinalRevealCard[];
-  opponentName: string;
+  ownerName: string | undefined;
   sheet: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const mine = zone.side === Side.Viewer;
-  const title =
-    zone.zone === "deck"
-      ? mine
-        ? t("overlay.reveal.yourDeck")
-        : t("overlay.reveal.deck", { name: opponentName })
-      : mine
-        ? t("overlay.reveal.yourEggDeck")
-        : t("overlay.reveal.eggDeck", { name: opponentName });
+  const isDeck = zone.zone === "deck";
+  const title = ownerName
+    ? t(isDeck ? "overlay.reveal.deck" : "overlay.reveal.eggDeck", { name: ownerName })
+    : t(isDeck ? "overlay.reveal.yourDeck" : "overlay.reveal.yourEggDeck");
   return (
     <TrashViewerOverlay
       title={title}
@@ -158,7 +156,7 @@ function RevealedZoneViewer({
       countLabel={t("overlay.reveal.count", { count: cards.length })}
       emptyLabel={t("overlay.reveal.empty")}
       sheet={sheet}
-      useSelectedSleeve={mine}
+      useSelectedSleeve={zone.side === Side.Viewer}
       onClose={onClose}
     />
   );

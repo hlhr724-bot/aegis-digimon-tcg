@@ -7,6 +7,7 @@ export const publicReplaysZhCN = {
   "publicReplays.retry": "重试",
   "publicReplays.filterLabel": "赛制",
   "publicReplays.allFormats": "全部赛制",
+  "publicReplays.allArchetypes": "全部卡组类型",
   "publicReplays.watchNamed": "观看回放：{first} vs {second}",
   "publicReplays.showMore": "显示更多",
 };

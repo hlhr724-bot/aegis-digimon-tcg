@@ -1,3 +1,4 @@
+import { useWatchedPlayers } from "@/game/watchedPlayers/useWatchedPlayers";
 import { useTamerGrouping } from "@/design/tamerGrouping/useTamerGrouping";
 import { useOptionGrouping } from "@/design/optionGrouping/useOptionGrouping";
 import { ArenaInputRegion } from "@/game/input/ArenaInputRegion";
@@ -48,6 +49,8 @@ export function OpponentBattleRow({
   onPermanentInspect: (perm: Permanent) => void;
 }) {
   const { t } = useTranslation();
+  const ownerName = useWatchedPlayers()?.[Side.Opponent];
+  const battleAreaLabel = ownerName ? t("game.playerBattleArea", { name: ownerName }) : t("game.oppBattleArea");
   const fieldLayout = useFieldLayout();
   const arena3d = useContext(Arena3dFieldContext);
   const groupIdenticalTamers = useTamerGrouping();
@@ -138,7 +141,7 @@ export function OpponentBattleRow({
     "data-arena-region": ArenaInputRegion.OPPONENT_FIELD.value,
     className: "game-battle-row game-battle-row--opp",
     role: "group",
-    "aria-label": t("game.oppBattleArea"),
+    "aria-label": battleAreaLabel,
     style: rowStyle,
   };
 
@@ -162,8 +165,8 @@ export function OpponentBattleRow({
         arrangement={arrangement}
         layoutWidth={chrome.width}
         supportFirst
-        digimonLabel={t("game.oppDigimonArea")}
-        supportLabel={t("game.oppSupportArea")}
+        digimonLabel={ownerName ? t("game.playerDigimonArea", { name: ownerName }) : t("game.oppDigimonArea")}
+        supportLabel={ownerName ? t("game.playerSupportArea", { name: ownerName }) : t("game.oppSupportArea")}
         emptyLabel={emptyLabel}
         renderCard={renderCard}
         isSuspended={isSuspended}
@@ -177,7 +180,7 @@ export function OpponentBattleRow({
       data-arena-region={ArenaInputRegion.OPPONENT_FIELD.value}
       className="game-battle-row game-battle-row--opp"
       role="group"
-      aria-label={t("game.oppBattleArea")}
+      aria-label={battleAreaLabel}
       cardWidth={chrome.width}
       emptyLabel={permanents.length === 0 ? emptyLabel : null}
       edgeClearance={suspendedCardEdgeClearance(chrome.width)}

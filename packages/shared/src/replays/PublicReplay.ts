@@ -10,8 +10,11 @@ export type PublicReplay = {
   summary: ReplaySummary;
   viewerSeat: ReplayViewerSeat;
   format?: DeckFormat;
+  archetypes?: [string | null, string | null];
   savedAt: number;
 };
+
+export type PublicReplayArchetypes = { archetypes: string[] };
 
 export type PublicReplayPage = {
   replays: PublicReplay[];

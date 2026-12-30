@@ -15,12 +15,14 @@ export type PublicReplaysState = {
 type UsePublicReplaysParams = {
   pageSize?: number;
   format?: DeckFormat;
+  archetype?: string;
   load?: (request: PublicReplayRequest) => Promise<PublicReplayPage>;
 };
 
 export function usePublicReplays({
   pageSize = PUBLIC_REPLAY_PAGE_SIZE,
   format,
+  archetype,
   load = fetchPublicReplays,
 }: UsePublicReplaysParams = {}): PublicReplaysState {
   const [replays, setReplays] = useState<PublicReplay[]>([]);
@@ -35,7 +37,7 @@ export function usePublicReplays({
       const current = ++generation.current;
       setLoading(true);
       setFailed(false);
-      void load({ limit: pageSize, cursor, format })
+      void load({ limit: pageSize, cursor, format, archetype })
         .then((page) => {
           if (current !== generation.current) {
             return;
@@ -54,7 +56,7 @@ export function usePublicReplays({
           }
         });
     },
-    [load, pageSize, format],
+    [load, pageSize, format, archetype],
   );
 
   useEffect(() => {

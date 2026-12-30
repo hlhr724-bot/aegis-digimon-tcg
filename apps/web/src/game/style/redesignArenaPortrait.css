@@ -874,6 +874,35 @@
     background: var(--ds-ink) padding-box;
   }
 
+  .game-hand-trash {
+    position: absolute;
+    z-index: 7;
+    right: 8px;
+    bottom: calc(
+      var(--arena-hand-card-height) + var(--arena-hand-lift) + var(--arena-hand-row-chrome) - 6px +
+        env(safe-area-inset-bottom, 0px)
+    );
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 64px;
+    height: var(--ds-touch-target);
+    padding-inline: 10px;
+    border: 6px solid transparent;
+    border-radius: 999px;
+    color: var(--ds-on-ink);
+    background: var(--ds-ink) padding-box;
+    font: 600 14px / 1 var(--ds-font-body);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .game-hand-trash:focus-visible {
+    outline: 2px solid var(--ds-ink-accent);
+    outline-offset: -4px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .game-hand-hint {
       animation: game-hand-hint 1.2s ease-in-out 3;

@@ -152,3 +152,15 @@ it("labels a revealed card placed under a Tamer separately from cards added to h
   expect(screen.getByRole("button", { name: /Gekkomon: Under Tamer/ }).closest("li")?.dataset.taken).toBe("true");
   expect(screen.getByRole("button", { name: /Gekkomon: Not taken/ })).toBeTruthy();
 });
+
+it.each([
+  { outcome: undefined, caption: "Taichi revealed with Gigimon" },
+  { outcome: true as const, caption: "Taichi added to hand with Gigimon" },
+])("names the revealing player for a spectator: $caption", ({ outcome, caption }) => {
+  render(
+    <I18nProvider>
+      <RevealShowcase showcase={{ ...showcase, sourceCardId: "BT2-001", outcome }} playerName="Taichi" />
+    </I18nProvider>,
+  );
+  expect(screen.getByText(caption)).toBeTruthy();
+});

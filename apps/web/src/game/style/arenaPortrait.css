@@ -479,6 +479,8 @@
     color: #c4e6ed;
     font: 600 8px/10px var(--ds-font-body);
     text-align: center;
+    max-width: 125%;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

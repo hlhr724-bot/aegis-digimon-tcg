@@ -5997,6 +5997,34 @@ describe("Taiki hand-play reveal on a single narration slot", () => {
     expect(result.current.sidePanels).toEqual([]);
   });
 
+  it.each([
+    { spectating: true, shown: ["BT1-010"] },
+    { spectating: false, shown: undefined },
+  ])(
+    "shows a reveal by the near seat only to a viewer who is not that player (spectating=$spectating)",
+    async ({ spectating, shown }) => {
+      const feed = batchFeed();
+      const { result, rerender } = renderHook(
+        (batches: readonly ServerBatch[]) =>
+          useMatchCues({
+            narrationLimit: 3,
+            batches,
+            state: undefined,
+            viewerSeat: VIEWER,
+            spectating,
+            mulliganOpen: false,
+            anchors,
+            onActionRejected: vi.fn<(reason: string) => void>(),
+          }),
+        { initialProps: [] as readonly ServerBatch[] },
+      );
+      await advance(0);
+      rerender(feed([{ kind: "cardRevealed", seat: VIEWER, cardId: "BT1-010" }]));
+      await advance(100);
+      expect(result.current.revealShowcase?.cards.map((card) => card.cardId)).toEqual(shown);
+    },
+  );
+
   it("marks the card the opponent took in the centre row without a side panel", async () => {
     const feed = batchFeed();
     const state = {
