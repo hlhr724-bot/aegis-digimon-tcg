@@ -83,6 +83,9 @@ function assemblySelection(window: TrainingWindow, selected: readonly string[]):
 
 /** Clients spell some declarations with defaults the engine treats as absent. */
 function canonicalDeclaration(intent: Intent): Intent {
+  if (intent.type === "endPhase") {
+    return { type: "endPhase" };
+  }
   if (intent.type === "attack" && intent.vortex === false) {
     const { vortex: _vortex, ...attack } = intent;
     return attack;

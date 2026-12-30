@@ -1,4 +1,5 @@
 import type { ManualIntent } from "#shared/manual/ManualCommand";
+import type { InputSource } from "#shared/protocol/InputSource";
 /**
  * Client -> server intents: a single discriminated union. The client sends
  * `room.send(intent.type, payloadWithoutType)`; the room reassembles
@@ -51,7 +52,7 @@ export type Intent =
       /** Explicitly use the card's Blast DNA Digivolve waiver; omitted for normal DNA. */
       useBlastDigivolve?: boolean;
     } // DNA digivolve (§8-2): consume 2+ battle-area materials + a hand card into a new Digimon
-  | { type: "endPhase" } // advance Main -> End (or skip Breeding action)
+  | { type: "endPhase"; source?: InputSource } // advance Main -> End (or skip Breeding action)
 
   // --- Combat verbs ---
   // `vortex: true` marks a ＜Vortex＞ keyword attack declaration (Comprehensive Rules §16-33):

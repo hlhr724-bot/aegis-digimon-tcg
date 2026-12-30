@@ -167,6 +167,10 @@ describe("extractReplay", () => {
     expect(JSON.stringify(record)).not.toContain("someone@example.com");
     expect(record).toEqual(extractReplay(first.lines, first.matchId));
     expect(sanitizeIntent({ type: "notAnIntent", payload: "x" })).toEqual({ type: "notAnIntent" });
+    expect(sanitizeIntent({ type: "endPhase", source: "gamepad", extra: 1 })).toEqual({
+      type: "endPhase",
+      source: "gamepad",
+    });
     expect(sanitizeIntent({ type: "attack", attackerPermanentId: "p1", target: { kind: "player" }, extra: 1 })).toEqual(
       {
         type: "attack",

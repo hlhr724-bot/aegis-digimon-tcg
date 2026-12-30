@@ -1,3 +1,5 @@
+import { isInputSource } from "#shared/protocol/isInputSource";
+
 type FieldRule = (value: unknown) => boolean;
 
 const text: FieldRule = (value) => typeof value === "string";
@@ -51,7 +53,7 @@ const INTENT_FIELDS: Record<string, Record<string, FieldRule>> = {
   activateEffect: { sourceInstanceId: text, effectKey: text },
   linkCard: { instanceId: text, targetPermanentId: text },
   dnaDigivolve: { materialPermanentIds: textList, instanceId: text, useBlastDigivolve: optional(flag) },
-  endPhase: {},
+  endPhase: { source: optional(isInputSource) },
   attack: { attackerPermanentId: text, target: attackTarget, vortex: optional(flag) },
   declareBlock: { blockerPermanentId: text },
   declineBlock: {},

@@ -28,6 +28,8 @@ import { ManualControls } from "@/game/manual/ManualControls";
 import { sendManualCommand } from "@/game/manual/sendManualCommand";
 import { ArenaInput } from "@/game/input/ArenaInput";
 import { useArenaInputEnabled } from "@/game/input/useArenaInputEnabled";
+import { useLastInputSource } from "@/game/input/useLastInputSource";
+import { InputSource } from "@aegis/shared/protocol/InputSource";
 import type { LowTimeWarning } from "@/game/useLowTimeWarning";
 import { RollbackControls } from "@/game/RollbackControls";
 /* The arena itself: the opponent's bar, the narration and the ticker, the field's three
@@ -335,6 +337,7 @@ export function BoardStage({
         )
       : undefined;
   const arenaInputEnabled = useArenaInputEnabled();
+  const lastInputSource = useLastInputSource();
   const battleLanes = useBattleLanePreference();
   const sidewaysSecurity = useSidewaysSecurity();
   const compactHand = useCompactHand();
@@ -366,7 +369,7 @@ export function BoardStage({
             sendManualCommand({ room, command: { action: ManualAction.PASS.value } });
           }
         } else {
-          intents.endPhase(room);
+          intents.endPhase(room, lastInputSource.current);
         }
       }
     },
@@ -724,6 +727,9 @@ export function BoardStage({
               root={anchors.board}
               cancelable={!!(selection.handSel || selection.handPreview || selection.selPerm || selection.linkSel)}
               onCancel={selection.clearSel}
+              onGamepadInput={() => {
+                lastInputSource.current = InputSource.GAMEPAD.value;
+              }}
             />
           ) : null}
           {chrome.pickingSource ? <div className="game-source-pick-shade" aria-hidden="true" /> : null}

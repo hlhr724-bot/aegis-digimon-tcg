@@ -54,7 +54,7 @@ const INTENT_FIELDS: { [T in Intent["type"]]: readonly Exclude<keyof Extract<Int
   activateEffect: ["sourceInstanceId", "effectKey"],
   linkCard: ["instanceId", "targetPermanentId"],
   dnaDigivolve: ["materialPermanentIds", "instanceId", "useBlastDigivolve"],
-  endPhase: [],
+  endPhase: ["source"],
   attack: ["attackerPermanentId", "target", "vortex"],
   declareBlock: ["blockerPermanentId"],
   declineBlock: [],
