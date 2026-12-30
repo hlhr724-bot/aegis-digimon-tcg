@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compiled as ulforce } from "../../../../cards/EX13/EX13-023.js";
 import { compiled as rina } from "../../../../cards/BT11/BT11-112.js";
+import { compiled as artiomon } from "../../../../cards/BT27/BT27-067.js";
 import "../../../../cards/AD1/AD1-008.js";
 import { registeredCompiledCards } from "../compiledCards.js";
 import { withPrintedClauses } from "./printedClauses.js";
@@ -38,6 +39,15 @@ describe("withPrintedClauses", () => {
       "[When Digivolving] Delete up to 10000 DP total worth of your opponent's Digimon. Then, this Digimon may attack.",
       "[When Digivolving] [When Attacking] [Once Per Turn] Delete 1 of your opponent's lowest DP Digimon.",
     ]);
+  });
+
+  it("gives both watchers of Artiomon's second [All Turns] clause that clause", () => {
+    const watcherClauses = withPrintedClauses("BT27-067", artiomon).effects.flatMap((effect) =>
+      (effect.actions ?? []).flatMap((action) => (action.kind === "SubTrigger" ? [action.printedClause] : [])),
+    );
+    const clause =
+      "[All Turns] [Once Per Turn] When attack targets change or effects trash cards from under your Tamers, you may activate 1 [Main] effect on this card's Option side.";
+    expect(watcherClauses).toEqual([clause, clause]);
   });
 
   it("leaves a group alone when an authored clause is out of printed order", () => {

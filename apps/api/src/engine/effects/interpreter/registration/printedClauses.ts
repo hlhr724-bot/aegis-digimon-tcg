@@ -56,7 +56,22 @@ export function withPrintedClauses(cardId: string, compiled: CompiledCard): Comp
     return next;
   });
   const ordered = withClausesInPrintedOrder(definition, effects);
-  return changed || ordered !== effects ? { ...compiled, effects: ordered } : compiled;
+  const described = ordered.map((effect) => withWatchersInDescribedClause(definition, effect));
+  return changed || ordered !== effects || described.some((effect, index) => effect !== ordered[index])
+    ? { ...compiled, effects: described }
+    : compiled;
+}
+
+function withWatchersInDescribedClause(definition: CardDefinition, effect: CardEffect): CardEffect {
+  const { description } = effect;
+  if (description === undefined) return effect;
+  const clause = printedClausesForTrigger({
+    definition,
+    trigger: effect.trigger,
+    inherited: effect.isInherited === true,
+    linked: effect.isLinked === true,
+  }).find((candidate) => sameText(candidate, description));
+  return clause === undefined ? effect : withWatcherClauses(effect, () => clause);
 }
 
 const sameText = (left: string, right: string) =>
