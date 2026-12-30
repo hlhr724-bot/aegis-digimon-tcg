@@ -54,6 +54,10 @@ export function setupCustomScriptMatch<Key extends string>({
 
   async function resolve(): Promise<void> {
     await drainMicrotasks();
+    while (setup.engine.customMatch?.isYielding === true) {
+      await new Promise<void>((resolveImmediate) => setImmediate(resolveImmediate));
+      await drainMicrotasks();
+    }
     assertNoLoudGap(setup);
     expect(setup.engine.customMatch?.failure).toBeUndefined();
   }
