@@ -1,5 +1,6 @@
 import { SPECTATOR_REPLAY_SEAT } from "@aegis/shared/replays/spectatorReplaySeat";
 import { OPPONENT_DECK_CHANNEL } from "@aegis/shared/decks/OPPONENT_DECK_CHANNEL";
+import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { SpectatorAccess } from "@aegis/shared/account/SpectatorAccess";
 import { buildDeckCompositionKey } from "#api/accounts/buildDeckCompositionKey";
 import { gunzipSync } from "node:zlib";
@@ -322,14 +323,30 @@ it("exports the own deck but omits an opponent that disabled post-match sharing"
   Reflect.set(room, "accounts", () => ({
     preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
   }));
+  signIn(room, players[0]!, "replay-owner");
+  const record = indexWith(room, async () => "index-id");
   send(players[1]!, "surrender");
   await vi.waitFor(() => expect(replayOf(players[0]!)?.decks).toBeDefined());
+  expect(record.mock.calls[0]![2]?.decks).toMatchObject([{ mainDeck: RED_DECK.mainDeck }, null]);
   const replay = replayOf(players[0]!)!;
   expect(replay.decks?.[0]?.mainDeck).toEqual(RED_DECK.mainDeck);
   expect(replay.decks?.[1]).toBeNull();
   expect(replay.deckIcons?.[1]).toBeNull();
   expect(readyMessage(players[0]!)?.summary).not.toHaveProperty("decks");
   expect(replayOf(players[1]!)?.decks?.[1]?.mainDeck).toEqual(BLUE_DECK.mainDeck);
+});
+
+it.each([
+  { match: "sealed", mark: (room: AegisRoom) => (room.state.rulesPolicy = GameRulesPolicy.SEALED.value) },
+  { match: "custom card", mark: (room: AegisRoom) => Reflect.set(room, "customMatch", { release: () => {} }) },
+])("indexes a $match match without naming its decks", async ({ mark }) => {
+  const { room, players, send } = await start();
+  signIn(room, players[0]!, "replay-owner");
+  const record = indexWith(room, async () => "index-id");
+  mark(room);
+  send(players[1]!, "surrender");
+  await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+  expect(record.mock.calls[0]![2]).not.toHaveProperty("decks");
 });
 
 type AddSpectatorParams = { room: AegisRoom; accountId?: string };
@@ -369,6 +386,26 @@ describe("spectator replay saving", () => {
     Reflect.get(room, "sendReplayDownload").call(room, spectator);
     await vi.waitFor(() => expect(readyMessage(spectator)).toEqual(original));
     expect(record).toHaveBeenCalledOnce();
+  });
+
+  it("indexes again without a deck that its player stopped sharing", async () => {
+    const { room, players, send } = await start();
+    const spectator = addSpectator({ room, accountId: "spectator-owner" });
+    const record = indexWith(room, async () => "spectator-index");
+    send(players[0]!, "surrender");
+    await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+    (Reflect.get(room, "deckOwnerBySeat") as Map<number, string>).set(1, "private-deck");
+    Reflect.set(room, "accounts", () => ({
+      preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
+      ensureReady: vi.fn<AccountStore["ensureReady"]>(async () => {}),
+      pool: { query: async () => ({ rows: [] }) },
+    }));
+    Reflect.get(room, "sendReplayDownload").call(room, spectator);
+    await vi.waitFor(() => expect(record).toHaveBeenCalledTimes(2));
+    expect(record.mock.calls.map(([, , context]) => context?.decks?.map((deck) => deck !== null))).toEqual([
+      [true, true],
+      [true, false],
+    ]);
   });
 
   it("lets an anonymous spectator save the full match while preserving identity and deck privacy", async () => {

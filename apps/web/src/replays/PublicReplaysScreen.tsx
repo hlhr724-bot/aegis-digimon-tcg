@@ -25,13 +25,22 @@ export function PublicReplaysScreen({ onOpen, load, loadArchetypes }: PublicRepl
   const archetypeFilterId = useId();
   const [format, setFormat] = useState<DeckFormat>();
   const [archetype, setArchetype] = useState<string>();
-  const archetypes = usePublicReplayArchetypes({ format, load: loadArchetypes });
+  const {
+    archetypes,
+    outdated: archetypesOutdated,
+    retry: retryArchetypes,
+  } = usePublicReplayArchetypes({ format, load: loadArchetypes });
   const { replays, loading, failed, canShowMore, showMore, retry } = usePublicReplays({ format, archetype, load });
   const formats = [...RULE_FORMATS, ...historicalDeckFormats().reverse()];
 
   function selectFormat(value: string) {
     setFormat(isDeckFormat(value) ? value : undefined);
     setArchetype(undefined);
+  }
+
+  function reload() {
+    retry();
+    retryArchetypes();
   }
 
   function getContent() {
@@ -48,7 +57,7 @@ export function PublicReplaysScreen({ onOpen, load, loadArchetypes }: PublicRepl
       return (
         <div className="public-replays__state">
           <p role="alert">{t("publicReplays.error")}</p>
-          <Button variant="secondary" size="sm" onClick={retry}>
+          <Button variant="secondary" size="sm" onClick={reload}>
             {t("publicReplays.retry")}
           </Button>
         </div>
@@ -97,6 +106,7 @@ export function PublicReplaysScreen({ onOpen, load, loadArchetypes }: PublicRepl
               <select
                 id={archetypeFilterId}
                 value={archetype ?? ""}
+                disabled={archetypesOutdated}
                 onChange={(event) => setArchetype(event.target.value || undefined)}
               >
                 <option value="">{t("publicReplays.allArchetypes")}</option>

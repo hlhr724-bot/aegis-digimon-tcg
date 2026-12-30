@@ -254,6 +254,18 @@ describe("public replay listing", () => {
       archetypes: ["Jupitermon"],
     });
     expect((await call("/replays/public/archetypes?format=nonsense")).status).toBe(400);
+    expect((await call("/replays/public?archetype=Examon%00")).status).toBe(400);
+  });
+
+  it("drops an archetype once the indexed replay no longer contains that deck", async () => {
+    const { owner, opponent, library } = await setup();
+    const message = buildMessage();
+    const context = buildContext([owner.id, opponent.id]);
+    const id = await library.record(owner.id, message, { ...context, decks: [buildDeck("Examon"), buildDeck("Hero")] });
+    await library.attachDrive(owner.id, id, FILE_ID);
+    await library.setVisibility(owner.id, id, "public");
+    expect(await library.record(owner.id, message, { ...context, decks: [buildDeck("Examon"), null] })).toBe(id);
+    expect((await library.listPublic()).replays).toMatchObject([{ id, archetypes: ["Examon", null] }]);
   });
 
   it("still records a replay when its archetype cannot be read", async () => {

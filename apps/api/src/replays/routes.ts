@@ -178,6 +178,11 @@ export function installReplayRoutes({
         res.status(400).json({ error: "invalid_format" });
         return;
       }
+      const archetype = getQueryText(req.query.archetype);
+      if (archetype?.includes("\0")) {
+        res.status(400).json({ error: "invalid_archetype" });
+        return;
+      }
       const requested = Number(getQueryText(req.query.limit));
       res.json(
         await library.listPublic({
@@ -185,7 +190,7 @@ export function installReplayRoutes({
           cursor: getQueryText(req.query.cursor),
           limit: Number.isFinite(requested) ? requested : undefined,
           format,
-          archetype: getQueryText(req.query.archetype),
+          archetype,
         }),
       );
     }, false),

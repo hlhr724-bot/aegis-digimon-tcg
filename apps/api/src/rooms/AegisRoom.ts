@@ -4397,14 +4397,15 @@ export class AegisRoom extends Room<{
     message: Extract<ReplayDownloadMessage, { kind: "ready" }>,
     decks: ReplayDecks,
   ): Promise<string | undefined> {
-    const key = `${seat}:${owner}`;
+    const namesDecks = this.state.rulesPolicy !== GameRulesPolicy.SEALED.value && !this.customMatch;
+    const key = [seat, owner, ...decks.map((deck) => deck !== null)].join(":");
     let pending = this.replayIndexes.get(key);
     if (!pending) {
       pending = this.replays()
         .record(owner, message, {
           format: this.state.format as DeckFormat,
           playerAccountIds: [this.deckOwnerBySeat.get(0) ?? null, this.deckOwnerBySeat.get(1) ?? null],
-          ...(this.state.rulesPolicy === GameRulesPolicy.SEALED.value ? {} : { decks }),
+          ...(namesDecks ? { decks } : {}),
         })
         .catch((error: unknown) => {
           this.replayIndexes.delete(key);

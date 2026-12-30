@@ -169,7 +169,8 @@ export class ReplayLibrary {
          (id,account_id,match_id,viewer_seat,summary,byte_size,created_at,
           format,player0_account_id,player1_account_id,identities_recorded,player0_archetype,player1_archetype)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
-       ON CONFLICT (account_id,match_id,viewer_seat) DO UPDATE SET account_id=EXCLUDED.account_id
+       ON CONFLICT (account_id,match_id,viewer_seat) DO UPDATE
+         SET player0_archetype=EXCLUDED.player0_archetype,player1_archetype=EXCLUDED.player1_archetype
        RETURNING id`,
       [
         randomUUID(),

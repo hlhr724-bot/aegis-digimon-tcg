@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import { fetchPublicReplayArchetypes } from "@/replays/fetchPublicReplayArchetypes";
 
@@ -7,23 +7,37 @@ type UsePublicReplayArchetypesParams = {
   load?: (format: DeckFormat | undefined) => Promise<string[]>;
 };
 
+export type PublicReplayArchetypesState = {
+  archetypes: string[];
+  outdated: boolean;
+  retry: () => void;
+};
+
+type LoadedArchetypes = { format: DeckFormat | undefined; archetypes: string[] };
+
 export function usePublicReplayArchetypes({
   format,
   load = fetchPublicReplayArchetypes,
-}: UsePublicReplayArchetypesParams): string[] {
-  const [archetypes, setArchetypes] = useState<string[]>([]);
+}: UsePublicReplayArchetypesParams): PublicReplayArchetypesState {
+  const [loaded, setLoaded] = useState<LoadedArchetypes>({ format, archetypes: [] });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
     void load(format)
-      .catch(() => [])
-      .then((names) => {
+      .then((archetypes) => {
         if (current) {
-          setArchetypes(names);
+          setLoaded({ format, archetypes });
+        }
+      })
+      .catch(() => {
+        if (current) {
+          setLoaded((previous) => (previous.format === format ? previous : { format, archetypes: [] }));
         }
       });
     return () => {
       current = false;
     };
-  }, [format, load]);
-  return archetypes;
+  }, [format, load, attempt]);
+  const retry = useCallback(() => setAttempt((value) => value + 1), []);
+  return { archetypes: loaded.archetypes, outdated: loaded.format !== format, retry };
 }

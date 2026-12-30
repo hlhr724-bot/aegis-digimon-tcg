@@ -93,7 +93,7 @@ it("filters by a deck archetype and drops that filter when the format changes", 
     replays: [buildReplay(1, { archetypes: ["Examon", null] })],
   }));
   renderScreen(load, async (format) => (format ? ["Jupitermon"] : ["Examon", "Jupitermon"]));
-  const filter = await screen.findByLabelText("Deck archetype");
+  const filter = await screen.findByLabelText<HTMLSelectElement>("Deck archetype");
   expect(within(filter).getAllByRole("option")).toHaveLength(3);
   fireEvent.change(filter, { target: { value: "Examon" } });
   expect(load).toHaveBeenLastCalledWith({ limit: 20, archetype: "Examon" });
@@ -101,7 +101,9 @@ it("filters by a deck archetype and drops that filter when the format changes", 
   expect(within(card).getByText("Examon")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Format"), { target: { value: "BT15" } });
   expect(load).toHaveBeenLastCalledWith({ limit: 20, format: "BT15" });
+  expect(filter.disabled).toBe(true);
   await waitFor(() => expect(within(filter).getAllByRole("option")).toHaveLength(2));
+  expect(filter.disabled).toBe(false);
 });
 
 it("explains an empty list", async () => {
@@ -115,8 +117,13 @@ it("reports a failed load and retries on request", async () => {
     .fn<(request: PublicReplayRequest) => Promise<PublicReplayPage>>()
     .mockRejectedValueOnce(new Error("offline"))
     .mockResolvedValue({ replays: [buildReplay(1)] });
-  renderScreen(load);
+  const loadArchetypes = vi
+    .fn<(format: DeckFormat | undefined) => Promise<string[]>>()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue(["Examon"]);
+  renderScreen(load, loadArchetypes);
   expect((await screen.findByRole("alert")).textContent).toBe("Couldn't load public replays.");
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("button", { name: "Watch replay: Player1 vs Rival1" })).toBeTruthy();
+  expect(await screen.findByLabelText("Deck archetype")).toBeTruthy();
 });
