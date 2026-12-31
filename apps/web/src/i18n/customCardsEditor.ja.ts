@@ -435,7 +435,23 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.advanced": "JSON（上級者向け）",
   "customCards.editor.json.open": "JSONを開く",
   "customCards.editor.json.title": "JSON形式のスクリプト",
-  "customCards.editor.json.note": "スクリプト形式を理解している作成者向けです。カード作成にこの画面は不要です。",
+  "customCards.editor.json.note": "Aegisが文を理解できないときはJSONを使えます。ほとんどのカードでは不要です。",
+  "customCards.editor.json.hint": "この効果はJSONでも書けます。短いガイドと例を見ながら始められます。",
+  "customCards.editor.json.write": "JSONで書く",
+  "customCards.editor.json.guide.title": "JSONの使い方",
+  "customCards.editor.json.guide.effects": "「effects」はリストです。カードの文ごとに効果を1つ書きます。",
+  "customCards.editor.json.guide.description":
+    "「description」にはカードの文をそのまま入れます。これで効果と文が結び付きます。",
+  "customCards.editor.json.guide.trigger":
+    "「trigger」は効果が発生するタイミングです。「actions」には起こることを順番に並べます。",
+  "customCards.editor.json.guide.requirement":
+    "この行は効果ではなく、カードのルールを決めます。「effects」と並ぶ「{key}」のリストに書いてください。",
+  "customCards.editor.json.guide.start":
+    "下の例から始めて、値を変更してください。完全なスクリプトが必要なときは、「{options}」を開いて「{copy}」を選びます。",
+  "customCards.editor.json.guide.check":
+    "Aegisは問題とその行を表示します。問題がなくなったら、わかりやすい説明を確認して効果を確定してください。",
+  "customCards.editor.json.guide.example": "アクションの例",
+  "customCards.editor.json.guide.add": "この例をスクリプトに追加",
   "customCards.editor.json.label": "スクリプトJSON",
   "customCards.editor.json.size": "スクリプトサイズ（KB）",
   "customCards.editor.json.line": "{line}行目へ移動",

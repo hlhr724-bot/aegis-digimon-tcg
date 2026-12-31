@@ -40,6 +40,7 @@ export interface CardPredicates {
   excludeColors?: ("Red" | "Blue" | "Yellow" | "Green" | "White" | "Black" | "Purple")[];
   /** Requires a multicolored card; with `colors`, must ALSO include those colors. */
   multicolor?: boolean;
+  colorCountMin?: number;
   /** Exact level list, e.g. [5,6,7] for "level 5 or higher". */
   levels?: number[];
   /**

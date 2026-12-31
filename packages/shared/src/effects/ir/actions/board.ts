@@ -43,7 +43,8 @@ export interface SuspendAction extends ActionBase {
 export interface RepeatPerCountAction extends ActionBase {
   kind: "RepeatPerCount";
   /** The name written by the prior `trackCount`. */
-  countSource: string;
+  countSource?: string;
+  times?: number;
   /** Alternatively derive the repeat count from the current board. */
   countFilter?: Filter;
   /** Derive the repeat count with a scaling unit such as distinct colors. */

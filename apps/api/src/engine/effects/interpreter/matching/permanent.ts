@@ -885,7 +885,8 @@ export function permanentMatchesFilter(
     (filter.colorsAll && filter.colorsAll.length > 0) ||
     (filter.excludeColors && filter.excludeColors.length > 0) ||
     filter.multicolor === true ||
-    filter.colorCount !== undefined
+    filter.colorCount !== undefined ||
+    filter.colorCountMin !== undefined
   ) {
     const effective = typeof ctx.game.effectiveColors === "function" ? ctx.game.effectiveColors(permanent) : def.colors;
     if (filter.colors && filter.colors.length > 0) {
@@ -902,12 +903,14 @@ export function permanentMatchesFilter(
     }
     if (filter.multicolor === true && new Set(effective).size < 2) return false;
     if (filter.colorCount !== undefined && new Set(effective).size !== filter.colorCount) return false;
+    if (filter.colorCountMin !== undefined && new Set(effective).size < filter.colorCountMin) return false;
     const {
       colors: _colors,
       colorsAll: _colorsAll,
       excludeColors: _excludeColors,
       multicolor: _multicolor,
       colorCount: _colorCount,
+      colorCountMin: _colorCountMin,
       ...rest
     } = filter;
     filter = rest;

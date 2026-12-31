@@ -1,3 +1,6 @@
+import { isCustomCardId } from "#shared/customCards/isCustomCardId";
+import { readCustomZoneExpander } from "#shared/customCards/readCustomZoneExpander";
+import { compiledEffects } from "../effects/data.js";
 import { effectiveStaticTraits, sameTrait } from "./effectiveTraits.js";
 import type { CardDefinition } from "./types.js";
 
@@ -123,5 +126,8 @@ export const DIGIXROS_ZONE_EXPANDERS: Record<string, DigiXrosZoneExpander> = {
 
 /** The registered DigiXros zone-expander for a Tamer card id, or undefined when it is not one. */
 export function digiXrosZoneExpanderFor(cardId: string): DigiXrosZoneExpander | undefined {
+  if (isCustomCardId(cardId)) {
+    return readCustomZoneExpander(compiledEffects[cardId]?.effects ?? []);
+  }
   return DIGIXROS_ZONE_EXPANDERS[cardId];
 }

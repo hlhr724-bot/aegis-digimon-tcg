@@ -24,7 +24,7 @@ export function collectTimedParts({ groups, templateKey, wordings, timingFrames,
   }
   const isContinuous = frame.group === TimingGroup.CONTINUOUS.value;
   const part = (isContinuous ? SentencePart.CONTINUOUS_ACTION : SentencePart.ACTION).value;
-  for (const { values, piece, cardIds } of wordings) {
+  for (const { values, piece, cardIds } of wordings.filter(({ derived }) => derived === undefined)) {
     const actions = getEffectBody({ frame, piece });
     if (actions !== undefined) {
       const parts = listSentenceParts({

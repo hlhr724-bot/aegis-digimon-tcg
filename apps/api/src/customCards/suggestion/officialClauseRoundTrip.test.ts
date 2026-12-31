@@ -2,13 +2,14 @@ import { expect, it, vi } from "vitest";
 import { allCards } from "@aegis/shared/cards/registry";
 import { compiledEffects, digivolutionRequirementsFor } from "@aegis/shared/effects/data";
 import { adaptScriptPiece } from "#api/customCards/suggestion/adaptScriptPiece";
-import { alignOfficialCard } from "#api/customCards/suggestion/alignOfficialCard";
+import { alignProvenClauses } from "#api/customCards/suggestion/alignProvenClauses";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
 import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
 import { hasSameClauseValue } from "#api/customCards/suggestion/hasSameClauseValue";
 import { learnClauseTemplate } from "#api/customCards/suggestion/learnClauseTemplate";
 import type { LearnedWording } from "#api/customCards/suggestion/LearnedTemplate";
+import { restateEffect } from "#api/customCards/suggestion/restateEffect";
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -23,10 +24,11 @@ it("gives every learned official clause back its own effect", async () => {
   const sameClauses = new Map<string, number>();
   for (const definition of allCards().filter(({ cardId }) => learnedClauses.has(cardId))) {
     const { cardId } = definition;
-    const aligned = alignOfficialCard({
+    const aligned = alignProvenClauses({
       definition,
-      effects: compiledEffects[cardId]?.effects ?? [],
+      effects: (compiledEffects[cardId]?.effects ?? []).map((effect) => restateEffect({ effect, definition })),
       digivolutionRequirement: digivolutionRequirementsFor(cardId),
+      reminders: index.reminders,
     });
     for (const { section, text, piece } of aligned) {
       const found = findClauseScript({ index, section, text });

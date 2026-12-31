@@ -217,6 +217,52 @@ describe("EX6-035 Cherubimon", () => {
     expect(s.perm("opponent").currentDP).toBe(before - 4000);
   });
 
+  it.each([
+    ["the purple Cherubimon", "BT7-079"],
+    ["the green and purple Cherubimon", "ST17-09"],
+  ])("digivolves from %s for one memory", async (_name, card) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card, as: "base" }],
+        hand: [{ card: "EX6-035", as: "cherub" }],
+        deck: ["BT1-009", "BT1-010"],
+      },
+    });
+    s.state.memory = 3;
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("cherub").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.perm("base").topCard?.cardId === "EX6-035" && s.state.pendingDecision === undefined);
+    expect(s.state.memory).toBe(2);
+    expect(s.perm("base").stack.map((source) => source.cardId)).toContain(card);
+  });
+
+  it.each([
+    ["a yellow Cherubimon", "BT3-041"],
+    ["a yellow and green Cherubimon", "EX4-031"],
+    ["the purple Cherubimon (X Antibody)", "BT16-079"],
+  ])("does not digivolve from %s", async (_name, card) => {
+    const s = setupEngine({
+      0: { battleArea: [{ card, as: "base" }], hand: [{ card: "EX6-035", as: "cherub" }] },
+    });
+    s.state.memory = 5;
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("cherub").instanceId,
+      }),
+    ).toMatchObject({ ok: false });
+    expect(s.perm("base").topCard?.cardId).toBe(card);
+    expect(s.state.memory).toBe(5);
+  });
+
   it("Blast Digivolves from a public Counter window and resolves Cherubimon's scaled DP effect", async () => {
     const s = setupEngine(
       {

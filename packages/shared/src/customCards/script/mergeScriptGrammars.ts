@@ -1,6 +1,28 @@
-import type { ScriptFamily, ScriptGrammar } from "#shared/customCards/script/ScriptGrammar";
+import type {
+  ScriptFamily,
+  ScriptGrammar,
+  ScriptValueShape,
+  ScriptVariant,
+} from "#shared/customCards/script/ScriptGrammar";
 
 type Params = { base: ScriptGrammar; extra: ScriptGrammar };
+
+function mergeShapes({ official, extra }: { official?: ScriptValueShape; extra: ScriptValueShape }): ScriptValueShape {
+  return official?.values && extra.values
+    ? { ...official, values: [...new Set([...official.values, ...extra.values])].sort() }
+    : { ...official, ...extra };
+}
+
+function mergeVariants({ official, extra }: { official: ScriptVariant; extra: ScriptVariant }): ScriptVariant {
+  const keys = Object.entries(extra.keys).map(
+    ([key, shape]) => [key, mergeShapes({ official: official.keys[key], extra: shape })] as const,
+  );
+  return {
+    ...official,
+    keys: { ...official.keys, ...Object.fromEntries(keys) },
+    ...(official.needs && { needs: [...official.needs, ...(extra.needs ?? [])] }),
+  };
+}
 
 function mergeFamilies({ base, extra }: { base: ScriptFamily | undefined; extra: ScriptFamily }): ScriptFamily {
   if (base === undefined) {
@@ -8,7 +30,7 @@ function mergeFamilies({ base, extra }: { base: ScriptFamily | undefined; extra:
   }
   const variants = Object.entries(extra.variants).map(([name, variant]) => {
     const official = base.variants[name];
-    return [name, official ? { ...official, keys: { ...official.keys, ...variant.keys } } : variant] as const;
+    return [name, official ? mergeVariants({ official, extra: variant }) : variant] as const;
   });
   return { ...base, variants: { ...base.variants, ...Object.fromEntries(variants) } };
 }

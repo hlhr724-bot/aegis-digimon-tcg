@@ -54,6 +54,20 @@ describe("aligning an official card with its effects", () => {
     expect(listPairs("BT16-036").flatMap(({ triggers }) => triggers)).toEqual([]);
   });
 
+  it("pairs a sentence without a timing label next to labelled sentences", () => {
+    expect(listPairs("EX2-074")).toEqual([
+      { section: "effect", text: "When this card is trashe", triggers: ["AllTurns"], costs: [] },
+      { section: "effect", text: "[When Digivolving] Delet", triggers: ["WhenDigivolving"], costs: [] },
+      { section: "effect", text: "[Your Turn] For every 10", triggers: ["YourTurn"], costs: [] },
+    ]);
+  });
+
+  it("drops only the sentence that owns an effect it cannot pair", () => {
+    expect(listPairs("BT10-084")).toEqual([
+      { section: "effect", text: "[On Play] You may play 2", triggers: ["OnPlay"], costs: [] },
+    ]);
+  });
+
   it("keeps the two sides of a Dual Card apart", () => {
     const pairs = listPairs("BT27-032");
     expect(pairs.filter(({ section }) => section === "option")).toEqual([

@@ -20,7 +20,7 @@ export {
   DIGIXROS_TRASH_NAME_ALLOWANCES,
   assemblyRequirementFor,
 } from "./data.js";
-export type { TamerOntoDigivolveSpec } from "./data.js";
+export type { TamerOntoDigivolveSpec } from "./readTamerOntoDigivolveSpec.js";
 export { assemblyMaterialLevels } from "./assemblyMaterialLevels.js";
 export { canAssignDistinctColors, filterToDistinctColors } from "./differentColors.js";
 export { digiXrosSlotMatches } from "./digiXrosSlotMatch.js";

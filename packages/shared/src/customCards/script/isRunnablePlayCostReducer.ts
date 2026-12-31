@@ -9,6 +9,7 @@ const PAID_REDUCTION_KEYS: ReadonlySet<string> = new Set([
   "optional",
   "abortOnDecline",
   "amountFromPaidCost",
+  "additionalEffects",
 ]);
 const FREE_REDUCTION_KEYS: ReadonlySet<string> = new Set([...REDUCTION_KEYS, "condition", "scaling", "whileInHand"]);
 const PAYABLE_COST_KINDS: ReadonlySet<ScriptValue | undefined> = new Set([
@@ -44,7 +45,8 @@ function isRunnableReduction(action: ScriptValue): boolean {
   if (action.cost !== undefined) {
     return (
       isScriptObject(action.cost) &&
-      PAYABLE_COST_KINDS.has(action.cost.kind) &&
+      (PAYABLE_COST_KINDS.has(action.cost.kind) || isPlacementPerCard({ action, cost: action.cost })) &&
+      (action.additionalEffects === undefined || onlyOpensTrashForDigiXros(action.additionalEffects)) &&
       action.optional !== false &&
       hasOnlyKeys({ value: action, keys: PAID_REDUCTION_KEYS })
     );
@@ -52,6 +54,18 @@ function isRunnableReduction(action: ScriptValue): boolean {
   return (
     (action.condition !== undefined || action.scaling !== undefined) &&
     hasOnlyKeys({ value: action, keys: FREE_REDUCTION_KEYS })
+  );
+}
+
+function isPlacementPerCard({ action, cost }: { action: ScriptObject; cost: ScriptObject }): boolean {
+  const isUnderThisCard = cost.host === "self" || (isScriptObject(cost.underFilter) && isSelfFilter(cost.underFilter));
+  return cost.kind === "place" && action.amountFromPaidCost === true && isUnderThisCard;
+}
+
+function onlyOpensTrashForDigiXros(extras: ScriptValue): boolean {
+  return (
+    Array.isArray(extras) &&
+    extras.every((extra) => isScriptObject(extra) && extra.kind === "AllowDigiXrosMaterialsFromTrash")
   );
 }
 

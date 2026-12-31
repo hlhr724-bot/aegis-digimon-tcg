@@ -55,6 +55,9 @@ function unifyFields({ controllerDefault, ...fields }: Fields): Fields {
     const { zone, ...watched } = unified.sourceFilter;
     unified.sourceFilter = { ...watched, ...(zone !== "battleArea" && zone !== undefined && { zone }) };
   }
+  if (fields.event === "whenSecurityRemoved" && isWatchedSecuritySeat(fields)) {
+    delete unified.fireCondition;
+  }
   if (fields.event === "whenHandTrashed" && fields.handTrashedController !== undefined) {
     unified.fireCondition ??= { kind: "triggerHandTrashedSeat", seat: fields.handTrashedController };
     delete unified.handTrashedController;
@@ -86,6 +89,11 @@ function unifyFields({ controllerDefault, ...fields }: Fields): Fields {
     unified.isSelf = true;
   }
   return unified;
+}
+
+function isWatchedSecuritySeat({ fireCondition, sourceFilter }: Fields): boolean {
+  const seat = isFields(sourceFilter) ? (sourceFilter.controller ?? "mine") : "mine";
+  return isFields(fireCondition) && fireCondition.kind === "triggerRemovedSecuritySeat" && fireCondition.seat === seat;
 }
 
 function canMissTarget(kind: unknown): boolean {

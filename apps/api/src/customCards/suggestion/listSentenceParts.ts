@@ -1,5 +1,6 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
+import type { Cost } from "@aegis/shared/effects/ir/predicates/costs";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
 import { isChoice } from "#api/customCards/suggestion/isChoice";
@@ -67,7 +68,11 @@ function listInnerParts({ part, clause, actions }: Params): ScriptedPart[] {
   }: Action & PaidFields = first;
   return others.length === 0 && typeof cost === "object" && optional === true && abortOnDecline === true
     ? [
-        { part: COST.value, clause: lead, actions: [{ kind: "CostGatedBlock", cost, actions: [] }] },
+        {
+          part: COST.value,
+          clause: lead,
+          actions: [{ kind: "CostGatedBlock", cost: withoutOptional(cost), actions: [] }],
+        },
         ...listSentenceParts({
           part: isChoice(rest) ? PAID_CHOICE.value : part,
           clause: rest,
@@ -91,6 +96,10 @@ function holdCondition(condition: Condition): Action {
 
 function withoutCondition({ condition: _, ...action }: Action): Action {
   return action as Action;
+}
+
+function withoutOptional({ optional: _, ...cost }: Cost): Cost {
+  return cost;
 }
 
 function isWatcher(action: Action): action is Watcher {

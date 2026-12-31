@@ -1,17 +1,18 @@
+import { colorNames } from "#api/customCards/suggestion/colorNames";
 import type { MaterialReference, PrintedMaterial } from "#api/customCards/suggestion/PrintedMaterial";
 
 const separator = String.raw`(?:/|, or |, | or )`;
-const color = "(?:red|blue|yellow|green|black|purple|white)";
+const color = `(?:${colorNames.join("|")})`;
 const nameList = String.raw`\[[^\[\]]+\](?:${separator}\[[^\[\]]+\])*`;
 const keywordList = `<[^<>]+>(?:${separator}<[^<>]+>)*`;
 const place = String.raw`(?:in (?:(?:its )?(?:name|text)|any trait|any of its traits|one of its traits|(?:its )?traits)|traits?|text)`;
 const reference = `(?:${nameList} ${place}|${keywordList}(?: (?:in (?:its )?)?text)?)`;
 const material = new RegExp(
   [
-    String.raw`^(?:(?<count>\d+|∞) )?(?<differentLevel>different-level )?(?:(?<colors>${color}(?:${separator}${color})*) ?)?`,
+    String.raw`^(?:(?<count>\d+|∞) )?(?<differentLevel>different-level )?(?:(?<not>non-)?(?<colors>${color}(?:${separator}${color})*) ?)?`,
     String.raw`(?:(?:lv\. ?|level )(?<level>\d+)(?: or (?<bound>lower|higher))? ?|(?<dpMax>\d+) dp or lower ?)?`,
     `(?:(?<names>${nameList})(?: (?<namesPlace>${place}))? ?)?(?:(?<kind>digimon|tamer)(?: cards?)? ?|cards? ?)?`,
-    `(?:w/(?<references>${reference}(?: or w/${reference})*) ?)?(?:w/o (?<excluded>${nameList}) trait)?`,
+    `(?:(?:w/|with )(?<references>${reference}(?: or w/${reference})*) ?)?(?:w/o (?<excluded>${nameList}) trait)?`,
     `(?:(?:w/|& )different (?<different>names|levels|colors|card numbers))?$`,
   ].join(""),
   "i",
@@ -30,13 +31,18 @@ export function readPrintedMaterial(text: string): PrintedMaterial | undefined {
   return {
     ...(groups.count && { count: groups.count === "∞" ? Infinity : Number(groups.count) }),
     ...(groups.kind && { kind: capitalize(groups.kind) }),
-    ...(groups.colors && { colors: groups.colors.match(new RegExp(color, "gi"))?.map(capitalize) }),
+    ...(groups.colors && { colors: listColors({ printed: groups.colors, isExcluded: groups.not !== undefined }) }),
     ...(groups.level && { level: { op: levelOp, value: Number(groups.level) } }),
     ...(groups.dpMax && { dpMax: Number(groups.dpMax) }),
     ...(references.length > 0 && { references }),
     ...(groups.excluded && { excludedTraits: listTokens(groups.excluded) }),
     ...(different && { different }),
   } as PrintedMaterial;
+}
+
+function listColors({ printed, isExcluded }: { printed: string; isExcluded: boolean }): string[] {
+  const colors: string[] = printed.toLowerCase().match(new RegExp(color, "g")) ?? [];
+  return (isExcluded ? colorNames.filter((other) => !colors.includes(other)) : colors).map(capitalize);
 }
 
 function readReference([, names = "", printedPlace = ""]: RegExpExecArray): MaterialReference {

@@ -80,7 +80,11 @@ function foldPredicates({ value, phrases }: { value: unknown; phrases: readonly 
   }
   const { predicates, others } = getCardPredicates(value as Filter);
   const phrase = phrases.indexOf(predicates);
-  return phrase >= 0
-    ? { ...others, cards: `cards ${phrase}` }
-    : Object.fromEntries(Object.entries(value).map(([key, child]) => [key, foldPredicates({ value: child, phrases })]));
+  const isFolded = phrase >= 0;
+  return {
+    ...Object.fromEntries(
+      Object.entries(isFolded ? others : value).map(([key, child]) => [key, foldPredicates({ value: child, phrases })]),
+    ),
+    ...(isFolded && { cards: `cards ${phrase}` }),
+  };
 }

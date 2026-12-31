@@ -10,9 +10,9 @@ import { placeInSection } from "#api/customCards/suggestion/placeInSection";
 type FindClause = (text: string) => ClauseScript | undefined;
 type Params = { text: string; section: CustomTextSection; rules: CustomScriptRules; findClause: FindClause };
 
-const printedKeyword = /^[＜<]([^＜＞<>]+)[＞>]\.?\s*(?:\([^]*\))?\.?$/;
+const printedKeyword = /^[＜<]([^＜＞<>]+)[＞>]\.?\s*(?:\((?:[^()]|\([^()]*\))*\))?\.?$/;
 const playedToken =
-  /^((?:\[[^\]]+\]\s*)+)(you may )?play (\d+|an?) \[([^\]]+)\] tokens?(?: without paying (?:the|its|their) (?:memory )?costs?)?\.?\s*(?:\([^]*\))?\.?$/i;
+  /^((?:\[[^\]]+\]\s*)+)(you may )?play (\d+|an?) \[([^\]]+)\] tokens?(?: without paying (?:the|its|their) (?:memory )?costs?)?\.?\s*(?:\((?:[^()]|\([^()]*\))*\))?\.?$/i;
 
 export function findSetReference({ text, section, rules, findClause }: Params): ClauseScript | undefined {
   const effects =

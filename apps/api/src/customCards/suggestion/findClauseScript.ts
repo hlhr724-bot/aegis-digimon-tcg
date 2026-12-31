@@ -3,6 +3,7 @@ import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSect
 import { adaptScriptPiece } from "#api/customCards/suggestion/adaptScriptPiece";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { findExactWording } from "#api/customCards/suggestion/findExactWording";
+import { findTemplate } from "#api/customCards/suggestion/findTemplate";
 import { getOfficialValues } from "#api/customCards/suggestion/getOfficialValues";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
@@ -13,7 +14,11 @@ type Params = { index: SuggestionIndex; section: CustomTextSection; text: string
 
 export function findClauseScript({ index, section, text }: Params): ClauseScript | undefined {
   const { template: wording, values } = readClauseTemplate({ text, reminders: index.reminders });
-  const template = index.templates.get(getTemplateKey({ section, template: wording }));
+  const template = findTemplate({
+    index,
+    templates: index.templates,
+    key: getTemplateKey({ section, template: wording }),
+  });
   if (template === undefined) {
     return undefined;
   }
@@ -22,7 +27,7 @@ export function findClauseScript({ index, section, text }: Params): ClauseScript
   const found = exact ?? adaptScriptPiece({ template, values: officialValues });
   return (
     found && {
-      match: (exact ? CustomClauseMatch.EXACT : CustomClauseMatch.ADAPTED).value,
+      match: (exact && !template.isRecolored ? CustomClauseMatch.EXACT : CustomClauseMatch.ADAPTED).value,
       piece: placeInSection({ piece: found.piece, section }),
       cardIds: found.cardIds,
     }

@@ -12,20 +12,26 @@ import { listScriptRules } from "#api/customCards/suggestion/listScriptRules";
 import type { ScriptLeaf } from "#api/customCards/suggestion/ScriptLeaf";
 
 export function learnClauseTemplate(observations: readonly ClauseObservation[]): LearnedTemplate {
-  const byWording = groupBy(observations, ({ values }) => JSON.stringify(values).toLowerCase());
-  const wordings = byWording.flatMap((group) => {
-    const wording = findMajorityWording(group);
-    return wording === undefined ? [] : [wording];
+  const byWording = groupBy(observations, ({ values }) => JSON.stringify(values).toLowerCase()).map((group) => {
+    const [largest = []] = groupBy(group, ({ piece }) => JSON.stringify(canonicalizeScript(piece))).sort(
+      (first, second) => second.length - first.length,
+    );
+    return { hasMajority: largest.length * 2 > group.length, wording: createWording(largest) };
   });
-  return { wordings, bindings: findBindings(wordings) };
+  const listWordings = (hasMajority: boolean) =>
+    byWording.flatMap((group) => (group.hasMajority === hasMajority ? group.wording : []));
+  const wordings = listWordings(true);
+  const contested = listWordings(false);
+  return { wordings, bindings: findBindings(wordings), ...(contested.length > 0 && { contested }) };
 }
 
-function findMajorityWording(group: readonly ClauseObservation[]): LearnedWording | undefined {
-  const agreeing = groupBy(group, ({ piece }) => JSON.stringify(canonicalizeScript(piece))).find(
-    (observations) => observations.length * 2 > group.length,
-  );
-  const [first] = agreeing ?? [];
-  return first && { ...first, cardIds: (agreeing ?? []).map(({ cardId }) => cardId) };
+function createWording(agreeing: readonly ClauseObservation[]): LearnedWording[] {
+  const [first] = agreeing;
+  if (first === undefined) {
+    return [];
+  }
+  const { values, piece, derived } = first;
+  return [{ values, piece, ...(derived && { derived }), cardIds: agreeing.map(({ cardId }) => cardId) }];
 }
 
 function findBindings(wordings: readonly LearnedWording[]): SlotBinding[] | undefined {

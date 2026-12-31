@@ -13,23 +13,35 @@ const traitList = String.raw`\[[^[\].]+\](?: (?:type|form|attribute|trait))?(?:(
 const start = String.raw`^\s*[[(]Rule[\])]\s*`;
 const oldNameLine = String.raw`^\s*(?:This card/Digimon is also treated as if its name is|The name of this card/Digimon is also treated as) `;
 
+const printedTextRules = [
+  new RegExp(`${start}Name: Not treated as including ${nameList}\\.*\\s*$`, "i"),
+  new RegExp(
+    `${start}Card Number: Also treated as (\\[[A-Z0-9]+-\\d+\\])\\. A deck may not have more than 4 total copies of this and \\1\\.*\\s*$`,
+    "i",
+  ),
+  /^\s*This card is also treated as level \d+ for \[[^[\]]+\]['’]s assembly\.*\s*$/i,
+];
+
 const readers: readonly RuleReader[] = [
   {
     line: new RegExp(`${start}Trait: Has (?:the )?(${traitList})\\.*\\s*$`, "i"),
     read: ([traits = ""]) => [{ grant: "trait", tokens: listNames(traits) }],
   },
   {
-    line: new RegExp(`${start}Name: (?:Also treated|Treated) as (having |including )?(${nameList})\\.*\\s*$`),
+    line: new RegExp(`${start}Name: (?:Also treated|Treated) as (having |including )?(${nameList})\\.*\\s*$`, "i"),
     read: ([inclusion, names = ""]) => [
       { grant: "name", tokens: listNames(names), ...(inclusion && { nameContainsOnly: true }) },
     ],
   },
   {
-    line: new RegExp(`${oldNameLine}(${nameList})\\.*\\s*$`),
+    line: new RegExp(`${oldNameLine}(${nameList})\\.*\\s*$`, "i"),
     read: ([names = ""]) => [{ grant: "name", tokens: listNames(names) }],
   },
   {
-    line: new RegExp(`${start}Also has Name: (${nameList}) and Trait: (${traitList})\\.*\\s*$`),
+    line: new RegExp(
+      `${start}Also (?:has|treated as) Name: (${nameList}) and (?:has )?Trait: (${traitList})\\.*\\s*$`,
+      "i",
+    ),
     read: ([names = "", traits = ""]) => [
       { grant: "name", tokens: listNames(names) },
       { grant: "trait", tokens: listNames(traits) },
@@ -38,7 +50,7 @@ const readers: readonly RuleReader[] = [
 ];
 
 export function readRuleLine(text: string): ScriptPiece | undefined {
-  if (!text.trim().includes("\n") && hasPrintedCopyLimit(text)) {
+  if (!text.trim().includes("\n") && (hasPrintedCopyLimit(text) || printedTextRules.some((rule) => rule.test(text)))) {
     return { effects: [] };
   }
   for (const { line, read } of readers) {

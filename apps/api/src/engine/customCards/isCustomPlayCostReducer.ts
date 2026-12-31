@@ -15,7 +15,7 @@ export function isCustomPlayCostReducer({ cardId, effect }: Params): boolean {
         action.event === "wouldBePlayed" &&
         action.mode === "reduceCost" &&
         action.sourceFilter?.isSelfRef === true &&
-        action.additionalEffects === undefined,
+        (action.additionalEffects === undefined || action.cost !== undefined),
     )
   );
 }

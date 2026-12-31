@@ -17,12 +17,15 @@ import { addKeywordTimingLabels } from "#api/customCards/suggestion/addKeywordTi
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
+import { findAdaptedScript } from "#api/customCards/suggestion/findAdaptedScript";
 import { findAssembledScript } from "#api/customCards/suggestion/findAssembledScript";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
 import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
 import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
 import { findSetReference } from "#api/customCards/suggestion/findSetReference";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
+import { nameSetTokens } from "#api/customCards/suggestion/nameSetTokens";
+import { readsWholeClause } from "#api/customCards/suggestion/readsWholeClause";
 import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
@@ -81,8 +84,21 @@ function isMisplacedMain({ section, piece }: { section: CustomTextSection; piece
 }
 
 function suggestClause({ index, rules, section, text, labels }: ClauseParams): ScriptedClause {
-  const findClause = (sentence: string) =>
-    findClauseScript({ index, section, text: sentence }) ?? findValidCombination({ index, section, text: sentence });
+  const findClause = (sentence: string) => {
+    const withTokens = (found: ClauseScript) => ({
+      ...found,
+      piece: nameSetTokens({ piece: found.piece, tokenNames: rules?.tokenNames }),
+    });
+    const isUsable = (found: ClauseScript) =>
+      canCombine([withTokens(found).piece]) && readsWholeClause({ found, text: sentence, reminders: index.reminders });
+    for (const find of [findClauseScript, findValidCombination, findAdaptedScript]) {
+      const found = find({ index, section, text: sentence, isUsable });
+      if (found !== undefined && isUsable(found)) {
+        return withTokens(found);
+      }
+    }
+    return undefined;
+  };
   const found =
     (rules && findSetReference({ text, section, rules, findClause })) ??
     findValidPrintedRule({ index, section, text, labels }) ??

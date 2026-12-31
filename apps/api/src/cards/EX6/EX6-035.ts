@@ -125,8 +125,14 @@ export const compiled: CompiledCard = {
   residual: [],
   digivolutionRequirement: [
     {
-      names: ["Antylamon"],
+      namesExact: ["Antylamon"],
       cost: 3,
+      isAlternate: true,
+    },
+    {
+      colors: ["Purple"],
+      namesExact: ["Cherubimon"],
+      cost: 1,
       isAlternate: true,
     },
   ],

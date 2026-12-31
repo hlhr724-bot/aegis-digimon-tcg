@@ -1,6 +1,7 @@
 import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
+import { canWriteAsJson } from "@/customCards/editor/effects/canWriteAsJson";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
 import { MissingDigivolutionCost } from "@/customCards/editor/effects/MissingDigivolutionCost";
@@ -26,6 +27,7 @@ type Props = {
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
   onEditSentence: () => void;
+  onWriteJson: () => void;
   onRemoveSentence?: () => void;
   onStartFrom?: (officialScript: string) => boolean;
   children: ReactNode;
@@ -77,6 +79,7 @@ export function SentenceItem({
   onOpenCard,
   onUseWording,
   onEditSentence,
+  onWriteJson,
   onRemoveSentence,
   onStartFrom,
   children,
@@ -86,6 +89,7 @@ export function SentenceItem({
   const bodyId = useId();
   const editId = useId();
   const printedId = useId();
+  const jsonHintId = useId();
   const itemRef = useRef<HTMLLIElement>(null);
   const [isRefused, setIsRefused] = useState(false);
   const [showsWordings, setShowsWordings] = useState(false);
@@ -214,6 +218,20 @@ export function SentenceItem({
                   {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
                 </>
               ) : null}
+            </div>
+          ) : null}
+          {needsChoice && canWriteAsJson(row) ? (
+            <div className="cc-json-hint">
+              <small id={jsonHintId}>{t("customCards.editor.json.hint")}</small>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={Icons.Pencil}
+                aria-describedby={`${jsonHintId} ${printedId}`}
+                onClick={onWriteJson}
+              >
+                {t("customCards.editor.json.write")}
+              </Button>
             </div>
           ) : null}
         </div>

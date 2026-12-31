@@ -24,7 +24,7 @@ export async function runGrantStaticAction(ctx: EffectContext, action: Action): 
           if (current === undefined) return [];
           const names = Array.from(current.stack).flatMap((card) => {
             const definition = ctx.game.definitionOf(card);
-            return (definition.level ?? 99) <= 3 ? effectiveStaticNames(definition) : [];
+            return (definition.level ?? 99) <= (action.levelMax ?? 3) ? effectiveStaticNames(definition) : [];
           });
           return [...new Set(names)];
         },
