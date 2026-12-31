@@ -19,7 +19,11 @@ import { type LeadingClause, splitLeadingClause } from "#api/customCards/suggest
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 
-type PartParams = { sentenceParts: SuggestionIndex["sentenceParts"]; part: SentencePart; clause: ClauseTemplate };
+type PartParams = {
+  sentenceParts: Pick<SuggestionIndex["sentenceParts"], "get">;
+  part: SentencePart;
+  clause: ClauseTemplate;
+};
 type Params = PartParams & { isWholeSentence?: boolean; isOption?: boolean; isAllTurns?: boolean };
 
 const boundToWholeSentence = /\bif you d(?:o|id)\b|\bthis effect\b|\binstead\b/;
@@ -158,12 +162,16 @@ function unfoldPredicates({ value, phrases }: { value: unknown; phrases: readonl
     return value;
   }
   const { cards, ...others } = value as Record<string, unknown>;
-  if (typeof cards === "string") {
-    return { ...others, ...(JSON.parse(phrases[Number(cards.slice("cards ".length))] ?? "{}") as object) };
-  }
-  return Object.fromEntries(
-    Object.entries(value).map(([key, child]) => [key, unfoldPredicates({ value: child, phrases })]),
-  );
+  const isFolded = typeof cards === "string";
+  return {
+    ...Object.fromEntries(
+      Object.entries(isFolded ? others : value).map(([key, child]) => [
+        key,
+        unfoldPredicates({ value: child, phrases }),
+      ]),
+    ),
+    ...(isFolded && (JSON.parse(phrases[Number(cards.slice("cards ".length))] ?? "{}") as object)),
+  };
 }
 
 function joinParts(parts: readonly (BodyActions | undefined)[]): BodyActions | undefined {

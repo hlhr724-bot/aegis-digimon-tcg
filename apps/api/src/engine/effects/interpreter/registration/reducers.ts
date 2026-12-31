@@ -1,6 +1,7 @@
 // Self-cost reducers a card applies to its own play or digivolve.
 
 import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
+import { isCustomDigivolutionCostReducer } from "#api/engine/customCards/isCustomDigivolutionCostReducer";
 import { isCustomPlayCostReducer } from "#api/engine/customCards/isCustomPlayCostReducer";
 import { splitPrintedClauses } from "@aegis/shared/effects/printedClauses";
 import type { EffectContext } from "../../EffectContext.js";
@@ -252,16 +253,19 @@ function captureReducer(
   if (a.target !== undefined) return;
   if (typeof a.amount !== "number") return;
   const amount = a.amount;
+  const grantsTrashDigiXros = a.additionalEffects?.some((extra) => extra.kind === "AllowDigiXrosMaterialsFromTrash");
   const raw = a.raw && a.raw.length > 4 ? a.raw : (a.cost?.raw ?? fallbackRaw);
   const condition = a.condition as Condition | undefined;
   if (a.cost !== undefined) {
     if (condition !== undefined) return;
-    if (!STRUCTURED_REDUCER_COSTS.has(a.cost.kind)) return;
+    const paysPerPlacedCard = a.cost.kind === "place" && a.amountFromPaidCost === true;
+    if (!paysPerPlacedCard && !STRUCTURED_REDUCER_COSTS.has(a.cost.kind)) return;
     out.push({
       cost: a.cost,
       amount: a.amountFromPaidCost === true ? 0 : amount,
       raw,
       ...(a.amountFromPaidCost === true ? { amountPerPaid: amount } : {}),
+      ...(grantsTrashDigiXros === true ? { grantsTrashDigiXros } : {}),
     });
     return;
   }
@@ -271,7 +275,7 @@ function captureReducer(
       costActions: costActionsRaw as Action[],
       amount,
       raw,
-      grantsTrashDigiXros: a.additionalEffects?.some((extra) => extra.kind === "AllowDigiXrosMaterialsFromTrash"),
+      grantsTrashDigiXros,
     });
     return;
   }
@@ -426,7 +430,7 @@ const VERIFIED_DIGIVOLVE_SELF_REDUCER_CARDS = new Set([
  * the field. This mirrors the intrinsic Digisorption marker path.
  */
 export function isIntrinsicWouldDigivolveSelfReducerMarker(cardId: string, effect: CardEffect): boolean {
-  if (effect.trigger !== "Static" || !VERIFIED_DIGIVOLVE_SELF_REDUCER_CARDS.has(cardId)) return false;
+  if (effect.trigger !== "Static" || !reducesOwnDigivolutionCost({ cardId, effect })) return false;
   const actions = effect.actions ?? [];
   return (
     actions.length > 0 &&
@@ -445,10 +449,14 @@ export function isIntrinsicWouldDigivolveSelfReducerMarker(cardId: string, effec
   );
 }
 
+function reducesOwnDigivolutionCost(params: { cardId: string; effect: CardEffect }): boolean {
+  return VERIFIED_DIGIVOLVE_SELF_REDUCER_CARDS.has(params.cardId) || isCustomDigivolutionCostReducer(params);
+}
+
 export function collectWouldDigivolveSelfReducers(cardId: string, effects: readonly CardEffect[]): void {
-  if (!VERIFIED_DIGIVOLVE_SELF_REDUCER_CARDS.has(cardId)) return;
   const reducers: WouldDigivolveSelfReducer[] = [];
   for (const effect of effects) {
+    if (!reducesOwnDigivolutionCost({ cardId, effect })) continue;
     for (const outer of effect.actions) {
       if (outer.kind !== "Replacement" || outer.event !== "wouldDigivolve") continue;
       for (const action of outer.actions ?? []) {
@@ -539,7 +547,11 @@ export async function applyWouldDigivolveSelfReducer(
   if (!(await ctx.ask.optional(ctx, reducer.raw))) return 0;
   const receipt = { paidCount: 0 };
   if (!(await payCost(ctx, reducer.cost, receipt))) return 0;
-  return Math.max(0, reducer.amount * receipt.paidCount);
+  const isPaidPerCard = reducer.cost.target?.upTo === true;
+  return Math.max(
+    0,
+    reducer.amount * (isPaidPerCard ? receipt.paidCount : digivolveReducerScale(ctx, reducer, target)),
+  );
 }
 
 /**

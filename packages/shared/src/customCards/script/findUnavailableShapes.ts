@@ -1,6 +1,7 @@
 import type { ScriptNode } from "#shared/customCards/script/checkScriptGrammar";
 import type { CustomScriptProblem } from "#shared/customCards/script/CustomScriptProblem";
 import { CustomScriptProblemCode } from "#shared/customCards/script/CustomScriptProblemCode";
+import { isRunnableDigivolutionCostReducer } from "#shared/customCards/script/isRunnableDigivolutionCostReducer";
 import { isRunnablePlayCostReducer } from "#shared/customCards/script/isRunnablePlayCostReducer";
 import { isScriptObject } from "#shared/customCards/script/isScriptObject";
 import { officialScriptGrammar } from "#shared/customCards/script/officialScriptGrammar";
@@ -125,7 +126,12 @@ function isOwnPlayCostReduction({ action, effect }: ActionParams): boolean {
 
 function isOwnDigivolutionCostReduction({ action, effect }: ActionParams): boolean {
   const event = "wouldDigivolve";
-  if (action.kind !== "Replacement" || action.event !== event || effect?.trigger === "YourTurn") {
+  if (
+    action.kind !== "Replacement" ||
+    action.event !== event ||
+    effect?.trigger === "YourTurn" ||
+    (effect && isRunnableDigivolutionCostReducer(effect))
+  ) {
     return false;
   }
   const isSelfOnly = isScriptObject(action.sourceFilter) && action.sourceFilter.isSelfRef === true;

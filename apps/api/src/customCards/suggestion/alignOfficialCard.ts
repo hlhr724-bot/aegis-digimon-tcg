@@ -1,4 +1,3 @@
-import type { CardDefinition } from "@aegis/shared/cards/types";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { isOptionSideEffect } from "@aegis/shared/customCards/isOptionSideEffect";
 import type { CardEffect } from "@aegis/shared/effects/ir/card";
@@ -7,61 +6,29 @@ import type { DigivolutionRequirement } from "@aegis/shared/effects/ir/requireme
 import { CardKind } from "@aegis/shared/schema/enums";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import { CardTextClauseKind } from "#api/customCards/suggestion/CardTextClauseKind";
+import { getEffectTiming } from "#api/customCards/suggestion/getEffectTiming";
 import { getKeywordName } from "#api/customCards/suggestion/getKeywordName";
+import { listCardSections } from "#api/customCards/suggestion/listCardSections";
+import { listClauseTimings } from "#api/customCards/suggestion/listClauseTimings";
+import { listScriptLeaves } from "#api/customCards/suggestion/listScriptLeaves";
+import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
+import { scriptProseKeys } from "#api/customCards/suggestion/scriptProseKeys";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
-import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 
-type Params = {
-  definition: Pick<
-    CardDefinition,
-    "effectText" | "inheritedEffectText" | "securityEffectText" | "optionEffect" | "linkEffect"
-  > &
-    Partial<Pick<CardDefinition, "kinds" | "isDualCard">>;
-  effects: readonly CardEffect[];
+type Params = Parameters<typeof listCardSections>[0] & {
   digivolutionRequirement?: readonly DigivolutionRequirement[];
 };
-type AlignedClause = { section: CustomTextSection; text: string; piece: ScriptPiece };
+export type AlignedClause = { section: CustomTextSection; text: string; piece: ScriptPiece };
 type SectionParams = { clauses: readonly CardTextClause[]; effects: readonly CardEffect[] };
 type Pairs = Map<CardTextClause, CardEffect[]>;
 
-const { EFFECT, INHERITED, SECURITY, OPTION, LINK } = CustomTextSection;
+const { EFFECT, OPTION } = CustomTextSection;
 const { TIMED, UNTIMED, KEYWORD, DIGIVOLUTION } = CardTextClauseKind;
-const placeFlags = [
-  ["Hand", "isFromHand"],
-  ["Trash", "isFromTrash"],
-  ["Breeding", "isBreeding"],
-  ["Security", "isSecurity"],
-] as const;
 const placesItself = /"(?:PlaceInBattleAreaSelf|Delay)"/;
-const placeLabels: ReadonlySet<string> = new Set(placeFlags.map(([label]) => label));
 
 export function alignOfficialCard({ definition, effects, digivolutionRequirement = [] }: Params): AlignedClause[] {
   const isOption = definition.isDualCard !== true && definition.kinds?.includes(CardKind.Option) === true;
-  const securityClauses = splitCardText(definition.securityEffectText ?? "");
-  const securityLabels = new Set(securityClauses.flatMap(({ labels }) => labels));
-  const sectionOf = (effect: CardEffect): CustomTextSection => {
-    if (effect.isInherited) {
-      return INHERITED.value;
-    }
-    if (effect.isLinked) {
-      return LINK.value;
-    }
-    if (definition.isDualCard && isOptionSideEffect(effect)) {
-      return OPTION.value;
-    }
-    const label = PRINTED_TIMING_LABELS[effect.trigger];
-    return effect.isSecurity && label !== undefined && securityLabels.has(label) ? SECURITY.value : EFFECT.value;
-  };
-  const clausesBySection = {
-    [EFFECT.value]: splitCardText(definition.effectText ?? ""),
-    [INHERITED.value]: splitCardText(definition.inheritedEffectText ?? ""),
-    [SECURITY.value]: securityClauses,
-    [OPTION.value]: splitCardText(definition.optionEffect ?? ""),
-    [LINK.value]: splitCardText(definition.linkEffect ?? ""),
-  };
-  return Object.values(CustomTextSection).flatMap(({ value: section }) => {
-    const clauses = clausesBySection[section];
-    const sectionEffects = effects.filter((effect) => sectionOf(effect) === section);
+  return listCardSections({ definition, effects }).flatMap(({ section, clauses, effects: sectionEffects }) => {
     const pieces = new Map<CardTextClause, ScriptPiece>();
     for (const [clause, paired] of pairSection({ clauses, effects: sectionEffects })) {
       pieces.set(clause, { effects: paired });
@@ -112,25 +79,57 @@ function pairSection({ clauses, effects }: SectionParams): Pairs {
       pairs.set(clause, keywordParts.splice(index, 1));
     }
   }
+  const leftoverKeywords = new Set(
+    keywordParts.flatMap(({ keywords }) => keywords.map(({ keyword }) => getKeywordName(keyword))),
+  );
+  for (const name of leftoverKeywords) {
+    const printed = clauses.filter(({ text }) => listKeywordNames(text).includes(name));
+    if (printed.length === 0) {
+      return new Map();
+    }
+    for (const clause of printed) {
+      pairs.delete(clause);
+    }
+  }
   const untimedClauses = clauses.filter(({ kind }) => kind === UNTIMED.value);
   const untimedEffects = unpaired.filter((effect) => !isKeywordEffect(effect));
-  const [untimedClause] = untimedClauses;
-  const [untimedEffect] = untimedEffects;
-  if (keywordParts.length > 0) {
-    return new Map();
-  }
-  if (untimedEffect === undefined) {
+  if (untimedEffects.length === 0) {
     return pairs;
   }
-  if (
-    untimedClause === undefined ||
-    untimedClauses.length > 1 ||
-    untimedEffects.length > 1 ||
-    PRINTED_TIMING_LABELS[untimedEffect.trigger] !== undefined
-  ) {
+  if (untimedClauses.length !== untimedEffects.length) {
+    return withoutOwners({ pairs, clauses, effects: untimedEffects });
+  }
+  for (const [position, clause] of untimedClauses.entries()) {
+    pairs.set(clause, untimedEffects.slice(position, position + 1));
+  }
+  return pairs;
+}
+
+type OwnerParams = SectionParams & { pairs: Pairs };
+
+function withoutOwners({ pairs, clauses, effects }: OwnerParams): Pairs {
+  const owners = effects.map((effect) => clauses.filter((clause) => mentionsEffect({ clause, effect })));
+  if (owners.some((found) => found.length === 0)) {
     return new Map();
   }
-  return pairs.set(untimedClause, [untimedEffect]);
+  const owning = new Set(owners.flat());
+  return new Map([...pairs].filter(([clause]) => !owning.has(clause)));
+}
+
+function mentionsEffect({ clause, effect }: { clause: CardTextClause; effect: CardEffect }): boolean {
+  const text = normalizeClauseText(clause.text).toLowerCase();
+  const label = PRINTED_TIMING_LABELS[effect.trigger]?.toLowerCase();
+  const body = text.replace(/^(?:\[[^\]]*\]\s*)+/, "");
+  const proses = listScriptLeaves({ value: effect }).flatMap(({ key, value }) =>
+    scriptProseKeys.has(key) && typeof value === "string" ? normalizeClauseText(value).toLowerCase() : [],
+  );
+  return (
+    (label !== undefined && body.includes(`[${label}]`)) || proses.some((prose) => prose !== "" && text.includes(prose))
+  );
+}
+
+function listKeywordNames(text: string): string[] {
+  return (text.match(/[<＜][^<>＜＞]*[>＞]/g) ?? []).map(getKeywordName);
 }
 
 function pairTimedClauses({ clauses, effects }: SectionParams): Pairs {
@@ -169,23 +168,4 @@ function pairDigivolutions({
 
 function isKeywordEffect({ trigger, actions, keywords = [] }: CardEffect): boolean {
   return trigger === "Static" && actions.length === 0 && keywords.length > 0;
-}
-
-function getEffectTiming(effect: CardEffect): string {
-  const label = PRINTED_TIMING_LABELS[effect.trigger] ?? "";
-  const places = placeFlags.filter(([place, flag]) => effect[flag] === true && place !== label);
-  return formatTiming({ label, places: places.map(([place]) => place) });
-}
-
-function listClauseTimings(labels: readonly string[]): string[] {
-  const timings = labels.filter((label) => !placeLabels.has(label));
-  const places = labels.filter((label) => placeLabels.has(label));
-  if (timings.length > 0) {
-    return timings.map((label) => formatTiming({ label, places }));
-  }
-  return [formatTiming({ label: places.at(-1) ?? "", places: places.slice(0, -1) })];
-}
-
-function formatTiming({ label, places }: { label: string; places: readonly string[] }): string {
-  return [label, ...[...places].sort()].join("|");
 }

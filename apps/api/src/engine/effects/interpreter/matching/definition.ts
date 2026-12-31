@@ -144,6 +144,7 @@ export function definitionMatches(filter: Filter, def: DefinitionFacts): boolean
   // multicolored AND include one of those colors (handled by the `colors` check above).
   if (filter.multicolor && def.colors.length < 2) return false;
   if (filter.colorCount !== undefined && def.colors.length !== filter.colorCount) return false;
+  if (filter.colorCountMin !== undefined && def.colors.length < filter.colorCountMin) return false;
   if (filter.singleColor === true && def.colors.length !== 1) return false;
   if (filter.levels && filter.levels.length > 0) {
     const levels = [...(def.level === undefined ? [] : [def.level]), ...(def.treatedAsLevels ?? [])];

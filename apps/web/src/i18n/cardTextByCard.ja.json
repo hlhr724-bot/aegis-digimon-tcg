@@ -15888,5 +15888,12 @@
   },
   "EX14-025": {
     "[Digivolve]Lv.6w/[Shambala]trait:Cost4[DNADigivolve]Yellow/RedLv.6+Black/BlueLv.6:Cost0[Security][AllTurns]Whenanyofyour[Gokuumon]textor[SW]traitDigimonleavethebattleareaotherthanbyyoureffects,bytrashingthiscard,youmayplay1level5orlowerDigimoncardwith[Gokuumon]initstextorthe[SW]traitfromyourhandwithoutpayingthecost.<Decode(Lv.6orlowerw/[Gokuumon]intextorw/[SW]trait)>[OnPlay][WhenDigivolving]Youmayreturn1Digimontothebottomofthedeck.Then,youmayplacethisDigimonfaceupasthebottomsecuritycard.<Assembly-6>5[Gokuumon]textor[SW]traitcardsw/differentnames": "【進化】特徴「シャンバラ」を持つLv.6：コスト4\n【ジョグレス】黄/赤Lv.6+黒/青Lv.6：コスト0\n{セキュリティ}【お互いのターン】「ゴクウモン」の記述があるか特徴「SW」を持つ自分のデジモンが自分の効果以外でバトルエリアを離れたとき、このカードを破棄することで、自分の手札から、Lv.5以下の、「ゴクウモン」の記述があるか特徴「SW」を持つデジモンカード1枚をコストを支払わず登場できる。\n≪デコード《Lv.6以下の、「ゴクウモン」記述か特徴「SW」》≫\n【登場時】【進化時】デジモン1体をデッキの下に戻せる。その後、このデジモンをセキュリティの下に表向きで置ける。\nアセンブリ-6：名称の異なる、「ゴクウモン」の記述があるか特徴「SW」を持つカード5枚"
+  },
+  "EX14-031": {
+    "[Digivolve]Lv.4w/[CS]trait:Cost3[OnPlay][WhenDigivolving]Suspend1ofyouropponent'sDigimonorTamers.Then,1oftheirDigimonorTamerscan'tunsuspenduntiltheirturnends.[AllTurns][OncePerTurn]Wheneffectsplace[CS]traitDigimoncardsinthisDigimon'sdigivolutioncards,thisDigimonmaydigivolveintoa[CS]traitDigimoncardinthehandwithoutpayingthecost.": "【進化】特徴「CS」を持つLv.4：コスト3\n【登場時】【進化時】相手のデジモン/テイマー1体をレストさせる。その後、相手のターン終了まで、相手のデジモン/テイマー1体はアクティブにならない。\n【お互いのターン】［ターン1回］このデジモンの進化元に特徴「CS」を持つデジモンカードが効果で置かれたとき、このデジモンを手札の特徴「CS」を持つデジモンカードにコストを支払わず進化できる。",
+    "[YourTurn]This[CS]traitDigimongains<Engage>.(Attheendofyourturn,thisDigimonmayattack.)": "【自分のターン】特徴「CS」を持つこのデジモンは≪急襲≫（自分のターン終了時、このデジモンでアタックできる）を得る。"
+  },
+  "EX14-034": {
+    "[Digivolve]Lv.5w/[CS]trait:Cost3[OnPlay][WhenDigivolving][Counter][OncePerTurn]Youmaysuspend1ofyouropponent'sDigimonorTamers.Then,youmaydelete1oftheirlowestDPDigimon.[AllTurns]Whenanyofyouropponent'sDigimonorTamerssuspend,byplacingthisDigimon'stopstackedcardasitsbottomdigivolutioncard,youmayreturn1oftheirsuspendedDigimonorTamerstothebottomofthedeck.": "【進化】特徴「CS」を持つLv.5：コスト3\n【登場時】【進化時】【カウンター】［ターン1回］相手のデジモン/テイマー1体をレストできる。その後、最もDPの低い相手のデジモン1体を消滅できる。\n【お互いのターン】相手のデジモン/テイマーがレストしたとき、このデジモンに重ねられているカードを上から1枚このデジモンの進化元の下に置くことで、レスト状態の相手のデジモン/テイマー1体をデッキの下に戻せる。"
   }
 }

@@ -241,6 +241,40 @@ describe("custom script validation", () => {
     });
   });
 
+  const ownDigivolutionCost = {
+    kind: "Replacement",
+    event: "wouldDigivolve",
+    into: { isSelfRef: true },
+    actions: [{ kind: "Replacement", event: "wouldDigivolve", mode: "reduceCost", amount: 2 }],
+  };
+
+  it("lets a card reduce its own digivolution cost", () => {
+    expect(validateCustomScript(buildScript({ action: ownDigivolutionCost, trigger: "Static" })).isValid).toBe(true);
+  });
+
+  it.each<[description: string, changes: object]>([
+    ["another card as the result", { into: { controller: "mine", kind: ["Digimon"] } }],
+    ["another action inside", { actions: [...ownDigivolutionCost.actions, draw] }],
+  ])("refuses an own digivolution cost reduction with %s", (_, changes) => {
+    const action = { ...ownDigivolutionCost, ...changes };
+    expect(getProblems(validateCustomScript(buildScript({ action, trigger: "Static" })))).toContainEqual({
+      code: "not_available_for_custom_cards",
+      path: actionPath,
+    });
+  });
+
+  it.each(["Red", "Blue", "Yellow", "Green", "Black", "Purple", "White"])(
+    "lets a Digimon be treated as %s",
+    (color) => {
+      const target = { count: 1, filter: { isSelfRef: true }, isSelf: true };
+      const action = { kind: "GrantStatic", grant: "color", tokens: [color], target };
+      expect(validateCustomScript(buildScript({ action, trigger: "YourTurn" })).isValid).toBe(true);
+      expect(getProblems(validateCustomScript(buildScript({ action: { ...action, tokens: ["Tide"] } })))).not.toEqual(
+        [],
+      );
+    },
+  );
+
   it("reports combinations that the rules engine does not run", () => {
     const choice = { kind: "Modal", choose: 1, options: [[draw], [draw]] };
     expect(validateCustomScript(buildScript({ action: choice })).isValid).toBe(true);

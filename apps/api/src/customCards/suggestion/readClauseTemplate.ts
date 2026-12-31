@@ -1,7 +1,9 @@
 import { PRINTED_TIMING_LABELS } from "@aegis/shared/effects/printedClauses";
 import type { ClauseTemplate, ClauseValue } from "#api/customCards/suggestion/ClauseTemplate";
 import { getKeywordReminderKey } from "#api/customCards/suggestion/getKeywordReminderKey";
+import { getTokenFactsKey } from "#api/customCards/suggestion/getTokenFactsKey";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
+import { replaceTokenFacts } from "#api/customCards/suggestion/replaceTokenFacts";
 
 type Params = { text: string; reminders: ReadonlySet<string> };
 
@@ -33,7 +35,14 @@ export function readClauseTemplate({ text, reminders }: Params): ClauseTemplate 
 
 function removeReminders({ text, reminders }: Params): string {
   const keywords = text.match(/<[^<>]*>/g) ?? [];
-  return text.replace(/\([^()]+\)/g, (reminder) =>
+  const withoutFacts = replaceTokenFacts({
+    text,
+    replace: ({ name, facts }) => {
+      const isOfficial = reminders.has(getTokenFactsKey({ name }));
+      return isOfficial && !reminders.has(getTokenFactsKey({ name, facts })) ? facts : "";
+    },
+  });
+  return withoutFacts.replace(/\([^()]+\)/g, (reminder) =>
     keywords.some((keyword) => reminders.has(getKeywordReminderKey({ keyword, reminder }))) ? "" : reminder,
   );
 }

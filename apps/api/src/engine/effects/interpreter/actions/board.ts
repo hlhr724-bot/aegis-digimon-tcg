@@ -182,7 +182,7 @@ export async function runBoardAction(ctx: EffectContext, action: Action, scope: 
           ? scaleFactor(ctx, action.countScaling)
           : action.countFilter !== undefined
             ? countMatching(ctx, action.countFilter)
-            : (ctx.namedCounts?.get(action.countSource) ?? 0);
+            : (action.times ?? ctx.namedCounts?.get(action.countSource ?? "") ?? 0);
       for (let i = 0; i < repeatCount; i++) {
         await runAction(ctx, action.action);
       }

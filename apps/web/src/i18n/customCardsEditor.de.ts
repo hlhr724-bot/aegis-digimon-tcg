@@ -449,7 +449,25 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.open": "JSON öffnen",
   "customCards.editor.json.title": "Skript als JSON",
   "customCards.editor.json.note":
-    "Für Autoren, die das Skriptformat kennen. Sie brauchen diese Ansicht nicht, um eine Karte zu erstellen.",
+    "Nutzen Sie das JSON, wenn Aegis einen Satz nicht versteht. Die meisten Karten brauchen es nicht.",
+  "customCards.editor.json.hint":
+    "Sie können diesen Effekt auch als JSON schreiben. Eine kurze Anleitung und ein Beispiel helfen beim Einstieg.",
+  "customCards.editor.json.write": "Als JSON schreiben",
+  "customCards.editor.json.guide.title": "So nutzen Sie das JSON",
+  "customCards.editor.json.guide.effects":
+    "„effects“ ist eine Liste. Schreiben Sie für jeden Satz der Karte einen Effekt.",
+  "customCards.editor.json.guide.description":
+    "„description“ ist der Satz, Wort für Wort. Er verbindet den Effekt mit dem Satz.",
+  "customCards.editor.json.guide.trigger":
+    "„trigger“ sagt, wann der Effekt eintritt. „actions“ listet der Reihe nach auf, was geschieht.",
+  "customCards.editor.json.guide.requirement":
+    "Diese Zeile legt eine Regel der Karte fest, keinen Effekt. Schreiben Sie sie in die Liste „{key}“, neben „effects“.",
+  "customCards.editor.json.guide.start":
+    "Beginnen Sie mit dem Beispiel unten und ändern Sie die Werte. Für ein vollständiges Skript öffnen Sie „{options}“ und wählen „{copy}“.",
+  "customCards.editor.json.guide.check":
+    "Aegis zeigt jedes Problem mit seiner Zeile. Wenn kein Problem mehr offen ist, prüfen Sie den Klartext und bestätigen Sie die Effekte.",
+  "customCards.editor.json.guide.example": "Beispielaktion",
+  "customCards.editor.json.guide.add": "Dieses Beispiel zum Skript hinzufügen",
   "customCards.editor.json.label": "Skript-JSON",
   "customCards.editor.json.size": "Skriptgröße in KB",
   "customCards.editor.json.line": "Zu Zeile {line} gehen",

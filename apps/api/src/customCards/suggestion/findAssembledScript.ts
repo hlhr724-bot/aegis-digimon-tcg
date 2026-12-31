@@ -2,6 +2,7 @@ import { findTimingFrame } from "#api/customCards/suggestion/findTimingFrame";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
+import { findTemplate } from "#api/customCards/suggestion/findTemplate";
 import { getOfficialValues } from "#api/customCards/suggestion/getOfficialValues";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
@@ -40,7 +41,7 @@ export function findAssembledScript({ index, section, text }: Params): ClauseScr
     isOption: section === CustomTextSection.OPTION.value,
     isAllTurns: frame.effects.every((effect) => effect.trigger === "AllTurns" && !effect.frequency),
     isWholeSentence: true,
-    sentenceParts: index.sentenceParts,
+    sentenceParts: { get: (key) => findTemplate({ index, templates: index.sentenceParts, key }) },
     part: (isContinuous ? SentencePart.CONTINUOUS_ACTION : SentencePart.ACTION).value,
     clause,
   });

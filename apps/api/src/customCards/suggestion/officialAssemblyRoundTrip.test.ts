@@ -1,11 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
-import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import { collectTimedParts } from "#api/customCards/suggestion/collectTimedParts";
 import { findAssembledScript } from "#api/customCards/suggestion/findAssembledScript";
-import { getCardPredicates } from "#api/customCards/suggestion/getCardPredicates";
 import { getSentencePartKey } from "#api/customCards/suggestion/getSentencePartKey";
 import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
 import { groupBy } from "#api/customCards/suggestion/groupBy";
@@ -16,7 +13,7 @@ import { readPartWordings } from "#api/customCards/suggestion/readPartWordings";
 import { SentencePart } from "#api/customCards/suggestion/SentencePart";
 import { splitTemplateKey } from "#api/customCards/suggestion/splitTemplateKey";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
-import { unifyScriptForms } from "#api/customCards/suggestion/unifyScriptForms";
+import { unifyScriptRules } from "#api/customCards/suggestion/unifyScriptRules";
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
@@ -91,22 +88,7 @@ function listSentences(templates: SuggestionIndex["templates"]): Sentence[] {
 }
 
 function formatRules(effects: readonly unknown[]): string {
-  return JSON.stringify(canonicalizeScript(unifyPredicates(canonicalizeScript(unifyScriptForms(effects)))));
-}
-
-function unifyPredicates(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map(unifyPredicates);
-  }
-  if (typeof value !== "object" || value === null) {
-    return value;
-  }
-  const isRule = "kind" in value && typeof value.kind === "string";
-  const { predicates, others } = isRule ? { predicates: "{}", others: value } : getCardPredicates(value as Filter);
-  return {
-    ...Object.fromEntries(Object.entries(others).map(([key, child]) => [key, unifyPredicates(child)])),
-    ...(predicates !== "{}" && { cards: predicates.toLowerCase() }),
-  };
+  return JSON.stringify(unifyScriptRules(effects));
 }
 
 function getExactShare(results: readonly RoundTrip[]): number {

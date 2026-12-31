@@ -13,7 +13,14 @@ export function learnBodyTemplate(timedWordings: readonly TimedWording[]): Learn
       const [cardId] = wording.cardIds;
       return actions === undefined || cardId === undefined
         ? []
-        : [{ cardId, values: wording.values, piece: { effects: [{ trigger: "Static" as const, actions }] } }];
+        : [
+            {
+              cardId,
+              values: wording.values,
+              piece: { effects: [{ trigger: "Static" as const, actions }] },
+              ...(wording.derived && { derived: wording.derived }),
+            },
+          ];
     }),
     sourcesMin: suggestionLimits.bodySourcesMin,
     agreementMin: suggestionLimits.bodyAgreementMin,

@@ -43,7 +43,8 @@ function listRecipes(materials: string): PrintedMaterial[][] | undefined {
 }
 
 function getAssemblyMaterial(material: PrintedMaterial): AssemblyMaterial | undefined {
-  const { count = 1, kind, colors, dpMax, excludedTraits, different } = material;
+  const { count = 1, colors, dpMax, excludedTraits, different } = material;
+  const kind = material.kind ?? (dpMax === undefined ? undefined : "Digimon");
   const references = getMaterialReferences({ material, fields: fieldByMatch });
   if (references === undefined || count === Infinity || excludedTraits !== undefined) {
     return undefined;

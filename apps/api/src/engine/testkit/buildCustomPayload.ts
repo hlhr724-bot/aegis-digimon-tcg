@@ -11,7 +11,10 @@ type CustomCardSpec = {
   facts?: Partial<CustomCardFacts>;
   effects?: unknown[];
   printedOnly?: string[];
-  requirements?: Pick<CompiledCard, "dnaDigivolveRequirement" | "baseGrantedDigivolve">;
+  requirements?: Pick<
+    CompiledCard,
+    "dnaDigivolveRequirement" | "baseGrantedDigivolve" | "digiXrosRequirement" | "assemblyRequirement"
+  >;
 };
 type Params = { setId?: string; build?: number; cards: CustomCardSpec[]; keywords?: CustomBuildPayload["keywords"] };
 

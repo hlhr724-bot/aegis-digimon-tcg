@@ -49,6 +49,18 @@ function securityCountForCondition(ctx: EffectContext, seat: Seat): number {
   return securityCardsForCondition(ctx, seat).length;
 }
 
+type EffectSourceParams = { condition: Pick<Condition, "sourceCardId" | "filter">; sourceCardId: string | undefined };
+
+function wasPlayedByEffectSource({ condition, sourceCardId }: EffectSourceParams): boolean {
+  const source = sourceCardId === undefined ? undefined : getCardDefinition(sourceCardId);
+  if (source === undefined) {
+    return false;
+  }
+  return condition.filter === undefined
+    ? condition.sourceCardId === sourceCardId
+    : definitionMatches(condition.filter, source);
+}
+
 /**
  * "You have N memory" reads the effect owner's side of the gauge on either player's turn
  * (EX8-068 Q3956); only an explicit `controller: "opponent"` reads the other side.
@@ -895,7 +907,7 @@ export function evaluateCondition(ctx: EffectContext, cond: Condition): boolean 
     case "selfEnteredByEffect":
       return ctx.source.permanent()?.enteredByEffect === true;
     case "triggerPlayedByEffectSource":
-      return cond.sourceCardId !== undefined && ctx.trigger.playedByEffectSourceCardId === cond.sourceCardId;
+      return wasPlayedByEffectSource({ condition: cond, sourceCardId: ctx.trigger.playedByEffectSourceCardId });
     case "triggerPlayedByDecode":
       return ctx.trigger.playedByDecode === true;
     case "lastSuspendedIsMine": {

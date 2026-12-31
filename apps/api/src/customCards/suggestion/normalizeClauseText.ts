@@ -10,8 +10,11 @@ export function normalizeClauseText(text: string): string {
     .replace(/[‐‑‒–—−]/g, "-")
     .replace(/[•●･]/g, "・")
     .replace(/security a\./gi, "Security Attack")
+    .replace(/(?<=\]) ?xD7 ?/g, " x ")
+    .replace(/\[;|\}/g, (typo) => (typo === "}" ? "" : "["))
     .replace(/\s+/g, " ")
     .replace(/\blv\.? ?(?=\d)/gi, "Lv.")
     .replace(/\bw\/ (?=\[)/gi, "w/")
-    .trim();
+    .trim()
+    .replace(/^use req\. ?<(.+)>$/i, "<Use Req. ($1)>");
 }

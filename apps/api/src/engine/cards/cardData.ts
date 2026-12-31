@@ -20,12 +20,7 @@ import {
   type Permanent,
   type ZoneRef,
 } from "@aegis/shared";
-import {
-  tamerAsDigimonLevel,
-  tamerOntoDigivolveColors,
-  tamerOntoDigivolveCostOverride,
-  tamerOntoDigivolveLevel,
-} from "./tamerOntoDigivolve.js";
+import { getTamerOntoDigivolveSpec, tamerAsDigimonLevel, tamerOntoDigivolveLevel } from "./tamerOntoDigivolve.js";
 import type { GameAccess } from "../effects/EffectContext.js";
 import { sameTrait, textMatchesToken } from "@aegis/shared";
 
@@ -565,8 +560,8 @@ export function matchingAlternateDigivolutionRequirement(
   const requirements = digivolutionRequirementsFor(evolvingId) ?? [];
 
   // Tamer-onto path (BT4-025 etc.): derived from the registered IR, not effects.json.
-  const tamerOntoLevel = tamerOntoDigivolveLevel(evolvingId);
-  if (tamerOntoLevel !== undefined) {
+  const tamerOnto = getTamerOntoDigivolveSpec(evolvingId);
+  if (tamerOnto !== undefined) {
     // Family-A tamer-onto cards (BT17-012 etc.) print SPECIFIC named digivolution requirements
     // ([Takuya Kanbara]: Cost 2, [Agunimon]: Cost 1) IN ADDITION to the generic "onto any
     // <color> Tamer as level N" effect. Honor a matching named/trait/text requirement first —
@@ -591,8 +586,7 @@ export function matchingAlternateDigivolutionRequirement(
       return undefined;
     }
     if (!isTamer(baseDef)) return undefined;
-    const tamerColors = tamerOntoDigivolveColors(evolvingId);
-    if (!matchesTamerColor({ evolvingId, baseDef })) {
+    if (!matchesPrintedTamer({ evolvingId, baseDef })) {
       return undefined;
     }
     // The base Tamer must satisfy the printed "onto one of your <color> Tamers" filter, then
@@ -601,14 +595,18 @@ export function matchingAlternateDigivolutionRequirement(
     // effects.json entry for these cards is intentionally ignored here.
     const evolvingDef = resolve(evolving);
     const evo = evolvingDef.evoCosts.find(
-      (c) => c.level === tamerOntoLevel && (options?.sealed === true || baseDef.colors.includes(c.color)),
+      (c) =>
+        c.level === tamerOnto.asLevel &&
+        (options?.sealed === true || (tamerOnto.asColors ?? baseDef.colors).includes(c.color)),
     );
     if (evo === undefined) return undefined;
     return {
-      cost: tamerOntoDigivolveCostOverride(evolvingId) ?? evo.memoryCost,
+      cost: tamerOnto.costOverride ?? evo.memoryCost,
       isAlternate: true,
       baseIsTamer: true,
-      ...(tamerColors === undefined ? {} : { baseColors: [...tamerColors] }),
+      ...(tamerOnto.baseColors !== undefined && { baseColors: tamerOnto.baseColors }),
+      ...(tamerOnto.baseNames !== undefined && { namesExact: tamerOnto.baseNames }),
+      ...(tamerOnto.placementCost !== undefined && { placementCost: tamerOnto.placementCost }),
     };
   }
 
@@ -616,11 +614,15 @@ export function matchingAlternateDigivolutionRequirement(
   return matchGatedRequirement(requirements, baseDef, baseEffectiveNames, options, false);
 }
 
-type MatchesTamerColorParams = { evolvingId: string; baseDef: CardDefinition };
+type MatchesPrintedTamerParams = { evolvingId: string; baseDef: CardDefinition };
 
-function matchesTamerColor({ evolvingId, baseDef }: MatchesTamerColorParams): boolean {
-  const colors = tamerOntoDigivolveColors(evolvingId);
-  return colors === undefined || colors.some((color) => baseDef.colors.includes(color as CardColor));
+function matchesPrintedTamer({ evolvingId, baseDef }: MatchesPrintedTamerParams): boolean {
+  const { baseColors, baseNames } = getTamerOntoDigivolveSpec(evolvingId) ?? {};
+  const tamerNames = effectiveStaticNames(baseDef).map((name) => name.toLowerCase());
+  return (
+    (baseColors === undefined || baseColors.some((color) => baseDef.colors.includes(color as CardColor))) &&
+    (baseNames === undefined || baseNames.some((name) => tamerNames.includes(name.toLowerCase())))
+  );
 }
 
 /**
@@ -641,7 +643,7 @@ export function tamerBaseTreatment(
   const namedRequirement =
     tamerOntoDigivolveLevel(evolvingId) !== undefined &&
     (digivolutionRequirementsFor(evolvingId) ?? []).includes(requirement);
-  if (namedRequirement && !matchesTamerColor({ evolvingId, baseDef })) {
+  if (namedRequirement && !matchesPrintedTamer({ evolvingId, baseDef })) {
     return { kind: "asTamer" };
   }
   return { kind: namedRequirement ? "asDigimonOrTamer" : "asDigimon", level };

@@ -174402,7 +174402,10 @@
     ],
     "coverage": "full",
     "residual": [],
-    "digivolutionRequirement": [{ "names": ["Antylamon"], "cost": 3, "isAlternate": true }]
+    "digivolutionRequirement": [
+      { "namesExact": ["Antylamon"], "cost": 3, "isAlternate": true },
+      { "colors": ["Purple"], "namesExact": ["Cherubimon"], "cost": 1, "isAlternate": true }
+    ]
   },
   "EX6-036": {
     "effects": [
@@ -262784,5 +262787,219 @@
         ]
       }
     ]
+  },
+  "EX14-031": {
+    "effects": [
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon or Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 }
+          },
+          {
+            "kind": "Restrict",
+            "effectTextPart": "Then, 1 of their Digimon or Tamers can't unsuspend until their turn ends.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
+            "restriction": "unsuspend",
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon or Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 }
+          },
+          {
+            "kind": "Restrict",
+            "effectTextPart": "Then, 1 of their Digimon or Tamers can't unsuspend until their turn ends.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
+            "restriction": "unsuspend",
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onAddDigivolutionCards",
+            "sourceFilter": { "isSelfRef": true },
+            "requireByEffect": true,
+            "addedDigivolutionCardFilter": {
+              "kind": ["Digimon"],
+              "nameOrTrait": [{ "tokens": ["CS"], "match": "trait" }]
+            },
+            "actions": [
+              {
+                "kind": "Digivolve",
+                "effectTextPart": "this Digimon may digivolve into a [CS] trait Digimon card in the hand without paying the cost.",
+                "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                "into": {
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["CS"], "match": "trait" }],
+                  "controller": "mine",
+                  "zone": "hand"
+                },
+                "from": ["hand"],
+                "payCost": false,
+                "optional": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "YourTurn",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "GainKeyword",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "keyword": { "keyword": "Engage", "raw": "＜Engage＞" },
+            "duration": "permanent",
+            "condition": {
+              "kind": "selfHasTrait",
+              "filter": { "nameOrTrait": [{ "tokens": ["CS"], "match": "trait" }] },
+              "raw": "this [CS] trait Digimon"
+            }
+          }
+        ]
+      },
+      {
+        "trigger": "EndOfYourTurn",
+        "isInherited": true,
+        "condition": {
+          "kind": "selfHasTrait",
+          "filter": { "nameOrTrait": [{ "tokens": ["CS"], "match": "trait" }] },
+          "raw": "this [CS] trait Digimon"
+        },
+        "description": "＜Engage＞: at the end of this turn, this Digimon may attack.",
+        "actions": [
+          {
+            "kind": "Attack",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "optional": true
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "level": 4, "traits": ["CS"], "cost": 3, "isAlternate": true }]
+  },
+  "EX14-034": {
+    "effects": [
+      {
+        "trigger": "OnPlay",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "rosemon-suspend-then-delete",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "You may suspend 1 of your opponent's Digimon or Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
+            "optional": true
+          },
+          {
+            "kind": "Delete",
+            "effectTextPart": "Then, you may delete 1 of their lowest DP Digimon.",
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"], "superlative": "lowestDP" },
+              "count": 1
+            },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "rosemon-suspend-then-delete",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "You may suspend 1 of your opponent's Digimon or Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
+            "optional": true
+          },
+          {
+            "kind": "Delete",
+            "effectTextPart": "Then, you may delete 1 of their lowest DP Digimon.",
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"], "superlative": "lowestDP" },
+              "count": 1
+            },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "Counter",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "rosemon-suspend-then-delete",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "You may suspend 1 of your opponent's Digimon or Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
+            "optional": true
+          },
+          {
+            "kind": "Delete",
+            "effectTextPart": "Then, you may delete 1 of their lowest DP Digimon.",
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"], "superlative": "lowestDP" },
+              "count": 1
+            },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenSuspended",
+            "sourceFilter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] },
+            "actions": [
+              {
+                "kind": "CostGatedBlock",
+                "effectTextPart": "When any of your opponent's Digimon or Tamers suspend, by placing this Digimon's top stacked card as its bottom digivolution card, you may return 1 of their suspended Digimon or Tamers to the bottom of the deck.",
+                "cost": {
+                  "kind": "placeOwnTopAtStackBottom",
+                  "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                  "raw": "By placing this Digimon's top stacked card as its bottom digivolution card"
+                },
+                "optional": true,
+                "actions": [
+                  {
+                    "kind": "Return",
+                    "effectTextPart": "you may return 1 of their suspended Digimon or Tamers to the bottom of the deck.",
+                    "target": {
+                      "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"], "suspended": true },
+                      "count": 1
+                    },
+                    "to": "deckBottom",
+                    "optional": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "level": 5, "traits": ["CS"], "cost": 3, "isAlternate": true }]
   }
 }

@@ -1,6 +1,7 @@
 import { serializeRequirement } from "@aegis/shared/customCards/serializeRequirement";
 import { scriptRequirementKeys, type ScriptRequirementKey } from "@aegis/shared/customCards/ScriptRequirementKey";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import { getRequirementKey } from "@/customCards/editor/effects/getRequirementKey";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 
 type Params = {
@@ -13,7 +14,7 @@ export type RequirementRange = {
   key: ScriptRequirementKey;
   start: number;
   count: number;
-  suggestedStart: number;
+  suggestedStart?: number;
 };
 
 export type MissingRequirement = {
@@ -30,6 +31,8 @@ type Group = {
   start?: number;
 };
 
+type AuthorLinesParams = { rows: readonly SentenceRow[]; key: ScriptRequirementKey; used: Set<number>; count: number };
+
 type SearchParams = { stored: readonly string[]; wanted: readonly string[]; used: ReadonlySet<number> };
 
 function findStoredRange({ stored, wanted, used }: SearchParams): number {
@@ -43,15 +46,32 @@ function foldRequirement(value: unknown): string {
   return serializeRequirement(value).toLowerCase();
 }
 
+function bindAuthorLines({ rows, key, used, count: storedCount }: AuthorLinesParams): void {
+  const lines = rows.filter(
+    (row) => !row.isUnderstood && !row.isPrintedOnly && getRequirementKey(row.clause.text) === key,
+  );
+  for (const row of lines) {
+    let start = 0;
+    while (used.has(start)) {
+      start++;
+    }
+    let end = start;
+    while (end < storedCount && !used.has(end) && (end === start || row === lines.at(-1))) {
+      used.add(end);
+      end++;
+    }
+    if (end > start) {
+      row.requirements.push({ key, start, count: end - start });
+    }
+  }
+}
+
 export function bindSentenceRequirements({ rows, suggestedCard, script }: Params): void {
   const standalone = rows.filter((row) => row.isUnderstood && row.clause.effectCount === 0);
   const legacy =
     standalone.length === 1 && !rows.some((row) => row.clause.requirementCounts) ? standalone[0] : undefined;
   for (const key of scriptRequirementKeys) {
-    const source = suggestedCard?.[key];
-    if (!source?.length) {
-      continue;
-    }
+    const source = suggestedCard?.[key] ?? [];
     const groups: Group[] = [];
     const printed: Group[] = [];
     let offset = 0;
@@ -118,5 +138,6 @@ export function bindSentenceRequirements({ rows, suggestedCard, script }: Params
       const changes = (group.row.missingDetails ??= []);
       changes.push({ key, start, remove, values: group.values });
     }
+    bindAuthorLines({ rows, key, used, count: current.length });
   }
 }

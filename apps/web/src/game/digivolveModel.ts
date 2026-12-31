@@ -268,14 +268,18 @@ function alternateDigivolveMatches(
     // Generic "onto one of your <color> Tamers as if a level-N Digimon": legal onto a Tamer that
     // satisfies the printed Tamer-color filter and shares a color with an EvoCost at the "as if"
     // level. A printed fixed cost takes precedence over the ordinary level-N EvoCost.
+    const { baseColors, baseNames, asColors, placementCost } = tamerOntoSpec ?? {};
+    const tamerNames = effectiveStaticNames(baseDef).map((name) => name.toLowerCase());
     if (
-      tamerOntoSpec?.baseColors !== undefined &&
-      !tamerOntoSpec.baseColors.some((color) => baseColorsOf(base, baseDef).includes(color as CardColor))
+      (baseColors !== undefined &&
+        !baseColors.some((color) => baseColorsOf(base, baseDef).includes(color as CardColor))) ||
+      (baseNames !== undefined && !baseNames.some((name) => tamerNames.includes(name.toLowerCase()))) ||
+      (placementCost !== undefined && viewer && placementCostAvailable(viewer, placementCost) < placementCost.count)
     ) {
       return matches;
     }
     const evo = hand.evoCosts.find(
-      (ev) => ev.level === tamerOntoLevel && baseColorsOf(base, baseDef).includes(ev.color),
+      (ev) => ev.level === tamerOntoLevel && (asColors ?? baseColorsOf(base, baseDef)).includes(ev.color),
     );
     if (evo) {
       const cost = tamerOntoSpec?.costOverride ?? evo.memoryCost;
@@ -286,7 +290,9 @@ function alternateDigivolveMatches(
           cost,
           isAlternate: true,
           baseIsTamer: true,
-          ...(tamerOntoSpec?.baseColors === undefined ? {} : { baseColors: tamerOntoSpec.baseColors }),
+          ...(baseColors !== undefined && { baseColors }),
+          ...(baseNames !== undefined && { namesExact: baseNames }),
+          ...(placementCost !== undefined && { placementCost }),
         },
         cost,
       });

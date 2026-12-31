@@ -3,10 +3,9 @@
 import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
 import { registerDigisorption, registerDigisorptionRedirector } from "../../../cards/digisorptionDigivolve.js";
 import { registerTamerOntoDigivolve } from "../../../cards/tamerOntoDigivolve.js";
-import type { Action, CardDefinition, CardEffect, CompiledCard, DigivolutionRequirement } from "@aegis/shared";
+import type { Action, CardDefinition, CardEffect, CompiledCard } from "@aegis/shared";
+import { readTamerOntoDigivolveSpec } from "@aegis/shared/effects/readTamerOntoDigivolveSpec";
 import { AttackTargetScope } from "@aegis/shared/effects/ir/actions/AttackTargetScope";
-
-type TamerBaseColor = NonNullable<DigivolutionRequirement["baseColors"]>[number];
 
 /**
  * Build a generic EffectModule from a compiled IR record. Each CardEffect is
@@ -308,34 +307,9 @@ export function synthesizedOverclockTrait(
  * cost is carried by `costOverride`.
  */
 export function registerTamerOntoFromEffects(cardId: string, effects: readonly CardEffect[]): void {
-  for (const effect of effects) {
-    if (effect.trigger !== "Static") continue;
-    for (const action of effect.actions ?? []) {
-      if ((action.kind !== "TamerOntoDigivolve" && action.kind !== "Digivolve") || typeof action.asLevel !== "number") {
-        continue;
-      }
-      const targetFilter = action.kind === "Digivolve" ? action.target?.filter : undefined;
-      const onto = action.onto as
-        | {
-            filter?: { kind?: unknown; colors?: readonly TamerBaseColor[] };
-            kind?: unknown;
-            colors?: readonly TamerBaseColor[];
-          }
-        | undefined;
-      const ontoFilter = onto?.filter ?? onto;
-      const tamerFilter =
-        Array.isArray(targetFilter?.kind) && targetFilter.kind.includes("Tamer") ? targetFilter : ontoFilter;
-      const tamerKind = tamerFilter?.kind;
-      if (Array.isArray(tamerKind) && tamerKind.includes("Tamer")) {
-        registerTamerOntoDigivolve(
-          cardId,
-          action.asLevel,
-          tamerFilter?.colors,
-          action.kind === "Digivolve" ? action.costOverride : undefined,
-        );
-        return;
-      }
-    }
+  const spec = readTamerOntoDigivolveSpec(effects);
+  if (spec !== undefined) {
+    registerTamerOntoDigivolve(cardId, spec);
   }
 }
 

@@ -445,7 +445,25 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.open": "Ouvrir le JSON",
   "customCards.editor.json.title": "Script en JSON",
   "customCards.editor.json.note":
-    "Pour les auteurs qui connaissent le format de script. Vous n’avez pas besoin de cette vue pour créer une carte.",
+    "Utilisez le JSON quand Aegis ne comprend pas une phrase. La plupart des cartes n’en ont pas besoin.",
+  "customCards.editor.json.hint":
+    "Vous pouvez aussi écrire cet effet en JSON. Un court guide et un exemple vous aident à commencer.",
+  "customCards.editor.json.write": "Écrire en JSON",
+  "customCards.editor.json.guide.title": "Comment utiliser le JSON",
+  "customCards.editor.json.guide.effects":
+    "« effects » est une liste. Écrivez un effet pour chaque phrase de la carte.",
+  "customCards.editor.json.guide.description":
+    "« description » est la phrase, mot pour mot. Elle relie l’effet à la phrase.",
+  "customCards.editor.json.guide.trigger":
+    "« trigger » indique quand l’effet se produit. « actions » liste ce qui se passe, dans l’ordre.",
+  "customCards.editor.json.guide.requirement":
+    "Cette ligne fixe une règle de la carte, pas un effet. Écrivez-la dans la liste « {key} », à côté de « effects ».",
+  "customCards.editor.json.guide.start":
+    "Partez de l’exemple ci-dessous et changez ses valeurs. Pour un script complet, ouvrez « {options} » et choisissez « {copy} ».",
+  "customCards.editor.json.guide.check":
+    "Aegis montre chaque problème et sa ligne. Quand il n’en reste plus, vérifiez le texte simple et confirmez les effets.",
+  "customCards.editor.json.guide.example": "Action d’exemple",
+  "customCards.editor.json.guide.add": "Ajouter cet exemple au script",
   "customCards.editor.json.label": "JSON du script",
   "customCards.editor.json.size": "Taille du script en Ko",
   "customCards.editor.json.line": "Aller à la ligne {line}",

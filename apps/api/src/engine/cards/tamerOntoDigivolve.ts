@@ -11,45 +11,23 @@
  * level-N evolution cost).
  */
 import { trackPerCardRegistry } from "#api/engine/cards/trackPerCardRegistry";
-import { getCardDefinition, type DigivolutionRequirement } from "@aegis/shared";
-
-type TamerBaseColor = NonNullable<DigivolutionRequirement["baseColors"]>[number];
-
-interface TamerOntoDigivolveSpec {
-  asLevel: number;
-  baseColors?: readonly TamerBaseColor[];
-  costOverride?: number;
-}
+import { getCardDefinition } from "@aegis/shared";
+import type { TamerOntoDigivolveSpec } from "@aegis/shared/effects/readTamerOntoDigivolveSpec";
 
 const tamerOntoSpecs = trackPerCardRegistry(new Map<string, TamerOntoDigivolveSpec>());
 
 /** Record that `cardId` may digivolve from hand onto a Tamer treated as a level-`asLevel` base. */
-export function registerTamerOntoDigivolve(
-  cardId: string,
-  asLevel: number,
-  baseColors?: readonly TamerBaseColor[],
-  costOverride?: number,
-): void {
-  tamerOntoSpecs.set(cardId, {
-    asLevel,
-    ...(baseColors !== undefined && baseColors.length > 0 ? { baseColors } : {}),
-    ...(costOverride !== undefined ? { costOverride } : {}),
-  });
+export function registerTamerOntoDigivolve(cardId: string, spec: TamerOntoDigivolveSpec): void {
+  tamerOntoSpecs.set(cardId, spec);
+}
+
+export function getTamerOntoDigivolveSpec(cardId: string): TamerOntoDigivolveSpec | undefined {
+  return tamerOntoSpecs.get(cardId);
 }
 
 /** The "as if level N" level for a Tamer-onto card, or undefined when the card has no such path. */
 export function tamerOntoDigivolveLevel(cardId: string): number | undefined {
   return tamerOntoSpecs.get(cardId)?.asLevel;
-}
-
-/** The printed Tamer colors allowed by a Tamer-onto card, or undefined when unrestricted. */
-export function tamerOntoDigivolveColors(cardId: string): readonly TamerBaseColor[] | undefined {
-  return tamerOntoSpecs.get(cardId)?.baseColors;
-}
-
-/** Fixed printed cost for the Tamer-onto path, when it differs from the level-N evo cost. */
-export function tamerOntoDigivolveCostOverride(cardId: string): number | undefined {
-  return tamerOntoSpecs.get(cardId)?.costOverride;
 }
 
 const AS_IF_TAMER_IS_DIGIMON = /as if (?:the|that) (?:Tamer|card) is an? (?:level|Lv\.?) ?(\d+)/i;

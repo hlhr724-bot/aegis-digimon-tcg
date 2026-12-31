@@ -68,6 +68,59 @@ describe("composing printed reactions", () => {
   });
 
   it.each([
+    { terms: "with the cost reduced by 2", price: { payCost: true, reduceCostBy: 2 } },
+    { terms: "without paying the cost", price: { payCost: false } },
+  ])("reads linked cards, the suspended Tamer and a card to play or use $terms", async ({ terms, price }) => {
+    const { matches, effects } = await suggest({
+      effectText: `[Your Turn] When [Tidefolk] trait cards link to any of your Digimon, by suspending this Tamer, you may play or use 1 [Tidefolk] trait card from your hand ${terms}.`,
+    });
+    const cards = { controller: "mine", nameOrTrait: [tidefolk] };
+    const payment = { from: ["hand"], ...price, optional: true };
+    expect(matches).toEqual(["combined"]);
+    expect(effects).toEqual([
+      {
+        trigger: "YourTurn",
+        actions: [
+          {
+            kind: "SubTrigger",
+            event: "whenLinked",
+            sourceFilter: { controller: "mine", kind: ["Digimon"] },
+            linkedCardFilter: { nameOrTrait: [tidefolk] },
+            actions: [
+              {
+                kind: "Modal",
+                choose: 1,
+                options: [
+                  [
+                    {
+                      kind: "PlayWithoutCost",
+                      target: { filter: { ...cards, kind: ["Digimon", "Tamer"] }, count: 1 },
+                      ...payment,
+                    },
+                  ],
+                  [{ kind: "UseOptionWithoutCost", filter: { ...cards, kind: ["Option"] }, ...payment }],
+                ],
+                cost: {
+                  kind: "suspend",
+                  target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                  raw: "by suspending this Tamer",
+                },
+                optional: true,
+                abortOnDecline: true,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    "[Your Turn] When other [Tidefolk] trait cards link to any of your Digimon, gain 1 memory.",
+    "[Your Turn] When [Tidefolk] trait cards link to any of your opponent's Digimon, gain 1 memory.",
+    "[Your Turn] When [Tidefolk] trait cards link to any of your Tamers, gain 1 memory.",
+    "[On Play] You may play or use 2 [Tidefolk] trait cards from your hand with the cost reduced by 2.",
+    "[On Play] You may play or use 1 [Tidefolk] trait card from your opponent's hand with the cost reduced by 2.",
     "[When Moving] draw 1 unless a Tamer is in play",
     "[When Moving] draw 0",
     "[When Moving][Unknown] draw 1",

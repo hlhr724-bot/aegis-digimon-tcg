@@ -10,6 +10,7 @@ import type { RestrictionKind } from "./restrictions.js";
 
 export interface DynamicDigivolutionNamesAction extends ActionBase {
   kind: "DynamicDigivolutionNames";
+  levelMax?: number;
 }
 
 /**

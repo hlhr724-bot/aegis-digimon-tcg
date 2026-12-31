@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef } from "react";
+import { useId, useMemo, useRef, type ReactNode } from "react";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import type { CustomScriptProblem } from "@aegis/shared/customCards/script/CustomScriptProblem";
 import { getUtf8Length } from "@aegis/shared/customCards/script/getUtf8Length";
@@ -14,6 +14,7 @@ type Props = {
   text: string;
   problems: readonly CustomScriptProblem[];
   hasLastValidScript: boolean;
+  guide: ReactNode;
   onClose: () => void;
   onChange: (change: { text: string; isTyping: boolean }) => void;
 };
@@ -30,7 +31,7 @@ function getCompactSize(text: string): number {
   }
 }
 
-export function ScriptJsonEditor({ text, problems, hasLastValidScript, onClose, onChange }: Props) {
+export function ScriptJsonEditor({ text, problems, hasLastValidScript, guide, onClose, onChange }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -53,6 +54,7 @@ export function ScriptJsonEditor({ text, problems, hasLastValidScript, onClose, 
         </Button>
       </header>
       <p id={`${id}-note`}>{t("customCards.editor.json.note")}</p>
+      {guide}
       {problems.length > 0 ? (
         <div className="cc-json-problem-box">
           <ul id={`${id}-problems`} className="cc-json-problems" role="alert">

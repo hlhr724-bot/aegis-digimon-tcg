@@ -1,6 +1,6 @@
 {
   "name": "@aegis/api",
-  "version": "1.125.0-beta",
+  "version": "1.126.0-beta",
   "private": true,
   "description": "Aegis authoritative game server: Node + TypeScript + Colyseus. Owns 100% of game state and rules.",
   "type": "module",
@@ -54,6 +54,7 @@
     "test:verification": "vitest run src/engine/fuzzer.test.ts src/engine/setup.test.ts src/engine/testkit/stateInvariants.test.ts src/engine/testkit/harness.test.ts src/engine/state/visibility.test.ts src/bot/battleFuzzer.test.ts src/bot/matchHarness.projections.test.ts --pool=forks --maxWorkers=1 --no-file-parallelism",
     "bench:bot": "BOT_BENCH=1 vitest run src/bot/benchmark.test.ts",
     "fuzz:battles": "pnpm build && node dist/bot/battleFuzzerCli.js",
+    "card-formats": "AEGIS_CARDS_BUNDLE=0 node --conditions=development --import=./test-support/ts-loader.mjs src/customCards/formats/cli.ts",
     "replay": "AEGIS_CARDS_BUNDLE=0 node --conditions=development --import=./test-support/ts-loader.mjs src/replays/inputs/cli.ts",
     "test:postgres": "POSTGRES_TESTS=1 vitest run src/db/postgres.atomicity",
     "test:parallel": "concurrently -n fast,cards 'pnpm test:fast' 'pnpm test:cards'",
