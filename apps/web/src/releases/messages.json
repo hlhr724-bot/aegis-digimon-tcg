@@ -1,4 +1,34 @@
 {
+  "releases.1.126.0-beta.summary": {
+    "en": "In Card Lab, Aegis now understands every text format printed on official cards, and shows you how to write the rest as JSON.",
+    "pt-BR": "No Card Lab, o Aegis agora entende todos os formatos de texto das cartas oficiais e mostra como escrever o resto em JSON.",
+    "es": "En Card Lab, Aegis ahora entiende todos los formatos de texto de las cartas oficiales y te muestra cómo escribir el resto en JSON.",
+    "it": "In Card Lab, Aegis ora capisce tutti i formati di testo delle carte ufficiali e ti mostra come scrivere il resto in JSON."
+  },
+  "releases.1.126.0-beta.feature.cardTexts": {
+    "en": "Write an effect the way an official card does and change its numbers, names or colors. Aegis fills in the effect for you, for example when cards link to your Digimon or when a Digimon digivolves from a Tamer.",
+    "pt-BR": "Escreva um efeito como nas cartas oficiais e troque números, nomes ou cores. O Aegis preenche o efeito para você, por exemplo quando cartas se ligam aos seus Digimon ou quando um Digimon digivolve de um Tamer.",
+    "es": "Escribe un efecto como en las cartas oficiales y cambia números, nombres o colores. Aegis completa el efecto por ti, por ejemplo cuando se enlazan cartas a tus Digimon o cuando un Digimon digievoluciona desde un Tamer.",
+    "it": "Scrivi un effetto come nelle carte ufficiali e cambia numeri, nomi o colori. Aegis compila l'effetto per te, per esempio quando delle carte si collegano ai tuoi Digimon o quando un Digimon digievolve da un Tamer."
+  },
+  "releases.1.126.0-beta.feature.writeJson": {
+    "en": "When Aegis does not understand a sentence, you can write the effect as JSON. A short guide explains how and gives you an example to start from.",
+    "pt-BR": "Quando o Aegis não entende uma frase, você pode escrever o efeito em JSON. Um guia curto explica como fazer e traz um exemplo para começar.",
+    "es": "Cuando Aegis no entiende una frase, puedes escribir el efecto en JSON. Una guía breve explica cómo hacerlo y te da un ejemplo para empezar.",
+    "it": "Quando Aegis non capisce una frase, puoi scrivere l'effetto in JSON. Una breve guida spiega come fare e ti dà un esempio da cui partire."
+  },
+  "releases.1.126.0-beta.feature.cards": {
+    "en": "Lillymon (EX14-031) and Rosemon (EX14-034) are now playable.",
+    "pt-BR": "Lillymon (EX14-031) e Rosemon (EX14-034) já podem ser jogadas.",
+    "es": "Lillymon (EX14-031) y Rosemon (EX14-034) ya se pueden jugar.",
+    "it": "Lillymon (EX14-031) e Rosemon (EX14-034) ora sono giocabili."
+  },
+  "releases.1.126.0-beta.fix.cherubimon": {
+    "en": "Cherubimon ACE (EX6-035) can now digivolve from a purple [Cherubimon] for 1, as printed on the card.",
+    "pt-BR": "Cherubimon ACE (EX6-035) agora pode digivolver de um [Cherubimon] roxo por 1, como está escrito na carta.",
+    "es": "Cherubimon ACE (EX6-035) ahora puede digievolucionar desde un [Cherubimon] morado por 1, como dice la carta.",
+    "it": "Cherubimon ACE (EX6-035) ora può digievolvere da un [Cherubimon] viola per 1, come stampato sulla carta."
+  },
   "releases.1.125.0-beta.summary": {
     "en": "In Card Lab, your set can now have its own keywords and Tokens, and effects read like the text on a card.",
     "pt-BR": "No Card Lab, seu set agora pode ter palavras-chave e Tokens próprios, e os efeitos aparecem como no texto de uma carta.",

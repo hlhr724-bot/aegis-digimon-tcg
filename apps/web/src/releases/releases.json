@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.126.0-beta",
+    "releasedAt": "2026-12-31",
+    "summaryKey": "releases.1.126.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.126.0-beta.feature.cardTexts"
+      },
+      {
+        "textKey": "releases.1.126.0-beta.feature.writeJson"
+      },
+      {
+        "textKey": "releases.1.126.0-beta.feature.cards"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.126.0-beta.fix.cherubimon"
+      }
+    ]
+  },
+  {
     "version": "1.125.0-beta",
     "releasedAt": "2026-12-30",
     "summaryKey": "releases.1.125.0-beta.summary",
