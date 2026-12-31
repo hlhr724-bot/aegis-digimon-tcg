@@ -174402,7 +174402,10 @@
     ],
     "coverage": "full",
     "residual": [],
-    "digivolutionRequirement": [{ "names": ["Antylamon"], "cost": 3, "isAlternate": true }]
+    "digivolutionRequirement": [
+      { "namesExact": ["Antylamon"], "cost": 3, "isAlternate": true },
+      { "colors": ["Purple"], "namesExact": ["Cherubimon"], "cost": 1, "isAlternate": true }
+    ]
   },
   "EX6-036": {
     "effects": [
