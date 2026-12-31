@@ -20,7 +20,6 @@ import { removeCustomScriptAction } from "@aegis/shared/customCards/script/remov
 import { removeCustomScriptEffect } from "@aegis/shared/customCards/script/removeCustomScriptEffect";
 import { setCustomScriptValue } from "@aegis/shared/customCards/script/setCustomScriptValue";
 import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
-import type { EffectTrigger } from "@aegis/shared/effects/ir/triggers";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { ChoiceList } from "@/customCards/editor/effects/ChoiceList";
 import { createSectionEffect } from "@/customCards/editor/effects/createSectionEffect";
@@ -32,6 +31,7 @@ import { PartsDialog } from "@/customCards/editor/effects/PartsDialog";
 import type { ReadbackMessages } from "@/customCards/editor/effects/ReadbackMessages";
 import { rankActionChoices } from "@/customCards/editor/effects/rankActionChoices";
 import { ReadbackSentence } from "@/customCards/editor/effects/ReadbackSentence";
+import { SECTION_TRIGGERS } from "@/customCards/editor/effects/SECTION_TRIGGERS";
 import { ValueDialog } from "@/customCards/editor/effects/ValueDialog";
 import { Icons } from "@/design/icons";
 import { Alert, Button } from "@/design/primitives";
@@ -63,10 +63,6 @@ type OpenDialog =
   | { kind: "effect" };
 
 const KEYWORD_CHOICE = "keyword";
-const SECTION_TRIGGERS: Partial<Record<CustomTextSection, EffectTrigger>> = {
-  [CustomTextSection.SECURITY.value]: "Security",
-  [CustomTextSection.OPTION.value]: "Main",
-};
 
 export function SentenceEffects({
   script,

@@ -440,7 +440,25 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.open": "Buka JSON",
   "customCards.editor.json.title": "Skrip sebagai JSON",
   "customCards.editor.json.note":
-    "Untuk pembuat yang memahami format skrip. Anda tidak memerlukan tampilan ini untuk membuat kartu.",
+    "Gunakan JSON saat Aegis tidak memahami sebuah kalimat. Sebagian besar kartu tidak memerlukannya.",
+  "customCards.editor.json.hint":
+    "Anda juga bisa menulis efek ini sebagai JSON. Panduan singkat dan contoh membantu Anda memulai.",
+  "customCards.editor.json.write": "Tulis sebagai JSON",
+  "customCards.editor.json.guide.title": "Cara menggunakan JSON",
+  "customCards.editor.json.guide.effects":
+    "“effects” adalah daftar. Tulis satu efek untuk setiap kalimat di kartu Anda.",
+  "customCards.editor.json.guide.description":
+    "“description” adalah kalimat itu, kata demi kata. Isinya menghubungkan efek dengan kalimat.",
+  "customCards.editor.json.guide.trigger":
+    "“trigger” menentukan kapan efek terjadi. “actions” mencantumkan apa yang terjadi, secara berurutan.",
+  "customCards.editor.json.guide.requirement":
+    "Baris ini menetapkan aturan kartu, bukan efek. Tulis di daftar “{key}”, di samping “effects”.",
+  "customCards.editor.json.guide.start":
+    "Mulai dari contoh di bawah, lalu ubah nilainya. Untuk skrip lengkap, buka “{options}” dan pilih “{copy}”.",
+  "customCards.editor.json.guide.check":
+    "Aegis menampilkan setiap masalah beserta barisnya. Jika tidak ada masalah lagi, periksa bahasa biasa dan konfirmasi efeknya.",
+  "customCards.editor.json.guide.example": "Contoh aksi",
+  "customCards.editor.json.guide.add": "Tambahkan contoh ini ke skrip",
   "customCards.editor.json.label": "JSON skrip",
   "customCards.editor.json.size": "Ukuran skrip dalam KB",
   "customCards.editor.json.line": "Ke baris {line}",

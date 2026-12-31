@@ -435,7 +435,23 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.open": "JSON 열기",
   "customCards.editor.json.title": "JSON 형식 스크립트",
   "customCards.editor.json.note":
-    "스크립트 형식을 아는 제작자용 화면입니다. 카드를 만들 때 이 화면은 필요하지 않습니다.",
+    "Aegis가 문장을 이해하지 못할 때 JSON을 사용하세요. 대부분의 카드에는 필요하지 않습니다.",
+  "customCards.editor.json.hint": "이 효과를 JSON으로 작성할 수도 있습니다. 짧은 안내와 예시를 보고 시작하세요.",
+  "customCards.editor.json.write": "JSON으로 작성",
+  "customCards.editor.json.guide.title": "JSON 사용 방법",
+  "customCards.editor.json.guide.effects": "“effects”는 목록입니다. 카드의 문장마다 효과를 하나씩 작성하세요.",
+  "customCards.editor.json.guide.description":
+    "“description”에는 문장을 그대로 적습니다. 이 값이 효과를 문장과 연결합니다.",
+  "customCards.editor.json.guide.trigger":
+    "“trigger”는 효과가 발생하는 시점입니다. “actions”에는 일어나는 일을 순서대로 적습니다.",
+  "customCards.editor.json.guide.requirement":
+    "이 줄은 효과가 아니라 카드의 규칙을 정합니다. “effects” 옆의 “{key}” 목록에 작성하세요.",
+  "customCards.editor.json.guide.start":
+    "아래 예시에서 시작해 값을 바꾸세요. 전체 스크립트가 필요하면 “{options}”을 열고 “{copy}”를 선택하세요.",
+  "customCards.editor.json.guide.check":
+    "Aegis가 문제와 해당 줄을 보여 줍니다. 문제가 모두 없어지면 쉬운 설명을 확인하고 효과를 확인하세요.",
+  "customCards.editor.json.guide.example": "예시 동작",
+  "customCards.editor.json.guide.add": "이 예시를 스크립트에 추가",
   "customCards.editor.json.label": "스크립트 JSON",
   "customCards.editor.json.size": "스크립트 크기 (KB)",
   "customCards.editor.json.line": "{line}번째 줄로 이동",

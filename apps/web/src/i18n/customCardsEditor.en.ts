@@ -430,7 +430,24 @@ export const customCardsEditorEn = {
   "customCards.editor.json.advanced": "JSON (advanced)",
   "customCards.editor.json.open": "Open the JSON",
   "customCards.editor.json.title": "Script as JSON",
-  "customCards.editor.json.note": "For authors who know the script format. You do not need this view to make a card.",
+  "customCards.editor.json.note": "Use the JSON when Aegis does not understand a sentence. Most cards do not need it.",
+  "customCards.editor.json.hint":
+    "You can also write this effect as JSON. A short guide and an example help you start.",
+  "customCards.editor.json.write": "Write it as JSON",
+  "customCards.editor.json.guide.title": "How to use the JSON",
+  "customCards.editor.json.guide.effects": "“effects” is a list. Write one effect for each sentence on your card.",
+  "customCards.editor.json.guide.description":
+    "“description” is the sentence, word for word. It links the effect to the sentence.",
+  "customCards.editor.json.guide.trigger":
+    "“trigger” says when the effect happens. “actions” lists what happens, in order.",
+  "customCards.editor.json.guide.requirement":
+    "This line sets a rule for the card, not an effect. Write it in the list “{key}”, next to “effects”.",
+  "customCards.editor.json.guide.start":
+    "Start from the example below and change its values. For a complete script, open “{options}” and choose “{copy}”.",
+  "customCards.editor.json.guide.check":
+    "Aegis shows each problem and its line. When no problem is left, check the plain words and confirm the effects.",
+  "customCards.editor.json.guide.example": "Example action",
+  "customCards.editor.json.guide.add": "Add this example to the script",
   "customCards.editor.json.label": "Script JSON",
   "customCards.editor.json.size": "Script size in KB",
   "customCards.editor.json.line": "Go to line {line}",

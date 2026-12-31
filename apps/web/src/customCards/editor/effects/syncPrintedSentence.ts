@@ -97,6 +97,9 @@ function printRequirement({ row, previous, edited, suggestion }: Params): Printe
       const clauses = suggestion.clauses.map((current) =>
         current === row.clause ? { ...current, text: wording } : current,
       );
+      if (suggestedStart === undefined) {
+        return { wording, script: edited, suggestion: { ...suggestion, clauses } };
+      }
       const items: unknown[] = [...(source.script[key] ?? [])];
       items.splice(suggestedStart, count, ...changed);
       return {
