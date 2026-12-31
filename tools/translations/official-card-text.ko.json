@@ -8690,6 +8690,21 @@
       "reason": "unavailable-source-field"
     },
     {
+      "cardId": "EX14-031",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-031",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-034",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
       "cardId": "EX14-035",
       "field": "effectText",
       "reason": "unavailable-source-field"

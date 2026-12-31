@@ -116236,5 +116236,66 @@
     "types": ["Tathāgata", "Tentei Hachibushu", "Shambala", "SW"],
     "effectText": "[Digivolve] Lv.6 w/[Shambala] trait: Cost 4\n[DNA Digivolve] Yellow/Red Lv.6 + Black/Blue Lv.6 : Cost 0\n[Security] [All Turns] When any of your [Gokuumon] text or [SW] trait Digimon leave the battle area other than by your effects, by trashing this card, you may play 1 level 5 or lower Digimon card with [Gokuumon] in its text or the [SW] trait from your hand without paying the cost.\n＜Decode (Lv.6 or lower w/[Gokuumon] in text or w/[SW] trait)＞\n[On Play] [When Digivolving] You may return 1 Digimon to the bottom of the deck. Then, you may place this Digimon face up as the bottom security card.\n＜Assembly -6＞ 5 [Gokuumon] text or [SW] trait cards w/different names",
     "imageId": "EX14-025"
+  },
+  {
+    "cardId": "EX14-031",
+    "set": "EX14",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "nameEn": "Lillymon",
+    "nameJp": "リリモン",
+    "colors": ["Green", "Red"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 7,
+    "dp": 7000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 4,
+        "memoryCost": 4
+      },
+      {
+        "color": "Red",
+        "level": 4,
+        "memoryCost": 4
+      }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Data"],
+    "types": ["Fairy", "CS"],
+    "effectText": "[Digivolve] Lv.4 w/[CS] trait: Cost 3\n[On Play] [When Digivolving] Suspend 1 of your opponent's Digimon or Tamers. Then, 1 of their Digimon or Tamers can't unsuspend until their turn ends.\n[All Turns] [Once Per Turn] When effects place [CS] trait Digimon cards in this Digimon's digivolution cards, this Digimon may digivolve into a [CS] trait Digimon card in the hand without paying the cost.",
+    "inheritedEffectText": "[Your Turn] This [CS] trait Digimon gains ＜Engage＞. (At the end of your turn, this Digimon may attack.)",
+    "imageId": "EX14-031"
+  },
+  {
+    "cardId": "EX14-034",
+    "set": "EX14",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "nameEn": "Rosemon",
+    "nameJp": "ロゼモン",
+    "colors": ["Green", "Red"],
+    "kinds": ["Digimon"],
+    "level": 6,
+    "playCost": 12,
+    "dp": 12000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 5,
+        "memoryCost": 4
+      },
+      {
+        "color": "Red",
+        "level": 5,
+        "memoryCost": 4
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Data"],
+    "types": ["Fairy", "CS"],
+    "effectText": "[Digivolve] Lv.5 w/[CS] trait: Cost 3\n[On Play] [When Digivolving] [Counter] [Once Per Turn] You may suspend 1 of your opponent's Digimon or Tamers. Then, you may delete 1 of their lowest DP Digimon.\n[All Turns] When any of your opponent's Digimon or Tamers suspend, by placing this Digimon's top stacked card as its bottom digivolution card, you may return 1 of their suspended Digimon or Tamers to the bottom of the deck.",
+    "imageId": "EX14-034"
   }
 ]
