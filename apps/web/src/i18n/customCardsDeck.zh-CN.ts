@@ -49,7 +49,7 @@ export const customCardsDeckZhCN: Record<keyof typeof customCardsDeckEn, string>
   "customDeck.places.manualNeeded": "手动卡需要你手动结算。",
   "customDeck.places.manualOptional": "如果你愿意，也可以手动结算所有卡牌。",
   "customDeck.places.manualCards": "此卡组中的手动卡",
-  "customDeck.places.manualCardsHint": "移除这些卡牌后，即可在 Custom 队列、对战机器人或自动牌桌中使用。",
+  "customDeck.places.manualCardsHint": "移除这些卡牌后，即可在自定义队列、对战机器人或自动牌桌中使用。",
   "customDeck.places.copies": "卡组内 {count} 张",
   "customDeck.places.seeCard": "查看卡牌",
   "customDeck.places.seeCardNamed": "查看卡牌：{name}",

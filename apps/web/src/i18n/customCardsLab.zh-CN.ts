@@ -227,7 +227,7 @@ export const customCardsLabZhCN: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.publish.done": "v{version} 已发布",
   "cardLab.publish.close": "返回系列",
   "cardLab.share.title": "分享系列",
-  "cardLab.share.lead": "任何持有链接的人都可以添加此系列。你可以在 Custom 队列、对战机器人和私人房间中使用它。",
+  "cardLab.share.lead": "任何持有链接的人都可以添加此系列。你可以在自定义队列、对战机器人和私人房间中使用它。",
   "cardLab.share.link": "系列链接",
   "cardLab.share.draft": "此系列目前为草稿。选择“仅链接可见”后即可分享链接。",
   "cardLab.share.unpublished": "发布首个版本后即可分享此系列。",

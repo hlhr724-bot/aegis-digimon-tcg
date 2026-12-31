@@ -31,7 +31,7 @@ export const customCardsPlayZhCN: Record<keyof typeof customCardsPlayEn, string>
   "customCards.play.previewBlocks": "这是预览版本。在发布前只能对战机器人。",
   "customCards.play.startBot": "对战机器人",
   "customCards.play.createRoom": "创建房间",
-  "customCards.play.backToHub": "返回 Custom 对战",
+  "customCards.play.backToHub": "返回自定义对战",
   "customCards.queue.anySet": "可匹配任意玩家自制系列，各自携带系列。",
   "customCards.queue.sameSetOnly": "对手须使用相同系列与版本。",
   "customCards.queue.limit": "仅限同系列同版本",
@@ -87,7 +87,7 @@ export const customCardsPlayZhCN: Record<keyof typeof customCardsPlayEn, string>
   "customCards.refusal.notAllowed":
     "管理员已封禁此系列、作者已删除，或这是预览版本。请选择其他系列的已发布版本。作者只能在机器人对战中游玩预览版本。",
   "customCards.refusal.mismatchTitle": "系列或版本不匹配",
-  "customCards.refusal.mismatch": "本场对局使用其他系列或版本。请在 Custom 对战中重新输入房间码以获取正确版本。",
+  "customCards.refusal.mismatch": "本场对局使用其他系列或版本。请在自定义对战中重新输入房间码以获取正确版本。",
   "customCards.refusal.notLoadedTitle": "服务器无法加载此系列",
   "customCards.refusal.notLoaded": "请稍后再试。如果再次失败，请选择其他版本。",
   "customCards.refusal.illegalDeckTitle": "此卡组无法在此使用",

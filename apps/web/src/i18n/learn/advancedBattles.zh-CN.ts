@@ -45,7 +45,7 @@ export const advancedBattlesZhCN = {
   "learn.lesson.practice-order-before-digivolving.done":
     "你在进化效果前抽到Beowolfmon，以Jamming撑过安防战斗，并在结算KendoGarurumon的进化源抽牌后获胜。",
   "learn.lesson.practice-order-before-digivolving.step.intro":
-    "KendoGarurumon有两个独立的【攻击时】效果：抽卡 1，以及费用减少1的可选Hybrid进化。手牌中的DaiPenmon没有Jamming。下一次攻击效果抽牌将找到有Jamming的Beowolfmon。电脑最后一张安防是12000 DP的Plesiomon。",
+    "KendoGarurumon有两个独立的【攻击时】效果：抽1张卡，以及可选择以减少1点费用的方式进化为“混合体”。手牌中的DaiPenmon没有《Jamming》。先抽牌就能抽到拥有《Jamming》的Beowolfmon。对手最后一张安防卡牌是12000 DP的Plesiomon。",
   "learn.lesson.practice-order-before-digivolving.step.intro.hint":
     "规则15-4-3、15-4-4-4、15-3和16-9。6000 DP的KendoGarurumon与7000 DP的DaiPenmon通常都无法在这场安防战斗中存活，Beowolfmon的Jamming能提供必要保护。",
   "learn.lesson.practice-order-before-digivolving.step.declare-attack":
@@ -53,11 +53,11 @@ export const advancedBattlesZhCN = {
   "learn.lesson.practice-order-before-digivolving.step.declare-attack.hint":
     "攻击宣言使KendoGarurumon休息一次。其效果在安防前结算，进化不会宣言另一次攻击。",
   "learn.lesson.practice-order-before-digivolving.step.draw-first":
-    "将KendoGarurumon的抽卡 1排在前面，Hybrid进化排在后面。先结算抽牌，将Beowolfmon加入手牌，再选择进化卡。",
+    "先结算KendoGarurumon的抽牌效果，将Beowolfmon加入手牌，再结算“混合体”进化效果并选择进化卡牌。",
   "learn.lesson.practice-order-before-digivolving.step.draw-first.hint":
     "选择依据效果发动时的状态进行。这次抽牌为另一个待处理效果提供了新的合法选择。",
   "learn.lesson.practice-order-before-digivolving.step.digivolve":
-    "接受剩余的Hybrid进化效果，并选择刚抽到的Beowolfmon。其费用由3降至2。继续结算额外抽牌及安防检查。",
+    "发动剩下的“混合体”进化效果，选择刚抽到的Beowolfmon。进化费用由3降至2。接着结算进化奖励抽牌并进行安防判定。",
   "learn.lesson.practice-order-before-digivolving.step.digivolve.hint":
     "请选择Beowolfmon，而非DaiPenmon。Beowolfmon虽只有7000 DP，却可用Jamming撑过12000 DP的安防战斗。若先进行进化，旧顶卡待处理的普通抽卡 1会消失；之后的进化额外抽牌已来不及改变此次进化选择。",
   "learn.lesson.practice-order-before-digivolving.step.end-turn":

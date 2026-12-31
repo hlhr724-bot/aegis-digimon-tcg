@@ -44,7 +44,7 @@ export const replayAnnotationsZhCN: Record<keyof typeof replayAnnotationsEn, str
   "replayAnnotations.chapters": "YouTube 章节",
   "replayAnnotations.chaptersHint":
     "时间按从头以 1× 速度、使用当前思考时间设置播放计算。动画可能多出几秒，请对照你的视频检查。",
-  "replayAnnotations.chapterStart": "{first} vs {second}",
+  "replayAnnotations.chapterStart": "{first} 对战 {second}",
   "replayAnnotations.chapterMarker": "{emoji} {label} · 第 {turn} 回合",
   "replayAnnotations.chapterNote": "第 {turn} 回合：{text}",
   "replayAnnotations.moreEmoji": "其他表情",

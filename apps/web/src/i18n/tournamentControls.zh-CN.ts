@@ -1,0 +1,27 @@
+import type { tournamentControlsEn } from "@/i18n/tournamentControls.en";
+
+export const tournamentControlsZhCN: Record<keyof typeof tournamentControlsEn, string> = {
+  "tournaments.deck.unavailable": "所选卡组已不可用，请在签到截止前更换。",
+  "tournaments.deck.registered": "已登记的卡组",
+  "tournaments.deck.editable": "签到截止前可以编辑或更换这副卡组。",
+  "tournaments.deck.locked": "本次赛事的卡表已锁定。修改已保存的卡组不会影响这份卡表。",
+  "tournaments.deck.view": "查看已登记的卡表",
+  "tournaments.deck.editLibrary": "在卡组库中编辑",
+  "tournaments.deck.replace": "更换参赛卡组",
+  "tournaments.deck.save": "保存参赛卡组",
+  "tournaments.deck.failed": "无法更换卡组。请检查卡组是否符合规则，以及签到是否已截止。",
+  "tournaments.controls.title": "赛事管理",
+  "tournaments.controls.mode": "轮次开始方式",
+  "tournaments.controls.automatic": "自动",
+  "tournaments.controls.manual": "手动",
+  "tournaments.controls.manualHelp": "每轮由主办方手动开启。开轮后开始计算到场时限，玩家准备就绪后开始对局计时。",
+  "tournaments.controls.automaticHelp": "所有结果确认后自动进入下一轮。赛事将在预定时间开始。",
+  "tournaments.controls.startRound": "开始下一轮",
+  "tournaments.controls.cancel": "取消赛事",
+  "tournaments.controls.cancelConfirm": "确定要取消这场赛事吗？取消后将无法恢复。",
+  "tournaments.controls.liveMatchesTitle": "进行中的对局",
+  "tournaments.controls.liveMatches": "当前有 {count} 场对局正在进行。取消赛事将立即终止这些对局，且不产生比赛结果。",
+  "tournaments.controls.reason": "取消原因",
+  "tournaments.controls.cancelYes": "确认取消",
+  "tournaments.controls.failed": "操作失败，请刷新赛事页面后重试。",
+};
