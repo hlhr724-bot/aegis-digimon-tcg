@@ -27,8 +27,10 @@ const printed = [
   { card: "EX14-028", colors: [CardColor.Green], level: 3, cost: 2 },
   { card: "EX14-029", colors: [CardColor.Green, Purple], level: 3, cost: 3 },
   { card: "EX14-030", colors: [CardColor.Green, Purple], level: 4, cost: 4 },
+  { card: "EX14-031", colors: [CardColor.Green, Red], level: 4, cost: 4 },
   { card: "EX14-032", colors: [CardColor.Green], level: 4, cost: 3 },
   { card: "EX14-033", colors: [CardColor.Green], level: 5, cost: 4 },
+  { card: "EX14-034", colors: [CardColor.Green, Red], level: 5, cost: 4 },
   { card: "EX14-037", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-038", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-039", colors: [Purple], level: 2, cost: 0 },
@@ -66,7 +68,9 @@ it.each(printed)("$card matches the printed color order and evolution circle", (
 });
 
 const ordinary = printed.flatMap(({ card, colors, level, cost }) => {
-  const offColor = colors.some((color) => color === CardColor.Green) ? Red : CardColor.Green;
+  const offColor = ([CardColor.Green, Red, Blue] as const).find((candidate) =>
+    colors.every((color) => color !== candidate),
+  )!;
   return [...colors, offColor].map((color) => ({
     card,
     base: bases[color][level - 2]!,
