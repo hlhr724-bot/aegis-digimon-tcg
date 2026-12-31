@@ -10,7 +10,7 @@ import { loadCustomPayload } from "#api/engine/testkit/loadCustomPayload";
 
 type CustomCard = Partial<CustomCardFacts> & { effects?: unknown[] } & Pick<
     CompiledCard,
-    "dnaDigivolveRequirement" | "baseGrantedDigivolve"
+    "dnaDigivolveRequirement" | "baseGrantedDigivolve" | "digiXrosRequirement" | "assemblyRequirement"
   >;
 type KeywordSpec = { reminder?: string; effects: unknown[] };
 type Params<Key extends string> = {
@@ -32,10 +32,20 @@ export function setupCustomScriptMatch<Key extends string>({
 }: Params<Key>) {
   const entries = Object.entries<CustomCard>(cards);
   const cardList = Object.values<CustomCard>(cards);
-  const cardsWithScripts = entries.map(([, { effects, dnaDigivolveRequirement, baseGrantedDigivolve, ...facts }]) => {
+  const cardsWithScripts = entries.map(([, card]) => {
+    const {
+      effects,
+      dnaDigivolveRequirement,
+      baseGrantedDigivolve,
+      digiXrosRequirement,
+      assemblyRequirement,
+      ...facts
+    } = card;
     const requirements = {
       ...(dnaDigivolveRequirement && { dnaDigivolveRequirement }),
       ...(baseGrantedDigivolve && { baseGrantedDigivolve }),
+      ...(digiXrosRequirement && { digiXrosRequirement }),
+      ...(assemblyRequirement && { assemblyRequirement }),
     };
     if (effects !== undefined) {
       expect(

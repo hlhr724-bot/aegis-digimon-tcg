@@ -1,3 +1,5 @@
+import { normalizeSubstringName } from "#shared/cards/normalizeSubstringName";
+import { customNameExclusions } from "#shared/customCards/customNameExclusions";
 import type { CardDefinition } from "./types.js";
 
 /**
@@ -157,13 +159,6 @@ const EXCLUDED_NAME_TOKENS: Record<string, readonly string[]> = {
   blackmegagargomon: ["argomon"],
 };
 
-function normalizeSubstringName(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
-
 // The English reference list explicitly includes this name for Kimeramon gates.
 // This is a substring reference rule, not an additional full-name identity.
 const INCLUDED_NAME_TOKENS: Record<string, readonly string[]> = {
@@ -177,6 +172,7 @@ export function nameIncludesToken(name: string, token: string): boolean {
   return (
     normalizedToken.length > 0 &&
     !EXCLUDED_NAME_TOKENS[normalizedName]?.includes(normalizedToken) &&
+    !customNameExclusions.get(normalizedName)?.includes(normalizedToken) &&
     (normalizedName.includes(normalizedToken) ||
       INCLUDED_NAME_TOKENS[normalizedName]?.includes(normalizedToken) === true)
   );

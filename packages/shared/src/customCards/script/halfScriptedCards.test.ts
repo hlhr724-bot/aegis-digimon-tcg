@@ -22,14 +22,22 @@ function listProblems(script: unknown): Pick<CustomScriptProblem, "code" | "path
 }
 
 describe("half-scripted custom cards", () => {
-  it("keeps every custom-only key out of the official grammar", () => {
-    const shared = Object.entries(customOnlyScriptGrammar.families).flatMap(([familyName, { variants }]) =>
+  it("only widens the values that the official grammar allows", () => {
+    const narrowed = Object.entries(customOnlyScriptGrammar.families).flatMap(([familyName, { variants }]) =>
       Object.entries(variants).flatMap(([variantName, { keys }]) => {
-        const official = officialScriptGrammar.families[familyName]?.variants[variantName];
-        return Object.keys(keys).filter((key) => official?.keys[key] !== undefined);
+        const official = officialScriptGrammar.families[familyName]?.variants[variantName]?.keys ?? {};
+        const merged = customScriptGrammar.families[familyName]?.variants[variantName]?.keys ?? {};
+        return Object.keys(keys).filter((key) => {
+          const { number, values = [] } = official[key] ?? {};
+          const allowed = merged[key];
+          const keepsNumbers =
+            number === undefined ||
+            (allowed?.number !== undefined && allowed.number.min <= number.min && allowed.number.max >= number.max);
+          return !keepsNumbers || !values.every((value) => allowed?.values?.includes(value));
+        });
       }),
     );
-    expect(shared).toEqual([]);
+    expect(narrowed).toEqual([]);
     expect(customScriptGrammar.families.CompiledCard?.variants[""]?.keys).toMatchObject({
       printedOnly: {},
       effects: {},

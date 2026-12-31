@@ -90,6 +90,18 @@ function collectMixedSourceCandidates(
   return candidates;
 }
 
+function findUnnamedPlacedSource(
+  ctx: EffectContext,
+  action: Extract<Action, { kind: "PlaceUnder" }>,
+  candidates: readonly MixedSourceCandidate[],
+): MixedSourceCandidate | undefined {
+  const requiredNames = action.target.requiredNamesExact ?? [];
+  const sourceId = ctx.source.permanent()?.permanentId;
+  return action.mixedSources?.sourcePermanent === true && action.target.count === requiredNames.length + 1
+    ? candidates.find(({ permanentId }) => permanentId !== undefined && permanentId === sourceId)
+    : undefined;
+}
+
 function requiredMixedNamesAvailable(
   ctx: EffectContext,
   action: Extract<Action, { kind: "PlaceUnder" }>,
@@ -97,7 +109,8 @@ function requiredMixedNamesAvailable(
 ): boolean {
   const requiredNames = action.target.requiredNamesExact ?? [];
   if (requiredNames.length === 0) return true;
-  if (action.target.count !== requiredNames.length) return false;
+  const placedSource = findUnnamedPlacedSource(ctx, action, candidates);
+  if (action.target.count !== requiredNames.length + (placedSource === undefined ? 0 : 1)) return false;
   return requiredNames.every((name) =>
     candidates.some((candidate) => ctx.game.definitionOf({ cardId: candidate.cardId } as never).nameEn === name),
   );
@@ -111,9 +124,10 @@ async function selectMixedSourceCandidates(
   const requiredNames = action.target.requiredNamesExact ?? [];
   const count = action.target.count === "all" ? candidates.length : Number(action.target.count ?? 1);
   if (requiredNames.length > 0) {
-    if (count !== requiredNames.length) return undefined;
-    const selected: MixedSourceCandidate[] = [];
-    const used = new Set<string>();
+    const placedSource = findUnnamedPlacedSource(ctx, action, candidates);
+    const selected: MixedSourceCandidate[] = placedSource === undefined ? [] : [placedSource];
+    if (count !== requiredNames.length + selected.length) return undefined;
+    const used = new Set<string>(selected.map(({ instanceId }) => instanceId));
     for (const name of requiredNames) {
       const matching = candidates.filter(
         (candidate) =>

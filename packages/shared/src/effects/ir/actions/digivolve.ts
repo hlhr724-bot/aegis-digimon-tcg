@@ -5,6 +5,7 @@ import type { CardColor } from "#shared/schema/enums";
 import type { Filter, Target } from "#shared/effects/ir/filters/filter";
 import type { ZoneRef } from "#shared/effects/ir/filters/zones";
 import type { Scaling } from "#shared/effects/ir/predicates/scaling";
+import type { DigivolutionRequirement } from "#shared/effects/ir/requirements/digivolve";
 import type { ActionBase } from "#shared/effects/ir/actions/base";
 
 /**
@@ -77,6 +78,7 @@ export interface DigivolveAction extends ActionBase {
   asLevel?: number;
   /** Printed virtual identity used to check evolution requirements (for example, a Tamer as a level 5 red Digimon). */
   virtualBase?: { level: number; colors: CardColor[] };
+  placementCost?: DigivolutionRequirement["placementCost"];
   /** Alternative name for `ignoreReqs`. */
   ignoreRequirements?: boolean;
   /** Alternative name for `ignoreReqs`. */
@@ -114,7 +116,7 @@ export interface DigivolveViaPlacementAction extends Omit<ActionBase, "cost"> {
     raw?: string;
   };
   into: Target;
-  cost: number;
+  cost?: number;
   ignoreLevelRequirement?: boolean;
   ignoreDigivolutionRequirements?: boolean;
 }
