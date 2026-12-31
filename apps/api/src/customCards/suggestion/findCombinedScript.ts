@@ -5,6 +5,7 @@ import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
 import { findBodyActions, type BodyActions } from "#api/customCards/suggestion/findBodyActions";
 import { findExactWording } from "#api/customCards/suggestion/findExactWording";
+import { findTemplate } from "#api/customCards/suggestion/findTemplate";
 import { getBodyKey } from "#api/customCards/suggestion/getBodyKey";
 import { getEffectBody } from "#api/customCards/suggestion/getEffectBody";
 import { getOfficialValues } from "#api/customCards/suggestion/getOfficialValues";
@@ -48,7 +49,11 @@ export function findCombinedScript({ index, section, text }: Params): ClauseScri
 }
 
 function findSharedBody({ index, frame, part }: Omit<PartParams, "timing">): BodyActions | undefined {
-  const template = index.bodyTemplates.get(getBodyKey({ group: frame.group, body: part.template }));
+  const template = findTemplate({
+    index,
+    templates: index.bodyTemplates,
+    key: getBodyKey({ group: frame.group, body: part.template }),
+  });
   return template && findBodyActions({ template, values: part.values });
 }
 
@@ -73,7 +78,7 @@ function findChainParts({ index, frame, timing, part }: PartParams): BodyActions
 }
 
 function findBodyWithSameTiming({ index, frame, timing, part }: PartParams): BodyActions | undefined {
-  const template = index.templates.get(`${timing}${part.template}`);
+  const template = findTemplate({ index, templates: index.templates, key: `${timing}${part.template}` });
   const wording = template && findExactWording({ template, values: part.values });
   if (wording === undefined || wording.cardIds.length < suggestionLimits.bodySourcesMin) {
     return undefined;

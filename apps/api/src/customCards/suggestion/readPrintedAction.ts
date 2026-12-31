@@ -10,6 +10,8 @@ const optionPlacement = /^(you may )?place #\[\*\]from (hand or trash|trash|hand
 const placedWin = /^if your battle area has # or more placed\[\*\]s?,you win the game$/;
 const returnPair = /^by returning #\[\*\]and #\[\*\]from trash to the (top|bottom) of the deck$/;
 const playNamed = /^you may play #\[\*\]from (hand or trash|trash|hand) without paying the cost$/;
+const playOrUse =
+  /^you may play or use # \{cards\} from (hand or trash|trash|hand) (with the cost reduced by #|without paying the cost)$/;
 const returnToDeck = /^(?:place|return) # of your opponent's \{cards\} (?:at|to) the (top|bottom) of the deck$/;
 const securityPlacement =
   /^(you may )?place # \{cards\} from (hand or trash|trash|hand) as your (top|bottom) security card$/;
@@ -66,6 +68,38 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
         target: { filter: { controller: "mine", nameOrTrait: [{ match: "nameExact", tokens: [second] }] }, count },
         from: getZones(source),
         payCost: false,
+      };
+    }
+  }
+  if (
+    (part === SentencePart.ACTION.value || part === SentencePart.PAID_CHOICE.value) &&
+    filter &&
+    !filter.kind &&
+    count === 1
+  ) {
+    const [, source, payment] = playOrUse.exec(text) ?? [];
+    const isReduced = payment !== "without paying the cost";
+    if (source && (!isReduced || typeof second === "number")) {
+      const cards: Filter = { ...filter, controller: "mine" };
+      const terms = {
+        from: getZones(source),
+        payCost: isReduced,
+        ...(isReduced && { reduceCostBy: Number(second) }),
+        optional: true,
+      };
+      return {
+        kind: "Modal",
+        choose: 1,
+        options: [
+          [
+            {
+              kind: "PlayWithoutCost",
+              target: { filter: { ...cards, kind: ["Digimon", "Tamer"] }, count },
+              ...terms,
+            },
+          ],
+          [{ kind: "UseOptionWithoutCost", filter: { ...cards, kind: ["Option"] }, ...terms }],
+        ],
       };
     }
   }

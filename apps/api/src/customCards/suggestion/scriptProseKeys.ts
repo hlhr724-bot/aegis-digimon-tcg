@@ -4,4 +4,6 @@ export const scriptProseKeys: ReadonlySet<string> = new Set([
   "description",
   "labels",
   "costTextEmphasis",
+  "optionalTextEmphasis",
+  "effectText",
 ]);

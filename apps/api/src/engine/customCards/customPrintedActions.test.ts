@@ -119,6 +119,70 @@ describe("printed effects that count named Options", () => {
   });
 });
 
+describe("printed reactions to a linked card", () => {
+  const REDUCED = "with the cost reduced by 2";
+  const FREE = "without paying the cost";
+  const linkable = { linkDp: 1000, linkRequirementText: "[Link] [Harbor] trait: Cost 1" };
+  const cards = {
+    plug: { ...linkable, ...tidefolk },
+    outsidePlug: { ...linkable, types: ["Other"] },
+    host: { types: ["Harbor"] },
+    recruit: { ...tidefolk, playCost: 4 },
+    signal: { ...option, ...tidefolk, playCost: 3 },
+    outsider: { types: ["Other"], playCost: 2 },
+  };
+
+  it.each([
+    { terms: REDUCED, link: "plug", held: "recruit", declined: false, isPaid: true, memory: 2 },
+    { terms: REDUCED, link: "plug", held: "signal", declined: false, isPaid: true, memory: 3 },
+    { terms: FREE, link: "plug", held: "recruit", declined: false, isPaid: true, memory: 4 },
+    { terms: FREE, link: "plug", held: "signal", declined: false, isPaid: true, memory: 4 },
+    { terms: REDUCED, link: "plug", held: "recruit", declined: true, isPaid: false, memory: 4 },
+    { terms: REDUCED, link: "plug", held: "outsider", declined: false, isPaid: false, memory: 4 },
+    { terms: REDUCED, link: "outsidePlug", held: "recruit", declined: false, isPaid: false, memory: 4 },
+  ] as const)(
+    "links $link while holding $held $terms, declined $declined",
+    async ({ terms, link, held, declined, isPaid, memory }) => {
+      const watcher = await readPrinted(
+        `[Your Turn] When [Tidefolk] trait cards link to any of your Digimon, by suspending this Tamer, you may play or use 1 [Tidefolk] trait card from your hand ${terms}.`,
+      );
+      const match = setupCustomScriptMatch({
+        autoDeclineOptional: declined,
+        cards: { ...cards, watcher: { ...watcher, ...tamer } },
+        board: (ids) => ({
+          0: {
+            battleArea: [
+              { card: ids.watcher, as: "watcher" },
+              { card: ids.host, as: "host" },
+            ],
+            hand: [{ card: ids[link], as: "link" }, ids[held]],
+          },
+          1: {},
+        }),
+      });
+      await match.ready();
+      expect(
+        match.engine.applyIntent(0, {
+          type: "linkCard",
+          instanceId: match.inst("link").instanceId,
+          targetPermanentId: match.perm("host").permanentId,
+        }),
+      ).toEqual({ ok: true });
+      await match.resolve();
+      const player = match.state.players[0]!;
+      expect(match.perm("host").linked).toHaveLength(1);
+      expect(match.perm("watcher").isSuspended).toBe(isPaid);
+      expect(player.hand.map(({ cardId }) => cardId)).toEqual(isPaid ? [] : [match.cardIds[held]]);
+      expect(player.battleArea.map(({ topCard }) => topCard.cardId)).toEqual([
+        match.cardIds.watcher,
+        match.cardIds.host,
+        ...(isPaid ? [match.cardIds[held]] : []),
+      ]);
+      expect(match.state.memory).toBe(memory);
+    },
+  );
+});
+
 describe("printed triggers and card destinations", () => {
   it("places a named Option from trash and fires the matching watcher", async () => {
     const watcher = await readPrinted(

@@ -82,7 +82,7 @@ describe("suggesting a script from printed rules", () => {
     expect(script?.effects).toHaveLength(1);
   });
 
-  it.each<[effectText: string, requirement: Omit<ScriptPiece, "effects">]>([
+  it.each<[effectText: string, piece: Partial<ScriptPiece>]>([
     [
       "([Digivolve] Lv 5 or higher Digimon w/ [Tidelord] in name: Cost 4)",
       { digivolutionRequirement: [{ levelMin: 5, names: ["Tidelord"], cost: 4, isAlternate: true }] },
@@ -134,27 +134,115 @@ describe("suggesting a script from printed rules", () => {
         ],
       },
     ],
-  ])("reads the author's names and numbers in: %s", async (effectText, requirement) => {
+    [
+      "[Digivolve] Lv.4 w/[Mournmon] in name and [Tidal Court] trait: Cost 3",
+      {
+        digivolutionRequirement: [
+          { level: 4, names: ["Mournmon"], traits: ["Tidal Court"], cost: 3, isAlternate: true },
+        ],
+      },
+    ],
+    [
+      "[rule] name: also treated as having [Mournmon].",
+      {
+        effects: [
+          {
+            trigger: "Rule",
+            actions: [
+              {
+                kind: "GrantStatic",
+                target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                grant: "name",
+                tokens: ["Mournmon"],
+                nameContainsOnly: true,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  ])("reads the author's names and numbers in: %s", async (effectText, piece) => {
     expect(await suggest({ effectText })).toEqual({
-      script: { effects: [], ...requirement },
+      script: { effects: [], ...piece },
       matches: ["adapted"],
       isComplete: true,
     });
   });
 
   it.each([
-    "[Digivolve] Lv.5 w/[Mournmon] in name: Cost 1 for each of your security cards",
-    "[Digivolve] While you have [Tide Keeper], [Mournmon]: Cost 3",
-    "[Digivolve] Lv.4 w/[Mournmon] in name and [Tidal Court] trait: Cost 3",
     "[DNA Digivolve] Lv.4 w/[Tidal Court] trait + Blue Lv.4: Cost 0",
     "[Assembly -4] 3 cards",
     "[DigiXros -2] 2 Tamer cards w/[Tidal Court] trait",
-    "[Rule] Name: Not treated as including [Mournmon].",
     "＜Decoy (Tidal)＞",
     "＜Decode (Blue Lv.4)＞ (When this Digimon would leave the battle area other than in battle, you may play 1 Red Level 5 Digimon card from its digivolution cards.)",
   ])("gives no script for a rule it cannot hold: %s", async (effectText) => {
     expect(await suggest({ effectText })).toMatchObject({ script: undefined, isComplete: false });
   });
+
+  it("lowers the cost of a printed path for each security card", async () => {
+    const { script, isComplete } = await suggest({
+      effectText: "[Digivolve] Lv.5 w/[Mournmon] in name: Cost 1 for each of your security cards",
+    });
+    expect(isComplete).toBe(true);
+    expect(script).toMatchObject({
+      digivolutionRequirement: [{ level: 5, names: ["Mournmon"], cost: 1, isAlternate: true }],
+      effects: [
+        {
+          trigger: "Static",
+          actions: [
+            {
+              kind: "CostModifier",
+              costType: "digivolve",
+              mode: "set",
+              amount: 0,
+              scaling: { per: 1, unit: "security", filter: { controller: "mine" } },
+              sourceFilter: { levels: [5], nameOrTrait: [{ tokens: ["Mournmon"], match: "name" }] },
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("keeps the card that a printed path asks the player to control", async () => {
+    const { script, isComplete } = await suggest({
+      effectText: "[Digivolve] While you have [Tide Keeper], [Mournmon]: Cost 3",
+    });
+    expect(isComplete).toBe(true);
+    expect(script?.digivolutionRequirement).toEqual([
+      {
+        namesExact: ["Mournmon"],
+        cost: 3,
+        isAlternate: true,
+        controllerControls: { kind: ["Digimon", "Tamer"], namesExact: ["Tide Keeper"], min: 1 },
+      },
+    ]);
+  });
+
+  it("needs no script for a name rule that the match reads from the printed text", async () => {
+    expect(await suggest({ effectText: "[Rule] Name: Not treated as including [Mournmon]." })).toMatchObject({
+      script: { effects: [] },
+      isComplete: true,
+    });
+  });
+
+  it.each(["＜Use Req. ([Tidefolk] trait)＞", "Use Req. ＜[Tidefolk] trait＞"])(
+    "reads both printed forms of a use requirement: %s",
+    async (effectText) => {
+      const { script, isComplete } = await suggest({ effectText });
+      expect(isComplete).toBe(true);
+      expect(script?.effects).toMatchObject([
+        {
+          actions: [
+            {
+              kind: "WaiveColorRequirement",
+              condition: { kind: "youHave", filter: { nameOrTrait: [{ tokens: ["Tidefolk"], match: "trait" }] } },
+            },
+          ],
+        },
+      ]);
+    },
+  );
 
   it.each([
     "([Digivolve] Lv.2 w/[Tidefolk] trait: Cost 0)",

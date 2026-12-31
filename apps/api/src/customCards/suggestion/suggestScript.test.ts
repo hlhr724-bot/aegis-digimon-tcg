@@ -91,9 +91,20 @@ describe("suggesting a script from card text", () => {
     expect(clauses[0]?.similar[0]?.cardIds).toContain("ST7-05");
   });
 
-  it("does not put a new name into a wording that few official cards vary", async () => {
+  it("puts a new name into a wording that few official cards vary", async () => {
     const effectText = "[Start of Your Main Phase] If you have [Tidal Court]/[Calumon], gain 1 memory.";
-    expect(await suggest({ effectText })).toMatchObject({ script: undefined, matches: ["similar"] });
+    const { script, matches, isComplete } = await suggest({ effectText });
+    expect({ matches, isComplete }).toEqual({ matches: ["adapted"], isComplete: true });
+    expect(script?.effects).toMatchObject([
+      {
+        trigger: "StartOfYourMainPhase",
+        condition: {
+          kind: "youHave",
+          filter: { nameOrTrait: [{ tokens: ["Calumon", "Tidal Court"], match: "nameExact" }] },
+        },
+        actions: [{ kind: "GainMemory", amount: 1 }],
+      },
+    ]);
   });
 
   it("gives a known body the effects of the author's timings", async () => {
@@ -194,7 +205,8 @@ describe("suggesting a script from card text", () => {
   it("reads the Option side from official Option wordings and runs it as Main effects", async () => {
     const { script, clauses, isComplete } = await suggest({
       effectText: "[When Digivolving] <Draw 1>.",
-      optionEffectText: "＜Use Req. ([TS] trait)＞\n[Main] Delete 1 of your opponent's Digimon.\n＜Arts Digivolve＞",
+      optionEffectText:
+        "＜Use Req. ([DATA SQUAD] trait)＞\n[Main] Delete 1 of your opponent's Digimon.\n＜Arts Digivolve＞",
     });
     expect(clauses.map(({ section, match, effectCount }) => [section, match, effectCount])).toEqual([
       ["effect", "exact", 1],

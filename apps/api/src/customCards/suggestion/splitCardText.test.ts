@@ -48,6 +48,30 @@ describe("splitting card text into clauses", () => {
     expect(listClauses(text)).toEqual([["digivolution", text]]);
   });
 
+  it("separates lines that official cards print without a break", () => {
+    expect(
+      listClauses(
+        "Digivolve: 2 from Lv.4 w/[Tide] in name When this Digimon attacks, it can't be blocked.You may play this card from your trash.",
+      ),
+    ).toEqual([
+      ["digivolution", "Digivolve: 2 from Lv.4 w/[Tide] in name"],
+      ["untimed", "When this Digimon attacks, it can't be blocked."],
+      ["untimed", "You may play this card from your trash."],
+    ]);
+  });
+
+  it("keeps a follow-up sentence with the sentence it belongs to", () => {
+    const text = "When this card would be played, you may trash 1 card.If you did, reduce the play cost by 2.";
+    expect(listClauses(text)).toEqual([["untimed", text]]);
+  });
+
+  it("separates a keyword printed after a timed effect", () => {
+    expect(listClauses("[On Play] Gain 1 memory. ＜Blocker＞ (This Digimon can block.)")).toEqual([
+      ["timed", "[On Play] Gain 1 memory."],
+      ["keyword", "＜Blocker＞ (This Digimon can block.)"],
+    ]);
+  });
+
   it("finds nothing in blank text", () => {
     expect(splitCardText(" \n ")).toEqual([]);
   });

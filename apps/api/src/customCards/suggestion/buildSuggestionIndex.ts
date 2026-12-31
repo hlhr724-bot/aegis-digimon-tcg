@@ -2,22 +2,27 @@ import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import type { CardDefinition } from "@aegis/shared/cards/types";
 import { compiledEffects, digivolutionRequirementsFor } from "@aegis/shared/effects/data";
 import { addToGroup } from "#api/customCards/suggestion/addToGroup";
-import { alignOfficialCard } from "#api/customCards/suggestion/alignOfficialCard";
+import { alignProvenClauses } from "#api/customCards/suggestion/alignProvenClauses";
 import { collectKeywordReminders } from "#api/customCards/suggestion/collectKeywordReminders";
 import { collectTimedParts } from "#api/customCards/suggestion/collectTimedParts";
+import { collectTokenFacts } from "#api/customCards/suggestion/collectTokenFacts";
+import { findReviewedClause } from "#api/customCards/suggestion/findReviewedClause";
 import { getSuggestionCatalog } from "#api/customCards/suggestion/getSuggestionCatalog";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { groupByBody } from "#api/customCards/suggestion/groupByBody";
 import { groupByTiming } from "#api/customCards/suggestion/groupByTiming";
-import { hasPieceEvidence } from "#api/customCards/suggestion/hasPieceEvidence";
 import { learnBodyTemplate } from "#api/customCards/suggestion/learnBodyTemplate";
 import { learnClauseTemplate } from "#api/customCards/suggestion/learnClauseTemplate";
 import type { ClauseObservation, LearnedTemplate } from "#api/customCards/suggestion/LearnedTemplate";
 import { learnSentencePart } from "#api/customCards/suggestion/learnSentencePart";
+import { learnSlotMeanings } from "#api/customCards/suggestion/learnSlotMeanings";
 import { learnTimingFrame } from "#api/customCards/suggestion/learnTimingFrame";
 import { listClauseWords } from "#api/customCards/suggestion/listClauseWords";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
+import { removeColorWords } from "#api/customCards/suggestion/removeColorWords";
+import { reviewedDerivedRules } from "#api/customCards/suggestion/reviewedDerivedRules";
+import { restateEffect } from "#api/customCards/suggestion/restateEffect";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 import type { IndexedWording, SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import type { TimingFrame } from "#api/customCards/suggestion/TimingFrame";
@@ -29,7 +34,8 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
   const runInSlices = createSlicedRunner();
   const reminders = new Set<string>();
   await runInSlices(cards, (card) => {
-    for (const reminder of collectKeywordReminders(listTexts(card))) {
+    const texts = listTexts(card);
+    for (const reminder of [...collectKeywordReminders(texts), ...collectTokenFacts(texts)]) {
       reminders.add(reminder);
     }
   });
@@ -55,26 +61,30 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
       }
       wordings.push(wording);
     }
-    const alignedClauses = alignOfficialCard({
+    const alignedClauses = alignProvenClauses({
       definition: card,
-      effects: compiledEffects[cardId]?.effects ?? [],
+      effects: (compiledEffects[cardId]?.effects ?? []).map((effect) => restateEffect({ effect, definition: card })),
       digivolutionRequirement: digivolutionRequirementsFor(cardId),
+      reminders,
     });
     for (const { section, text, piece } of alignedClauses) {
-      if (hasPieceEvidence({ text, piece, reminders })) {
-        const { template, values } = readClauseTemplate({ text, reminders });
-        addToGroup({
-          groups: observations,
-          key: getTemplateKey({ section, template }),
-          item: { cardId, values, piece },
-        });
-      }
+      const { template, values } = readClauseTemplate({ text, reminders });
+      const derived = findReviewedClause({ reviewed: reviewedDerivedRules[cardId], text });
+      addToGroup({
+        groups: observations,
+        key: getTemplateKey({ section, template }),
+        item: { cardId, values, piece, ...(derived && { derived }) },
+      });
     }
   });
 
   const templates = new Map<string, LearnedTemplate>();
   await runInSlices([...observations], ([key, group]) => {
     templates.set(key, learnClauseTemplate(group));
+  });
+  const slotMeanings = new Map<string, Map<string, number>>();
+  await runInSlices([...templates], ([templateKey, { wordings: known }]) => {
+    learnSlotMeanings({ templateKey, wordings: known, meanings: slotMeanings });
   });
   const timingFrames = new Map<string, TimingFrame>();
   await runInSlices([...groupByTiming(templates)], ([timing, group]) => {
@@ -101,7 +111,25 @@ export async function buildSuggestionIndex(): Promise<SuggestionIndex> {
       sentenceParts.set(key, template);
     }
   });
-  return { reminders, officialNames, templates, timingFrames, bodyTemplates, sentenceParts, wordings, wordingsByWord };
+  const keysByColorlessKey = new Map<string, string[]>();
+  await runInSlices([...templates.keys(), ...bodyTemplates.keys(), ...sentenceParts.keys()], (key) => {
+    const colorlessKey = removeColorWords(key);
+    if (colorlessKey !== key) {
+      addToGroup({ groups: keysByColorlessKey, key: colorlessKey, item: key });
+    }
+  });
+  return {
+    reminders,
+    officialNames,
+    templates,
+    slotMeanings,
+    timingFrames,
+    bodyTemplates,
+    sentenceParts,
+    keysByColorlessKey,
+    wordings,
+    wordingsByWord,
+  };
 }
 
 function listTexts(card: CardDefinition): string[] {
